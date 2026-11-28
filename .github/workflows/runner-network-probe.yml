@@ -139,7 +139,7 @@ jobs:
           # Inspect one current record from Treasury's updated auction API.
           # Its historical backfill is incomplete, so it is only a candidate
           # supplement for the recent tail, not a replacement for long history.
-          auction_url="https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/treasury_securities_auctions_v2?fields=cusip,security_type,security_desc,comp_auction_close_date,bid_to_cover_ratio,original_security_term,inflation_protected,floating_rate&filter=comp_auction_close_date:lte:2026-11-28,bid_to_cover_ratio:gt:0&sort=-comp_auction_close_date&page%5Bsize%5D=10&page%5Bnumber%5D=1"
+          auction_url="https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/treasury_securities_auctions_v2?fields=cusip,security_type,security_desc,comp_auction_close_date,bid_to_cover_ratio,original_security_term,inflation_protected,floating_rate&filter=comp_auction_close_date:lte:2026-11-28,security_type:in:(Note,Bond),bid_to_cover_ratio:gt:0&sort=-comp_auction_close_date&page%5Bsize%5D=20&page%5Bnumber%5D=1"
           auction_file="$RUNNER_TEMP/treasury-auction-updated.json"
           auction_code="$(curl --http1.1 --location --silent --show-error --connect-timeout 8 --max-time 30 --output "$auction_file" --write-out '%{http_code}' --user-agent 'QFR-treasury-auction-probe' "$auction_url" 2>"$RUNNER_TEMP/auction-curl-error.log" || true)"
           if [[ "$auction_code" == "200" ]] && python - "$auction_file" >"$RUNNER_TEMP/auction-parse.txt" <<'PY'
@@ -155,12 +155,14 @@ jobs:
           missing = sorted(required - set(row))
           if missing:
               raise SystemExit(f"missing core fields: {missing}")
-          print(
-              f"rows={len(rows)} latest={row.get('comp_auction_close_date')} "
-              f"type={row.get('security_type')} description={row.get('security_desc')} "
-              f"bid_to_cover={row.get('bid_to_cover_ratio')} original_term={row.get('original_security_term')} "
-              f"inflation_protected={row.get('inflation_protected')} floating_rate={row.get('floating_rate')}"
-          )
+          print(f"rows={len(rows)}")
+          for item in rows[:10]:
+              print(
+                  f"{item.get('comp_auction_close_date')} {item.get('security_type')} "
+                  f"{item.get('security_desc')} term={item.get('original_security_term')} "
+                  f"btc={item.get('bid_to_cover_ratio')} tips={item.get('inflation_protected')} "
+                  f"frn={item.get('floating_rate')} cusip={item.get('cusip')}"
+              )
           PY
           then
             auction_result="PASS"
