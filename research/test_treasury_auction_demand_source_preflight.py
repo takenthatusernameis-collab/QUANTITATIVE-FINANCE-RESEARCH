@@ -35,10 +35,10 @@ class TreasurySourcePreflightTests(unittest.TestCase):
 
     def test_fred_fetch_uses_60_second_timeout_and_preserves_valid_rows(self):
         raw = (
-            b"observation_date,DGS2\\n"
-            b"2000-01-03,6.38\\n"
-            b"2000-01-04,\\n"
-            b"2000-01-05,6.37\\n"
+            b"observation_date,DGS2\n"
+            b"2000-01-03,6.38\n"
+            b"2000-01-04,\n"
+            b"2000-01-05,6.37\n"
         )
         with patch(
             "research.treasury_auction_demand_source_preflight.get_bytes",
@@ -56,7 +56,7 @@ class TreasurySourcePreflightTests(unittest.TestCase):
         self.assertEqual(url, "fred-url")
 
     def test_fred_fetch_rejects_mismatched_series_header(self):
-        raw = b"observation_date,DGS10\\n2000-01-03,6.38\\n"
+        raw = b"observation_date,DGS10\n2000-01-03,6.38\n"
         with patch(
             "research.treasury_auction_demand_source_preflight.get_bytes",
             return_value=(200, raw, "fred-url"),
