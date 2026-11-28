@@ -110,6 +110,32 @@ jobs:
           printf '\nFRED DGS2 detail: %s\n' "$fred_detail" >> "$summary"
 
 
+          # Probe the Treasury's documented daily par-yield XML feed as a
+          # materially different public representation/provider route.
+          treasury_url="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2026"
+          treasury_file="$RUNNER_TEMP/treasury-yield-2026.xml"
+          treasury_code="$(curl --http1.1 --location --silent --show-error --connect-timeout 8 --max-time 30 --output "$treasury_file" --write-out '%{http_code}' --user-agent 'QFR-treasury-xml-probe' "$treasury_url" 2>"$RUNNER_TEMP/treasury-curl-error.log" || true)"
+          if [[ "$treasury_code" == "200" ]] && python - "$treasury_file" >"$RUNNER_TEMP/treasury-parse.txt" <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          root = ET.parse(sys.argv[1]).getroot()
+          local = lambda tag: tag.rsplit("}", 1)[-1]
+          entries = [node for node in root.iter() if local(node.tag) == "entry"]
+          if len(entries) < 200:
+              raise SystemExit(f"insufficient 2026 daily observations: {len(entries)}")
+          fields = sorted({local(node.tag) for node in entries[0].iter()})
+          print(f"{len(entries)} XML entries; first-entry fields: {','.join(fields)}")
+          PY
+          then
+            treasury_result="PASS"
+            treasury_detail="$(cat "$RUNNER_TEMP/treasury-parse.txt")"
+          else
+            treasury_result="UNAVAILABLE_OR_INVALID"
+            treasury_detail="$(sed -n '1,2p' "$RUNNER_TEMP/treasury-curl-error.log" 2>/dev/null || true)"
+          fi
+          printf '| Treasury daily par-yield XML (2026) | %s | %s |\n' "$treasury_code" "$treasury_result" | tee -a "$summary"
+          printf '\nTreasury XML detail: %s\n' "$treasury_detail" >> "$summary"
           printf '\nRequired GitHub endpoint failures: %s\n\nThis is a connectivity check only; it does not validate any particular dataset, history, schema or API route.\n' "$required_failures" >> "$summary"
           cat "$summary" >> "$GITHUB_STEP_SUMMARY"
           echo "RUNNER_EGRESS_PROBE run=$GITHUB_RUN_ID sha=$GITHUB_SHA required_failures=$required_failures"
