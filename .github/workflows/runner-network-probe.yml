@@ -313,6 +313,46 @@ jobs:
           printf '| BLS public API (two JOLTS rate series) | %s | %s |\n' "$bls_api_code" "$bls_api_result" | tee -a "$summary"
           printf '\nBLS API detail: %s\n' "$bls_api_detail" | tee -a "$summary"
 
+          # Test BLS's alternate monitoring host for archived releases. This
+          # is an official bls.gov host, not a third-party proxy. It may have
+          # an older archive boundary; each dated object is checked separately.
+          for item in "archive-index|https://blsmon1.bls.gov/bls/news-release/jolts.htm" "archive-2004-pdf|https://blsmon1.bls.gov/news.release/archives/jolts_04152004.pdf" "archive-2019-html|https://blsmon1.bls.gov/news.release/archives/jolts_01172020.htm" "archive-2025-html|https://blsmon1.bls.gov/news.release/archives/jolts_02052026.htm" "archive-2026-pdf|https://blsmon1.bls.gov/news.release/archives/jolts_11032026.pdf"; do
+            label="${item%%|*}"
+            url="${item#*|}"
+            file="$RUNNER_TEMP/blsmon1-$label"
+            error_file="$RUNNER_TEMP/blsmon1-$label-curl-error.log"
+            code="$(curl --http1.1 --location --silent --show-error --connect-timeout 8 --max-time 30 --output "$file" --write-out '%{http_code}' --user-agent 'QFR research automation (https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH)' "$url" 2>"$error_file" || true)"
+            if [[ "$code" == "200" ]] && python - "$label" "$file" >"$RUNNER_TEMP/blsmon1-$label-parse.txt" <<'PY'
+          import os
+          import sys
+          label, path = sys.argv[1], sys.argv[2]
+          data = open(path, "rb").read()
+          if label.endswith("-pdf"):
+              if not data.startswith(b"%PDF-") or len(data) < 10000:
+                  raise SystemExit(f"invalid PDF bytes={len(data)}")
+              print(f"valid PDF bytes={len(data)}")
+          else:
+              text = data.decode("utf-8", errors="replace").lower()
+              if label == "archive-index":
+                  if "2004" not in text or "2019" not in text:
+                      raise SystemExit("mirror index lacks expected 2004-2019 coverage markers")
+                  print("mirror archive index exposes 2004-2019")
+              else:
+                  if "job openings and labor turnover" not in text or "quits" not in text:
+                      raise SystemExit("archived HTML lacks JOLTS release content")
+                  print(f"archived HTML bytes={len(data)}; layoffs_marker={'layoffs and discharges' in text}")
+          PY
+            then
+              result="PASS"
+              detail="$(cat "$RUNNER_TEMP/blsmon1-$label-parse.txt")"
+            else
+              result="UNAVAILABLE_OR_INVALID"
+              detail="$(sed -n '1,2p' "$error_file" 2>/dev/null || true)"
+            fi
+            printf '| BLS monitoring-host %s | %s | %s |\n' "$label" "$code" "$result" | tee -a "$summary"
+            printf '\nBLS monitoring-host %s detail: %s\n' "$label" "$detail" | tee -a "$summary"
+          done
+
           # SEC fair-access policy requires a declared User-Agent with a real
           # contact. Never send a placeholder or fabricated contact identity.
           if [[ -z "${SEC_CONTACT_EMAIL:-}" ]]; then
