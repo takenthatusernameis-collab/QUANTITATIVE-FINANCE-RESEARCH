@@ -69,3 +69,13 @@ The term-spread preregistration used bold labels such as `**Hypothesis ID:**`, b
 ## Next
 
 Discover a materially different hypothesis and establish its source feasibility before admission. Do not cosmetically retune the closed term-spread specification. The Treasury auction-demand source design remains INCONCLUSIVE/INFEASIBLE; any source redesign requires a new experiment identity and timebox.
+
+
+## Follow-on candidate screen after the daily KPI was met
+
+A bounded literature screen rejected two tempting follow-ons rather than admitting a near-duplicate:
+
+- **Cross-sectional return dispersion as a market-volatility predictor:** Niu et al. (2023), *Cross-sectional return dispersion and stock market volatility: Evidence from high-frequency data*, already tests cross-sectional variance and asymmetric components as incremental predictors of future market volatility using high-frequency data ([DOI: 10.1002/for.2959](https://doi.org/10.1002/for.2959)). Ellington et al. (2026), *Industry Portfolio Volatility Connections and Industry Portfolio Returns*, also studies dynamic networks among daily industry-portfolio volatilities and future industry returns ([DOI: 10.1002/ijfe.70208](https://doi.org/10.1002/ijfe.70208)). A simple daily industry-dispersion-to-market-volatility regression or a rolling-correlation/network variant would therefore be a close replication/aggregation variant, not a materially distinct mechanism. It was not admitted.
+- **Cross-sectional realized-skewness dispersion as a market-return predictor:** Babiak, Baruník and Kurka (2026), *Skewness Dispersion and Stock Market Returns*, uses intraday realized skewness across 6,770 firms and reports a negative relation with future market returns, concentrated around monetary-policy announcement months ([arXiv:2604.07870](https://arxiv.org/abs/2604.07870)). The current public 49-industry daily panel cannot reproduce the paper's firm-level intraday measure; substituting daily industry skewness would change both measurement and aggregation. That is a possible future extension, but it was not admitted as a new hypothesis in this wake-up.
+
+No additional backtest was started merely to increase activity. The daily real-data backtest minimum had already been met by run 46178456491. The next admission must introduce a materially different mechanism and pass its own data/universe feasibility screen.
