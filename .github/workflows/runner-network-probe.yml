@@ -175,6 +175,85 @@ jobs:
           printf '| Treasury updated auction API (latest record) | %s | %s |\n' "$auction_code" "$auction_result" | tee -a "$summary"
           printf '\nTreasury auction detail: %s\n' "$auction_detail" >> "$summary"
 
+          # BLS JOLTS source-feasibility probe. Archived releases preserve the
+          # first publication of each reference month; later releases can
+          # revise earlier months. This checks archive span and multiple
+          # delivery formats without building a dataset or fitting a model.
+          bls_archive_url="https://www.bls.gov/bls/news-release/jolts.htm"
+          bls_archive_file="$RUNNER_TEMP/bls-jolts-archive.html"
+          bls_archive_code="$(curl --http1.1 --location --silent --show-error --connect-timeout 8 --max-time 30 --output "$bls_archive_file" --write-out '%{http_code}' --user-agent 'QFR-JOLTS-source-probe' "$bls_archive_url" 2>"$RUNNER_TEMP/bls-archive-curl-error.log" || true)"
+          if [[ "$bls_archive_code" == "200" ]] && python - "$bls_archive_file" >"$RUNNER_TEMP/bls-archive-parse.txt" <<'PY'
+          import sys
+          text = open(sys.argv[1], encoding="utf-8", errors="replace").read().lower()
+          required = ("february 2004", "september 2026", "september 2025")
+          missing = [term for term in required if term not in text]
+          if missing:
+              raise SystemExit(f"archive index missing expected coverage markers: {missing}")
+          print("archive index spans February 2004 through September 2026; shutdown-gap marker present")
+          PY
+          then
+            bls_archive_result="PASS"
+            bls_archive_detail="$(cat "$RUNNER_TEMP/bls-archive-parse.txt")"
+          else
+            bls_archive_result="UNAVAILABLE_OR_INVALID"
+            bls_archive_detail="$(sed -n '1,2p' "$RUNNER_TEMP/bls-archive-curl-error.log" 2>/dev/null || true)"
+          fi
+          printf '| BLS JOLTS archived-release index | %s | %s |\n' "$bls_archive_code" "$bls_archive_result" | tee -a "$summary"
+          printf '\nBLS archive detail: %s\n' "$bls_archive_detail" >> "$summary"
+
+          bls_html_url="https://www.bls.gov/news.release/archives/jolts_02052026.htm"
+          bls_html_file="$RUNNER_TEMP/bls-jolts-2025-12.html"
+          bls_html_code="$(curl --http1.1 --location --silent --show-error --connect-timeout 8 --max-time 30 --output "$bls_html_file" --write-out '%{http_code}' --user-agent 'QFR-JOLTS-source-probe' "$bls_html_url" 2>"$RUNNER_TEMP/bls-html-curl-error.log" || true)"
+          if [[ "$bls_html_code" == "200" ]] && python - "$bls_html_file" >"$RUNNER_TEMP/bls-html-parse.txt" <<'PY'
+          import sys
+          text = open(sys.argv[1], encoding="utf-8", errors="replace").read().lower()
+          required = ("december 2025", "table 4", "quits", "table 5", "layoffs and discharges")
+          missing = [term for term in required if term not in text]
+          if missing:
+              raise SystemExit(f"archived HTML release missing required table markers: {missing}")
+          print("December 2025 first-release HTML contains industry quits and layoffs/discharges tables")
+          PY
+          then
+            bls_html_result="PASS"
+            bls_html_detail="$(cat "$RUNNER_TEMP/bls-html-parse.txt")"
+          else
+            bls_html_result="UNAVAILABLE_OR_INVALID"
+            bls_html_detail="$(sed -n '1,2p' "$RUNNER_TEMP/bls-html-curl-error.log" 2>/dev/null || true)"
+          fi
+          printf '| BLS JOLTS archived HTML release (Dec 2025) | %s | %s |\n' "$bls_html_code" "$bls_html_result" | tee -a "$summary"
+          printf '\nBLS HTML detail: %s\n' "$bls_html_detail" >> "$summary"
+
+          # Confirm that both the first archived year and the latest year are
+          # retrievable in PDF form. This is format/access validation only;
+          # the eventual ingestion parser must still be tested separately.
+          for item in "2004|https://www.bls.gov/news.release/archives/jolts_04152004.pdf" "2026|https://www.bls.gov/news.release/archives/jolts_11032026.pdf"; do
+            label="${item%%|*}"
+            url="${item#*|}"
+            file="$RUNNER_TEMP/bls-jolts-$label.pdf"
+            error_file="$RUNNER_TEMP/bls-jolts-$label-curl-error.log"
+            code="$(curl --http1.1 --location --silent --show-error --connect-timeout 8 --max-time 30 --output "$file" --write-out '%{http_code}' --user-agent 'QFR-JOLTS-source-probe' "$url" 2>"$error_file" || true)"
+            if [[ "$code" == "200" ]] && python - "$file" >"$RUNNER_TEMP/bls-jolts-$label-parse.txt" <<'PY'
+          import os
+          import sys
+          path = sys.argv[1]
+          with open(path, "rb") as handle:
+              header = handle.read(8)
+          size = os.path.getsize(path)
+          if not header.startswith(b"%PDF-") or size < 10000:
+              raise SystemExit(f"invalid or undersized PDF: header={header!r} bytes={size}")
+          print(f"valid PDF signature; bytes={size}")
+          PY
+            then
+              result="PASS"
+              detail="$(cat "$RUNNER_TEMP/bls-jolts-$label-parse.txt")"
+            else
+              result="UNAVAILABLE_OR_INVALID"
+              detail="$(sed -n '1,2p' "$error_file" 2>/dev/null || true)"
+            fi
+            printf '| BLS JOLTS archived PDF (%s) | %s | %s |\n' "$label" "$code" "$result" | tee -a "$summary"
+            printf '\nBLS PDF %s detail: %s\n' "$label" "$detail" >> "$summary"
+          done
+
           # SEC fair-access policy requires a declared User-Agent with a real
           # contact. Never send a placeholder or fabricated contact identity.
           if [[ -z "${SEC_CONTACT_EMAIL:-}" ]]; then
