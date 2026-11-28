@@ -19,15 +19,16 @@ from urllib.request import Request, urlopen
 HYPOTHESIS_ID = "QFR-2026-11-28-TREASURY-AUCTION-DEMAND-YIELD-VOL-01"
 AUCTION_API = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query"
 FRED_CSV = "https://fred.stlouisfed.org/graph/fredgraph.csv"
+FRED_TIMEOUT_SECONDS = 60
 START, END = "2000-01-01", "2026-11-27"
 MATURITIES = {2: "DGS2", 3: "DGS3", 5: "DGS5", 7: "DGS7", 10: "DGS10", 20: "DGS20", 30: "DGS30"}
 
 
-def get_bytes(url: str, params: dict | None = None) -> tuple[int, bytes, str]:
+def get_bytes(url: str, params: dict | None = None, *, timeout_seconds: int = 30) -> tuple[int, bytes, str]:
     full = url + ("?" + urlencode(params, safe=":,()") if params else "")
     req = Request(full, headers={"User-Agent": "QFR-public-research/1.0", "Accept": "application/json,text/csv,*/*"})
     try:
-        with urlopen(req, timeout=30) as response:
+        with urlopen(req, timeout=timeout_seconds) as response:
             return response.status, response.read(), full
     except HTTPError as exc:
         return exc.code, exc.read(), full
@@ -151,13 +152,17 @@ def fetch_auctions() -> tuple[list[dict], dict, str, list[str], dict]:
     return rows, schema, digest.hexdigest(), urls, pagination
 
 def fetch_fred(series_id: str) -> tuple[dict[str, float], str, str]:
-    code, raw, url = get_bytes(FRED_CSV, {"id": series_id, "cosd": START, "coed": END})
+    code, raw, url = get_bytes(
+        FRED_CSV,
+        {"id": series_id, "cosd": START, "coed": END},
+        timeout_seconds=FRED_TIMEOUT_SECONDS,
+    )
     if code != 200:
         raise RuntimeError(f"FRED {series_id} HTTP {code}: {raw[:200]!r}")
     reader = csv.reader(io.StringIO(raw.decode("utf-8-sig")))
     header = next(reader, None)
-    if not header or len(header) < 2:
-        raise RuntimeError(f"FRED {series_id} returned an invalid CSV header")
+    if not header or len(header) < 2 or header[1].strip() != series_id:
+        raise RuntimeError(f"FRED {series_id} returned an invalid CSV header: {header!r}")
     values = {}
     for row in reader:
         if len(row) < 2 or not row[1].strip() or row[1].strip() == ".":
