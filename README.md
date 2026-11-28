@@ -55,6 +55,7 @@ flowchart TD
 - Discover instruments and venues from the hypothesis and verified evidence. Do not keep recurring data captures or holdouts alive without a current admitted project, identified consumers, expiry and stop condition.
 - Prefer public, free and retail-accessible sources. Select providers afresh for each research question based on source semantics, coverage, access, cost, reliability and expected information gain. Recheck endpoint behaviour, pagination, cadence, instrument identifiers, gaps and retention. Never treat a prior pilot as proof of universal or complete historical coverage.
 - Label evidence for its exact scope: VERIFIED, SAMPLE_ONLY, PROVISIONAL, UNKNOWN or INCONCLUSIVE as appropriate. Never silently fill missing data, infer undocumented retention or describe partial samples as complete.
+- **Source-preflight execution semantics:** distinguish `execution_status` from `source_acceptance`. A completed run with `source_acceptance=NOT_ACCEPTED` is valid negative feasibility evidence and should be preserved; a schema, network, pagination or runtime error must be recorded as `execution_status=ERROR` and fail the workflow. A green workflow must never mask an execution error.
 
 ## Canonical research decision and failover hierarchy
 

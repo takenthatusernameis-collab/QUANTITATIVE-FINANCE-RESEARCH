@@ -1,50 +1,196 @@
+import json
 import unittest
+from unittest.mock import patch
 
-from research.treasury_auction_demand_source_preflight import choose_schema, normalize, parse_maturity_years
+from research.treasury_auction_demand_source_preflight import (
+    choose_schema,
+    execution_exit_code,
+    fetch_auctions,
+    normalize,
+    parse_maturity_years,
+)
 
 
 class TreasurySourcePreflightTests(unittest.TestCase):
-    def test_standard_nominal_maturities_map_to_daily_series(self):
-        for value, expected in (("2-Year", 2), ("3-Year Note", 3), ("7-Year", 7), ("30-Year Bond", 30)):
+    def test_standard_original_maturities_map_to_daily_series(self):
+        for value, expected in (
+            ("2-Year", 2), ("3-Year Note", 3), ("5-Year", 5),
+            ("7-Year", 7), ("10-Year", 10), ("20-Year Bond", 20),
+            ("30-Year", 30),
+        ):
             with self.subTest(value=value):
                 self.assertEqual(parse_maturity_years(value), expected)
 
-    def test_non_comparable_security_types_are_excluded(self):
-        for value in ("13-Week Bill", "1-Year 11-Month FRN", "10-Year TIPS", "2-Year Inflation Protected"):
+    def test_non_comparable_terms_are_excluded(self):
+        for value in (
+            "13-Week Bill", "1-Year 11-Month FRN", "10-Year TIPS",
+            "9-Year 10-Month", "2-Year Inflation Protected",
+        ):
             with self.subTest(value=value):
                 self.assertIsNone(parse_maturity_years(value))
 
-    def test_schema_resolves_legacy_and_current_date_fields(self):
-        schema = choose_schema({"comp_auction_close_date", "security_type", "security_term", "bid_to_cover_ratio", "cusip", "security_desc"})
-        self.assertEqual(schema["date"], "comp_auction_close_date")
-        self.assertEqual(schema["bid_to_cover"], "bid_to_cover_ratio")
-        self.assertEqual(schema["cusip"], "cusip")
+    def test_schema_resolves_legacy_auction_fields_and_both_security_flags(self):
+        schema = choose_schema({
+            "auction_date", "security_type", "security_term",
+            "original_security_term", "bid_to_cover_ratio", "cusip",
+            "security_desc", "inflation_index_security", "floating_rate",
+        })
+        self.assertEqual(schema["date"], "auction_date")
+        self.assertEqual(schema["term"], "original_security_term")
+        self.assertEqual(schema["inflation_flag"], "inflation_index_security")
+        self.assertEqual(schema["floating_flag"], "floating_rate")
 
-    def test_schema_fails_closed_when_tips_cannot_be_identified(self):
+    def test_schema_fails_closed_without_inflation_flag(self):
         with self.assertRaises(ValueError):
-            choose_schema({"auction_date", "security_type", "security_term", "bid_to_cover_ratio", "cusip"})
+            choose_schema({
+                "auction_date", "security_type", "security_term",
+                "original_security_term", "bid_to_cover_ratio", "cusip",
+                "security_desc", "floating_rate",
+            })
 
-    def test_normalization_keeps_nominal_events_and_deduplicates_cusip_date(self):
+    def test_schema_fails_closed_without_floating_rate_flag(self):
+        with self.assertRaises(ValueError):
+            choose_schema({
+                "auction_date", "security_type", "security_term",
+                "original_security_term", "bid_to_cover_ratio", "cusip",
+                "security_desc", "inflation_index_security",
+            })
+
+    def test_normalization_excludes_tips_and_frns_and_maps_reopenings(self):
         schema = {
-            "date": "auction_date", "type": "security_type", "term": "security_term",
+            "date": "auction_date", "type": "security_type",
+            "term": "original_security_term", "auction_term": "security_term",
             "bid_to_cover": "bid_to_cover_ratio", "cusip": "cusip",
-            "description": "security_desc", "inflation_flag": None,
+            "description": "security_desc",
+            "inflation_flag": "inflation_index_security",
+            "floating_flag": "floating_rate",
         }
         rows = [
-            {"auction_date": "2025-01-15", "security_type": "Note", "security_term": "2-Year", "bid_to_cover_ratio": "2.50", "cusip": "A", "security_desc": "2-Year Note"},
-            {"auction_date": "2025-01-15", "security_type": "Note", "security_term": "2-Year", "bid_to_cover_ratio": "2.50", "cusip": "A", "security_desc": "2-Year Note"},
-            {"auction_date": "2025-01-16", "security_type": "Note", "security_term": "10-Year", "bid_to_cover_ratio": "2.30", "cusip": "B", "security_desc": "10-Year TIPS"},
-            {"auction_date": "2025-01-17", "security_type": "Bill", "security_term": "52-Week Bill", "bid_to_cover_ratio": "2.00", "cusip": "C", "security_desc": "52-Week Bill"},
+            {
+                "auction_date": "2025-01-15", "security_type": "Note",
+                "security_term": "9-Year 10-Month", "original_security_term": "10-Year",
+                "bid_to_cover_ratio": "2.50", "cusip": "A", "security_desc": "10-Year Note",
+                "inflation_index_security": "No", "floating_rate": "No",
+            },
+            {
+                "auction_date": "2025-01-16", "security_type": "Bond",
+                "security_term": "10-Year", "original_security_term": "10-Year",
+                "bid_to_cover_ratio": "2.40", "cusip": "B", "security_desc": "10-Year TIPS",
+                "inflation_index_security": "Yes", "floating_rate": "No",
+            },
+            {
+                "auction_date": "2025-01-17", "security_type": "Note",
+                "security_term": "2-Year", "original_security_term": "2-Year",
+                "bid_to_cover_ratio": "2.30", "cusip": "C", "security_desc": "2-Year FRN",
+                "inflation_index_security": "No", "floating_rate": "Yes",
+            },
+            {
+                "auction_date": "2025-01-18", "security_type": "Note",
+                "security_term": "2-Year", "original_security_term": "2-Year",
+                "bid_to_cover_ratio": "2.10", "cusip": "D", "security_desc": "2-Year Note",
+                "inflation_index_security": "null", "floating_rate": "No",
+            },
+            {
+                "auction_date": "2025-01-19", "security_type": "Bill",
+                "security_term": "52-Week", "original_security_term": "52-Week",
+                "bid_to_cover_ratio": "2.00", "cusip": "E", "security_desc": "52-Week Bill",
+                "inflation_index_security": "No", "floating_rate": "No",
+            },
         ]
-        events, nominal, valid = normalize(rows, schema)
+        events, stats = normalize(rows, schema)
         self.assertEqual(len(events), 1)
-        self.assertEqual(events[0]["term"], 2)
-        self.assertEqual(nominal, 1)
-        self.assertEqual(valid, 1)
+        self.assertEqual(events[0]["term"], 10)
+        self.assertEqual(events[0]["cusip"], "A")
+        self.assertEqual(stats["nominal_candidates"], 1)
+        self.assertEqual(stats["positive_bid_to_cover_rows"], 1)
+        self.assertEqual(stats["excluded_non_nominal_rows"], 2)
+        self.assertEqual(stats["unclassified_security_rows"], 1)
 
-    def test_schema_fails_closed_when_bid_to_cover_is_absent(self):
-        with self.assertRaises(ValueError):
-            choose_schema({"auction_date", "security_type", "security_term", "cusip", "security_desc"})
+    def test_exact_duplicate_events_are_deduplicated(self):
+        schema = {
+            "date": "auction_date", "type": "security_type",
+            "term": "original_security_term", "bid_to_cover": "bid_to_cover_ratio",
+            "cusip": "cusip", "description": None,
+            "inflation_flag": "inflation_index_security", "floating_flag": "floating_rate",
+        }
+        row = {
+            "auction_date": "2025-01-15", "security_type": "Note",
+            "original_security_term": "2-Year", "bid_to_cover_ratio": "2.50",
+            "cusip": "A", "inflation_index_security": "No", "floating_rate": "No",
+        }
+        events, stats = normalize([row, dict(row)], schema)
+        self.assertEqual(len(events), 1)
+        self.assertEqual(stats["duplicate_rows"], 1)
+        self.assertEqual(stats["conflicting_duplicate_keys"], 0)
+
+    def test_conflicting_duplicate_events_are_excluded_and_reported(self):
+        schema = {
+            "date": "auction_date", "type": "security_type",
+            "term": "original_security_term", "bid_to_cover": "bid_to_cover_ratio",
+            "cusip": "cusip", "description": None,
+            "inflation_flag": "inflation_index_security", "floating_flag": "floating_rate",
+        }
+        base = {
+            "auction_date": "2025-01-15", "security_type": "Note",
+            "original_security_term": "2-Year", "cusip": "A",
+            "inflation_index_security": "No", "floating_rate": "No",
+        }
+        rows = [dict(base, bid_to_cover_ratio="2.50"), dict(base, bid_to_cover_ratio="2.60")]
+        events, stats = normalize(rows, schema)
+        self.assertEqual(events, [])
+        self.assertEqual(stats["conflicting_duplicate_keys"], 1)
+
+    def test_fetch_auctions_verifies_complete_pagination_metadata(self):
+        sample = {
+            "auction_date": "2025-01-15", "security_type": "Note",
+            "security_term": "9-Year 10-Month", "original_security_term": "10-Year",
+            "bid_to_cover_ratio": "2.50", "cusip": "A",
+            "inflation_index_security": "No", "floating_rate": "No",
+        }
+        probe = (200, json.dumps({"data": [sample]}).encode(), "probe-url")
+        page1 = (200, json.dumps({
+            "meta": {"total-pages": "2", "total-count": "1001"},
+            "data": [sample] * 1000,
+        }).encode(), "page-1-url")
+        page2 = (200, json.dumps({
+            "meta": {"total-pages": "2", "total-count": "1001"},
+            "data": [sample],
+        }).encode(), "page-2-url")
+        with patch(
+            "research.treasury_auction_demand_source_preflight.get_bytes",
+            side_effect=[probe, page1, page2],
+        ):
+            rows, schema, digest, urls, pagination = fetch_auctions()
+        self.assertEqual(len(rows), 1001)
+        self.assertEqual(pagination["total_pages"], 2)
+        self.assertEqual(pagination["retrieved_row_count"], 1001)
+        self.assertTrue(pagination["complete"])
+        self.assertEqual(len(digest), 64)
+        self.assertEqual(len(urls), 3)
+
+    def test_fetch_auctions_rejects_incomplete_pagination(self):
+        sample = {
+            "auction_date": "2025-01-15", "security_type": "Note",
+            "security_term": "2-Year", "original_security_term": "2-Year",
+            "bid_to_cover_ratio": "2.50", "cusip": "A",
+            "inflation_index_security": "No", "floating_rate": "No",
+        }
+        probe = (200, json.dumps({"data": [sample]}).encode(), "probe-url")
+        page1 = (200, json.dumps({
+            "meta": {"total-pages": "1", "total-count": "2"},
+            "data": [sample],
+        }).encode(), "page-1-url")
+        with patch(
+            "research.treasury_auction_demand_source_preflight.get_bytes",
+            side_effect=[probe, page1],
+        ):
+            with self.assertRaisesRegex(RuntimeError, "pagination incomplete"):
+                fetch_auctions()
+
+    def test_runtime_error_fails_but_completed_nonacceptance_is_a_valid_result(self):
+        self.assertEqual(execution_exit_code({"execution_status": "ERROR"}), 1)
+        self.assertEqual(execution_exit_code({"execution_status": "COMPLETED", "source_acceptance": "NOT_ACCEPTED"}), 0)
+        self.assertEqual(execution_exit_code({"execution_status": "COMPLETED", "source_acceptance": "ACCEPTED"}), 0)
 
 
 if __name__ == "__main__":

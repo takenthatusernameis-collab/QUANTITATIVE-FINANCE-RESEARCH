@@ -37,6 +37,7 @@ def get_bytes(url: str, params: dict | None = None) -> tuple[int, bytes, str]:
 
 def choose_schema(keys: set[str]) -> dict[str, str | None]:
     lower = {key.lower(): key for key in keys}
+
     def pick(names: tuple[str, ...], required: bool = True) -> str | None:
         for name in names:
             if name in lower:
@@ -44,25 +45,26 @@ def choose_schema(keys: set[str]) -> dict[str, str | None]:
         if required:
             raise ValueError(f"Missing required field {names}; available={sorted(keys)}")
         return None
-    result = {
+
+    # Reopenings must be assigned to their original benchmark tenor, not their
+    # shortened remaining term at the reopening auction.
+    return {
         "date": pick(("auction_date", "comp_auction_close_date")),
-        "type": pick(("security_type", "security_type_desc")),
-        "term": pick(("security_term", "original_security_term")),
+        "type": pick(("security_type",)),
+        "term": pick(("original_security_term",)),
+        "auction_term": pick(("security_term",), False),
         "bid_to_cover": pick(("bid_to_cover_ratio",)),
         "cusip": pick(("cusip",)),
         "description": pick(("security_desc", "security_description"), False),
-        "inflation_flag": pick(("inflation_protected",), False),
+        "inflation_flag": pick(("inflation_index_security", "inflation_protected")),
+        "floating_flag": pick(("floating_rate",)),
     }
-    if not result["description"] and not result["inflation_flag"]:
-        raise ValueError("Cannot reliably identify and exclude inflation-protected securities")
-    return result
-
 
 def maturity_years(value: object) -> int | None:
     text = str(value or "").lower()
     if any(token in text for token in ("bill", "frn", "tips", "inflation", "floating rate")):
         return None
-    match = re.search(r"(\d+)\s*[- ]?\s*year", text)
+    match = re.fullmatch(r"\s*(\d+)\s*[- ]?\s*year(?:\s+(?:note|bond))?\s*", text)
     years = int(match.group(1)) if match else None
     return years if years in MATURITIES else None
 
@@ -71,7 +73,7 @@ def maturity_years(value: object) -> int | None:
 parse_maturity_years = maturity_years
 
 
-def fetch_auctions() -> tuple[list[dict], dict, str, list[str]]:
+def fetch_auctions() -> tuple[list[dict], dict, str, list[str], dict]:
     status, body, probe_url = get_bytes(AUCTION_API, {"page[size]": 1, "page[number]": 1})
     if status != 200:
         raise RuntimeError(f"Treasury schema probe HTTP {status}: {body[:300]!r}")
@@ -83,28 +85,70 @@ def fetch_auctions() -> tuple[list[dict], dict, str, list[str]]:
     date_field = str(schema["date"])
     base = {
         "fields": fields,
-        "filter": f"{date_field}:gte:1979-01-01,{date_field}:lte:{END}",
+        "filter": f"{date_field}:gte:{START},{date_field}:lte:{END}",
         "sort": date_field,
         "page[size]": 1000,
     }
-    rows, urls, digest = [], [probe_url], hashlib.sha256()
-    for page in range(1, 21):
-        params = dict(base, **{"page[number]": page})
-        code, raw, url = get_bytes(AUCTION_API, params)
-        if code != 200:
-            raise RuntimeError(f"Treasury page {page} HTTP {code}: {raw[:300]!r}")
+
+    first_params = dict(base, **{"page[number]": 1})
+    code, first_raw, first_url = get_bytes(AUCTION_API, first_params)
+    if code != 200:
+        raise RuntimeError(f"Treasury page 1 HTTP {code}: {first_raw[:300]!r}")
+    first_payload = json.loads(first_raw.decode("utf-8-sig"))
+    first_meta = first_payload.get("meta", {})
+    try:
+        total_pages = int(first_meta.get("total-pages", first_meta.get("total_pages", 0)))
+        total_count = int(first_meta.get("total-count", first_meta.get("total_count", -1)))
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError(f"Treasury pagination metadata is invalid: {first_meta}") from exc
+    if total_pages < 1 or total_count < 0:
+        raise RuntimeError(f"Treasury pagination metadata is incomplete: {first_meta}")
+    if total_pages > 20:
+        raise RuntimeError(f"Treasury pagination requires {total_pages} pages; bounded maximum is 20")
+
+    rows: list[dict] = []
+    urls = [probe_url]
+    digest = hashlib.sha256()
+    page_counts: list[int] = []
+    for page in range(1, total_pages + 1):
+        if page == 1:
+            page_code, raw, url = code, first_raw, first_url
+            payload = first_payload
+        else:
+            params = dict(base, **{"page[number]": page})
+            page_code, raw, url = get_bytes(AUCTION_API, params)
+            if page_code != 200:
+                raise RuntimeError(f"Treasury page {page} HTTP {page_code}: {raw[:300]!r}")
+            payload = json.loads(raw.decode("utf-8-sig"))
+
+        meta = payload.get("meta", {})
+        try:
+            page_total = int(meta.get("total-pages", meta.get("total_pages", -1)))
+        except (TypeError, ValueError):
+            page_total = -1
+        if page_total != total_pages:
+            raise RuntimeError(f"Treasury pagination changed on page {page}: expected {total_pages}, received {page_total}")
+
+        batch = payload.get("data", [])
+        if not isinstance(batch, list):
+            raise RuntimeError(f"Treasury page {page} has no data array")
+        if page < total_pages and len(batch) != 1000:
+            raise RuntimeError(f"Treasury page {page} is unexpectedly short: {len(batch)} rows")
+        rows.extend(batch)
         digest.update(raw)
         urls.append(url)
-        batch = json.loads(raw.decode("utf-8-sig")).get("data", [])
-        if not batch:
-            break
-        rows.extend(batch)
-        if len(batch) < 1000:
-            break
-    else:
-        raise RuntimeError("Treasury pagination exceeded 20 pages")
-    return rows, schema, digest.hexdigest(), urls
+        page_counts.append(len(batch))
 
+    if len(rows) != total_count:
+        raise RuntimeError(f"Treasury pagination incomplete: expected {total_count} rows, retrieved {len(rows)}")
+    pagination = {
+        "total_pages": total_pages,
+        "expected_total_count": total_count,
+        "retrieved_row_count": len(rows),
+        "page_row_counts": page_counts,
+        "complete": True,
+    }
+    return rows, schema, digest.hexdigest(), urls, pagination
 
 def fetch_fred(series_id: str) -> tuple[dict[str, float], str, str]:
     code, raw, url = get_bytes(FRED_CSV, {"id": series_id, "cosd": START, "coed": END})
@@ -128,16 +172,38 @@ def fetch_fred(series_id: str) -> tuple[dict[str, float], str, str]:
     return values, hashlib.sha256(raw).hexdigest(), url
 
 
-def normalize(rows: list[dict], schema: dict) -> tuple[list[dict], int, int]:
-    output, seen_nominal, seen_valid, nominal, valid = [], set(), set(), 0, 0
+def normalize(rows: list[dict], schema: dict) -> tuple[list[dict], dict]:
+    yes_values = {"yes", "true", "1", "y"}
+    no_values = {"no", "false", "0", "n"}
+    records: dict[tuple[str, str], dict] = {}
+    duplicate_rows = 0
+    conflicting_keys: set[tuple[str, str]] = set()
+    unclassified_security_rows = 0
+    excluded_non_nominal_rows = 0
+
     for row in rows:
-        typ = str(row.get(schema["type"], "")).lower().strip()
-        desc = str(row.get(schema["description"], "")).lower() if schema["description"] else ""
-        flag = str(row.get(schema["inflation_flag"], "")).lower() if schema["inflation_flag"] else ""
-        if not (typ.startswith("note") or typ.startswith("bond")):
+        security_type = str(row.get(schema["type"], "")).lower().strip()
+        if security_type not in {"note", "bond"}:
             continue
-        if "tips" in desc or "inflation" in desc or flag in {"true", "1", "yes", "y"}:
+
+        description = str(row.get(schema["description"], "")).lower() if schema.get("description") else ""
+        inflation_raw = str(row.get(schema["inflation_flag"], "")).lower().strip()
+        floating_raw = str(row.get(schema["floating_flag"], "")).lower().strip()
+
+        # Explicit source flags govern classification; descriptions are retained
+        # for auditability but never substitute for missing/ambiguous flags.
+        if inflation_raw in yes_values or floating_raw in yes_values:
+            excluded_non_nominal_rows += 1
             continue
+        if inflation_raw not in no_values or floating_raw not in no_values:
+            unclassified_security_rows += 1
+            continue
+        if ("tips" in description or "inflation-protected" in description) or (
+            "floating rate" in description and floating_raw in no_values
+        ):
+            unclassified_security_rows += 1
+            continue
+
         term = maturity_years(row.get(schema["term"]))
         if term is None:
             continue
@@ -147,24 +213,40 @@ def normalize(rows: list[dict], schema: dict) -> tuple[list[dict], int, int]:
             continue
         if not START <= day <= END:
             continue
+
         cusip = str(row.get(schema["cusip"], "")).strip()
         if not cusip:
             continue
-        key = (cusip, day)
-        if key not in seen_nominal:
-            nominal += 1
-            seen_nominal.add(key)
         try:
             btc = float(str(row.get(schema["bid_to_cover"], "")).replace(",", ""))
-        except ValueError:
-            continue
-        if not math.isfinite(btc) or btc <= 0 or key in seen_valid:
-            continue
-        valid += 1
-        seen_valid.add(key)
-        output.append({"date": day, "term": term, "btc": btc, "cusip": cusip})
-    return sorted(output, key=lambda x: (x["date"], x["term"])), nominal, valid
+        except (TypeError, ValueError):
+            btc = None
+        if btc is not None and (not math.isfinite(btc) or btc <= 0):
+            btc = None
 
+        key = (cusip, day)
+        candidate = {"date": day, "term": term, "btc": btc, "cusip": cusip}
+        if key in records:
+            duplicate_rows += 1
+            if records[key] != candidate:
+                conflicting_keys.add(key)
+            continue
+        records[key] = candidate
+
+    events = [
+        value for key, value in records.items()
+        if key not in conflicting_keys and value["btc"] is not None
+    ]
+    events.sort(key=lambda x: (x["date"], x["term"], x["cusip"]))
+    stats = {
+        "nominal_candidates": len(records),
+        "positive_bid_to_cover_rows": sum(value["btc"] is not None for value in records.values()),
+        "duplicate_rows": duplicate_rows,
+        "conflicting_duplicate_keys": len(conflicting_keys),
+        "unclassified_security_rows": unclassified_security_rows,
+        "excluded_non_nominal_rows": excluded_non_nominal_rows,
+    }
+    return events, stats
 
 def run() -> dict:
     result = {
@@ -185,17 +267,24 @@ def run() -> dict:
         "errors": [],
     }
     try:
-        raw_rows, schema, auction_hash, urls = fetch_auctions()
-        events, nominal, valid = normalize(raw_rows, schema)
+        raw_rows, schema, auction_hash, urls, pagination = fetch_auctions()
+        events, auction_stats = normalize(raw_rows, schema)
+        nominal = auction_stats["nominal_candidates"]
+        valid = auction_stats["positive_bid_to_cover_rows"]
         result.update({
             "auction_schema": schema,
             "auction_raw_rows": len(raw_rows),
             "auction_nominal_candidates": nominal,
             "auction_positive_bid_to_cover_rows": valid,
             "auction_positive_bid_to_cover_fraction": valid / nominal if nominal else 0.0,
+            "auction_duplicate_rows": auction_stats["duplicate_rows"],
+            "auction_conflicting_duplicate_keys": auction_stats["conflicting_duplicate_keys"],
+            "auction_unclassified_security_rows": auction_stats["unclassified_security_rows"],
+            "auction_excluded_non_nominal_rows": auction_stats["excluded_non_nominal_rows"],
             "auction_unique_events": len(events),
             "auction_sha256": auction_hash,
             "auction_request_urls": urls,
+            "auction_pagination": pagination,
             "auction_first_date": min((x["date"] for x in events), default=None),
             "auction_last_date": max((x["date"] for x in events), default=None),
         })
@@ -237,6 +326,9 @@ def run() -> dict:
             "four_or_more_maturities_with_25_matched_events_and_1000_yield_observations": len(eligible) >= 4,
             "250_or_more_events_with_same_day_and_five_future_yield_observations": total_matched >= 250,
             "95_percent_or_more_positive_bid_to_cover_values": ratio_fraction >= 0.95,
+            "no_unclassified_nominal_security_rows": result["auction_unclassified_security_rows"] == 0,
+            "no_conflicting_duplicate_event_keys": result["auction_conflicting_duplicate_keys"] == 0,
+            "complete_auction_pagination": result["auction_pagination"]["complete"],
             "common_fred_data_fresh_within_seven_days": fresh_fred,
             "latest_auction_fresh_within_45_days": fresh_auction,
         }
@@ -257,6 +349,12 @@ def run() -> dict:
     return result
 
 
+def execution_exit_code(result: dict) -> int:
+    # A completed but unaccepted source preflight is valid negative feasibility
+    # evidence. A runtime/schema/pagination error is a failed execution.
+    return 0 if result.get("execution_status") == "COMPLETED" else 1
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", required=True)
@@ -272,7 +370,7 @@ def main() -> int:
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as handle:
             handle.write(summary)
     print(summary, flush=True)
-    return 0
+    return execution_exit_code(result)
 
 
 if __name__ == "__main__":
