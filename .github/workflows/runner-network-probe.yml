@@ -62,7 +62,7 @@ jobs:
               sed -n '1,2p' "$RUNNER_TEMP/curl-error.log" || true
             fi
           done <<'ENDPOINTS'
-          GitHub REST API|https://api.github.com/|required
+          GitHub REST API (unauthenticated rate-limited)|https://api.github.com/|optional
           GitHub raw content|https://raw.githubusercontent.com/github/gitignore/main/Python.gitignore|required
           FRED public data portal|https://fred.stlouisfed.org/|optional
           Federal Reserve public site|https://www.federalreserve.gov/|optional
@@ -181,7 +181,7 @@ jobs:
           # delivery formats without building a dataset or fitting a model.
           bls_archive_url="https://www.bls.gov/bls/news-release/jolts.htm"
           bls_archive_file="$RUNNER_TEMP/bls-jolts-archive.html"
-          bls_archive_code="$(curl --http1.1 --location --silent --show-error --connect-timeout 8 --max-time 30 --output "$bls_archive_file" --write-out '%{http_code}' --user-agent 'QFR-JOLTS-source-probe' "$bls_archive_url" 2>"$RUNNER_TEMP/bls-archive-curl-error.log" || true)"
+          bls_archive_code="$(curl --http1.1 --location --silent --show-error --connect-timeout 8 --max-time 30 --output "$bls_archive_file" --write-out '%{http_code}' --user-agent 'QFR research automation (https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH)' "$bls_archive_url" 2>"$RUNNER_TEMP/bls-archive-curl-error.log" || true)"
           if [[ "$bls_archive_code" == "200" ]] && python - "$bls_archive_file" >"$RUNNER_TEMP/bls-archive-parse.txt" <<'PY'
           import sys
           text = open(sys.argv[1], encoding="utf-8", errors="replace").read().lower()
@@ -199,11 +199,11 @@ jobs:
             bls_archive_detail="$(sed -n '1,2p' "$RUNNER_TEMP/bls-archive-curl-error.log" 2>/dev/null || true)"
           fi
           printf '| BLS JOLTS archived-release index | %s | %s |\n' "$bls_archive_code" "$bls_archive_result" | tee -a "$summary"
-          printf '\nBLS archive detail: %s\n' "$bls_archive_detail" >> "$summary"
+          printf '\nBLS archive detail: %s\n' "$bls_archive_detail" | tee -a "$summary"
 
           bls_html_url="https://www.bls.gov/news.release/archives/jolts_02052026.htm"
           bls_html_file="$RUNNER_TEMP/bls-jolts-2025-12.html"
-          bls_html_code="$(curl --http1.1 --location --silent --show-error --connect-timeout 8 --max-time 30 --output "$bls_html_file" --write-out '%{http_code}' --user-agent 'QFR-JOLTS-source-probe' "$bls_html_url" 2>"$RUNNER_TEMP/bls-html-curl-error.log" || true)"
+          bls_html_code="$(curl --http1.1 --location --silent --show-error --connect-timeout 8 --max-time 30 --output "$bls_html_file" --write-out '%{http_code}' --user-agent 'QFR research automation (https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH)' "$bls_html_url" 2>"$RUNNER_TEMP/bls-html-curl-error.log" || true)"
           if [[ "$bls_html_code" == "200" ]] && python - "$bls_html_file" >"$RUNNER_TEMP/bls-html-parse.txt" <<'PY'
           import sys
           text = open(sys.argv[1], encoding="utf-8", errors="replace").read().lower()
@@ -221,7 +221,7 @@ jobs:
             bls_html_detail="$(sed -n '1,2p' "$RUNNER_TEMP/bls-html-curl-error.log" 2>/dev/null || true)"
           fi
           printf '| BLS JOLTS archived HTML release (Dec 2025) | %s | %s |\n' "$bls_html_code" "$bls_html_result" | tee -a "$summary"
-          printf '\nBLS HTML detail: %s\n' "$bls_html_detail" >> "$summary"
+          printf '\nBLS HTML detail: %s\n' "$bls_html_detail" | tee -a "$summary"
 
           # Confirm that both the first archived year and the latest year are
           # retrievable in PDF form. This is format/access validation only;
@@ -231,7 +231,7 @@ jobs:
             url="${item#*|}"
             file="$RUNNER_TEMP/bls-jolts-$label.pdf"
             error_file="$RUNNER_TEMP/bls-jolts-$label-curl-error.log"
-            code="$(curl --http1.1 --location --silent --show-error --connect-timeout 8 --max-time 30 --output "$file" --write-out '%{http_code}' --user-agent 'QFR-JOLTS-source-probe' "$url" 2>"$error_file" || true)"
+            code="$(curl --http1.1 --location --silent --show-error --connect-timeout 8 --max-time 30 --output "$file" --write-out '%{http_code}' --user-agent 'QFR research automation (https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH)' "$url" 2>"$error_file" || true)"
             if [[ "$code" == "200" ]] && python - "$file" >"$RUNNER_TEMP/bls-jolts-$label-parse.txt" <<'PY'
           import os
           import sys
@@ -251,7 +251,7 @@ jobs:
               detail="$(sed -n '1,2p' "$error_file" 2>/dev/null || true)"
             fi
             printf '| BLS JOLTS archived PDF (%s) | %s | %s |\n' "$label" "$code" "$result" | tee -a "$summary"
-            printf '\nBLS PDF %s detail: %s\n' "$label" "$detail" >> "$summary"
+            printf '\nBLS PDF %s detail: %s\n' "$label" "$detail" | tee -a "$summary"
           done
 
           # The BLS news-release archive is blocked from this runner (HTTP 403
@@ -264,7 +264,7 @@ jobs:
             url="${item#*|}"
             file="$RUNNER_TEMP/bls-jt-industry-$label.txt"
             error_file="$RUNNER_TEMP/bls-jt-industry-$label-curl-error.log"
-            code="$(curl --http1.1 --location --silent --show-error --connect-timeout 8 --max-time 30 --output "$file" --write-out '%{http_code}' --user-agent 'QFR-JOLTS-source-probe' "$url" 2>"$error_file" || true)"
+            code="$(curl --http1.1 --location --silent --show-error --connect-timeout 8 --max-time 30 --output "$file" --write-out '%{http_code}' --user-agent 'QFR research automation (https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH)' "$url" 2>"$error_file" || true)"
             if [[ "$code" == "200" ]] && python - "$file" >"$RUNNER_TEMP/bls-jt-industry-$label-parse.txt" <<'PY'
           import sys
           text = open(sys.argv[1], encoding="utf-8", errors="replace").read().lower()
@@ -280,12 +280,12 @@ jobs:
               detail="$(sed -n '1,2p' "$error_file" 2>/dev/null || true)"
             fi
             printf '| BLS JOLTS flat-file metadata (%s host) | %s | %s |\n' "$label" "$code" "$result" | tee -a "$summary"
-            printf '\nBLS metadata %s detail: %s\n' "$label" "$detail" >> "$summary"
+            printf '\nBLS metadata %s detail: %s\n' "$label" "$detail" | tee -a "$summary"
           done
 
           bls_api_file="$RUNNER_TEMP/bls-jolts-api.json"
           bls_api_payload='{"seriesid":["JTU100000000000000QUR","JTU100000000000000LDR"]}'
-          bls_api_code="$(curl --http1.1 --location --silent --show-error --connect-timeout 8 --max-time 30 --output "$bls_api_file" --write-out '%{http_code}' --header 'Content-Type: application/json' --header 'Accept: application/json' --user-agent 'QFR-JOLTS-source-probe' --request POST --data "$bls_api_payload" 'https://api.bls.gov/publicAPI/v2/timeseries/data/' 2>"$RUNNER_TEMP/bls-api-curl-error.log" || true)"
+          bls_api_code="$(curl --http1.1 --location --silent --show-error --connect-timeout 8 --max-time 30 --output "$bls_api_file" --write-out '%{http_code}' --header 'Content-Type: application/json' --header 'Accept: application/json' --user-agent 'QFR research automation (https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH)' --request POST --data "$bls_api_payload" 'https://api.bls.gov/publicAPI/v2/timeseries/data/' 2>"$RUNNER_TEMP/bls-api-curl-error.log" || true)"
           if [[ "$bls_api_code" == "200" ]] && python - "$bls_api_file" >"$RUNNER_TEMP/bls-api-parse.txt" <<'PY'
           import json
           import sys
@@ -311,7 +311,7 @@ jobs:
             bls_api_detail="$(sed -n '1,2p' "$RUNNER_TEMP/bls-api-curl-error.log" 2>/dev/null || true)"
           fi
           printf '| BLS public API (two JOLTS rate series) | %s | %s |\n' "$bls_api_code" "$bls_api_result" | tee -a "$summary"
-          printf '\nBLS API detail: %s\n' "$bls_api_detail" >> "$summary"
+          printf '\nBLS API detail: %s\n' "$bls_api_detail" | tee -a "$summary"
 
           # SEC fair-access policy requires a declared User-Agent with a real
           # contact. Never send a placeholder or fabricated contact identity.
