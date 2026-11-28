@@ -33,6 +33,7 @@ jobs:
           SOURCE_COMMENT_ID: ${{ inputs.source_comment_id }}
           SOURCE_CONTROL_PR: ${{ inputs.source_control_pr }}
           SOURCE_ACTOR: ${{ inputs.source_actor }}
+          SEC_CONTACT_EMAIL: ${{ secrets.QFR_SEC_CONTACT_EMAIL }}
         run: |
           set -euo pipefail
           test "$GITHUB_EVENT_NAME" = "workflow_dispatch"
@@ -174,14 +175,18 @@ jobs:
           printf '| Treasury updated auction API (latest record) | %s | %s |\n' "$auction_code" "$auction_result" | tee -a "$summary"
           printf '\nTreasury auction detail: %s\n' "$auction_detail" >> "$summary"
 
-          # Probe SEC EDGAR's documented public submissions API and its official
-          # full-text search service. The latter is used only for discovery; the
-          # production data contract must not depend on an undocumented endpoint.
-          sec_ua="QFR research automation (https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH)"
-          sec_submissions_url="https://data.sec.gov/submissions/CIK0000320193.json"
-          sec_submissions_file="$RUNNER_TEMP/sec-submissions.json"
-          sec_submissions_code="$(curl --http1.1 --compressed --location --silent --show-error --connect-timeout 8 --max-time 30 --output "$sec_submissions_file" --write-out '%{http_code}' --header "User-Agent: $sec_ua" --header 'Accept-Encoding: gzip, deflate' "$sec_submissions_url" 2>"$RUNNER_TEMP/sec-submissions-curl-error.log" || true)"
-          if [[ "$sec_submissions_code" == "200" ]] && python - "$sec_submissions_file" >"$RUNNER_TEMP/sec-submissions-parse.txt" <<'PY'
+          # SEC fair-access policy requires a declared User-Agent with a real
+          # contact. Never send a placeholder or fabricated contact identity.
+          if [[ -z "${SEC_CONTACT_EMAIL:-}" ]]; then
+            printf '| SEC documented submissions API | n/a | BLOCKED_NO_CONTACT_EMAIL |\n' | tee -a "$summary"
+            printf '| SEC EDGAR full-text discovery | n/a | BLOCKED_NO_CONTACT_EMAIL |\n' | tee -a "$summary"
+            printf '\nSEC discovery was not attempted: configure the repository secret QFR_SEC_CONTACT_EMAIL with an authorized project contact before probing SEC endpoints.\n' >> "$summary"
+          else
+            sec_ua="QFR research automation $SEC_CONTACT_EMAIL"
+            sec_submissions_url="https://data.sec.gov/submissions/CIK0000320193.json"
+            sec_submissions_file="$RUNNER_TEMP/sec-submissions.json"
+            sec_submissions_code="$(curl --http1.1 --compressed --location --silent --show-error --connect-timeout 8 --max-time 30 --output "$sec_submissions_file" --write-out '%{http_code}' --header "User-Agent: $sec_ua" --header 'Accept-Encoding: gzip, deflate' "$sec_submissions_url" 2>"$RUNNER_TEMP/sec-submissions-curl-error.log" || true)"
+            if [[ "$sec_submissions_code" == "200" ]] && python - "$sec_submissions_file" >"$RUNNER_TEMP/sec-submissions-parse.txt" <<'PY'
           import json
           import sys
           from datetime import date
@@ -199,19 +204,19 @@ jobs:
               date.fromisoformat(value)
           print(f"company={payload.get('name','unknown')}; recent_8k={len(eight_k)}; latest_8k={max(eight_k)}")
           PY
-          then
-            sec_submissions_result="PASS"
-            sec_submissions_detail="$(cat "$RUNNER_TEMP/sec-submissions-parse.txt")"
-          else
-            sec_submissions_result="UNAVAILABLE_OR_INVALID"
-            sec_submissions_detail="$(sed -n '1,2p' "$RUNNER_TEMP/sec-submissions-curl-error.log" 2>/dev/null || true)"
-          fi
-          printf '| SEC documented submissions API | %s | %s |\n' "$sec_submissions_code" "$sec_submissions_result" | tee -a "$summary"
-          printf '\nSEC submissions detail: %s\n' "$sec_submissions_detail" >> "$summary"
+            then
+              sec_submissions_result="PASS"
+              sec_submissions_detail="$(cat "$RUNNER_TEMP/sec-submissions-parse.txt")"
+            else
+              sec_submissions_result="UNAVAILABLE_OR_INVALID"
+              sec_submissions_detail="$(sed -n '1,2p' "$RUNNER_TEMP/sec-submissions-curl-error.log" 2>/dev/null || true)"
+            fi
+            printf '| SEC documented submissions API | %s | %s |\n' "$sec_submissions_code" "$sec_submissions_result" | tee -a "$summary"
+            printf '\nSEC submissions detail: %s\n' "$sec_submissions_detail" >> "$summary"
 
-          efts_file="$RUNNER_TEMP/sec-efts-search.json"
-          efts_code="$(curl --http1.1 --compressed --location --silent --show-error --connect-timeout 8 --max-time 45 --output "$efts_file" --write-out '%{http_code}' --header "User-Agent: $sec_ua" --header 'Accept-Encoding: gzip, deflate' --get --data-urlencode 'q="Item 1.05"' --data-urlencode 'forms=8-K' --data-urlencode 'startdt=2023-12-18' --data-urlencode 'enddt=2026-11-28' 'https://efts.sec.gov/LATEST/search-index' 2>"$RUNNER_TEMP/sec-efts-curl-error.log" || true)"
-          if [[ "$efts_code" == "200" ]] && python - "$efts_file" >"$RUNNER_TEMP/sec-efts-parse.txt" <<'PY'
+            efts_file="$RUNNER_TEMP/sec-efts-search.json"
+            efts_code="$(curl --http1.1 --compressed --location --silent --show-error --connect-timeout 8 --max-time 45 --output "$efts_file" --write-out '%{http_code}' --header "User-Agent: $sec_ua" --header 'Accept-Encoding: gzip, deflate' --get --data-urlencode 'q="Item 1.05"' --data-urlencode 'forms=8-K' --data-urlencode 'startdt=2023-12-18' --data-urlencode 'enddt=2026-11-28' 'https://efts.sec.gov/LATEST/search-index' 2>"$RUNNER_TEMP/sec-efts-curl-error.log" || true)"
+            if [[ "$efts_code" == "200" ]] && python - "$efts_file" >"$RUNNER_TEMP/sec-efts-parse.txt" <<'PY'
           import json
           import sys
 
@@ -229,15 +234,16 @@ jobs:
               raise SystemExit(f"no full-text search hits; total={total}")
           print(f"total_documents={total}; first_page_documents={len(hits)}; distinct_accessions_first_page={len(accessions)}")
           PY
-          then
-            efts_result="PASS"
-            efts_detail="$(cat "$RUNNER_TEMP/sec-efts-parse.txt")"
-          else
-            efts_result="UNAVAILABLE_OR_INVALID"
-            efts_detail="$(sed -n '1,2p' "$RUNNER_TEMP/sec-efts-curl-error.log" 2>/dev/null || true)"
+            then
+              efts_result="PASS"
+              efts_detail="$(cat "$RUNNER_TEMP/sec-efts-parse.txt")"
+            else
+              efts_result="UNAVAILABLE_OR_INVALID"
+              efts_detail="$(sed -n '1,2p' "$RUNNER_TEMP/sec-efts-curl-error.log" 2>/dev/null || true)"
+            fi
+            printf '| SEC EDGAR full-text Item 1.05 discovery | %s | %s |\n' "$efts_code" "$efts_result" | tee -a "$summary"
+            printf '\nSEC full-text discovery detail: %s\n' "$efts_detail" >> "$summary"
           fi
-          printf '| SEC EDGAR full-text Item 1.05 discovery | %s | %s |\n' "$efts_code" "$efts_result" | tee -a "$summary"
-          printf '\nSEC full-text discovery detail: %s\n' "$efts_detail" >> "$summary"
 
           printf '\nRequired GitHub endpoint failures: %s\n\nThis is a connectivity check only; it does not validate any particular dataset, history, schema or API route.\n' "$required_failures" >> "$summary"
           cat "$summary" >> "$GITHUB_STEP_SUMMARY"
