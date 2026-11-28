@@ -68,6 +68,47 @@ jobs:
           European Central Bank public site|https://www.ecb.europa.eu/|optional
           World Bank public API|https://api.worldbank.org/v2/|optional
           ENDPOINTS
+          # The generic FRED portal probe previously failed with an HTTP/2
+          # stream error. Test the exact public CSV route with HTTP/1.1, the
+          # transport used by Python urllib in the research preflight.
+          fred_url="https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2&cosd=2000-01-01&coed=2026-11-27"
+          fred_file="$RUNNER_TEMP/fred-dgs2.csv"
+          fred_code="$(curl --http1.1 --location --silent --show-error --connect-timeout 8 --max-time 60 --output "$fred_file" --write-out '%{http_code}' --user-agent 'QFR-fred-csv-probe' "$fred_url" 2>"$RUNNER_TEMP/fred-curl-error.log" || true)"
+          if [[ "$fred_code" == "200" ]] && python - "$fred_file" >"$RUNNER_TEMP/fred-parse.txt" <<'PY'
+          import csv
+          import sys
+          from datetime import date
+
+          path = sys.argv[1]
+          with open(path, newline="", encoding="utf-8-sig") as handle:
+              reader = csv.reader(handle)
+              header = next(reader, None)
+              if not header or len(header) < 2 or header[1].strip() != "DGS2":
+                  raise SystemExit("invalid CSV header")
+              observations = []
+              for row in reader:
+                  if len(row) < 2 or not row[1].strip() or row[1].strip() == ".":
+                      continue
+                  try:
+                      date.fromisoformat(row[0].strip())
+                      float(row[1])
+                  except ValueError:
+                      continue
+                  observations.append(row[0].strip())
+          if len(observations) < 1000:
+              raise SystemExit(f"insufficient valid observations: {len(observations)}")
+          print(f"{len(observations)} valid observations; {observations[0]} through {observations[-1]}")
+          PY
+          then
+            fred_result="PASS"
+            fred_detail="$(cat "$RUNNER_TEMP/fred-parse.txt")"
+          else
+            fred_result="UNAVAILABLE_OR_INVALID"
+            fred_detail="$(sed -n '1,2p' "$RUNNER_TEMP/fred-curl-error.log" 2>/dev/null || true)"
+          fi
+          printf '| FRED DGS2 historical CSV (HTTP/1.1) | %s | %s |\n' "$fred_code" "$fred_result" | tee -a "$summary"
+          printf '\nFRED DGS2 detail: %s\n' "$fred_detail" >> "$summary"
+
 
           printf '\nRequired GitHub endpoint failures: %s\n\nThis is a connectivity check only; it does not validate any particular dataset, history, schema or API route.\n' "$required_failures" >> "$summary"
           cat "$summary" >> "$GITHUB_STEP_SUMMARY"
