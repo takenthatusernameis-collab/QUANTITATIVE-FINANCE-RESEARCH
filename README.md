@@ -118,20 +118,18 @@ This catches missing admission artifacts and incomplete timeboxes in CI; it does
 
 ## Adaptive execution and real repository commits
 
-### Authenticated ChatGPT-to-GitHub Actions dispatch
+### Current mainline state — prompt-only snapshot
 
-The normal agent-initiated on-demand dispatch route is the authenticated **control-PR comment bridge**, not a human UI click. The live control surface is [draft PR #15](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/pull/15); keep it open and in draft, and never merge it. The listener lives on `main` in `.github/workflows/chatgpt-control-pr-dispatch.yml`.
+**Verified at commit [7401154251afb0cbe8ef0820b0c0829189e27ae8](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/7401154251afb0cbe8ef0820b0c0829189e27ae8), 2026-11-28T11:50:13Z.** The commit message is "Keep only the wake-up prompt". It intentionally reduced the tracked mainline tree to `README.md` only, removing 300 tracked files: 50 workflow files, 60 research files, 189 reports/manifests and one dispatch-guide document. The complete preceding tree remains available as read-only Git history at parent commit [09b3befb8ca0faf4f245c4d14dd45d7449326dc5](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/09b3befb8ca0faf4f245c4d14dd45d7449326dc5).
 
-Exact allowlisted full-comment commands:
-- `/qfr-probe-dispatch-bridge` — dispatches a harmless no-op probe.
+Operational consequences:
 
-The bridge accepts only `issue_comment: created` on PR #15, the verified comment author `takenthatusernameis-collab`, and exact full-body equality. It maps commands to fixed workflow filenames; it accepts no free-form inputs. The bridge uses only `actions: write` and `pull-requests: write`, passes the comment ID, control PR and actor as workflow inputs, and adds a `github-actions[bot]` rocket reaction after a successful dispatch so redelivery of the same comment becomes a no-op. It has a PR-level concurrency lock.
+- Current `main` contains no `.github/workflows/`, research modules, tests, preregistrations, registry, reports, manifests or dispatch guide. No GitHub Actions workflow can currently be triggered from this default-branch tree.
+- Draft control PR [#15](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/pull/15) remains open, but its `issue_comment` listener was removed from `main`. The control-PR comment bridge is therefore unavailable. Do not post `/qfr-probe-dispatch-bridge` expecting a dispatch. Direct `workflow_dispatch` is also unavailable while no target workflow exists on `main`.
+- The last pre-deletion admission-guard run, [#46141490112](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46141490112), failed at the step checking that every research workflow has the atomic admission gate. An earlier pass, [#46136813459](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46136813459), predates later failing runs and does not clear them. Current-main CI status is **UNVERIFIED** because the guard workflow itself is no longer present.
+- Prior experiments and their run artifacts remain historical evidence in Git history; they are not current-main files. Preserve their original scope, provenance and dispositions. Do not claim that their old code or workflows are executable from current `main`.
+- Preserve the one-file prompt-only state by default. Do not restore the deleted tree or recreate the dispatch bridge merely to revive old automation. If a new research objective is worth admitting, create only the complete, difficulty-timeboxed atomic unit it requires (preregistration, implementation, deterministic tests, least-privilege workflow, registry entry and evidence/report outputs), validate it, and use the exact research-admission commit gate. Reassess the need for an on-demand runner at that time.
 
-The listener does not checkout code, use `pull_request_target`, inspect or execute the control PR head, or interpolate comment text into shell source. GitHub executes the listener from the default branch. The target research workflow receives an internal `workflow_dispatch` event from `GITHUB_TOKEN`, runs on `main`, and records the originating comment metadata and exact source SHA. The target workflow's existing admission gate and scientific acceptance criteria remain intact.
-
-**Verified 2026-11-27:** harmless probe [#46066689151](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46066689151) and bridge [#46066680693](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46066680693) succeeded.
-
-Direct `workflow_dispatch` remains available as an owner-controlled break-glass path. It is not the normal agent procedure. If the bridge fails, inspect the bridge job and API response, repair the actual cause or implement a materially different authorized route; do not make a human UI click the default contingency. See [the full bridge operating guide](docs/CHATGPT-CONTROL-PR-DISPATCH.md).
 
 ## Deadline-aware direct-agent recovery
 
@@ -168,7 +166,7 @@ Direct `workflow_dispatch` remains available as an owner-controlled break-glass 
 
 Maintain compact, durable research records as actual output requires. Give each hypothesis a stable ID, mechanism, novelty rationale, specification, data scope, related work, run/commit references and disposition. Distinguish IDEA, FEASIBILITY_CHECKED, IMPLEMENTING, IMPLEMENTATION_READY, IMPLEMENTATION_INCOMPLETE, IMPLEMENTATION_TIMEOUT, BACKTESTED, ROBUSTNESS_TESTED, INDEPENDENTLY_VALIDATED, REJECTED and INCONCLUSIVE. Rank only comparable candidates; disclose net returns/CAGR, Sharpe, Sortino, maximum drawdown, Calmar, turnover, sample size, costs, benchmark, out-of-sample evidence and confidence. Keep rejected work searchable; do not hide weak results or combine incomparable tests into a misleading score.
 
-Every wake-up appends one unique UTC-timestamped session report, for example reports/sessions/YYYY-MM-DD/YYYY-MM-DDTHHMMSSZ_session-ID.md. Never silently overwrite. Record objective/workstream, hypotheses explored, actual research and experiments, results, failures and alternatives attempted, files/commit SHAs, tests and run IDs, DAILY KPI status, next action, and effort spent on research versus operations. Separate CLAIMED, VERIFIED and UNVERIFIED facts. Extract reusable lessons; do not create documentation or workflows merely to show activity.
+When a research-artifact tree is active, every wake-up appends one unique UTC-timestamped session report, for example reports/sessions/YYYY-MM-DD/YYYY-MM-DDTHHMMSSZ_session-ID.md. Never silently overwrite. Record objective/workstream, hypotheses explored, actual research and experiments, results, failures and alternatives attempted, files/commit SHAs, tests and run IDs, DAILY KPI status, next action, and effort spent on research versus operations. Separate CLAIMED, VERIFIED and UNVERIFIED facts. Extract reusable lessons; do not create documentation or workflows merely to show activity. **Prompt-only exception:** while main intentionally contains only this README, do not recreate deleted report/registry files or append run logs to the prompt merely to satisfy the journal rule; provide the complete end-of-session digest in the conversation. Resume durable session reports only when a new research-artifact tree is deliberately admitted.
 
 ## Non-negotiable boundaries
 
