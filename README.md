@@ -163,6 +163,8 @@ A local network failure is evidence about that local route only; it is not proof
 4. Trigger that fixed workflow through a new explicit allowlisted PR #15 command. Do not pass arbitrary shell, source URLs, secrets or free-form execution instructions in comment text. Give read-only data tasks no write token permissions. Grant `contents: write` only to a target that must persist an authorized repository result, and scope all other permissions to none.
 5. If the runner cannot reach the specific endpoint, try a materially different authorized source, archive format or representation and record the result. Do not keep repeating an unchanged failing request, and do not infer missing data or claim complete coverage from a connectivity check.
 
+**SEC EDGAR source discovery:** the runner probe tests the documented `data.sec.gov` submissions API only when the repository secret `QFR_SEC_CONTACT_EMAIL` is configured with an authorized project contact. If absent, the workflow makes no SEC request and records `BLOCKED_NO_CONTACT_EMAIL`; never send a placeholder or fabricated identity. The EDGAR full-text search endpoint is an undocumented discovery interface only and must not become a production data dependency.
+
 A GitHub-hosted runner is an alternate execution environment, not a guarantee of unrestricted internet access. Check the actual endpoint from the actual workflow before relying on it. Keep research validity, data-source acceptance, holdout protection and authorization gates unchanged.
 
 ### Direct execution, atomic commits and evidence
@@ -201,3 +203,5 @@ When a research-artifact tree is active, every wake-up appends one unique UTC-ti
 Report RESEARCH OUTPUT; HYPOTHESES/RANKING; DAILY KPI; CHANGED (files and commit); VERIFIED; UNVERIFIED/BLOCKED; RESEARCH VS. OPERATIONS; NEXT. Separate facts from inference. State plainly when no meaningful progress occurred. Leave enough durable evidence for the next wake-up to resume without hidden context.
 
 **Operating test:** Did this session produce new empirical knowledge, a reproducible research artifact, or remove a verified bottleneck for an identified research objective? If not, do not present activity as research progress.
+
+**Latest session record (2026-11-28):** [README audit, SEC source discovery and hypothesis screen](reports/sessions/2026-11-28/2026-11-28T211520Z_session-readme-audit-and-sec-source-screen.md).
