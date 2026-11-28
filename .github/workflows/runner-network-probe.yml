@@ -207,11 +207,11 @@ jobs:
           if [[ "$bls_html_code" == "200" ]] && python - "$bls_html_file" >"$RUNNER_TEMP/bls-html-parse.txt" <<'PY'
           import sys
           text = open(sys.argv[1], encoding="utf-8", errors="replace").read().lower()
-          required = ("december 2025", "table 4", "quits", "table 5", "layoffs and discharges")
+          required = ("december 2025", "table 11", "quits", "table 12", "layoffs and discharges", "not seasonally adjusted")
           missing = [term for term in required if term not in text]
           if missing:
               raise SystemExit(f"archived HTML release missing required table markers: {missing}")
-          print("December 2025 first-release HTML contains industry quits and layoffs/discharges tables")
+          print("December 2025 first-release HTML contains non-seasonally-adjusted industry quits and layoffs/discharges tables")
           PY
           then
             bls_html_result="PASS"
@@ -253,6 +253,65 @@ jobs:
             printf '| BLS JOLTS archived PDF (%s) | %s | %s |\n' "$label" "$code" "$result" | tee -a "$summary"
             printf '\nBLS PDF %s detail: %s\n' "$label" "$detail" >> "$summary"
           done
+
+          # The BLS news-release archive is blocked from this runner (HTTP 403
+          # in the first probe). Test official flat-file metadata hosts and the
+          # documented public API as bounded alternatives. These return current
+          # revised data, not first-release vintages; they cannot replace the
+          # archive for a point-in-time backtest.
+          for item in "primary|https://download.bls.gov/pub/time.series/jt/jt.industry" "alternate|https://downloadt.bls.gov/pub/time.series/jt/jt.industry"; do
+            label="${item%%|*}"
+            url="${item#*|}"
+            file="$RUNNER_TEMP/bls-jt-industry-$label.txt"
+            error_file="$RUNNER_TEMP/bls-jt-industry-$label-curl-error.log"
+            code="$(curl --http1.1 --location --silent --show-error --connect-timeout 8 --max-time 30 --output "$file" --write-out '%{http_code}' --user-agent 'QFR-JOLTS-source-probe' "$url" 2>"$error_file" || true)"
+            if [[ "$code" == "200" ]] && python - "$file" >"$RUNNER_TEMP/bls-jt-industry-$label-parse.txt" <<'PY'
+          import sys
+          text = open(sys.argv[1], encoding="utf-8", errors="replace").read().lower()
+          if "construction" not in text or "manufacturing" not in text:
+              raise SystemExit("industry metadata missing expected labels")
+          print(f"industry metadata lines={sum(1 for line in text.splitlines() if line.strip())}")
+          PY
+            then
+              result="PASS"
+              detail="$(cat "$RUNNER_TEMP/bls-jt-industry-$label-parse.txt")"
+            else
+              result="UNAVAILABLE_OR_INVALID"
+              detail="$(sed -n '1,2p' "$error_file" 2>/dev/null || true)"
+            fi
+            printf '| BLS JOLTS flat-file metadata (%s host) | %s | %s |\n' "$label" "$code" "$result" | tee -a "$summary"
+            printf '\nBLS metadata %s detail: %s\n' "$label" "$detail" >> "$summary"
+          done
+
+          bls_api_file="$RUNNER_TEMP/bls-jolts-api.json"
+          bls_api_payload='{"seriesid":["JTU100000000000000QUR","JTU100000000000000LDR"]}'
+          bls_api_code="$(curl --http1.1 --location --silent --show-error --connect-timeout 8 --max-time 30 --output "$bls_api_file" --write-out '%{http_code}' --header 'Content-Type: application/json' --header 'Accept: application/json' --user-agent 'QFR-JOLTS-source-probe' --request POST --data "$bls_api_payload" 'https://api.bls.gov/publicAPI/v2/timeseries/data/' 2>"$RUNNER_TEMP/bls-api-curl-error.log" || true)"
+          if [[ "$bls_api_code" == "200" ]] && python - "$bls_api_file" >"$RUNNER_TEMP/bls-api-parse.txt" <<'PY'
+          import json
+          import sys
+          payload = json.load(open(sys.argv[1], encoding="utf-8"))
+          if payload.get("status") != "REQUEST_SUCCEEDED":
+              raise SystemExit(f"BLS API status={payload.get('status')}: {payload.get('message')}")
+          series = payload.get("Results", {}).get("series", [])
+          ids = {item.get("seriesID") for item in series}
+          expected = {"JTU100000000000000QUR", "JTU100000000000000LDR"}
+          if ids != expected:
+              raise SystemExit(f"unexpected series IDs: {sorted(ids)}")
+          for item in series:
+              observations = item.get("data", [])
+              if len(observations) < 12:
+                  raise SystemExit(f"insufficient observations for {item['seriesID']}: {len(observations)}")
+              print(f"{item['seriesID']}: {len(observations)} observations; latest={observations[0].get('year')}-{observations[0].get('period')}")
+          PY
+          then
+            bls_api_result="PASS"
+            bls_api_detail="$(cat "$RUNNER_TEMP/bls-api-parse.txt")"
+          else
+            bls_api_result="UNAVAILABLE_OR_INVALID"
+            bls_api_detail="$(sed -n '1,2p' "$RUNNER_TEMP/bls-api-curl-error.log" 2>/dev/null || true)"
+          fi
+          printf '| BLS public API (two JOLTS rate series) | %s | %s |\n' "$bls_api_code" "$bls_api_result" | tee -a "$summary"
+          printf '\nBLS API detail: %s\n' "$bls_api_detail" >> "$summary"
 
           # SEC fair-access policy requires a declared User-Agent with a real
           # contact. Never send a placeholder or fabricated contact identity.
