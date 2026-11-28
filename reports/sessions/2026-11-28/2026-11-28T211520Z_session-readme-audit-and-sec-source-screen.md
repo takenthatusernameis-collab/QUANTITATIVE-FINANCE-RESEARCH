@@ -115,3 +115,13 @@ There were 261 executions dated 2026-11-28 before this session: 94 successful, 1
 4. Only then admit a new hypothesis with a frozen difficulty-adjusted timebox, broad evidence-based universe, chronological validation and untouched test data.
 
 **Research versus operations:** no new backtest was run because the daily KPI had already been met. This session removed a verified SEC-access safety bottleneck and preserved the evidence needed to decide whether the candidate can be pursued. No live trading, paid data acquisition, credentials, capital deployment or strategy promotion occurred.
+
+
+## Post-commit verification
+
+The README update triggered the repository admission guard on the exact final README commit `ab5cd46461373906b563b6d2b0022f74d2ced6b2`.
+
+- [Admission guard run 46190772047](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46190772047): **success**.
+- `RESEARCH_ADMISSION_GUARD=PASS`.
+- All **29 deterministic tests** passed, including preregistration/timebox validation, research-workflow admission-gate checks, term-spread sample/causality checks and Treasury-source preflight checks.
+- The report and README link were retrieved again after commit; the session record is present on `main`.
