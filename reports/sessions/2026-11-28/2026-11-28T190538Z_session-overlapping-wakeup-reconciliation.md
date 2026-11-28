@@ -39,3 +39,8 @@ No research workflow was dispatched. No source was fetched again. No hypothesis 
 At the next non-overlapping wake-up, discover materially distinct, asset-agnostic quantitative mechanisms and inspect prior repository history before selecting one. Verify source semantics, coverage and access before implementation. Freeze a new hypothesis identity, difficulty tier, exact UTC start, cycle cap, separate implementation/conclusion deadlines and falsification gates before any substantive source-preflight or model work. Do not revive either closed hypothesis or manufacture a second backtest merely to repeat today's quota.
 
 No live orders, capital deployment or strategy promotion.
+
+
+## Recovery note — Git Data tree construction
+
+During report persistence, the first tree write mistakenly used the session-directory tree as the repository root. The resulting intermediate commit \`4da6740f\` briefly exposed an incomplete root tree. This was detected immediately by re-reading the root contents. A forward-only recovery commit, \`aca1e43f\`, rebuilt the tree from the verified full root tree of the preceding intact commit and retained this report. The final root was re-read and confirmed to contain \`.github/\`, \`README.md\`, \`reports/\` and \`research/\`; the research directory and registry were also re-fetched successfully. No force-push or history rewrite was used. The restored commit's admission-guard workflow [46179522918](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46179522918) completed successfully.
