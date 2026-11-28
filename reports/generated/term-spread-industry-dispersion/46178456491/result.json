@@ -1,0 +1,178 @@
+{
+  "acceptance_checks": {
+    "at_least_5000_daily_industry_rows_since_1990": true,
+    "at_least_5000_overlapping_dates": true,
+    "at_least_95_percent_of_industry_dates_have_45_valid_portfolios": true,
+    "exactly_49_industry_columns": true,
+    "industry_data_fresh_within_120_days": true,
+    "treasury_data_fresh_within_7_days": true,
+    "treasury_overlap_at_least_95_percent": true
+  },
+  "backtest_status": "COMPLETED",
+  "coverage": {
+    "industry_rows_since_1990": 9254,
+    "latest_industry_age_days": 59,
+    "latest_treasury_age_days": 1,
+    "median_valid_portfolios": 49,
+    "minimum_valid_portfolios": 49,
+    "overlap_dates": 9179,
+    "portfolio_count": 49,
+    "treasury_overlap_fraction": 0.9918953965852604,
+    "valid_coverage_fraction": 1.0
+  },
+  "decision_criteria": {
+    "standardized_term_spread_volatility_coefficient_positive": false,
+    "test_block_bootstrap_ci_strictly_positive": false,
+    "test_rmse_improvement_at_least_1_percent": false,
+    "validation_rmse_improvement_at_least_1_percent": false
+  },
+  "disposition": "REJECTED \u2014 frozen forecasting specification",
+  "errors": [],
+  "execution_status": "COMPLETED",
+  "hypothesis_id": "QFR-2026-11-28-TERM-SPREAD-VOL-INDUSTRY-DISPERSION-01",
+  "inference": {
+    "block_length": 20,
+    "ci95_high": 0.0005821978927527247,
+    "ci95_low": -0.00018203011039657634,
+    "mean_test_baseline_minus_augmented_squared_error": 0.00018207492881673233,
+    "replications": 2000,
+    "standardized_term_spread_volatility_coefficient": -0.005666689450442624
+  },
+  "limitations": [
+    "The portfolio source is a reconstructed current vintage; historical portfolio returns may be revised by the provider.",
+    "The 49 portfolios are a broad industry-return panel, not individual security returns.",
+    "This is a forecast test, not a trading strategy or profitability claim."
+  ],
+  "metrics": {
+    "test": {
+      "augmented_oos_r2_vs_train_mean": 0.5967171183471611,
+      "augmented_rmse": 0.41968719479651084,
+      "baseline_rmse": 0.419904056190198,
+      "rmse_improvement_fraction": 0.0005164546293140448
+    },
+    "train": {
+      "augmented_rmse": 0.3664450185060796,
+      "baseline_rmse": 0.3664774702146931,
+      "rmse_improvement_fraction": 8.855035097943276e-05
+    },
+    "validation": {
+      "augmented_rmse": 0.38466373670780063,
+      "baseline_rmse": 0.38462996437294633,
+      "rmse_improvement_fraction": -8.780474217440215e-05
+    }
+  },
+  "retrieved_at_utc": "2026-11-28T18:55:42+00:00",
+  "sample_counts": {
+    "test": 1575,
+    "train": 4511,
+    "validation": 1574
+  },
+  "sample_dates": {
+    "test": {
+      "first": "2019-05-21",
+      "last": "2026-09-23"
+    },
+    "train": {
+      "first": "1990-02-14",
+      "last": "2011-12-30"
+    },
+    "validation": {
+      "first": "2012-01-10",
+      "last": "2019-05-13"
+    }
+  },
+  "source_acceptance": "ACCEPTED",
+  "source_commit_sha": "e83a5a30e6df68c868d9f8e95768c37b9c05a189",
+  "sources": {
+    "french_archive_size_bytes": 4177116,
+    "french_first_date_since_1990": "1990-01-02",
+    "french_last_date": "2026-09-30",
+    "french_rows_since_1990": 9254,
+    "french_sha256": "b9d36d571e968d71f7b03207e7fed6398554f953719b8c1bf3ee3ad8d00e7520",
+    "french_url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/49_Industry_Portfolios_daily_CSV.zip",
+    "treasury_first_date": "1990-01-02",
+    "treasury_last_date": "2026-11-27",
+    "treasury_observations": 9232,
+    "treasury_urls": [
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=1990",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=1991",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=1992",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=1993",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=1994",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=1995",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=1996",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=1997",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=1998",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=1999",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2000",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2001",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2002",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2003",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2004",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2005",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2006",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2007",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2008",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2009",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2010",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2011",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2012",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2013",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2014",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2015",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2016",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2017",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2018",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2019",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2020",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2021",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2022",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2023",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2024",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2025",
+      "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2026"
+    ],
+    "treasury_year_count": 37,
+    "treasury_year_sha256": {
+      "1990": "ec40b9d57b235792dca7a4ddeb5f4b527abc2bbf47fd924896738396179d5d80",
+      "1991": "448877255dc67f4a7a0f63eb2979e362bf10637bfb5918219c4a0ee59fa2b3f4",
+      "1992": "672deeab3c9a2fb17b2029be0ae5cce55727ad5c977ca56d048ff697cdeae418",
+      "1993": "9459fa59cb6d32ea57f8cc12e599e505d07a05091a1b343bb8aa99a1fa90cec5",
+      "1994": "ada450e5d7ba9737885d7ff382176087b60eeffa7cb42d51c2f028ecb3b7bf2f",
+      "1995": "533a9007b4b989e3eea0edade544793d2ae054b5e277d727ee6ec456712f3c68",
+      "1996": "192a354c17f975abcf171c196f57850b25e1ddac250beed0b3aaf5be3b1bc856",
+      "1997": "efc3d7cad3e7d81937721a7f2cce0cc7a8b8a21a2d2b612f86bbf93127e3e883",
+      "1998": "4ede3174aff153ced4c598fcec19bfd4d111d54c58867376c78720d5bfa58b18",
+      "1999": "e2b4b0564f5341b58b86cd6f5f60c7df3d53c18f12465ccbee192a55c12f89a4",
+      "2000": "49148c0f24b6369c46f01a2b257d054754f38ec07e4ff55f850a57de042bae13",
+      "2001": "74d9d43e3c18ea8c5b5d982af0915838610c629c134d9f68a6b8c75b77cd9ed8",
+      "2002": "b0fb75f9518b1e532a80399517ad0a8fe37be7d7bf695a0b1df3d59d17099140",
+      "2003": "edf7e4bf55cf4da2fa47de0f723dea651a244e87fb144a84c2166d58ca86c125",
+      "2004": "55f37b701b14dd6fb99f1f82e0fc407d0656a95334a5e726bd3d3b2130b4ce42",
+      "2005": "81919802bea40c30c8d94d2fe8075a6bb77c5abbaf98494664ce980568ebdf44",
+      "2006": "3054dcc9c3590b51eb311ae83594706ad2b26f6eccb7131e1eb30110b979c952",
+      "2007": "74adc613cc492db832e2118a474cf65f32f44e5d93a83c962f819d97d67208c2",
+      "2008": "17ac41c802820f774da7f57f602507346d26b82b5090fd014cefc4873b0d4bcd",
+      "2009": "e2039e041f1ab783ac80594454c6a771c14ac420215010794c32584aba28d750",
+      "2010": "a275a44424ada02fb0fdb24c6e59b1ba5b194e7bcefea17a0ca9f56a813dee4d",
+      "2011": "41f77f7b282430277dd2d0edd1d2c1393f42c0314b69f0e1c8362ad64805bf80",
+      "2012": "25c35a86264bdfdc26f52aeba4c289458b461442bd7036c74de44d147c39b79f",
+      "2013": "2676d5dcd4fefaed2f0bd48169fe6c5882ce71b1c3465abee447213cf86b52c1",
+      "2014": "8aacd19132ac1e2c44fb6b1cbc559d505f12cb11b4a86d84b2efda72432eea20",
+      "2015": "af59c97c0f3ccbf64d8aa68675018dc9d81e4f2dd7d319d60f146ba98484eecf",
+      "2016": "a136c9ea06acaf74db125799e3948c4c16d7fe9687acc60598478ca30ac116fb",
+      "2017": "512db913daef493a21642ef3cc70918fd5137d5e636cae02bc2dcd0725d30477",
+      "2018": "534cf2b710c3fd221a73d5f8e14ff897f4db0edb52dbc848567d6a62e0e87111",
+      "2019": "5088734bc7b38ad543b3c45ad188d3e075f8caecbf03adfdcf56bccfacc80b2b",
+      "2020": "ae880a1fbf370d0cfb230bf9b4498da8b9e67776226def1deaee17727a0ab549",
+      "2021": "cc55b210a9cde6933595b263a5e1e444fb137065c6f406178cfa2e0d4cfc52db",
+      "2022": "5c4ce694d8e1904685ef70b4b78259e53ec76812dcef3e734b1202d2eb719476",
+      "2023": "9e493916f373a6a80a7d8e649e96781489582884572baa5cfd9041dc004d2e48",
+      "2024": "863995755c368407d6c3f0f86c583dee8d8cda2472cba9749077bf0ed9146711",
+      "2025": "022d2dc0091860e054d057839a7aa3a38a7af15fcf3465b9e1c1bcadfdeaf92b",
+      "2026": "748f0217211390ec2450e17ee23931485ad867fd6e01ac51738c16d2ebeaa1ba"
+    }
+  },
+  "workflow_run_attempt": 1,
+  "workflow_run_id": 46178456491
+}
