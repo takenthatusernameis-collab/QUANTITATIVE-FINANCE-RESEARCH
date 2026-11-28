@@ -1,0 +1,37 @@
+name: Research admission guard
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'research/**'
+      - 'README.md'
+      - '.github/workflows/research-admission-guard.yml'
+  pull_request:
+    paths:
+      - 'research/**'
+      - 'README.md'
+      - '.github/workflows/research-admission-guard.yml'
+
+permissions: {}
+
+jobs:
+  admission-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the exact triggering commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run structural admission and deterministic tests
+        run: |
+          set -euo pipefail
+          python research/admission_guard.py --root .
+          python -m unittest discover -s research -p 'test_*.py' -v

@@ -1,0 +1,74 @@
+{
+  "hypothesis_id": "QFR-2026-11-28-TREASURY-AUCTION-DEMAND-YIELD-VOL-01",
+  "run_id": 46155952373,
+  "source_commit_sha": "112465d558f0f7202ff1241cba743022b6315048",
+  "artifact_id": 15267777775,
+  "artifact_sha256": "e9600ef80afef40aee1a06bac98c16facd1f3d66a01c70a94588be5d0e6978be",
+  "retrieved_at_utc": "2026-11-28T14:41:34+00:00",
+  "execution_status": "COMPLETED",
+  "source_acceptance": "NOT_ACCEPTED",
+  "auction": {
+    "endpoint": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query",
+    "raw_rows": 7905,
+    "pagination": {
+      "complete": true,
+      "pages": 8,
+      "expected_total_count": 7905,
+      "page_row_counts": [
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        905
+      ]
+    },
+    "nominal_candidates": 1636,
+    "unique_events": 1635,
+    "positive_bid_to_cover_rows": 1635,
+    "positive_bid_to_cover_fraction": 0.9993887530562348,
+    "duplicate_rows": 0,
+    "conflicting_duplicate_keys": 0,
+    "unclassified_security_rows": 0,
+    "excluded_non_nominal_rows": 413,
+    "first_date": "2000-01-26",
+    "last_date": "2026-10-08",
+    "sha256": "48c1f36bd3400b67b257db367aae2878d971b8d5b80660dd5adf13acc00acb64"
+  },
+  "fred": {
+    "endpoint": "https://fred.stlouisfed.org/graph/fredgraph.csv",
+    "timeout_seconds": 60,
+    "series": {
+      "DGS2": "read operation timed out",
+      "DGS3": "read operation timed out",
+      "DGS5": "read operation timed out",
+      "DGS7": "read operation timed out",
+      "DGS10": "read operation timed out",
+      "DGS20": "read operation timed out",
+      "DGS30": "read operation timed out"
+    },
+    "eligible_maturities": [],
+    "matched_events": 0,
+    "common_latest_date": null
+  },
+  "acceptance_checks": {
+    "four_or_more_maturities_with_25_matched_events_and_1000_yield_observations": false,
+    "250_or_more_events_with_same_day_and_five_future_yield_observations": false,
+    "95_percent_or_more_positive_bid_to_cover_values": true,
+    "no_unclassified_nominal_security_rows": true,
+    "no_conflicting_duplicate_event_keys": true,
+    "complete_auction_pagination": true,
+    "common_fred_data_fresh_within_seven_days": false,
+    "latest_auction_fresh_within_45_days": false
+  },
+  "alternate_route_diagnostics": {
+    "runner_probe_run_id": 46153712371,
+    "fred_exact_csv_http1_1": "HTTP 000; curl timed out after 60002 ms with 0 bytes received",
+    "treasury_daily_par_yield_xml_2026": "HTTP 200; 227 XML entries; first-entry fields included BC_2YEAR, BC_3YEAR, BC_5YEAR, BC_7YEAR, BC_10YEAR, BC_20YEAR and BC_30YEAR",
+    "treasury_updated_auctions_v2": "HTTP 200; 20-record sample; newest displayed auction date 2026-11-25; required identity, original maturity, bid-to-cover and TIPS/FRN flags were present in sampled records",
+    "qualification": "Connectivity and sample diagnostics only; neither alternate source route has passed historical coverage, full pagination, overlap reconciliation or source acceptance."
+  },
+  "interpretation": "Source-feasibility failure only. No model was implemented and no empirical performance result was produced. Do not infer a performance NO-GO."
+}

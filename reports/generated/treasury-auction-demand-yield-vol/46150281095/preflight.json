@@ -1,0 +1,30 @@
+{
+  "auction_api": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query",
+  "errors": [
+    "ValueError: Cannot reliably identify and exclude inflation-protected securities"
+  ],
+  "execution_status": "ERROR",
+  "fred_csv": "https://fred.stlouisfed.org/graph/fredgraph.csv",
+  "hypothesis_id": "QFR-2026-11-28-TREASURY-AUCTION-DEMAND-YIELD-VOL-01",
+  "limitations": [
+    "The legacy Treasury auction endpoint is used for long history; the replacement table's historical backfill is incomplete.",
+    "Only metadata and SHA-256 hashes are retained; raw market data is not committed.",
+    "The Treasury endpoint does not expose historical vintages, so revisions cannot be reconstructed independently.",
+    "Constant-maturity yields are maturity-bucket proxies, not the specific auctioned security's secondary-market yield."
+  ],
+  "maturity_series": {
+    "10": "DGS10",
+    "2": "DGS2",
+    "20": "DGS20",
+    "3": "DGS3",
+    "30": "DGS30",
+    "5": "DGS5",
+    "7": "DGS7"
+  },
+  "retrieved_at_utc": "2026-11-28T13:34:30+00:00",
+  "source_acceptance": "NOT_ACCEPTED",
+  "window": {
+    "end": "2026-11-27",
+    "start": "2000-01-01"
+  }
+}
