@@ -11,7 +11,7 @@ BUDGETS = {"LOW": (2, 2), "MEDIUM": (4, 5), "HIGH": (8, 10)}
 
 
 def _field(text: str, label: str) -> str | None:
-    pattern = rf"^\s*{re.escape(label)}\s*:\s*(.*?)\s*$"
+    pattern = rf"^\s*(?:\\*\\*)?{re.escape(label)}\s*:\s*(?:\\*\\*)?\s*(.*?)\s*$"
     match = re.search(pattern, text, flags=re.MULTILINE | re.IGNORECASE)
     return match.group(1).strip().strip(chr(96)) if match else None
 
@@ -23,7 +23,6 @@ def _utc(value: str) -> datetime | None:
         return datetime.fromisoformat(value[:-1] + "+00:00").astimezone(timezone.utc)
     except ValueError:
         return None
-
 
 
 def _validate_research_workflow_gates(root: Path) -> list[str]:

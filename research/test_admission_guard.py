@@ -49,6 +49,22 @@ class AdmissionGuardTests(unittest.TestCase):
         self.assertTrue(any("missing exact Timebox start" in error for error in errors))
 
 
+    def test_bold_markdown_preregistration_labels_are_supported(self):
+        prereg = VALID_PREREG
+        for label in (
+            "Hypothesis ID",
+            "Preregistration frozen (UTC)",
+            "Difficulty",
+            "Difficulty rationale",
+            "Timebox start (UTC)",
+            "Maximum substantive cycles",
+            "Implementation deadline (UTC)",
+            "Final research conclusion deadline (UTC)",
+            "Expiry rule",
+        ):
+            prereg = prereg.replace(f"{label}:", f"**{label}:**")
+        self.assertEqual(validate_repo(self.make_repo(prereg)), [])
+
     def test_research_push_workflow_requires_exact_admission_prefix(self):
         root = self.make_repo(include_module=False)
         workflows = root / ".github" / "workflows"

@@ -100,8 +100,29 @@ Support this frozen forecast specification only if every condition holds:
 
 If the sources are accepted and the minimum sample is met but any support criterion fails, reject this specification as REJECTED. No cosmetic retuning under this hypothesis ID. A supported forecast signal is not a profitable trading strategy and cannot be promoted to live use.
 
+## Empirical result and disposition — 2026-11-28
+
+**Disposition: REJECTED — frozen forecasting specification.** The source gates passed and the preregistered real-data forecast test completed, but none of the four support criteria passed. This is a rejection of this frozen forecast specification, not evidence that a tradable strategy is profitable or unprofitable.
+
+- Exact-commit workflow run: [46178456491](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46178456491), source commit `e83a5a30e6df68c868d9f8e95768c37b9c05a189`.
+- Industry data: 9,254 daily observations, 49 value-weighted industry portfolios, 1990-01-02 through 2026-09-30. At least 45 portfolios were valid on 100% of dates.
+- Treasury data: 37 year-partitioned official XML responses, 9,232 valid spread observations, 1990-01-02 through 2026-11-27.
+- Overlap: 9,179 dates, 99.1895% of industry dates. All frozen source-acceptance checks passed.
+- Chronological sample: 4,511 train, 1,574 validation and 1,575 untouched test observations.
+
+| Metric | Validation | Test |
+|---|---:|---:|
+| Baseline RMSE | 0.384630 | 0.419904 |
+| Augmented RMSE | 0.384664 | 0.419687 |
+| RMSE improvement | -0.0088% | +0.0516% |
+| Required improvement | 1.0% | 1.0% |
+
+The test paired moving-block bootstrap 95% interval for baseline-minus-augmented squared error was [-0.000182, +0.000582], crossing zero. The standardized term-spread-volatility coefficient was -0.005667, opposite the preregistered positive direction. The test improvement was far below the frozen 1% threshold and validation was marginally worse.
+
+All four support criteria failed. The preregistered rule therefore rejects this specification. No parameter tuning, feature search, alternate split or retest is authorized under this hypothesis ID. The French portfolio archive is a reconstructed current vintage, so historical values may be revised; the 49 portfolios are industry portfolios, not individual securities. This was a forecast test, not a trading strategy or PnL study.
+
 ## Expiry and current stage
 
 At expiry, publish the strongest defensible conclusion. Source failure or unresolved execution is INCONCLUSIVE/INFEASIBLE, never a performance NO-GO. No empirical result was inspected before this preregistration was frozen.
 
-**Current stage:** ADMITTED — awaiting the first exact-commit GitHub-hosted-runner execution.
+**Current stage:** CLOSED — REJECTED (frozen forecasting specification). No strategy or profitability conclusion.
