@@ -65,6 +65,19 @@ If a required field or gate fails, do not implement the model. Diagnose the exac
 - If the sample minimum is met but any support criterion fails, reject this specification as REJECTED. No cosmetic retuning under this hypothesis ID.
 - If the source or implementation gates remain unresolved at expiry, use INCONCLUSIVE/INFEASIBLE, not a performance rejection.
 
+## Final source-feasibility disposition — 2026-11-28
+
+**Disposition: INCONCLUSIVE/INFEASIBLE for this frozen source design.** This is not a performance NO-GO and does not falsify the economic mechanism.
+
+- Post-repair source-preflight run [46155952373](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46155952373) completed successfully against exact source commit `112465d558f0f7202ff1241cba743022b6315048`. All 14 deterministic preflight tests passed.
+- The legacy Treasury auction endpoint returned 7,905 rows over eight complete pages, 1,635 unique nominal note/bond events, a 99.9389% positive bid-to-cover fraction, zero conflicting duplicate keys and zero unclassified nominal-security rows. Its latest accepted auction date was 2026-10-08, 51 calendar days before retrieval, so the frozen 45-day freshness gate failed.
+- All seven FRED series (DGS2, DGS3, DGS5, DGS7, DGS10, DGS20 and DGS30) timed out at the 60-second request bound. An independent GitHub-hosted runner probe of the exact DGS2 CSV URL over HTTP/1.1 also timed out after 60,002 ms with zero bytes received. Do not repeat this unchanged route.
+- The runner probe [46153712371](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46153712371) did establish that Treasury's daily par-yield XML endpoint returned HTTP 200 with 227 observations for 2026, and the updated Treasury Securities Auctions v2 API returned HTTP 200 with a 20-record recent sample through 2026-11-25. Those are connectivity/sample diagnostics only; full historical yield coverage, full updated-auction pagination and overlap reconciliation were not established.
+- The complete source manifest is preserved in [preflight-summary.json](../reports/generated/treasury-auction-demand-yield-vol/46155952373/preflight-summary.json); the original full workflow artifact is available from the run for 30 days.
+- No forecasting model was implemented and no empirical backtest or performance result was produced.
+
+Any attempt to continue the same economic question using Treasury's XML yield curve and updated auctions API changes the frozen source design. Admit it under a new hypothesis/experiment ID and a fresh difficulty-adjusted timebox; do not silently amend or reset this preregistration.
+
 ## Current stage
 
-PREREGISTERED; source preflight is the first substantive cycle. No model has been implemented and no empirical result has been inspected under this hypothesis ID.
+CLOSED — INCONCLUSIVE/INFEASIBLE (source design). No model implementation, empirical backtest or performance conclusion.
