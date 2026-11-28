@@ -1,0 +1,78 @@
+name: GitHub runner outbound connectivity probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_comment_id:
+        description: "Originating control-PR comment ID"
+        required: true
+        type: string
+      source_control_pr:
+        description: "Exact control PR number"
+        required: true
+        type: string
+      source_actor:
+        description: "Verified command author"
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: qfr-runner-network-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Check bounded HTTPS egress from the GitHub-hosted runner
+        env:
+          SOURCE_COMMENT_ID: ${{ inputs.source_comment_id }}
+          SOURCE_CONTROL_PR: ${{ inputs.source_control_pr }}
+          SOURCE_ACTOR: ${{ inputs.source_actor }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = "workflow_dispatch"
+          test "$GITHUB_REF" = "refs/heads/main"
+          test -n "$SOURCE_COMMENT_ID"
+          test "$SOURCE_CONTROL_PR" = "15"
+          test "$SOURCE_ACTOR" = "takenthatusernameis-collab"
+
+          summary="$RUNNER_TEMP/network-probe-summary.md"
+          printf '# GitHub-hosted runner egress probe\n\n- Run: %s\n- Source SHA: %s\n- Control PR: %s\n- Comment: %s\n- Actor: %s\n\n| Endpoint | HTTP | Result |\n|---|---:|---|\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" "$SOURCE_CONTROL_PR" "$SOURCE_COMMENT_ID" "$SOURCE_ACTOR" > "$summary"
+
+          required_failures=0
+          while IFS='|' read -r label url required; do
+            [ -n "$label" ] || continue
+            code="$(curl --location --silent --show-error --connect-timeout 8 --max-time 20 --retry 1 --retry-delay 1 --output /dev/null --write-out '%{http_code}' --user-agent 'QFR-runner-egress-probe' "$url" 2>"$RUNNER_TEMP/curl-error.log" || true)"
+            if [[ "$code" =~ ^[23][0-9][0-9]$ ]]; then
+              result="PASS"
+            else
+              result="UNAVAILABLE"
+              if [ "$required" = "required" ]; then
+                required_failures=$((required_failures + 1))
+              fi
+            fi
+            printf '| %s | %s | %s |\n' "$label" "$code" "$result" | tee -a "$summary"
+            if [ "$result" = "UNAVAILABLE" ]; then
+              sed -n '1,2p' "$RUNNER_TEMP/curl-error.log" || true
+            fi
+          done <<'ENDPOINTS'
+          GitHub REST API|https://api.github.com/|required
+          GitHub raw content|https://raw.githubusercontent.com/github/gitignore/main/Python.gitignore|required
+          FRED public data portal|https://fred.stlouisfed.org/|optional
+          Federal Reserve public site|https://www.federalreserve.gov/|optional
+          European Central Bank public site|https://www.ecb.europa.eu/|optional
+          World Bank public API|https://api.worldbank.org/v2/|optional
+          ENDPOINTS
+
+          printf '\nRequired GitHub endpoint failures: %s\n\nThis is a connectivity check only; it does not validate any particular dataset, history, schema or API route.\n' "$required_failures" >> "$summary"
+          cat "$summary" >> "$GITHUB_STEP_SUMMARY"
+          echo "RUNNER_EGRESS_PROBE run=$GITHUB_RUN_ID sha=$GITHUB_SHA required_failures=$required_failures"
+          if [ "$required_failures" -gt 0 ]; then
+            echo "GitHub runner platform egress check failed."
+            exit 1
+          fi
