@@ -25,10 +25,32 @@ def _utc(value: str) -> datetime | None:
         return None
 
 
+
+def _validate_research_workflow_gates(root: Path) -> list[str]:
+    """Require the exact admission prefix on push workflows triggered by research files."""
+    workflow_dir = root / ".github" / "workflows"
+    if not workflow_dir.exists():
+        return []
+    errors: list[str] = []
+    required_gate = "startsWith(github.event.head_commit.message, '[QFR-ADMIT] research:')"
+    for path in sorted([*workflow_dir.glob("*.yml"), *workflow_dir.glob("*.yaml")]):
+        if path.name == "research-admission-guard.yml":
+            continue
+        text = path.read_text(encoding="utf-8")
+        has_push_trigger = re.search(r"(?m)^\s{0,2}push\s*:", text) is not None
+        has_research_path = re.search(r"(?m)^\s*-\s*['\"]?research/", text) is not None
+        if has_push_trigger and has_research_path and required_gate not in text:
+            errors.append(
+                f"{path}: research push workflow must require the exact "
+                "[QFR-ADMIT] research: commit-subject prefix"
+            )
+    return errors
+
+
 def validate_repo(root: str | Path) -> list[str]:
     root = Path(root)
     research = root / "research"
-    errors: list[str] = []
+    errors: list[str] = _validate_research_workflow_gates(root)
     if not research.exists():
         return errors
 
