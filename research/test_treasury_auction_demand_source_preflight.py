@@ -6,12 +6,64 @@ from research.treasury_auction_demand_source_preflight import (
     choose_schema,
     execution_exit_code,
     fetch_auctions,
+    fetch_fred,
+    get_bytes,
     normalize,
+    FRED_CSV,
+    FRED_TIMEOUT_SECONDS,
+    START,
+    END,
     parse_maturity_years,
 )
 
 
 class TreasurySourcePreflightTests(unittest.TestCase):
+    def test_get_bytes_honors_explicit_timeout(self):
+        from unittest.mock import MagicMock
+
+        response = MagicMock()
+        response.__enter__.return_value.status = 200
+        response.__enter__.return_value.read.return_value = b"ok"
+        with patch(
+            "research.treasury_auction_demand_source_preflight.urlopen",
+            return_value=response,
+        ) as opener:
+            status, body, _ = get_bytes("https://example.invalid/data", timeout_seconds=60)
+        self.assertEqual(status, 200)
+        self.assertEqual(body, b"ok")
+        self.assertEqual(opener.call_args.kwargs["timeout"], 60)
+
+    def test_fred_fetch_uses_60_second_timeout_and_preserves_valid_rows(self):
+        raw = (
+            b"observation_date,DGS2\\n"
+            b"2000-01-03,6.38\\n"
+            b"2000-01-04,\\n"
+            b"2000-01-05,6.37\\n"
+        )
+        with patch(
+            "research.treasury_auction_demand_source_preflight.get_bytes",
+            return_value=(200, raw, "fred-url"),
+        ) as getter:
+            values, digest, url = fetch_fred("DGS2")
+        getter.assert_called_once_with(
+            FRED_CSV,
+            {"id": "DGS2", "cosd": START, "coed": END},
+            timeout_seconds=FRED_TIMEOUT_SECONDS,
+        )
+        self.assertEqual(FRED_TIMEOUT_SECONDS, 60)
+        self.assertEqual(values, {"2000-01-03": 6.38, "2000-01-05": 6.37})
+        self.assertEqual(len(digest), 64)
+        self.assertEqual(url, "fred-url")
+
+    def test_fred_fetch_rejects_mismatched_series_header(self):
+        raw = b"observation_date,DGS10\\n2000-01-03,6.38\\n"
+        with patch(
+            "research.treasury_auction_demand_source_preflight.get_bytes",
+            return_value=(200, raw, "fred-url"),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "invalid CSV header"):
+                fetch_fred("DGS2")
+
     def test_standard_original_maturities_map_to_daily_series(self):
         for value, expected in (
             ("2-Year", 2), ("3-Year Note", 3), ("5-Year", 5),
