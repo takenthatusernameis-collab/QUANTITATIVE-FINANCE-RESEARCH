@@ -111,3 +111,11 @@ The PR #15 dispatch bridge succeeded for each probe. No research workflow was di
 Do not admit or backtest the JOLTS idea using current-vintage API data as if it were point-in-time. Reconsider only if a reproducible runner-accessible first-release archive route is established. Otherwise, stop spending cycles on this blocked source and screen a materially different data domain. Do not reopen either closed hypothesis or change its frozen specification.
 
 Research output this session was a source-feasibility result and an explicit infeasibility boundary, not a completed empirical test. Operations removed a verified runner-probe false-failure condition and preserved the evidence.
+
+
+## Post-commit verification
+
+- Session artifact commit: [`ebcdaba24f0ef9905b62b3354512126f44e1636b`](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/ebcdaba24f0ef9905b62b3354512126f44e1636b). The README first line was fetched and verified as the exact directive; the registry IDEA row and this report were fetched from `main`.
+- Research admission guard [46197866843](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46197866843): **success**; structural admission checks and deterministic tests passed.
+- Push-triggered term-spread workflow [46197866854](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46197866854): **skipped** because this documentation commit did not have the required `[QFR-ADMIT] research:` prefix. Its backtest and evidence-persistence jobs were skipped; no unadmitted backtest ran.
+- Final repository inspection: zero active Actions runs, zero open standalone issues, and PR #15 remains the only open item (draft control PR).
