@@ -1,0 +1,91 @@
+name: Treasury auction-demand source preflight
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'research/PREREGISTERED-QFR-2026-11-28-TREASURY-AUCTION-DEMAND-YIELD-VOL-01.md'
+      - 'research/treasury_auction_demand_source_preflight.py'
+      - 'research/test_treasury_auction_demand_source_preflight.py'
+      - '.github/workflows/treasury-auction-demand-source-preflight.yml'
+
+permissions: {}
+
+concurrency:
+  group: qfr-treasury-auction-demand-source-preflight
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      source_acceptance: ${{ steps.run.outputs.source_acceptance }}
+    steps:
+      - name: Check out the exact triggering commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run deterministic tests before source retrieval
+        run: |
+          set -euo pipefail
+          python -m unittest research.test_treasury_auction_demand_source_preflight -v
+      - name: Execute bounded public-source preflight
+        id: run
+        run: |
+          set -euo pipefail
+          python research/treasury_auction_demand_source_preflight.py --output "$RUNNER_TEMP/preflight.json"
+          status="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["source_acceptance"])' "$RUNNER_TEMP/preflight.json")"
+          echo "source_acceptance=$status" >> "$GITHUB_OUTPUT"
+      - name: Upload source-preflight manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: treasury-auction-source-preflight-${{ github.run_id }}
+          path: ${{ runner.temp }}/preflight.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  persist-evidence:
+    needs: preflight
+    if: needs.preflight.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Check out the exact source commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Download the verified preflight manifest
+        uses: actions/download-artifact@v4
+        with:
+          name: treasury-auction-source-preflight-${{ github.run_id }}
+          path: ${{ runner.temp }}/preflight
+      - name: Persist only the metadata manifest with a fast-forward check
+        env:
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          output="reports/generated/treasury-auction-demand-yield-vol/$RUN_ID/preflight.json"
+          mkdir -p "$(dirname "$output")"
+          cp "$RUNNER_TEMP/preflight/preflight.json" "$output"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          current_main="$(git rev-parse origin/main)"
+          if [ "$current_main" != "$GITHUB_SHA" ]; then
+            echo "Main advanced after this run started; evidence remains in the workflow artifact and no branch update was attempted."
+            exit 0
+          fi
+          git add "$output"
+          git commit -m "QFR evidence: Treasury auction source preflight run $RUN_ID"
+          git push origin HEAD:main
