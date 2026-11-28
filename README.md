@@ -1,3 +1,5 @@
+COMMIT TO REPOSITORY THE PENDING TASK
+
 # Quantitative Finance Research Factory — Wake-up Contract
 
 > This README is the single, self-contained bootstrap and operating contract for every scheduled agent wake-up. Do not make useful work depend on missing architecture documents.
@@ -204,4 +206,4 @@ Report RESEARCH OUTPUT; HYPOTHESES/RANKING; DAILY KPI; CHANGED (files and commit
 
 **Operating test:** Did this session produce new empirical knowledge, a reproducible research artifact, or remove a verified bottleneck for an identified research objective? If not, do not present activity as research progress.
 
-**Latest session record (2026-11-28):** [README audit, SEC source discovery and hypothesis screen](reports/sessions/2026-11-28/2026-11-28T211520Z_session-readme-audit-and-sec-source-screen.md).
+**Latest session record (2026-11-28):** [JOLTS labor-turnover source screen and runner fallback](reports/sessions/2026-11-28/2026-11-28T222354Z_session-jolts-source-screen.md).
