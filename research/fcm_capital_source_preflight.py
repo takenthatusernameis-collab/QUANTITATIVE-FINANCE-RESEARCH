@@ -16,8 +16,6 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin
 from urllib.request import Request, urlopen
 
-from openpyxl import load_workbook
-from pypdf import PdfReader
 
 SOURCE_SCREEN_ID = "QFR-2026-11-29-FCM-CAPITAL-BUFFER-SOURCE-PREFLIGHT"
 CURRENT_URL = "https://www.cftc.gov/MarketReports/financialfcmdata/index.htm"
@@ -164,6 +162,7 @@ def find_column(headers: list[str], tokens: tuple[str, ...]) -> int | None:
 
 
 def inspect_excel(body: bytes) -> dict:
+    from openpyxl import load_workbook
     if not body.startswith(b"PK"):
         raise ValueError("Excel download lacks XLSX ZIP signature")
     wb = load_workbook(io.BytesIO(body), read_only=True, data_only=True)
@@ -238,6 +237,7 @@ def parse_pdf_date(text: str, label: str) -> str | None:
 
 
 def inspect_pdf(body: bytes) -> tuple[dict, str]:
+    from pypdf import PdfReader
     if not body.startswith(b"%PDF"):
         raise ValueError("PDF download lacks PDF signature")
     reader = PdfReader(io.BytesIO(body), strict=False)

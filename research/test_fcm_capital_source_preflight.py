@@ -1,6 +1,9 @@
 import io
 import unittest
-from openpyxl import Workbook
+try:
+    from openpyxl import Workbook
+except ImportError:
+    Workbook = None
 
 from research.fcm_capital_source_preflight import (
     compare_panels, coverage_summary, execution_exit_code, expected_months,
@@ -41,6 +44,7 @@ class FCMSourcePreflightTests(unittest.TestCase):
         self.assertFalse(summary["all_month_slots_present"])
         self.assertFalse(summary["all_report_dates_have_pdf_and_excel"])
 
+    @unittest.skipIf(Workbook is None, "openpyxl is installed by the task-specific source-preflight workflow")
     def test_inspect_excel_finds_header_and_firm_rows(self):
         wb = Workbook()
         ws = wb.active
@@ -70,6 +74,15 @@ class FCMSourcePreflightTests(unittest.TestCase):
         self.assertEqual(result[0]["additions"], 1)
         self.assertEqual(result[0]["deletions"], 1)
         self.assertEqual(result[0]["entity_continuity_status"], "NOT_ESTABLISHED_WITHOUT_STABLE_IDENTIFIER")
+
+    def test_bridge_and_workflow_have_fixed_provenance(self):
+        from pathlib import Path
+        bridge = Path(".github/workflows/chatgpt-control-pr-dispatch.yml").read_text(encoding="utf-8")
+        workflow = Path(".github/workflows/fcm-capital-source-preflight.yml").read_text(encoding="utf-8")
+        self.assertIn("/qfr-preflight-fcm-capital-source", bridge)
+        self.assertIn('workflow_id="fcm-capital-source-preflight.yml"', bridge)
+        self.assertIn('test "$SOURCE_SHA" = "$GITHUB_SHA"', workflow)
+        self.assertIn("source_acceptance", workflow)
 
     def test_completed_nonacceptance_is_not_an_execution_error(self):
         self.assertEqual(execution_exit_code({"execution_status": "COMPLETED", "source_acceptance": "NOT_ACCEPTED"}), 0)
