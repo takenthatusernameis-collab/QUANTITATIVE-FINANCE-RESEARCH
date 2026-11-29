@@ -3,6 +3,7 @@ import unittest
 from treasury_tga_parser_revalidation import (
     parse_pdf_table_ii_totals,
     summarize_api_category_rows,
+    pdf_discloses_detail_nonadditivity,
 )
 
 
@@ -22,6 +23,14 @@ class TreasuryTgaParserRevalidationTests(unittest.TestCase):
             parse_pdf_table_ii_totals("Total Deposits $ 100"),
             {"deposits": None, "withdrawals": None},
         )
+
+    def test_detects_treasury_detail_nonadditivity_disclosure(self):
+        self.assertTrue(
+            pdf_discloses_detail_nonadditivity(
+                "(Detail, rounded in millions, may not add to totals)"
+            )
+        )
+        self.assertFalse(pdf_discloses_detail_nonadditivity("Detail is rounded in millions."))
 
     def test_api_category_summary_preserves_negative_and_duplicate_category_rows(self):
         rows = [

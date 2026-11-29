@@ -59,6 +59,16 @@ def parse_pdf_table_ii_totals(*texts: str) -> dict:
     return result
 
 
+def pdf_discloses_detail_nonadditivity(*texts: str) -> bool:
+    """Detect the Treasury PDF's explicit warning that rounded detail may not add to totals."""
+    normalized = re.sub(r"\s+", " ", "\n".join(texts))
+    return bool(re.search(
+        r"detail,?\s*rounded in millions,?\s*may not add to totals",
+        normalized,
+        flags=re.IGNORECASE,
+    ))
+
+
 def summarize_api_category_rows(rows: list[dict]) -> dict:
     """Summarize current API detail rows using the legacy pilot's inclusion rules."""
     totals = {"deposits": 0.0, "withdrawals": 0.0}
@@ -169,7 +179,7 @@ def run_revalidation(artifact_zip: Path, source_commit_sha: str, workflow_run_id
             raise ValueError("Pinned manifest workflow run ID does not match")
         if manifest.get("source_commit_sha") != EXPECTED_SOURCE_COMMIT_SHA:
             raise ValueError("Pinned manifest source commit does not match")
-        if manifest.get("summary", {}).get("records_count") != EXPECTED_STATEMENT_COUNT:
+        if len(manifest.get("records", [])) != EXPECTED_STATEMENT_COUNT:
             raise ValueError("Pinned manifest statement count does not match")
         if manifest.get("execution_status") != "COMPLETED":
             raise ValueError("Pinned full-history source run did not complete")
@@ -289,9 +299,12 @@ def run_revalidation(artifact_zip: Path, source_commit_sha: str, workflow_run_id
                     "api_detail_today_totals_usd_millions": api_totals,
                     "api_minus_pdf_usd_millions": differences,
                     "api_detail": api_detail,
+                    "api_table_i_table_ii_reconciliation": reconciliation,
+                    "pdf_discloses_detail_nonadditivity": pdf_discloses_detail_nonadditivity(layout_text, plain_text),
                     "interpretation": (
-                        "Current API detail rows do not reconcile to the published PDF Table II totals. "
-                        "Category rows are preserved for investigation; no tolerance was widened and no source vintage is inferred."
+                        "Current API category-detail sums differ from the published PDF Table II aggregate totals. "
+                        "The PDF itself warns that rounded detail may not add to totals; this is a plausible explanation, "
+                        "not proof of the exact cause. No tolerance was widened and no source vintage is inferred."
                     ),
                 }
 
@@ -326,7 +339,7 @@ def run_revalidation(artifact_zip: Path, source_commit_sha: str, workflow_run_id
                 "status": "PASSED" if parser_pass else "FAILED",
                 "dates": parser_results,
             },
-            "legacy_api_pdf_detail_discrepancies": discrepancy_results,
+            "legacy_api_detail_vs_pdf_published_totals": discrepancy_results,
             "unchanged_source_acceptance_gates": [
                 "No authoritative archive-wide first-release or revision-history contract has been established.",
                 "Five historical PDFs lack the following-business-day 4 p.m. availability note: 2011-12-23, 2011-12-27, 2012-01-30, 2012-01-31 and 2012-04-27.",
@@ -359,7 +372,7 @@ def main() -> int:
     print("parser_revalidation=" + result["parser_revalidation"]["status"])
     for day, item in result["parser_revalidation"]["dates"].items():
         print(f"{day}: passed={item['passed']} extraction_mode={item['extraction_mode']}")
-    for day, item in result["legacy_api_pdf_detail_discrepancies"].items():
+    for day, item in result["legacy_api_detail_vs_pdf_published_totals"].items():
         print(
             f"{day}: PDF={item['pdf_table_ii_today_totals_usd_millions']} "
             f"API={item['api_detail_today_totals_usd_millions']} "
