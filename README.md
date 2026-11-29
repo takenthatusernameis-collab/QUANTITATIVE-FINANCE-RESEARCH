@@ -140,6 +140,7 @@ The active implementation is `research/admission_guard.py`, invoked by `.github/
 | `/qfr-extract-tga-pdf-full-history` | `treasury-tga-pdf-vintage-pilot.yml` | One-time bounded full-history audit of every dated PDF plus paginated Table II API data; persists metadata/hash evidence only and does not establish first-release status or revision history |
 | `/qfr-revalidate-tga-parser-dates` | `treasury-tga-parser-revalidation.yml` | Replays the five parser-affected historical PDFs from the pinned full-history artifact, verifies PDF hashes and API balance/flow reconciliation, and reports the two legacy API/PDF detail discrepancies without redownloading the archive |
 | `/qfr-preflight-tri-party-repo-source` | `tri-party-repo-source-preflight.yml` | Bounded read-only inspection of both official pre-/post-November-2025 workbooks; records XLSX hashes, sheet structure and date coverage without accepting source vintage or revisions |
+| `/qfr-preflight-fcm-capital-source` | `fcm-capital-source-preflight.yml` | Bounded CFTC FCM source audit: monthly listing coverage, eight cross-era PDF/XLSX samples, schema/firm-panel changes and publication-time evidence; no model or backtest |
 
 The Tri-Party/GCF target is a structural source screen only: even a successful download and workbook parse must remain `source_acceptance=NOT_ACCEPTED` until the reporting break, field semantics, release timing, revision/vintage status and target alignment are independently reviewed.
 
