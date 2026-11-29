@@ -31,8 +31,8 @@ Cboe explains that notional value is execution price multiplied by shares traded
 - Source commit executed: `e805fd8598dc36283dad09eb9ac9413ad1ac2b66`
 - Both `preflight` and `persist-evidence` jobs completed successfully.
 - Deterministic source-preflight tests: 10 passed.
-- Metadata-only artifact: [15324911683](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46298366298/artifacts/15324911683)
-- Durable manifest: [preflight.json](../generated/cboe-market-volume-source-preflight/46298366298/preflight.json)
+- Metadata-only artifact: [15324911683](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46298366298/artifacts/15324911683) (SHA-256: `e41b44e0f41f3c31dbe4c2ce45c7eff4576c9b13bc9eba67f237255f3b430a5e`)
+- Durable manifest: [preflight.json](../../generated/cboe-market-volume-source-preflight/46298366298/preflight.json)
 - Evidence commit: [82423b0](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/82423b0f57f01b7052452c6f1e01c7902d5a2d08)
 
 Structural findings:
