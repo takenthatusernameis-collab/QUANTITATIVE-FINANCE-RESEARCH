@@ -146,6 +146,8 @@ The Tri-Party/GCF target is a structural source screen only: even a successful d
 
 The Cboe market-volume target is also a structural source screen only: successful downloads and arithmetic checks do not establish historical first-publication times, revision/vintage policy, stable participant identity or target-series alignment. The parser recognizes explicit TRF labels and the documented legacy market-center codes D, DQ, DN and DB; the complete participant taxonomy still requires continuity review. Keep `source_acceptance=NOT_ACCEPTED`; no model or backtest is run.
 
+The first Cboe source preflight retrieved all 18 annual files (2009–2026): 72,439 participant-date rows, 4,504 dates, 14/14 expected columns, zero invalid rows, zero duplicate day/participant keys and zero tape-to-total reconciliation failures. The initial TRF-share preview is superseded because legacy codes were not recognized; a corrected classifier is committed, but its rerun has not yet been verified. See the [2026-11-29 source-preflight report](reports/sessions/2026-11-29/2026-11-29T190500Z_session-cboe-market-volume-source-preflight.md).
+
 The listener requires a newly created `issue_comment` on PR #15, verifies that the issue is a pull request, verifies the exact owner account and full command body, and maps the command to a hard-coded workflow filename. The full-history TGA command sets a fixed boolean input on the same bounded workflow; it cannot change the target, branch or source parameters. It dispatches that fixed target on `main` through the GitHub Actions workflow-dispatch API using the bridge job's short-lived `GITHUB_TOKEN`. The bridge has only `actions: write` and `pull-requests: write`; target workflows declare their own narrower permissions.
 
 The bridge does not accept a workflow name, branch, URL, shell fragment or arbitrary inputs from a comment. It does not check out or execute PR #15's head, use `pull_request_target`, interpolate comment text into shell source or run PR-supplied code. Its concurrency lock serializes comment processing. After a successful dispatch it adds a `rocket` reaction to the exact source comment; that reaction is the idempotency marker for duplicate delivery.
@@ -217,4 +219,4 @@ Report RESEARCH OUTPUT; HYPOTHESES/RANKING; DAILY KPI; CHANGED (files and commit
 
 **Operating test:** Did this session produce new empirical knowledge, a reproducible research artifact, or remove a verified bottleneck for an identified research objective? If not, do not present activity as research progress.
 
-**Latest session record (2026-11-29):** [Cboe market-center volume source screen](reports/sessions/2026-11-29/2026-11-29T181400Z_session-cboe-market-volume-source-screen.md).
+**Latest session record (2026-11-29):** [Cboe market-volume source preflight](reports/sessions/2026-11-29/2026-11-29T190500Z_session-cboe-market-volume-source-preflight.md).
