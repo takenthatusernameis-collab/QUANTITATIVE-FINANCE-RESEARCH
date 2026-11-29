@@ -18,7 +18,6 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from openpyxl import load_workbook
 
 SOURCE_SCREEN_ID = "QFR-2026-11-29-TRIPARTY-REPO-HAIRCUT-SOURCE-SCREEN-01"
 MAX_FILE_BYTES = 50 * 1024 * 1024
@@ -199,6 +198,10 @@ def inspect_workbook(raw: bytes) -> dict[str, Any]:
         raise ValueError("empty workbook body")
     if not raw.startswith(b"PK\x03\x04"):
         raise ValueError("response body is not an XLSX/ZIP workbook")
+    try:
+        from openpyxl import load_workbook
+    except ImportError as exc:
+        raise RuntimeError("openpyxl is required for the task-specific workbook preflight") from exc
     workbook = load_workbook(io.BytesIO(raw), read_only=True, data_only=True)
     try:
         properties = workbook.properties

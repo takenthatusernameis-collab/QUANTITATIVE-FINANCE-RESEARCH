@@ -5,7 +5,10 @@ from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
 
-from openpyxl import Workbook
+try:
+    from openpyxl import Workbook
+except ImportError:
+    Workbook = None
 
 from research import tri_party_repo_source_preflight as preflight
 
@@ -31,6 +34,7 @@ class TriPartyRepoPreflightTests(unittest.TestCase):
         self.assertEqual(preflight.parse_date("01/02/2020").isoformat(), "2020-01-02")
         self.assertIsNone(preflight.parse_date("not a date"))
 
+    @unittest.skipIf(Workbook is None, "openpyxl is installed by the task-specific source-preflight workflow")
     def test_inspect_workbook_finds_header_and_date_coverage(self):
         result = preflight.inspect_workbook(workbook_bytes())
         self.assertEqual(result["sheet_count"], 1)
@@ -49,6 +53,7 @@ class TriPartyRepoPreflightTests(unittest.TestCase):
             preflight.inspect_workbook(b"not an Excel file")
 
 
+    @unittest.skipIf(Workbook is None, "openpyxl is installed by the task-specific source-preflight workflow")
     def test_blank_workbook_is_rejected(self):
         workbook = Workbook()
         stream = io.BytesIO()
@@ -56,6 +61,7 @@ class TriPartyRepoPreflightTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "no non-empty worksheets"):
             preflight.inspect_workbook(stream.getvalue())
 
+    @unittest.skipIf(Workbook is None, "openpyxl is installed by the task-specific source-preflight workflow")
     def test_preflight_never_accepts_source_without_semantic_review(self):
         raw = workbook_bytes()
         metadata = {
