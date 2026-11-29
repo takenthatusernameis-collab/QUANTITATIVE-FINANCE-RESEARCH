@@ -74,6 +74,21 @@ def select_sample_dates(
     ]
 
 
+def select_full_history_dates(statement_dates: list[str]) -> list[dict]:
+    """Select every unique published statement date for a bounded full-history audit."""
+    if not statement_dates:
+        raise ValueError("statement-date inventory is empty")
+    if len(set(statement_dates)) != len(statement_dates):
+        raise ValueError("statement-date inventory contains duplicate dates")
+    normalized = sorted(statement_dates)
+    for day in normalized:
+        date.fromisoformat(day)
+    return [
+        {"statement_date": day, "selection_reasons": ["full_history"]}
+        for day in normalized
+    ]
+
+
 def fetch_all_api_rows(endpoint: str, tag: str, source_dir: Path) -> dict:
     """Fetch every page with stable pagination metadata and exact row-count checks."""
     params = {
@@ -753,7 +768,7 @@ def fetch_sampled_detail_windows(sample_plan: list[dict], source_dir: Path) -> t
     return rows, summary, errors
 
 
-def run_pilot(source_dir: Path) -> dict:
+def run_pilot(source_dir: Path, full_history: bool = False) -> dict:
     started = time.monotonic()
     ocb = fetch_all_api_rows(base.OCB, "ocb", source_dir)
 
@@ -763,7 +778,11 @@ def run_pilot(source_dir: Path) -> dict:
             "Operating Cash Balance full-history duplicate rows detected: "
             f"statement_date_duplicates={date_duplicates}, ocb_rows={ocb['duplicate_rows']}"
         )
-    sample_plan = select_sample_dates(statement_dates)
+    sample_plan = (
+        select_full_history_dates(statement_dates)
+        if full_history
+        else select_sample_dates(statement_dates)
+    )
 
     balance_info = base.inspect_balance_rows(ocb["rows"])
     summaries = {row["record_date"]: row for row in balance_info["summaries"]}
@@ -779,9 +798,40 @@ def run_pilot(source_dir: Path) -> dict:
         )
         raise RuntimeError(f"API balance summaries missing selected dates: {missing}")
 
-    detail_rows, detail_summary, detail_fetch_errors = fetch_sampled_detail_windows(
-        sample_plan, source_dir
-    )
+    if full_history:
+        detail = fetch_all_api_rows(base.DW, "dw", source_dir)
+        if detail["duplicate_rows"]:
+            raise RuntimeError(
+                "Deposits/Withdrawals full-history duplicate rows detected: "
+                f"{detail['duplicate_rows']}"
+            )
+        detail_dates = {
+            str(row.get("record_date", ""))[:10]
+            for row in detail["rows"]
+            if str(row.get("record_date", ""))
+        }
+        missing_detail_dates = sorted(set(statement_dates) - detail_dates)
+        extra_detail_dates = sorted(detail_dates - set(statement_dates))
+        detail_rows = detail["rows"]
+        detail_summary = {
+            "mode": "full_history_paginated_api",
+            "row_count": detail["row_count"],
+            "total_count": detail["total_count"],
+            "total_pages": detail["total_pages"],
+            "page_row_counts": detail["page_row_counts"],
+            "duplicate_rows": detail["duplicate_rows"],
+            "unique_record_dates": len(detail_dates),
+            "missing_statement_date_count": len(missing_detail_dates),
+            "missing_statement_dates": missing_detail_dates[:100],
+            "extra_record_date_count": len(extra_detail_dates),
+            "extra_record_dates": extra_detail_dates[:100],
+            "sha256": detail["sha256"],
+        }
+        detail_fetch_errors = []
+    else:
+        detail_rows, detail_summary, detail_fetch_errors = fetch_sampled_detail_windows(
+            sample_plan, source_dir
+        )
     reconciliation_rows = reconcile_sampled_table_i_ii(
         selected_summaries, ocb["rows"], detail_rows
     )
@@ -840,8 +890,13 @@ def run_pilot(source_dir: Path) -> dict:
     execution_status = "ERROR" if fatal_errors else "COMPLETED"
 
     return {
-        "task": "Treasury DTS monthly/transition stratified published-PDF body and vintage-metadata pilot",
+        "task": (
+            "Treasury DTS full-history published-PDF body and vintage-metadata audit"
+            if full_history
+            else "Treasury DTS monthly/transition stratified published-PDF body and vintage-metadata pilot"
+        ),
         "candidate_id": "QFR-2026-11-29-TGA-CASH-FLOW-SHOCK-EQUITY-VOL-01",
+        "full_history": full_history,
         "retrieved_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "execution_status": execution_status,
         "technical_pilot_status": "PASSED" if gate["passed"] and not fatal_errors else "FAILED",
@@ -856,7 +911,7 @@ def run_pilot(source_dir: Path) -> dict:
             "operating_cash_balance": {
                 key: value for key, value in ocb.items() if key != "rows"
             },
-            "deposits_withdrawals_sample": detail_summary,
+            "deposits_withdrawals_scope": detail_summary,
             "unique_statement_dates": len(statement_dates),
             "first_statement_date": statement_dates[0],
             "last_statement_date": statement_dates[-1],
@@ -870,12 +925,17 @@ def run_pilot(source_dir: Path) -> dict:
             "detail_fetch_errors": detail_fetch_errors,
         },
         "sample_design": {
-            "selection": "lower-median available statement date for every calendar month, plus fixed historical and transition anchors",
+            "selection": (
+                "all unique statement dates from the full Operating Cash Balance API inventory"
+                if full_history
+                else "lower-median available statement date for every calendar month, plus fixed historical and transition anchors"
+            ),
+            "scope": "full_history" if full_history else "monthly_transition_sample",
             "monthly_sample_count": len({
                 item["statement_date"][:7] for item in sample_plan
                 if "monthly_lower_median" in item["selection_reasons"]
             }),
-            "anchor_dates": list(ANCHOR_DATES),
+            "anchor_dates": [] if full_history else list(ANCHOR_DATES),
             "sample_count": len(sample_plan),
             "sample_dates_sha256": sample_digest,
             "first_sample_date": sample_plan[0]["statement_date"],
@@ -919,19 +979,28 @@ def run_pilot(source_dir: Path) -> dict:
             "elapsed_seconds": round(time.monotonic() - started, 2),
         },
         "records": records,
-        "unresolved_acceptance_gates": [
-            "All 5,312 historical PDF bodies have not been inspected; this pilot samples one date per month plus anchors.",
+        "unresolved_acceptance_gates": (
+            [
+                "The full-history extraction covers the current archive snapshot only; no independent historical snapshots or authoritative revision-history contract prove that each PDF body is the first published version."
+            ]
+            if full_history
+            else [
+                "All 5,312 historical PDF bodies have not been inspected; this pilot samples one date per month plus anchors."
+            ]
+        ) + [
             "No authoritative archive-wide first-release or revision-history contract has been established.",
             "Embedded CreationDate/ModDate can be set during document generation or later reprocessing and are not independently authenticated.",
             "HTTP Last-Modified is not a reliable historical publication timestamp.",
             "The exact timezone for the Treasury-stated 4:00 p.m. following-business-day availability footnote is not specified in the sampled PDF text.",
         ],
         "next_action": (
-            "If the technical pilot passes, review parser and metadata stability before authorizing a bounded full-history PDF extraction. "
-            "Even a successful full extraction would not prove first-release status without an authoritative revision/vintage policy. "
-            "Keep the candidate unadmitted until the source and publication-time policy is defensible."
+            (
+                "Full-history PDF body, API reconciliation and parser gates pass. Keep the candidate unadmitted until the archive revision/vintage semantics and publication-time policy are defensible; do not start a model/backtest yet."
+                if full_history
+                else "The stratified technical pilot passes. A bounded full-history extraction is justified to verify current-archive coverage and parser/API consistency, but it cannot prove first-release status without an authoritative revision/vintage policy. Keep the candidate unadmitted."
+            )
             if gate["passed"] and not fatal_errors
-            else "Diagnose the exact failed sample dates, parser paths or API reconciliations. Do not start a model/backtest or relax the source gates."
+            else "Diagnose the exact failed dates, parser paths or API reconciliations. Do not start a model/backtest or relax the source gates."
         ),
     }
 
@@ -944,14 +1013,19 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", required=True)
     parser.add_argument("--source-dir", required=True)
+    parser.add_argument("--full-history", action="store_true")
     args = parser.parse_args()
     output = Path(args.output)
     source_dir = Path(args.source_dir)
     try:
-        result = run_pilot(source_dir)
+        result = run_pilot(source_dir, full_history=args.full_history)
     except Exception as exc:
         result = {
-            "task": "Treasury DTS monthly/transition stratified published-PDF body and vintage-metadata pilot",
+            "task": (
+                "Treasury DTS full-history published-PDF body and vintage-metadata audit"
+                if args.full_history
+                else "Treasury DTS monthly/transition stratified published-PDF body and vintage-metadata pilot"
+            ),
             "candidate_id": "QFR-2026-11-29-TGA-CASH-FLOW-SHOCK-EQUITY-VOL-01",
             "retrieved_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "execution_status": "ERROR",

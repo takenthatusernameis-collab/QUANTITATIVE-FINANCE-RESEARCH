@@ -10,6 +10,7 @@ from treasury_tga_pdf_vintage_pilot import (
     has_publication_footnote,
     reconcile_sampled_table_i_ii,
     select_sample_dates,
+    select_full_history_dates,
     summarize_sampled_detail_windows,
 )
 
@@ -36,6 +37,26 @@ class TreasuryTgaPdfVintagePilotTests(unittest.TestCase):
         self.assertEqual(by_date["2024-02-03"], ["historical_anchor"])
         self.assertIn("monthly_lower_median", by_date["2024-01-03"])
         self.assertIn("monthly_lower_median", by_date["2024-02-02"])
+
+    def test_full_history_plan_includes_every_unique_date_once_in_order(self):
+        result = select_full_history_dates(
+            ["2024-02-01", "2024-01-03", "2024-01-02"]
+        )
+        self.assertEqual(
+            [item["statement_date"] for item in result],
+            ["2024-01-02", "2024-01-03", "2024-02-01"],
+        )
+        self.assertTrue(
+            all(item["selection_reasons"] == ["full_history"] for item in result)
+        )
+
+    def test_full_history_plan_rejects_empty_duplicate_and_invalid_dates(self):
+        with self.assertRaisesRegex(ValueError, "empty"):
+            select_full_history_dates([])
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            select_full_history_dates(["2024-01-02", "2024-01-02"])
+        with self.assertRaises(ValueError):
+            select_full_history_dates(["not-a-date"])
 
     def test_missing_anchor_fails_closed(self):
         with self.assertRaisesRegex(ValueError, "anchors absent"):

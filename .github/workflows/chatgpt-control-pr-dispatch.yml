@@ -23,7 +23,8 @@ jobs:
         github.event.comment.body == '/qfr-runner-network-probe' ||
         github.event.comment.body == '/qfr-run-bgcr-repo-dispersion' ||
         github.event.comment.body == '/qfr-preflight-tga-cash-flow-source' ||
-        github.event.comment.body == '/qfr-pilot-tga-pdf-vintage'
+        github.event.comment.body == '/qfr-pilot-tga-pdf-vintage' ||
+        github.event.comment.body == '/qfr-extract-tga-pdf-full-history'
       )
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -43,6 +44,7 @@ jobs:
         run: |
           set -euo pipefail
 
+          full_history="false"
           case "$COMMENT_BODY" in
             /qfr-probe-dispatch-bridge)
               workflow_id="dispatch-bridge-probe.yml"
@@ -59,6 +61,10 @@ jobs:
             /qfr-pilot-tga-pdf-vintage)
               workflow_id="treasury-tga-pdf-vintage-pilot.yml"
               ;;
+            /qfr-extract-tga-pdf-full-history)
+              workflow_id="treasury-tga-pdf-vintage-pilot.yml"
+              full_history="true"
+              ;;
             *)
               echo "Rejected: command is not allowlisted."
               exit 1
@@ -71,7 +77,9 @@ jobs:
             exit 0
           fi
 
-          if [ "$workflow_id" = "bgcr-repo-dispersion-equity-vol.yml" ] || [ "$workflow_id" = "treasury-tga-source-preflight.yml" ] || [ "$workflow_id" = "treasury-tga-pdf-vintage-pilot.yml" ]; then
+          if [ "$workflow_id" = "treasury-tga-pdf-vintage-pilot.yml" ]; then
+            payload="$(jq -cn --arg comment_id "$COMMENT_ID" --arg control_pr "$CONTROL_PR" --arg actor "$COMMENT_AUTHOR" --arg source_sha "$SOURCE_SHA" --argjson full_history "$full_history" '{ref:"main",inputs:{source_comment_id:$comment_id,source_control_pr:$control_pr,source_actor:$actor,source_sha:$source_sha,full_history:$full_history}}')"
+          elif [ "$workflow_id" = "bgcr-repo-dispersion-equity-vol.yml" ] || [ "$workflow_id" = "treasury-tga-source-preflight.yml" ]; then
             payload="$(jq -cn --arg comment_id "$COMMENT_ID" --arg control_pr "$CONTROL_PR" --arg actor "$COMMENT_AUTHOR" --arg source_sha "$SOURCE_SHA" '{ref:"main",inputs:{source_comment_id:$comment_id,source_control_pr:$control_pr,source_actor:$actor,source_sha:$source_sha}}')"
           else
             payload="$(jq -cn --arg comment_id "$COMMENT_ID" --arg control_pr "$CONTROL_PR" --arg actor "$COMMENT_AUTHOR" '{ref:"main",inputs:{source_comment_id:$comment_id,source_control_pr:$control_pr,source_actor:$actor}}')"
