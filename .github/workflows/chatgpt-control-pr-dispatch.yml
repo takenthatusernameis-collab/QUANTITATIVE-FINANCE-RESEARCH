@@ -24,7 +24,8 @@ jobs:
         github.event.comment.body == '/qfr-run-bgcr-repo-dispersion' ||
         github.event.comment.body == '/qfr-preflight-tga-cash-flow-source' ||
         github.event.comment.body == '/qfr-pilot-tga-pdf-vintage' ||
-        github.event.comment.body == '/qfr-extract-tga-pdf-full-history'
+        github.event.comment.body == '/qfr-extract-tga-pdf-full-history' ||
+        github.event.comment.body == '/qfr-revalidate-tga-parser-dates'
       )
     runs-on: ubuntu-latest
     timeout-minutes: 5
