@@ -25,6 +25,18 @@ def _utc(value: str) -> datetime | None:
         return None
 
 
+def _validate_bootstrap_directive(root: Path) -> list[str]:
+    """Keep the original repository-commit instruction at the scheduled entry point."""
+    path = root / "README.md"
+    if not path.is_file():
+        return ["README.md: required wake-up entry point is missing"]
+    lines = path.read_text(encoding="utf-8").splitlines()
+    expected = "COMMIT TO REPOSITORY THE PENDING TASK"
+    if not lines or lines[0] != expected:
+        return [f"README.md: first line must be exactly {expected!r}"]
+    return []
+
+
 def _validate_research_workflow_gates(root: Path) -> list[str]:
     """Require the exact admission prefix on push workflows triggered by research files."""
     workflow_dir = root / ".github" / "workflows"
@@ -58,7 +70,7 @@ def _validate_research_workflow_gates(root: Path) -> list[str]:
 def validate_repo(root: str | Path) -> list[str]:
     root = Path(root)
     research = root / "research"
-    errors: list[str] = _validate_research_workflow_gates(root)
+    errors: list[str] = _validate_bootstrap_directive(root) + _validate_research_workflow_gates(root)
     if not research.exists():
         return errors
 

@@ -1,3 +1,5 @@
+COMMIT TO REPOSITORY THE PENDING TASK
+
 # Quantitative Finance Research Factory — Wake-up Contract
 
 > This README is the single, self-contained bootstrap and operating contract for every scheduled agent wake-up. Do not make useful work depend on missing architecture documents.
@@ -219,4 +221,4 @@ Report RESEARCH OUTPUT; HYPOTHESES/RANKING; DAILY KPI; CHANGED (files and commit
 
 **Operating test:** Did this session produce new empirical knowledge, a reproducible research artifact, or remove a verified bottleneck for an identified research objective? If not, do not present activity as research progress.
 
-**Latest session record (2026-11-29):** [README audit and admission-guard coverage](reports/sessions/2026-11-29/2026-11-29T212033Z_session-readme-audit-guard-coverage.md).
+**Latest session record (2026-11-29):** [Exact commit directive regression guard](reports/sessions/2026-11-29/2026-11-29T221900Z_session-directive-regression-guard.md).
