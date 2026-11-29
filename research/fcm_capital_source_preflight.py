@@ -205,7 +205,7 @@ def _summarize_excel_sheets(sheet_specs: list[tuple[str, list[tuple]]], properti
         for key, tokens in required.items():
             field_presence[key] = field_presence[key] or any(token in joined for token in tokens)
         name_idx = find_column(headers, ("firm name", "fcm name", "registrant name", "futures commission merchant", "retail foreign exchange dealer", "name"))
-        reg_idx = find_column(headers, ("reg as", "registration"))
+        reg_idx = find_column(headers, ("reg as", "registered as", "registration"))
         dsro_idx = find_column(headers, ("dsro",))
         name_mapping = "header_label"
         if name_idx is None and dsro_idx is not None and dsro_idx >= 2:

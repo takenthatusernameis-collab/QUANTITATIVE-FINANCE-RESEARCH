@@ -64,6 +64,7 @@ class FCMSourcePreflightTests(unittest.TestCase):
         self.assertEqual(result["registration_counts"], {"FCM": 1, "FCM BD": 1})
         self.assertTrue(result["required_field_presence"]["adjusted_net_capital"])
         self.assertTrue(result["required_field_presence"]["customer_seg_required"])
+        self.assertEqual(result["registration_counts"], {"FCM": 1, "FCM BD": 1})
 
     def test_inspect_legacy_xls_uses_xlrd_and_preserves_format(self):
         import sys
