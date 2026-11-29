@@ -179,6 +179,46 @@ TABLE II - Deposits and Withdrawals of Operating Cash
         self.assertTrue(parsed["table_i_flow_values_complete"])
         self.assertTrue(parsed["table_ii_present"])
 
+    def test_compact_fallback_recovers_modern_tga_rows_from_concatenated_pdf_text(self):
+        compact = (
+            "DAILYTREASURYSTATEMENTCashanddebtoperationsoftheUnitedStatesTreasury"
+            "Wednesday,April15,2026(Detail,roundedinmillions,maynotaddtototals)"
+            "TABLEI-OperatingCashBalanceCashBalanceDetailsTodayThismonthThisfiscalyear"
+            "TreasuryGeneralAccount(TGA)OpeningBalance$779,506$893,000$890,825"
+            "TotalTGADeposits(TableII)313,3701,666,54221,295,450"
+            "TotalTGAWithdrawals(TableII)(-)168,4411,635,10821,261,841"
+            "TreasuryGeneralAccount(TGA)ClosingBalance$924,435$924,435$924,435"
+            "TABLEII-DepositsandWithdrawalsofOperatingCash"
+        )
+        parsed, mode = parse_pdf_text_best_effort(compact, compact)
+        self.assertTrue(mode.endswith("_compact"))
+        self.assertEqual(parsed["statement_date"], "2026-04-15")
+        self.assertEqual(
+            parsed["table_i_values_usd_millions"],
+            {
+                "opening_usd_millions": 779506.0,
+                "closing_usd_millions": 924435.0,
+                "deposits_usd_millions": 313370.0,
+                "withdrawals_usd_millions": 168441.0,
+            },
+        )
+        self.assertTrue(parsed["table_i_balance_values_complete"])
+        self.assertTrue(parsed["table_i_flow_values_complete"])
+        self.assertTrue(parsed["table_ii_present"])
+
+    def test_compact_fallback_does_not_guess_unseparated_small_amounts(self):
+        compact = (
+            "Wednesday,April15,2026TABLEI-OperatingCashBalance"
+            "TreasuryGeneralAccount(TGA)OpeningBalance$500$600$700"
+            "TotalTGADeposits(TableII)100200300"
+            "TotalTGAWithdrawals(TableII)(-)50100200"
+            "TreasuryGeneralAccount(TGA)ClosingBalance$650$650$650"
+            "TABLEII-DepositsandWithdrawalsofOperatingCash"
+        )
+        parsed, _ = parse_pdf_text_best_effort(compact, compact)
+        self.assertFalse(parsed["table_i_balance_values_complete"])
+        self.assertFalse(parsed["table_i_flow_values_complete"])
+
     def test_publication_footnote_match_ignores_pdf_extraction_word_splits(self):
         self.assertTrue(
             has_publication_footnote(

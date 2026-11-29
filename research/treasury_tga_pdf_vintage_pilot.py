@@ -190,21 +190,119 @@ def etag_matches_md5(etag: str | None, body: bytes) -> bool | None:
 
 
 
+def parse_pdf_text_compact(text: str) -> dict:
+    """Parse modern Table I when PDF extraction concatenates adjacent text runs.
+
+    Compact extraction is deliberately conservative: it accepts only comma-grouped
+    amounts, whose boundaries remain identifiable after whitespace has disappeared.
+    Unseparated small values are left missing rather than guessed or merged.
+    """
+    compact = re.sub(r"\s+", "", text).lower()
+    compact = re.sub(r"[\u2010-\u2015\u2212]", "-", compact)
+    date_match = re.search(
+        r"(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday),"
+        r"(january|february|march|april|may|june|july|august|september|october|november|december)"
+        r"(\d{1,2}),(\d{4})",
+        compact,
+    )
+    statement_date = None
+    if date_match:
+        statement_date = datetime.strptime(
+            f"{date_match.group(1).title()} {date_match.group(2)} {date_match.group(3)}",
+            "%B %d %Y",
+        ).date().isoformat()
+
+    table_i_heading = re.search(r"tablei-operatingcashbalance", compact)
+    table_ii_pattern = r"tableii-depositsandwithdrawalsofoperatingcash"
+    table_ii_any = re.search(table_ii_pattern, compact)
+    table_ii_heading = (
+        re.search(table_ii_pattern, compact[table_i_heading.end():])
+        if table_i_heading
+        else None
+    )
+    table_i_section = (
+        compact[table_i_heading.end():table_i_heading.end() + table_ii_heading.start()]
+        if table_i_heading and table_ii_heading
+        else ""
+    )
+
+    def amount_after_compact_label(label: str):
+        match = re.search(
+            re.escape(label) + r"\$?(\d{1,3}(?:,\d{3})+)",
+            table_i_section,
+        )
+        return base.parse_money(match.group(1)) if match else None
+
+    values = {
+        "opening_usd_millions": amount_after_compact_label(
+            "treasurygeneralaccount(tga)openingbalance"
+        ),
+        "closing_usd_millions": amount_after_compact_label(
+            "treasurygeneralaccount(tga)closingbalance"
+        ),
+        "deposits_usd_millions": amount_after_compact_label(
+            "totaltgadeposits(tableii)"
+        ),
+        "withdrawals_usd_millions": amount_after_compact_label(
+            "totaltgawithdrawals(tableii)(-)"
+        ),
+    }
+    return {
+        "statement_date": statement_date,
+        "following_business_day_4pm_footnote_present": has_publication_footnote(text),
+        "table_i_values_usd_millions": values,
+        "table_i_balance_values_complete": (
+            values["opening_usd_millions"] is not None
+            and values["closing_usd_millions"] is not None
+        ),
+        "table_i_flow_values_complete": (
+            values["deposits_usd_millions"] is not None
+            and values["withdrawals_usd_millions"] is not None
+        ),
+        "table_ii_present": table_ii_any is not None,
+        "text_length": len(text),
+    }
+
+
 def parse_pdf_text_best_effort(layout_text: str, plain_text: str) -> tuple[dict, str]:
-    """Prefer layout when complete; fall back to plain text when layout collapses tokens."""
+    """Prefer complete layout/plain parses, then use a conservative compact fallback."""
     candidates = []
+    preference = {
+        "layout": 3,
+        "plain": 2,
+        "layout_compact": 1,
+        "plain_compact": 0,
+    }
     for mode, text in (("layout", layout_text), ("plain", plain_text)):
         try:
             parsed = base.parse_pdf_text(text)
+            score = (
+                10 * bool(parsed.get("table_i_balance_values_complete"))
+                + 4 * bool(parsed.get("table_ii_present"))
+                + 3 * bool(parsed.get("table_i_flow_values_complete"))
+                + 2 * bool(parsed.get("statement_date"))
+            )
+            candidates.append((score, preference[mode], parsed, mode))
         except Exception:
-            continue
-        score = (
-            10 * bool(parsed.get("table_i_balance_values_complete"))
-            + 4 * bool(parsed.get("table_ii_present"))
-            + 3 * bool(parsed.get("table_i_flow_values_complete"))
-            + 2 * bool(parsed.get("statement_date"))
-        )
-        candidates.append((score, mode == "layout", parsed, mode))
+            pass
+
+        try:
+            compact_parsed = parse_pdf_text_compact(text)
+            compact_score = (
+                10 * bool(compact_parsed.get("table_i_balance_values_complete"))
+                + 4 * bool(compact_parsed.get("table_ii_present"))
+                + 3 * bool(compact_parsed.get("table_i_flow_values_complete"))
+                + 2 * bool(compact_parsed.get("statement_date"))
+            )
+            candidates.append((
+                compact_score,
+                preference[f"{mode}_compact"],
+                compact_parsed,
+                f"{mode}_compact",
+            ))
+        except Exception:
+            pass
+
     if not candidates:
         raise ValueError("Neither PDF layout nor plain-text extraction produced a parse result")
     _, _, parsed, mode = max(candidates, key=lambda item: (item[0], item[1]))
