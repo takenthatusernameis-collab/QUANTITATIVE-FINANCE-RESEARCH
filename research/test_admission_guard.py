@@ -23,7 +23,7 @@ class AdmissionGuardTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         root = Path(temp.name)
         (root / "README.md").write_text(
-            "COMMIT TO REPOSITORY THE PENDING TASK\\n\\n# Test repository\\n",
+            "COMMIT TO REPOSITORY THE PENDING TASK\n\n# Test repository\n",
             encoding="utf-8",
         )
         research = root / "research"
@@ -39,7 +39,7 @@ class AdmissionGuardTests(unittest.TestCase):
     def test_readme_requires_original_commit_directive_as_exact_first_line(self):
         root = self.make_repo()
         readme = root / "README.md"
-        readme.write_text("# Heading\\n\\nCOMMIT TO REPOSITORY THE PENDING TASK\\n", encoding="utf-8")
+        readme.write_text("# Heading\n\nCOMMIT TO REPOSITORY THE PENDING TASK\n", encoding="utf-8")
         errors = validate_repo(root)
         self.assertTrue(any("README.md: first line must be exactly" in error for error in errors))
 
