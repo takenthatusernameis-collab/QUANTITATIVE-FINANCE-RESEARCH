@@ -159,12 +159,13 @@ class BGCRRepoDispersionTests(unittest.TestCase):
         self.assertEqual(result["source_acceptance"], "NOT_ACCEPTED")
         self.assertEqual(result["backtest_status"], "NOT_RUN")
 
-    def test_bridge_has_fixed_command_and_provenance(self):
+    def test_closed_hypothesis_has_no_dispatch_path(self):
         from pathlib import Path
-        text = Path(".github/workflows/chatgpt-control-pr-dispatch.yml").read_text(encoding="utf-8")
-        self.assertIn("/qfr-run-bgcr-repo-dispersion", text)
-        self.assertIn("bgcr-repo-dispersion-equity-vol.yml", text)
-        self.assertIn("source_sha", text)
+        bridge = Path(".github/workflows/chatgpt-control-pr-dispatch.yml").read_text(encoding="utf-8")
+        self.assertNotIn("/qfr-run-bgcr-repo-dispersion", bridge)
+        self.assertNotIn("bgcr-repo-dispersion-equity-vol.yml", bridge)
+        self.assertFalse(Path(".github/workflows/bgcr-repo-dispersion-equity-vol.yml").exists())
+        self.assertIn("source_sha", bridge)
 
 
 if __name__ == "__main__":
