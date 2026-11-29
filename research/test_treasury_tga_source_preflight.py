@@ -195,6 +195,57 @@ class TreasuryTgaSourcePreflightTests(unittest.TestCase):
         self.assertEqual(result["table_i_values_usd_millions"]["opening_usd_millions"], 42111.0)
 
 
+    def test_pdf_parser_scopes_legacy_federal_reserve_row_to_table_i(self):
+        # The 2005 PDF's legacy Table I row has adjacent currency columns, while
+        # Table II and later tables repeat "Federal Reserve Account" with other values.
+        text = (
+            "DAILY TREASURY STATEMENT Monday, October 3, 2005 "
+            "TABLE I — Operating Cash Balance "
+            "Federal Reserve Account $ 5,448$ 4,381$ 4,381$ 4,381 "
+            "Tax and Loan Note Accounts (Table V) 9,295 31,300 31,300 31,300 "
+            "TABLE II— Deposits and Withdrawals of Operating Cash "
+            "Federal Reserve Account: Public Debt Cash Issues (Table III-B) 243 243 243 "
+            "Total Federal Reserve Account 42,679 42,679 42,679 "
+            "DTS is available by 4:00 p.m. the following business day."
+        )
+        result = parse_pdf_text(text)
+        values = result["table_i_values_usd_millions"]
+        self.assertTrue(result["table_ii_present"])
+        self.assertTrue(result["table_i_balance_values_complete"])
+        self.assertEqual(values["closing_usd_millions"], 5448.0)
+        self.assertEqual(values["opening_usd_millions"], 4381.0)
+
+    def test_pdf_parser_scopes_post_2022_balances_and_flows_to_table_i(self):
+        text = (
+            "DAILY TREASURY STATEMENT Monday, April 18, 2022 "
+            "TABLE I - Operating Cash Balance "
+            "Treasury General Account (TGA) Opening Balance $ 578,473 $ 651,523 $ 215,160 "
+            "Total TGA Deposits (Table II) 284,332 1,147,394 13,235,796 "
+            "Total TGA Withdrawals (Table II) (-) 21,553 957,664 12,609,702 "
+            "Treasury General Account (TGA) Closing Balance $ 841,253 $ 841,253 $ 841,253 "
+            "TABLE II - Deposits and Withdrawals of Operating Cash "
+            "Treasury General Account (TGA): 154,949 484,968 2,390,740 "
+            "DTS is available by 4:00 p.m. the following business day."
+        )
+        values = parse_pdf_text(text)["table_i_values_usd_millions"]
+        self.assertEqual(values["opening_usd_millions"], 578473.0)
+        self.assertEqual(values["closing_usd_millions"], 841253.0)
+        self.assertEqual(values["deposits_usd_millions"], 284332.0)
+        self.assertEqual(values["withdrawals_usd_millions"], 21553.0)
+
+    def test_pdf_parser_fails_closed_without_a_table_i_heading(self):
+        text = (
+            "DAILY TREASURY STATEMENT Monday, October 3, 2005 "
+            "TABLE II - Deposits and Withdrawals of Operating Cash "
+            "Federal Reserve Account $ 243 $ 243 "
+            "DTS is available by 4:00 p.m. the following business day."
+        )
+        result = parse_pdf_text(text)
+        self.assertTrue(result["table_ii_present"])
+        self.assertFalse(result["table_i_balance_values_complete"])
+        self.assertIsNone(result["table_i_values_usd_millions"]["opening_usd_millions"])
+        self.assertIsNone(result["table_i_values_usd_millions"]["closing_usd_millions"])
+
     def test_completed_nonacceptance_is_a_valid_feasibility_result(self):
         self.assertEqual(execution_exit_code({"execution_status": "COMPLETED", "source_acceptance": "NOT_ACCEPTED"}), 0)
         self.assertEqual(execution_exit_code({"execution_status": "ERROR", "source_acceptance": "NOT_ACCEPTED"}), 1)

@@ -463,7 +463,7 @@ def amount_after_label(text: str, labels: tuple[str, ...]):
 
 def parse_pdf_text(text: str) -> dict:
     date_match = re.search(
-        r"\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),?\s+([A-Z][a-z]+)\s+(\d{1,2}),\s+(\d{4})\b",
+        r"\\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),?\\s+([A-Z][a-z]+)\\s+(\\d{1,2}),\\s+(\\d{4})\\b",
         text,
     )
     statement_date = None
@@ -471,33 +471,84 @@ def parse_pdf_text(text: str) -> dict:
         statement_date = datetime.strptime(
             f"{date_match.group(1)} {date_match.group(2)} {date_match.group(3)}", "%B %d %Y"
         ).date().isoformat()
-    normalized = re.sub(r"\s+", " ", text)
-    timing = bool(re.search(r"available by 4:00 p\.m\. the following business day", normalized, re.IGNORECASE))
-    legacy = re.search(
-        r"(?:Federal Reserve Account|Treasury General Account(?: \(TGA\))?)\s+\$?\s*([0-9][0-9,]*)\s+\$?\s*([0-9][0-9,]*)",
-        normalized, re.IGNORECASE
+
+    # PDF text extraction can interleave columns and tables in content-stream order.
+    # Restrict every value lookup to the actual Table I section and use layout extraction
+    # at the caller so row labels remain associated with their own numeric columns.
+    table_i_heading = re.search(
+        r"\\bTABLE\\s+I\\s*[—–-]\\s*OPERATING\\s+CASH\\s+BALANCE\\b",
+        text,
+        re.IGNORECASE,
     )
-    if legacy:
-        closing, opening = parse_money(legacy.group(1)), parse_money(legacy.group(2))
-    else:
-        opening = amount_after_label(normalized, ("Treasury General Account (TGA) Opening Balance",))
-        closing = amount_after_label(normalized, ("Treasury General Account (TGA) Closing Balance",))
+    table_ii_heading = (
+        re.search(
+            r"\\bTABLE\\s+II\\s*[—–-]\\s*DEPOSITS\\s+AND\\s+WITHDRAWALS\\s+OF\\s+OPERATING\\s+CASH\\b",
+            text[table_i_heading.end():],
+            re.IGNORECASE,
+        )
+        if table_i_heading
+        else None
+    )
+    table_i_section = (
+        text[table_i_heading.end():table_i_heading.end() + table_ii_heading.start()]
+        if table_i_heading and table_ii_heading
+        else ""
+    )
+
+    normalized = re.sub(r"\\s+", " ", text)
+    timing = bool(re.search(
+        r"available by 4:00 p\\.m\\. the following business day",
+        normalized,
+        re.IGNORECASE,
+    ))
+
+    opening = amount_after_label(
+        table_i_section, ("Treasury General Account (TGA) Opening Balance",)
+    )
+    closing = amount_after_label(
+        table_i_section, ("Treasury General Account (TGA) Closing Balance",)
+    )
+    if opening is None or closing is None:
+        # Legacy Table I uses one account row with [closing, opening] as its
+        # first two numeric columns. Parse only that row; adjacent '$' columns
+        # need not have whitespace between them in the extracted PDF text.
+        legacy_row = re.search(
+            r"^\\s*(?:Federal Reserve Account|Treasury General Account(?:\\s*\\(TGA\\))?)"
+            r"(?!\\s+(?:Opening|Closing)\\s+Balance)\\s+([^\\r\\n]+)",
+            table_i_section,
+            re.IGNORECASE | re.MULTILINE,
+        )
+        numbers = (
+            re.findall(r"\\d[\\d,]*", legacy_row.group(1))
+            if legacy_row
+            else []
+        )
+        if len(numbers) >= 2:
+            closing = parse_money(numbers[0])
+            opening = parse_money(numbers[1])
+
     values = {
         "opening_usd_millions": opening,
         "closing_usd_millions": closing,
-        "deposits_usd_millions": amount_after_label(normalized, ("Total TGA Deposits (Table II)",)),
-        "withdrawals_usd_millions": amount_after_label(normalized, ("Total TGA Withdrawals (Table II) (-)",)),
+        "deposits_usd_millions": amount_after_label(
+            table_i_section, ("Total TGA Deposits (Table II)",)
+        ),
+        "withdrawals_usd_millions": amount_after_label(
+            table_i_section, ("Total TGA Withdrawals (Table II) (-)",)
+        ),
     }
     return {
         "statement_date": statement_date,
         "following_business_day_4pm_footnote_present": timing,
         "table_i_values_usd_millions": values,
         "table_i_balance_values_complete": opening is not None and closing is not None,
-        "table_i_flow_values_complete": values["deposits_usd_millions"] is not None and values["withdrawals_usd_millions"] is not None,
-        "table_ii_present": "TABLE II - Deposits and Withdrawals of Operating Cash" in normalized,
+        "table_i_flow_values_complete": (
+            values["deposits_usd_millions"] is not None
+            and values["withdrawals_usd_millions"] is not None
+        ),
+        "table_ii_present": table_ii_heading is not None,
         "text_length": len(text),
     }
-
 
 def inspect_pdf(day: str, source_dir: Path) -> dict:
     url = PDF_BASE + day.replace("-", "") + ".pdf"
@@ -514,7 +565,7 @@ def inspect_pdf(day: str, source_dir: Path) -> dict:
     try:
         from pypdf import PdfReader
         reader = PdfReader(io.BytesIO(body))
-        text = "\n".join(page.extract_text() or "" for page in reader.pages)
+        text = "\n".join(page.extract_text(extraction_mode="layout") or "" for page in reader.pages)
     except Exception as exc:
         raise RuntimeError(f"Could not inspect official DTS PDF {full_url}: {exc}") from exc
     parsed = parse_pdf_text(text)
@@ -697,7 +748,14 @@ def run_preflight(source_dir: Path) -> dict:
         "retrieved_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "execution_status": "COMPLETED",
         "source_acceptance": "NOT_ACCEPTED",
-        "source_acceptance_reason": "The API and sampled PDF archive are technically consistent, but complete first-release/vintage coverage and immutable historical availability are not established.",
+        "technical_preflight_status": "PASSED" if not failed else "FAILED",
+        "source_acceptance_reason": (
+            "All bounded API, pagination, schema, cash-flow reconciliation and sampled PDF comparison checks passed; "
+            "complete first-release/vintage coverage, historical revision status and the release-time timezone remain unverified."
+            if not failed
+            else "Technical preflight is not clean; failed checks: " + ", ".join(failed)
+            + ". Source remains NOT_ACCEPTED pending correction and a clean rerun; historical vintage and publication-time gates also remain open."
+        ),
         "api_endpoints": {"operating_cash_balance": OCB, "deposits_withdrawals": DW},
         "api_dataset_metadata": api_metadata,
         "pdf_url_pattern": PDF_BASE + "YYYYMMDD.pdf",
