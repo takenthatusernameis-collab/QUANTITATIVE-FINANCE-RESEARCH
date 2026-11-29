@@ -423,6 +423,114 @@ jobs:
             printf '\nSEC full-text discovery detail: %s\n' "$efts_detail" >> "$summary"
           fi
 
+          # Discover the official OFR Primary Dealer Statistics dataset and test
+          # whether first-release (preliminary) values are exposed through its
+          # public, keyless API. This is source discovery only, not a model run.
+          ofr_url="https://data.financialresearch.gov/v1/series/dataset?dataset=nypd&start_date=1998-01-01&end_date=2026-11-29&vintage=p"
+          ofr_file="$RUNNER_TEMP/ofr-nypd-preliminary.json"
+          ofr_code="$(curl --http1.1 --compressed --location --silent --show-error --connect-timeout 8 --max-time 60 --output "$ofr_file" --write-out '%{http_code}' --user-agent 'QFR-OFR-source-probe' "$ofr_url" 2>"$RUNNER_TEMP/ofr-curl-error.log" || true)"
+          if [[ "$ofr_code" == "200" ]] && python - "$ofr_file" >"$RUNNER_TEMP/ofr-parse.txt" <<'PY'
+          import hashlib
+          import json
+          import sys
+
+          path = sys.argv[1]
+          raw = open(path, "rb").read()
+          payload = json.loads(raw)
+          series = payload.get("timeseries", {})
+          if not isinstance(series, dict) or not series:
+              raise SystemExit("OFR nypd dataset returned no timeseries mapping")
+          matches = []
+          for mnemonic, item in series.items():
+              if not isinstance(item, dict):
+                  continue
+              name = " ".join(
+                  [str(mnemonic)]
+                  + [str(item.get(key, "")) for key in ("long_name", "short_name", "description")]
+              ).lower()
+              if "treasury" in name and ("position" in name or "financing" in name):
+                  values = item.get("timeseries", {}).get("aggregation", [])
+                  dates = [str(row[0]) for row in values if isinstance(row, list) and len(row) >= 2]
+                  matches.append((mnemonic, len(dates), min(dates) if dates else None, max(dates) if dates else None, name[:180]))
+          if not matches:
+              raise SystemExit(f"no Treasury position/financing series discovered among {len(series)} series")
+          for item in matches[:30]:
+              print(f"{item[0]} n={item[1]} first={item[2]} last={item[3]} name={item[4]}")
+          print(f"dataset_series={len(series)} matching_series={len(matches)} sha256={hashlib.sha256(raw).hexdigest()}")
+          PY
+          then
+            ofr_result="PASS"
+            ofr_detail="$(cat "$RUNNER_TEMP/ofr-parse.txt")"
+          else
+            ofr_result="UNAVAILABLE_OR_INVALID"
+            ofr_detail="$(sed -n '1,3p' "$RUNNER_TEMP/ofr-curl-error.log" 2>/dev/null || true)"
+          fi
+          printf '| OFR Primary Dealer Statistics preliminary dataset | %s | %s |\\n' "$ofr_code" "$ofr_result" | tee -a "$summary"
+          printf '\\nOFR source discovery detail:\\n%s\\n' "$ofr_detail" >> "$summary"
+
+          # Verify the exact official daily Fama/French market-factor archive.
+          # The market return is Mkt-RF + RF; the archive is reconstructed by
+          # its publisher and must be treated as current-vintage history.
+          french_url="https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_daily_CSV.zip"
+          french_file="$RUNNER_TEMP/ff-daily-factors.zip"
+          french_code="$(curl --http1.1 --location --silent --show-error --connect-timeout 8 --max-time 45 --output "$french_file" --write-out '%{http_code}' --user-agent 'QFR-KenFrench-source-probe' "$french_url" 2>"$RUNNER_TEMP/french-curl-error.log" || true)"
+          if [[ "$french_code" == "200" ]] && python - "$french_file" >"$RUNNER_TEMP/french-parse.txt" <<'PY'
+          import csv
+          import hashlib
+          import io
+          import re
+          import sys
+          import zipfile
+          from datetime import date
+
+          path = sys.argv[1]
+          raw = open(path, "rb").read()
+          with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+              names = archive.namelist()
+              if not names:
+                  raise SystemExit("empty Fama/French ZIP archive")
+              text = archive.read(names[0]).decode("utf-8-sig", errors="replace")
+          rows = []
+          in_daily = False
+          for line in text.splitlines():
+              stripped = line.strip()
+              if not stripped:
+                  if rows:
+                      break
+                  continue
+              if "Mkt-RF" in stripped and "RF" in stripped:
+                  in_daily = True
+                  continue
+              if not in_daily:
+                  continue
+              parts = [part.strip() for part in stripped.split(",")]
+              if not parts or not re.fullmatch(r"\\d{8}", parts[0]):
+                  continue
+              try:
+                  day = date(int(parts[0][:4]), int(parts[0][4:6]), int(parts[0][6:8]))
+                  float(parts[1])
+                  float(parts[4])
+              except (ValueError, IndexError):
+                  continue
+              rows.append(day)
+          if len(rows) < 5000:
+              raise SystemExit(f"insufficient daily market-factor observations: {len(rows)}")
+          latest = max(rows)
+          age = (date(2026, 11, 29) - latest).days
+          if age > 120:
+              raise SystemExit(f"latest market-factor date too stale: {latest} age_days={age}")
+          print(f"observations={len(rows)} first={min(rows)} latest={latest} age_days={age} sha256={hashlib.sha256(raw).hexdigest()}")
+          PY
+          then
+            french_result="PASS"
+            french_detail="$(cat "$RUNNER_TEMP/french-parse.txt")"
+          else
+            french_result="UNAVAILABLE_OR_INVALID"
+            french_detail="$(sed -n '1,3p' "$RUNNER_TEMP/french-curl-error.log" 2>/dev/null || true)"
+          fi
+          printf '| Kenneth French daily market-factor ZIP | %s | %s |\\n' "$french_code" "$french_result" | tee -a "$summary"
+          printf '\\nFama/French source detail: %s\\n' "$french_detail" >> "$summary"
+
           printf '\nRequired GitHub endpoint failures: %s\n\nThis is a connectivity check only; it does not validate any particular dataset, history, schema or API route.\n' "$required_failures" >> "$summary"
           cat "$summary" >> "$GITHUB_STEP_SUMMARY"
           echo "RUNNER_EGRESS_PROBE run=$GITHUB_RUN_ID sha=$GITHUB_SHA required_failures=$required_failures"
