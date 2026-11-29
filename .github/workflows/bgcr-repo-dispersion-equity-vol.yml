@@ -1,0 +1,157 @@
+name: BGCR repo-rate dispersion and broad equity volatility
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_comment_id:
+        description: Exact authorized PR #15 comment ID
+        required: true
+        type: string
+      source_control_pr:
+        description: Authorized control PR number
+        required: true
+        type: string
+      source_actor:
+        description: Authorized comment author
+        required: true
+        type: string
+      source_sha:
+        description: Exact main commit authorized by the bridge
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: qfr-bgcr-repo-dispersion-equity-vol
+  cancel-in-progress: false
+
+jobs:
+  backtest:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    steps:
+      - name: Verify exact dispatch provenance and open draft control PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_COMMENT_ID: ${{ inputs.source_comment_id }}
+          SOURCE_CONTROL_PR: ${{ inputs.source_control_pr }}
+          SOURCE_ACTOR: ${{ inputs.source_actor }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          set -euo pipefail
+          test "$SOURCE_CONTROL_PR" = "15"
+          test "$SOURCE_ACTOR" = "takenthatusernameis-collab"
+          test "$SOURCE_SHA" = "$GITHUB_SHA"
+          [[ "$SOURCE_COMMENT_ID" =~ ^[0-9]+$ ]]
+          comment_json="$(curl --fail-with-body --silent --show-error --header "Accept: application/vnd.github+json" --header "Authorization: Bearer $GH_TOKEN" --header "X-GitHub-Api-Version: 2022-11-28" "https://api.github.com/repos/$GITHUB_REPOSITORY/issues/comments/$SOURCE_COMMENT_ID")"
+          printf '%s' "$comment_json" | jq -e --arg actor "$SOURCE_ACTOR" --arg id "$SOURCE_COMMENT_ID" '.id == ($id | tonumber) and .user.login == $actor and .body == "/qfr-run-bgcr-repo-dispersion" and (.issue_url | endswith("/issues/15"))' >/dev/null
+          pr_json="$(curl --fail-with-body --silent --show-error --header "Accept: application/vnd.github+json" --header "Authorization: Bearer $GH_TOKEN" --header "X-GitHub-Api-Version: 2022-11-28" "https://api.github.com/repos/$GITHUB_REPOSITORY/pulls/15")"
+          printf '%s' "$pr_json" | jq -e '.state == "open" and .draft == true' >/dev/null
+      - name: Check out the exact authorized main commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run admission guard and deterministic tests before data retrieval
+        run: |
+          set -euo pipefail
+          python research/admission_guard.py --root .
+          python -m unittest research.test_bgcr_repo_dispersion_equity_vol -v
+      - name: Execute the frozen real-data forecast test
+        env:
+          OUTPUT: ${{ runner.temp }}/bgcr-repo-dispersion/result.json
+          SOURCE_DIR: ${{ runner.temp }}/bgcr-repo-dispersion/sources
+          SOURCE_COMMENT_ID: ${{ inputs.source_comment_id }}
+          SOURCE_CONTROL_PR: ${{ inputs.source_control_pr }}
+          SOURCE_ACTOR: ${{ inputs.source_actor }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$(dirname "$OUTPUT")" "$SOURCE_DIR"
+          set +e
+          python research/bgcr_repo_dispersion_equity_vol.py --output "$OUTPUT" --source-dir "$SOURCE_DIR"
+          python_exit=$?
+          set -e
+          if [ ! -s "$OUTPUT" ]; then
+            echo "No result manifest was produced."
+            exit 1
+          fi
+          python - "$OUTPUT" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$SOURCE_COMMENT_ID" "$SOURCE_CONTROL_PR" "$SOURCE_ACTOR" <<'PY'
+          import json, sys
+          path, sha, run_id, attempt, comment_id, control_pr, actor = sys.argv[1:]
+          with open(path, encoding="utf-8") as handle:
+              result = json.load(handle)
+          result["source_commit_sha"] = sha
+          result["workflow_run_id"] = int(run_id)
+          result["workflow_run_attempt"] = int(attempt)
+          result["dispatch_provenance"] = {
+              "source_comment_id": int(comment_id),
+              "source_control_pr": int(control_pr),
+              "source_actor": actor,
+          }
+          with open(path, "w", encoding="utf-8") as handle:
+              json.dump(result, handle, indent=2, sort_keys=True)
+              handle.write("\n")
+          print("execution_status=" + str(result.get("execution_status")))
+          print("source_acceptance=" + str(result.get("source_acceptance")))
+          print("backtest_status=" + str(result.get("backtest_status")))
+          PY
+          execution_status="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["execution_status"])' "$OUTPUT")"
+          if [ "$python_exit" -ne 0 ] || [ "$execution_status" != "COMPLETED" ]; then
+            exit 1
+          fi
+      - name: Upload source snapshots and result manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bgcr-repo-dispersion-${{ github.run_id }}
+          path: ${{ runner.temp }}/bgcr-repo-dispersion
+          if-no-files-found: warn
+          retention-days: 30
+
+  persist-evidence:
+    needs: backtest
+    if: needs.backtest.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Check out the exact authorized main commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Download the completed result manifest
+        uses: actions/download-artifact@v4
+        with:
+          name: bgcr-repo-dispersion-${{ github.run_id }}
+          path: ${{ runner.temp }}/result
+      - name: Persist metadata only with a fast-forward check
+        env:
+          RUN_ID: ${{ github.run_id }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          output="reports/generated/bgcr-repo-dispersion-equity-vol/$RUN_ID/result.json"
+          mkdir -p "$(dirname "$output")"
+          cp "$RUNNER_TEMP/result/result.json" "$output"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          current_main="$(git rev-parse origin/main)"
+          if [ "$current_main" != "$SOURCE_SHA" ]; then
+            echo "Main advanced after the admitted run began; result remains in the workflow artifact."
+            exit 0
+          fi
+          git add "$output"
+          git commit -m "QFR evidence: BGCR repo-dispersion run $RUN_ID"
+          git push origin HEAD:main
