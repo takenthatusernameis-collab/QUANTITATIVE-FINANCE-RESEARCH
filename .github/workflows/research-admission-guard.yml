@@ -6,12 +6,12 @@ on:
     paths:
       - 'research/**'
       - 'README.md'
-      - '.github/workflows/research-admission-guard.yml'
+      - '.github/workflows/**'
   pull_request:
     paths:
       - 'research/**'
       - 'README.md'
-      - '.github/workflows/research-admission-guard.yml'
+      - '.github/workflows/**'
 
 permissions: {}
 

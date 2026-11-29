@@ -108,5 +108,16 @@ class AdmissionGuardTests(unittest.TestCase):
         self.assertTrue(any("deadlines must be exact UTC" in error for error in errors))
 
 
+    def test_admission_guard_runs_for_any_workflow_file_change(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow_path = root / ".github" / "workflows" / "research-admission-guard.yml"
+        workflow = workflow_path.read_text(encoding="utf-8")
+        self.assertEqual(
+            workflow.count("      - '.github/workflows/**'"),
+            2,
+            "The admission guard must run for workflow changes on both push and pull_request.",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
