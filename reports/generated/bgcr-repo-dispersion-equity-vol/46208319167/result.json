@@ -1,0 +1,142 @@
+{
+  "acceptance_checks": {
+    "at_least_1500_eligible_forecast_observations": true,
+    "at_least_1500_valid_bgcr_percentile_observations": true,
+    "at_least_300_test_rows": true,
+    "at_least_350_validation_rows": true,
+    "at_least_5000_daily_market_factor_observations": true,
+    "at_least_800_train_rows": true,
+    "bgcr_history_starts_by_2018_04_05": true,
+    "bgcr_latest_observation_within_10_days": true,
+    "bgcr_revision_flag_fraction_at_most_5_percent": true,
+    "bgcr_valid_coverage_at_least_95_percent": true,
+    "market_history_within_120_days": true,
+    "no_duplicate_bgcr_effective_dates": true
+  },
+  "backtest_status": "COMPLETED",
+  "coverage": {
+    "eligible_fraction": 0.9976547842401501,
+    "eligible_samples": 2127,
+    "latest_bgcr_age_days": 4,
+    "latest_market_age_days": 60,
+    "research_market_first_date": "2018-04-02",
+    "research_market_last_date": "2026-09-30",
+    "research_market_rows": 2137,
+    "revision_flag_fraction": 0.0
+  },
+  "decision_criteria": {
+    "standardized_bgcr_spread_coefficient_positive": true,
+    "test_block_bootstrap_ci_lower_bound_gt_zero": false,
+    "test_rmse_improvement_at_least_1_percent": false,
+    "validation_rmse_improvement_at_least_1_percent": false
+  },
+  "dispatch_provenance": {
+    "source_actor": "takenthatusernameis-collab",
+    "source_comment_id": 7248387345,
+    "source_control_pr": 15
+  },
+  "disposition": "REJECTED \u2014 frozen forecasting specification",
+  "errors": [],
+  "execution_status": "COMPLETED",
+  "hypothesis_id": "QFR-2026-11-29-BGCR-DISPERSION-EQUITY-VOL-01",
+  "inference": {
+    "block_length_sessions": 20,
+    "ci95_high": 0.0547420661059607,
+    "ci95_low": -0.06582581770560385,
+    "mean_test_baseline_minus_augmented_squared_error": -0.004591586759459339,
+    "replications": 2000,
+    "seed": 20261129,
+    "standardized_bgcr_spread_coefficient": 0.09313264292532894
+  },
+  "limitations": [
+    "The BGCR percentile range may reflect transaction, collateral and counterparty composition as well as funding frictions.",
+    "The NY Fed API exposes a revision indicator but not a complete historical first-release archive; no unflagged row is claimed to be a perfect point-in-time snapshot.",
+    "The French daily market-factor history is reconstructed current-vintage data and may be revised.",
+    "This is a forecast test, not a trading strategy, execution or profitability result."
+  ],
+  "metrics": {
+    "test": {
+      "augmented_mae": 0.683053661569036,
+      "augmented_oos_r2_vs_train_mean": 0.22673840825082736,
+      "augmented_rmse": 0.9090930197659823,
+      "baseline_mae": 0.6893809176079595,
+      "baseline_rmse": 0.9065641355291821,
+      "rmse_improvement_fraction": -0.0027895260111123754
+    },
+    "train": {
+      "augmented_mae": 0.7427653599972204,
+      "augmented_oos_r2_vs_train_mean": 0.4501759198087555,
+      "augmented_rmse": 0.9580969538747715,
+      "baseline_mae": 0.7510269537590651,
+      "baseline_rmse": 0.961018980943791,
+      "rmse_improvement_fraction": 0.0030405508392247205
+    },
+    "validation": {
+      "augmented_mae": 0.6536415690895144,
+      "augmented_oos_r2_vs_train_mean": 0.1631240343501742,
+      "augmented_rmse": 0.831060937134074,
+      "baseline_mae": 0.6210127309945064,
+      "baseline_rmse": 0.810720661659565,
+      "rmse_improvement_fraction": -0.025089129260468024
+    }
+  },
+  "model": {
+    "augmented_addition": "log1p(BGCR_tail_spread_bps_5)",
+    "baseline_features": [
+      "log_RV5",
+      "log_RV21",
+      "log_RV63",
+      "BGCR_level_5"
+    ],
+    "fit": "ordinary least squares with intercept; training-only standardization; fit once on train",
+    "target": "log next-five-session sum of squared broad-market daily total returns"
+  },
+  "retrieved_at_utc": "2026-11-29T00:50:42+00:00",
+  "sample_counts": {
+    "test": 432,
+    "train": 1188,
+    "validation": 497
+  },
+  "sample_dates": {
+    "test": {
+      "first": "2025-01-02",
+      "last": "2026-09-23"
+    },
+    "train": {
+      "first": "2018-04-09",
+      "last": "2022-12-22"
+    },
+    "validation": {
+      "first": "2023-01-03",
+      "last": "2024-12-23"
+    }
+  },
+  "source_acceptance": "ACCEPTED",
+  "source_commit_sha": "3646ac23d206edebf79c1be2127b773bd03f8888",
+  "sources": {
+    "bgcr_bytes": 458196,
+    "bgcr_sha256": "515cc52171b6550a8f116a2ccd4245b03fec9e0ba123bc8f6b9ddd8a924ebdfa",
+    "bgcr_stats": {
+      "first_date": "2018-04-02",
+      "last_date": "2026-11-25",
+      "missing_or_invalid_percentile_rows": 2,
+      "returned_bgcr_rows": 2161,
+      "revision_flags_excluded": 0,
+      "valid_fraction": 0.999074502545118,
+      "valid_rows": 2159,
+      "volume_observations": 0
+    },
+    "bgcr_url": "https://markets.newyorkfed.org/api/rates/secured/bgcr/search.json?startDate=2018-04-02&endDate=2026-11-29&type=rate",
+    "market_factor_bytes": 178326,
+    "market_factor_sha256": "96c23b88e651cbfff3740a53f8225e59ee39893371e96385a1d8125ec2cd9c89",
+    "market_factor_stats": {
+      "first_date": "1926-07-01",
+      "last_date": "2026-09-30",
+      "market_return_definition": "Mkt-RF + RF, percent converted to decimal",
+      "rows": 26338
+    },
+    "market_factor_url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_daily_CSV.zip"
+  },
+  "workflow_run_attempt": 1,
+  "workflow_run_id": 46208319167
+}
