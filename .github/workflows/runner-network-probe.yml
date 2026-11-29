@@ -437,9 +437,11 @@ jobs:
           path = sys.argv[1]
           raw = open(path, "rb").read()
           payload = json.loads(raw)
+          if isinstance(payload.get("nypd"), dict):
+              payload = payload["nypd"]
           series = payload.get("timeseries", {})
           if not isinstance(series, dict) or not series:
-              raise SystemExit("OFR nypd dataset returned no timeseries mapping")
+              raise SystemExit(f"OFR nypd dataset returned no timeseries mapping; top_level_keys={sorted(payload)}")
           matches = []
           for mnemonic, item in series.items():
               if not isinstance(item, dict):
@@ -538,7 +540,7 @@ jobs:
               if not in_daily:
                   continue
               parts = [part.strip() for part in stripped.split(",")]
-              if not parts or not re.fullmatch(r"\\d{8}", parts[0]):
+              if not parts or not re.fullmatch(r"\d{8}", parts[0]):
                   continue
               try:
                   day = date(int(parts[0][:4]), int(parts[0][4:6]), int(parts[0][6:8]))
