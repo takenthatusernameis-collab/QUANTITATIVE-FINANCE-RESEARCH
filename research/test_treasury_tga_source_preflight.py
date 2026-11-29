@@ -135,6 +135,30 @@ class TreasuryTgaSourcePreflightTests(unittest.TestCase):
         self.assertTrue(fingerprints_overlap(page1, page2))
         self.assertFalse(fingerprints_overlap(page1, [{"record_date": "2026-11-25", "src_line_nbr": "1"}]))
 
+    def test_legacy_table_ii_published_totals_reconcile_to_category_rows(self):
+        summary = [{
+            "record_date": "2021-09-30",
+            "opening_usd_millions": 1000.0,
+            "closing_usd_millions": 1020.0,
+            "table_i_deposits_usd_millions": None,
+            "table_i_withdrawals_usd_millions": None,
+        }]
+        rows = [
+            {"record_date": "2021-09-30", "account_type": "Federal Reserve Account",
+             "transaction_type": "Deposits", "transaction_catg": "A", "transaction_today_amt": "60"},
+            {"record_date": "2021-09-30", "account_type": "Federal Reserve Account",
+             "transaction_type": "Deposits", "transaction_catg": "B", "transaction_today_amt": "40"},
+            {"record_date": "2021-09-30", "account_type": "Federal Reserve Account",
+             "transaction_type": "Deposits", "transaction_catg": "Total Federal Reserve Account", "transaction_today_amt": "100"},
+            {"record_date": "2021-09-30", "account_type": "Federal Reserve Account",
+             "transaction_type": "Withdrawals", "transaction_catg": "C", "transaction_today_amt": "80"},
+            {"record_date": "2021-09-30", "account_type": "Federal Reserve Account",
+             "transaction_type": "Withdrawals", "transaction_catg": "Total Federal Reserve Account", "transaction_today_amt": "80"},
+        ]
+        result = reconcile_table_i_ii(summary, inspect_detail_rows(rows))
+        self.assertTrue(result[0]["reconciles"])
+        self.assertTrue(result[0]["checks"]["published_table_ii_total_vs_category_sum_deposits"]["reconciles"])
+
     def test_completed_nonacceptance_is_a_valid_feasibility_result(self):
         self.assertEqual(execution_exit_code({"execution_status": "COMPLETED", "source_acceptance": "NOT_ACCEPTED"}), 0)
         self.assertEqual(execution_exit_code({"execution_status": "ERROR", "source_acceptance": "NOT_ACCEPTED"}), 1)

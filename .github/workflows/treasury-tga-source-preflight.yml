@@ -94,7 +94,7 @@ jobs:
           }
           with open(path, "w", encoding="utf-8") as handle:
               json.dump(result, handle, indent=2, sort_keys=True)
-              handle.write("\\n")
+              handle.write("\n")
           print("execution_status=" + str(result.get("execution_status")))
           print("source_acceptance=" + str(result.get("source_acceptance")))
           print("failed_technical_checks=" + str(result.get("failed_technical_checks")))

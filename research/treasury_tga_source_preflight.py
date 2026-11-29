@@ -121,7 +121,7 @@ def fetch_window(endpoint: str, start: str, end: str, page_size: int, source_dir
     digest = hashlib.sha256()
     params_base = {
         "filter": f"record_date:gte:{start},record_date:lte:{end}",
-        "sort": "record_date",
+        "sort": "record_date,src_line_nbr",
         "page[size]": page_size,
     }
     status, raw, url, content_type = request_bytes(endpoint, dict(params_base, **{"page[number]": 1}))
@@ -173,7 +173,7 @@ def fetch_window(endpoint: str, start: str, end: str, page_size: int, source_dir
 def pagination_probe(endpoint: str, start: str, end: str, source_dir: Path, tag: str) -> dict:
     params = {
         "filter": f"record_date:gte:{start},record_date:lte:{end}",
-        "sort": "record_date",
+        "sort": "record_date,src_line_nbr",
         "page[size]": 3,
         "page[number]": 1,
     }
@@ -352,8 +352,18 @@ def reconcile_table_i_ii(summaries: list[dict], detail: dict) -> list[dict]:
                     "rounding_tolerance_usd_millions": tolerance,
                     "reconciles": abs(difference) <= tolerance,
                 }
-            elif kind in published.get(kind, {}):
-                pass
+            else:
+                published_value = published.get(kind)
+                if published_value is not None:
+                    tolerance = max(2.0, 1.0 + 0.5 * count)
+                    difference = observed[kind] - published_value
+                    checks[f"published_table_ii_total_vs_category_sum_{kind}"] = {
+                        "published_total_usd_millions": published_value,
+                        "table_ii_category_sum_usd_millions": observed[kind],
+                        "difference_usd_millions": difference,
+                        "rounding_tolerance_usd_millions": tolerance,
+                        "reconciles": abs(difference) <= tolerance,
+                    }
         results.append({
             "record_date": day,
             "table_ii_deposits_usd_millions": deposits,
