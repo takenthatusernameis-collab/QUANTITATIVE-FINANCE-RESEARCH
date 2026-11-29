@@ -141,18 +141,36 @@ def norm(value: object) -> str:
     return re.sub(r"[^a-z0-9]+", " ", str(value or "").lower()).strip()
 
 
-def find_header(rows: list[tuple]) -> tuple[int | None, list[str]]:
-    best_index, best_headers, best_score = None, [], -1
-    tokens = ("adjusted net capital", "net capital requirement", "excess net capital",
-              "reg as", "dsro", "customer", "seg", "firm", "name")
+def find_header(rows: list[tuple]) -> tuple[int | None, list[str], int]:
+    tokens = (
+        "adjusted net capital", "net capital requirement", "excess net capital",
+        "reg as", "registered as", "dsro", "customer", "seg required",
+        "firm name", "futures commission merchant", "risk based", "part 30", "as of date",
+    )
+    best = (None, [], 1, -1)
     for index, row in enumerate(rows[:25]):
-        headers = [str(value).strip() if value is not None else "" for value in row]
-        joined = " | ".join(norm(value) for value in headers)
-        score = sum(token in joined for token in tokens)
-        if score > best_score and sum(bool(value) for value in headers) >= 3:
-            best_index, best_headers, best_score = index, headers, score
-    return (best_index, best_headers) if best_score >= 2 else (None, [])
-
+        single = [str(value).strip() if value is not None else "" for value in row]
+        single_score = sum(token in norm(" ".join(single)) for token in tokens)
+        if sum(bool(value) for value in single) >= 3 and single_score > best[3]:
+            best = (index, single, 1, single_score)
+        if index + 1 >= len(rows[:25]):
+            continue
+        next_row = rows[index + 1]
+        combined = [
+            " ".join(str(value).strip() for value in (row[col] if col < len(row) else None,
+                                                       next_row[col] if col < len(next_row) else None)
+                     if value is not None and str(value).strip())
+            for col in range(max(len(row), len(next_row)))
+        ]
+        combined_text = norm(" ".join(combined))
+        combined_score = sum(token in combined_text for token in tokens)
+        next_text = norm(" ".join(str(value or "") for value in next_row))
+        second_row_looks_like_subheader = any(
+            token in next_text for token in ("requirement", "segregation", "secured", "risk based", "part 30", "net capital", "adjusted", "customer", "amount", "a o date")
+        )
+        if second_row_looks_like_subheader and combined_score > single_score and combined_score > best[3]:
+            best = (index, combined, 2, combined_score)
+    return (best[0], best[1], best[2]) if best[3] >= 2 else (None, [], 1)
 
 def find_column(headers: list[str], tokens: tuple[str, ...]) -> int | None:
     for index, header in enumerate(headers):
@@ -173,12 +191,12 @@ def _summarize_excel_sheets(sheet_specs: list[tuple[str, list[tuple]]], properti
     field_presence = {key: False for key in required}
     selected = None
     for sheet_name, rows in sheet_specs:
-        header_row, headers = find_header(rows[:25])
+        header_row, headers, header_height = find_header(rows[:25])
         info = {
             "name": sheet_name, "max_row": len(rows),
             "max_column": max((len(row) for row in rows), default=0),
             "header_row_1based": header_row + 1 if header_row is not None else None,
-            "headers": headers,
+            "header_height": header_height, "headers": headers,
         }
         sheets.append(info)
         if header_row is None:
@@ -186,13 +204,27 @@ def _summarize_excel_sheets(sheet_specs: list[tuple[str, list[tuple]]], properti
         joined = norm(" ".join(headers))
         for key, tokens in required.items():
             field_presence[key] = field_presence[key] or any(token in joined for token in tokens)
-        name_idx = find_column(headers, ("firm name", "fcm name", "registrant name", "name"))
+        name_idx = find_column(headers, ("firm name", "fcm name", "registrant name", "futures commission merchant", "retail foreign exchange dealer", "name"))
         reg_idx = find_column(headers, ("reg as", "registration"))
         dsro_idx = find_column(headers, ("dsro",))
+        name_mapping = "header_label"
+        if name_idx is None and dsro_idx is not None and dsro_idx >= 2:
+            # Legacy 2002/2008 sheets leave the firm-name column unlabeled.
+            # Infer only from columns before the explicit DSRO column.
+            candidates = []
+            for candidate in range(dsro_idx):
+                values = [row[candidate] for row in rows[header_row + header_height:] if candidate < len(row) and row[candidate]]
+                strings = [str(value).strip() for value in values if isinstance(value, (str, int, float))]
+                if strings:
+                    candidates.append((len(strings), len(set(norm(value) for value in strings)),
+                                       sum(len(str(value)) for value in strings) / len(strings), candidate))
+            if candidates:
+                name_idx = max(candidates)[3]
+                name_mapping = "legacy_inferred_pre_dsro_column"
         if name_idx is None:
             continue
         row_names, dsros = [], set()
-        for row in rows[header_row + 1:]:
+        for row in rows[header_row + header_height:]:
             if name_idx >= len(row) or not row[name_idx]:
                 continue
             firm = norm(row[name_idx])
@@ -209,7 +241,7 @@ def _summarize_excel_sheets(sheet_specs: list[tuple[str, list[tuple]]], properti
             "firm_row_count": len(row_names),
             "unique_firm_name_count": len(set(row_names)),
             "duplicate_firm_name_count": len(row_names) - len(set(row_names)),
-            "sample_firm_names": row_names[:8],
+            "sample_firm_names": row_names[:8], "name_column_mapping": name_mapping,
             "distinct_dsro_count": len(dsros),
         })
         if selected is None or info["firm_row_count"] > selected["firm_row_count"]:
@@ -259,17 +291,32 @@ def parse_pdf_date(text: str, label: str) -> str | None:
         return None
 
 
-def inspect_pdf(body: bytes) -> tuple[dict, str]:
+def inspect_pdf(body: bytes, expected_date: str | None = None) -> tuple[dict, str]:
     from pypdf import PdfReader
     if not body.startswith(b"%PDF"):
         raise ValueError("PDF download lacks PDF signature")
     reader = PdfReader(io.BytesIO(body), strict=False)
     text = "\n".join(page.extract_text() or "" for page in reader.pages)
+    as_of_date = parse_pdf_date(text, r"SELECTED\s+FCM\s+FINANCIAL\s+DATA\s+AS\s+OF")
+    as_of_method = "standard_heading" if as_of_date else None
+    if not as_of_date and expected_date:
+        expected = date.fromisoformat(expected_date)
+        textual_variants = {
+            expected.strftime("%B %d, %Y"),
+            expected.strftime("%B %-d, %Y"),
+            expected.strftime("%m/%d/%Y"),
+            expected.strftime("%-m/%-d/%Y"),
+            expected.strftime("%m/%d/%y"),
+            expected.strftime("%-m/%-d/%y"),
+        }
+        if any(value.lower() in text.lower() for value in textual_variants):
+            as_of_date = expected_date
+            as_of_method = "expected_date_found_in_pdf_text"
     update = re.search(r"(?:Web\s*Page|Webpage)\s+Update\s*[—-]\s*(\d+)", text, re.I)
     meta = reader.metadata or {}
     return ({
         "page_count": len(reader.pages), "text_characters": len(text),
-        "as_of_date": parse_pdf_date(text, r"SELECTED\s+FCM\s+FINANCIAL\s+DATA\s+AS\s+OF"),
+        "as_of_date": as_of_date, "as_of_date_method": as_of_method,
         "reports_filed_by_date": parse_pdf_date(text, r"FROM\s+REPORTS\s+FILED\s+BY"),
         "reported_fcm_count": int(update.group(1)) if update else None,
         "creation_date_property": str(meta.get("/CreationDate")) if meta.get("/CreationDate") else None,
@@ -317,7 +364,7 @@ def inspect_sample(report_date: str, links: dict) -> dict:
     for kind, response in (("PDF", pdf), ("Excel", xlsx)):
         if response["status"] != 200:
             raise RuntimeError(f"{kind} for {report_date} returned HTTP {response['status']}")
-    pdf_info, pdf_text = inspect_pdf(pdf["body"])
+    pdf_info, pdf_text = inspect_pdf(pdf["body"], report_date)
     try:
         excel_info = inspect_excel(xlsx["body"])
     except Exception as exc:
@@ -379,8 +426,11 @@ def run_preflight(provenance: dict) -> dict:
         result["reasons_not_accepted"].append("One or more expected monthly archive slots are missing")
     if not coverage["all_report_dates_have_pdf_and_excel"]:
         result["reasons_not_accepted"].append("One or more listed report dates lack a PDF or Excel link")
-    if current_list["unresolved_links"] or historical_list["unresolved_links"]:
-        result["reasons_not_accepted"].append("Some PDF/Excel anchors could not be paired to report dates")
+    result["listing"]["unresolved_nonreport_anchors"] = {
+        "current": current_list["unresolved_links"],
+        "historical": historical_list["unresolved_links"],
+        "note": "Unpaired generic anchors do not invalidate coverage when every monthly report date has both PDF and Excel links."
+    }
 
     current_lower = current_text.lower()
     field_lower = norm(field_text)

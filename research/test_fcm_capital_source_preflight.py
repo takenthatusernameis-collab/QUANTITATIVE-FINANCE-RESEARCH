@@ -93,6 +93,21 @@ class FCMSourcePreflightTests(unittest.TestCase):
         self.assertEqual(result["workbook_format"], "xls")
         self.assertEqual(result["firm_row_count"], 2)
 
+    def test_legacy_header_inference_uses_unlabelled_name_column_before_dsro(self):
+        from research.fcm_capital_source_preflight import _summarize_excel_sheets
+        rows = [
+            ("", "", "B/D?", "DSRO", "A/O", "Adjusted", "Net Capital", "Risk Based", "Excess", "Customers'", "Customer"),
+            ("", "", "", "", "", "Net Capital", "Requirement", "Requirement", "Net Capital", "Seg Required", "Part 30 Secured"),
+            ("Alpha Futures LLC", "FCM", "BD", "NFA", "03/31/02", 100, 10, 5, 90, 50, 25),
+            ("Beta Clearing Inc", "FCM", "", "CME", "03/31/02", 200, 20, 10, 180, 75, 30),
+        ]
+        result = _summarize_excel_sheets([("Legacy", rows)], {"format": "xls"})
+        self.assertEqual(result["firm_row_count"], 2)
+        self.assertEqual(result["sheets"][0]["header_height"], 2)
+        self.assertEqual(result["sheets"][0]["name_column_mapping"], "legacy_inferred_pre_dsro_column")
+        self.assertTrue(result["required_field_presence"]["net_capital_requirement"])
+        self.assertTrue(result["required_field_presence"]["customer_seg_required"])
+
     def test_panel_comparison_reports_additions_and_deletions_without_claiming_identity(self):
         samples = [
             {"report_date": "2020-03-31", "excel": {"firm_names": ["alpha futures", "beta clearing"]}},
