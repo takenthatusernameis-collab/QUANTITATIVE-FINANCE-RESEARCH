@@ -433,6 +433,104 @@ TABLE II - Deposits and Withdrawals of Operating Cash
         self.assertEqual(compact["summary"]["technical_gate"]["failures"], [])
 
 
+    def test_pdf_parser_best_effort_recovers_legacy_multiline_total_operating_balance(self):
+        text = """Wednesday, March 12, 2008
+TABLE I — Operating Cash Balance
+Federal Reserve Account
+Tax and Loan Note Accounts (Table V)
+$ 5,249
+10,718
+$ 5,349
+15,439
+Total Operating Balance
+$ 15,967 $ 20,788 $ 11,027 $ 75,237
+TABLE II — Deposits and Withdrawals of Operating Cash
+"""
+        parsed, _ = parse_pdf_text_best_effort(text, text)
+        self.assertTrue(parsed["table_i_balance_values_complete"])
+        self.assertEqual(parsed["table_i_values_usd_millions"]["closing_usd_millions"], 15967.0)
+        self.assertEqual(parsed["table_i_values_usd_millions"]["opening_usd_millions"], 20788.0)
+
+
+    def test_pdf_parser_strips_whitespace_separated_footnote_markers(self):
+        text = """Monday, October 2, 2023
+TABLE I - Operating Cash Balance
+Treasury General Account (TGA) Opening Balance           1/           $       656,889
+Total TGA Deposits (Table II)                                       199,672
+Total TGA Withdrawals (Table II) (-)                                178,626
+Treasury General Account (TGA) Closing Balance           1/           $       677,935
+TABLE II - Deposits and Withdrawals of Operating Cash
+"""
+        parsed, _ = parse_pdf_text_best_effort(text, text)
+        values = parsed["table_i_values_usd_millions"]
+        self.assertTrue(parsed["table_i_balance_values_complete"])
+        self.assertEqual(values["opening_usd_millions"], 656889.0)
+        self.assertEqual(values["closing_usd_millions"], 677935.0)
+
+
+    def test_missing_historical_publication_footnote_remains_fail_closed(self):
+        record = {
+            "requested_statement_date": "2011-12-23",
+            "available": True,
+            "content_type_is_pdf": True,
+            "content_length_matches_body": True,
+            "statement_date_matches_requested_filename": True,
+            "table_i_balance_values_complete": True,
+            "table_ii_present": True,
+            "following_business_day_4pm_footnote_present": False,
+            "pdf_api_comparison": {"comparable": True, "all_values_within_1m": True},
+            "api_table_i_table_ii_reconciliation": {"reconciles": True},
+        }
+        result = evaluate_pilot_records([record])
+        self.assertFalse(result["passed"])
+        self.assertEqual(
+            result["failures"],
+            ["2011-12-23:publication_footnote_missing"],
+        )
+
+
+    def test_observed_legacy_api_pdf_reconciliation_mismatches_remain_fail_closed(self):
+        cases = [
+            ("2015-02-17", 132081, 93494, 100769, 138215, 26, 36, -1141.0),
+            ("2016-02-08", 322146, 329165, 20015, 13217, 27, 35, 221.0),
+        ]
+        summaries = []
+        ocb_rows = []
+        detail_rows = []
+        for day, opening, closing, deposits, withdrawals, deposit_count, withdrawal_count, _ in cases:
+            summaries.append({
+                "record_date": day,
+                "opening_usd_millions": float(opening),
+                "closing_usd_millions": float(closing),
+            })
+            ocb_rows.extend([
+                {"record_date": day, "account_type": "Federal Reserve Account",
+                 "open_today_bal": str(opening), "close_today_bal": str(closing)},
+                {"record_date": day, "account_type": "Supplementary Financing Program Account",
+                 "open_today_bal": "0", "close_today_bal": "0"},
+                {"record_date": day, "account_type": "Short-Term Cash Investments (Table V)",
+                 "open_today_bal": "0", "close_today_bal": "0"},
+            ])
+            detail_rows.extend(
+                {"record_date": day, "account_type": "Federal Reserve Account",
+                 "transaction_type": "Deposits", "transaction_catg": f"Deposit {i}",
+                 "transaction_today_amt": str(deposits if i == 0 else 0)}
+                for i in range(deposit_count)
+            )
+            detail_rows.extend(
+                {"record_date": day, "account_type": "Federal Reserve Account",
+                 "transaction_type": "Withdrawals", "transaction_catg": f"Withdrawal {i}",
+                 "transaction_today_amt": str(withdrawals if i == 0 else 0)}
+                for i in range(withdrawal_count)
+            )
+
+        results = reconcile_sampled_table_i_ii(summaries, ocb_rows, detail_rows)
+        for result, case in zip(results, cases):
+            self.assertFalse(result["reconciles"])
+            self.assertEqual(result["residual_usd_millions"], case[-1])
+            self.assertEqual(result["rounding_tolerance_usd_millions"], 32.0)
+
+
     def test_pdf_parser_ignores_footnote_markers_after_tga_balance_labels(self):
         text = (
             "DAILY TREASURY STATEMENT Monday, October 2, 2023 "
