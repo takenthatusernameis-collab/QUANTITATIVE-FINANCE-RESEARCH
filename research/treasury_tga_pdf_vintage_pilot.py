@@ -902,10 +902,15 @@ def run_pilot(source_dir: Path, full_history: bool = False) -> dict:
         "technical_pilot_status": "PASSED" if gate["passed"] and not fatal_errors else "FAILED",
         "source_acceptance": "NOT_ACCEPTED",
         "source_acceptance_reason": (
-            "A stratified body sample can test archive structure, parser stability and API consistency, "
-            "but cannot establish first-release status or complete revision history for all historical PDFs. "
-            "Embedded CreationDate is document metadata, not an authoritative first-publication timestamp; "
-            "HTTP Last-Modified is retained only as a hosting header."
+            (
+                "A full-history body extraction validates the current archive snapshot and API consistency, "
+                "but cannot establish first-release status or a complete revision history for historical PDFs. "
+                if full_history
+                else "A stratified body sample can test archive structure, parser stability and API consistency, "
+                "but cannot establish first-release status or complete revision history for all historical PDFs. "
+            )
+            + "Embedded CreationDate is document metadata, not an authoritative first-publication timestamp; "
+            + "HTTP Last-Modified is retained only as a hosting header."
         ),
         "api": {
             "operating_cash_balance": {
@@ -943,6 +948,7 @@ def run_pilot(source_dir: Path, full_history: bool = False) -> dict:
             "sample_plan": sample_plan,
         },
         "summary": {
+            "full_history": full_history,
             "pdf_available_count": sum(bool(item.get("available")) for item in records),
             "pdf_filename_date_match_count": sum(
                 bool(item.get("statement_date_matches_requested_filename")) for item in records
@@ -981,7 +987,7 @@ def run_pilot(source_dir: Path, full_history: bool = False) -> dict:
         "records": records,
         "unresolved_acceptance_gates": (
             [
-                "The full-history extraction covers the current archive snapshot only; no independent historical snapshots or authoritative revision-history contract prove that each PDF body is the first published version."
+                "The full-history extraction covers the current archive snapshot only; it does not reveal whether a dated PDF was later replaced or revised."
             ]
             if full_history
             else [
