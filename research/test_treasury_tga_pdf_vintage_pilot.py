@@ -6,6 +6,9 @@ from treasury_tga_pdf_vintage_pilot import (
     etag_matches_md5,
     evaluate_pilot_records,
     normalize_pdf_metadata,
+    parse_pdf_text_best_effort,
+    has_publication_footnote,
+    reconcile_sampled_table_i_ii,
     select_sample_dates,
     summarize_sampled_detail_windows,
 )
@@ -157,6 +160,77 @@ class TreasuryTgaPdfVintagePilotTests(unittest.TestCase):
         windows = {"2024-01-03": {"row_count": 2, "total_pages": 1, "sha256": "abc"}}
         result = summarize_sampled_detail_windows(windows, [row, row])
         self.assertEqual(result["duplicate_rows"], 1)
+
+
+    def test_plain_text_fallback_recovers_modern_pdf_with_collapsed_layout_tokens(self):
+        layout = "Wednesday,April15,2026\nTABLEI-OperatingCashBalance\nTreasuryGeneralAccount(TGA)OpeningBalance$779,506"
+        plain = """Wednesday, April 15, 2026
+TABLE I - Operating Cash Balance
+Treasury General Account (TGA) Opening Balance $ 779,506
+Total TGA Deposits (Table II) 313,370
+Total TGA Withdrawals (Table II) (-) 168,441
+Treasury General Account (TGA) Closing Balance $ 924,435
+TABLE II - Deposits and Withdrawals of Operating Cash
+"""
+        parsed, mode = parse_pdf_text_best_effort(layout, plain)
+        self.assertEqual(mode, "plain")
+        self.assertEqual(parsed["statement_date"], "2026-04-15")
+        self.assertTrue(parsed["table_i_balance_values_complete"])
+        self.assertTrue(parsed["table_i_flow_values_complete"])
+        self.assertTrue(parsed["table_ii_present"])
+
+    def test_publication_footnote_match_ignores_pdf_extraction_word_splits(self):
+        self.assertTrue(
+            has_publication_footnote(
+                "Note: available by 4:00 p.m. the following b usiness day."
+            )
+        )
+        self.assertFalse(has_publication_footnote("No publication timing statement"))
+
+    def test_legacy_reconciliation_uses_total_operating_balance_and_all_account_flows(self):
+        day = "2008-12-15"
+        ocb_rows = [
+            {"record_date": day, "account_type": "Federal Reserve Account", "open_today_bal": "46964", "close_today_bal": "122021"},
+            {"record_date": day, "account_type": "Financial Institution Account", "open_today_bal": "2000", "close_today_bal": "1515"},
+            {"record_date": day, "account_type": "Supplementary Financing Program Account", "open_today_bal": "364177", "close_today_bal": "364177"},
+            {"record_date": day, "account_type": "Tax and Loan Note Accounts (Table V)", "open_today_bal": "1971", "close_today_bal": "1671"},
+        ]
+        detail_rows = [
+            {"record_date": day, "account_type": "Federal Reserve Account", "transaction_type": "Deposits", "transaction_catg": "Deposits", "transaction_today_amt": "106688"},
+            {"record_date": day, "account_type": "Federal Reserve Account", "transaction_type": "Withdrawals", "transaction_catg": "Withdrawals", "transaction_today_amt": "32116"},
+            {"record_date": day, "account_type": "Tax and Loan Note Accounts", "transaction_type": "Deposits", "transaction_catg": "FTD's Received", "transaction_today_amt": "45638"},
+            {"record_date": day, "account_type": "Tax and Loan Note Accounts", "transaction_type": "Withdrawals", "transaction_catg": "Transfers to Federal Reserve Account", "transaction_today_amt": "45938"},
+        ]
+        summary = {
+            "record_date": day,
+            "opening_usd_millions": 46964.0,
+            "closing_usd_millions": 122021.0,
+        }
+        result = reconcile_sampled_table_i_ii([summary], ocb_rows, detail_rows)[0]
+        self.assertEqual(
+            result["basis"],
+            "legacy_total_operating_balance_vs_all_account_table_ii_net_flow",
+        )
+        self.assertEqual(result["federal_reserve_account_change_usd_millions"], 75057.0)
+        self.assertEqual(result["total_operating_balance_change_usd_millions"], 74272.0)
+        self.assertEqual(result["table_ii_all_account_net_flow_usd_millions"], 74272.0)
+        self.assertTrue(result["reconciles"])
+
+    def test_legacy_reconciliation_does_not_compare_federal_reserve_only_to_aggregate_flow(self):
+        day = "2008-12-15"
+        ocb_rows = [
+            {"record_date": day, "account_type": "Federal Reserve Account", "open_today_bal": "46964", "close_today_bal": "122021"},
+            {"record_date": day, "account_type": "Financial Institution Account", "open_today_bal": "2000", "close_today_bal": "1515"},
+            {"record_date": day, "account_type": "Supplementary Financing Program Account", "open_today_bal": "364177", "close_today_bal": "364177"},
+            {"record_date": day, "account_type": "Tax and Loan Note Accounts (Table V)", "open_today_bal": "1971", "close_today_bal": "1671"},
+        ]
+        detail_rows = [
+            {"record_date": day, "account_type": "Federal Reserve Account", "transaction_type": "Deposits", "transaction_catg": "Deposits", "transaction_today_amt": "106688"},
+            {"record_date": day, "account_type": "Federal Reserve Account", "transaction_type": "Withdrawals", "transaction_catg": "Withdrawals", "transaction_today_amt": "32116"},
+        ]
+        summary = {"record_date": day, "opening_usd_millions": 46964.0, "closing_usd_millions": 122021.0}
+        result = reconcile_sampled_table_i_ii([summary], ocb_rows, detail_rows)[0]
+        self.assertFalse(result["reconciles"])
 
 
 if __name__ == "__main__":

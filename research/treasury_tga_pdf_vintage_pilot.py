@@ -189,6 +189,173 @@ def etag_matches_md5(etag: str | None, body: bytes) -> bool | None:
     return hashlib.md5(body).hexdigest().lower() == candidate.lower()
 
 
+
+def parse_pdf_text_best_effort(layout_text: str, plain_text: str) -> tuple[dict, str]:
+    """Prefer layout when complete; fall back to plain text when layout collapses tokens."""
+    candidates = []
+    for mode, text in (("layout", layout_text), ("plain", plain_text)):
+        try:
+            parsed = base.parse_pdf_text(text)
+        except Exception:
+            continue
+        score = (
+            10 * bool(parsed.get("table_i_balance_values_complete"))
+            + 4 * bool(parsed.get("table_ii_present"))
+            + 3 * bool(parsed.get("table_i_flow_values_complete"))
+            + 2 * bool(parsed.get("statement_date"))
+        )
+        candidates.append((score, mode == "layout", parsed, mode))
+    if not candidates:
+        raise ValueError("Neither PDF layout nor plain-text extraction produced a parse result")
+    _, _, parsed, mode = max(candidates, key=lambda item: (item[0], item[1]))
+    return parsed, mode
+
+
+def has_publication_footnote(*texts: str) -> bool:
+    """Match the 4 p.m. availability note despite PDF extraction splitting words."""
+    compact = re.sub(r"\s+", "", "\n".join(texts)).lower()
+    return "availableby4:00p.m.thefollowingbusinessday" in compact
+
+
+def inspect_legacy_total_operating_balance(ocb_rows: list[dict]) -> dict:
+    """Sum every legacy Table I account row; the Table II net-flow identity is aggregate."""
+    balances: dict[str, dict] = {}
+    for row in ocb_rows:
+        day = str(row.get("record_date", ""))[:10]
+        if not day or date.fromisoformat(day) >= base.CLOSE_SCHEMA_CUTOFF:
+            continue
+        label = str(row.get("account_type", "")).strip().lower()
+        if not label or "total" in label or "subtotal" in label:
+            continue
+        item = balances.setdefault(day, {
+            "opening_usd_millions": 0.0,
+            "closing_usd_millions": 0.0,
+            "account_row_count": 0,
+            "invalid_rows": 0,
+            "account_labels": set(),
+        })
+        opening = base.parse_money(row.get("open_today_bal"))
+        closing = base.parse_money(row.get("close_today_bal"))
+        item["account_labels"].add(str(row.get("account_type", "")).strip())
+        if opening is None or closing is None:
+            item["invalid_rows"] += 1
+            continue
+        item["opening_usd_millions"] += opening
+        item["closing_usd_millions"] += closing
+        item["account_row_count"] += 1
+    for item in balances.values():
+        item["account_labels"] = sorted(item["account_labels"])
+    return balances
+
+
+def inspect_legacy_all_account_detail_rows(rows: list[dict]) -> dict:
+    """Sum deposits/withdrawals across legacy operating accounts, including T&L transfers."""
+    totals: dict[str, dict] = {}
+    counts: dict[str, dict] = {}
+    invalid_rows: dict[str, int] = {}
+    labels = set()
+    for row in rows:
+        day = str(row.get("record_date", ""))[:10]
+        account = str(row.get("account_type", "")).strip()
+        account_lower = account.lower()
+        if not day or not account_lower or "total" in account_lower or "subtotal" in account_lower:
+            continue
+        kind_raw = str(row.get("transaction_type", "")).lower()
+        kind = "deposits" if "deposit" in kind_raw else "withdrawals" if "withdraw" in kind_raw else None
+        if not kind:
+            continue
+        category = str(row.get("transaction_catg", row.get("transaction_category", ""))).strip().lower()
+        if "total" in category or "subtotal" in category:
+            continue
+        amount = base.parse_money(row.get("transaction_today_amt"))
+        if amount is None:
+            invalid_rows[day] = invalid_rows.get(day, 0) + 1
+            continue
+        labels.add(account)
+        totals.setdefault(day, {"deposits": 0.0, "withdrawals": 0.0})
+        counts.setdefault(day, {"deposits": 0, "withdrawals": 0})
+        totals[day][kind] += amount
+        counts[day][kind] += 1
+    return {
+        "totals": totals,
+        "counts": counts,
+        "invalid_rows": invalid_rows,
+        "account_type_labels": sorted(labels),
+    }
+
+
+def reconcile_sampled_table_i_ii(
+    summaries: list[dict], ocb_rows: list[dict], detail_rows: list[dict]
+) -> list[dict]:
+    """Use matching accounting boundaries: aggregate operating cash pre-2022, TGA post-2022."""
+    legacy_balances = inspect_legacy_total_operating_balance(ocb_rows)
+    legacy_details = inspect_legacy_all_account_detail_rows(detail_rows)
+    modern_details = (
+        base.inspect_detail_rows(detail_rows)
+        if detail_rows
+        else {"totals": {}, "counts": {}, "published_totals": {}}
+    )
+    results = []
+    for summary in summaries:
+        day = summary["record_date"]
+        if date.fromisoformat(day) < base.CLOSE_SCHEMA_CUTOFF:
+            balance = legacy_balances.get(day)
+            flow = legacy_details["totals"].get(day, {})
+            counts = legacy_details["counts"].get(day, {})
+            deposits = flow.get("deposits")
+            withdrawals = flow.get("withdrawals")
+            deposit_count = counts.get("deposits", 0)
+            withdrawal_count = counts.get("withdrawals", 0)
+            valid = (
+                balance is not None
+                and balance["account_row_count"] > 0
+                and balance["invalid_rows"] == 0
+                and deposits is not None
+                and withdrawals is not None
+                and deposit_count > 0
+                and withdrawal_count > 0
+                and legacy_details["invalid_rows"].get(day, 0) == 0
+            )
+            if not valid:
+                results.append({
+                    "record_date": day,
+                    "basis": "legacy_total_operating_balance_vs_all_account_table_ii_net_flow",
+                    "reconciles": False,
+                    "reason": "missing_or_invalid_legacy_account_balance_or_detail_rows",
+                })
+                continue
+            balance_change = (
+                balance["closing_usd_millions"] - balance["opening_usd_millions"]
+            )
+            net_flow = deposits - withdrawals
+            residual = balance_change - net_flow
+            tolerance = max(2.0, 1.0 + 0.5 * (deposit_count + withdrawal_count))
+            results.append({
+                "record_date": day,
+                "basis": "legacy_total_operating_balance_vs_all_account_table_ii_net_flow",
+                "legacy_account_labels": balance["account_labels"],
+                "legacy_account_row_count": balance["account_row_count"],
+                "federal_reserve_account_change_usd_millions": (
+                    summary["closing_usd_millions"] - summary["opening_usd_millions"]
+                ),
+                "total_operating_balance_opening_usd_millions": balance["opening_usd_millions"],
+                "total_operating_balance_closing_usd_millions": balance["closing_usd_millions"],
+                "total_operating_balance_change_usd_millions": balance_change,
+                "table_ii_all_account_deposits_usd_millions": deposits,
+                "table_ii_all_account_withdrawals_usd_millions": withdrawals,
+                "table_ii_all_account_net_flow_usd_millions": net_flow,
+                "table_ii_deposit_rows": deposit_count,
+                "table_ii_withdrawal_rows": withdrawal_count,
+                "residual_usd_millions": residual,
+                "rounding_tolerance_usd_millions": tolerance,
+                "reconciles": abs(residual) <= tolerance,
+            })
+        else:
+            modern = base.reconcile_table_i_ii([summary], modern_details)[0]
+            modern["basis"] = "post_2022_tga_table_i_vs_tga_table_ii"
+            results.append(modern)
+    return results
+
 def fetch_pdf_document(day: str, source_dir: Path) -> dict:
     """Download one bounded official PDF and preserve headers, hash and parsed content."""
     url = base.PDF_BASE + day.replace("-", "") + ".pdf"
@@ -287,10 +454,12 @@ def fetch_pdf_document(day: str, source_dir: Path) -> dict:
         from pypdf import PdfReader
 
         reader = PdfReader(io.BytesIO(body))
-        extracted_text = "\n".join(
+        layout_text = "\n".join(
             page.extract_text(extraction_mode="layout") or "" for page in reader.pages
         )
-        parsed = base.parse_pdf_text(extracted_text)
+        plain_text = "\n".join(page.extract_text() or "" for page in reader.pages)
+        parsed, extraction_mode = parse_pdf_text_best_effort(layout_text, plain_text)
+        publication_footnote = has_publication_footnote(layout_text, plain_text)
         metadata = normalize_pdf_metadata(reader.metadata)
     except Exception as exc:
         return {
@@ -340,9 +509,8 @@ def fetch_pdf_document(day: str, source_dir: Path) -> dict:
         "creation_date_calendar_days_after_statement": creation_delta_days,
         "statement_date": parsed["statement_date"],
         "statement_date_matches_requested_filename": parsed["statement_date"] == day,
-        "following_business_day_4pm_footnote_present": parsed[
-            "following_business_day_4pm_footnote_present"
-        ],
+        "extraction_mode": extraction_mode,
+        "following_business_day_4pm_footnote_present": publication_footnote,
         "table_i_values_usd_millions": parsed["table_i_values_usd_millions"],
         "table_i_balance_values_complete": parsed["table_i_balance_values_complete"],
         "table_i_flow_values_complete": parsed["table_i_flow_values_complete"],
@@ -516,18 +684,9 @@ def run_pilot(source_dir: Path) -> dict:
     detail_rows, detail_summary, detail_fetch_errors = fetch_sampled_detail_windows(
         sample_plan, source_dir
     )
-    if detail_rows:
-        detail_info = base.inspect_detail_rows(detail_rows)
-    else:
-        detail_info = {
-            "totals": {},
-            "counts": {},
-            "published_totals": {},
-            "account_type_labels": [],
-            "field_names": [],
-            "duplicate_rows": 0,
-        }
-    reconciliation_rows = base.reconcile_table_i_ii(selected_summaries, detail_info)
+    reconciliation_rows = reconcile_sampled_table_i_ii(
+        selected_summaries, ocb["rows"], detail_rows
+    )
     reconciliations = {row["record_date"]: row for row in reconciliation_rows}
 
     downloaded: dict[str, dict] = {}
@@ -606,7 +765,10 @@ def run_pilot(source_dir: Path) -> dict:
             "statement_date_list_sha256": date_digest,
             "balance_parser_issue_count": len(balance_info["issues"]),
             "balance_summary_count": len(balance_info["summaries"]),
-            "detail_account_type_labels": detail_info["account_type_labels"],
+            "detail_account_type_labels": sorted({
+                str(row.get("account_type", "")).strip()
+                for row in detail_rows if str(row.get("account_type", "")).strip()
+            }),
             "detail_fetch_errors": detail_fetch_errors,
         },
         "sample_design": {

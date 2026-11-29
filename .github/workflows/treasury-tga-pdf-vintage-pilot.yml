@@ -97,11 +97,12 @@ jobs:
           }
           with open(path, "w", encoding="utf-8") as handle:
               json.dump(result, handle, indent=2, sort_keys=True)
-              handle.write("\\n")
+              handle.write("\n")
           print("execution_status=" + str(result.get("execution_status")))
           print("technical_pilot_status=" + str(result.get("technical_pilot_status")))
           print("source_acceptance=" + str(result.get("source_acceptance")))
           PY
+          python -m json.tool "$OUTPUT" >/dev/null
           exit "$pilot_exit"
       - name: Upload source PDFs, API responses and result manifest
         if: always()
