@@ -113,6 +113,25 @@ This session completed one bounded source-feasibility adjudication. It did not p
 Do not repeat the same CFTC listing/sample requests. Prefer a materially different, source-feasible research hypothesis unless authoritative publication-time or historical-identity evidence becomes available. Preserve the current FCM candidate as unadmitted; do not implement or backtest it on the current archive.
 
 
+## POTENTIAL NEXT SOURCE LEAD — NOT ADMITTED
+
+A materially different source family worth screening before returning to the blocked FCM/TGA/repo sources is the CFTC **Traders in Financial Futures (TFF) Commitments of Traders** dataset. This is only a discovery lead, not an admitted hypothesis or a source-acceptance decision.
+
+- The official TFF Futures-Only public dataset exposes report date, CFTC contract-market code, open interest and trader-category positions, including Leveraged Money. The CFTC describes TFF as covering financial contracts and identifies five categories: Dealer, Asset Manager, Leveraged Money, Other Reportables and Non-Reportables.
+- The CFTC's historical archive provides TFF Futures-Only reports by year from September 2009, with an older 2006–2016 file; the CFTC says TFF historical data are available from June 13, 2006.
+- The official COT release schedule says reports are released at 3:30 p.m. Eastern, usually Friday, and normally reflect the previous Tuesday. Holiday delays and the 2025 shutdown catch-up schedule must be mapped to actual publication dates rather than assumed away.
+- CFTC special announcements document historical corrections (including 2008 and 2014 examples), and the agency announced on October 27, 2026 a plan to move to twice-weekly publication by the end of 2026. Therefore neither historical immutability nor the old weekly cadence should be assumed without a bounded audit.
+- A public TFF dataset schema and a candidate equity-index futures contract code were discoverable, but no data pull, coverage audit, price-series acceptance, literature novelty review or backtest was performed in this session.
+
+Official starting points:
+- [TFF Futures-Only public dataset](https://publicreporting.cftc.gov/Commitments-of-Traders/TFF-Futures-Only/gpe5-46if)
+- [CFTC historical compressed reports](https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalCompressed/index.htm)
+- [CFTC release schedule](https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm)
+- [COT historical special announcements](https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm)
+- [CFTC October 27, 2026 semiweekly-publication announcement](https://www.cftc.gov/PressRoom/PressReleases/9316-26)
+
+A future source screen should first test complete TFF history, market-code stability, archived report availability, release-date reconstruction (including holiday/shutdown delays), historical corrections, and a separately accepted market-price target. Only after source feasibility and novelty review pass may an exact hypothesis be assigned an ID, preregistration and difficulty-adjusted timebox. No TFF model or backtest is authorized by this note.
+
 ## FINAL REPOSITORY VALIDATION
 
 - Final main head after the report, registry and README updates: `015cf723590cbd5c0f7956ccc0682d5669fcc30f`.
