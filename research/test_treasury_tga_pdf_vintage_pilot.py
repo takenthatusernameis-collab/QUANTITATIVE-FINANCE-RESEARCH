@@ -7,6 +7,7 @@ from treasury_tga_pdf_vintage_pilot import (
     evaluate_pilot_records,
     normalize_pdf_metadata,
     select_sample_dates,
+    summarize_sampled_detail_windows,
 )
 
 
@@ -130,6 +131,32 @@ class TreasuryTgaPdfVintagePilotTests(unittest.TestCase):
         result = evaluate_pilot_records([record])
         self.assertFalse(result["passed"])
         self.assertIn("2020-01-02:pdf_unavailable", result["failures"])
+
+
+    def test_sampled_detail_window_summary_preserves_coverage_and_hash_inputs(self):
+        windows = {
+            "2024-01-03": {"row_count": 3, "total_pages": 1, "sha256": "abc"},
+            "2024-02-02": {"row_count": 0, "total_pages": 1, "sha256": "def"},
+        }
+        rows = [
+            {"record_date": "2024-01-03", "src_line_nbr": "1"},
+            {"record_date": "2024-01-03", "src_line_nbr": "2"},
+            {"record_date": "2024-01-03", "src_line_nbr": "3"},
+        ]
+        result = summarize_sampled_detail_windows(windows, rows)
+        self.assertEqual(result["requested_dates"], 2)
+        self.assertEqual(result["dates_with_rows"], 1)
+        self.assertEqual(result["dates_without_rows"], ["2024-02-02"])
+        self.assertEqual(result["row_count"], 3)
+        self.assertEqual(result["page_count"], 2)
+        self.assertEqual(result["duplicate_rows"], 0)
+        self.assertEqual(len(result["sha256"]), 64)
+
+    def test_sampled_detail_window_summary_detects_duplicate_rows(self):
+        row = {"record_date": "2024-01-03", "src_line_nbr": "1"}
+        windows = {"2024-01-03": {"row_count": 2, "total_pages": 1, "sha256": "abc"}}
+        result = summarize_sampled_detail_windows(windows, [row, row])
+        self.assertEqual(result["duplicate_rows"], 1)
 
 
 if __name__ == "__main__":
