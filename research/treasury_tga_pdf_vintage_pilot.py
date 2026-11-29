@@ -418,22 +418,88 @@ def evaluate_pilot_records(records: list[dict]) -> dict:
     }
 
 
+
+
+def summarize_sampled_detail_windows(windows: dict[str, dict], rows: list[dict]) -> dict:
+    """Summarize bounded one-date Table II API windows without a full 492-page crawl."""
+    duplicate_rows = len(rows) - len({base.fingerprint(row) for row in rows})
+    digest_input = "\n".join(
+        f"{day}:{windows[day].get('sha256', '')}"
+        for day in sorted(windows)
+    ) + "\n"
+    return {
+        "requested_dates": len(windows),
+        "dates_with_rows": sum(int(item.get("row_count", 0)) > 0 for item in windows.values()),
+        "dates_without_rows": sorted(
+            day for day, item in windows.items() if int(item.get("row_count", 0)) == 0
+        ),
+        "row_count": len(rows),
+        "page_count": sum(int(item.get("total_pages", 0)) for item in windows.values()),
+        "duplicate_rows": duplicate_rows,
+        "sha256": hashlib.sha256(digest_input.encode()).hexdigest(),
+        "per_date": windows,
+    }
+
+
+def fetch_sampled_detail_windows(sample_plan: list[dict], source_dir: Path) -> tuple[list[dict], dict, list[str]]:
+    """Fetch Table II rows only for sampled statement dates, with bounded concurrency."""
+    detail_dir = source_dir / "sampled_detail_api"
+    rows: list[dict] = []
+    windows: dict[str, dict] = {}
+    errors: list[str] = []
+
+    with ThreadPoolExecutor(max_workers=PDF_WORKERS) as executor:
+        futures = {
+            executor.submit(
+                base.fetch_window,
+                base.DW,
+                item["statement_date"],
+                item["statement_date"],
+                1000,
+                detail_dir,
+                "dw_" + item["statement_date"].replace("-", ""),
+            ): item["statement_date"]
+            for item in sample_plan
+        }
+        for future in as_completed(futures):
+            day = futures[future]
+            try:
+                result = future.result()
+                windows[day] = {
+                    key: value for key, value in result.items() if key != "rows"
+                }
+                rows.extend(result["rows"])
+                if result.get("duplicate_rows", 0):
+                    errors.append(f"{day}: duplicate rows in sampled Table II API window")
+            except Exception as exc:
+                errors.append(f"{day}: {type(exc).__name__}: {exc}")
+                windows[day] = {
+                    "row_count": 0,
+                    "total_pages": 0,
+                    "sha256": "",
+                    "error": f"{type(exc).__name__}: {exc}",
+                }
+
+    windows = dict(sorted(windows.items()))
+    summary = summarize_sampled_detail_windows(windows, rows)
+    if summary["duplicate_rows"]:
+        errors.append("duplicate rows across sampled Table II API windows")
+    return rows, summary, errors
+
+
 def run_pilot(source_dir: Path) -> dict:
     started = time.monotonic()
     ocb = fetch_all_api_rows(base.OCB, "ocb", source_dir)
-    dw = fetch_all_api_rows(base.DW, "dw", source_dir)
 
     statement_dates, date_duplicates = base.collect_statement_dates(ocb["rows"])
-    if date_duplicates or ocb["duplicate_rows"] or dw["duplicate_rows"]:
+    if date_duplicates or ocb["duplicate_rows"]:
         raise RuntimeError(
-            "API full-history duplicate rows detected: "
-            f"statement_date_duplicates={date_duplicates}, "
-            f"ocb_rows={ocb['duplicate_rows']}, dw_rows={dw['duplicate_rows']}"
+            "Operating Cash Balance full-history duplicate rows detected: "
+            f"statement_date_duplicates={date_duplicates}, ocb_rows={ocb['duplicate_rows']}"
         )
     sample_plan = select_sample_dates(statement_dates)
 
     balance_info = base.inspect_balance_rows(ocb["rows"])
-    detail_info = base.inspect_detail_rows(dw["rows"])
     summaries = {row["record_date"]: row for row in balance_info["summaries"]}
     selected_summaries = [
         summaries[item["statement_date"]]
@@ -447,6 +513,20 @@ def run_pilot(source_dir: Path) -> dict:
         )
         raise RuntimeError(f"API balance summaries missing selected dates: {missing}")
 
+    detail_rows, detail_summary, detail_fetch_errors = fetch_sampled_detail_windows(
+        sample_plan, source_dir
+    )
+    if detail_rows:
+        detail_info = base.inspect_detail_rows(detail_rows)
+    else:
+        detail_info = {
+            "totals": {},
+            "counts": {},
+            "published_totals": {},
+            "account_type_labels": [],
+            "field_names": [],
+            "duplicate_rows": 0,
+        }
     reconciliation_rows = base.reconcile_table_i_ii(selected_summaries, detail_info)
     reconciliations = {row["record_date"]: row for row in reconciliation_rows}
 
@@ -480,11 +560,12 @@ def run_pilot(source_dir: Path) -> dict:
         records.append(record)
 
     gate = evaluate_pilot_records(records)
-    fatal_errors = [
+    fatal_errors = list(detail_fetch_errors)
+    fatal_errors.extend(
         f"{item.get('requested_statement_date')}: {item.get('error')}"
         for item in records
         if item.get("fatal_transport_error") or item.get("fatal_processing_error")
-    ]
+    )
     producer_counts: dict[str, int] = {}
     for item in records:
         producer = item.get("producer") or "MISSING"
@@ -518,9 +599,7 @@ def run_pilot(source_dir: Path) -> dict:
             "operating_cash_balance": {
                 key: value for key, value in ocb.items() if key != "rows"
             },
-            "deposits_withdrawals": {
-                key: value for key, value in dw.items() if key != "rows"
-            },
+            "deposits_withdrawals_sample": detail_summary,
             "unique_statement_dates": len(statement_dates),
             "first_statement_date": statement_dates[0],
             "last_statement_date": statement_dates[-1],
@@ -528,6 +607,7 @@ def run_pilot(source_dir: Path) -> dict:
             "balance_parser_issue_count": len(balance_info["issues"]),
             "balance_summary_count": len(balance_info["summaries"]),
             "detail_account_type_labels": detail_info["account_type_labels"],
+            "detail_fetch_errors": detail_fetch_errors,
         },
         "sample_design": {
             "selection": "lower-median available statement date for every calendar month, plus fixed historical and transition anchors",
