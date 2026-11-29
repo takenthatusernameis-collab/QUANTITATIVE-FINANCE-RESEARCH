@@ -145,3 +145,10 @@ A further search of Cboe's public daily market-volume summaries found that the p
 - No public historical first-publication timestamp or revision/vintage policy was located in this search.
 
 This does not clear the source-acceptance gate. A one-session lag would be a conservative modeling choice only after the actual availability convention is confirmed; it cannot be used to manufacture point-in-time provenance from current archive files.
+
+
+## Measurement boundary: TRF is not synonymous with dark pools
+
+The Cboe participant rows identify trade-reporting facilities, not each underlying alternative trading system or execution venue. A TRF-notional-share feature is therefore an aggregate trade-reporting/off-exchange execution-channel measure; it is **not** a dark-pool market-share measure. FINRA TRF reporting can include activity from OTC market makers/internalizers as well as ATS-reported trades. The dark-pool literature explicitly distinguishes dark pools from OTC market-maker internalization, so the two must not be collapsed into one label.
+
+Likewise, HHI computed over the Cboe participant rows is concentration across the reported market-center buckets, not a complete measure of ATS-level concentration or routing fragmentation. Keep all features descriptively named and do not claim a dark-pool effect or causal fragmentation effect from this dataset alone.
