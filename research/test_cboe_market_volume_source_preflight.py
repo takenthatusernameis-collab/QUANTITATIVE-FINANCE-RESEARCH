@@ -43,8 +43,8 @@ class CboeMarketVolumeSourcePreflightTests(unittest.TestCase):
         self.assertEqual(stats["participant_count"], 2)
         self.assertEqual(stats["trf_participants"], ["FINRA / Example TRF"])
         self.assertEqual(stats["tape_reconciliation_failures"], 0)
-        self.assertAlmostEqual(features[0]["trf_notional_share"], 0.25)
-        self.assertAlmostEqual(features[0]["all_center_notional_hhi"], 0.625)
+        self.assertAlmostEqual(features[0]["trf_notional_share"], 1 / 3)
+        self.assertAlmostEqual(features[0]["all_center_notional_hhi"], 5 / 9)
         self.assertAlmostEqual(features[0]["exchange_only_notional_hhi"], 1.0)
 
     def test_duplicate_day_participant_key_is_counted_and_not_double_counted(self):
