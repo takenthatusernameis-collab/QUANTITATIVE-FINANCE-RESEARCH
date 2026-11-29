@@ -87,6 +87,21 @@ class AdmissionGuardTests(unittest.TestCase):
         )
         self.assertEqual(validate_repo(root), [])
 
+    def test_research_push_workflow_cannot_trigger_on_global_registry_updates(self):
+        root = self.make_repo(include_module=False)
+        workflows = root / ".github" / "workflows"
+        workflows.mkdir(parents=True)
+        (workflows / "research-preflight.yml").write_text(
+            "on:\n  push:\n    paths:\n"
+            "      - 'research/HYPOTHESIS-REGISTRY.md'\n"
+            "      - 'research/PREREGISTERED-test.md'\n"
+            "jobs:\n  run:\n"
+            "    if: startsWith(github.event.head_commit.message, '[QFR-ADMIT] research:')\n",
+            encoding="utf-8",
+        )
+        errors = validate_repo(root)
+        self.assertTrue(any("registry-only changes must not trigger" in error for error in errors))
+
     def test_non_utc_deadline_fails(self):
         prereg = VALID_PREREG.replace("2026-11-29T13:11:46Z", "2026-11-29T15:11:46+02:00")
         errors = validate_repo(self.make_repo(prereg))

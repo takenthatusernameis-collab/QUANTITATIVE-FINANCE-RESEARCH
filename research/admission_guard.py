@@ -38,6 +38,15 @@ def _validate_research_workflow_gates(root: Path) -> list[str]:
         text = path.read_text(encoding="utf-8")
         has_push_trigger = re.search(r"(?m)^\s{0,2}push\s*:", text) is not None
         has_research_path = re.search(r"(?m)^\s*-\s*['\"]?research/", text) is not None
+        has_registry_path = re.search(
+            r"(?m)^\s*-\s*['\"]?research/HYPOTHESIS-REGISTRY\.md['\"]?\s*$",
+            text,
+        ) is not None
+        if has_push_trigger and has_registry_path:
+            errors.append(
+                f"{path}: registry-only changes must not trigger empirical workflows; "
+                "remove research/HYPOTHESIS-REGISTRY.md from push paths"
+            )
         if has_push_trigger and has_research_path and required_gate not in text:
             errors.append(
                 f"{path}: research push workflow must require the exact "
