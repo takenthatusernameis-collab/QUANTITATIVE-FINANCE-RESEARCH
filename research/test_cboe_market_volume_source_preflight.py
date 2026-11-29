@@ -84,11 +84,11 @@ class CboeMarketVolumeSourcePreflightTests(unittest.TestCase):
         self.assertFalse(is_trf_participant("NASDAQ (Q)"))
 
     def test_legacy_trf_codes_contribute_to_descriptive_trf_share(self):
-        body = ("\\n".join([
+        body = ("\n".join([
             HEADER,
             row("2020-01-02", "NASDAQ (Q)", 2),
             row("2020-01-02", "NASDAQ (DQ)", 1),
-        ]) + "\\n").encode()
+        ]) + "\n").encode()
         stats, features = parse_year_csv(body, 2020)
         self.assertEqual(stats["trf_participants"], ["NASDAQ (DQ)"])
         self.assertAlmostEqual(features[0]["trf_notional_share"], 1 / 3)
