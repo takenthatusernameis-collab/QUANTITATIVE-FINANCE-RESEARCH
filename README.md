@@ -214,4 +214,4 @@ Report RESEARCH OUTPUT; HYPOTHESES/RANKING; DAILY KPI; CHANGED (files and commit
 
 **Operating test:** Did this session produce new empirical knowledge, a reproducible research artifact, or remove a verified bottleneck for an identified research objective? If not, do not present activity as research progress.
 
-**Latest session record (2026-11-29):** [Treasury TGA parser revalidation and source-vintage disposition](reports/sessions/2026-11-29/2026-11-29T125710Z_session-tga-parser-revalidation-assessment.md).
+**Latest session record (2026-11-29):** [Tri-party repo reassessment and FCM financial-data source screen](reports/sessions/2026-11-29/2026-11-29T143418Z_session-fcm-capital-source-screen.md).
