@@ -1,0 +1,2113 @@
+{
+  "execution_status": "COMPLETED",
+  "legacy_api_detail_vs_pdf_published_totals": {
+    "2015-02-17": {
+      "api_detail": {
+        "categories": [
+          {
+            "amount_usd_millions": 32.0,
+            "category": "Agriculture Loan Repayments (misc)",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 1.0,
+            "category": "Air Transport Security Fees",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 32189.0,
+            "category": "Cash FTD's Received (Table IV)",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 0.0,
+            "category": "Change in Balance of Uncollected Funds",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 4.0,
+            "category": "Commodity Credit Corporation programs",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 73.0,
+            "category": "Customs and Certain Excise Taxes",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 44.0,
+            "category": "Deposits by States",
+            "row_count": 2,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 333.0,
+            "category": "Education Department programs",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 19.0,
+            "category": "Energy Department programs",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 102.0,
+            "category": "Estate and Gift Taxes",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 0.0,
+            "category": "Federal Reserve Earnings",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 91.0,
+            "category": "Foreign Deposits, Military Sales",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 3.0,
+            "category": "Housing and Urban Development programs",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 210.0,
+            "category": "Individual Income and Employment Taxes, Not Withheld",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 0.0,
+            "category": "Interest recd from cash investments",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 491.0,
+            "category": "Justice Department programs",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 1425.0,
+            "category": "Other Deposits",
+            "row_count": 5,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 346.0,
+            "category": "Postal Service",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 65406.0,
+            "category": "Public Debt Cash Issues (Table III-B)",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 0.0,
+            "category": "Transfers from Depositaries",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 0.0,
+            "category": "Transfers from Federal Reserve Account (Table V)",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 40.0,
+            "category": "Commodity Credit Corporation programs",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 1050.0,
+            "category": "Defense Vendor Payments (EFT)",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 786.0,
+            "category": "Education Department programs",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 56.0,
+            "category": "Energy Department programs",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": -939.0,
+            "category": "Fed. Highway Administration programs",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 264.0,
+            "category": "Federal Employees Insurance Payments",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 1612.0,
+            "category": "Federal Salaries (EFT)",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 203.0,
+            "category": "Food and Nutrition Service (misc)",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 48.0,
+            "category": "GSA programs",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 364.0,
+            "category": "Health and Human Services Grants (misc)",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 122.0,
+            "category": "Housing and Urban Development programs",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 143.0,
+            "category": "IRS Tax Refunds Business (EFT)",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 5721.0,
+            "category": "IRS Tax Refunds Individual (EFT)",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 37473.0,
+            "category": "Interest on Treasury Securities",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 57.0,
+            "category": "Justice Department programs",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 54.0,
+            "category": "Labor Dept. prgms (excl. unemployment)",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 0.0,
+            "category": "Marketplace Payments",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 879.0,
+            "category": "Medicaid",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 0.0,
+            "category": "Medicare Advantage - Part C&D Payments",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 1606.0,
+            "category": "Medicare and Other CMS Payments",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 104.0,
+            "category": "NASA programs",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 1193.0,
+            "category": "Other Withdrawals",
+            "row_count": 5,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 248.0,
+            "category": "Postal Service Money Orders and Other",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 85544.0,
+            "category": "Public Debt Cash Redemp. (Table III-B)",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 52.0,
+            "category": "Social Security Benefits (EFT)",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 979.0,
+            "category": "Supple. Nutrition Assist. Program (SNAP)",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 64.0,
+            "category": "Temporary Assistance for Needy Families (HHS)",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 0.0,
+            "category": "Transfers to Depositaries",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 0.0,
+            "category": "Transfers to Federal Reserve Account (Table V)",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 14.0,
+            "category": "Transportation Security Admin. (DHS)",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 185.0,
+            "category": "Unemployment Insurance Benefits",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 293.0,
+            "category": "Veterans Affairs programs",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          }
+        ],
+        "detail_row_counts": {
+          "deposits": 26,
+          "withdrawals": 36
+        },
+        "invalid_detail_row_count": 0,
+        "rows": [
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "1",
+            "transaction_catg": "Agriculture Loan Repayments (misc)",
+            "transaction_today_amt": "32",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "2",
+            "transaction_catg": "Air Transport Security Fees",
+            "transaction_today_amt": "1",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "3",
+            "transaction_catg": "Cash FTD's Received (Table IV)",
+            "transaction_today_amt": "32189",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "4",
+            "transaction_catg": "Commodity Credit Corporation programs",
+            "transaction_today_amt": "4",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "5",
+            "transaction_catg": "Customs and Certain Excise Taxes",
+            "transaction_today_amt": "73",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "6",
+            "transaction_catg": "Deposits by States",
+            "transaction_today_amt": "4",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "7",
+            "transaction_catg": "Deposits by States",
+            "transaction_today_amt": "40",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "8",
+            "transaction_catg": "Education Department programs",
+            "transaction_today_amt": "333",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "9",
+            "transaction_catg": "Energy Department programs",
+            "transaction_today_amt": "19",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "10",
+            "transaction_catg": "Estate and Gift Taxes",
+            "transaction_today_amt": "102",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "11",
+            "transaction_catg": "Federal Reserve Earnings",
+            "transaction_today_amt": "0",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "12",
+            "transaction_catg": "Foreign Deposits, Military Sales",
+            "transaction_today_amt": "91",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "13",
+            "transaction_catg": "Housing and Urban Development programs",
+            "transaction_today_amt": "3",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "14",
+            "transaction_catg": "Individual Income and Employment Taxes, Not Withheld",
+            "transaction_today_amt": "210",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "15",
+            "transaction_catg": "Interest recd from cash investments",
+            "transaction_today_amt": "0",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "16",
+            "transaction_catg": "Justice Department programs",
+            "transaction_today_amt": "491",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "17",
+            "transaction_catg": "Postal Service",
+            "transaction_today_amt": "346",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "18",
+            "transaction_catg": "Public Debt Cash Issues (Table III-B)",
+            "transaction_today_amt": "65406",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "19",
+            "transaction_catg": "Other Deposits",
+            "transaction_today_amt": "69",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "20",
+            "transaction_catg": "Other Deposits",
+            "transaction_today_amt": "518",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "21",
+            "transaction_catg": "Other Deposits",
+            "transaction_today_amt": "67",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "22",
+            "transaction_catg": "Other Deposits",
+            "transaction_today_amt": "3",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "23",
+            "transaction_catg": "Other Deposits",
+            "transaction_today_amt": "768",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "25",
+            "transaction_catg": "Change in Balance of Uncollected Funds",
+            "transaction_today_amt": "0",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "26",
+            "transaction_catg": "Transfers from Depositaries",
+            "transaction_today_amt": "0",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Short-Term Cash Investments",
+            "src_line_nbr": "28",
+            "transaction_catg": "Transfers from Federal Reserve Account (Table V)",
+            "transaction_today_amt": "0",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "30",
+            "transaction_catg": "Commodity Credit Corporation programs",
+            "transaction_today_amt": "40",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "31",
+            "transaction_catg": "Defense Vendor Payments (EFT)",
+            "transaction_today_amt": "1050",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "32",
+            "transaction_catg": "Education Department programs",
+            "transaction_today_amt": "786",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "33",
+            "transaction_catg": "Energy Department programs",
+            "transaction_today_amt": "56",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "34",
+            "transaction_catg": "Federal Employees Insurance Payments",
+            "transaction_today_amt": "264",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "35",
+            "transaction_catg": "Fed. Highway Administration programs",
+            "transaction_today_amt": "-939",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "36",
+            "transaction_catg": "Federal Salaries (EFT)",
+            "transaction_today_amt": "1612",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "37",
+            "transaction_catg": "Food and Nutrition Service (misc)",
+            "transaction_today_amt": "203",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "38",
+            "transaction_catg": "GSA programs",
+            "transaction_today_amt": "48",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "39",
+            "transaction_catg": "Health and Human Services Grants (misc)",
+            "transaction_today_amt": "364",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "40",
+            "transaction_catg": "Housing and Urban Development programs",
+            "transaction_today_amt": "122",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "41",
+            "transaction_catg": "Interest on Treasury Securities",
+            "transaction_today_amt": "37473",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "42",
+            "transaction_catg": "IRS Tax Refunds Business (EFT)",
+            "transaction_today_amt": "143",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "43",
+            "transaction_catg": "IRS Tax Refunds Individual (EFT)",
+            "transaction_today_amt": "5721",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "44",
+            "transaction_catg": "Justice Department programs",
+            "transaction_today_amt": "57",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "45",
+            "transaction_catg": "Labor Dept. prgms (excl. unemployment)",
+            "transaction_today_amt": "54",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "46",
+            "transaction_catg": "Medicaid",
+            "transaction_today_amt": "879",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "47",
+            "transaction_catg": "Medicare and Other CMS Payments",
+            "transaction_today_amt": "1606",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "48",
+            "transaction_catg": "Medicare Advantage - Part C&D Payments",
+            "transaction_today_amt": "0",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "49",
+            "transaction_catg": "Marketplace Payments",
+            "transaction_today_amt": "0",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "50",
+            "transaction_catg": "NASA programs",
+            "transaction_today_amt": "104",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "51",
+            "transaction_catg": "Postal Service Money Orders and Other",
+            "transaction_today_amt": "248",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "52",
+            "transaction_catg": "Public Debt Cash Redemp. (Table III-B)",
+            "transaction_today_amt": "85544",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "53",
+            "transaction_catg": "Social Security Benefits (EFT)",
+            "transaction_today_amt": "52",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "54",
+            "transaction_catg": "Supple. Nutrition Assist. Program (SNAP)",
+            "transaction_today_amt": "979",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "55",
+            "transaction_catg": "Temporary Assistance for Needy Families (HHS)",
+            "transaction_today_amt": "64",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "56",
+            "transaction_catg": "Transportation Security Admin. (DHS)",
+            "transaction_today_amt": "14",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "57",
+            "transaction_catg": "Unemployment Insurance Benefits",
+            "transaction_today_amt": "185",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "58",
+            "transaction_catg": "Veterans Affairs programs",
+            "transaction_today_amt": "293",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "59",
+            "transaction_catg": "Other Withdrawals",
+            "transaction_today_amt": "104",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "60",
+            "transaction_catg": "Other Withdrawals",
+            "transaction_today_amt": "61",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "61",
+            "transaction_catg": "Other Withdrawals",
+            "transaction_today_amt": "75",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "62",
+            "transaction_catg": "Other Withdrawals",
+            "transaction_today_amt": "526",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "63",
+            "transaction_catg": "Other Withdrawals",
+            "transaction_today_amt": "427",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "65",
+            "transaction_catg": "Transfers to Depositaries",
+            "transaction_today_amt": "0",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Short-Term Cash Investments",
+            "src_line_nbr": "67",
+            "transaction_catg": "Transfers to Federal Reserve Account (Table V)",
+            "transaction_today_amt": "0",
+            "transaction_type": "Withdrawals"
+          }
+        ],
+        "source_row_count": 62,
+        "totals_usd_millions": {
+          "deposits": 100769.0,
+          "withdrawals": 138215.0
+        },
+        "valid_detail_row_count": 62
+      },
+      "api_detail_today_totals_usd_millions": {
+        "deposits": 100769.0,
+        "withdrawals": 138215.0
+      },
+      "api_minus_pdf_usd_millions": {
+        "deposits": 2.0,
+        "withdrawals": -1138.0
+      },
+      "api_table_i_table_ii_reconciliation": {
+        "basis": "legacy_total_operating_balance_vs_all_account_table_ii_net_flow",
+        "federal_reserve_account_change_usd_millions": -38587.0,
+        "legacy_account_labels": [
+          "Federal Reserve Account",
+          "Short-Term Cash Investments (Table V)",
+          "Supplementary Financing Program Account"
+        ],
+        "legacy_account_row_count": 3,
+        "reconciles": false,
+        "record_date": "2015-02-17",
+        "residual_usd_millions": -1141.0,
+        "rounding_tolerance_usd_millions": 32.0,
+        "table_ii_all_account_deposits_usd_millions": 100769.0,
+        "table_ii_all_account_net_flow_usd_millions": -37446.0,
+        "table_ii_all_account_withdrawals_usd_millions": 138215.0,
+        "table_ii_deposit_rows": 26,
+        "table_ii_withdrawal_rows": 36,
+        "total_operating_balance_change_usd_millions": -38587.0,
+        "total_operating_balance_closing_usd_millions": 93494.0,
+        "total_operating_balance_opening_usd_millions": 132081.0
+      },
+      "interpretation": "Current API category-detail sums differ from the published PDF Table II aggregate totals. The PDF itself warns that rounded detail may not add to totals; this is a plausible explanation, not proof of the exact cause. No tolerance was widened and no source vintage is inferred.",
+      "pdf_discloses_detail_nonadditivity": true,
+      "pdf_table_ii_today_totals_usd_millions": {
+        "deposits": 100767.0,
+        "withdrawals": 139353.0
+      }
+    },
+    "2016-02-08": {
+      "api_detail": {
+        "categories": [
+          {
+            "amount_usd_millions": 28.0,
+            "category": "Agriculture Loan Repayments (misc)",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 1.0,
+            "category": "Air Transport Security Fees",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 15456.0,
+            "category": "Cash FTD's Received (Table IV)",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 0.0,
+            "category": "Change in Balance of Uncollected Funds",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 4.0,
+            "category": "Commodity Credit Corporation programs",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 64.0,
+            "category": "Customs and Certain Excise Taxes",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 277.0,
+            "category": "Deposits by States",
+            "row_count": 2,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 220.0,
+            "category": "Education Department programs",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 18.0,
+            "category": "Energy Department programs",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 49.0,
+            "category": "Estate and Gift Taxes",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 0.0,
+            "category": "Federal Reserve Earnings",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 20.0,
+            "category": "Foreign Deposits, Military Sales",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 30.0,
+            "category": "Housing and Urban Development programs",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 248.0,
+            "category": "Individual Income and Employment Taxes, Not Withheld",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 0.0,
+            "category": "Interest recd from cash investments",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 336.0,
+            "category": "Justice Department programs",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 1871.0,
+            "category": "Other Deposits",
+            "row_count": 6,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 442.0,
+            "category": "Postal Service",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 951.0,
+            "category": "Public Debt Cash Issues (Table III-B)",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 0.0,
+            "category": "Transfers from Depositaries",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 0.0,
+            "category": "Transfers from Federal Reserve Account (Table V)",
+            "row_count": 1,
+            "transaction_type": "deposits"
+          },
+          {
+            "amount_usd_millions": 75.0,
+            "category": "Commodity Credit Corporation programs",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 1008.0,
+            "category": "Defense Vendor Payments (EFT)",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 1110.0,
+            "category": "Education Department programs",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 66.0,
+            "category": "Energy Department programs",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 255.0,
+            "category": "Fed. Highway Administration programs",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 145.0,
+            "category": "Federal Employees Insurance Payments",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 76.0,
+            "category": "Federal Salaries (EFT)",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 116.0,
+            "category": "Food and Nutrition Service (misc)",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 38.0,
+            "category": "GSA programs",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 328.0,
+            "category": "Health and Human Services Grants (misc)",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 174.0,
+            "category": "Housing and Urban Development programs",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 46.0,
+            "category": "IRS Tax Refunds Business (EFT)",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 3009.0,
+            "category": "IRS Tax Refunds Individual (EFT)",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 0.0,
+            "category": "Interest on Treasury Securities",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 48.0,
+            "category": "Justice Department programs",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 49.0,
+            "category": "Labor Dept. prgms (excl. unemployment)",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 0.0,
+            "category": "Marketplace Payments",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 1381.0,
+            "category": "Medicaid",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 0.0,
+            "category": "Medicare Advantage - Part C&D Payments",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 1212.0,
+            "category": "Medicare and Other CMS Payments",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 45.0,
+            "category": "NASA programs",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 1615.0,
+            "category": "Other Withdrawals",
+            "row_count": 4,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 219.0,
+            "category": "Postal Service Money Orders and Other",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 1019.0,
+            "category": "Public Debt Cash Redemp. (Table III-B)",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 45.0,
+            "category": "Social Security Benefits (EFT)",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 765.0,
+            "category": "Supple. Nutrition Assist. Program (SNAP)",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 32.0,
+            "category": "Temporary Assistance for Needy Families (HHS)",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 0.0,
+            "category": "Transfers to Depositaries",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 0.0,
+            "category": "Transfers to Federal Reserve Account (Table V)",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 7.0,
+            "category": "Transportation Security Admin. (DHS)",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 125.0,
+            "category": "Unemployment Insurance Benefits",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          },
+          {
+            "amount_usd_millions": 209.0,
+            "category": "Veterans Affairs programs",
+            "row_count": 1,
+            "transaction_type": "withdrawals"
+          }
+        ],
+        "detail_row_counts": {
+          "deposits": 27,
+          "withdrawals": 35
+        },
+        "invalid_detail_row_count": 0,
+        "rows": [
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "1",
+            "transaction_catg": "Agriculture Loan Repayments (misc)",
+            "transaction_today_amt": "28",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "2",
+            "transaction_catg": "Air Transport Security Fees",
+            "transaction_today_amt": "1",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "3",
+            "transaction_catg": "Cash FTD's Received (Table IV)",
+            "transaction_today_amt": "15456",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "4",
+            "transaction_catg": "Commodity Credit Corporation programs",
+            "transaction_today_amt": "4",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "5",
+            "transaction_catg": "Customs and Certain Excise Taxes",
+            "transaction_today_amt": "64",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "6",
+            "transaction_catg": "Deposits by States",
+            "transaction_today_amt": "6",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "7",
+            "transaction_catg": "Deposits by States",
+            "transaction_today_amt": "271",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "8",
+            "transaction_catg": "Education Department programs",
+            "transaction_today_amt": "220",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "9",
+            "transaction_catg": "Energy Department programs",
+            "transaction_today_amt": "18",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "10",
+            "transaction_catg": "Estate and Gift Taxes",
+            "transaction_today_amt": "49",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "11",
+            "transaction_catg": "Federal Reserve Earnings",
+            "transaction_today_amt": "0",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "12",
+            "transaction_catg": "Foreign Deposits, Military Sales",
+            "transaction_today_amt": "20",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "13",
+            "transaction_catg": "Housing and Urban Development programs",
+            "transaction_today_amt": "30",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "14",
+            "transaction_catg": "Individual Income and Employment Taxes, Not Withheld",
+            "transaction_today_amt": "248",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "15",
+            "transaction_catg": "Interest recd from cash investments",
+            "transaction_today_amt": "0",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "16",
+            "transaction_catg": "Justice Department programs",
+            "transaction_today_amt": "336",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "17",
+            "transaction_catg": "Postal Service",
+            "transaction_today_amt": "442",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "18",
+            "transaction_catg": "Public Debt Cash Issues (Table III-B)",
+            "transaction_today_amt": "951",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "19",
+            "transaction_catg": "Other Deposits",
+            "transaction_today_amt": "66",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "20",
+            "transaction_catg": "Other Deposits",
+            "transaction_today_amt": "264",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "21",
+            "transaction_catg": "Other Deposits",
+            "transaction_today_amt": "1200",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "22",
+            "transaction_catg": "Other Deposits",
+            "transaction_today_amt": "70",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "23",
+            "transaction_catg": "Other Deposits",
+            "transaction_today_amt": "219",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "24",
+            "transaction_catg": "Other Deposits",
+            "transaction_today_amt": "52",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "26",
+            "transaction_catg": "Change in Balance of Uncollected Funds",
+            "transaction_today_amt": "0",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "27",
+            "transaction_catg": "Transfers from Depositaries",
+            "transaction_today_amt": "0",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Short-Term Cash Investments",
+            "src_line_nbr": "29",
+            "transaction_catg": "Transfers from Federal Reserve Account (Table V)",
+            "transaction_today_amt": "0",
+            "transaction_type": "Deposits"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "31",
+            "transaction_catg": "Commodity Credit Corporation programs",
+            "transaction_today_amt": "75",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "32",
+            "transaction_catg": "Defense Vendor Payments (EFT)",
+            "transaction_today_amt": "1008",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "33",
+            "transaction_catg": "Education Department programs",
+            "transaction_today_amt": "1110",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "34",
+            "transaction_catg": "Energy Department programs",
+            "transaction_today_amt": "66",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "35",
+            "transaction_catg": "Federal Employees Insurance Payments",
+            "transaction_today_amt": "145",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "36",
+            "transaction_catg": "Fed. Highway Administration programs",
+            "transaction_today_amt": "255",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "37",
+            "transaction_catg": "Federal Salaries (EFT)",
+            "transaction_today_amt": "76",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "38",
+            "transaction_catg": "Food and Nutrition Service (misc)",
+            "transaction_today_amt": "116",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "39",
+            "transaction_catg": "GSA programs",
+            "transaction_today_amt": "38",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "40",
+            "transaction_catg": "Health and Human Services Grants (misc)",
+            "transaction_today_amt": "328",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "41",
+            "transaction_catg": "Housing and Urban Development programs",
+            "transaction_today_amt": "174",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "42",
+            "transaction_catg": "Interest on Treasury Securities",
+            "transaction_today_amt": "0",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "43",
+            "transaction_catg": "IRS Tax Refunds Business (EFT)",
+            "transaction_today_amt": "46",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "44",
+            "transaction_catg": "IRS Tax Refunds Individual (EFT)",
+            "transaction_today_amt": "3009",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "45",
+            "transaction_catg": "Justice Department programs",
+            "transaction_today_amt": "48",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "46",
+            "transaction_catg": "Labor Dept. prgms (excl. unemployment)",
+            "transaction_today_amt": "49",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "47",
+            "transaction_catg": "Medicaid",
+            "transaction_today_amt": "1381",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "48",
+            "transaction_catg": "Medicare and Other CMS Payments",
+            "transaction_today_amt": "1212",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "49",
+            "transaction_catg": "Medicare Advantage - Part C&D Payments",
+            "transaction_today_amt": "0",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "50",
+            "transaction_catg": "Marketplace Payments",
+            "transaction_today_amt": "0",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "51",
+            "transaction_catg": "NASA programs",
+            "transaction_today_amt": "45",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "52",
+            "transaction_catg": "Postal Service Money Orders and Other",
+            "transaction_today_amt": "219",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "53",
+            "transaction_catg": "Public Debt Cash Redemp. (Table III-B)",
+            "transaction_today_amt": "1019",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "54",
+            "transaction_catg": "Social Security Benefits (EFT)",
+            "transaction_today_amt": "45",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "55",
+            "transaction_catg": "Supple. Nutrition Assist. Program (SNAP)",
+            "transaction_today_amt": "765",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "56",
+            "transaction_catg": "Temporary Assistance for Needy Families (HHS)",
+            "transaction_today_amt": "32",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "57",
+            "transaction_catg": "Transportation Security Admin. (DHS)",
+            "transaction_today_amt": "7",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "58",
+            "transaction_catg": "Unemployment Insurance Benefits",
+            "transaction_today_amt": "125",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "59",
+            "transaction_catg": "Veterans Affairs programs",
+            "transaction_today_amt": "209",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "60",
+            "transaction_catg": "Other Withdrawals",
+            "transaction_today_amt": "213",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "61",
+            "transaction_catg": "Other Withdrawals",
+            "transaction_today_amt": "68",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "62",
+            "transaction_catg": "Other Withdrawals",
+            "transaction_today_amt": "53",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "63",
+            "transaction_catg": "Other Withdrawals",
+            "transaction_today_amt": "1281",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Federal Reserve Account",
+            "src_line_nbr": "65",
+            "transaction_catg": "Transfers to Depositaries",
+            "transaction_today_amt": "0",
+            "transaction_type": "Withdrawals"
+          },
+          {
+            "account_type": "Short-Term Cash Investments",
+            "src_line_nbr": "67",
+            "transaction_catg": "Transfers to Federal Reserve Account (Table V)",
+            "transaction_today_amt": "0",
+            "transaction_type": "Withdrawals"
+          }
+        ],
+        "source_row_count": 62,
+        "totals_usd_millions": {
+          "deposits": 20015.0,
+          "withdrawals": 13217.0
+        },
+        "valid_detail_row_count": 62
+      },
+      "api_detail_today_totals_usd_millions": {
+        "deposits": 20015.0,
+        "withdrawals": 13217.0
+      },
+      "api_minus_pdf_usd_millions": {
+        "deposits": -218.0,
+        "withdrawals": 3.0
+      },
+      "api_table_i_table_ii_reconciliation": {
+        "basis": "legacy_total_operating_balance_vs_all_account_table_ii_net_flow",
+        "federal_reserve_account_change_usd_millions": 7019.0,
+        "legacy_account_labels": [
+          "Federal Reserve Account",
+          "Short-Term Cash Investments (Table V)",
+          "Supplementary Financing Program Account"
+        ],
+        "legacy_account_row_count": 3,
+        "reconciles": false,
+        "record_date": "2016-02-08",
+        "residual_usd_millions": 221.0,
+        "rounding_tolerance_usd_millions": 32.0,
+        "table_ii_all_account_deposits_usd_millions": 20015.0,
+        "table_ii_all_account_net_flow_usd_millions": 6798.0,
+        "table_ii_all_account_withdrawals_usd_millions": 13217.0,
+        "table_ii_deposit_rows": 27,
+        "table_ii_withdrawal_rows": 35,
+        "total_operating_balance_change_usd_millions": 7019.0,
+        "total_operating_balance_closing_usd_millions": 329165.0,
+        "total_operating_balance_opening_usd_millions": 322146.0
+      },
+      "interpretation": "Current API category-detail sums differ from the published PDF Table II aggregate totals. The PDF itself warns that rounded detail may not add to totals; this is a plausible explanation, not proof of the exact cause. No tolerance was widened and no source vintage is inferred.",
+      "pdf_discloses_detail_nonadditivity": true,
+      "pdf_table_ii_today_totals_usd_millions": {
+        "deposits": 20233.0,
+        "withdrawals": 13214.0
+      }
+    }
+  },
+  "next_action": "Keep the TGA candidate unadmitted. Preserve the parser revalidation as a bounded technical result; continue source-vintage investigation only if an authoritative first-release/revision route is found.",
+  "parser_revalidation": {
+    "dates": {
+      "2008-03-12": {
+        "api_table_i_table_ii_reconciliation": {
+          "basis": "legacy_total_operating_balance_vs_all_account_table_ii_net_flow",
+          "federal_reserve_account_change_usd_millions": -100.0,
+          "legacy_account_labels": [
+            "Federal Reserve Account",
+            "Tax and Loan Note Accounts (Table V)"
+          ],
+          "legacy_account_row_count": 2,
+          "reconciles": true,
+          "record_date": "2008-03-12",
+          "residual_usd_millions": 0.0,
+          "rounding_tolerance_usd_millions": 29.0,
+          "table_ii_all_account_deposits_usd_millions": 23543.0,
+          "table_ii_all_account_net_flow_usd_millions": -4821.0,
+          "table_ii_all_account_withdrawals_usd_millions": 28364.0,
+          "table_ii_deposit_rows": 23,
+          "table_ii_withdrawal_rows": 33,
+          "total_operating_balance_change_usd_millions": -4821.0,
+          "total_operating_balance_closing_usd_millions": 15967.0,
+          "total_operating_balance_opening_usd_millions": 20788.0
+        },
+        "balance_comparison": {
+          "all_values_within_1m": true,
+          "api_closing_usd_millions": 15967.0,
+          "api_opening_usd_millions": 20788.0,
+          "basis": "PDF Total Operating Balance vs sum of legacy API operating-account balances",
+          "comparable": true,
+          "pdf_minus_api_usd_millions": {
+            "closing_usd_millions": 0.0,
+            "opening_usd_millions": 0.0
+          }
+        },
+        "checks": {
+          "api_table_i_table_ii_reconciliation_passes": true,
+          "following_business_day_4pm_footnote_present": true,
+          "pdf_api_balance_values_within_1m": true,
+          "pdf_sha256_matches_pinned_manifest": true,
+          "statement_date_matches_filename": true,
+          "table_i_balance_values_complete": true,
+          "table_ii_present": true
+        },
+        "extraction_mode": "plain",
+        "parsed": {
+          "following_business_day_4pm_footnote_present": true,
+          "requested_statement_date": "2008-03-12",
+          "statement_date": "2008-03-12",
+          "table_i_balance_values_complete": true,
+          "table_i_flow_values_complete": false,
+          "table_i_values_usd_millions": {
+            "closing_usd_millions": 15967.0,
+            "deposits_usd_millions": null,
+            "opening_usd_millions": 20788.0,
+            "withdrawals_usd_millions": null
+          },
+          "table_ii_present": true
+        },
+        "passed": true,
+        "pdf_sha256": "4eb7e2a433d1986d580789949c8e889d1d672f53c2f9cec3205b138cf24c3d4a"
+      },
+      "2023-10-02": {
+        "api_table_i_table_ii_reconciliation": {
+          "basis": "post_2022_tga_table_i_vs_tga_table_ii",
+          "checks": {
+            "balance_change_vs_table_ii_net_flow": {
+              "balance_change_usd_millions": 21046.0,
+              "reconciles": true,
+              "residual_usd_millions": -1.0,
+              "rounding_tolerance_usd_millions": 90.5,
+              "table_ii_net_flow_usd_millions": 21047.0
+            },
+            "published_table_ii_total_vs_category_sum_deposits": {
+              "difference_usd_millions": 2.0,
+              "published_total_usd_millions": 199672.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 40.0,
+              "table_ii_category_sum_usd_millions": 199674.0
+            },
+            "published_table_ii_total_vs_category_sum_withdrawals": {
+              "difference_usd_millions": 1.0,
+              "published_total_usd_millions": 178626.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 51.5,
+              "table_ii_category_sum_usd_millions": 178627.0
+            },
+            "published_table_ii_total_vs_table_i_deposits": {
+              "difference_usd_millions": 0.0,
+              "published_table_ii_total_usd_millions": 199672.0,
+              "reconciles": true,
+              "table_i_usd_millions": 199672.0
+            },
+            "published_table_ii_total_vs_table_i_withdrawals": {
+              "difference_usd_millions": 0.0,
+              "published_table_ii_total_usd_millions": 178626.0,
+              "reconciles": true,
+              "table_i_usd_millions": 178626.0
+            },
+            "table_i_vs_table_ii_deposits": {
+              "difference_usd_millions": 2.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 40.0,
+              "table_i_usd_millions": 199672.0,
+              "table_ii_category_sum_usd_millions": 199674.0
+            },
+            "table_i_vs_table_ii_withdrawals": {
+              "difference_usd_millions": 1.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 51.5,
+              "table_i_usd_millions": 178626.0,
+              "table_ii_category_sum_usd_millions": 178627.0
+            }
+          },
+          "published_table_ii_totals": {
+            "deposits": 199672.0,
+            "withdrawals": 178626.0
+          },
+          "reconciles": true,
+          "record_date": "2023-10-02",
+          "table_ii_deposit_rows": 78,
+          "table_ii_deposits_usd_millions": 199674.0,
+          "table_ii_withdrawal_rows": 101,
+          "table_ii_withdrawals_usd_millions": 178627.0
+        },
+        "balance_comparison": {
+          "all_values_within_1m": true,
+          "basis": "PDF Table I vs current API Table I balance summary",
+          "comparable": true,
+          "pdf_minus_api_usd_millions": {
+            "closing_usd_millions": 0.0,
+            "deposits_usd_millions": 0.0,
+            "opening_usd_millions": 0.0,
+            "withdrawals_usd_millions": 0.0
+          }
+        },
+        "checks": {
+          "api_table_i_table_ii_reconciliation_passes": true,
+          "following_business_day_4pm_footnote_present": true,
+          "pdf_api_balance_values_within_1m": true,
+          "pdf_sha256_matches_pinned_manifest": true,
+          "statement_date_matches_filename": true,
+          "table_i_balance_values_complete": true,
+          "table_ii_present": true
+        },
+        "extraction_mode": "layout",
+        "parsed": {
+          "following_business_day_4pm_footnote_present": true,
+          "requested_statement_date": "2023-10-02",
+          "statement_date": "2023-10-02",
+          "table_i_balance_values_complete": true,
+          "table_i_flow_values_complete": true,
+          "table_i_values_usd_millions": {
+            "closing_usd_millions": 677935.0,
+            "deposits_usd_millions": 199672.0,
+            "opening_usd_millions": 656889.0,
+            "withdrawals_usd_millions": 178626.0
+          },
+          "table_ii_present": true
+        },
+        "passed": true,
+        "pdf_sha256": "70eb19c105b86cdb09253c49d27e40817f0e61516a85f3d755b0ed071d1b6789"
+      },
+      "2024-09-30": {
+        "api_table_i_table_ii_reconciliation": {
+          "basis": "post_2022_tga_table_i_vs_tga_table_ii",
+          "checks": {
+            "balance_change_vs_table_ii_net_flow": {
+              "balance_change_usd_millions": 113021.0,
+              "reconciles": true,
+              "residual_usd_millions": 2.0,
+              "rounding_tolerance_usd_millions": 90.5,
+              "table_ii_net_flow_usd_millions": 113019.0
+            },
+            "published_table_ii_total_vs_category_sum_deposits": {
+              "difference_usd_millions": 0.0,
+              "published_total_usd_millions": 265951.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 40.0,
+              "table_ii_category_sum_usd_millions": 265951.0
+            },
+            "published_table_ii_total_vs_category_sum_withdrawals": {
+              "difference_usd_millions": 2.0,
+              "published_total_usd_millions": 152930.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 51.5,
+              "table_ii_category_sum_usd_millions": 152932.0
+            },
+            "published_table_ii_total_vs_table_i_deposits": {
+              "difference_usd_millions": 0.0,
+              "published_table_ii_total_usd_millions": 265951.0,
+              "reconciles": true,
+              "table_i_usd_millions": 265951.0
+            },
+            "published_table_ii_total_vs_table_i_withdrawals": {
+              "difference_usd_millions": 0.0,
+              "published_table_ii_total_usd_millions": 152930.0,
+              "reconciles": true,
+              "table_i_usd_millions": 152930.0
+            },
+            "table_i_vs_table_ii_deposits": {
+              "difference_usd_millions": 0.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 40.0,
+              "table_i_usd_millions": 265951.0,
+              "table_ii_category_sum_usd_millions": 265951.0
+            },
+            "table_i_vs_table_ii_withdrawals": {
+              "difference_usd_millions": 2.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 51.5,
+              "table_i_usd_millions": 152930.0,
+              "table_ii_category_sum_usd_millions": 152932.0
+            }
+          },
+          "published_table_ii_totals": {
+            "deposits": 265951.0,
+            "withdrawals": 152930.0
+          },
+          "reconciles": true,
+          "record_date": "2024-09-30",
+          "table_ii_deposit_rows": 78,
+          "table_ii_deposits_usd_millions": 265951.0,
+          "table_ii_withdrawal_rows": 101,
+          "table_ii_withdrawals_usd_millions": 152932.0
+        },
+        "balance_comparison": {
+          "all_values_within_1m": true,
+          "basis": "PDF Table I vs current API Table I balance summary",
+          "comparable": true,
+          "pdf_minus_api_usd_millions": {
+            "closing_usd_millions": 0.0,
+            "deposits_usd_millions": 0.0,
+            "opening_usd_millions": 0.0,
+            "withdrawals_usd_millions": 0.0
+          }
+        },
+        "checks": {
+          "api_table_i_table_ii_reconciliation_passes": true,
+          "following_business_day_4pm_footnote_present": true,
+          "pdf_api_balance_values_within_1m": true,
+          "pdf_sha256_matches_pinned_manifest": true,
+          "statement_date_matches_filename": true,
+          "table_i_balance_values_complete": true,
+          "table_ii_present": true
+        },
+        "extraction_mode": "layout",
+        "parsed": {
+          "following_business_day_4pm_footnote_present": true,
+          "requested_statement_date": "2024-09-30",
+          "statement_date": "2024-09-30",
+          "table_i_balance_values_complete": true,
+          "table_i_flow_values_complete": true,
+          "table_i_values_usd_millions": {
+            "closing_usd_millions": 885725.0,
+            "deposits_usd_millions": 265951.0,
+            "opening_usd_millions": 772704.0,
+            "withdrawals_usd_millions": 152930.0
+          },
+          "table_ii_present": true
+        },
+        "passed": true,
+        "pdf_sha256": "6b895027fbcc77d3a78c32fba67c99cf3d0aa2e268fd9882b98c0421e7fb3be2"
+      },
+      "2025-09-30": {
+        "api_table_i_table_ii_reconciliation": {
+          "basis": "post_2022_tga_table_i_vs_tga_table_ii",
+          "checks": {
+            "balance_change_vs_table_ii_net_flow": {
+              "balance_change_usd_millions": 85151.0,
+              "reconciles": true,
+              "residual_usd_millions": -1.0,
+              "rounding_tolerance_usd_millions": 91.5,
+              "table_ii_net_flow_usd_millions": 85152.0
+            },
+            "published_table_ii_total_vs_category_sum_deposits": {
+              "difference_usd_millions": -1.0,
+              "published_total_usd_millions": 511022.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 40.5,
+              "table_ii_category_sum_usd_millions": 511021.0
+            },
+            "published_table_ii_total_vs_category_sum_withdrawals": {
+              "difference_usd_millions": -2.0,
+              "published_total_usd_millions": 425871.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 52.0,
+              "table_ii_category_sum_usd_millions": 425869.0
+            },
+            "published_table_ii_total_vs_table_i_deposits": {
+              "difference_usd_millions": 0.0,
+              "published_table_ii_total_usd_millions": 511022.0,
+              "reconciles": true,
+              "table_i_usd_millions": 511022.0
+            },
+            "published_table_ii_total_vs_table_i_withdrawals": {
+              "difference_usd_millions": 0.0,
+              "published_table_ii_total_usd_millions": 425871.0,
+              "reconciles": true,
+              "table_i_usd_millions": 425871.0
+            },
+            "table_i_vs_table_ii_deposits": {
+              "difference_usd_millions": -1.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 40.5,
+              "table_i_usd_millions": 511022.0,
+              "table_ii_category_sum_usd_millions": 511021.0
+            },
+            "table_i_vs_table_ii_withdrawals": {
+              "difference_usd_millions": -2.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 52.0,
+              "table_i_usd_millions": 425871.0,
+              "table_ii_category_sum_usd_millions": 425869.0
+            }
+          },
+          "published_table_ii_totals": {
+            "deposits": 511022.0,
+            "withdrawals": 425871.0
+          },
+          "reconciles": true,
+          "record_date": "2025-09-30",
+          "table_ii_deposit_rows": 79,
+          "table_ii_deposits_usd_millions": 511021.0,
+          "table_ii_withdrawal_rows": 102,
+          "table_ii_withdrawals_usd_millions": 425869.0
+        },
+        "balance_comparison": {
+          "all_values_within_1m": true,
+          "basis": "PDF Table I vs current API Table I balance summary",
+          "comparable": true,
+          "pdf_minus_api_usd_millions": {
+            "closing_usd_millions": 0.0,
+            "deposits_usd_millions": 0.0,
+            "opening_usd_millions": 0.0,
+            "withdrawals_usd_millions": 0.0
+          }
+        },
+        "checks": {
+          "api_table_i_table_ii_reconciliation_passes": true,
+          "following_business_day_4pm_footnote_present": true,
+          "pdf_api_balance_values_within_1m": true,
+          "pdf_sha256_matches_pinned_manifest": true,
+          "statement_date_matches_filename": true,
+          "table_i_balance_values_complete": true,
+          "table_ii_present": true
+        },
+        "extraction_mode": "plain",
+        "parsed": {
+          "following_business_day_4pm_footnote_present": true,
+          "requested_statement_date": "2025-09-30",
+          "statement_date": "2025-09-30",
+          "table_i_balance_values_complete": true,
+          "table_i_flow_values_complete": true,
+          "table_i_values_usd_millions": {
+            "closing_usd_millions": 890825.0,
+            "deposits_usd_millions": 511022.0,
+            "opening_usd_millions": 805674.0,
+            "withdrawals_usd_millions": 425871.0
+          },
+          "table_ii_present": true
+        },
+        "passed": true,
+        "pdf_sha256": "799e90d63c5dda3ba2ab458519b0b80b3220308a2e24662e0fdd74c0a82d80fd"
+      },
+      "2026-09-30": {
+        "api_table_i_table_ii_reconciliation": {
+          "basis": "post_2022_tga_table_i_vs_tga_table_ii",
+          "checks": {
+            "balance_change_vs_table_ii_net_flow": {
+              "balance_change_usd_millions": 47446.0,
+              "reconciles": true,
+              "residual_usd_millions": -5.0,
+              "rounding_tolerance_usd_millions": 90.0,
+              "table_ii_net_flow_usd_millions": 47451.0
+            },
+            "published_table_ii_total_vs_category_sum_deposits": {
+              "difference_usd_millions": 2.0,
+              "published_total_usd_millions": 261824.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 40.0,
+              "table_ii_category_sum_usd_millions": 261826.0
+            },
+            "published_table_ii_total_vs_category_sum_withdrawals": {
+              "difference_usd_millions": -4.0,
+              "published_total_usd_millions": 214379.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 51.0,
+              "table_ii_category_sum_usd_millions": 214375.0
+            },
+            "published_table_ii_total_vs_table_i_deposits": {
+              "difference_usd_millions": 0.0,
+              "published_table_ii_total_usd_millions": 261824.0,
+              "reconciles": true,
+              "table_i_usd_millions": 261824.0
+            },
+            "published_table_ii_total_vs_table_i_withdrawals": {
+              "difference_usd_millions": 0.0,
+              "published_table_ii_total_usd_millions": 214379.0,
+              "reconciles": true,
+              "table_i_usd_millions": 214379.0
+            },
+            "table_i_vs_table_ii_deposits": {
+              "difference_usd_millions": 2.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 40.0,
+              "table_i_usd_millions": 261824.0,
+              "table_ii_category_sum_usd_millions": 261826.0
+            },
+            "table_i_vs_table_ii_withdrawals": {
+              "difference_usd_millions": -4.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 51.0,
+              "table_i_usd_millions": 214379.0,
+              "table_ii_category_sum_usd_millions": 214375.0
+            }
+          },
+          "published_table_ii_totals": {
+            "deposits": 261824.0,
+            "withdrawals": 214379.0
+          },
+          "reconciles": true,
+          "record_date": "2026-09-30",
+          "table_ii_deposit_rows": 78,
+          "table_ii_deposits_usd_millions": 261826.0,
+          "table_ii_withdrawal_rows": 100,
+          "table_ii_withdrawals_usd_millions": 214375.0
+        },
+        "balance_comparison": {
+          "all_values_within_1m": true,
+          "basis": "PDF Table I vs current API Table I balance summary",
+          "comparable": true,
+          "pdf_minus_api_usd_millions": {
+            "closing_usd_millions": 0.0,
+            "deposits_usd_millions": 0.0,
+            "opening_usd_millions": 0.0,
+            "withdrawals_usd_millions": 0.0
+          }
+        },
+        "checks": {
+          "api_table_i_table_ii_reconciliation_passes": true,
+          "following_business_day_4pm_footnote_present": true,
+          "pdf_api_balance_values_within_1m": true,
+          "pdf_sha256_matches_pinned_manifest": true,
+          "statement_date_matches_filename": true,
+          "table_i_balance_values_complete": true,
+          "table_ii_present": true
+        },
+        "extraction_mode": "layout",
+        "parsed": {
+          "following_business_day_4pm_footnote_present": true,
+          "requested_statement_date": "2026-09-30",
+          "statement_date": "2026-09-30",
+          "table_i_balance_values_complete": true,
+          "table_i_flow_values_complete": true,
+          "table_i_values_usd_millions": {
+            "closing_usd_millions": 984046.0,
+            "deposits_usd_millions": 261824.0,
+            "opening_usd_millions": 936600.0,
+            "withdrawals_usd_millions": 214379.0
+          },
+          "table_ii_present": true
+        },
+        "passed": true,
+        "pdf_sha256": "08f503711c5068eb81eacb45e684abe0d9d41fed5f314683cfcf1f6361b461cb"
+      }
+    },
+    "status": "PASSED"
+  },
+  "parser_runtime": {
+    "pypdf_version": "6.1.3",
+    "required_pypdf_version": "6.1.3"
+  },
+  "retrieved_at_utc": "2026-11-29T12:31:24+00:00",
+  "source_acceptance": "NOT_ACCEPTED",
+  "source_acceptance_reason": "This replay verifies selected parser and accounting checks against the pinned current archive snapshot only. It cannot establish first-release status, complete revision history or a defensible historical publication-time policy.",
+  "source_artifact": {
+    "artifact_id": 15300296520,
+    "artifact_sha256": "e506f9e8716a3ba89ef517dbe7ef32e39453396c0b1e050d0ff321febbcd78ea",
+    "manifest_sha256": "00d52c3a56fcad18f866fb8eabaa2c8cb6e0adb1765aee964e390b8692276c48",
+    "source_commit_sha": "a1c725b91ccf2b1fd94836f2f988c8339ddb8d46",
+    "statement_count": 5312,
+    "workflow_run_id": 46230863808
+  },
+  "source_commit_sha": "c2b5501bdd0e76a7fe3beb43206937a2378e22ad",
+  "task": "Offline revalidation of Treasury TGA parser fixes against pinned full-history source artifact",
+  "unchanged_source_acceptance_gates": [
+    "No authoritative archive-wide first-release or revision-history contract has been established.",
+    "Five historical PDFs lack the following-business-day 4 p.m. availability note: 2011-12-23, 2011-12-27, 2012-01-30, 2012-01-31 and 2012-04-27.",
+    "The exact timezone for the Treasury-stated 4:00 p.m. following-business-day availability note is unspecified.",
+    "The 2015-02-17 and 2016-02-08 current API detail totals differ from the published PDF Table II totals."
+  ],
+  "workflow_run_id": 46262655536
+}
