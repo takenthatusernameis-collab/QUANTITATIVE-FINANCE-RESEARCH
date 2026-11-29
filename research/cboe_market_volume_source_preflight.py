@@ -8,6 +8,7 @@ import hashlib
 import io
 import json
 import math
+import re
 import statistics
 import time
 from datetime import date, datetime, timezone
@@ -35,6 +36,17 @@ TAPE_GROUPS = {
 
 def norm_header(value: str) -> str:
     return " ".join(str(value or "").strip().lower().split())
+
+
+LEGACY_TRF_CODES = {"D", "DQ", "DN", "DB"}
+
+
+def is_trf_participant(name: str) -> bool:
+    upper = str(name or "").strip().upper()
+    if "TRF" in upper:
+        return True
+    match = re.search(r"\\(([A-Z]{1,2})\\)\\s*$", upper)
+    return bool(match and match.group(1) in LEGACY_TRF_CODES)
 
 
 def _quantile(values: list[float], q: float) -> float | None:
@@ -139,7 +151,7 @@ def parse_year_csv(body: bytes, year: int) -> tuple[dict, list[dict]]:
                 stats["tape_reconciliation_failures"] += 1
 
         participants.add(participant)
-        if "TRF" in participant.upper():
+        if is_trf_participant(participant):
             trf_participants.add(participant)
         dates.add(day)
         daily.setdefault(day, {})[participant] = values["Total Notional"]
@@ -152,7 +164,7 @@ def parse_year_csv(body: bytes, year: int) -> tuple[dict, list[dict]]:
         total = sum(centers.values())
         if total <= 0:
             continue
-        trf_total = sum(value for name, value in centers.items() if "TRF" in name.upper())
+        trf_total = sum(value for name, value in centers.items() if is_trf_participant(name))
         exchange_values = [value for name, value in centers.items() if "TRF" not in name.upper()]
         exchange_total = sum(exchange_values)
         participant_counts.append(len(centers))
@@ -331,6 +343,8 @@ def run_preflight(
             "claimed_coverage": "January 2009 onward; all U.S. equity exchanges and trade-reporting facilities",
             "publisher_description": "Daily shares, notional value and trade counts by market participant and tape",
             "publisher_caveat": "Data are based on UTDF and CTS consolidated feeds; believed reliable but not guaranteed",
+            "trf_classification": "explicit TRF label or terminal legacy market-center code D, DQ, DN or DB",
+            "legacy_trf_codes": sorted(LEGACY_TRF_CODES),
             "publication_time": "NOT_ESTABLISHED",
             "revision_vintage_policy": "NOT_ESTABLISHED",
         },
