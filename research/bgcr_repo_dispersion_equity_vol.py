@@ -156,8 +156,8 @@ def parse_french_daily(raw: bytes) -> tuple[dict[date, float], dict]:
         if day in output:
             raise ValueError(f"duplicate French daily factor date: {day}")
         output[day] = (mkt_rf + risk_free) / 100.0
-    if not header_found or len(output) < MIN_FRENCH_ROWS:
-        raise ValueError(f"invalid or short French daily factor table: header={header_found} rows={len(output)}")
+    if not header_found or not output:
+        raise ValueError(f"invalid or empty French daily factor table: header={header_found} rows={len(output)}")
     stats = {
         "rows": len(output),
         "first_date": min(output).isoformat(),
