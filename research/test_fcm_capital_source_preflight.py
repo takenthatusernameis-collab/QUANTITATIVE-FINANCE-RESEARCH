@@ -113,8 +113,8 @@ class FCMSourcePreflightTests(unittest.TestCase):
         rows = [
             ("", "Futures Commission Merchant", "Registered As", "DSRO", "Adjusted Net Capital", "Net Capital Requirement"),
             ("", "", "", "", "", ""),
-            ("Alpha Futures LLC", "FCM", "FCM", "NFA", 100, 10),
-            ("Beta Clearing Inc", "FCM", "FCM", "CME", 200, 20),
+            ("", "Alpha Futures LLC", "FCM", "NFA", 100, 10),
+            ("", "Beta Clearing Inc", "FCM", "CME", 200, 20),
             ("Risk Based Capital Requirement is the sum of...", "", "", "", "", ""),
             ("For securities brokers and dealers the amount...", "", "", "", "", ""),
         ]
