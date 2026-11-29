@@ -139,114 +139,62 @@ jobs:
             printf '\nSEC full-text discovery detail: %s\n' "$efts_detail" >> "$summary"
           fi
 
-          # Discover the official OFR Primary Dealer Statistics dataset and test
-          # whether first-release (preliminary) values are exposed through its
-          # public, keyless API. This is source discovery only, not a model run.
-          ofr_url="https://data.financialresearch.gov/v1/series/dataset?dataset=nypd&start_date=1998-01-01&end_date=2026-11-29"
-          ofr_file="$RUNNER_TEMP/ofr-nypd-all-vintages.json"
-          ofr_code="$(curl --http1.1 --compressed --location --silent --show-error --connect-timeout 8 --max-time 60 --output "$ofr_file" --write-out '%{http_code}' --user-agent 'QFR-OFR-source-probe' "$ofr_url" 2>"$RUNNER_TEMP/ofr-curl-error.log" || true)"
-          if [[ "$ofr_code" == "200" ]] && python - "$ofr_file" >"$RUNNER_TEMP/ofr-parse.txt" <<'PY'
+          # Verify the official New York Fed BGCR daily distribution history.
+          # The NY Fed publishes the prior business day's BGCR at ~08:00 ET.
+          bgcr_url="https://markets.newyorkfed.org/api/rates/secured/bgcr/search.json?startDate=2018-04-02&endDate=2026-11-29&type=rate"
+          bgcr_file="$RUNNER_TEMP/nyfed-bgcr-history.json"
+          bgcr_code="$(curl --http1.1 --compressed --location --silent --show-error --connect-timeout 8 --max-time 45 --output "$bgcr_file" --write-out '%{http_code}' --user-agent 'QFR-NYFed-BGCR-source-probe' "$bgcr_url" 2>"$RUNNER_TEMP/bgcr-curl-error.log" || true)"
+          if [[ "$bgcr_code" == "200" ]] && python - "$bgcr_file" >"$RUNNER_TEMP/bgcr-parse.txt" <<'PY'
           import hashlib
           import json
           import sys
+          from datetime import date
 
           path = sys.argv[1]
           raw = open(path, "rb").read()
           payload = json.loads(raw)
-          if isinstance(payload.get("nypd"), dict):
-              payload = payload["nypd"]
-          series = payload.get("timeseries", {})
-          if not isinstance(series, dict) or not series:
-              raise SystemExit(f"OFR nypd dataset returned no timeseries mapping; top_level_keys={sorted(payload)}")
-          print(f"dataset_series={len(series)} sha256={hashlib.sha256(raw).hexdigest()}")
-          for mnemonic, item in list(series.items())[:50]:
-              values = item.get("timeseries", {}).get("aggregation", []) if isinstance(item, dict) else []
-              dates = [str(row[0]) for row in values if isinstance(row, list) and len(row) >= 2]
-              print(f"{mnemonic} n={len(dates)} first={min(dates) if dates else None} last={max(dates) if dates else None}")
+          rows = payload.get("refRates", [])
+          if not isinstance(rows, list) or not rows:
+              raise SystemExit(f"NY Fed response missing refRates list; keys={sorted(payload)}")
+          parsed = []
+          revised = 0
+          for row in rows:
+              if row.get("type") != "BGCR":
+                  continue
+              day = date.fromisoformat(str(row["effectiveDate"]))
+              def number(value):
+                  try:
+                      return float(value)
+                  except (TypeError, ValueError):
+                      return None
+              p1 = number(row.get("percentPercentile1"))
+              p99 = number(row.get("percentPercentile99"))
+              rate = number(row.get("percentRate"))
+              volume = number(row.get("volumeInBillions"))
+              if str(row.get("revisionIndicator", "")).strip():
+                  revised += 1
+              parsed.append((day, p1, p99, rate, volume))
+          parsed.sort(key=lambda item: item[0])
+          valid = [row for row in parsed if row[1] is not None and row[2] is not None and row[3] is not None and row[4] is not None and row[2] >= row[1]]
+          if len(valid) < 1500:
+              raise SystemExit(f"insufficient BGCR percentile coverage: rows={len(parsed)} valid={len(valid)}")
+          first, latest = valid[0][0], valid[-1][0]
+          age = (date(2026, 11, 29) - latest).days
+          if first > date(2018, 4, 5) or age > 10:
+              raise SystemExit(f"BGCR date coverage outside gate: first={first} latest={latest} age_days={age}")
+          if len({row[0] for row in parsed}) != len(parsed):
+              raise SystemExit("duplicate BGCR effective dates")
+          print(f"rows={len(parsed)} valid_percentile_rows={len(valid)} first={first} latest={latest} age_days={age} revised_flags={revised} sha256={hashlib.sha256(raw).hexdigest()}")
           PY
           then
-            ofr_result="PASS"
-            ofr_detail="$(cat "$RUNNER_TEMP/ofr-parse.txt")"
+            bgcr_result="PASS"
+            bgcr_detail="$(cat "$RUNNER_TEMP/bgcr-parse.txt")"
           else
-            ofr_result="UNAVAILABLE_OR_INVALID"
-            ofr_detail="$(sed -n '1,3p' "$RUNNER_TEMP/ofr-curl-error.log" 2>/dev/null || true)"
+            bgcr_result="UNAVAILABLE_OR_INVALID"
+            bgcr_detail="$(sed -n '1,3p' "$RUNNER_TEMP/bgcr-curl-error.log" 2>/dev/null || true)"
           fi
-          printf '| OFR Primary Dealer Statistics preliminary dataset | %s | %s |\\n' "$ofr_code" "$ofr_result" | tee -a "$summary"
-          printf '\\nOFR source discovery detail:\\n%s\\n' "$ofr_detail" >> "$summary"
-          # Resolve official mnemonic descriptions separately: the dataset
-          # endpoint contains values keyed by mnemonic, while this metadata
-          # endpoint supplies the human-readable series names.
-          ofr_meta_url="https://data.financialresearch.gov/v1/metadata/mnemonics?dataset=nypd"
-          ofr_meta_file="$RUNNER_TEMP/ofr-nypd-mnemonics.json"
-          ofr_meta_code="$(curl --http1.1 --compressed --location --silent --show-error --connect-timeout 8 --max-time 30 --output "$ofr_meta_file" --write-out '%{http_code}' --user-agent 'QFR-OFR-metadata-probe' "$ofr_meta_url" 2>"$RUNNER_TEMP/ofr-meta-curl-error.log" || true)"
-          if [[ "$ofr_meta_code" == "200" ]] && python - "$ofr_meta_file" >"$RUNNER_TEMP/ofr-meta-parse.txt" <<'PY'
-          import json
-          import sys
-
-          payload = json.load(open(sys.argv[1], encoding="utf-8"))
-          if not isinstance(payload, list) or not payload:
-              raise SystemExit("OFR mnemonic endpoint did not return a non-empty list")
-          matches = [
-              row for row in payload
-              if any(token in str(row.get("series_name", "")).lower() for token in ("position", "treasury"))
-          ]
-          if not matches:
-              raise SystemExit(f"no position/Treasury series among {len(payload)} NYPD mnemonics")
-          for row in matches[:60]:
-              print(f"{row.get('mnemonic')} | {row.get('series_name')}")
-          print(f"total_nypd_mnemonics={len(payload)}; matching_series={len(matches)}")
-          PY
-          then
-            ofr_meta_result="PASS"
-            ofr_meta_detail="$(cat "$RUNNER_TEMP/ofr-meta-parse.txt")"
-          else
-            ofr_meta_result="UNAVAILABLE_OR_INVALID"
-            ofr_meta_detail="$(sed -n '1,3p' "$RUNNER_TEMP/ofr-meta-curl-error.log" 2>/dev/null || true)"
-          fi
-          printf '| OFR Primary Dealer mnemonic metadata | %s | %s |\\n' "$ofr_meta_code" "$ofr_meta_result" | tee -a "$summary"
-          printf '\\nOFR mnemonic detail:\\n%s\\n' "$ofr_meta_detail" >> "$summary"
-          # Discover repo-market term and collateral series, plus the reference
-          # rates needed to form same-market funding spreads.
-          for dataset in repo fnyr; do
-            meta_url="https://data.financialresearch.gov/v1/metadata/mnemonics?dataset=$dataset"
-            meta_file="$RUNNER_TEMP/ofr-$dataset-mnemonics.json"
-            meta_code="$(curl --http1.1 --compressed --location --silent --show-error --connect-timeout 8 --max-time 30 --output "$meta_file" --write-out '%{http_code}' --user-agent 'QFR-OFR-metadata-probe' "$meta_url" 2>"$RUNNER_TEMP/ofr-$dataset-meta-curl-error.log" || true)"
-            if [[ "$meta_code" == "200" ]] && python - "$dataset" "$meta_file" >"$RUNNER_TEMP/ofr-$dataset-meta-parse.txt" <<'PY'
-          import json
-          import sys
-
-          dataset, path = sys.argv[1], sys.argv[2]
-          payload = json.load(open(path, encoding="utf-8"))
-          if not isinstance(payload, list) or not payload:
-              raise SystemExit(f"{dataset} metadata is not a non-empty list")
-          if dataset == "repo":
-              matches = [
-                  row for row in payload
-                  if any(token in str(row.get("series_name", "")).lower()
-                         for token in ("treasury", "overnight", "term"))
-              ]
-          else:
-              matches = [
-                  row for row in payload
-                  if any(token in str(row.get("series_name", "")).lower()
-                         for token in ("sofr", "tgcr", "bgcr", "broad general"))
-              ]
-          if not matches:
-              raise SystemExit(f"no relevant {dataset} series among {len(payload)} mnemonics")
-          for row in matches[:80]:
-              print(f"{row.get('mnemonic')} | {row.get('series_name')}")
-          print(f"total_{dataset}_mnemonics={len(payload)}; matching_series={len(matches)}")
-          PY
-            then
-              result="PASS"
-              detail="$(cat "$RUNNER_TEMP/ofr-$dataset-meta-parse.txt")"
-            else
-              result="UNAVAILABLE_OR_INVALID"
-              detail="$(sed -n '1,3p' "$RUNNER_TEMP/ofr-$dataset-meta-curl-error.log" 2>/dev/null || true)"
-            fi
-            printf '| OFR %s series metadata | %s | %s |\\n' "$dataset" "$meta_code" "$result" | tee -a "$summary"
-            printf '\\nOFR %s series detail:\\n%s\\n' "$dataset" "$detail" >> "$summary"
-          done
+          printf '| New York Fed BGCR history and percentiles | %s | %s |\\n' "$bgcr_code" "$bgcr_result" | tee -a "$summary"
+          printf '\\nBGCR source detail: %s\\n' "$bgcr_detail" >> "$summary"
 
           # Verify the exact official daily Fama/French market-factor archive.
           # The market return is Mkt-RF + RF; the archive is reconstructed by
