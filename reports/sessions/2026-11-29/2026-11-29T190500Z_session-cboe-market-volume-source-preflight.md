@@ -106,3 +106,31 @@ The November 29 real-data backtest minimum was already met by the earlier BGCR r
 ## Next action
 
 Verify the corrected dispatch and durable manifest before using any TRF-share statistic. Keep the candidate unadmitted until historical timing/vintage and target-series gates are resolved.
+
+
+## Appendix — corrected legacy-TRF rerun, verified
+
+The status above that the corrected rerun was not yet verifiable was accurate at the first reconciliation, but has since been superseded.
+
+- Corrected workflow run: [46299406669](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46299406669).
+- The `preflight` and `persist-evidence` jobs both completed successfully.
+- All 12 deterministic source-preflight tests passed.
+- The corrected run executed source commit `9756797534a2e01a978af4cdcaf0a1d76aefd76d`.
+- Metadata-only artifact: [15325326398](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46299406669/artifacts/15325326398) (SHA-256: `80a2c6f37d11d39ffa9ff3eade6f1ece573445cdce1bc776605fddc44018795b`).
+- Durable manifest: [preflight.json](../../generated/cboe-market-volume-source-preflight/46299406669/preflight.json).
+- Evidence commit: [8616f00](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/8616f00ea8475a5c681ba63bf614299b25a9eb6e).
+- Dispatch comment: [7261068937](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/pull/15#issuecomment-7261068937); the bridge added its `rocket` reaction at 2026-11-29 19:10:41 UTC.
+
+The second dispatch (comment 7260969378) produced no durable evidence. Review then found that the newly added legacy-code regression fixture used escaped backslash-n text instead of actual CSV line separators. That fixture was corrected in commit [9756797](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/9756797534a2e01a978af4cdcaf0a1d76aefd76d), and the third dispatch completed successfully.
+
+Corrected descriptive diagnostics across all 4,504 dates:
+
+| Feature | Mean | Median | P95 | Range |
+|---|---:|---:|---:|---:|
+| TRF notional share | 35.97% | 35.01% | 46.17% | 20.40%–50.55% |
+| All-center notional HHI | 0.1840 | 0.1709 | 0.2494 | 0.1336–0.2777 |
+| Exchange-only notional HHI | 0.1802 | 0.1728 | 0.2335 | 0.1460–0.2954 |
+
+These are descriptive source diagnostics only. The first run's TRF-share statistics (mean 19.97%, median 0%) are superseded and must not be quoted. The corrected classifier recognizes explicit TRF labels and terminal codes D, DQ, DN and DB. The 2009–2017 archive uses the legacy labels, while the 2018 onward archive uses explicit FINRA/TRF names. This mapping improves the TRF/non-TRF grouping, but it does not create a complete stable identity map for every exchange/participant across mergers, renames and additions.
+
+**Final scientific disposition remains unchanged:** `execution_status=COMPLETED`, `source_acceptance=NOT_ACCEPTED`, `hypothesis_status=NOT_ADMITTED`, `backtest_status=NOT_RUN`. No target series was evaluated. Do not promote the candidate or use the HHI series in a model until publication timing, revision/vintage, participant continuity and target alignment are independently accepted.
