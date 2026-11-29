@@ -752,7 +752,11 @@ def check_close_schema_transition(rows: list[dict]) -> dict:
 
 def amount_after_label(text: str, labels: tuple[str, ...]):
     for label in labels:
-        match = re.search(re.escape(label) + r".{0,160}?\$?\s*([0-9][0-9,]*)", text, re.IGNORECASE | re.DOTALL)
+        match = re.search(
+            re.escape(label) + r".{0,160}?\$?\s*(?!\d+\s*/)([0-9][0-9,]*)",
+            text,
+            re.IGNORECASE | re.DOTALL,
+        )
         if match:
             return parse_money(match.group(1))
     return None
@@ -808,12 +812,12 @@ def parse_pdf_text(text: str) -> dict:
         # It is the correct legacy analogue of the modern TGA opening/closing
         # balance and the basis used by the legacy Table I/Table II reconciliation.
         total_row = re.search(
-            r"^\s*Total Operating Balance\s+([^\r\n]+)",
+            r"\bTotal Operating Balance\b(?P<values>.{0,240})",
             table_i_section,
-            re.IGNORECASE | re.MULTILINE,
+            re.IGNORECASE | re.DOTALL,
         )
         total_numbers = (
-            re.findall(r"\d[\d,]*", total_row.group(1))
+            re.findall(r"\d[\d,]*", total_row.group("values"))
             if total_row
             else []
         )

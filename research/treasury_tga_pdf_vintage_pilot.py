@@ -310,8 +310,8 @@ def parse_pdf_text_compact(text: str) -> dict:
 def strip_balance_footnote_markers(text: str) -> str:
     """Remove superscript-style 1/ markers between TGA balance labels and amounts."""
     return re.sub(
-        r"(Treasury\\s+General\\s+Account\\s*\\(TGA\\)\\s+(?:Opening|Closing)\\s+Balance)\\s*\\d+\\s*/",
-        r"\\1",
+        r"(Treasury\s+General\s+Account\s*\(TGA\)\s+(?:Opening|Closing)\s+Balance)\s*\d+\s*/",
+        r"\1",
         text,
         flags=re.IGNORECASE,
     )
