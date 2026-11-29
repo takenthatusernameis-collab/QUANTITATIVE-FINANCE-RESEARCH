@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor, wait
 import hashlib
 import io
 import json
@@ -24,6 +25,9 @@ CLOSE_SCHEMA_CUTOFF = date(2022, 4, 18)
 MAX_API_BYTES = 8_000_000
 MAX_PDF_BYTES = 20_000_000
 MAX_PAGES = 100
+ARCHIVE_INVENTORY_MAX_SECONDS = 840
+ARCHIVE_INVENTORY_MAX_WORKERS = 12
+ARCHIVE_INVENTORY_REQUEST_TIMEOUT = 5
 RETRY_STATUSES = {429, 500, 502, 503, 504}
 
 
@@ -229,6 +233,299 @@ def dataset_metadata(endpoint: str, source_dir: Path, tag: str) -> dict:
         "url": url,
         "content_type": content_type,
     }
+
+
+def collect_statement_dates(rows: list[dict]) -> tuple[list[str], int]:
+    dates, seen_rows = set(), set()
+    duplicate_rows = 0
+    for row in rows:
+        raw_day = str(row.get("record_date", "")).strip()
+        try:
+            day = date.fromisoformat(raw_day[:10]).isoformat()
+        except ValueError as exc:
+            raise RuntimeError(f"Invalid or missing record_date in full DTS history: {raw_day!r}") from exc
+        dates.add(day)
+        row_hash = fingerprint(row)
+        if row_hash in seen_rows:
+            duplicate_rows += 1
+        else:
+            seen_rows.add(row_hash)
+    return sorted(dates), duplicate_rows
+
+
+def fetch_all_statement_dates(source_dir: Path) -> dict:
+    params = {
+        "sort": "record_date,src_line_nbr",
+        "page[size]": 1000,
+        "page[number]": 1,
+    }
+    status, raw, url, content_type = request_bytes(OCB, params, timeout_seconds=30)
+    if status != 200:
+        raise RuntimeError(f"Full DTS date inventory HTTP {status}: {url}")
+    payload = read_payload(raw, url)
+    total_count, total_pages = page_metadata(payload)
+    if total_pages > MAX_PAGES:
+        raise RuntimeError(f"Full DTS date inventory exceeds bounded page limit: {total_pages}")
+    rows = []
+    digest = hashlib.sha256()
+    page_counts, urls = [], []
+    source_dir.mkdir(parents=True, exist_ok=True)
+    for page in range(1, total_pages + 1):
+        if page == 1:
+            page_raw, page_url, page_payload = raw, url, payload
+        else:
+            status, page_raw, page_url, _ = request_bytes(
+                OCB, dict(params, **{"page[number]": page}), timeout_seconds=30
+            )
+            if status != 200:
+                raise RuntimeError(f"Full DTS date inventory HTTP {status} on page {page}: {page_url}")
+            page_payload = read_payload(page_raw, page_url)
+            page_count, page_total = page_metadata(page_payload)
+            if (page_count, page_total) != (total_count, total_pages):
+                raise RuntimeError(f"Full DTS pagination metadata changed on page {page}")
+        batch = page_payload["data"]
+        if not isinstance(batch, list):
+            raise RuntimeError(f"Full DTS date inventory page {page} did not contain a list")
+        rows.extend(batch)
+        page_counts.append(len(batch))
+        urls.append(page_url)
+        digest.update(page_raw)
+        (source_dir / f"ocb_full_history_page_{page}.json").write_bytes(page_raw)
+    if len(rows) != total_count:
+        raise RuntimeError(f"Incomplete full DTS history: expected {total_count}, retrieved {len(rows)}")
+    dates, duplicate_rows = collect_statement_dates(rows)
+    date_digest = hashlib.sha256(("\n".join(dates) + "\n").encode()).hexdigest()
+    return {
+        "api_total_rows": total_count,
+        "api_total_pages": total_pages,
+        "page_row_counts": page_counts,
+        "unique_statement_dates": dates,
+        "unique_statement_date_count": len(dates),
+        "first_statement_date": dates[0] if dates else None,
+        "last_statement_date": dates[-1] if dates else None,
+        "duplicate_api_rows": duplicate_rows,
+        "date_list_sha256": date_digest,
+        "api_pages_sha256": digest.hexdigest(),
+        "urls": urls,
+        "content_type": content_type,
+        "rows_complete": len(rows) == total_count,
+    }
+
+
+def probe_pdf_archive_date(day: str) -> dict:
+    url = PDF_BASE + day.replace("-", "") + ".pdf"
+    headers = {
+        "User-Agent": "QFR-public-research/1.0",
+        "Accept": "application/pdf,*/*",
+    }
+    for attempt in range(2):
+        request = Request(url, headers=headers, method="HEAD")
+        try:
+            with urlopen(request, timeout=ARCHIVE_INVENTORY_REQUEST_TIMEOUT) as response:
+                status = response.status
+                response_headers = response.headers
+        except HTTPError as exc:
+            status = exc.code
+            response_headers = exc.headers
+            if status in {405, 501}:
+                break
+            if status in RETRY_STATUSES and attempt == 0:
+                time.sleep(0.25)
+                continue
+            if status == 404:
+                return {
+                    "statement_date": day, "url": url, "available": False,
+                    "status_code": status, "method": "HEAD", "content_type": response_headers.get("Content-Type", ""),
+                    "content_length_bytes": None, "last_modified": response_headers.get("Last-Modified"),
+                    "etag": response_headers.get("ETag"), "error": None,
+                }
+            return {
+                "statement_date": day, "url": url, "available": False,
+                "status_code": status, "method": "HEAD", "content_type": response_headers.get("Content-Type", ""),
+                "content_length_bytes": None, "last_modified": response_headers.get("Last-Modified"),
+                "etag": response_headers.get("ETag"), "error": f"HTTP_{status}",
+            }
+        except (URLError, TimeoutError, OSError) as exc:
+            if attempt == 0:
+                time.sleep(0.25)
+                continue
+            return {
+                "statement_date": day, "url": url, "available": False,
+                "status_code": None, "method": "HEAD", "content_type": "",
+                "content_length_bytes": None, "last_modified": None, "etag": None,
+                "error": f"{type(exc).__name__}: {exc}",
+            }
+        content_type = response_headers.get("Content-Type", "")
+        raw_length = response_headers.get("Content-Length")
+        try:
+            content_length = int(raw_length) if raw_length is not None else None
+        except ValueError:
+            content_length = None
+        if status in {200, 206} and "pdf" in content_type.lower() and (content_length is None or content_length > 0):
+            return {
+                "statement_date": day, "url": url, "available": True,
+                "status_code": status, "method": "HEAD", "content_type": content_type,
+                "content_length_bytes": content_length, "last_modified": response_headers.get("Last-Modified"),
+                "etag": response_headers.get("ETag"), "error": None,
+            }
+        if status not in {200, 206}:
+            return {
+                "statement_date": day, "url": url, "available": False,
+                "status_code": status, "method": "HEAD", "content_type": content_type,
+                "content_length_bytes": content_length, "last_modified": response_headers.get("Last-Modified"),
+                "etag": response_headers.get("ETag"), "error": f"HTTP_{status}",
+            }
+        break
+
+    # Some static hosts do not implement HEAD or omit its content type.
+    # Request only the PDF signature bytes; never download the full document here.
+    range_headers = dict(headers, **{"Range": "bytes=0-4"})
+    for attempt in range(2):
+        request = Request(url, headers=range_headers, method="GET")
+        try:
+            with urlopen(request, timeout=ARCHIVE_INVENTORY_REQUEST_TIMEOUT) as response:
+                status = response.status
+                response_headers = response.headers
+                prefix = response.read(5)
+        except HTTPError as exc:
+            status = exc.code
+            response_headers = exc.headers
+            if status in RETRY_STATUSES and attempt == 0:
+                time.sleep(0.25)
+                continue
+            return {
+                "statement_date": day, "url": url, "available": False,
+                "status_code": status, "method": "GET_RANGE",
+                "content_type": response_headers.get("Content-Type", ""),
+                "content_length_bytes": None, "last_modified": response_headers.get("Last-Modified"),
+                "etag": response_headers.get("ETag"),
+                "error": None if status == 404 else f"HTTP_{status}",
+            }
+        except (URLError, TimeoutError, OSError) as exc:
+            if attempt == 0:
+                time.sleep(0.25)
+                continue
+            return {
+                "statement_date": day, "url": url, "available": False,
+                "status_code": None, "method": "GET_RANGE", "content_type": "",
+                "content_length_bytes": None, "last_modified": None, "etag": None,
+                "error": f"{type(exc).__name__}: {exc}",
+            }
+        content_range = response_headers.get("Content-Range", "")
+        total_match = re.search(r"/(\d+)$", content_range)
+        raw_length = response_headers.get("Content-Length")
+        try:
+            content_length = int(total_match.group(1)) if total_match else (
+                int(raw_length) if raw_length is not None else None
+            )
+        except ValueError:
+            content_length = None
+        is_pdf = prefix.startswith(b"%PDF-")
+        return {
+            "statement_date": day, "url": url,
+            "available": status in {200, 206} and is_pdf,
+            "status_code": status, "method": "GET_RANGE",
+            "content_type": response_headers.get("Content-Type", ""),
+            "content_length_bytes": content_length,
+            "last_modified": response_headers.get("Last-Modified"),
+            "etag": response_headers.get("ETag"),
+            "error": None if is_pdf else "PDF_SIGNATURE_NOT_CONFIRMED",
+        }
+    return {
+        "statement_date": day, "url": url, "available": False,
+        "status_code": None, "method": "GET_RANGE", "content_type": "",
+        "content_length_bytes": None, "last_modified": None, "etag": None,
+        "error": "bounded retries exhausted",
+    }
+
+
+def summarize_pdf_archive_inventory(
+    dates: list[str], records: list[dict], api_total_rows: int, api_total_pages: int,
+    duplicate_api_rows: int, elapsed_seconds: float, deadline_hit: bool,
+) -> dict:
+    by_date = {item["statement_date"]: item for item in records}
+    missing = sorted(day for day in dates if day in by_date and by_date[day].get("status_code") == 404)
+    errors = sorted(
+        day for day in dates
+        if day not in by_date or (not by_date[day].get("available") and by_date[day].get("status_code") != 404)
+    )
+    available = sum(bool(by_date.get(day, {}).get("available")) for day in dates)
+    checked = len(by_date)
+    date_digest = hashlib.sha256(("\n".join(dates) + "\n").encode()).hexdigest()
+    canonical = json.dumps(records, sort_keys=True, separators=(",", ":")).encode()
+    return {
+        "api_total_rows": api_total_rows,
+        "api_total_pages": api_total_pages,
+        "api_duplicate_rows": duplicate_api_rows,
+        "expected_statement_dates": len(dates),
+        "checked_statement_dates": checked,
+        "available_pdf_count": available,
+        "missing_pdf_count": len(missing),
+        "missing_dates_sample": missing[:50],
+        "missing_dates_sha256": hashlib.sha256(("\n".join(missing) + "\n").encode()).hexdigest(),
+        "error_count": len(errors),
+        "error_dates_sample": errors[:50],
+        "error_dates_sha256": hashlib.sha256(("\n".join(errors) + "\n").encode()).hexdigest(),
+        "first_statement_date": dates[0] if dates else None,
+        "last_statement_date": dates[-1] if dates else None,
+        "date_list_sha256": date_digest,
+        "inventory_sha256": hashlib.sha256(canonical).hexdigest(),
+        "last_modified_header_count": sum(bool(item.get("last_modified")) for item in records),
+        "etag_header_count": sum(bool(item.get("etag")) for item in records),
+        "inventory_deadline_hit": deadline_hit,
+        "elapsed_seconds": round(elapsed_seconds, 2),
+        "max_workers": ARCHIVE_INVENTORY_MAX_WORKERS,
+        "request_timeout_seconds": ARCHIVE_INVENTORY_REQUEST_TIMEOUT,
+        "deadline_seconds": ARCHIVE_INVENTORY_MAX_SECONDS,
+        "api_rows_complete": duplicate_api_rows == 0,
+        "inventory_complete": checked == len(dates) and not deadline_hit,
+        "all_api_statement_dates_have_archived_pdf": (
+            bool(dates) and checked == len(dates) and available == len(dates) and not deadline_hit
+        ),
+    }
+
+
+def inventory_pdf_archive(source_dir: Path) -> dict:
+    started = time.monotonic()
+    api = fetch_all_statement_dates(source_dir)
+    dates = api["unique_statement_dates"]
+    records = []
+    deadline = ARCHIVE_INVENTORY_MAX_SECONDS
+    with ThreadPoolExecutor(max_workers=ARCHIVE_INVENTORY_MAX_WORKERS) as executor:
+        futures = {executor.submit(probe_pdf_archive_date, day): day for day in dates}
+        done, pending = wait(futures, timeout=deadline)
+        for future in done:
+            day = futures[future]
+            try:
+                records.append(future.result())
+            except Exception as exc:
+                records.append({
+                    "statement_date": day, "url": PDF_BASE + day.replace("-", "") + ".pdf",
+                    "available": False, "status_code": None, "method": "ERROR",
+                    "content_type": "", "content_length_bytes": None, "last_modified": None,
+                    "etag": None, "error": f"{type(exc).__name__}: {exc}",
+                })
+        for future in pending:
+            day = futures[future]
+            future.cancel()
+            records.append({
+                "statement_date": day, "url": PDF_BASE + day.replace("-", "") + ".pdf",
+                "available": False, "status_code": None, "method": "DEADLINE",
+                "content_type": "", "content_length_bytes": None, "last_modified": None,
+                "etag": None, "error": "inventory deadline exceeded",
+            })
+    records.sort(key=lambda item: item["statement_date"])
+    elapsed = time.monotonic() - started
+    summary = summarize_pdf_archive_inventory(
+        dates, records, api["api_total_rows"], api["api_total_pages"],
+        api["duplicate_api_rows"], elapsed, bool(pending),
+    )
+    source_dir.mkdir(parents=True, exist_ok=True)
+    (source_dir / "archive_inventory.json").write_text(
+        json.dumps({"summary": summary, "records": records}, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    return summary
 
 
 def inspect_balance_rows(rows: list[dict]) -> dict:
@@ -693,6 +990,7 @@ def run_preflight(source_dir: Path) -> dict:
     pdf_dates = list(dict.fromkeys(archive_sample_dates + ([latest_date] if latest_date else [])))
     pdf_checks = [inspect_pdf(day, source_dir) for day in pdf_dates]
     pdf_comparisons = [compare_pdf_to_api(pdf, summaries_by_date) for pdf in pdf_checks]
+    archive_inventory = inventory_pdf_archive(source_dir)
 
     identity_ok = bool(all_reconciliations) and all(item.get("reconciles") for item in all_reconciliations)
     pagination_ok = all(item.get("passed") for item in pagination.values())
@@ -732,11 +1030,20 @@ def run_preflight(source_dir: Path) -> dict:
         "sampled_pdf_table_i_balances_match_api_within_1m": pdf_api_ok,
         "api_record_date_matches_sampled_pdf_statement_date": record_date_matches == len(pdf_checks),
         "all_bounded_historical_and_transition_cash_flow_reconciliations_pass": archive_reconciles,
+        "full_operating_cash_balance_history_pagination_complete": archive_inventory["api_rows_complete"],
+        "full_pdf_archive_inventory_completed": archive_inventory["inventory_complete"],
+        "all_api_statement_dates_have_archived_pdf": archive_inventory["all_api_statement_dates_have_archived_pdf"],
     }
     unresolved = [
         "The API record_date matches the statement date in the sampled PDFs, while the data dictionary calls it the date data was published; the PDF footnote says the statement is available by 4:00 p.m. the following business day. Use a conservative next-business-day availability lag; do not use record_date as an intraday publication timestamp.",
-        "The official dataset page says published-report copies are drawn from the Treasury Library, Stanford University Libraries and Google Books; this is useful archive provenance but does not guarantee every original first-release vintage is complete or immutable.",
-        "Eleven dated PDFs across the 2005-2026 sample do not prove complete daily archive coverage, absence of revisions, or original release status for every observation.",
+        "The official dataset page says published-report copies are drawn from the Treasury Library, Stanford University Libraries and Google Books; archive URL availability and matching values do not prove original first-release vintage or immutable revision history.",
+        (
+            f"The full archive inventory found {archive_inventory['available_pdf_count']} PDFs for "
+            f"{archive_inventory['expected_statement_dates']} API statement dates, with "
+            f"{archive_inventory['missing_pdf_count']} missing and {archive_inventory['error_count']} unresolved."
+            if not archive_inventory["all_api_statement_dates_have_archived_pdf"]
+            else "Every API statement date has a responding PDF URL, but the inventory checks availability/signature metadata rather than downloading and comparing every PDF body."
+        ),
         "The 4:00 p.m. following-business-day footnote does not explicitly state a timezone or actual publication timestamp; preserve a next-session lag until that is authoritatively clarified.",
     ]
     failed = [name for name, passed in checks.items() if not passed]
@@ -748,8 +1055,8 @@ def run_preflight(source_dir: Path) -> dict:
         "source_acceptance": "NOT_ACCEPTED",
         "technical_preflight_status": "PASSED" if not failed else "FAILED",
         "source_acceptance_reason": (
-            "All bounded API, pagination, schema, cash-flow reconciliation and sampled PDF comparison checks passed; "
-            "complete first-release/vintage coverage, historical revision status and the release-time timezone remain unverified."
+            "All API, pagination, schema, cash-flow reconciliation, sampled PDF comparison and full archive URL-inventory checks passed; "
+            "original first-release/vintage coverage and historical revision status remain unverified."
             if not failed
             else "Technical preflight is not clean; failed checks: " + ", ".join(failed)
             + ". Source remains NOT_ACCEPTED pending correction and a clean rerun; historical vintage and publication-time gates also remain open."
@@ -764,6 +1071,7 @@ def run_preflight(source_dir: Path) -> dict:
         "pagination_probes": pagination,
         "official_pdf_checks": pdf_checks,
         "pdf_api_value_comparisons": pdf_comparisons,
+        "full_archive_inventory": archive_inventory,
         "publication_timing_assessment": {
             "pdf_sample_count": len(pdf_checks),
             "record_date_matches_pdf_statement_date_count": record_date_matches,
@@ -787,7 +1095,12 @@ def run_preflight(source_dir: Path) -> dict:
                 "The official dataset page notes that most published-report copies are from the Treasury Library collection "
                 "with help from Stanford University Libraries and Google Books."
             ),
-            "status": "SAMPLED_ARCHIVE_ONLY; complete daily coverage, original first-release status and revision history remain unverified.",
+            "full_archive_url_inventory": archive_inventory,
+            "status": (
+                "ALL_API_STATEMENT_DATE_URLS_RESPOND; original first-release status and revision history remain unverified."
+                if archive_inventory["all_api_statement_dates_have_archived_pdf"]
+                else "ARCHIVE_URL_COVERAGE_INCOMPLETE_OR_UNRESOLVED; original first-release status and revision history remain unverified."
+            ),
         },
         "checks": checks,
         "failed_technical_checks": failed,
@@ -796,13 +1109,17 @@ def run_preflight(source_dir: Path) -> dict:
         "limitations": [
             "All API currency values are rounded to the nearest million; reconciliation tolerances are explicitly reported.",
             "The API record_date is retained as supplied; no assumed intraday publication time is applied to a model feature.",
-            "The PDF archive is sampled, not exhaustively inventoried.",
+            "The full PDF inventory checks HEAD or five-byte PDF signatures for every API statement date; only the 11 stratified sample PDFs are fully downloaded and compared to API values.",
             "No model, forecast, backtest, causal claim or trading claim was produced.",
             "Raw API pages and PDFs are retained only in the workflow artifact; Git receives metadata and hashes only.",
         ],
         "next_action": (
-            "Establish a complete daily PDF/archive inventory or an authoritative revision/vintage policy, verify the release-time timezone, "
-            "then freeze the conservative next-session availability convention. Only after those gates pass should the candidate be preregistered."
+            "The full statement-date PDF URL inventory is complete. Obtain authoritative evidence that archived PDFs are original first-release vintages or otherwise immutable, and clarify the publication-time timezone. "
+            "If that cannot be established, keep the source NOT_ACCEPTED for point-in-time forecasting or explicitly redesign a separate current-vintage study with its own preregistration. "
+            "Only after the selected data policy is defensible should the candidate be admitted."
+        ) if archive_inventory["all_api_statement_dates_have_archived_pdf"] else (
+            "Resolve the missing or unresolved PDF dates in the full archive inventory, then establish first-release/vintage policy and publication timing. "
+            "Do not admit the candidate or start a model/backtest until the selected source policy is defensible."
         ),
     }
 

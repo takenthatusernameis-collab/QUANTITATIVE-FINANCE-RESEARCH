@@ -3,6 +3,7 @@ import unittest
 from research.treasury_tga_source_preflight import (
     check_close_schema_transition,
     check_label_transition,
+    collect_statement_dates,
     execution_exit_code,
     fingerprints_overlap,
     inspect_balance_rows,
@@ -10,6 +11,7 @@ from research.treasury_tga_source_preflight import (
     parse_money,
     parse_pdf_text,
     reconcile_table_i_ii,
+    summarize_pdf_archive_inventory,
 )
 
 
@@ -245,6 +247,46 @@ class TreasuryTgaSourcePreflightTests(unittest.TestCase):
         self.assertFalse(result["table_i_balance_values_complete"])
         self.assertIsNone(result["table_i_values_usd_millions"]["opening_usd_millions"])
         self.assertIsNone(result["table_i_values_usd_millions"]["closing_usd_millions"])
+
+    def test_full_history_date_collection_is_sorted_and_deduplicates_rows(self):
+        rows = [
+            {"record_date": "2021-10-04", "account_type": "TGA", "value": "2"},
+            {"record_date": "2021-10-01", "account_type": "TGA", "value": "1"},
+            {"record_date": "2021-10-04", "account_type": "TGA", "value": "2"},
+        ]
+        dates, duplicate_rows = collect_statement_dates(rows)
+        self.assertEqual(dates, ["2021-10-01", "2021-10-04"])
+        self.assertEqual(duplicate_rows, 1)
+
+    def test_full_history_date_collection_rejects_missing_or_invalid_dates(self):
+        with self.assertRaises(RuntimeError):
+            collect_statement_dates([{"record_date": "not-a-date"}])
+
+    def test_archive_inventory_separates_missing_and_transport_errors(self):
+        dates = ["2021-10-01", "2021-10-04", "2021-10-05"]
+        records = [
+            {"statement_date": dates[0], "available": True, "status_code": 200},
+            {"statement_date": dates[1], "available": False, "status_code": 404},
+            {"statement_date": dates[2], "available": False, "status_code": None},
+        ]
+        summary = summarize_pdf_archive_inventory(dates, records, 3, 1, 0, 1.25, False)
+        self.assertEqual(summary["available_pdf_count"], 1)
+        self.assertEqual(summary["missing_pdf_count"], 1)
+        self.assertEqual(summary["error_count"], 1)
+        self.assertFalse(summary["all_api_statement_dates_have_archived_pdf"])
+        self.assertEqual(summary["missing_dates_sample"], ["2021-10-04"])
+        self.assertEqual(summary["error_dates_sample"], ["2021-10-05"])
+
+    def test_archive_inventory_accepts_only_complete_all_available_date_set(self):
+        dates = ["2021-10-01", "2021-10-04"]
+        records = [
+            {"statement_date": dates[0], "available": True, "status_code": 200},
+            {"statement_date": dates[1], "available": True, "status_code": 206},
+        ]
+        summary = summarize_pdf_archive_inventory(dates, records, 2, 1, 0, 2.5, False)
+        self.assertTrue(summary["inventory_complete"])
+        self.assertTrue(summary["all_api_statement_dates_have_archived_pdf"])
+        self.assertEqual(summary["checked_statement_dates"], 2)
 
     def test_completed_nonacceptance_is_a_valid_feasibility_result(self):
         self.assertEqual(execution_exit_code({"execution_status": "COMPLETED", "source_acceptance": "NOT_ACCEPTED"}), 0)
