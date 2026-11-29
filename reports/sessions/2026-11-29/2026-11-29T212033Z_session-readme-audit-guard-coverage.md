@@ -102,4 +102,9 @@ No new empirical market-performance result was produced. The useful work was a v
 
 ## POST-COMMIT VERIFICATION
 
-Pending at report creation. Record the resulting main commit and admission-guard run after the change is pushed and validated.
+- Main change commit: [e818280](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/e818280b569935281b265ccf47a9dae555eebd2d), parent `8ba1ca4f790067c131aef8ddca1fd197edbbedc6`.
+- Admission-guard push run: [46312603543](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46312603543), executed against the exact change commit `e818280b569935281b265ccf47a9dae555eebd2d`.
+- `research/admission_guard.py`: `RESEARCH_ADMISSION_GUARD=PASS`.
+- Deterministic suite: **129 tests executed, 125 passed, 4 skipped** because optional `openpyxl` dependencies are installed only in the task-specific Tri-Party source workflow; overall result `OK`.
+- All admission-guard job steps completed successfully.
+- The report-only evidence update below does not change research code, workflow gates or the admission-guard trigger scope.
