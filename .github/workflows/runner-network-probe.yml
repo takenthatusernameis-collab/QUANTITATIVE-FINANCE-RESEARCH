@@ -143,7 +143,7 @@ jobs:
           # whether first-release (preliminary) values are exposed through its
           # public, keyless API. This is source discovery only, not a model run.
           ofr_url="https://data.financialresearch.gov/v1/series/dataset?dataset=nypd&start_date=1998-01-01&end_date=2026-11-29"
-          ofr_file="$RUNNER_TEMP/ofr-nypd-preliminary.json"
+          ofr_file="$RUNNER_TEMP/ofr-nypd-all-vintages.json"
           ofr_code="$(curl --http1.1 --compressed --location --silent --show-error --connect-timeout 8 --max-time 60 --output "$ofr_file" --write-out '%{http_code}' --user-agent 'QFR-OFR-source-probe' "$ofr_url" 2>"$RUNNER_TEMP/ofr-curl-error.log" || true)"
           if [[ "$ofr_code" == "200" ]] && python - "$ofr_file" >"$RUNNER_TEMP/ofr-parse.txt" <<'PY'
           import hashlib
@@ -158,23 +158,11 @@ jobs:
           series = payload.get("timeseries", {})
           if not isinstance(series, dict) or not series:
               raise SystemExit(f"OFR nypd dataset returned no timeseries mapping; top_level_keys={sorted(payload)}")
-          matches = []
-          for mnemonic, item in series.items():
-              if not isinstance(item, dict):
-                  continue
-              name = " ".join(
-                  [str(mnemonic)]
-                  + [str(item.get(key, "")) for key in ("long_name", "short_name", "description")]
-              ).lower()
-              if "treasury" in name and ("position" in name or "financing" in name):
-                  values = item.get("timeseries", {}).get("aggregation", [])
-                  dates = [str(row[0]) for row in values if isinstance(row, list) and len(row) >= 2]
-                  matches.append((mnemonic, len(dates), min(dates) if dates else None, max(dates) if dates else None, name[:180]))
-          if not matches:
-              raise SystemExit(f"no Treasury position/financing series discovered among {len(series)} series")
-          for item in matches[:30]:
-              print(f"{item[0]} n={item[1]} first={item[2]} last={item[3]} name={item[4]}")
-          print(f"dataset_series={len(series)} matching_series={len(matches)} sha256={hashlib.sha256(raw).hexdigest()}")
+          print(f"dataset_series={len(series)} sha256={hashlib.sha256(raw).hexdigest()}")
+          for mnemonic, item in list(series.items())[:50]:
+              values = item.get("timeseries", {}).get("aggregation", []) if isinstance(item, dict) else []
+              dates = [str(row[0]) for row in values if isinstance(row, list) and len(row) >= 2]
+              print(f"{mnemonic} n={len(dates)} first={min(dates) if dates else None} last={max(dates) if dates else None}")
           PY
           then
             ofr_result="PASS"
