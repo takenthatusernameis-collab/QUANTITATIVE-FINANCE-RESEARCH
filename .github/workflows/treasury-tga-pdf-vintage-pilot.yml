@@ -38,11 +38,11 @@ jobs:
     steps:
       - name: Verify exact dispatch provenance and open draft control PR
         env:
-          GH_TOKEN: \${{ github.token }}
-          SOURCE_COMMENT_ID: \${{ inputs.source_comment_id }}
-          SOURCE_CONTROL_PR: \${{ inputs.source_control_pr }}
-          SOURCE_ACTOR: \${{ inputs.source_actor }}
-          SOURCE_SHA: \${{ inputs.source_sha }}
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_COMMENT_ID: ${{ inputs.source_comment_id }}
+          SOURCE_CONTROL_PR: ${{ inputs.source_control_pr }}
+          SOURCE_ACTOR: ${{ inputs.source_actor }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
         run: |
           set -euo pipefail
           test "$SOURCE_CONTROL_PR" = "15"
@@ -56,7 +56,7 @@ jobs:
       - name: Check out the exact authorized main commit
         uses: actions/checkout@v4
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -70,11 +70,11 @@ jobs:
           python -m unittest discover -s research -p 'test_*.py' -v
       - name: Execute monthly and transition-stratified PDF body pilot
         env:
-          OUTPUT: \${{ runner.temp }}/treasury-tga-pdf-vintage-pilot/manifest.json
-          SOURCE_DIR: \${{ runner.temp }}/treasury-tga-pdf-vintage-pilot/sources
-          SOURCE_COMMENT_ID: \${{ inputs.source_comment_id }}
-          SOURCE_CONTROL_PR: \${{ inputs.source_control_pr }}
-          SOURCE_ACTOR: \${{ inputs.source_actor }}
+          OUTPUT: ${{ runner.temp }}/treasury-tga-pdf-vintage-pilot/manifest.json
+          SOURCE_DIR: ${{ runner.temp }}/treasury-tga-pdf-vintage-pilot/sources
+          SOURCE_COMMENT_ID: ${{ inputs.source_comment_id }}
+          SOURCE_CONTROL_PR: ${{ inputs.source_control_pr }}
+          SOURCE_ACTOR: ${{ inputs.source_actor }}
         run: |
           set -euo pipefail
           mkdir -p "$(dirname "$OUTPUT")" "$SOURCE_DIR"
@@ -107,8 +107,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: treasury-tga-pdf-vintage-pilot-\${{ github.run_id }}
-          path: \${{ runner.temp }}/treasury-tga-pdf-vintage-pilot
+          name: treasury-tga-pdf-vintage-pilot-${{ github.run_id }}
+          path: ${{ runner.temp }}/treasury-tga-pdf-vintage-pilot
           if-no-files-found: warn
           retention-days: 30
 
@@ -124,16 +124,16 @@ jobs:
       - name: Check out the exact authorized main commit
         uses: actions/checkout@v4
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
       - name: Download the completed manifest
         uses: actions/download-artifact@v4
         with:
-          name: treasury-tga-pdf-vintage-pilot-\${{ github.run_id }}
-          path: \${{ runner.temp }}/result
+          name: treasury-tga-pdf-vintage-pilot-${{ github.run_id }}
+          path: ${{ runner.temp }}/result
       - name: Persist metadata only with a fast-forward check
         env:
-          RUN_ID: \${{ github.run_id }}
-          SOURCE_SHA: \${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+          SOURCE_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
           output="reports/generated/treasury-tga-pdf-vintage-pilot/$RUN_ID/manifest.json"
