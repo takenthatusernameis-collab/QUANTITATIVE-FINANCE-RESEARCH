@@ -210,4 +210,4 @@ Report RESEARCH OUTPUT; HYPOTHESES/RANKING; DAILY KPI; CHANGED (files and commit
 
 **Operating test:** Did this session produce new empirical knowledge, a reproducible research artifact, or remove a verified bottleneck for an identified research objective? If not, do not present activity as research progress.
 
-**Latest session record (2026-11-29):** [Treasury full-history audit failure triage](reports/sessions/2026-11-29/2026-11-29T080427Z_session-tga-full-history-audit-triage.md).
+**Latest session record (2026-11-29):** [Closed-workflow rerun prevention](reports/sessions/2026-11-29/2026-11-29T081223Z_session-closed-workflow-recovery.md).
