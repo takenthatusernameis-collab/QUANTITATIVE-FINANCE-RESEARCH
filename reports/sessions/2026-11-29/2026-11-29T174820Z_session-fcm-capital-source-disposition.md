@@ -111,3 +111,13 @@ This session completed one bounded source-feasibility adjudication. It did not p
 ## NEXT
 
 Do not repeat the same CFTC listing/sample requests. Prefer a materially different, source-feasible research hypothesis unless authoritative publication-time or historical-identity evidence becomes available. Preserve the current FCM candidate as unadmitted; do not implement or backtest it on the current archive.
+
+
+## FINAL REPOSITORY VALIDATION
+
+- Final main head after the report, registry and README updates: `015cf723590cbd5c0f7956ccc0682d5669fcc30f`.
+- Final admission-guard run: [46292066935](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46292066935), completed successfully against that exact main SHA.
+- The guard executed 116 deterministic tests; all executed tests passed, with 4 skipped because optional task-specific dependencies were not installed in the general guard environment.
+- The FCM task-specific source workflow remains a completed, successful preflight; it was not rerun by these documentation/registry updates.
+- The only open PR is the intentional control surface [#15](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/pull/15), still open and draft. No open issues were found.
+- No active GitHub Actions runs remained at final reconciliation.
