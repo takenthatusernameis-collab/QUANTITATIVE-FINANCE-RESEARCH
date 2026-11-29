@@ -159,6 +159,42 @@ class TreasuryTgaSourcePreflightTests(unittest.TestCase):
         self.assertTrue(result[0]["reconciles"])
         self.assertTrue(result[0]["checks"]["published_table_ii_total_vs_category_sum_deposits"]["reconciles"])
 
+    def test_detail_parser_captures_account_totals_not_subtotals(self):
+        rows = [
+            {"record_date": "2026-11-25", "account_type": "Treasury General Account (TGA)",
+             "transaction_type": "Deposits", "transaction_catg": "Category A", "transaction_today_amt": "60"},
+            {"record_date": "2026-11-25", "account_type": "Treasury General Account (TGA)",
+             "transaction_type": "Deposits", "transaction_catg": "Category B", "transaction_today_amt": "40"},
+            {"record_date": "2026-11-25", "account_type": "Treasury General Account (TGA)",
+             "transaction_type": "Deposits", "transaction_catg": "Sub-Total Deposits", "transaction_today_amt": "90"},
+            {"record_date": "2026-11-25", "account_type": "Treasury General Account Total Deposits",
+             "transaction_type": "Deposits", "transaction_catg": "null", "transaction_today_amt": "100"},
+            {"record_date": "2026-11-25", "account_type": "Treasury General Account (TGA)",
+             "transaction_type": "Withdrawals", "transaction_catg": "Category C", "transaction_today_amt": "80"},
+            {"record_date": "2026-11-25", "account_type": "Treasury General Account (TGA)",
+             "transaction_type": "Withdrawals", "transaction_catg": "Sub-Total Withdrawals", "transaction_today_amt": "70"},
+            {"record_date": "2026-11-25", "account_type": "Treasury General Account Total Withdrawals",
+             "transaction_type": "Withdrawals", "transaction_catg": "null", "transaction_today_amt": "80"},
+        ]
+        detail = inspect_detail_rows(rows)
+        self.assertEqual(detail["totals"]["2026-11-25"]["deposits"], 100.0)
+        self.assertEqual(detail["totals"]["2026-11-25"]["withdrawals"], 80.0)
+        self.assertEqual(detail["published_totals"]["2026-11-25"]["deposits"], 100.0)
+        self.assertEqual(detail["published_totals"]["2026-11-25"]["withdrawals"], 80.0)
+
+    def test_pdf_parser_handles_tga_legacy_balance_row_before_2022_schema_change(self):
+        text = (
+            "DAILY TREASURY STATEMENT Friday, December 17, 2021 "
+            "TABLE I - Operating Cash Balance "
+            "Treasury General Account (TGA) $ 47,877 $ 42,111 "
+            "TABLE II - Deposits and Withdrawals of Operating Cash "
+            "DTS is available by 4:00 p.m. the following business day."
+        )
+        result = parse_pdf_text(text)
+        self.assertEqual(result["table_i_values_usd_millions"]["closing_usd_millions"], 47877.0)
+        self.assertEqual(result["table_i_values_usd_millions"]["opening_usd_millions"], 42111.0)
+
+
     def test_completed_nonacceptance_is_a_valid_feasibility_result(self):
         self.assertEqual(execution_exit_code({"execution_status": "COMPLETED", "source_acceptance": "NOT_ACCEPTED"}), 0)
         self.assertEqual(execution_exit_code({"execution_status": "ERROR", "source_acceptance": "NOT_ACCEPTED"}), 1)

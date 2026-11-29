@@ -210,6 +210,27 @@ def pagination_probe(endpoint: str, start: str, end: str, source_dir: Path, tag:
     }
 
 
+def dataset_metadata(endpoint: str, source_dir: Path, tag: str) -> dict:
+    params = {"sort": "-record_date", "page[size]": 1, "page[number]": 1}
+    status, raw, url, content_type = request_bytes(endpoint, params)
+    if status != 200:
+        raise RuntimeError(f"Fiscal Data metadata HTTP {status}: {url}")
+    payload = read_payload(raw, url)
+    total_count, total_pages = page_metadata(payload)
+    latest = payload["data"][0].get("record_date") if payload["data"] else None
+    source_dir.mkdir(parents=True, exist_ok=True)
+    (source_dir / f"{tag}_metadata_page_1.json").write_bytes(raw)
+    return {
+        "total_count": total_count,
+        "total_pages_at_page_size_1": total_pages,
+        "latest_record_date": latest,
+        "field_names": sorted(payload["data"][0].keys()) if payload["data"] else [],
+        "sha256": hashlib.sha256(raw).hexdigest(),
+        "url": url,
+        "content_type": content_type,
+    }
+
+
 def inspect_balance_rows(rows: list[dict]) -> dict:
     required = {"record_date", "account_type", "close_today_bal", "open_today_bal"}
     fields = set().union(*(row.keys() for row in rows)) if rows else set()
@@ -289,7 +310,7 @@ def inspect_detail_rows(rows: list[dict]) -> dict:
     labels = set()
     for row in rows:
         account = str(row.get("account_type", "")).lower()
-        if "tga" not in account and "federal reserve account" not in account:
+        if "tga" not in account and "treasury general account" not in account and "federal reserve account" not in account:
             continue
         day = str(row.get("record_date", ""))[:10]
         kind_raw = str(row.get("transaction_type", "")).lower()
@@ -299,8 +320,14 @@ def inspect_detail_rows(rows: list[dict]) -> dict:
             continue
         category = str(row.get("transaction_catg", row.get("transaction_category", ""))).strip().lower()
         labels.add(str(row.get("account_type", "")).strip())
-        if "total" in category or "subtotal" in category:
+        account_total = "total" in account and (
+            "treasury general account" in account or "federal reserve account" in account or "tga" in account
+        )
+        category_total = "total federal reserve account" in category or "total tga" in category
+        if account_total or category_total:
             published_totals.setdefault(day, {})[kind] = amount
+            continue
+        if "total" in category or "subtotal" in category:
             continue
         totals.setdefault(day, {"deposits": 0.0, "withdrawals": 0.0})
         counts.setdefault(day, {"deposits": 0, "withdrawals": 0})
@@ -352,17 +379,23 @@ def reconcile_table_i_ii(summaries: list[dict], detail: dict) -> list[dict]:
                     "rounding_tolerance_usd_millions": tolerance,
                     "reconciles": abs(difference) <= tolerance,
                 }
-            else:
-                published_value = published.get(kind)
-                if published_value is not None:
-                    tolerance = max(2.0, 1.0 + 0.5 * count)
-                    difference = observed[kind] - published_value
-                    checks[f"published_table_ii_total_vs_category_sum_{kind}"] = {
-                        "published_total_usd_millions": published_value,
-                        "table_ii_category_sum_usd_millions": observed[kind],
-                        "difference_usd_millions": difference,
-                        "rounding_tolerance_usd_millions": tolerance,
-                        "reconciles": abs(difference) <= tolerance,
+            published_value = published.get(kind)
+            if published_value is not None:
+                tolerance = max(2.0, 1.0 + 0.5 * count)
+                difference = observed[kind] - published_value
+                checks[f"published_table_ii_total_vs_category_sum_{kind}"] = {
+                    "published_total_usd_millions": published_value,
+                    "table_ii_category_sum_usd_millions": observed[kind],
+                    "difference_usd_millions": difference,
+                    "rounding_tolerance_usd_millions": tolerance,
+                    "reconciles": abs(difference) <= tolerance,
+                }
+                if table_i is not None:
+                    checks[f"published_table_ii_total_vs_table_i_{kind}"] = {
+                        "published_table_ii_total_usd_millions": published_value,
+                        "table_i_usd_millions": table_i,
+                        "difference_usd_millions": published_value - table_i,
+                        "reconciles": abs(published_value - table_i) <= 1.0,
                     }
         results.append({
             "record_date": day,
@@ -440,7 +473,10 @@ def parse_pdf_text(text: str) -> dict:
         ).date().isoformat()
     normalized = re.sub(r"\s+", " ", text)
     timing = bool(re.search(r"available by 4:00 p\.m\. the following business day", normalized, re.IGNORECASE))
-    legacy = re.search(r"Federal Reserve Account\s+\$?\s*([0-9][0-9,]*)\s+\$?\s*([0-9][0-9,]*)", normalized, re.IGNORECASE)
+    legacy = re.search(
+        r"(?:Federal Reserve Account|Treasury General Account(?: \(TGA\))?)\s+\$?\s*([0-9][0-9,]*)\s+\$?\s*([0-9][0-9,]*)",
+        normalized, re.IGNORECASE
+    )
     if legacy:
         closing, opening = parse_money(legacy.group(1)), parse_money(legacy.group(2))
     else:
@@ -530,6 +566,10 @@ def run_preflight(source_dir: Path) -> dict:
         "closing_schema_transition": ("2022-04-14", "2022-04-22"),
         "recent": ((today - timedelta(days=14)).isoformat(), today.isoformat()),
     }
+    api_metadata = {
+        "operating_cash_balance": dataset_metadata(OCB, source_dir, "ocb"),
+        "deposits_withdrawals": dataset_metadata(DW, source_dir, "dw"),
+    }
     window_results, all_balance_rows, all_summaries = {}, [], []
     all_reconciliations = []
     for name, (start, end) in windows.items():
@@ -558,6 +598,40 @@ def run_preflight(source_dir: Path) -> dict:
             "table_i_table_ii_reconciliation": reconciliation,
         }
 
+    # Spread the static-PDF comparison across the full published date range.
+    archive_sample_dates = [
+        "2005-10-03", "2013-10-18", "2015-11-03", "2018-02-12",
+        "2019-08-05", "2021-09-30", "2021-10-01", "2022-04-14",
+        "2022-04-18", "2024-04-09", "2026-11-25",
+    ]
+    summaries_by_date = {row["record_date"]: row for row in all_summaries}
+    archive_samples = {}
+    for day in archive_sample_dates:
+        if day in summaries_by_date:
+            archive_samples[day] = {"reused_existing_window": True, "api_summary": summaries_by_date[day]}
+            continue
+        balance = fetch_window(OCB, day, day, 1000, source_dir, f"archive_ocb_{day}")
+        detail = fetch_window(DW, day, day, 1000, source_dir, f"archive_dw_{day}")
+        balance_info = inspect_balance_rows(balance["rows"]) if balance["rows"] else {"summaries": [], "issues": [{"reason": "empty_window"}]}
+        detail_info = inspect_detail_rows(detail["rows"]) if detail["rows"] else {
+            "totals": {}, "counts": {}, "published_totals": {}, "account_type_labels": [], "duplicate_rows": 0,
+        }
+        reconciliation = reconcile_table_i_ii(balance_info["summaries"], detail_info)
+        all_balance_rows.extend(balance["rows"])
+        all_summaries.extend(balance_info["summaries"])
+        all_reconciliations.extend(reconciliation)
+        summary = balance_info["summaries"][0] if balance_info["summaries"] else None
+        if summary:
+            summaries_by_date[day] = summary
+        archive_samples[day] = {
+            "reused_existing_window": False,
+            "operating_cash_balance": {key: value for key, value in balance.items() if key != "rows"},
+            "deposits_withdrawals": {key: value for key, value in detail.items() if key != "rows"},
+            "api_summary": summary,
+            "balance_issues": balance_info.get("issues", []),
+            "table_i_table_ii_reconciliation": reconciliation,
+        }
+
     label_transition = check_label_transition(all_balance_rows)
     close_transition = check_close_schema_transition(all_balance_rows)
     recent_start, recent_end = windows["recent"]
@@ -566,24 +640,24 @@ def run_preflight(source_dir: Path) -> dict:
         "deposits_withdrawals": pagination_probe(DW, recent_start, recent_end, source_dir, "dw"),
     }
 
-    summaries_by_date = {row["record_date"]: row for row in all_summaries}
     latest_date = max(summaries_by_date) if summaries_by_date else None
-    pdf_dates = list(dict.fromkeys(["2021-09-30", "2021-10-01", "2022-04-14", "2022-04-18", latest_date]))
-    pdf_checks = [inspect_pdf(day, source_dir) for day in pdf_dates if day]
+    pdf_dates = list(dict.fromkeys(archive_sample_dates + ([latest_date] if latest_date else [])))
+    pdf_checks = [inspect_pdf(day, source_dir) for day in pdf_dates]
     pdf_comparisons = [compare_pdf_to_api(pdf, summaries_by_date) for pdf in pdf_checks]
 
-    identity_ok = bool(all_reconciliations) and all(
-        item.get("reconciles") for item in all_reconciliations
-    )
+    identity_ok = bool(all_reconciliations) and all(item.get("reconciles") for item in all_reconciliations)
     pagination_ok = all(item.get("passed") for item in pagination.values())
     pdf_archive_ok = bool(pdf_checks) and sum(
         item.get("available") and item.get("statement_date_matches_requested_filename")
         and item.get("following_business_day_4pm_footnote_present")
         for item in pdf_checks
-    ) >= 3
-    pdf_api_ok = any(
-        item.get("values_comparable") and item.get("all_values_within_1m")
-        for item in pdf_comparisons
+    ) >= 9
+    comparable = [item for item in pdf_comparisons if item.get("values_comparable")]
+    pdf_api_ok = len(comparable) >= 6 and all(item.get("all_values_within_1m") for item in comparable)
+    record_date_matches = sum(
+        item.get("available") and item.get("statement_date_matches_requested_filename")
+        and any(summary.get("record_date") == item.get("statement_date") for summary in all_summaries)
+        for item in pdf_checks
     )
     nonempty_windows = all(
         window_results[name]["operating_cash_balance"]["row_count"] > 0
@@ -595,6 +669,9 @@ def run_preflight(source_dir: Path) -> dict:
         and window_results[name]["deposits_withdrawals"]["duplicate_rows"] == 0
         for name in windows
     )
+    archive_reconciles = all(
+        item.get("reconciles") for item in all_reconciliations
+    )
     checks = {
         "all_three_api_windows_nonempty": nonempty_windows,
         "pre_october_2021_federal_reserve_and_post_october_2021_tga_labels_observed": label_transition["passed"],
@@ -602,13 +679,16 @@ def run_preflight(source_dir: Path) -> dict:
         "table_i_balance_change_reconciles_to_table_ii_net_flow": identity_ok,
         "no_exact_duplicate_rows_in_bounded_api_windows": no_duplicates,
         "two_page_pagination_probe_passes_for_both_endpoints": pagination_ok,
-        "sampled_official_pdfs_available_with_date_and_publication_footnote": pdf_archive_ok,
-        "at_least_one_pdf_balance_snapshot_matches_api_within_1m": pdf_api_ok,
+        "at_least_nine_of_eleven_dated_pdfs_available_with_statement_date_and_release_footnote": pdf_archive_ok,
+        "sampled_pdf_table_i_balances_match_api_within_1m": pdf_api_ok,
+        "api_record_date_matches_sampled_pdf_statement_date": record_date_matches == len(pdf_checks),
+        "all_bounded_historical_and_transition_cash_flow_reconciliations_pass": archive_reconciles,
     }
     unresolved = [
-        "The current Fiscal Data API response does not establish a complete historical first-release/vintage archive or prove that prior values are immutable.",
-        "The dataset dictionary describes record_date as the date data was published, while Treasury states the DTS is available by 4:00 p.m. the following business day; the exact record_date-to-release-time mapping must be reconciled before feature availability is frozen.",
-        "A handful of dated PDF samples cannot prove complete archive coverage or reconstruct every historical first-release vintage.",
+        "The API record_date matches the statement date in the sampled PDFs, while the data dictionary calls it the date data was published; the PDF footnote says the statement is available by 4:00 p.m. the following business day. Use a conservative next-business-day availability lag; do not use record_date as an intraday publication timestamp.",
+        "The official dataset page says published-report copies are drawn from the Treasury Library, Stanford University Libraries and Google Books; this is useful archive provenance but does not guarantee every original first-release vintage is complete or immutable.",
+        "Eleven dated PDFs across the 2005-2026 sample do not prove complete daily archive coverage, absence of revisions, or original release status for every observation.",
+        "The 4:00 p.m. following-business-day footnote does not explicitly state a timezone or actual publication timestamp; preserve a next-session lag until that is authoritatively clarified.",
     ]
     failed = [name for name, passed in checks.items() if not passed]
     return {
@@ -617,33 +697,58 @@ def run_preflight(source_dir: Path) -> dict:
         "retrieved_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "execution_status": "COMPLETED",
         "source_acceptance": "NOT_ACCEPTED",
-        "source_acceptance_reason": "This bounded source screen cannot establish historical first-release completeness or fully resolve publication-time semantics.",
+        "source_acceptance_reason": "The API and sampled PDF archive are technically consistent, but complete first-release/vintage coverage and immutable historical availability are not established.",
         "api_endpoints": {"operating_cash_balance": OCB, "deposits_withdrawals": DW},
+        "api_dataset_metadata": api_metadata,
         "pdf_url_pattern": PDF_BASE + "YYYYMMDD.pdf",
         "windows": window_results,
+        "historical_archive_samples": archive_samples,
         "label_transition": label_transition,
         "closing_balance_schema_transition": close_transition,
         "pagination_probes": pagination,
         "official_pdf_checks": pdf_checks,
         "pdf_api_value_comparisons": pdf_comparisons,
+        "publication_timing_assessment": {
+            "pdf_sample_count": len(pdf_checks),
+            "record_date_matches_pdf_statement_date_count": record_date_matches,
+            "pdf_with_following_business_day_4pm_footnote_count": sum(
+                bool(item.get("following_business_day_4pm_footnote_present")) for item in pdf_checks
+            ),
+            "conservative_feature_availability": (
+                "No earlier than the Treasury-stated 4:00 p.m. deadline on the following business day; "
+                "for US-market forecasting, begin at the next eligible regular market session. "
+                "The footnote's timezone is not explicit."
+            ),
+            "record_date_interpretation": (
+                "In the sampled archive, record_date matches the PDF statement date, not an independently observed release timestamp."
+            ),
+        },
+        "vintage_assessment": {
+            "sampled_pdf_count": len(pdf_checks),
+            "comparable_api_pdf_balance_count": len(comparable),
+            "api_pdf_values_within_1m": sum(bool(item.get("all_values_within_1m")) for item in comparable),
+            "archive_provenance": (
+                "The official dataset page notes that most published-report copies are from the Treasury Library collection "
+                "with help from Stanford University Libraries and Google Books."
+            ),
+            "status": "SAMPLED_ARCHIVE_ONLY; complete daily coverage, original first-release status and revision history remain unverified.",
+        },
         "checks": checks,
         "failed_technical_checks": failed,
         "unresolved_acceptance_gates": unresolved,
         "latest_api_record_date_observed": latest_date,
         "limitations": [
             "All API currency values are rounded to the nearest million; reconciliation tolerances are explicitly reported.",
-            "The API record_date is retained as supplied; no assumed publication lag is applied to a model feature.",
+            "The API record_date is retained as supplied; no assumed intraday publication time is applied to a model feature.",
             "The PDF archive is sampled, not exhaustively inventoried.",
             "No model, forecast, backtest, causal claim or trading claim was produced.",
             "Raw API pages and PDFs are retained only in the workflow artifact; Git receives metadata and hashes only.",
         ],
         "next_action": (
-            "If the API, schema, balance identity, pagination and PDF cross-checks pass, "
-            "resolve exact record_date-to-release-time mapping and establish complete point-in-time PDF/vintage coverage. "
-            "Only then consider a new preregistration and difficulty-adjusted timebox."
+            "Establish a complete daily PDF/archive inventory or an authoritative revision/vintage policy, verify the release-time timezone, "
+            "then freeze the conservative next-session availability convention. Only after those gates pass should the candidate be preregistered."
         ),
     }
-
 
 def execution_exit_code(result: dict) -> int:
     return 0 if result.get("execution_status") == "COMPLETED" else 1
