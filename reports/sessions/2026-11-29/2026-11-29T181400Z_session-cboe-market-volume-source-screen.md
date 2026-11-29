@@ -107,3 +107,25 @@ If the candidate remains valuable after the deeper novelty review, build a bound
 - The guard ran 116 deterministic tests; all executed tests passed, with 4 skipped because optional task-specific dependencies were not installed in the general guard environment.
 - Control PR #15 remains open and draft. No other open PRs or issues were found.
 - No active Actions runs remained at final reconciliation.
+
+
+## ADDITIONAL SAFETY RECONCILIATION — CLOSED BGCR PATH RETIRED
+
+A cross-check against the README's explicit retirement rule found that the BGCR hypothesis was already CLOSED — REJECTED, but its normal control-PR command and dispatchable workflow still existed. This was a real execution-safety inconsistency.
+
+Corrective change, committed atomically to `main`:
+
+- Removed `/qfr-run-bgcr-repo-dispersion` from the control-PR listener's exact command condition and target mapping.
+- Deleted `.github/workflows/bgcr-repo-dispersion-equity-vol.yml`, so the closed specification is no longer normally or manually dispatchable through that workflow.
+- Removed the command from the README's active command table.
+- Preserved the BGCR implementation, preregistration, regression suite, result manifest and prior reports for audit.
+- Replaced the old positive dispatch test with a regression test asserting that the closed hypothesis has no dispatch path.
+- Updated PR #15's description to list all eight remaining active commands and explicitly document the retired BGCR path.
+
+Atomic retirement commit: [`01626098c5a5f8d2e8498f7288f6dcb03038a1f4`](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/01626098c5a5f8d2e8498f7288f6dcb03038a1f4).
+
+Validation: [admission-guard run 46294760509](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46294760509) passed against exact commit `01626098c5a5f8d2e8498f7288f6dcb03038a1f4`. The guard reported `RESEARCH_ADMISSION_GUARD=PASS`; all 116 tests completed successfully, with 4 optional-dependency skips. The new `test_closed_hypothesis_has_no_dispatch_path` passed.
+
+PR #15 description was synchronized at [the still-open draft PR](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/pull/15); it remains unmerged and in draft.
+
+This correction does not change the historical BGCR result or authorize a replication. It only removes an execution route that should have been retired when the hypothesis closed.
