@@ -1,14 +1,14 @@
 # Preregistration — BGCR transaction-rate dispersion and broad equity volatility
 
-**Hypothesis ID:** QFR-2026-11-29-BGCR-DISPERSION-EQUITY-VOL-01  
-**Preregistration frozen (UTC):** 2026-11-29T00:38:42Z  
-**Timebox start (UTC):** 2026-11-29T00:38:42Z  
-**Difficulty:** MEDIUM  
-**Difficulty rationale:** Two public data sources, daily release alignment, a fixed forecasting comparison and dependent-error inference; scope is limited to one feature, one target, one baseline and one confirmatory test.  
-**Maximum substantive cycles:** 4  
-**Implementation deadline (UTC):** 2026-12-01T00:38:42Z  
-**Final research conclusion deadline (UTC):** 2026-12-03T00:38:42Z  
-**Expiry rule:** If source acceptance, implementation or a reproducible conclusion cannot be completed by the final deadline, close as INCONCLUSIVE/INFEASIBLE. No indefinite retries or specification changes.
+Hypothesis ID: QFR-2026-11-29-BGCR-DISPERSION-EQUITY-VOL-01  
+Preregistration frozen (UTC): 2026-11-29T00:38:42Z  
+Timebox start (UTC): 2026-11-29T00:38:42Z  
+Difficulty: MEDIUM  
+Difficulty rationale: Two public data sources, daily release alignment, a fixed forecasting comparison and dependent-error inference; scope is limited to one feature, one target, one baseline and one confirmatory test.  
+Maximum substantive cycles: 4  
+Implementation deadline (UTC): 2026-12-01T00:38:42Z  
+Final research conclusion deadline (UTC): 2026-12-03T00:38:42Z  
+Expiry rule: If source acceptance, implementation or a reproducible conclusion cannot be completed by the final deadline, close as INCONCLUSIVE/INFEASIBLE. No indefinite retries or specification changes.
 
 ## Research question and mechanism
 
