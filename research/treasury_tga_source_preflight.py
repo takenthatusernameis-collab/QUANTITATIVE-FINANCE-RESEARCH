@@ -463,7 +463,7 @@ def amount_after_label(text: str, labels: tuple[str, ...]):
 
 def parse_pdf_text(text: str) -> dict:
     date_match = re.search(
-        r"\\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),?\\s+([A-Z][a-z]+)\\s+(\\d{1,2}),\\s+(\\d{4})\\b",
+        r"\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),?\s+([A-Z][a-z]+)\s+(\d{1,2}),\s+(\d{4})\b",
         text,
     )
     statement_date = None
@@ -476,16 +476,14 @@ def parse_pdf_text(text: str) -> dict:
     # Restrict every value lookup to the actual Table I section and use layout extraction
     # at the caller so row labels remain associated with their own numeric columns.
     table_i_heading = re.search(
-        r"\\bTABLE\\s+I\\s*[—–-]\\s*OPERATING\\s+CASH\\s+BALANCE\\b",
+        r"\bTABLE\s+I\s*[—–-]\s*OPERATING\s+CASH\s+BALANCE\b",
         text,
         re.IGNORECASE,
     )
+    table_ii_pattern = r"\bTABLE\s+II\s*[—–-]\s*DEPOSITS\s+AND\s+WITHDRAWALS\s+OF\s+OPERATING\s+CASH\b"
+    table_ii_any = re.search(table_ii_pattern, text, re.IGNORECASE)
     table_ii_heading = (
-        re.search(
-            r"\\bTABLE\\s+II\\s*[—–-]\\s*DEPOSITS\\s+AND\\s+WITHDRAWALS\\s+OF\\s+OPERATING\\s+CASH\\b",
-            text[table_i_heading.end():],
-            re.IGNORECASE,
-        )
+        re.search(table_ii_pattern, text[table_i_heading.end():], re.IGNORECASE)
         if table_i_heading
         else None
     )
@@ -495,9 +493,9 @@ def parse_pdf_text(text: str) -> dict:
         else ""
     )
 
-    normalized = re.sub(r"\\s+", " ", text)
+    normalized = re.sub(r"\s+", " ", text)
     timing = bool(re.search(
-        r"available by 4:00 p\\.m\\. the following business day",
+        r"available by 4:00 p\.m\. the following business day",
         normalized,
         re.IGNORECASE,
     ))
@@ -513,13 +511,13 @@ def parse_pdf_text(text: str) -> dict:
         # first two numeric columns. Parse only that row; adjacent '$' columns
         # need not have whitespace between them in the extracted PDF text.
         legacy_row = re.search(
-            r"^\\s*(?:Federal Reserve Account|Treasury General Account(?:\\s*\\(TGA\\))?)"
-            r"(?!\\s+(?:Opening|Closing)\\s+Balance)\\s+([^\\r\\n]+)",
+            r"^\s*(?:Federal Reserve Account|Treasury General Account(?:\s*\(TGA\))?)"
+            r"(?!\s+(?:Opening|Closing)\s+Balance)\s+([^\r\n]+)",
             table_i_section,
             re.IGNORECASE | re.MULTILINE,
         )
         numbers = (
-            re.findall(r"\\d[\\d,]*", legacy_row.group(1))
+            re.findall(r"\d[\d,]*", legacy_row.group(1))
             if legacy_row
             else []
         )
@@ -546,7 +544,7 @@ def parse_pdf_text(text: str) -> dict:
             values["deposits_usd_millions"] is not None
             and values["withdrawals_usd_millions"] is not None
         ),
-        "table_ii_present": table_ii_heading is not None,
+        "table_ii_present": table_ii_any is not None,
         "text_length": len(text),
     }
 
