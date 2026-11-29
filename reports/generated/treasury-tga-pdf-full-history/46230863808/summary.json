@@ -1,0 +1,209 @@
+{
+  "task": "Treasury DTS full-history published-PDF body and vintage-metadata audit",
+  "candidate_id": "QFR-2026-11-29-TGA-CASH-FLOW-SHOCK-EQUITY-VOL-01",
+  "source_commit_sha": "a1c725b91ccf2b1fd94836f2f988c8339ddb8d46",
+  "workflow_run_id": 46230863808,
+  "workflow_run_attempt": 1,
+  "retrieved_at_utc": "2026-11-29T07:01:54+00:00",
+  "execution_status": "COMPLETED",
+  "technical_pilot_status": "FAILED",
+  "source_acceptance": "NOT_ACCEPTED",
+  "source_acceptance_reason": "A full-history body extraction validates the current archive snapshot and API consistency, but cannot establish first-release status or a complete revision history for historical PDFs. Embedded CreationDate is document metadata, not an authoritative first-publication timestamp; HTTP Last-Modified is retained only as a hosting header.",
+  "full_manifest_sha256": "00d52c3a56fcad18f866fb8eabaa2c8cb6e0adb1765aee964e390b8692276c48",
+  "api": {
+    "operating_cash_balance": {
+      "row_count": 16810,
+      "total_count": 16810,
+      "total_pages": 17,
+      "response_bytes": 7812345,
+      "duplicate_rows": 0,
+      "sha256": "b33f9ce0e6d9e592f74b3cda927fe5a903ede75b99f2f76c628a79bec283a68e"
+    },
+    "deposits_withdrawals_scope": {
+      "mode": "full_history_paginated_api",
+      "row_count": 491649,
+      "total_count": 491649,
+      "total_pages": 492,
+      "response_bytes": 267688238,
+      "duplicate_rows": 0,
+      "unique_record_dates": 5312,
+      "missing_statement_date_count": 0,
+      "extra_record_date_count": 0,
+      "sha256": "c505e1a8b64e0c67b7be29dbcc5df191358d79a14ae0ae30f7f25e35574c9213"
+    },
+    "unique_statement_dates": 5312,
+    "first_statement_date": "2005-10-03",
+    "last_statement_date": "2026-11-25",
+    "statement_date_list_sha256": "5cf273a5491ce327593ad048e5b6a659b3423a774b9252e36d0be808366b1119",
+    "balance_parser_issue_count": 0,
+    "balance_summary_count": 5312,
+    "detail_account_type_labels": [
+      "Federal Reserve Account",
+      "Other Withdrawals",
+      "Short-Term Cash Investments",
+      "Tax and Loan Note Accounts",
+      "Treasury General Account (TGA)",
+      "Treasury General Account Total Deposits",
+      "Treasury General Account Total Withdrawals"
+    ],
+    "detail_fetch_errors": []
+  },
+  "sample_design": {
+    "scope": "full_history",
+    "sample_count": 5312,
+    "sample_dates_sha256": "5cf273a5491ce327593ad048e5b6a659b3423a774b9252e36d0be808366b1119",
+    "first_sample_date": "2005-10-03",
+    "last_sample_date": "2026-11-25"
+  },
+  "summary": {
+    "full_history": true,
+    "records_count": 5312,
+    "pdf_available_count": 5312,
+    "pdf_filename_date_match_count": 5312,
+    "table_i_balance_complete_count": 5311,
+    "table_i_flow_values_complete_count": 1155,
+    "table_ii_present_count": 5312,
+    "publication_footnote_present_count": 5307,
+    "pdf_api_balance_comparable_count": 5311,
+    "pdf_api_balance_within_1m_count": 5307,
+    "api_table_i_table_ii_reconciliation_pass_count": 5310,
+    "creation_date_present_count": 4395,
+    "modification_date_present_count": 2734,
+    "etag_matches_body_md5_count": 5312,
+    "etag_md5_comparison_available_count": 5312,
+    "creation_date_delta_days_distribution": {
+      "1": 3411,
+      "2": 60,
+      "3": 779,
+      "4": 130,
+      "5": 6,
+      "6": 2,
+      "7": 1,
+      "10": 1,
+      "27": 1,
+      "34": 1,
+      "271": 1,
+      "MISSING_OR_UNPARSEABLE": 919
+    },
+    "producer_top10": [
+      {
+        "value": "null",
+        "count": 1919
+      },
+      {
+        "value": "Acrobat PDFWriter 5.0 for Windows NT",
+        "count": 830
+      },
+      {
+        "value": "Apache FOP Version 2.3",
+        "count": 814
+      },
+      {
+        "value": "Apache FOP Version SVN branches/fop-2_8/fop-core",
+        "count": 617
+      },
+      {
+        "value": "Acrobat Distiller 7.0.5 (Windows)",
+        "count": 380
+      },
+      {
+        "value": "Apache FOP Version 2.8",
+        "count": 138
+      },
+      {
+        "value": "Acrobat Distiller 6.0 (Windows)",
+        "count": 129
+      },
+      {
+        "value": "Apache FOP Version 2.11",
+        "count": 124
+      },
+      {
+        "value": "Acrobat Distiller 5.0.5 (Windows)",
+        "count": 110
+      },
+      {
+        "value": "Acrobat Distiller 9.5.0 (Windows)",
+        "count": 95
+      }
+    ],
+    "http_last_modified_top10": [
+      {
+        "value": "Mon, 14 Sep 2026 15:28:50 GMT",
+        "count": 102
+      },
+      {
+        "value": "Mon, 14 Sep 2026 15:28:49 GMT",
+        "count": 98
+      },
+      {
+        "value": "Mon, 14 Sep 2026 15:28:51 GMT",
+        "count": 86
+      },
+      {
+        "value": "Mon, 14 Sep 2026 15:28:31 GMT",
+        "count": 81
+      },
+      {
+        "value": "Mon, 14 Sep 2026 15:28:48 GMT",
+        "count": 81
+      },
+      {
+        "value": "Mon, 14 Sep 2026 15:28:29 GMT",
+        "count": 79
+      },
+      {
+        "value": "Mon, 14 Sep 2026 15:28:37 GMT",
+        "count": 79
+      },
+      {
+        "value": "Mon, 14 Sep 2026 15:28:56 GMT",
+        "count": 79
+      },
+      {
+        "value": "Mon, 14 Sep 2026 15:29:27 GMT",
+        "count": 79
+      },
+      {
+        "value": "Mon, 14 Sep 2026 15:28:33 GMT",
+        "count": 78
+      }
+    ],
+    "technical_gate": {
+      "passed": false,
+      "failed_sample_count": 12,
+      "failure_type_counts": {
+        "api_table_i_table_ii_reconciliation_failed": 2,
+        "pdf_api_balance_mismatch_or_incomplete": 5,
+        "publication_footnote_missing": 5,
+        "table_i_balance_incomplete": 1
+      },
+      "failures": [
+        "2008-03-12:table_i_balance_incomplete",
+        "2008-03-12:pdf_api_balance_mismatch_or_incomplete",
+        "2011-12-23:publication_footnote_missing",
+        "2011-12-27:publication_footnote_missing",
+        "2012-01-30:publication_footnote_missing",
+        "2012-01-31:publication_footnote_missing",
+        "2012-04-27:publication_footnote_missing",
+        "2015-02-17:api_table_i_table_ii_reconciliation_failed",
+        "2016-02-08:api_table_i_table_ii_reconciliation_failed",
+        "2023-10-02:pdf_api_balance_mismatch_or_incomplete",
+        "2024-09-30:pdf_api_balance_mismatch_or_incomplete",
+        "2025-09-30:pdf_api_balance_mismatch_or_incomplete",
+        "2026-09-30:pdf_api_balance_mismatch_or_incomplete"
+      ],
+      "truncated_failure_count": 0
+    },
+    "fatal_errors": [],
+    "elapsed_seconds": 4277.53
+  },
+  "unresolved_acceptance_gates": [
+    "The full-history extraction covers the current archive snapshot only; it does not reveal whether a dated PDF was later replaced or revised.",
+    "No authoritative archive-wide first-release or revision-history contract has been established.",
+    "Embedded CreationDate/ModDate can be set during document generation or later reprocessing and are not independently authenticated.",
+    "HTTP Last-Modified is not a reliable historical publication timestamp.",
+    "The exact timezone for the Treasury-stated 4:00 p.m. following-business-day availability footnote is not specified in the sampled PDF text."
+  ],
+  "next_action": "Diagnose the exact failed dates, parser paths or API reconciliations. Do not start a model/backtest or relax the source gates."
+}

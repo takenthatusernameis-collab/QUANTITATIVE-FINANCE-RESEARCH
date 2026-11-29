@@ -1046,6 +1046,122 @@ def run_pilot(source_dir: Path, full_history: bool = False) -> dict:
     }
 
 
+def build_compact_summary(
+    result: dict,
+    *,
+    full_manifest_sha256: str | None = None,
+    max_failures: int = 100,
+) -> dict:
+    """Return a bounded, log-friendly summary without copying per-document records."""
+    if max_failures < 0:
+        raise ValueError("max_failures must be non-negative")
+
+    summary = result.get("summary") or {}
+    gate = summary.get("technical_gate") or {}
+    api = result.get("api") or {}
+    ocb = api.get("operating_cash_balance") or {}
+    dw = api.get("deposits_withdrawals_scope") or {}
+    records = result.get("records") or []
+    raw_failures = gate.get("failures") or []
+    failures = [str(item) for item in raw_failures] if isinstance(raw_failures, list) else []
+
+    failure_type_counts: dict[str, int] = {}
+    for failure in failures:
+        failure_type = failure.split(":", 1)[1] if ":" in failure else failure
+        failure_type_counts[failure_type] = failure_type_counts.get(failure_type, 0) + 1
+
+    def pick_fields(source: dict, names: tuple[str, ...]) -> dict:
+        return {name: source[name] for name in names if name in source}
+
+    def record_count(name: str) -> int:
+        return sum(
+            1 for item in records
+            if isinstance(item, dict) and item.get(name) is True
+        )
+
+    def top_counts(values: dict) -> list[dict]:
+        return [
+            {"value": key, "count": count}
+            for key, count in sorted(
+                values.items(),
+                key=lambda item: (-int(item[1]), str(item[0])),
+            )[:10]
+        ]
+
+    return {
+        "task": result.get("task"),
+        "candidate_id": result.get("candidate_id"),
+        "source_commit_sha": result.get("source_commit_sha"),
+        "workflow_run_id": result.get("workflow_run_id"),
+        "workflow_run_attempt": result.get("workflow_run_attempt"),
+        "retrieved_at_utc": result.get("retrieved_at_utc"),
+        "execution_status": result.get("execution_status"),
+        "technical_pilot_status": result.get("technical_pilot_status"),
+        "source_acceptance": result.get("source_acceptance"),
+        "source_acceptance_reason": result.get("source_acceptance_reason"),
+        "full_manifest_sha256": full_manifest_sha256 or result.get("full_manifest_sha256"),
+        "api": {
+            "operating_cash_balance": pick_fields(
+                ocb,
+                ("row_count", "total_count", "total_pages", "response_bytes", "duplicate_rows", "sha256"),
+            ),
+            "deposits_withdrawals_scope": pick_fields(
+                dw,
+                (
+                    "mode", "row_count", "total_count", "total_pages", "response_bytes",
+                    "duplicate_rows", "unique_record_dates", "missing_statement_date_count",
+                    "extra_record_date_count", "sha256",
+                ),
+            ),
+            "unique_statement_dates": api.get("unique_statement_dates"),
+            "first_statement_date": api.get("first_statement_date"),
+            "last_statement_date": api.get("last_statement_date"),
+            "statement_date_list_sha256": api.get("statement_date_list_sha256"),
+            "balance_parser_issue_count": api.get("balance_parser_issue_count"),
+            "balance_summary_count": api.get("balance_summary_count"),
+            "detail_account_type_labels": api.get("detail_account_type_labels"),
+            "detail_fetch_errors": api.get("detail_fetch_errors"),
+        },
+        "sample_design": pick_fields(
+            result.get("sample_design") or {},
+            ("scope", "sample_count", "sample_dates_sha256", "first_sample_date", "last_sample_date"),
+        ),
+        "summary": {
+            "full_history": summary.get("full_history"),
+            "records_count": len(records),
+            "pdf_available_count": summary.get("pdf_available_count"),
+            "pdf_filename_date_match_count": summary.get("pdf_filename_date_match_count"),
+            "table_i_balance_complete_count": summary.get("table_i_balance_complete_count"),
+            "table_i_flow_values_complete_count": record_count("table_i_flow_values_complete"),
+            "table_ii_present_count": record_count("table_ii_present"),
+            "publication_footnote_present_count": record_count("following_business_day_4pm_footnote_present"),
+            "pdf_api_balance_comparable_count": summary.get("pdf_api_balance_comparable_count"),
+            "pdf_api_balance_within_1m_count": summary.get("pdf_api_balance_within_1m_count"),
+            "api_table_i_table_ii_reconciliation_pass_count": summary.get(
+                "api_table_i_table_ii_reconciliation_pass_count"
+            ),
+            "creation_date_present_count": summary.get("creation_date_present_count"),
+            "modification_date_present_count": summary.get("modification_date_present_count"),
+            "etag_matches_body_md5_count": summary.get("etag_matches_body_md5_count"),
+            "etag_md5_comparison_available_count": summary.get("etag_md5_comparison_available_count"),
+            "creation_date_delta_days_distribution": summary.get("creation_date_delta_days_distribution"),
+            "producer_top10": top_counts(summary.get("producer_distribution") or {}),
+            "http_last_modified_top10": top_counts(summary.get("http_last_modified_distribution") or {}),
+            "technical_gate": {
+                "passed": gate.get("passed"),
+                "failed_sample_count": gate.get("failed_sample_count"),
+                "failure_type_counts": dict(sorted(failure_type_counts.items())),
+                "failures": failures[:max_failures],
+                "truncated_failure_count": max(0, len(failures) - max_failures),
+            },
+            "fatal_errors": summary.get("fatal_errors", result.get("errors", [])),
+            "elapsed_seconds": summary.get("elapsed_seconds"),
+        },
+        "unresolved_acceptance_gates": result.get("unresolved_acceptance_gates"),
+        "next_action": result.get("next_action"),
+    }
+
+
 def execution_exit_code(result: dict) -> int:
     return 0 if result.get("execution_status") == "COMPLETED" else 1
 

@@ -79,7 +79,7 @@ jobs:
           set -euo pipefail
           python research/admission_guard.py --root .
           python -m unittest discover -s research -p 'test_*.py' -v
-      - name: Execute monthly and transition-stratified PDF body pilot
+      - name: Execute full-history or stratified PDF body audit
         env:
           OUTPUT: ${{ runner.temp }}/treasury-tga-pdf-vintage-pilot/manifest.json
           SOURCE_DIR: ${{ runner.temp }}/treasury-tga-pdf-vintage-pilot/sources
@@ -100,6 +100,8 @@ jobs:
           set -e
           python - "$OUTPUT" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$SOURCE_COMMENT_ID" "$SOURCE_CONTROL_PR" "$SOURCE_ACTOR" <<'PY'
           import json, sys
+          sys.path.insert(0, "research")
+          import treasury_tga_pdf_vintage_pilot as pilot
           path, sha, run_id, attempt, comment_id, control_pr, actor = sys.argv[1:]
           with open(path, encoding="utf-8") as handle:
               result = json.load(handle)
@@ -114,9 +116,11 @@ jobs:
           with open(path, "w", encoding="utf-8") as handle:
               json.dump(result, handle, indent=2, sort_keys=True)
               handle.write("\n")
-          print("execution_status=" + str(result.get("execution_status")))
-          print("technical_pilot_status=" + str(result.get("technical_pilot_status")))
-          print("source_acceptance=" + str(result.get("source_acceptance")))
+          print("compact_summary_json=" + json.dumps(
+              pilot.build_compact_summary(result),
+              sort_keys=True,
+              separators=(",", ":"),
+          ))
           PY
           python -m json.tool "$OUTPUT" >/dev/null
           exit "$pilot_exit"
@@ -156,6 +160,7 @@ jobs:
           set -euo pipefail
           if [ "$FULL_HISTORY" = "true" ]; then
             output="reports/generated/treasury-tga-pdf-full-history/$RUN_ID/evidence.json"
+            summary_output="reports/generated/treasury-tga-pdf-full-history/$RUN_ID/summary.json"
             mkdir -p "$(dirname "$output")"
             python - "$RUNNER_TEMP/result/manifest.json" "$output" <<'PY'
           import hashlib, json, sys
@@ -210,9 +215,25 @@ jobs:
           PY
           else
             output="reports/generated/treasury-tga-pdf-vintage-pilot/$RUN_ID/manifest.json"
+            summary_output="reports/generated/treasury-tga-pdf-vintage-pilot/$RUN_ID/summary.json"
             mkdir -p "$(dirname "$output")"
             cp "$RUNNER_TEMP/result/manifest.json" "$output"
           fi
+          python - "$RUNNER_TEMP/result/manifest.json" "$summary_output" <<'PY'
+          import hashlib, json, sys
+          from pathlib import Path
+          sys.path.insert(0, "research")
+          import treasury_tga_pdf_vintage_pilot as pilot
+          source = Path(sys.argv[1])
+          target = Path(sys.argv[2])
+          data = json.loads(source.read_text(encoding="utf-8"))
+          compact = pilot.build_compact_summary(
+              data,
+              full_manifest_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
+          )
+          target.write_text(json.dumps(compact, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+          PY
+          python -m json.tool "$summary_output" >/dev/null
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin main
@@ -221,7 +242,7 @@ jobs:
             echo "Main advanced after the pilot began; evidence remains in the workflow artifact."
             exit 0
           fi
-          git add "$output"
+          git add "$output" "$summary_output"
           if [ "$FULL_HISTORY" = "true" ]; then
             git commit -m "QFR source evidence: Treasury TGA full-history PDF audit run $RUN_ID"
           else

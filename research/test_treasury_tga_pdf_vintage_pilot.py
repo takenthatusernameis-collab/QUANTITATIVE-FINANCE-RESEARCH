@@ -17,6 +17,7 @@ from treasury_tga_pdf_vintage_pilot import (
     select_sample_dates,
     select_full_history_dates,
     summarize_sampled_detail_windows,
+    build_compact_summary,
 )
 
 
@@ -360,6 +361,76 @@ TABLE II - Deposits and Withdrawals of Operating Cash
         summary = {"record_date": day, "opening_usd_millions": 46964.0, "closing_usd_millions": 122021.0}
         result = reconcile_sampled_table_i_ii([summary], ocb_rows, detail_rows)[0]
         self.assertFalse(result["reconciles"])
+
+
+    def test_compact_summary_exposes_gate_failures_and_bounds_output(self):
+        result = {
+            "execution_status": "COMPLETED",
+            "technical_pilot_status": "FAILED",
+            "source_acceptance": "NOT_ACCEPTED",
+            "api": {
+                "operating_cash_balance": {"row_count": 16810, "total_pages": 17},
+                "deposits_withdrawals_scope": {
+                    "row_count": 491649,
+                    "total_pages": 492,
+                    "unique_record_dates": 5312,
+                    "missing_statement_date_count": 0,
+                    "duplicate_rows": 0,
+                },
+                "unique_statement_dates": 5312,
+            },
+            "sample_design": {"scope": "full_history", "sample_count": 5312},
+            "summary": {
+                "pdf_available_count": 5312,
+                "technical_gate": {
+                    "passed": False,
+                    "failed_sample_count": 2,
+                    "failures": [
+                        "2024-01-03:publication_footnote_missing",
+                        "2024-02-02:api_table_i_table_ii_reconciliation_failed",
+                    ],
+                },
+                "fatal_errors": [],
+            },
+            "records": [
+                {
+                    "table_i_flow_values_complete": True,
+                    "table_ii_present": True,
+                    "following_business_day_4pm_footnote_present": False,
+                },
+                {
+                    "table_i_flow_values_complete": False,
+                    "table_ii_present": True,
+                    "following_business_day_4pm_footnote_present": True,
+                },
+            ],
+        }
+        compact = build_compact_summary(result, full_manifest_sha256="abc123", max_failures=1)
+        self.assertEqual(compact["full_manifest_sha256"], "abc123")
+        self.assertEqual(compact["api"]["deposits_withdrawals_scope"]["total_pages"], 492)
+        self.assertEqual(compact["summary"]["table_i_flow_values_complete_count"], 1)
+        self.assertEqual(compact["summary"]["table_ii_present_count"], 2)
+        self.assertEqual(compact["summary"]["publication_footnote_present_count"], 1)
+        gate = compact["summary"]["technical_gate"]
+        self.assertFalse(gate["passed"])
+        self.assertEqual(gate["failure_type_counts"], {
+            "api_table_i_table_ii_reconciliation_failed": 1,
+            "publication_footnote_missing": 1,
+        })
+        self.assertEqual(gate["failures"], ["2024-01-03:publication_footnote_missing"])
+        self.assertEqual(gate["truncated_failure_count"], 1)
+        self.assertNotIn("records", compact)
+
+    def test_compact_summary_preserves_execution_errors_without_assuming_gate_results(self):
+        compact = build_compact_summary({
+            "execution_status": "ERROR",
+            "technical_pilot_status": "FAILED",
+            "source_acceptance": "NOT_ACCEPTED",
+            "errors": ["RuntimeError: bounded request failed"],
+        })
+        self.assertEqual(compact["summary"]["fatal_errors"], ["RuntimeError: bounded request failed"])
+        self.assertIsNone(compact["summary"]["technical_gate"]["passed"])
+        self.assertEqual(compact["summary"]["technical_gate"]["failures"], [])
 
 
 if __name__ == "__main__":
