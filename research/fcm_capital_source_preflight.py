@@ -161,11 +161,7 @@ def find_column(headers: list[str], tokens: tuple[str, ...]) -> int | None:
     return None
 
 
-def inspect_excel(body: bytes) -> dict:
-    from openpyxl import load_workbook
-    if not body.startswith(b"PK"):
-        raise ValueError("Excel download lacks XLSX ZIP signature")
-    wb = load_workbook(io.BytesIO(body), read_only=True, data_only=True)
+def _summarize_excel_sheets(sheet_specs: list[tuple[str, list[tuple]]], properties: dict | None = None) -> dict:
     sheets, names, registrations = [], set(), {}
     required = {
         "adjusted_net_capital": ("adjusted net capital",),
@@ -176,11 +172,14 @@ def inspect_excel(body: bytes) -> dict:
     }
     field_presence = {key: False for key in required}
     selected = None
-    for ws in wb.worksheets:
-        preview = list(ws.iter_rows(min_row=1, max_row=min(ws.max_row or 1, 25), values_only=True))
-        header_row, headers = find_header(preview)
-        info = {"name": ws.title, "max_row": ws.max_row, "max_column": ws.max_column,
-                "header_row_1based": header_row + 1 if header_row is not None else None, "headers": headers}
+    for sheet_name, rows in sheet_specs:
+        header_row, headers = find_header(rows[:25])
+        info = {
+            "name": sheet_name, "max_row": len(rows),
+            "max_column": max((len(row) for row in rows), default=0),
+            "header_row_1based": header_row + 1 if header_row is not None else None,
+            "headers": headers,
+        }
         sheets.append(info)
         if header_row is None:
             continue
@@ -193,7 +192,7 @@ def inspect_excel(body: bytes) -> dict:
         if name_idx is None:
             continue
         row_names, dsros = [], set()
-        for row in ws.iter_rows(min_row=header_row + 2, values_only=True):
+        for row in rows[header_row + 1:]:
             if name_idx >= len(row) or not row[name_idx]:
                 continue
             firm = norm(row[name_idx])
@@ -206,24 +205,48 @@ def inspect_excel(body: bytes) -> dict:
                 registrations[reg] = registrations.get(reg, 0) + 1
             if dsro_idx is not None and dsro_idx < len(row) and row[dsro_idx]:
                 dsros.add(str(row[dsro_idx]).strip())
-        info.update({"firm_row_count": len(row_names), "unique_firm_name_count": len(set(row_names)),
-                     "duplicate_firm_name_count": len(row_names) - len(set(row_names)),
-                     "sample_firm_names": row_names[:8], "distinct_dsro_count": len(dsros)})
+        info.update({
+            "firm_row_count": len(row_names),
+            "unique_firm_name_count": len(set(row_names)),
+            "duplicate_firm_name_count": len(row_names) - len(set(row_names)),
+            "sample_firm_names": row_names[:8],
+            "distinct_dsro_count": len(dsros),
+        })
         if selected is None or info["firm_row_count"] > selected["firm_row_count"]:
             selected = info
-    props = wb.properties
-    wb.close()
     return {
+        "workbook_format": properties.get("format") if properties else "unknown",
         "sheet_count": len(sheets), "sheets": sheets,
         "selected_firm_sheet": selected["name"] if selected else None,
         "firm_row_count": selected.get("firm_row_count") if selected else None,
         "unique_firm_count": selected.get("unique_firm_name_count") if selected else None,
         "firm_names": sorted(names), "registration_counts": registrations,
         "required_field_presence": field_presence,
-        "created_property": str(props.created) if props.created else None,
-        "modified_property": str(props.modified) if props.modified else None,
+        "created_property": properties.get("created") if properties else None,
+        "modified_property": properties.get("modified") if properties else None,
     }
 
+
+def inspect_excel(body: bytes) -> dict:
+    if body.startswith(b"PK"):
+        from openpyxl import load_workbook
+        wb = load_workbook(io.BytesIO(body), read_only=True, data_only=True)
+        specs = [(ws.title, [tuple(row) for row in ws.iter_rows(values_only=True)]) for ws in wb.worksheets]
+        props = {
+            "format": "xlsx",
+            "created": str(wb.properties.created) if wb.properties.created else None,
+            "modified": str(wb.properties.modified) if wb.properties.modified else None,
+        }
+        wb.close()
+        return _summarize_excel_sheets(specs, props)
+
+    if body.startswith(bytes.fromhex("D0CF11E0A1B11AE1")):
+        import xlrd
+        wb = xlrd.open_workbook(file_contents=body, on_demand=True)
+        specs = [(sheet.name, [tuple(sheet.row_values(i)) for i in range(sheet.nrows)]) for sheet in wb.sheets()]
+        return _summarize_excel_sheets(specs, {"format": "xls"})
+
+    raise ValueError(f"Unrecognized Excel file signature: {body[:16]!r}")
 
 def parse_pdf_date(text: str, label: str) -> str | None:
     pattern = re.compile(rf"{label}\s+(" + "|".join(calendar.month_name[1:]) + r")\s+(\d{1,2}),?\s+(\d{4})", re.I)
@@ -295,7 +318,15 @@ def inspect_sample(report_date: str, links: dict) -> dict:
         if response["status"] != 200:
             raise RuntimeError(f"{kind} for {report_date} returned HTTP {response['status']}")
     pdf_info, pdf_text = inspect_pdf(pdf["body"])
-    excel_info = inspect_excel(xlsx["body"])
+    try:
+        excel_info = inspect_excel(xlsx["body"])
+    except Exception as exc:
+        content_type = header_metadata(xlsx["headers"]).get("content-type")
+        raise RuntimeError(
+            f"Excel inspection failed for {report_date}: url={xlsx['url']} "
+            f"http_status={xlsx['status']} content_type={content_type!r} "
+            f"first16={xlsx['body'][:16]!r}: {type(exc).__name__}: {exc}"
+        ) from exc
     if pdf_info["as_of_date"] and pdf_info["as_of_date"] != report_date:
         raise RuntimeError(f"PDF as-of date mismatch: expected {report_date}, found {pdf_info['as_of_date']}")
     normalized_pdf = norm(pdf_text)

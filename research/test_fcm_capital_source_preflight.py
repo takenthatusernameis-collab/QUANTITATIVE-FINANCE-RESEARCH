@@ -65,6 +65,34 @@ class FCMSourcePreflightTests(unittest.TestCase):
         self.assertTrue(result["required_field_presence"]["adjusted_net_capital"])
         self.assertTrue(result["required_field_presence"]["customer_seg_required"])
 
+    def test_inspect_legacy_xls_uses_xlrd_and_preserves_format(self):
+        import sys
+        import types
+        from unittest.mock import patch
+
+        class FakeSheet:
+            name = "Financial Data"
+            nrows = 5
+            def row_values(self, index):
+                rows = [
+                    ["Selected FCM Financial Data"],
+                    ["As of date", "2026-09-30"],
+                    ["Firm Name", "Reg As", "DSRO", "Adjusted Net Capital", "Net Capital Requirement", "Excess Net Capital"],
+                    ["Alpha Futures LLC", "FCM", "NFA", 100, 10, 90],
+                    ["Beta Clearing Inc", "FCM BD", "CME", 200, 20, 180],
+                ]
+                return rows[index]
+
+        class FakeBook:
+            def sheets(self):
+                return [FakeSheet()]
+
+        fake_xlrd = types.SimpleNamespace(open_workbook=lambda **kwargs: FakeBook())
+        with patch.dict(sys.modules, {"xlrd": fake_xlrd}):
+            result = inspect_excel(bytes.fromhex("D0CF11E0A1B11AE1") + b"legacy-xls-fixture")
+        self.assertEqual(result["workbook_format"], "xls")
+        self.assertEqual(result["firm_row_count"], 2)
+
     def test_panel_comparison_reports_additions_and_deletions_without_claiming_identity(self):
         samples = [
             {"report_date": "2020-03-31", "excel": {"firm_names": ["alpha futures", "beta clearing"]}},
