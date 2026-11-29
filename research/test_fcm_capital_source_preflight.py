@@ -108,6 +108,21 @@ class FCMSourcePreflightTests(unittest.TestCase):
         self.assertTrue(result["required_field_presence"]["net_capital_requirement"])
         self.assertTrue(result["required_field_presence"]["customer_seg_required"])
 
+    def test_firm_panel_excludes_explanatory_rows_without_dsro_or_financial_values(self):
+        from research.fcm_capital_source_preflight import _summarize_excel_sheets
+        rows = [
+            ("", "Futures Commission Merchant", "Registered As", "DSRO", "Adjusted Net Capital", "Net Capital Requirement"),
+            ("", "", "", "", "", ""),
+            ("Alpha Futures LLC", "FCM", "FCM", "NFA", 100, 10),
+            ("Beta Clearing Inc", "FCM", "FCM", "CME", 200, 20),
+            ("Risk Based Capital Requirement is the sum of...", "", "", "", "", ""),
+            ("For securities brokers and dealers the amount...", "", "", "", "", ""),
+        ]
+        result = _summarize_excel_sheets([("Current", rows)], {"format": "xlsx"})
+        self.assertEqual(result["firm_row_count"], 2)
+        self.assertEqual(result["unique_firm_count"], 2)
+        self.assertEqual(result["firm_names"], ["alpha futures llc", "beta clearing inc"])
+
     def test_panel_comparison_reports_additions_and_deletions_without_claiming_identity(self):
         samples = [
             {"report_date": "2020-03-31", "excel": {"firm_names": ["alpha futures", "beta clearing"]}},

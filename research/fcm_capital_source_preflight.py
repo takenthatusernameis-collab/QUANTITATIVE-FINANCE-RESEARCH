@@ -228,15 +228,22 @@ def _summarize_excel_sheets(sheet_specs: list[tuple[str, list[tuple]]], properti
             if name_idx >= len(row) or not row[name_idx]:
                 continue
             firm = norm(row[name_idx])
-            if not firm:
+            if not firm or firm in {"total", "totals", "subtotal", "grand total"}:
+                continue
+            dsro_value = row[dsro_idx] if dsro_idx is not None and dsro_idx < len(row) else None
+            numeric_values = sum(isinstance(value, (int, float)) and not isinstance(value, bool) for value in row)
+            # Old workbooks append explanatory notes below the firm table. Keep
+            # actual registrants with a DSRO or multiple numeric financial fields;
+            # exclude prose/footnote rows that merely occupy the name column.
+            if dsro_idx is not None and not dsro_value and numeric_values < 2:
                 continue
             row_names.append(firm)
             names.add(firm)
             if reg_idx is not None and reg_idx < len(row) and row[reg_idx]:
                 reg = str(row[reg_idx]).strip().upper()
                 registrations[reg] = registrations.get(reg, 0) + 1
-            if dsro_idx is not None and dsro_idx < len(row) and row[dsro_idx]:
-                dsros.add(str(row[dsro_idx]).strip())
+            if dsro_value:
+                dsros.add(str(dsro_value).strip())
         info.update({
             "firm_row_count": len(row_names),
             "unique_firm_name_count": len(set(row_names)),
@@ -471,6 +478,7 @@ def run_preflight(provenance: dict) -> dict:
     result["panel_transitions"] = compare_panels(samples)
     result["schema_consistency"] = {
         "sample_dates": [sample["report_date"] for sample in samples],
+        "firm_panel_counts_are_after_dsro_or_numeric_row_filter": True,
         "unique_header_signatures": len({
             tuple(tuple(sheet["headers"]) for sheet in sample["excel"]["sheets"])
             for sample in samples
