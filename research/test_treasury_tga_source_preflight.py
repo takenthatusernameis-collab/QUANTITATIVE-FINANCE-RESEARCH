@@ -1,0 +1,144 @@
+import unittest
+
+from research.treasury_tga_source_preflight import (
+    check_close_schema_transition,
+    check_label_transition,
+    execution_exit_code,
+    fingerprints_overlap,
+    inspect_balance_rows,
+    inspect_detail_rows,
+    parse_money,
+    parse_pdf_text,
+    reconcile_table_i_ii,
+)
+
+
+class TreasuryTgaSourcePreflightTests(unittest.TestCase):
+    def test_parse_money_handles_currency_commas_and_nulls(self):
+        self.assertEqual(parse_money("$ 1,234"), 1234.0)
+        self.assertEqual(parse_money("0"), 0.0)
+        self.assertIsNone(parse_money("null"))
+        self.assertIsNone(parse_money(""))
+
+    def test_legacy_balance_row_uses_close_and_open_columns(self):
+        rows = [
+            {"record_date": "2021-09-30", "account_type": "Federal Reserve Account",
+             "open_today_bal": "1000", "close_today_bal": "1020"},
+        ]
+        result = inspect_balance_rows(rows)
+        self.assertEqual(len(result["summaries"]), 1)
+        self.assertEqual(result["summaries"][0]["opening_usd_millions"], 1000.0)
+        self.assertEqual(result["summaries"][0]["closing_usd_millions"], 1020.0)
+        self.assertEqual(result["summaries"][0]["closing_field_used"], "close_today_bal")
+
+    def test_post_label_rename_legacy_balance_row_uses_tga_label(self):
+        rows = [
+            {"record_date": "2021-10-01", "account_type": "Treasury General Account (TGA)",
+             "open_today_bal": "1000", "close_today_bal": "1020"},
+        ]
+        result = inspect_balance_rows(rows)
+        self.assertEqual(len(result["summaries"]), 1)
+        self.assertEqual(result["summaries"][0]["closing_usd_millions"], 1020.0)
+
+    def test_post_2022_schema_uses_distinct_balance_and_flow_rows(self):
+        rows = [
+            {"record_date": "2022-04-18", "account_type": "Treasury General Account (TGA) Opening Balance",
+             "open_today_bal": "1000", "close_today_bal": "null"},
+            {"record_date": "2022-04-18", "account_type": "Total TGA Deposits (Table II)",
+             "open_today_bal": "100", "close_today_bal": "null"},
+            {"record_date": "2022-04-18", "account_type": "Total TGA Withdrawals (Table II) (-)",
+             "open_today_bal": "80", "close_today_bal": "null"},
+            {"record_date": "2022-04-18", "account_type": "Treasury General Account (TGA) Closing Balance",
+             "open_today_bal": "1020", "close_today_bal": "null"},
+        ]
+        result = inspect_balance_rows(rows)
+        self.assertEqual(result["summaries"][0]["closing_field_used"], "open_today_bal")
+        self.assertEqual(result["summaries"][0]["table_i_deposits_usd_millions"], 100.0)
+        self.assertEqual(result["summaries"][0]["table_i_withdrawals_usd_millions"], 80.0)
+
+    def test_label_transition_requires_both_observed_label_families(self):
+        rows = [
+            {"record_date": "2021-09-30", "account_type": "Federal Reserve Account"},
+            {"record_date": "2021-10-01", "account_type": "Treasury General Account (TGA)"},
+        ]
+        self.assertTrue(check_label_transition(rows)["passed"])
+        self.assertFalse(check_label_transition(rows[:1])["passed"])
+
+    def test_close_schema_transition_checks_both_sides_of_cutoff(self):
+        rows = [
+            {"record_date": "2022-04-15", "account_type": "Treasury General Account (TGA)",
+             "close_today_bal": "1000", "open_today_bal": "990"},
+            {"record_date": "2022-04-18", "account_type": "Treasury General Account (TGA) Closing Balance",
+             "close_today_bal": "null", "open_today_bal": "1010"},
+        ]
+        self.assertTrue(check_close_schema_transition(rows)["passed"])
+
+    def test_detail_net_flow_reconciles_with_balance_change(self):
+        summary = [{
+            "record_date": "2026-11-25",
+            "opening_usd_millions": 1000.0,
+            "closing_usd_millions": 1020.0,
+            "table_i_deposits_usd_millions": 100.0,
+            "table_i_withdrawals_usd_millions": 80.0,
+        }]
+        rows = [
+            {"record_date": "2026-11-25", "account_type": "Treasury General Account (TGA)",
+             "transaction_type": "Deposits", "transaction_catg": "A", "transaction_today_amt": "60"},
+            {"record_date": "2026-11-25", "account_type": "Treasury General Account (TGA)",
+             "transaction_type": "Deposits", "transaction_catg": "B", "transaction_today_amt": "40"},
+            {"record_date": "2026-11-25", "account_type": "Treasury General Account (TGA)",
+             "transaction_type": "Withdrawals", "transaction_catg": "C", "transaction_today_amt": "80"},
+            {"record_date": "2026-11-25", "account_type": "Other Account",
+             "transaction_type": "Deposits", "transaction_catg": "D", "transaction_today_amt": "999"},
+        ]
+        detail = inspect_detail_rows(rows)
+        result = reconcile_table_i_ii(summary, detail)
+        self.assertTrue(result[0]["reconciles"])
+        self.assertTrue(result[0]["checks"]["table_i_vs_table_ii_deposits"]["reconciles"])
+
+    def test_detail_reconciliation_rejects_material_mismatch(self):
+        summary = [{
+            "record_date": "2026-11-25",
+            "opening_usd_millions": 1000.0,
+            "closing_usd_millions": 1020.0,
+            "table_i_deposits_usd_millions": 100.0,
+            "table_i_withdrawals_usd_millions": 80.0,
+        }]
+        rows = [
+            {"record_date": "2026-11-25", "account_type": "Treasury General Account (TGA)",
+             "transaction_type": "Deposits", "transaction_catg": "A", "transaction_today_amt": "60"},
+            {"record_date": "2026-11-25", "account_type": "Treasury General Account (TGA)",
+             "transaction_type": "Withdrawals", "transaction_catg": "B", "transaction_today_amt": "80"},
+        ]
+        result = reconcile_table_i_ii(summary, inspect_detail_rows(rows))
+        self.assertFalse(result[0]["reconciles"])
+
+    def test_pdf_parser_extracts_statement_date_timing_and_balances(self):
+        text = (
+            "DAILY TREASURY STATEMENT Cash and debt operations of the United States Treasury "
+            "Friday, October 1, 2021 TABLE I - Operating Cash Balance "
+            "Federal Reserve Account $ 1,020 $ 1,000 "
+            "TABLE II - Deposits and Withdrawals of Operating Cash "
+            "DTS is available by 4:00 p.m. the following business day."
+        )
+        result = parse_pdf_text(text)
+        self.assertEqual(result["statement_date"], "2021-10-01")
+        self.assertTrue(result["following_business_day_4pm_footnote_present"])
+        self.assertTrue(result["table_ii_present"])
+        self.assertTrue(result["table_i_balance_values_complete"])
+        self.assertEqual(result["table_i_values_usd_millions"]["closing_usd_millions"], 1020.0)
+        self.assertEqual(result["table_i_values_usd_millions"]["opening_usd_millions"], 1000.0)
+
+    def test_pagination_overlap_check_is_fail_closed(self):
+        page1 = [{"record_date": "2026-11-24", "src_line_nbr": "1"}]
+        page2 = [{"record_date": "2026-11-24", "src_line_nbr": "1"}]
+        self.assertTrue(fingerprints_overlap(page1, page2))
+        self.assertFalse(fingerprints_overlap(page1, [{"record_date": "2026-11-25", "src_line_nbr": "1"}]))
+
+    def test_completed_nonacceptance_is_a_valid_feasibility_result(self):
+        self.assertEqual(execution_exit_code({"execution_status": "COMPLETED", "source_acceptance": "NOT_ACCEPTED"}), 0)
+        self.assertEqual(execution_exit_code({"execution_status": "ERROR", "source_acceptance": "NOT_ACCEPTED"}), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

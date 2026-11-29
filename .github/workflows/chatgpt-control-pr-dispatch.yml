@@ -21,7 +21,8 @@ jobs:
       (
         github.event.comment.body == '/qfr-probe-dispatch-bridge' ||
         github.event.comment.body == '/qfr-runner-network-probe' ||
-        github.event.comment.body == '/qfr-run-bgcr-repo-dispersion'
+        github.event.comment.body == '/qfr-run-bgcr-repo-dispersion' ||
+        github.event.comment.body == '/qfr-preflight-tga-cash-flow-source'
       )
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -51,6 +52,9 @@ jobs:
             /qfr-run-bgcr-repo-dispersion)
               workflow_id="bgcr-repo-dispersion-equity-vol.yml"
               ;;
+            /qfr-preflight-tga-cash-flow-source)
+              workflow_id="treasury-tga-source-preflight.yml"
+              ;;
             *)
               echo "Rejected: command is not allowlisted."
               exit 1
@@ -63,7 +67,7 @@ jobs:
             exit 0
           fi
 
-          if [ "$workflow_id" = "bgcr-repo-dispersion-equity-vol.yml" ]; then
+          if [ "$workflow_id" = "bgcr-repo-dispersion-equity-vol.yml" ] || [ "$workflow_id" = "treasury-tga-source-preflight.yml" ]; then
             payload="$(jq -cn --arg comment_id "$COMMENT_ID" --arg control_pr "$CONTROL_PR" --arg actor "$COMMENT_AUTHOR" --arg source_sha "$SOURCE_SHA" '{ref:"main",inputs:{source_comment_id:$comment_id,source_control_pr:$control_pr,source_actor:$actor,source_sha:$source_sha}}')"
           else
             payload="$(jq -cn --arg comment_id "$COMMENT_ID" --arg control_pr "$CONTROL_PR" --arg actor "$COMMENT_AUTHOR" '{ref:"main",inputs:{source_comment_id:$comment_id,source_control_pr:$control_pr,source_actor:$actor}}')"
