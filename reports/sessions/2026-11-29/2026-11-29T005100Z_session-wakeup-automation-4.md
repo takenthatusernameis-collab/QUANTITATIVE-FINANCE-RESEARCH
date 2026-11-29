@@ -63,3 +63,5 @@ Discover and screen a materially different hypothesis. Do not retune the rejecte
 - Backtest and evidence persistence: passed in run `46208319167`.
 - Result manifest: persisted on main; registry disposition and this session report are included in the following atomic documentation commit.
 - No queued or running BGCR task remains.
+
+- Final atomic documentation commit: [c5ed933](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/c5ed93349544289626ce69f11b9f43871732339f), which updates the README, closes the registry entry and adds this report. Post-commit admission guard [#46208501636](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46208501636) passed against that exact main commit.
