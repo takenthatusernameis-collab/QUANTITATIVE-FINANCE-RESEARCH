@@ -4,6 +4,7 @@ from research.cboe_market_volume_source_preflight import (
     compare_taxonomies,
     execution_exit_code,
     parse_year_csv,
+    is_trf_participant,
     run_preflight,
     summarize_feature_preview,
 )
@@ -71,6 +72,26 @@ class CboeMarketVolumeSourcePreflightTests(unittest.TestCase):
         self.assertFalse(stats["schema_valid"])
         self.assertIn("Tape C Trade Count", stats["missing_required_columns"])
         self.assertEqual(features, [])
+
+    def test_legacy_and_current_trf_codes_are_classified(self):
+        for name in (
+            "ADF (D)",
+            "NASDAQ (DQ)",
+            "NYSE (DN)",
+            "FINRA / Nasdaq TRF Chicago (DB)",
+        ):
+            self.assertTrue(is_trf_participant(name), name)
+        self.assertFalse(is_trf_participant("NASDAQ (Q)"))
+
+    def test_legacy_trf_codes_contribute_to_descriptive_trf_share(self):
+        body = ("\\n".join([
+            HEADER,
+            row("2020-01-02", "NASDAQ (Q)", 2),
+            row("2020-01-02", "NASDAQ (DQ)", 1),
+        ]) + "\\n").encode()
+        stats, features = parse_year_csv(body, 2020)
+        self.assertEqual(stats["trf_participants"], ["NASDAQ (DQ)"])
+        self.assertAlmostEqual(features[0]["trf_notional_share"], 1 / 3)
 
     def test_taxonomy_changes_are_reported_without_claiming_identity(self):
         transitions = compare_taxonomies([
