@@ -1,0 +1,108 @@
+# Cboe Market-Volume Source Preflight — 2026-11-29
+
+## Objective
+
+Evaluate whether Cboe's public historical U.S. equities market-volume archive is a feasible input for a distinct, aggregate market-structure forecasting hypothesis. This was a source-feasibility and novelty screen only; no hypothesis was admitted and no model or backtest was run.
+
+## Research and novelty screen
+
+The proposed mechanism is narrower than a generic dark-trading or volume/volatility study: use lagged, market-wide market-center notional shares and concentration measures to test whether the routing/venue structure contains incremental information about subsequent broad-market realized variance beyond an autoregressive volatility and total-turnover baseline.
+
+Related literature materially limits any novelty claim:
+
+- Buti, Rindi and Werner, **Diving into Dark Pools** (2022), study U.S. dark trading in 2009 and 2020 and report that the relationship with market quality varies across periods and trading categories. Their evidence also shows dark trading responds to market conditions, so a contemporaneous association is endogenous rather than a causal effect. https://doi.org/10.1111/fima.12395
+- Farley, Kelley and Puckett, **Dark Trading Volume and Market Quality: A Natural Experiment** (2025), exploit a 34% reduction in dark trading and find no economically or statistically meaningful change in several trading-cost measures. This is a warning against assuming a stable causal relationship. https://doi.org/10.1016/j.jcorpfin.2025.102742
+- Haslag and Ringgenberg, **The Demise of the NYSE and Nasdaq: Market Quality in the Age of Market Fragmentation** (2023), examine fragmentation and market quality, with heterogeneous benefits across stock sizes. https://www.cambridge.org/core/journals/journal-of-financial-and-quantitative-analysis/article/demise-of-the-nyse-and-nasdaq-market-quality-in-the-age-of-market-fragmentation/ACAA6DEC62544FDD92FC4BBC040E1095
+
+The aggregate daily predictive framing appears distinguishable from the security-level market-quality questions in these studies, but this is not a completed systematic literature review. The candidate remains an unadmitted IDEA until data timing, vintage and target alignment are accepted. Any eventual test must use strictly lagged features, a frozen specification, a chronological untouched test period and a strong autoregressive volatility/turnover baseline. No causal claim is implied.
+
+## Official source description
+
+Cboe states that its annual historical files cover U.S. equity exchanges and trade-reporting facilities from January 2009 and contain daily shares, notional value and trade counts by market participant and tape (A/B/C). The publisher says the data are based on UTDF and CTS consolidated feeds and are believed reliable but not guaranteed.
+
+- Official landing page: https://www.cboe.com/markets/us/equities/market-statistics/historical-market-volume
+- Annual archive template: https://cdn.cboe.com/resources/us/equities/market-statistics/historical-market-volume/market_history_{year}.csv
+
+Cboe explains that notional value is execution price multiplied by shares traded and describes it as a better representation of the amount of risk changing hands than share count alone.
+
+## First bounded preflight — verified
+
+- Workflow run: [46298366298](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46298366298)
+- Source commit executed: `e805fd8598dc36283dad09eb9ac9413ad1ac2b66`
+- Both `preflight` and `persist-evidence` jobs completed successfully.
+- Deterministic source-preflight tests: 10 passed.
+- Metadata-only artifact: [15324911683](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46298366298/artifacts/15324911683)
+- Durable manifest: [preflight.json](../generated/cboe-market-volume-source-preflight/46298366298/preflight.json)
+- Evidence commit: [82423b0](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/82423b0f57f01b7052452c6f1e01c7902d5a2d08)
+
+Structural findings:
+
+| Check | Result |
+|---|---:|
+| Annual files retrieved | 18/18 (2009–2026) |
+| Participant-date rows parsed | 72,439 |
+| Distinct trading dates | 4,504 |
+| Expected columns | 14/14 in every file |
+| Invalid rows | 0 |
+| Duplicate day/participant keys | 0 |
+| Cross-year rows | 0 |
+| Tape-to-total arithmetic failures | 0 |
+| Raw CSVs persisted to Git | No |
+
+The 2026 file covers 2026-01-02 through 2026-11-27 (228 dates); earlier annual files contain approximately 250–253 dates each. Participant labels and counts change materially over time, including a 2017–2018 transition from short legacy labels to explicit FINRA/TRF names.
+
+### Historical-vintage warning
+
+The HTTP `Last-Modified` headers show that all 17 files for 2009–2025 were last modified on 2026-02-28 (with seconds varying by file); the 2026 file was last modified on 2026-11-28 04:10:42 GMT. These are current archive-object timestamps, not historical first-publication timestamps. They provide no evidence of what a researcher could have observed on each historical date and do not establish revision history or point-in-time vintage availability.
+
+## Feature-classification correction
+
+The first run's descriptive TRF-share preview is **superseded and must not be used**. Its initial classifier recognized only participant labels containing the literal text `TRF`, while the older files use legacy labels such as `ADF (D)`, `NASDAQ (DQ)` and `NYSE (DN)`. This caused the preliminary preview to undercount TRF notional in earlier years.
+
+Cboe's current market-volume summaries explicitly group codes DQ, DN and DB as TRFs; a historical market-center reference also groups DQ, DN and D as TRFs. The parser was corrected to recognize explicit TRF labels and terminal codes D, DQ, DN and DB. The exchange-only concentration calculation now uses the same classifier. Two additional regression tests were added (12 tests total).
+
+References:
+- Cboe market-volume summary, showing `TRFs (DQ,DN,DB)`: https://www.cboe.com/us/equities/market_share/market/2025-06-25/
+- Historical market-center grouping reference: https://www.princeton.edu/~wxiong/STS/Glosten.pdf
+- FINRA market-center code reference: https://www.finra.org/sites/default/files/AppSupportDoc/p018856.pdf
+
+The full market-participant taxonomy is still not a stable entity map. Exchange mergers, renames, additions and retirements require explicit continuity review before a long-run HHI series can be interpreted as a consistent economic measure.
+
+## Corrected rerun status
+
+- Corrected parser, tests and README note were committed to `main` through [61c06e7](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/61c06e7652ea34aa3c307a6e4a0043e4b573f452).
+- The exact owner command was posted to control PR #15 as [comment 7260969378](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/pull/15#issuecomment-7260969378).
+- The dispatch bridge added its `rocket` reaction at 2026-11-29 19:03:24 UTC, confirming that the bridge accepted and dispatched the command.
+- No second durable evidence commit had appeared at final reconciliation. The connected GitHub actions interface available in this session does not expose a workflow-run inventory, so the corrected target run's job conclusion and manifest could not be verified. Do not treat the corrected TRF preview as accepted until a successful second manifest is available.
+
+## Scientific disposition and source acceptance
+
+- `execution_status`: first structural preflight COMPLETED.
+- `source_acceptance`: **NOT_ACCEPTED**.
+- `hypothesis_status`: **NOT_ADMITTED**.
+- `backtest_status`: **NOT_RUN**.
+
+Remaining gates:
+
+1. Verify the corrected rerun and inspect its persisted manifest, especially the corrected TRF share series.
+2. Establish Cboe's historical first-publication timing and whether annual files are revised or overwritten; the observed `Last-Modified` headers are not sufficient.
+3. Build and independently accept a broad-market return/realized-variance target with aligned coverage and a defensible publication convention.
+4. Review the full participant-code/venue taxonomy and determine whether any HHI feature can be made continuous across structural changes.
+5. Only then decide whether the predictive hypothesis is sufficiently novel and feasible to preregister.
+
+## Daily KPI and scope
+
+The November 29 real-data backtest minimum was already met by the earlier BGCR repo-rate dispersion run [46208319167](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46208319167), which was closed REJECTED under its frozen criteria. This source screen and its CI are not counted as another backtest. No additional empirical experiment, parameter variation, paid data purchase or live trading action was performed.
+
+## Repository/control changes
+
+- Added `research/cboe_market_volume_source_preflight.py`.
+- Added 12 deterministic tests in `research/test_cboe_market_volume_source_preflight.py`.
+- Added `.github/workflows/cboe-market-volume-source-preflight.yml` with exact source-SHA provenance, read-only preflight permissions and a separate metadata-persistence job.
+- Added exact owner command `/qfr-preflight-cboe-market-volume-source` to the mainline control-PR bridge.
+- Updated README and kept PR #15 open and draft.
+- Raw annual CSV files were not committed; only the metadata manifest was persisted.
+
+## Next action
+
+Verify the corrected dispatch and durable manifest before using any TRF-share statistic. Keep the candidate unadmitted until historical timing/vintage and target-series gates are resolved.
