@@ -804,23 +804,40 @@ def parse_pdf_text(text: str) -> dict:
         table_i_section, ("Treasury General Account (TGA) Closing Balance",)
     )
     if opening is None or closing is None:
-        # Legacy Table I uses one account row with [closing, opening] as its
-        # first two numeric columns. Parse only that row; adjacent '$' columns
-        # need not have whitespace between them in the extracted PDF text.
-        legacy_row = re.search(
-            r"^\s*(?:Federal Reserve Account|Treasury General Account(?:\s*\(TGA\))?)"
-            r"(?!\s+(?:Opening|Closing)\s+Balance)\s+([^\r\n]+)",
+        # Older DTS statements report an aggregate Total Operating Balance row.
+        # It is the correct legacy analogue of the modern TGA opening/closing
+        # balance and the basis used by the legacy Table I/Table II reconciliation.
+        total_row = re.search(
+            r"^\s*Total Operating Balance\s+([^\r\n]+)",
             table_i_section,
             re.IGNORECASE | re.MULTILINE,
         )
-        numbers = (
-            re.findall(r"\d[\d,]*", legacy_row.group(1))
-            if legacy_row
+        total_numbers = (
+            re.findall(r"\d[\d,]*", total_row.group(1))
+            if total_row
             else []
         )
-        if len(numbers) >= 2:
-            closing = parse_money(numbers[0])
-            opening = parse_money(numbers[1])
+        if len(total_numbers) >= 2:
+            closing = parse_money(total_numbers[0])
+            opening = parse_money(total_numbers[1])
+
+        # Some earlier legacy PDFs lack the aggregate row in extracted text.
+        # Fall back to the single Federal Reserve/TGA account row only then.
+        if opening is None or closing is None:
+            legacy_row = re.search(
+                r"^\s*(?:Federal Reserve Account|Treasury General Account(?:\s*\(TGA\))?)"
+                r"(?!\s+(?:Opening|Closing)\s+Balance)\s+([^\r\n]+)",
+                table_i_section,
+                re.IGNORECASE | re.MULTILINE,
+            )
+            numbers = (
+                re.findall(r"\d[\d,]*", legacy_row.group(1))
+                if legacy_row
+                else []
+            )
+            if len(numbers) >= 2:
+                closing = parse_money(numbers[0])
+                opening = parse_money(numbers[1])
 
     values = {
         "opening_usd_millions": opening,

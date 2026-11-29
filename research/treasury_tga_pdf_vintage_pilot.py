@@ -307,6 +307,16 @@ def parse_pdf_text_compact(text: str) -> dict:
     }
 
 
+def strip_balance_footnote_markers(text: str) -> str:
+    """Remove superscript-style 1/ markers between TGA balance labels and amounts."""
+    return re.sub(
+        r"(Treasury\\s+General\\s+Account\\s*\\(TGA\\)\\s+(?:Opening|Closing)\\s+Balance)\\s*\\d+\\s*/",
+        r"\\1",
+        text,
+        flags=re.IGNORECASE,
+    )
+
+
 def parse_pdf_text_best_effort(layout_text: str, plain_text: str) -> tuple[dict, str]:
     """Prefer complete layout/plain parses, then use a conservative compact fallback."""
     candidates = []
@@ -317,8 +327,9 @@ def parse_pdf_text_best_effort(layout_text: str, plain_text: str) -> tuple[dict,
         "plain_compact": 0,
     }
     for mode, text in (("layout", layout_text), ("plain", plain_text)):
+        normalized_text = strip_balance_footnote_markers(text)
         try:
-            parsed = base.parse_pdf_text(text)
+            parsed = base.parse_pdf_text(normalized_text)
             score = (
                 10 * bool(parsed.get("table_i_balance_values_complete"))
                 + 4 * bool(parsed.get("table_ii_present"))
@@ -330,7 +341,7 @@ def parse_pdf_text_best_effort(layout_text: str, plain_text: str) -> tuple[dict,
             pass
 
         try:
-            compact_parsed = parse_pdf_text_compact(text)
+            compact_parsed = parse_pdf_text_compact(normalized_text)
             compact_score = (
                 10 * bool(compact_parsed.get("table_i_balance_values_complete"))
                 + 4 * bool(compact_parsed.get("table_ii_present"))

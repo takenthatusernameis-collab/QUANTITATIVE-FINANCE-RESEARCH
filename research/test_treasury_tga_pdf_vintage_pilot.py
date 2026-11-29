@@ -433,5 +433,27 @@ TABLE II - Deposits and Withdrawals of Operating Cash
         self.assertEqual(compact["summary"]["technical_gate"]["failures"], [])
 
 
+    def test_pdf_parser_ignores_footnote_markers_after_tga_balance_labels(self):
+        text = (
+            "DAILY TREASURY STATEMENT Monday, October 2, 2023 "
+            "TABLE I - Operating Cash Balance "
+            "Treasury General Account (TGA) Opening Balance1/ $ 656,889 "
+            "Total TGA Deposits (Table II) 199,672 "
+            "Total TGA Withdrawals (Table II) (-) 178,626 "
+            "Treasury General Account (TGA) Closing Balance1/ $ 677,935 "
+            "TABLE II - Deposits and Withdrawals of Operating Cash "
+        )
+        parsed, _ = parse_pdf_text_best_effort(text, text)
+        self.assertTrue(parsed["table_i_balance_values_complete"])
+        self.assertEqual(
+            parsed["table_i_values_usd_millions"]["opening_usd_millions"],
+            656889.0,
+        )
+        self.assertEqual(
+            parsed["table_i_values_usd_millions"]["closing_usd_millions"],
+            677935.0,
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

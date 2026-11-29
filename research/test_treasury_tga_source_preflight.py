@@ -293,5 +293,21 @@ class TreasuryTgaSourcePreflightTests(unittest.TestCase):
         self.assertEqual(execution_exit_code({"execution_status": "ERROR", "source_acceptance": "NOT_ACCEPTED"}), 1)
 
 
+    def test_pdf_parser_prefers_legacy_total_operating_balance_row(self):
+        text = (
+            "DAILY TREASURY STATEMENT Wednesday, March 12, 2008 "
+            "TABLE I — Operating Cash Balance "
+            "Federal Reserve Account $ 5,249 10,718 "
+            "Tax and Loan Note Accounts (Table V) $ 10,718 5,249 "
+            "Total Operating Balance $ 15,967 $ 20,788 $ 11,027 $ 75,237 "
+            "TABLE II — Deposits and Withdrawals of Operating Cash "
+        )
+        result = parse_pdf_text(text)
+        values = result["table_i_values_usd_millions"]
+        self.assertTrue(result["table_i_balance_values_complete"])
+        self.assertEqual(values["closing_usd_millions"], 15967.0)
+        self.assertEqual(values["opening_usd_millions"], 20788.0)
+
+
 if __name__ == "__main__":
     unittest.main()
