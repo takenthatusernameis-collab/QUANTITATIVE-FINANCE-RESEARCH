@@ -1,9 +1,14 @@
 import hashlib
+import json
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 from treasury_tga_pdf_vintage_pilot import (
     compare_pdf_to_api,
     etag_matches_md5,
+    fetch_all_api_rows,
     evaluate_pilot_records,
     normalize_pdf_metadata,
     parse_pdf_text_best_effort,
@@ -57,6 +62,69 @@ class TreasuryTgaPdfVintagePilotTests(unittest.TestCase):
             select_full_history_dates(["2024-01-02", "2024-01-02"])
         with self.assertRaises(ValueError):
             select_full_history_dates(["not-a-date"])
+
+    def test_full_history_api_fetch_accepts_observed_492_page_scale_under_explicit_bound(self):
+        total_pages = 492
+
+        def fake_request(endpoint, params, timeout_seconds=30):
+            page = int(params["page[number]"])
+            payload = {
+                "data": [{"record_date": "2024-01-01", "src_line_nbr": str(page)}],
+                "meta": {"total-count": str(total_pages), "total-pages": str(total_pages)},
+            }
+            return 200, json.dumps(payload).encode("utf-8"), f"https://example.test?page={page}", "application/json"
+
+        with tempfile.TemporaryDirectory() as directory:
+            with patch("treasury_tga_pdf_vintage_pilot.base.request_bytes", side_effect=fake_request) as request:
+                result = fetch_all_api_rows(
+                    "https://example.test",
+                    "dw",
+                    Path(directory),
+                    max_pages=600,
+                    max_total_bytes=10_000_000,
+                )
+
+        self.assertEqual(request.call_count, total_pages)
+        self.assertEqual(result["row_count"], total_pages)
+        self.assertEqual(result["total_pages"], total_pages)
+        self.assertGreater(result["response_bytes"], 0)
+        self.assertEqual(result["duplicate_rows"], 0)
+
+    def test_default_api_page_bound_remains_100_and_fails_closed(self):
+        payload = {
+            "data": [],
+            "meta": {"total-count": "101000", "total-pages": "101"},
+        }
+        raw = json.dumps(payload).encode("utf-8")
+        with tempfile.TemporaryDirectory() as directory:
+            with patch(
+                "treasury_tga_pdf_vintage_pilot.base.request_bytes",
+                return_value=(200, raw, "https://example.test", "application/json"),
+            ) as request:
+                with self.assertRaisesRegex(RuntimeError, "101 pages \(limit 100\)"):
+                    fetch_all_api_rows("https://example.test", "ordinary", Path(directory))
+        self.assertEqual(request.call_count, 1)
+
+    def test_api_cumulative_response_byte_bound_fails_before_writing_first_page(self):
+        payload = {
+            "data": [],
+            "meta": {"total-count": "0", "total-pages": "1"},
+        }
+        raw = json.dumps(payload).encode("utf-8")
+        with tempfile.TemporaryDirectory() as directory:
+            with patch(
+                "treasury_tga_pdf_vintage_pilot.base.request_bytes",
+                return_value=(200, raw, "https://example.test", "application/json"),
+            ):
+                with self.assertRaisesRegex(RuntimeError, "response bytes exceed bound"):
+                    fetch_all_api_rows(
+                        "https://example.test",
+                        "dw",
+                        Path(directory),
+                        max_pages=600,
+                        max_total_bytes=len(raw) - 1,
+                    )
+            self.assertFalse((Path(directory) / "api" / "dw_page_1.json").exists())
 
     def test_missing_anchor_fails_closed(self):
         with self.assertRaisesRegex(ValueError, "anchors absent"):

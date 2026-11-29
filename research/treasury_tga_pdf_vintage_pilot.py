@@ -40,6 +40,11 @@ PDF_WORKERS = 6
 PDF_RETRIES = 2
 POST_SCHEMA_CUTOFF = date(2022, 4, 18)
 
+# Full-history Table II requires 492 pages on the current source snapshot.
+# Keep the ordinary 100-page limit for normal calls and impose explicit global bounds here.
+MAX_FULL_HISTORY_API_PAGES = 600
+MAX_FULL_HISTORY_API_BYTES = 1_000_000_000
+
 
 def select_sample_dates(
     statement_dates: list[str], anchor_dates: tuple[str, ...] = ANCHOR_DATES
@@ -89,8 +94,17 @@ def select_full_history_dates(statement_dates: list[str]) -> list[dict]:
     ]
 
 
-def fetch_all_api_rows(endpoint: str, tag: str, source_dir: Path) -> dict:
-    """Fetch every page with stable pagination metadata and exact row-count checks."""
+def fetch_all_api_rows(
+    endpoint: str,
+    tag: str,
+    source_dir: Path,
+    *,
+    max_pages: int = base.MAX_PAGES,
+    max_total_bytes: int = base.MAX_API_BYTES * base.MAX_PAGES,
+) -> dict:
+    """Fetch all pages with explicit page and cumulative-byte bounds."""
+    if max_pages < 1 or max_total_bytes < 1:
+        raise ValueError("API pagination and byte bounds must be positive")
     params = {
         "sort": "record_date,src_line_nbr",
         "page[size]": 1000,
@@ -103,8 +117,16 @@ def fetch_all_api_rows(endpoint: str, tag: str, source_dir: Path) -> dict:
         raise RuntimeError(f"{tag} API returned HTTP {status}: {url}")
     payload = base.read_payload(raw, url)
     total_count, total_pages = base.page_metadata(payload)
-    if total_pages > base.MAX_PAGES:
-        raise RuntimeError(f"{tag} API pagination exceeds bound: {total_pages} pages")
+    if total_pages > max_pages:
+        raise RuntimeError(
+            f"{tag} API pagination exceeds bound: {total_pages} pages (limit {max_pages})"
+        )
+
+    total_bytes = len(raw)
+    if total_bytes > max_total_bytes:
+        raise RuntimeError(
+            f"{tag} API response bytes exceed bound: {total_bytes} > {max_total_bytes}"
+        )
 
     rows: list[dict] = []
     page_counts: list[int] = []
@@ -125,6 +147,11 @@ def fetch_all_api_rows(endpoint: str, tag: str, source_dir: Path) -> dict:
             page_count, page_total = base.page_metadata(page_payload)
             if (page_count, page_total) != (total_count, total_pages):
                 raise RuntimeError(f"{tag} API pagination metadata changed on page {page}")
+            total_bytes += len(page_raw)
+            if total_bytes > max_total_bytes:
+                raise RuntimeError(
+                    f"{tag} API response bytes exceed bound: {total_bytes} > {max_total_bytes}"
+                )
 
         batch = page_payload["data"]
         if not isinstance(batch, list):
@@ -146,6 +173,7 @@ def fetch_all_api_rows(endpoint: str, tag: str, source_dir: Path) -> dict:
         "total_pages": total_pages,
         "page_row_counts": page_counts,
         "duplicate_rows": duplicate_count,
+        "response_bytes": total_bytes,
         "sha256": digest.hexdigest(),
         "content_type": content_type,
     }
@@ -799,7 +827,13 @@ def run_pilot(source_dir: Path, full_history: bool = False) -> dict:
         raise RuntimeError(f"API balance summaries missing selected dates: {missing}")
 
     if full_history:
-        detail = fetch_all_api_rows(base.DW, "dw", source_dir)
+        detail = fetch_all_api_rows(
+            base.DW,
+            "dw",
+            source_dir,
+            max_pages=MAX_FULL_HISTORY_API_PAGES,
+            max_total_bytes=MAX_FULL_HISTORY_API_BYTES,
+        )
         if detail["duplicate_rows"]:
             raise RuntimeError(
                 "Deposits/Withdrawals full-history duplicate rows detected: "
@@ -818,6 +852,7 @@ def run_pilot(source_dir: Path, full_history: bool = False) -> dict:
             "row_count": detail["row_count"],
             "total_count": detail["total_count"],
             "total_pages": detail["total_pages"],
+            "response_bytes": detail["response_bytes"],
             "page_row_counts": detail["page_row_counts"],
             "duplicate_rows": detail["duplicate_rows"],
             "unique_record_dates": len(detail_dates),
