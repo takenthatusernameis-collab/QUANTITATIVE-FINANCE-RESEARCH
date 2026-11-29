@@ -134,3 +134,14 @@ Corrected descriptive diagnostics across all 4,504 dates:
 These are descriptive source diagnostics only. The first run's TRF-share statistics (mean 19.97%, median 0%) are superseded and must not be quoted. The corrected classifier recognizes explicit TRF labels and terminal codes D, DQ, DN and DB. The 2009–2017 archive uses the legacy labels, while the 2018 onward archive uses explicit FINRA/TRF names. This mapping improves the TRF/non-TRF grouping, but it does not create a complete stable identity map for every exchange/participant across mergers, renames and additions.
 
 **Final scientific disposition remains unchanged:** `execution_status=COMPLETED`, `source_acceptance=NOT_ACCEPTED`, `hypothesis_status=NOT_ADMITTED`, `backtest_status=NOT_RUN`. No target series was evaluated. Do not promote the candidate or use the HHI series in a model until publication timing, revision/vintage, participant continuity and target alignment are independently accepted.
+
+
+## Publication-timing follow-up
+
+A further search of Cboe's public daily market-volume summaries found that the page labels the figures `Data as of 23:59` for the specified trading date and says the display automatically refreshes every minute during trading hours. That is a page-refresh description, not a timestamp for when the annual historical CSV is first published after a session, and it does not establish whether annual archive files are corrected or overwritten later.
+
+- Example official Cboe daily summary: https://www.cboe.com/us/equities/market_share/market/all/2025-06-23/
+- The page also describes notional value as execution price multiplied by executed shares, supporting use of notional rather than share count as the size measure.
+- No public historical first-publication timestamp or revision/vintage policy was located in this search.
+
+This does not clear the source-acceptance gate. A one-session lag would be a conservative modeling choice only after the actual availability convention is confirmed; it cannot be used to manufacture point-in-time provenance from current archive files.
