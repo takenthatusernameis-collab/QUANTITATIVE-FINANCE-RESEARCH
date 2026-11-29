@@ -206,4 +206,4 @@ Report RESEARCH OUTPUT; HYPOTHESES/RANKING; DAILY KPI; CHANGED (files and commit
 
 **Operating test:** Did this session produce new empirical knowledge, a reproducible research artifact, or remove a verified bottleneck for an identified research objective? If not, do not present activity as research progress.
 
-**Latest session record (2026-11-29):** [Treasury cash-flow volatility source screen and next-hypothesis selection](reports/sessions/2026-11-29/2026-11-29T012100Z_session-wakeup-automation-9.md).
+**Latest session record (2026-11-29):** [Treasury published-PDF vintage forensics](reports/sessions/2026-11-29/2026-11-29T041400Z_session-wakeup-automation-7.md).
