@@ -136,6 +136,7 @@ The active implementation is `research/admission_guard.py`, invoked by `.github/
 | `/qfr-runner-network-probe` | `runner-network-probe.yml` | Checks bounded outbound connectivity from a GitHub-hosted runner |
 | `/qfr-run-bgcr-repo-dispersion` | `bgcr-repo-dispersion-equity-vol.yml` | Runs the preregistered BGCR percentile-dispersion forecast test with exact dispatch provenance |
 | `/qfr-preflight-tga-cash-flow-source` | `treasury-tga-source-preflight.yml` | Performs a bounded, read-only DTS/TGA API, pagination, schema, reconciliation and dated-PDF source preflight |
+| `/qfr-pilot-tga-pdf-vintage` | `treasury-tga-pdf-vintage-pilot.yml` | Downloads one representative dated PDF per calendar month plus historical/schema-transition anchors; records PDF metadata, hashes and API/Table II reconciliation without accepting source vintage |
 
 The listener requires a newly created `issue_comment` on PR #15, verifies that the issue is a pull request, verifies the exact owner account and full command body, and maps the command to a hard-coded workflow filename. It dispatches that fixed target on `main` through the GitHub Actions workflow-dispatch API using the bridge job's short-lived `GITHUB_TOKEN`. The bridge has only `actions: write` and `pull-requests: write`; target workflows declare their own narrower permissions.
 
