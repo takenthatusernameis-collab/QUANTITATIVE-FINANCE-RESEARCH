@@ -1,0 +1,1432 @@
+{
+  "api_endpoints": {
+    "deposits_withdrawals": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/deposits_withdrawals_operating_cash",
+    "operating_cash_balance": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance"
+  },
+  "candidate_id": "QFR-2026-11-29-TGA-CASH-FLOW-SHOCK-EQUITY-VOL-01",
+  "checks": {
+    "all_three_api_windows_nonempty": true,
+    "april_2022_closing_balance_field_transition_observed": true,
+    "at_least_one_pdf_balance_snapshot_matches_api_within_1m": true,
+    "no_exact_duplicate_rows_in_bounded_api_windows": true,
+    "pre_october_2021_federal_reserve_and_post_october_2021_tga_labels_observed": true,
+    "sampled_official_pdfs_available_with_date_and_publication_footnote": true,
+    "table_i_balance_change_reconciles_to_table_ii_net_flow": true,
+    "two_page_pagination_probe_passes_for_both_endpoints": true
+  },
+  "closing_balance_schema_transition": {
+    "passed": true,
+    "post_2022_04_18_closing_balance_rows": 13,
+    "post_cutoff_close_today_bal_null_and_open_today_bal_populated": true,
+    "pre_2022_04_18_balance_rows": 9,
+    "pre_cutoff_close_today_bal_populated": true
+  },
+  "dispatch_provenance": {
+    "source_actor": "takenthatusernameis-collab",
+    "source_comment_id": 7250073463,
+    "source_control_pr": 15
+  },
+  "execution_status": "COMPLETED",
+  "failed_technical_checks": [],
+  "label_transition": {
+    "new_labels": [
+      "Short-Term Cash Investments (Table V)",
+      "Supplementary Financing Program Account",
+      "Treasury General Account (TGA)"
+    ],
+    "new_tga_label_observed_from_2021_10_01_before_schema_change": true,
+    "old_federal_reserve_account_label_observed_before_2021_10_01": true,
+    "old_labels": [
+      "Federal Reserve Account",
+      "Short-Term Cash Investments (Table V)",
+      "Supplementary Financing Program Account"
+    ],
+    "passed": true
+  },
+  "latest_api_record_date_observed": "2026-11-25",
+  "limitations": [
+    "All API currency values are rounded to the nearest million; reconciliation tolerances are explicitly reported.",
+    "The API record_date is retained as supplied; no assumed publication lag is applied to a model feature.",
+    "The PDF archive is sampled, not exhaustively inventoried.",
+    "No model, forecast, backtest, causal claim or trading claim was produced.",
+    "Raw API pages and PDFs are retained only in the workflow artifact; Git receives metadata and hashes only."
+  ],
+  "next_action": "If the API, schema, balance identity, pagination and PDF cross-checks pass, resolve exact record_date-to-release-time mapping and establish complete point-in-time PDF/vintage coverage. Only then consider a new preregistration and difficulty-adjusted timebox.",
+  "official_pdf_checks": [
+    {
+      "available": true,
+      "content_type": "application/pdf",
+      "following_business_day_4pm_footnote_present": true,
+      "http_status": 200,
+      "requested_statement_date": "2021-09-30",
+      "sha256": "6cd5210fba73acd1bc7a765ef4e9771422ffe3fb3f564e92d709413d59d25903",
+      "size_bytes": 87732,
+      "statement_date": "2021-09-30",
+      "statement_date_matches_requested_filename": true,
+      "table_i_balance_values_complete": true,
+      "table_i_flow_values_complete": false,
+      "table_i_values_usd_millions": {
+        "closing_usd_millions": 215160.0,
+        "deposits_usd_millions": null,
+        "opening_usd_millions": 173745.0,
+        "withdrawals_usd_millions": null
+      },
+      "table_ii_present": true,
+      "text_length": 15585,
+      "url": "https://fiscaldata.treasury.gov/static-data/published-reports/dts/DailyTreasuryStatement_20210930.pdf"
+    },
+    {
+      "available": true,
+      "content_type": "application/pdf",
+      "following_business_day_4pm_footnote_present": true,
+      "http_status": 200,
+      "requested_statement_date": "2021-10-01",
+      "sha256": "ea2c2df10399c214cd85a9dd10d78f7a4ee1f4e05677046389e280debe9e7218",
+      "size_bytes": 85046,
+      "statement_date": "2021-10-01",
+      "statement_date_matches_requested_filename": true,
+      "table_i_balance_values_complete": false,
+      "table_i_flow_values_complete": false,
+      "table_i_values_usd_millions": {
+        "closing_usd_millions": null,
+        "deposits_usd_millions": null,
+        "opening_usd_millions": null,
+        "withdrawals_usd_millions": null
+      },
+      "table_ii_present": true,
+      "text_length": 13787,
+      "url": "https://fiscaldata.treasury.gov/static-data/published-reports/dts/DailyTreasuryStatement_20211001.pdf"
+    },
+    {
+      "available": true,
+      "content_type": "application/pdf",
+      "following_business_day_4pm_footnote_present": true,
+      "http_status": 200,
+      "requested_statement_date": "2022-04-14",
+      "sha256": "e8b2b0a2282e41dc2b38ac3a234ba3e9b40ce962f965800b3365d2bf87c0ce55",
+      "size_bytes": 87647,
+      "statement_date": "2022-04-14",
+      "statement_date_matches_requested_filename": true,
+      "table_i_balance_values_complete": false,
+      "table_i_flow_values_complete": false,
+      "table_i_values_usd_millions": {
+        "closing_usd_millions": null,
+        "deposits_usd_millions": null,
+        "opening_usd_millions": null,
+        "withdrawals_usd_millions": null
+      },
+      "table_ii_present": true,
+      "text_length": 15337,
+      "url": "https://fiscaldata.treasury.gov/static-data/published-reports/dts/DailyTreasuryStatement_20220414.pdf"
+    },
+    {
+      "available": true,
+      "content_type": "application/pdf",
+      "following_business_day_4pm_footnote_present": true,
+      "http_status": 200,
+      "requested_statement_date": "2022-04-18",
+      "sha256": "8c21ac1d86ab603db122054641984b8750d83603f909419b5b2a78e79866d308",
+      "size_bytes": 86585,
+      "statement_date": "2022-04-18",
+      "statement_date_matches_requested_filename": true,
+      "table_i_balance_values_complete": true,
+      "table_i_flow_values_complete": true,
+      "table_i_values_usd_millions": {
+        "closing_usd_millions": 841253.0,
+        "deposits_usd_millions": 284332.0,
+        "opening_usd_millions": 578473.0,
+        "withdrawals_usd_millions": 21553.0
+      },
+      "table_ii_present": true,
+      "text_length": 15272,
+      "url": "https://fiscaldata.treasury.gov/static-data/published-reports/dts/DailyTreasuryStatement_20220418.pdf"
+    },
+    {
+      "available": true,
+      "content_type": "application/pdf",
+      "following_business_day_4pm_footnote_present": true,
+      "http_status": 200,
+      "requested_statement_date": "2026-11-25",
+      "sha256": "1200e319f57a781c3d0e5c2334332b3d6c42f1ee818fadc48b8abcf740efe99e",
+      "size_bytes": 83071,
+      "statement_date": "2026-11-25",
+      "statement_date_matches_requested_filename": true,
+      "table_i_balance_values_complete": true,
+      "table_i_flow_values_complete": true,
+      "table_i_values_usd_millions": {
+        "closing_usd_millions": 923563.0,
+        "deposits_usd_millions": 22637.0,
+        "opening_usd_millions": 958390.0,
+        "withdrawals_usd_millions": 57464.0
+      },
+      "table_ii_present": true,
+      "text_length": 14594,
+      "url": "https://fiscaldata.treasury.gov/static-data/published-reports/dts/DailyTreasuryStatement_20261125.pdf"
+    }
+  ],
+  "pagination_probes": {
+    "deposits_withdrawals": {
+      "no_duplicate_rows_across_pages_1_2": true,
+      "page_1_rows": 3,
+      "page_2_rows": 3,
+      "passed": true,
+      "sha256_page_1": "ddfd91869d4fa4a2c23452ecd337f9dad1a934137f39056ee235de7220b30b8d",
+      "sha256_page_2": "4c79bb3d4aa615689e74c7db585e12fb5e10a152668c5ede2f8625496c3f3316",
+      "total_count": 1440,
+      "total_pages": 480,
+      "urls": [
+        "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/deposits_withdrawals_operating_cash?filter=record_date:gte:2026-11-15,record_date:lte:2026-11-29&sort=record_date,src_line_nbr&page%5Bsize%5D=3&page%5Bnumber%5D=1",
+        "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/deposits_withdrawals_operating_cash?filter=record_date:gte:2026-11-15,record_date:lte:2026-11-29&sort=record_date,src_line_nbr&page%5Bsize%5D=3&page%5Bnumber%5D=2"
+      ]
+    },
+    "operating_cash_balance": {
+      "no_duplicate_rows_across_pages_1_2": true,
+      "page_1_rows": 3,
+      "page_2_rows": 3,
+      "passed": true,
+      "sha256_page_1": "137bf80debf4591d9638f9a172f4f6e9d7d7d2e696a63c78fa5dce8673d01a55",
+      "sha256_page_2": "ba77c165dae5277f77fbca78338f69521cdb067f9db0913af4f907f031c25aa9",
+      "total_count": 32,
+      "total_pages": 11,
+      "urls": [
+        "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?filter=record_date:gte:2026-11-15,record_date:lte:2026-11-29&sort=record_date,src_line_nbr&page%5Bsize%5D=3&page%5Bnumber%5D=1",
+        "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?filter=record_date:gte:2026-11-15,record_date:lte:2026-11-29&sort=record_date,src_line_nbr&page%5Bsize%5D=3&page%5Bnumber%5D=2"
+      ]
+    }
+  },
+  "pdf_api_value_comparisons": [
+    {
+      "all_values_within_1m": true,
+      "api_record_date_match": true,
+      "pdf_minus_api_usd_millions": {
+        "closing_usd_millions": 0.0,
+        "opening_usd_millions": 0.0
+      },
+      "statement_date": "2021-09-30",
+      "values_comparable": true
+    },
+    {
+      "api_record_date_match": true,
+      "reason": "matching API summary or complete extracted PDF balance values unavailable",
+      "statement_date": "2021-10-01",
+      "values_comparable": false
+    },
+    {
+      "api_record_date_match": true,
+      "reason": "matching API summary or complete extracted PDF balance values unavailable",
+      "statement_date": "2022-04-14",
+      "values_comparable": false
+    },
+    {
+      "all_values_within_1m": true,
+      "api_record_date_match": true,
+      "pdf_minus_api_usd_millions": {
+        "closing_usd_millions": 0.0,
+        "deposits_usd_millions": 0.0,
+        "opening_usd_millions": 0.0,
+        "withdrawals_usd_millions": 0.0
+      },
+      "statement_date": "2022-04-18",
+      "values_comparable": true
+    },
+    {
+      "all_values_within_1m": true,
+      "api_record_date_match": true,
+      "pdf_minus_api_usd_millions": {
+        "closing_usd_millions": 0.0,
+        "deposits_usd_millions": 0.0,
+        "opening_usd_millions": 0.0,
+        "withdrawals_usd_millions": 0.0
+      },
+      "statement_date": "2026-11-25",
+      "values_comparable": true
+    }
+  ],
+  "pdf_url_pattern": "https://fiscaldata.treasury.gov/static-data/published-reports/dts/DailyTreasuryStatement_YYYYMMDD.pdf",
+  "retrieved_at_utc": "2026-11-29T03:29:20+00:00",
+  "source_acceptance": "NOT_ACCEPTED",
+  "source_acceptance_reason": "This bounded source screen cannot establish historical first-release completeness or fully resolve publication-time semantics.",
+  "source_commit_sha": "ce4e848ecaee2f9ee4ce3b3e440f6cf15d74c023",
+  "task": "Treasury Daily Treasury Statement / TGA source feasibility preflight",
+  "unresolved_acceptance_gates": [
+    "The current Fiscal Data API response does not establish a complete historical first-release/vintage archive or prove that prior values are immutable.",
+    "The dataset dictionary describes record_date as the date data was published, while Treasury states the DTS is available by 4:00 p.m. the following business day; the exact record_date-to-release-time mapping must be reconciled before feature availability is frozen.",
+    "A handful of dated PDF samples cannot prove complete archive coverage or reconstruct every historical first-release vintage."
+  ],
+  "windows": {
+    "account_label_transition": {
+      "deposits_withdrawals": {
+        "content_type": "application/json",
+        "duplicate_rows": 0,
+        "page_row_counts": [
+          1000,
+          94
+        ],
+        "row_count": 1094,
+        "sha256": "a0006e308434b9b3f099b843a3225351480763b10d30ae5f7ab24661bd8be72b",
+        "total_count": 1094,
+        "total_pages": 2,
+        "urls": [
+          "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/deposits_withdrawals_operating_cash?filter=record_date:gte:2021-09-27,record_date:lte:2021-10-05&sort=record_date,src_line_nbr&page%5Bsize%5D=1000&page%5Bnumber%5D=1",
+          "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/deposits_withdrawals_operating_cash?filter=record_date:gte:2021-09-27,record_date:lte:2021-10-05&sort=record_date,src_line_nbr&page%5Bsize%5D=1000&page%5Bnumber%5D=2"
+        ]
+      },
+      "deposits_withdrawals_inspection": {
+        "account_type_labels": [
+          "Federal Reserve Account",
+          "Treasury General Account (TGA)"
+        ],
+        "duplicate_rows": 0,
+        "field_names": [
+          "account_type",
+          "record_calendar_day",
+          "record_calendar_month",
+          "record_calendar_quarter",
+          "record_calendar_year",
+          "record_date",
+          "record_fiscal_quarter",
+          "record_fiscal_year",
+          "src_line_nbr",
+          "table_nbr",
+          "table_nm",
+          "transaction_catg",
+          "transaction_catg_desc",
+          "transaction_fytd_amt",
+          "transaction_mtd_amt",
+          "transaction_today_amt",
+          "transaction_type"
+        ]
+      },
+      "end": "2021-10-05",
+      "operating_cash_balance": {
+        "content_type": "application/json",
+        "duplicate_rows": 0,
+        "page_row_counts": [
+          21
+        ],
+        "row_count": 21,
+        "sha256": "ae760bf2c4e36dcfa2b796e11d9611a73ce60e2ba2e8730482ec5d96244ab84d",
+        "total_count": 21,
+        "total_pages": 1,
+        "urls": [
+          "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?filter=record_date:gte:2021-09-27,record_date:lte:2021-10-05&sort=record_date,src_line_nbr&page%5Bsize%5D=1000&page%5Bnumber%5D=1"
+        ]
+      },
+      "operating_cash_balance_inspection": {
+        "account_type_labels": [
+          "Federal Reserve Account",
+          "Short-Term Cash Investments (Table V)",
+          "Supplementary Financing Program Account",
+          "Treasury General Account (TGA)"
+        ],
+        "duplicate_rows": 0,
+        "field_names": [
+          "account_type",
+          "close_today_bal",
+          "open_fiscal_year_bal",
+          "open_month_bal",
+          "open_today_bal",
+          "record_calendar_day",
+          "record_calendar_month",
+          "record_calendar_quarter",
+          "record_calendar_year",
+          "record_date",
+          "record_fiscal_quarter",
+          "record_fiscal_year",
+          "src_line_nbr",
+          "sub_table_name",
+          "table_nbr",
+          "table_nm"
+        ],
+        "issues": [],
+        "summaries": [
+          {
+            "account_labels": [
+              "Federal Reserve Account",
+              "Short-Term Cash Investments (Table V)",
+              "Supplementary Financing Program Account"
+            ],
+            "closing_field_used": "close_today_bal",
+            "closing_usd_millions": 217019.0,
+            "opening_usd_millions": 215533.0,
+            "record_date": "2021-09-27",
+            "table_i_deposits_usd_millions": null,
+            "table_i_withdrawals_usd_millions": null
+          },
+          {
+            "account_labels": [
+              "Federal Reserve Account",
+              "Short-Term Cash Investments (Table V)",
+              "Supplementary Financing Program Account"
+            ],
+            "closing_field_used": "close_today_bal",
+            "closing_usd_millions": 172920.0,
+            "opening_usd_millions": 217019.0,
+            "record_date": "2021-09-28",
+            "table_i_deposits_usd_millions": null,
+            "table_i_withdrawals_usd_millions": null
+          },
+          {
+            "account_labels": [
+              "Federal Reserve Account",
+              "Short-Term Cash Investments (Table V)",
+              "Supplementary Financing Program Account"
+            ],
+            "closing_field_used": "close_today_bal",
+            "closing_usd_millions": 173745.0,
+            "opening_usd_millions": 172920.0,
+            "record_date": "2021-09-29",
+            "table_i_deposits_usd_millions": null,
+            "table_i_withdrawals_usd_millions": null
+          },
+          {
+            "account_labels": [
+              "Federal Reserve Account",
+              "Short-Term Cash Investments (Table V)",
+              "Supplementary Financing Program Account"
+            ],
+            "closing_field_used": "close_today_bal",
+            "closing_usd_millions": 215160.0,
+            "opening_usd_millions": 173745.0,
+            "record_date": "2021-09-30",
+            "table_i_deposits_usd_millions": null,
+            "table_i_withdrawals_usd_millions": null
+          },
+          {
+            "account_labels": [
+              "Short-Term Cash Investments (Table V)",
+              "Supplementary Financing Program Account",
+              "Treasury General Account (TGA)"
+            ],
+            "closing_field_used": "close_today_bal",
+            "closing_usd_millions": 132452.0,
+            "opening_usd_millions": 215160.0,
+            "record_date": "2021-10-01",
+            "table_i_deposits_usd_millions": null,
+            "table_i_withdrawals_usd_millions": null
+          },
+          {
+            "account_labels": [
+              "Short-Term Cash Investments (Table V)",
+              "Supplementary Financing Program Account",
+              "Treasury General Account (TGA)"
+            ],
+            "closing_field_used": "close_today_bal",
+            "closing_usd_millions": 141318.0,
+            "opening_usd_millions": 132452.0,
+            "record_date": "2021-10-04",
+            "table_i_deposits_usd_millions": null,
+            "table_i_withdrawals_usd_millions": null
+          },
+          {
+            "account_labels": [
+              "Short-Term Cash Investments (Table V)",
+              "Supplementary Financing Program Account",
+              "Treasury General Account (TGA)"
+            ],
+            "closing_field_used": "close_today_bal",
+            "closing_usd_millions": 99385.0,
+            "opening_usd_millions": 141318.0,
+            "record_date": "2021-10-05",
+            "table_i_deposits_usd_millions": null,
+            "table_i_withdrawals_usd_millions": null
+          }
+        ],
+        "unique_record_dates": 7
+      },
+      "start": "2021-09-27",
+      "table_i_table_ii_reconciliation": [
+        {
+          "checks": {
+            "balance_change_vs_table_ii_net_flow": {
+              "balance_change_usd_millions": 1486.0,
+              "reconciles": true,
+              "residual_usd_millions": 0.0,
+              "rounding_tolerance_usd_millions": 79.5,
+              "table_ii_net_flow_usd_millions": 1486.0
+            }
+          },
+          "published_table_ii_totals": {},
+          "reconciles": true,
+          "record_date": "2021-09-27",
+          "table_ii_deposit_rows": 61,
+          "table_ii_deposits_usd_millions": 23955.0,
+          "table_ii_withdrawal_rows": 96,
+          "table_ii_withdrawals_usd_millions": 22469.0
+        },
+        {
+          "checks": {
+            "balance_change_vs_table_ii_net_flow": {
+              "balance_change_usd_millions": -44099.0,
+              "reconciles": true,
+              "residual_usd_millions": 3.0,
+              "rounding_tolerance_usd_millions": 78.5,
+              "table_ii_net_flow_usd_millions": -44102.0
+            }
+          },
+          "published_table_ii_totals": {},
+          "reconciles": true,
+          "record_date": "2021-09-28",
+          "table_ii_deposit_rows": 61,
+          "table_ii_deposits_usd_millions": 82227.0,
+          "table_ii_withdrawal_rows": 94,
+          "table_ii_withdrawals_usd_millions": 126329.0
+        },
+        {
+          "checks": {
+            "balance_change_vs_table_ii_net_flow": {
+              "balance_change_usd_millions": 825.0,
+              "reconciles": true,
+              "residual_usd_millions": 3.0,
+              "rounding_tolerance_usd_millions": 77.5,
+              "table_ii_net_flow_usd_millions": 822.0
+            }
+          },
+          "published_table_ii_totals": {},
+          "reconciles": true,
+          "record_date": "2021-09-29",
+          "table_ii_deposit_rows": 61,
+          "table_ii_deposits_usd_millions": 21420.0,
+          "table_ii_withdrawal_rows": 92,
+          "table_ii_withdrawals_usd_millions": 20598.0
+        },
+        {
+          "checks": {
+            "balance_change_vs_table_ii_net_flow": {
+              "balance_change_usd_millions": 41415.0,
+              "reconciles": true,
+              "residual_usd_millions": -2.0,
+              "rounding_tolerance_usd_millions": 79.0,
+              "table_ii_net_flow_usd_millions": 41417.0
+            }
+          },
+          "published_table_ii_totals": {},
+          "reconciles": true,
+          "record_date": "2021-09-30",
+          "table_ii_deposit_rows": 62,
+          "table_ii_deposits_usd_millions": 365016.0,
+          "table_ii_withdrawal_rows": 94,
+          "table_ii_withdrawals_usd_millions": 323599.0
+        },
+        {
+          "checks": {
+            "balance_change_vs_table_ii_net_flow": {
+              "balance_change_usd_millions": -82708.0,
+              "reconciles": true,
+              "residual_usd_millions": 7.0,
+              "rounding_tolerance_usd_millions": 78.5,
+              "table_ii_net_flow_usd_millions": -82715.0
+            }
+          },
+          "published_table_ii_totals": {},
+          "reconciles": true,
+          "record_date": "2021-10-01",
+          "table_ii_deposit_rows": 60,
+          "table_ii_deposits_usd_millions": 29219.0,
+          "table_ii_withdrawal_rows": 95,
+          "table_ii_withdrawals_usd_millions": 111934.0
+        },
+        {
+          "checks": {
+            "balance_change_vs_table_ii_net_flow": {
+              "balance_change_usd_millions": 8866.0,
+              "reconciles": true,
+              "residual_usd_millions": -4.0,
+              "rounding_tolerance_usd_millions": 76.5,
+              "table_ii_net_flow_usd_millions": 8870.0
+            }
+          },
+          "published_table_ii_totals": {},
+          "reconciles": true,
+          "record_date": "2021-10-04",
+          "table_ii_deposit_rows": 60,
+          "table_ii_deposits_usd_millions": 27271.0,
+          "table_ii_withdrawal_rows": 91,
+          "table_ii_withdrawals_usd_millions": 18401.0
+        },
+        {
+          "checks": {
+            "balance_change_vs_table_ii_net_flow": {
+              "balance_change_usd_millions": -41933.0,
+              "reconciles": true,
+              "residual_usd_millions": -1.0,
+              "rounding_tolerance_usd_millions": 77.5,
+              "table_ii_net_flow_usd_millions": -41932.0
+            }
+          },
+          "published_table_ii_totals": {},
+          "reconciles": true,
+          "record_date": "2021-10-05",
+          "table_ii_deposit_rows": 61,
+          "table_ii_deposits_usd_millions": 79400.0,
+          "table_ii_withdrawal_rows": 92,
+          "table_ii_withdrawals_usd_millions": 121332.0
+        }
+      ]
+    },
+    "closing_schema_transition": {
+      "deposits_withdrawals": {
+        "content_type": "application/json",
+        "duplicate_rows": 0,
+        "page_row_counts": [
+          1000,
+          185
+        ],
+        "row_count": 1185,
+        "sha256": "b58f8dfa82c147bb69b64d20fe4274dd6ec5650fe361654f2fd39e01bf71ec45",
+        "total_count": 1185,
+        "total_pages": 2,
+        "urls": [
+          "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/deposits_withdrawals_operating_cash?filter=record_date:gte:2022-04-14,record_date:lte:2022-04-22&sort=record_date,src_line_nbr&page%5Bsize%5D=1000&page%5Bnumber%5D=1",
+          "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/deposits_withdrawals_operating_cash?filter=record_date:gte:2022-04-14,record_date:lte:2022-04-22&sort=record_date,src_line_nbr&page%5Bsize%5D=1000&page%5Bnumber%5D=2"
+        ]
+      },
+      "deposits_withdrawals_inspection": {
+        "account_type_labels": [
+          "Treasury General Account (TGA)"
+        ],
+        "duplicate_rows": 0,
+        "field_names": [
+          "account_type",
+          "record_calendar_day",
+          "record_calendar_month",
+          "record_calendar_quarter",
+          "record_calendar_year",
+          "record_date",
+          "record_fiscal_quarter",
+          "record_fiscal_year",
+          "src_line_nbr",
+          "table_nbr",
+          "table_nm",
+          "transaction_catg",
+          "transaction_catg_desc",
+          "transaction_fytd_amt",
+          "transaction_mtd_amt",
+          "transaction_today_amt",
+          "transaction_type"
+        ]
+      },
+      "end": "2022-04-22",
+      "operating_cash_balance": {
+        "content_type": "application/json",
+        "duplicate_rows": 0,
+        "page_row_counts": [
+          26
+        ],
+        "row_count": 26,
+        "sha256": "fb715a7b557fa1c29b2336521f362f655e9094b16a258b68717eeb33c76c31fd",
+        "total_count": 26,
+        "total_pages": 1,
+        "urls": [
+          "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?filter=record_date:gte:2022-04-14,record_date:lte:2022-04-22&sort=record_date,src_line_nbr&page%5Bsize%5D=1000&page%5Bnumber%5D=1"
+        ]
+      },
+      "operating_cash_balance_inspection": {
+        "account_type_labels": [
+          "Short-Term Cash Investments (Table V)",
+          "Supplementary Financing Program Account",
+          "Total TGA Deposits (Table II)",
+          "Total TGA Withdrawals (Table II) (-)",
+          "Treasury General Account (TGA)",
+          "Treasury General Account (TGA) Closing Balance",
+          "Treasury General Account (TGA) Opening Balance"
+        ],
+        "duplicate_rows": 0,
+        "field_names": [
+          "account_type",
+          "close_today_bal",
+          "open_fiscal_year_bal",
+          "open_month_bal",
+          "open_today_bal",
+          "record_calendar_day",
+          "record_calendar_month",
+          "record_calendar_quarter",
+          "record_calendar_year",
+          "record_date",
+          "record_fiscal_quarter",
+          "record_fiscal_year",
+          "src_line_nbr",
+          "sub_table_name",
+          "table_nbr",
+          "table_nm"
+        ],
+        "issues": [],
+        "summaries": [
+          {
+            "account_labels": [
+              "Short-Term Cash Investments (Table V)",
+              "Supplementary Financing Program Account",
+              "Treasury General Account (TGA)"
+            ],
+            "closing_field_used": "close_today_bal",
+            "closing_usd_millions": 602292.0,
+            "opening_usd_millions": 543536.0,
+            "record_date": "2022-04-14",
+            "table_i_deposits_usd_millions": null,
+            "table_i_withdrawals_usd_millions": null
+          },
+          {
+            "account_labels": [
+              "Short-Term Cash Investments (Table V)",
+              "Supplementary Financing Program Account",
+              "Treasury General Account (TGA)"
+            ],
+            "closing_field_used": "close_today_bal",
+            "closing_usd_millions": 578473.0,
+            "opening_usd_millions": 602292.0,
+            "record_date": "2022-04-15",
+            "table_i_deposits_usd_millions": null,
+            "table_i_withdrawals_usd_millions": null
+          },
+          {
+            "account_labels": [
+              "Total TGA Deposits (Table II)",
+              "Total TGA Withdrawals (Table II) (-)",
+              "Treasury General Account (TGA) Closing Balance",
+              "Treasury General Account (TGA) Opening Balance"
+            ],
+            "closing_field_used": "open_today_bal",
+            "closing_usd_millions": 841253.0,
+            "opening_usd_millions": 578473.0,
+            "record_date": "2022-04-18",
+            "table_i_deposits_usd_millions": 284332.0,
+            "table_i_withdrawals_usd_millions": 21553.0
+          },
+          {
+            "account_labels": [
+              "Total TGA Deposits (Table II)",
+              "Total TGA Withdrawals (Table II) (-)",
+              "Treasury General Account (TGA) Closing Balance",
+              "Treasury General Account (TGA) Opening Balance"
+            ],
+            "closing_field_used": "open_today_bal",
+            "closing_usd_millions": 893351.0,
+            "opening_usd_millions": 841253.0,
+            "record_date": "2022-04-19",
+            "table_i_deposits_usd_millions": 196259.0,
+            "table_i_withdrawals_usd_millions": 144162.0
+          },
+          {
+            "account_labels": [
+              "Total TGA Deposits (Table II)",
+              "Total TGA Withdrawals (Table II) (-)",
+              "Treasury General Account (TGA) Closing Balance",
+              "Treasury General Account (TGA) Opening Balance"
+            ],
+            "closing_field_used": "open_today_bal",
+            "closing_usd_millions": 907526.0,
+            "opening_usd_millions": 893351.0,
+            "record_date": "2022-04-20",
+            "table_i_deposits_usd_millions": 62733.0,
+            "table_i_withdrawals_usd_millions": 48558.0
+          },
+          {
+            "account_labels": [
+              "Total TGA Deposits (Table II)",
+              "Total TGA Withdrawals (Table II) (-)",
+              "Treasury General Account (TGA) Closing Balance",
+              "Treasury General Account (TGA) Opening Balance"
+            ],
+            "closing_field_used": "open_today_bal",
+            "closing_usd_millions": 918877.0,
+            "opening_usd_millions": 907526.0,
+            "record_date": "2022-04-21",
+            "table_i_deposits_usd_millions": 186374.0,
+            "table_i_withdrawals_usd_millions": 175023.0
+          },
+          {
+            "account_labels": [
+              "Total TGA Deposits (Table II)",
+              "Total TGA Withdrawals (Table II) (-)",
+              "Treasury General Account (TGA) Closing Balance",
+              "Treasury General Account (TGA) Opening Balance"
+            ],
+            "closing_field_used": "open_today_bal",
+            "closing_usd_millions": 934238.0,
+            "opening_usd_millions": 918877.0,
+            "record_date": "2022-04-22",
+            "table_i_deposits_usd_millions": 37033.0,
+            "table_i_withdrawals_usd_millions": 21672.0
+          }
+        ],
+        "unique_record_dates": 7
+      },
+      "start": "2022-04-14",
+      "table_i_table_ii_reconciliation": [
+        {
+          "checks": {
+            "balance_change_vs_table_ii_net_flow": {
+              "balance_change_usd_millions": 58756.0,
+              "reconciles": true,
+              "residual_usd_millions": 3.0,
+              "rounding_tolerance_usd_millions": 83.5,
+              "table_ii_net_flow_usd_millions": 58753.0
+            }
+          },
+          "published_table_ii_totals": {},
+          "reconciles": true,
+          "record_date": "2022-04-14",
+          "table_ii_deposit_rows": 65,
+          "table_ii_deposits_usd_millions": 191782.0,
+          "table_ii_withdrawal_rows": 100,
+          "table_ii_withdrawals_usd_millions": 133029.0
+        },
+        {
+          "checks": {
+            "balance_change_vs_table_ii_net_flow": {
+              "balance_change_usd_millions": -23819.0,
+              "reconciles": true,
+              "residual_usd_millions": -2.0,
+              "rounding_tolerance_usd_millions": 86.5,
+              "table_ii_net_flow_usd_millions": -23817.0
+            }
+          },
+          "published_table_ii_totals": {},
+          "reconciles": true,
+          "record_date": "2022-04-15",
+          "table_ii_deposit_rows": 67,
+          "table_ii_deposits_usd_millions": 90560.0,
+          "table_ii_withdrawal_rows": 104,
+          "table_ii_withdrawals_usd_millions": 114377.0
+        },
+        {
+          "checks": {
+            "balance_change_vs_table_ii_net_flow": {
+              "balance_change_usd_millions": 262780.0,
+              "reconciles": true,
+              "residual_usd_millions": 6.0,
+              "rounding_tolerance_usd_millions": 83.5,
+              "table_ii_net_flow_usd_millions": 262774.0
+            },
+            "table_i_vs_table_ii_deposits": {
+              "difference_usd_millions": -1.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 33.0,
+              "table_i_usd_millions": 284332.0,
+              "table_ii_category_sum_usd_millions": 284331.0
+            },
+            "table_i_vs_table_ii_withdrawals": {
+              "difference_usd_millions": 4.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 51.5,
+              "table_i_usd_millions": 21553.0,
+              "table_ii_category_sum_usd_millions": 21557.0
+            }
+          },
+          "published_table_ii_totals": {
+            "deposits": 164773.0,
+            "withdrawals": 20040.0
+          },
+          "reconciles": true,
+          "record_date": "2022-04-18",
+          "table_ii_deposit_rows": 64,
+          "table_ii_deposits_usd_millions": 284331.0,
+          "table_ii_withdrawal_rows": 101,
+          "table_ii_withdrawals_usd_millions": 21557.0
+        },
+        {
+          "checks": {
+            "balance_change_vs_table_ii_net_flow": {
+              "balance_change_usd_millions": 52098.0,
+              "reconciles": true,
+              "residual_usd_millions": 1.0,
+              "rounding_tolerance_usd_millions": 83.0,
+              "table_ii_net_flow_usd_millions": 52097.0
+            },
+            "table_i_vs_table_ii_deposits": {
+              "difference_usd_millions": -1.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 33.0,
+              "table_i_usd_millions": 196259.0,
+              "table_ii_category_sum_usd_millions": 196258.0
+            },
+            "table_i_vs_table_ii_withdrawals": {
+              "difference_usd_millions": -1.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 51.0,
+              "table_i_usd_millions": 144162.0,
+              "table_ii_category_sum_usd_millions": 144161.0
+            }
+          },
+          "published_table_ii_totals": {
+            "deposits": 91978.0,
+            "withdrawals": 15425.0
+          },
+          "reconciles": true,
+          "record_date": "2022-04-19",
+          "table_ii_deposit_rows": 64,
+          "table_ii_deposits_usd_millions": 196258.0,
+          "table_ii_withdrawal_rows": 100,
+          "table_ii_withdrawals_usd_millions": 144161.0
+        },
+        {
+          "checks": {
+            "balance_change_vs_table_ii_net_flow": {
+              "balance_change_usd_millions": 14175.0,
+              "reconciles": true,
+              "residual_usd_millions": 0.0,
+              "rounding_tolerance_usd_millions": 83.5,
+              "table_ii_net_flow_usd_millions": 14175.0
+            },
+            "table_i_vs_table_ii_deposits": {
+              "difference_usd_millions": 2.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 33.5,
+              "table_i_usd_millions": 62733.0,
+              "table_ii_category_sum_usd_millions": 62735.0
+            },
+            "table_i_vs_table_ii_withdrawals": {
+              "difference_usd_millions": 2.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 51.0,
+              "table_i_usd_millions": 48558.0,
+              "table_ii_category_sum_usd_millions": 48560.0
+            }
+          },
+          "published_table_ii_totals": {
+            "deposits": 60683.0,
+            "withdrawals": 47137.0
+          },
+          "reconciles": true,
+          "record_date": "2022-04-20",
+          "table_ii_deposit_rows": 65,
+          "table_ii_deposits_usd_millions": 62735.0,
+          "table_ii_withdrawal_rows": 100,
+          "table_ii_withdrawals_usd_millions": 48560.0
+        },
+        {
+          "checks": {
+            "balance_change_vs_table_ii_net_flow": {
+              "balance_change_usd_millions": 11351.0,
+              "reconciles": true,
+              "residual_usd_millions": 3.0,
+              "rounding_tolerance_usd_millions": 84.0,
+              "table_ii_net_flow_usd_millions": 11348.0
+            },
+            "table_i_vs_table_ii_deposits": {
+              "difference_usd_millions": -3.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 33.5,
+              "table_i_usd_millions": 186374.0,
+              "table_ii_category_sum_usd_millions": 186371.0
+            },
+            "table_i_vs_table_ii_withdrawals": {
+              "difference_usd_millions": 0.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 51.5,
+              "table_i_usd_millions": 175023.0,
+              "table_ii_category_sum_usd_millions": 175023.0
+            }
+          },
+          "published_table_ii_totals": {
+            "deposits": 28367.0,
+            "withdrawals": 15654.0
+          },
+          "reconciles": true,
+          "record_date": "2022-04-21",
+          "table_ii_deposit_rows": 65,
+          "table_ii_deposits_usd_millions": 186371.0,
+          "table_ii_withdrawal_rows": 101,
+          "table_ii_withdrawals_usd_millions": 175023.0
+        },
+        {
+          "checks": {
+            "balance_change_vs_table_ii_net_flow": {
+              "balance_change_usd_millions": 15361.0,
+              "reconciles": true,
+              "residual_usd_millions": -1.0,
+              "rounding_tolerance_usd_millions": 83.5,
+              "table_ii_net_flow_usd_millions": 15362.0
+            },
+            "table_i_vs_table_ii_deposits": {
+              "difference_usd_millions": -1.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 33.5,
+              "table_i_usd_millions": 37033.0,
+              "table_ii_category_sum_usd_millions": 37032.0
+            },
+            "table_i_vs_table_ii_withdrawals": {
+              "difference_usd_millions": -2.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 51.0,
+              "table_i_usd_millions": 21672.0,
+              "table_ii_category_sum_usd_millions": 21670.0
+            }
+          },
+          "published_table_ii_totals": {
+            "deposits": 35439.0,
+            "withdrawals": 19838.0
+          },
+          "reconciles": true,
+          "record_date": "2022-04-22",
+          "table_ii_deposit_rows": 65,
+          "table_ii_deposits_usd_millions": 37032.0,
+          "table_ii_withdrawal_rows": 100,
+          "table_ii_withdrawals_usd_millions": 21670.0
+        }
+      ]
+    },
+    "recent": {
+      "deposits_withdrawals": {
+        "content_type": "application/json",
+        "duplicate_rows": 0,
+        "page_row_counts": [
+          1000,
+          440
+        ],
+        "row_count": 1440,
+        "sha256": "b67c808c8fb7f819bfa69c8ce503c2172fec5d20600d40ffa66d31b527859947",
+        "total_count": 1440,
+        "total_pages": 2,
+        "urls": [
+          "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/deposits_withdrawals_operating_cash?filter=record_date:gte:2026-11-15,record_date:lte:2026-11-29&sort=record_date,src_line_nbr&page%5Bsize%5D=1000&page%5Bnumber%5D=1",
+          "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/deposits_withdrawals_operating_cash?filter=record_date:gte:2026-11-15,record_date:lte:2026-11-29&sort=record_date,src_line_nbr&page%5Bsize%5D=1000&page%5Bnumber%5D=2"
+        ]
+      },
+      "deposits_withdrawals_inspection": {
+        "account_type_labels": [
+          "Treasury General Account (TGA)"
+        ],
+        "duplicate_rows": 0,
+        "field_names": [
+          "account_type",
+          "record_calendar_day",
+          "record_calendar_month",
+          "record_calendar_quarter",
+          "record_calendar_year",
+          "record_date",
+          "record_fiscal_quarter",
+          "record_fiscal_year",
+          "src_line_nbr",
+          "table_nbr",
+          "table_nm",
+          "transaction_catg",
+          "transaction_catg_desc",
+          "transaction_fytd_amt",
+          "transaction_mtd_amt",
+          "transaction_today_amt",
+          "transaction_type"
+        ]
+      },
+      "end": "2026-11-29",
+      "operating_cash_balance": {
+        "content_type": "application/json",
+        "duplicate_rows": 0,
+        "page_row_counts": [
+          32
+        ],
+        "row_count": 32,
+        "sha256": "5304eb3403aa02fff11aeaba754165b5e1c14793b5696054fce1be256fdadb4c",
+        "total_count": 32,
+        "total_pages": 1,
+        "urls": [
+          "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance?filter=record_date:gte:2026-11-15,record_date:lte:2026-11-29&sort=record_date,src_line_nbr&page%5Bsize%5D=1000&page%5Bnumber%5D=1"
+        ]
+      },
+      "operating_cash_balance_inspection": {
+        "account_type_labels": [
+          "Total TGA Deposits (Table II)",
+          "Total TGA Withdrawals (Table II) (-)",
+          "Treasury General Account (TGA) Closing Balance",
+          "Treasury General Account (TGA) Opening Balance"
+        ],
+        "duplicate_rows": 0,
+        "field_names": [
+          "account_type",
+          "close_today_bal",
+          "open_fiscal_year_bal",
+          "open_month_bal",
+          "open_today_bal",
+          "record_calendar_day",
+          "record_calendar_month",
+          "record_calendar_quarter",
+          "record_calendar_year",
+          "record_date",
+          "record_fiscal_quarter",
+          "record_fiscal_year",
+          "src_line_nbr",
+          "sub_table_name",
+          "table_nbr",
+          "table_nm"
+        ],
+        "issues": [],
+        "summaries": [
+          {
+            "account_labels": [
+              "Total TGA Deposits (Table II)",
+              "Total TGA Withdrawals (Table II) (-)",
+              "Treasury General Account (TGA) Closing Balance",
+              "Treasury General Account (TGA) Opening Balance"
+            ],
+            "closing_field_used": "open_today_bal",
+            "closing_usd_millions": 895774.0,
+            "opening_usd_millions": 924618.0,
+            "record_date": "2026-11-16",
+            "table_i_deposits_usd_millions": 199975.0,
+            "table_i_withdrawals_usd_millions": 228819.0
+          },
+          {
+            "account_labels": [
+              "Total TGA Deposits (Table II)",
+              "Total TGA Withdrawals (Table II) (-)",
+              "Treasury General Account (TGA) Closing Balance",
+              "Treasury General Account (TGA) Opening Balance"
+            ],
+            "closing_field_used": "open_today_bal",
+            "closing_usd_millions": 921222.0,
+            "opening_usd_millions": 895774.0,
+            "record_date": "2026-11-17",
+            "table_i_deposits_usd_millions": 332600.0,
+            "table_i_withdrawals_usd_millions": 307152.0
+          },
+          {
+            "account_labels": [
+              "Total TGA Deposits (Table II)",
+              "Total TGA Withdrawals (Table II) (-)",
+              "Treasury General Account (TGA) Closing Balance",
+              "Treasury General Account (TGA) Opening Balance"
+            ],
+            "closing_field_used": "open_today_bal",
+            "closing_usd_millions": 892310.0,
+            "opening_usd_millions": 921222.0,
+            "record_date": "2026-11-18",
+            "table_i_deposits_usd_millions": 22093.0,
+            "table_i_withdrawals_usd_millions": 51006.0
+          },
+          {
+            "account_labels": [
+              "Total TGA Deposits (Table II)",
+              "Total TGA Withdrawals (Table II) (-)",
+              "Treasury General Account (TGA) Closing Balance",
+              "Treasury General Account (TGA) Opening Balance"
+            ],
+            "closing_field_used": "open_today_bal",
+            "closing_usd_millions": 891223.0,
+            "opening_usd_millions": 892310.0,
+            "record_date": "2026-11-19",
+            "table_i_deposits_usd_millions": 303648.0,
+            "table_i_withdrawals_usd_millions": 304735.0
+          },
+          {
+            "account_labels": [
+              "Total TGA Deposits (Table II)",
+              "Total TGA Withdrawals (Table II) (-)",
+              "Treasury General Account (TGA) Closing Balance",
+              "Treasury General Account (TGA) Opening Balance"
+            ],
+            "closing_field_used": "open_today_bal",
+            "closing_usd_millions": 880764.0,
+            "opening_usd_millions": 891223.0,
+            "record_date": "2026-11-20",
+            "table_i_deposits_usd_millions": 21981.0,
+            "table_i_withdrawals_usd_millions": 32440.0
+          },
+          {
+            "account_labels": [
+              "Total TGA Deposits (Table II)",
+              "Total TGA Withdrawals (Table II) (-)",
+              "Treasury General Account (TGA) Closing Balance",
+              "Treasury General Account (TGA) Opening Balance"
+            ],
+            "closing_field_used": "open_today_bal",
+            "closing_usd_millions": 898796.0,
+            "opening_usd_millions": 880764.0,
+            "record_date": "2026-11-23",
+            "table_i_deposits_usd_millions": 35919.0,
+            "table_i_withdrawals_usd_millions": 17888.0
+          },
+          {
+            "account_labels": [
+              "Total TGA Deposits (Table II)",
+              "Total TGA Withdrawals (Table II) (-)",
+              "Treasury General Account (TGA) Closing Balance",
+              "Treasury General Account (TGA) Opening Balance"
+            ],
+            "closing_field_used": "open_today_bal",
+            "closing_usd_millions": 958390.0,
+            "opening_usd_millions": 898796.0,
+            "record_date": "2026-11-24",
+            "table_i_deposits_usd_millions": 368494.0,
+            "table_i_withdrawals_usd_millions": 308899.0
+          },
+          {
+            "account_labels": [
+              "Total TGA Deposits (Table II)",
+              "Total TGA Withdrawals (Table II) (-)",
+              "Treasury General Account (TGA) Closing Balance",
+              "Treasury General Account (TGA) Opening Balance"
+            ],
+            "closing_field_used": "open_today_bal",
+            "closing_usd_millions": 923563.0,
+            "opening_usd_millions": 958390.0,
+            "record_date": "2026-11-25",
+            "table_i_deposits_usd_millions": 22637.0,
+            "table_i_withdrawals_usd_millions": 57464.0
+          }
+        ],
+        "unique_record_dates": 8
+      },
+      "start": "2026-11-15",
+      "table_i_table_ii_reconciliation": [
+        {
+          "checks": {
+            "balance_change_vs_table_ii_net_flow": {
+              "balance_change_usd_millions": -28844.0,
+              "reconciles": true,
+              "residual_usd_millions": 2.0,
+              "rounding_tolerance_usd_millions": 90.0,
+              "table_ii_net_flow_usd_millions": -28846.0
+            },
+            "table_i_vs_table_ii_deposits": {
+              "difference_usd_millions": -2.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 40.0,
+              "table_i_usd_millions": 199975.0,
+              "table_ii_category_sum_usd_millions": 199973.0
+            },
+            "table_i_vs_table_ii_withdrawals": {
+              "difference_usd_millions": 0.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 51.0,
+              "table_i_usd_millions": 228819.0,
+              "table_ii_category_sum_usd_millions": 228819.0
+            }
+          },
+          "published_table_ii_totals": {},
+          "reconciles": true,
+          "record_date": "2026-11-16",
+          "table_ii_deposit_rows": 78,
+          "table_ii_deposits_usd_millions": 199973.0,
+          "table_ii_withdrawal_rows": 100,
+          "table_ii_withdrawals_usd_millions": 228819.0
+        },
+        {
+          "checks": {
+            "balance_change_vs_table_ii_net_flow": {
+              "balance_change_usd_millions": 25448.0,
+              "reconciles": true,
+              "residual_usd_millions": -1.0,
+              "rounding_tolerance_usd_millions": 90.0,
+              "table_ii_net_flow_usd_millions": 25449.0
+            },
+            "table_i_vs_table_ii_deposits": {
+              "difference_usd_millions": -3.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 40.0,
+              "table_i_usd_millions": 332600.0,
+              "table_ii_category_sum_usd_millions": 332597.0
+            },
+            "table_i_vs_table_ii_withdrawals": {
+              "difference_usd_millions": -4.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 51.0,
+              "table_i_usd_millions": 307152.0,
+              "table_ii_category_sum_usd_millions": 307148.0
+            }
+          },
+          "published_table_ii_totals": {},
+          "reconciles": true,
+          "record_date": "2026-11-17",
+          "table_ii_deposit_rows": 78,
+          "table_ii_deposits_usd_millions": 332597.0,
+          "table_ii_withdrawal_rows": 100,
+          "table_ii_withdrawals_usd_millions": 307148.0
+        },
+        {
+          "checks": {
+            "balance_change_vs_table_ii_net_flow": {
+              "balance_change_usd_millions": -28912.0,
+              "reconciles": true,
+              "residual_usd_millions": 5.0,
+              "rounding_tolerance_usd_millions": 90.0,
+              "table_ii_net_flow_usd_millions": -28917.0
+            },
+            "table_i_vs_table_ii_deposits": {
+              "difference_usd_millions": -1.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 40.0,
+              "table_i_usd_millions": 22093.0,
+              "table_ii_category_sum_usd_millions": 22092.0
+            },
+            "table_i_vs_table_ii_withdrawals": {
+              "difference_usd_millions": 3.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 51.0,
+              "table_i_usd_millions": 51006.0,
+              "table_ii_category_sum_usd_millions": 51009.0
+            }
+          },
+          "published_table_ii_totals": {},
+          "reconciles": true,
+          "record_date": "2026-11-18",
+          "table_ii_deposit_rows": 78,
+          "table_ii_deposits_usd_millions": 22092.0,
+          "table_ii_withdrawal_rows": 100,
+          "table_ii_withdrawals_usd_millions": 51009.0
+        },
+        {
+          "checks": {
+            "balance_change_vs_table_ii_net_flow": {
+              "balance_change_usd_millions": -1087.0,
+              "reconciles": true,
+              "residual_usd_millions": 3.0,
+              "rounding_tolerance_usd_millions": 90.0,
+              "table_ii_net_flow_usd_millions": -1090.0
+            },
+            "table_i_vs_table_ii_deposits": {
+              "difference_usd_millions": 0.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 40.0,
+              "table_i_usd_millions": 303648.0,
+              "table_ii_category_sum_usd_millions": 303648.0
+            },
+            "table_i_vs_table_ii_withdrawals": {
+              "difference_usd_millions": 3.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 51.0,
+              "table_i_usd_millions": 304735.0,
+              "table_ii_category_sum_usd_millions": 304738.0
+            }
+          },
+          "published_table_ii_totals": {},
+          "reconciles": true,
+          "record_date": "2026-11-19",
+          "table_ii_deposit_rows": 78,
+          "table_ii_deposits_usd_millions": 303648.0,
+          "table_ii_withdrawal_rows": 100,
+          "table_ii_withdrawals_usd_millions": 304738.0
+        },
+        {
+          "checks": {
+            "balance_change_vs_table_ii_net_flow": {
+              "balance_change_usd_millions": -10459.0,
+              "reconciles": true,
+              "residual_usd_millions": -2.0,
+              "rounding_tolerance_usd_millions": 90.0,
+              "table_ii_net_flow_usd_millions": -10457.0
+            },
+            "table_i_vs_table_ii_deposits": {
+              "difference_usd_millions": -2.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 40.0,
+              "table_i_usd_millions": 21981.0,
+              "table_ii_category_sum_usd_millions": 21979.0
+            },
+            "table_i_vs_table_ii_withdrawals": {
+              "difference_usd_millions": -4.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 51.0,
+              "table_i_usd_millions": 32440.0,
+              "table_ii_category_sum_usd_millions": 32436.0
+            }
+          },
+          "published_table_ii_totals": {},
+          "reconciles": true,
+          "record_date": "2026-11-20",
+          "table_ii_deposit_rows": 78,
+          "table_ii_deposits_usd_millions": 21979.0,
+          "table_ii_withdrawal_rows": 100,
+          "table_ii_withdrawals_usd_millions": 32436.0
+        },
+        {
+          "checks": {
+            "balance_change_vs_table_ii_net_flow": {
+              "balance_change_usd_millions": 18032.0,
+              "reconciles": true,
+              "residual_usd_millions": 4.0,
+              "rounding_tolerance_usd_millions": 90.0,
+              "table_ii_net_flow_usd_millions": 18028.0
+            },
+            "table_i_vs_table_ii_deposits": {
+              "difference_usd_millions": -1.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 40.0,
+              "table_i_usd_millions": 35919.0,
+              "table_ii_category_sum_usd_millions": 35918.0
+            },
+            "table_i_vs_table_ii_withdrawals": {
+              "difference_usd_millions": 2.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 51.0,
+              "table_i_usd_millions": 17888.0,
+              "table_ii_category_sum_usd_millions": 17890.0
+            }
+          },
+          "published_table_ii_totals": {},
+          "reconciles": true,
+          "record_date": "2026-11-23",
+          "table_ii_deposit_rows": 78,
+          "table_ii_deposits_usd_millions": 35918.0,
+          "table_ii_withdrawal_rows": 100,
+          "table_ii_withdrawals_usd_millions": 17890.0
+        },
+        {
+          "checks": {
+            "balance_change_vs_table_ii_net_flow": {
+              "balance_change_usd_millions": 59594.0,
+              "reconciles": true,
+              "residual_usd_millions": -6.0,
+              "rounding_tolerance_usd_millions": 90.0,
+              "table_ii_net_flow_usd_millions": 59600.0
+            },
+            "table_i_vs_table_ii_deposits": {
+              "difference_usd_millions": 0.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 40.0,
+              "table_i_usd_millions": 368494.0,
+              "table_ii_category_sum_usd_millions": 368494.0
+            },
+            "table_i_vs_table_ii_withdrawals": {
+              "difference_usd_millions": -5.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 51.0,
+              "table_i_usd_millions": 308899.0,
+              "table_ii_category_sum_usd_millions": 308894.0
+            }
+          },
+          "published_table_ii_totals": {},
+          "reconciles": true,
+          "record_date": "2026-11-24",
+          "table_ii_deposit_rows": 78,
+          "table_ii_deposits_usd_millions": 368494.0,
+          "table_ii_withdrawal_rows": 100,
+          "table_ii_withdrawals_usd_millions": 308894.0
+        },
+        {
+          "checks": {
+            "balance_change_vs_table_ii_net_flow": {
+              "balance_change_usd_millions": -34827.0,
+              "reconciles": true,
+              "residual_usd_millions": -4.0,
+              "rounding_tolerance_usd_millions": 90.0,
+              "table_ii_net_flow_usd_millions": -34823.0
+            },
+            "table_i_vs_table_ii_deposits": {
+              "difference_usd_millions": 0.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 40.0,
+              "table_i_usd_millions": 22637.0,
+              "table_ii_category_sum_usd_millions": 22637.0
+            },
+            "table_i_vs_table_ii_withdrawals": {
+              "difference_usd_millions": -4.0,
+              "reconciles": true,
+              "rounding_tolerance_usd_millions": 51.0,
+              "table_i_usd_millions": 57464.0,
+              "table_ii_category_sum_usd_millions": 57460.0
+            }
+          },
+          "published_table_ii_totals": {},
+          "reconciles": true,
+          "record_date": "2026-11-25",
+          "table_ii_deposit_rows": 78,
+          "table_ii_deposits_usd_millions": 22637.0,
+          "table_ii_withdrawal_rows": 100,
+          "table_ii_withdrawals_usd_millions": 57460.0
+        }
+      ]
+    }
+  },
+  "workflow_run_attempt": 1,
+  "workflow_run_id": 46220556284
+}
