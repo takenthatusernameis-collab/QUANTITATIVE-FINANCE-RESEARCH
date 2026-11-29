@@ -467,6 +467,40 @@ jobs:
           fi
           printf '| OFR Primary Dealer Statistics preliminary dataset | %s | %s |\\n' "$ofr_code" "$ofr_result" | tee -a "$summary"
           printf '\\nOFR source discovery detail:\\n%s\\n' "$ofr_detail" >> "$summary"
+          # Resolve official mnemonic descriptions separately: the dataset
+          # endpoint contains values keyed by mnemonic, while this metadata
+          # endpoint supplies the human-readable series names.
+          ofr_meta_url="https://data.financialresearch.gov/v1/metadata/mnemonics?dataset=nypd"
+          ofr_meta_file="$RUNNER_TEMP/ofr-nypd-mnemonics.json"
+          ofr_meta_code="$(curl --http1.1 --compressed --location --silent --show-error --connect-timeout 8 --max-time 30 --output "$ofr_meta_file" --write-out '%{http_code}' --user-agent 'QFR-OFR-metadata-probe' "$ofr_meta_url" 2>"$RUNNER_TEMP/ofr-meta-curl-error.log" || true)"
+          if [[ "$ofr_meta_code" == "200" ]] && python - "$ofr_meta_file" >"$RUNNER_TEMP/ofr-meta-parse.txt" <<'PY'
+          import json
+          import sys
+
+          payload = json.load(open(sys.argv[1], encoding="utf-8"))
+          if not isinstance(payload, list) or not payload:
+              raise SystemExit("OFR mnemonic endpoint did not return a non-empty list")
+          matches = [
+              row for row in payload
+              if "net position" in str(row.get("series_name", "")).lower()
+              and ("treasury" in str(row.get("series_name", "")).lower()
+                   or "government" in str(row.get("series_name", "")).lower())
+          ]
+          if not matches:
+              raise SystemExit(f"no Treasury net-position series among {len(payload)} NYPD mnemonics")
+          for row in matches:
+              print(f"{row.get('mnemonic')} | {row.get('series_name')}")
+          print(f"total_nypd_mnemonics={len(payload)}; matching_net_position_series={len(matches)}")
+          PY
+          then
+            ofr_meta_result="PASS"
+            ofr_meta_detail="$(cat "$RUNNER_TEMP/ofr-meta-parse.txt")"
+          else
+            ofr_meta_result="UNAVAILABLE_OR_INVALID"
+            ofr_meta_detail="$(sed -n '1,3p' "$RUNNER_TEMP/ofr-meta-curl-error.log" 2>/dev/null || true)"
+          fi
+          printf '| OFR Primary Dealer mnemonic metadata | %s | %s |\\n' "$ofr_meta_code" "$ofr_meta_result" | tee -a "$summary"
+          printf '\\nOFR mnemonic detail:\\n%s\\n' "$ofr_meta_detail" >> "$summary"
 
           # Verify the exact official daily Fama/French market-factor archive.
           # The market return is Mkt-RF + RF; the archive is reconstructed by
