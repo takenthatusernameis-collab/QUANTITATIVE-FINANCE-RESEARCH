@@ -45,7 +45,7 @@ def is_trf_participant(name: str) -> bool:
     upper = str(name or "").strip().upper()
     if "TRF" in upper:
         return True
-    match = re.search(r"\\(([A-Z]{1,2})\\)\\s*$", upper)
+    match = re.search(r"\(([A-Z]{1,2})\)\s*$", upper)
     return bool(match and match.group(1) in LEGACY_TRF_CODES)
 
 
@@ -165,7 +165,7 @@ def parse_year_csv(body: bytes, year: int) -> tuple[dict, list[dict]]:
         if total <= 0:
             continue
         trf_total = sum(value for name, value in centers.items() if is_trf_participant(name))
-        exchange_values = [value for name, value in centers.items() if "TRF" not in name.upper()]
+        exchange_values = [value for name, value in centers.items() if not is_trf_participant(name)]
         exchange_total = sum(exchange_values)
         participant_counts.append(len(centers))
         feature_rows.append({
