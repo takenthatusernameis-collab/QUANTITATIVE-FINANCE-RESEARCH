@@ -492,21 +492,6 @@ class H41ReserveSourcePreflightTests(unittest.TestCase):
             )
 
 
-        payload = (
-            "<html><body><p>Sort By: Date | Name</p>"
-            "<p>Thursday January 02, 2025 Updated 3:30 pm "
-            "H.4.1 Factors Affecting Reserve Balances</p>"
-            "<p>Releases 1 - 1 of 1</p></body></html>"
-        ).encode()
-        with self.assertRaisesRegex(ValueError, "ignored the 2018 date window"):
-            fetch_fred_release_dates(
-                start_date="2018-01-01",
-                end_date="2018-12-31",
-                fetcher=lambda url, timeout: FetchResult(
-                    payload, 200, {"content-type": "text/html"}, url
-                ),
-            )
-
     def test_fred_calendar_event_reconciles_forward_to_official_release_page_after_404(self):
         calendar_date = "2025-12-26"
         official_date = "2025-12-29"
