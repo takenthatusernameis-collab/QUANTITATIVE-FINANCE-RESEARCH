@@ -631,6 +631,145 @@ class H41ReserveSourcePreflightTests(unittest.TestCase):
         )
 
 
+    def test_full_history_pdf_crosschecks_archive_slug_and_revised_release_pages(self):
+        index_url = "https://www.federalreserve.gov/releases/h41/default.htm"
+        alfred_base = "https://alfred.stlouisfed.org/releases/calendar"
+        alfred_payloads = {
+            "2019": (
+                "<html><body><p>Sort By: Date | Name</p>"
+                "<p>Thursday November 21, 2019 Updated 3:30 pm H.4.1 Factors Affecting Reserve Balances</p>"
+                "<p>Friday November 29, 2019 Updated 3:30 pm H.4.1 Factors Affecting Reserve Balances</p>"
+                "<p>Thursday December 05, 2019 Updated 3:30 pm H.4.1 Factors Affecting Reserve Balances</p>"
+                "<p>Releases 1 - 3 of 3</p></body></html>"
+            ).encode(),
+            "2020": (
+                "<html><body><p>Sort By: Date | Name</p>"
+                "<p>Thursday May 07, 2020 Updated 3:30 pm H.4.1 Factors Affecting Reserve Balances</p>"
+                "<p>Thursday May 14, 2020 Updated 3:30 pm H.4.1 Factors Affecting Reserve Balances</p>"
+                "<p>Thursday May 21, 2020 Updated 3:30 pm H.4.1 Factors Affecting Reserve Balances</p>"
+                "<p>Releases 1 - 3 of 3</p></body></html>"
+            ).encode(),
+        }
+        official_index = b"<html><body><p>Last Update: November 27, 2026</p></body></html>"
+
+        def make_html(release_label, week_ended, for_release=None, revision_note=None):
+            html = FIXTURE_HTML.replace(
+                b"Thursday, January 6, 2022",
+                release_label.encode(),
+            ).replace(b"Jan 5, 2022", week_ended.encode())
+            if for_release:
+                extra = f"<p>For Release at 4:30 P.M. Eastern time {for_release}</p>"
+                if revision_note:
+                    extra += f"<p>Note: The cover note was revised on {revision_note}, to provide clarification.</p>"
+                html = html.replace(
+                    b"<h2>1. Factors Affecting Reserve Balances",
+                    extra.encode() + b"<h2>1. Factors Affecting Reserve Balances",
+                )
+            return html
+
+        pages = {
+            "20191121": (
+                make_html("Thursday, November 21, 2019", "Nov 20, 2019"),
+                b"%PDF-20191121",
+                "Nov 20, 2019",
+            ),
+            "20191128": (
+                make_html("Friday, November 29, 2019", "Nov 27, 2019"),
+                b"%PDF-20191128",
+                "Nov 27, 2019",
+            ),
+            "20191205": (
+                make_html("Thursday, December 5, 2019", "Dec 4, 2019"),
+                b"%PDF-20191205",
+                "Dec 4, 2019",
+            ),
+            "20200507": (
+                make_html("Thursday, May 7, 2020", "May 6, 2020"),
+                b"%PDF-20200507",
+                "May 6, 2020",
+            ),
+            "20200514": (
+                make_html(
+                    "Friday, May 15, 2020",
+                    "May 13, 2020",
+                    for_release="May 14, 2020",
+                    revision_note="May 15, 2020",
+                ),
+                b"%PDF-20200514",
+                "May 13, 2020",
+            ),
+            "20200521": (
+                make_html("Thursday, May 21, 2020", "May 20, 2020"),
+                b"%PDF-20200521",
+                "May 20, 2020",
+            ),
+        }
+
+        def fake_fetch(url, timeout):
+            if url == index_url:
+                return FetchResult(official_index, 200, {"content-type": "text/html"}, url)
+            if url.startswith(alfred_base):
+                year = parse_qs(urlparse(url).query).get("y", [None])[0]
+                self.assertIn(year, alfred_payloads)
+                return FetchResult(alfred_payloads[year], 200, {"content-type": "text/html"}, url)
+            match = re.search(r"/h41/(\d{8})/", url)
+            if not match:
+                self.fail(f"unexpected H.4.1 URL: {url}")
+            slug = match.group(1)
+            if slug == "20191129":
+                raise HTTPError(url, 404, "Not Found", None, None)
+            if slug not in pages:
+                self.fail(f"unexpected archive URL date: {slug}")
+            html, pdf, _ = pages[slug]
+            if url.endswith("/h41.pdf"):
+                return FetchResult(pdf, 200, {"content-type": "application/pdf"}, url)
+            return FetchResult(html, 200, {"content-type": "text/html"}, url)
+
+        def fake_pdf_text(payload):
+            for _, pdf, week_ended in pages.values():
+                if payload == pdf:
+                    return FIXTURE_PDF_TEXT.replace("Jan 5, 2022", week_ended)
+            self.fail(f"unexpected PDF payload: {payload!r}")
+
+        with tempfile.TemporaryDirectory() as directory:
+            result = run_full_history_preflight(
+                output_path=Path(directory) / "anomalous-pdf-crosschecks.json",
+                run_id="54327",
+                source_sha="d" * 40,
+                source_comment_id="123456792",
+                source_control_pr="15",
+                source_actor="takenthatusernameis-collab",
+                github_sha="d" * 40,
+                start_date="2019-11-21",
+                fetcher=fake_fetch,
+                pdf_text_extractor=fake_pdf_text,
+                now=datetime(2020, 5, 21, 18, 0, tzinfo=timezone.utc),
+            )
+
+        self.assertEqual(result["execution_status"], "COMPLETED")
+        self.assertEqual(result["source_acceptance"], "NOT_ACCEPTED")
+        self.assertEqual(result["release_summary"]["requested_releases"], 6)
+        self.assertEqual(result["release_summary"]["parsed_releases"], 6)
+        self.assertEqual(result["release_summary"]["pdf_crosscheck_count"], 6)
+        self.assertEqual(result["release_summary"]["calendar_archive_url_offset_count"], 1)
+        self.assertEqual(result["release_summary"]["calendar_shifted_release_count"], 0)
+        pdf_by_date = {item["release_date"]: item for item in result["pdf_crosschecks"]}
+        self.assertEqual(
+            pdf_by_date["2019-11-29"]["archive_pdf_url"],
+            "https://www.federalreserve.gov/releases/h41/20191128/h41.pdf",
+        )
+        self.assertEqual(
+            pdf_by_date["2020-05-14"]["archive_pdf_url"],
+            "https://www.federalreserve.gov/releases/h41/20200514/h41.pdf",
+        )
+        self.assertEqual(pdf_by_date["2020-05-14"]["pdf_crosscheck"]["matched_fields"], 6)
+        self.assertTrue(
+            next(item for item in result["release_pages"] if item["release_date"] == "2020-05-14")[
+                "header_date_differs_from_for_release_at"
+            ]
+        )
+
+
     def test_alfred_calendar_event_reconciles_forward_to_official_release_page_after_404(self):
         calendar_date = "2025-12-26"
         official_date = "2025-12-29"
