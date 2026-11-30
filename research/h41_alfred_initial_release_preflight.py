@@ -478,19 +478,24 @@ def reconcile(rows: list[dict], manifest: dict, periods: list[dict]) -> dict:
     }
 
 
-def latest_available_vintage_date(vintage_dates: list[str], as_of_date: date) -> str:
-    """Choose the latest vintage option available by the preflight date."""
-    eligible = []
+def eligible_vintage_dates(vintage_dates: list[str], as_of_date: date) -> list[str]:
+    """Return every unique valid ALFRED vintage date available by the as-of date."""
+    eligible = set()
     for value in vintage_dates:
         try:
             candidate = date.fromisoformat(value)
         except ValueError:
             continue
         if candidate <= as_of_date:
-            eligible.append(candidate)
+            eligible.add(candidate)
     if not eligible:
         raise ValueError(f"ALFRED exposed no valid vintage date on or before {as_of_date.isoformat()}")
-    return max(eligible).isoformat()
+    return [value.isoformat() for value in sorted(eligible)]
+
+
+def latest_available_vintage_date(vintage_dates: list[str], as_of_date: date) -> str:
+    """Choose the latest vintage option available by the preflight date."""
+    return eligible_vintage_dates(vintage_dates, as_of_date)[-1]
 
 
 def run_preflight(*, output_path, download_output_path, run_id, source_sha, source_comment_id, source_control_pr, source_actor, github_sha, manifest_path=SOURCE_MANIFEST, fetcher: Callable = fetch_request, now=None) -> dict:
@@ -536,18 +541,31 @@ def run_preflight(*, output_path, download_output_path, run_id, source_sha, sour
         periods = parse_units(series_response.body)
 
         params = dict(form["params"])
-        selected_vintage_date = latest_available_vintage_date(
+        selected_vintage_dates = eligible_vintage_dates(
             form["available_vintage_dates"], current_time_utc.date()
         )
-        params["form[entered_vintage_dates]"] = selected_vintage_date
+        # Output type 4 is scoped to the selected vintage dates: selecting only
+        # the latest date returns only the observations first released on that
+        # date. Select every available date so the response can cover the full
+        # initial-release history, then let the pinned H.4.1 crosswalk verify it.
+        params["form[selected_vintage_dates][]"] = selected_vintage_dates
+        params.setdefault("form[entered_vintage_dates]", "")
+        selected_vintage_dates_sha256 = hashlib.sha256(
+            "\n".join(selected_vintage_dates).encode("utf-8")
+        ).hexdigest()
         form["selected_controls"].append({
-            "name": "form[entered_vintage_dates]",
-            "value": selected_vintage_date,
-            "label": "Latest available vintage date",
+            "name": "form[selected_vintage_dates][]",
+            "value_count": len(selected_vintage_dates),
+            "value_sha256": selected_vintage_dates_sha256,
+            "label": "All available vintage dates through preflight date",
         })
         result["download_request_probe"] = {
             "method": form["method"],
-            "selected_vintage_date": selected_vintage_date,
+            "selected_vintage_date": selected_vintage_dates[-1],
+            "selected_vintage_date_count": len(selected_vintage_dates),
+            "selected_vintage_date_first": selected_vintage_dates[0],
+            "selected_vintage_date_last": selected_vintage_dates[-1],
+            "selected_vintage_dates_sha256": selected_vintage_dates_sha256,
             "available_vintage_date_count": len(form["available_vintage_dates"]),
             "action_path": urlsplit(form["action"]).path,
             "action_query": dict(parse_qsl(urlsplit(form["action"]).query, keep_blank_values=True)),
@@ -565,13 +583,13 @@ def run_preflight(*, output_path, download_output_path, run_id, source_sha, sour
         if form["method"] == "GET":
             parts = urlsplit(form["action"])
             query = list(parse_qsl(parts.query, keep_blank_values=True)) + list(params.items())
-            download_url = urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment))
+            download_url = urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query, doseq=True), parts.fragment))
             download_response = fetcher(download_url, 90, None, {"Referer": DOWNLOAD_PAGE, "Accept": "application/zip, application/octet-stream, */*"})
         else:
             download_response = fetcher(
                 form["action"],
                 90,
-                urlencode(params).encode(),
+                urlencode(params, doseq=True).encode(),
                 {
                     "Referer": DOWNLOAD_PAGE,
                     "Origin": "https://alfred.stlouisfed.org",

@@ -5,11 +5,12 @@ import json
 import tempfile
 import unittest
 import zipfile
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
+from urllib.parse import parse_qs
 
 from research.h41_alfred_initial_release_preflight import (
-    parse_download, parse_download_form, parse_initial_release_rows, parse_units, reconcile, run_preflight, summarize_download_form, summarize_download_response, latest_available_vintage_date
+    parse_download, parse_download_form, parse_initial_release_rows, parse_units, reconcile, run_preflight, summarize_download_form, summarize_download_response, latest_available_vintage_date, eligible_vintage_dates
 )
 from research.h41_reserve_source_preflight import FetchResult
 
@@ -111,6 +112,13 @@ class H41AlfredTests(unittest.TestCase):
             datetime(2026, 11, 30, tzinfo=timezone.utc).date(),
         )
         self.assertEqual(selected, "2026-11-27")
+
+    def test_eligible_vintage_dates_selects_all_valid_dates_and_excludes_future(self):
+        selected = eligible_vintage_dates(
+            ["2026-11-20", "2026-11-27", "2026-12-04", "invalid"],
+            date(2026, 11, 30),
+        )
+        self.assertEqual(selected, ["2026-11-20", "2026-11-27"])
 
     def test_latest_available_vintage_date_fails_when_no_option_is_eligible(self):
         with self.assertRaisesRegex(ValueError, "no valid vintage date"):
@@ -308,8 +316,10 @@ class H41AlfredTests(unittest.TestCase):
                 ],
             }))
             payload = zip_data()
+            posted_params = {}
             def fake(url, timeout, data=None, headers=None):
                 if data is not None:
+                    posted_params.update(parse_qs(data.decode(), keep_blank_values=True))
                     return FetchResult(payload, 200, {"Content-Type": "application/zip"}, url)
                 if url.startswith("https://alfred.stlouisfed.org/series/downloaddata"):
                     return FetchResult(FORM_CURRENT, 200, {"Content-Type": "text/html"}, url)
@@ -333,8 +343,12 @@ class H41AlfredTests(unittest.TestCase):
             self.assertEqual(result["download_request_probe"]["observation_start"], "2018-01-03")
             self.assertEqual(result["download_request_probe"]["observation_end"], "2026-11-25")
             self.assertEqual(result["download_request_probe"]["selected_vintage_date"], "2026-11-27")
+            self.assertEqual(result["download_request_probe"]["selected_vintage_date_count"], 2)
             self.assertEqual(result["download_request_probe"]["available_vintage_date_count"], 2)
+            self.assertIn("form[selected_vintage_dates][]", result["download_request_probe"]["parameter_names"])
             self.assertIn("form[entered_vintage_dates]", result["download_request_probe"]["parameter_names"])
+            self.assertEqual(posted_params["form[selected_vintage_dates][]"], ["2026-11-20", "2026-11-27"])
+            self.assertEqual(posted_params["form[entered_vintage_dates]"], [""])
             self.assertIn("commit", result["download_request_probe"]["parameter_names"])
             self.assertEqual(result["download_response_probe"]["http_status"], 200)
             self.assertTrue(result["download_response_probe"]["is_zip"])
