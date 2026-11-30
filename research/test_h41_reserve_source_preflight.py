@@ -364,7 +364,11 @@ class H41ReserveSourcePreflightTests(unittest.TestCase):
             if url == index_url:
                 return FetchResult(official_index, 200, {"content-type": "text/html"}, url)
             if url.startswith(fred_base):
-                page_number = int(re.search(r"pageID=(\d+)", url).group(1))
+                query = parse_qs(urlparse(url).query)
+                self.assertEqual(query.get("y"), ["2018"])
+                self.assertEqual(query.get("ob"), ["rd"])
+                self.assertEqual(query.get("od"), ["asc"])
+                page_number = int(query["pageID"][0])
                 return FetchResult(fred_pages[page_number], 200, {"content-type": "text/html"}, url)
             match = re.search(r"/h41/(\d{8})/", url)
             if not match:
@@ -421,7 +425,7 @@ class H41ReserveSourcePreflightTests(unittest.TestCase):
         self.assertEqual(result["release_index"]["official_release_index_last_update"], "2026-11-27")
 
     def test_fred_calendar_is_partitioned_by_calendar_year(self):
-        requested_windows = []
+        requested_years = []
 
         def fred_page(items, page_start, page_end, total):
             rows = "".join(
@@ -438,16 +442,20 @@ class H41ReserveSourcePreflightTests(unittest.TestCase):
 
         def fake_fetch(url, timeout):
             query = parse_qs(urlparse(url).query)
-            self.assertIn("vs", query)
-            self.assertIn("ve", query)
-            window = (query["vs"][0], query["ve"][0])
-            requested_windows.append(window)
-            if window == ("2018-12-20", "2018-12-31"):
-                items = ("2018-12-20", "2018-12-27")
-            elif window == ("2019-01-01", "2019-01-10"):
-                items = ("2019-01-03", "2019-01-10")
+            self.assertEqual(query.get("ob"), ["rd"])
+            self.assertEqual(query.get("od"), ["asc"])
+            self.assertEqual(query.get("rid"), ["20"])
+            self.assertEqual(query.get("pageID"), ["1"])
+            year = int(query["y"][0])
+            requested_years.append(year)
+            if year == 2018:
+                # The year endpoint returns the full year, not just the requested tail.
+                items = ("2018-01-04", "2018-12-20", "2018-12-27")
+            elif year == 2019:
+                # The final January event is beyond the requested end date.
+                items = ("2019-01-03", "2019-01-10", "2019-01-17")
             else:
-                self.fail(f"unexpected FRED year window: {window}")
+                self.fail(f"unexpected FRED calendar year: {year}")
             payload = fred_page(items, 1, len(items), len(items))
             return FetchResult(payload, 200, {"content-type": "text/html"}, url)
 
@@ -456,18 +464,34 @@ class H41ReserveSourcePreflightTests(unittest.TestCase):
             end_date="2019-01-10",
             fetcher=fake_fetch,
         )
-        self.assertEqual(
-            requested_windows,
-            [("2018-12-20", "2018-12-31"), ("2019-01-01", "2019-01-10")],
-        )
+        self.assertEqual(requested_years, [2018, 2019])
         self.assertEqual(result["year_window_count"], 2)
         self.assertEqual(result["total_events"], 4)
-        self.assertEqual(
-            result["release_dates"],
-            ["2018-12-20", "2018-12-27", "2019-01-03", "2019-01-10"],
-        )
+        self.assertEqual(result["release_dates"], [
+            "2018-12-20", "2018-12-27", "2019-01-03", "2019-01-10"
+        ])
+        self.assertEqual(result["year_windows"][0]["parsed_events"], 3)
+        self.assertEqual(result["year_windows"][0]["included_events"], 2)
+        self.assertEqual(result["year_windows"][1]["parsed_events"], 3)
+        self.assertEqual(result["year_windows"][1]["included_events"], 2)
 
-    def test_fred_calendar_rejects_out_of_window_dates_instead_of_trusting_capped_result(self):
+    def test_fred_calendar_rejects_wrong_year_even_if_page_count_is_complete(self):
+        payload = (
+            "<html><body><p>Sort By: Date | Name</p>"
+            "<p>Thursday January 02, 2025 Updated 3:30 pm "
+            "H.4.1 Factors Affecting Reserve Balances</p>"
+            "<p>Releases 1 - 1 of 1</p></body></html>"
+        ).encode()
+        with self.assertRaisesRegex(ValueError, "ignored the 2018 year selector"):
+            fetch_fred_release_dates(
+                start_date="2018-01-01",
+                end_date="2018-12-31",
+                fetcher=lambda url, timeout: FetchResult(
+                    payload, 200, {"content-type": "text/html"}, url
+                ),
+            )
+
+
         payload = (
             "<html><body><p>Sort By: Date | Name</p>"
             "<p>Thursday January 02, 2025 Updated 3:30 pm "

@@ -242,8 +242,8 @@ def fetch_fred_release_dates(
 
         for page_number in range(1, max_pages + 1):
             url = (
-                f"{FRED_CALENDAR_URL}?ob=n&od=asc&pageID={page_number}&rid=20"
-                f"&ve={window_end.isoformat()}&view=week&vs={window_start.isoformat()}"
+                f"{FRED_CALENDAR_URL}?ob=rd&od=asc&pageID={page_number}&rid=20"
+                f"&view=week&y={window_start.year}"
             )
             response = fetcher(url, 25)
             if response.status != 200 or not response.body:
@@ -266,21 +266,22 @@ def fetch_fred_release_dates(
                 )
 
             page_dates = list(parsed["release_dates"])
-            outside = [
+            wrong_year = [
                 item for item in page_dates
-                if not window_start.isoformat() <= item <= window_end.isoformat()
+                if not item.startswith(f"{window_start.year:04d}-")
             ]
-            if outside:
+            if wrong_year:
                 raise SourceSchemaError(
-                    f"FRED calendar ignored the {window_start.year} date window; "
-                    f"out_of_window={outside[:5]}"
+                    f"FRED calendar ignored the {window_start.year} year selector; "
+                    f"out_of_year={wrong_year[:5]}"
                 )
             window_dates.extend(page_dates)
             page_count += 1
             page_records.append({
                 **parsed,
-                "year_window_start": window_start.isoformat(),
-                "year_window_end": window_end.isoformat(),
+                "calendar_year": window_start.year,
+                "requested_window_start": window_start.isoformat(),
+                "requested_window_end": window_end.isoformat(),
                 "url": url,
                 "sha256": hashlib.sha256(response.body).hexdigest(),
                 "bytes": len(response.body),
@@ -313,17 +314,26 @@ def fetch_fred_release_dates(
                 f"FRED calendar dates are not ascending in {window_start.year}"
             )
 
+        included_dates = [
+            item for item in window_dates
+            if window_start.isoformat() <= item <= window_end.isoformat()
+        ]
         year_windows.append({
             "year": window_start.year,
-            "start_date": window_start.isoformat(),
-            "end_date": window_end.isoformat(),
+            "calendar_year_start": date(window_start.year, 1, 1).isoformat(),
+            "calendar_year_end": date(window_start.year, 12, 31).isoformat(),
+            "requested_start_date": window_start.isoformat(),
+            "requested_end_date": window_end.isoformat(),
             "total_events": expected_total,
             "parsed_events": len(window_dates),
+            "included_events": len(included_dates),
             "page_count": page_count,
         })
-        release_dates.extend(window_dates)
+        release_dates.extend(included_dates)
         window_start = window_end + timedelta(days=1)
 
+    if not release_dates:
+        raise SourceSchemaError("FRED calendar returned no H.4.1 events within the requested date window")
     if len(set(release_dates)) != len(release_dates):
         raise SourceSchemaError("FRED calendar contains duplicate dates across year windows")
     if release_dates != sorted(release_dates):
@@ -916,7 +926,7 @@ def run_full_history_preflight(
         "execution_status": execution_status,
         "source_acceptance": "NOT_ACCEPTED",
         "source_acceptance_reasons": [
-            "When the official archive index exposes no machine-readable release links, the FRED calendar is queried in separate calendar-year windows to avoid its 100-event response cap. FRED event dates are not assumed to be Federal Reserve release dates: each is reconciled to an official dated page, with any forward shift after an HTTP 404 recorded. This establishes current archive-page coverage only, not immutable first-publication vintages or a historical revision log.",
+            "When the official archive index exposes no machine-readable release links, the FRED calendar is queried with its explicit y=YYYY year selector and paginated to avoid the 100-event response cap. The calendar page ignores the vs/ve date-window parameters; therefore each full calendar year is fetched, checked to contain only that year, and filtered locally to the requested bounds. FRED event dates are not assumed to be Federal Reserve release dates: each is reconciled to an official dated page, with any forward shift after an HTTP 404 recorded. This establishes current archive-page coverage only, not immutable first-publication vintages or a historical revision log.",
             "H.4.1 Table 1 values are weekly averages of daily figures, not end-of-week point-in-time balances.",
             "Most historical release pages do not print an explicit clock time; a conservative next-business-session rule still needs a complete market-calendar and availability review.",
             "SOFR target-vintage, calendar alignment and incremental forecasting novelty remain separate acceptance gates.",
