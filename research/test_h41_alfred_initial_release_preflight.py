@@ -114,7 +114,8 @@ class H41AlfredTests(unittest.TestCase):
         self.assertEqual(parsed["params"]["form[obs_start_date]"], "2018-01-03")
         self.assertEqual(parsed["params"]["form[obs_end_date]"], "2026-11-25")
         self.assertNotIn("form[selected_vintage_dates][]", parsed["params"])
-        self.assertNotIn("form[entered_vintage_dates]", parsed["params"])
+        self.assertIn("form[entered_vintage_dates]", parsed["params"])
+        self.assertEqual(parsed["params"]["form[entered_vintage_dates]"], "")
 
     def test_form_diagnostics_report_option_counts_and_labels(self):
         summary = summarize_download_form(FORM_CURRENT)
@@ -268,6 +269,7 @@ class H41AlfredTests(unittest.TestCase):
             self.assertEqual(result["download_request_probe"]["action_query"], {"seid": "WRESBAL"})
             self.assertEqual(result["download_request_probe"]["observation_start"], "2018-01-03")
             self.assertEqual(result["download_request_probe"]["observation_end"], "2026-11-25")
+            self.assertIn("form[entered_vintage_dates]", result["download_request_probe"]["parameter_names"])
             self.assertEqual(result["download_response_probe"]["http_status"], 200)
             self.assertTrue(result["download_response_probe"]["is_zip"])
             self.assertEqual(result["checked_out_commit_sha"], "a" * 40)
