@@ -2,7 +2,8 @@
 
 - **Session ID:** session-nyfed-primary-dealer-source-screen
 - **Timestamp:** 2026-11-30T21:26:00Z
-- **Main commit before this report:** `823f5d42ccfcd49ebd086040e5c4a7f0a9eba2da`
+- **Main commit at first report commit:** `9a47d3cbef0b25ec324155f4cfb8686b4d013867`
+- **Final source-probe code commit:** `3fe2ff2a95505ed803b5aabf51c43f149d59a1d2`
 - **Objective:** inspect the current repository state, complete the daily research handoff, and test whether the public New York Fed Primary Dealer Statistics API offers a viable new research-data route without admitting an unsupported hypothesis.
 
 ## RESEARCH OUTPUT
@@ -24,18 +25,18 @@ This is forecasting evidence for the frozen specification, not causality, strate
 
 **Outcome: STRUCTURE VERIFIED / SOURCE NOT ACCEPTED / NO HYPOTHESIS ADMITTED / NO BACKTEST RUN.**
 
-The GitHub-hosted runner successfully reached all four tested official API endpoints. The final source-structure run was [runner probe #21](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46516518364), dispatched through the authenticated control-PR bridge [#78](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46516500576).
+The GitHub-hosted runner successfully reached all four tested official API endpoints. The initial structure screen was [runner probe #21](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46516518364); the final per-series integrity and coverage screen was [runner probe #22](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46517938031), dispatched through authenticated control-PR bridge [#79](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46517923753).
 
 | Official API response | HTTP | Structural result |
 |---|---:|---|
 | `/api/pd/list/seriesbreaks.json` | 200 | 6 structural series-break records |
 | `/api/pd/list/timeseries.json` | 200 | 1,539 catalog records |
 | `/api/pd/list/asof.json` | 200 | 1,980 as-of-date records |
-| `/api/pd/latest/SBN2024.json` | 200 | 1,539 current-series values |
+| `/api/pd/latest/SBN2024.json` | 200 | 1,539 current-series values; 1,539 unique keyids; no missing values/as-of dates |
 
-The six structural periods begin on 1998-01-28, 2001-07-01, 2013-04-01, 2015-01-01, 2022-01-05 and 2024-07-03. These are schema-era boundaries, not evidence that series definitions and units are continuous across them.
+The six structural periods begin on 1998-01-28, 2001-07-01, 2013-04-01, 2015-01-01, 2022-01-05 and 2024-07-03. These are schema-era boundaries, not evidence that series definitions and units are continuous across them. The 1,539-row time-series catalog returned only the current `SBN2024` break; it is not a complete cross-era catalog.
 
-All 1,539 rows in the latest `SBN2024` response carried `asofdate=2026-11-18`. At the 2026-11-30 audit, that latest snapshot was 12 days old. The current New York Fed page indicates an update problem; its normal schedule is Thursday at approximately 4:15 p.m. for the previous week's statistics.
+The latest `SBN2024` response is a per-series latest-value view, not a synchronized weekly snapshot. Its 1,539 values had five as-of dates: 1,099 on 2026-11-18; 88 on 2026-11-17; 88 on 2026-11-12; 220 on 2026-10-30; and 44 on 2026-10-20. Thus 440/1,539 (28.6%) of series were older than the maximum date, with the oldest value 41 days old at the audit. All 1,539 keyids were unique; there were zero duplicate keyids, missing as-of dates or missing values. The normal publication schedule is Thursday at approximately 4:15 p.m. for the previous week's statistics, but the current New York Fed page displayed a technical-update warning.
 
 Downloaded-response SHA-256 values:
 
@@ -51,6 +52,8 @@ Downloaded-response SHA-256 values:
 3. Six schema eras require explicit series-ID, definition and unit mapping before historical concatenation. The current catalog count alone does not establish semantic continuity or usable coverage for any selected feature.
 4. The current latest response is stale relative to the normal weekly publication schedule.
 5. The dealer-constraint mechanism is already studied. A 22 April 2026 *Review of Financial Studies* article by Bräuning and Stein uses confidential microdata and finds that tighter primary-dealer constraints reduce Treasury positions and aggregate turnover, increase intermediation margins, amplify yield responses to net-demand shifts and weaken auction outcomes. A public-aggregate study would therefore need to demonstrate a distinct incremental forecasting contribution; it must not claim to discover the underlying mechanism.
+
+The as-of index contained 1,980 records with no duplicate dates within any series break: SBP2001 179 (1998-01-28–2001-06-27); SBP2013 613 (2001-07-04–2013-03-27); SBN2013 92 (2013-04-03–2014-12-31); SBN2015 635 (2015-01-07–2021-12-31); SBN2022 234 (2022-01-05–2024-06-28); SBN2024 227 (2024-07-03–2026-11-18). These are observation/as-of dates, not release-vintage dates.
 
 The OFR Short-Term Funding Monitor also republishes a subset of New York Fed Primary Dealer Statistics, typically adding the weekly release on the following business day. That is a useful access cross-check, not an independent source or a solution to the vintage problem.
 
@@ -71,11 +74,11 @@ The first probe implementation exposed a shell-array interpolation defect. It wa
 
 ### CI and repository state
 
-- Final admission guard: [run #136](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46516475259) — `RESEARCH_ADMISSION_GUARD=PASS`, 208 tests run, 4 existing optional-dependency skips, zero failures.
-- Final control-PR bridge: [run #78](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46516500576) — success.
-- Final NY Fed source probe: [run #21](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46516518364) — success.
-- Complete Actions inventory: **1,591 total runs; 1,591 returned across 16 pages; 1,591 unique run IDs**.
-- Runs created on 2026-11-30: **131**. Most were admission-guard, bridge and source-preflight activity; only one was an empirical hypothesis backtest. Run count is not research throughput.
+- Final admission guard: [run #138](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46517876355) — `RESEARCH_ADMISSION_GUARD=PASS`, 208 tests run, 4 existing optional-dependency skips, zero failures.
+- Final control-PR bridge: [run #79](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46517923753) — success.
+- Final NY Fed source probe: [run #22](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46517938031) — success.
+- Complete Actions inventory: **1,595 total runs; 1,595 returned across 16 pages; 1,595 unique run IDs**.
+- Runs created on 2026-11-30: **135**. Most were admission-guard, bridge and source-preflight activity; only one was an empirical hypothesis backtest. The 69 admission-guard and 33 bridge executions are operational activity, not 102 research experiments. Run count is not research throughput.
 - Active, queued, waiting or requested runs at final inspection: **0**.
 - Open pull requests: only PR #15, intentionally open and draft as the authenticated control surface.
 - Open standalone issues: **0**.
@@ -102,6 +105,16 @@ The first probe implementation exposed a shell-array interpolation defect. It wa
 - Whether any dealer-position/fails/financing feature adds incremental predictive information beyond established baselines and existing dealer-constraint research.
 - Whether the current New York Fed publication delay is temporary.
 - SEC source access remains blocked until an authorized project contact is configured; no contact was invented.
+
+
+
+## Follow-up verification and correction — 2026-11-30T21:34:04Z
+
+The first source-summary pass displayed only the first 20 date fields and did **not** establish that every latest-series value shared one as-of date. That earlier interpretation was too strong. The expanded [run #22](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46517938031) computed the complete per-series date distribution and supersedes any reading of the initial summary as a synchronized snapshot.
+
+The corrected results are recorded above: 1,099 values dated 2026-11-18 and 440 older values, ranging back to 2026-10-20; all 1,539 keys are unique and have non-missing values/as-of dates. The as-of index has 1,980 records, with no duplicate dates within the six series breaks. The latest probe, bridge and guard are #22, #79 and #138 respectively. The full Actions inventory was re-enumerated after those runs: 1,595/1,595 records across 16 pages, 135 created today, and zero active/queued/waiting/requested runs.
+
+This correction preserves the original response hashes; it changes only the interpretation of per-series freshness. The source remains `NOT_ACCEPTED`.
 
 ## NEXT
 
