@@ -48,7 +48,7 @@ jobs:
           required_failures=0
           while IFS='|' read -r label url required; do
             [ -n "$label" ] || continue
-            code="$(curl --location --silent --show-error --connect-timeout 8 --max-time 20 --retry 1 --retry-delay 1 --output /dev/null --write-out '%{http_code}' --user-agent 'QFR-runner-egress-probe' "$url" 2>"$RUNNER_TEMP/curl-error.log" || true)"
+            code="$(curl --http1.1 --location --silent --show-error --connect-timeout 8 --max-time 20 --retry 1 --retry-delay 1 --output /dev/null --write-out '%{http_code}' --user-agent 'QFR-runner-egress-probe' "$url" 2>"$RUNNER_TEMP/curl-error.log" || true)"
             if [[ "$code" =~ ^[23][0-9][0-9]$ ]]; then
               result="PASS"
             else
@@ -67,7 +67,7 @@ jobs:
           FRED public data portal|https://fred.stlouisfed.org/|optional
           Federal Reserve public site|https://www.federalreserve.gov/|optional
           European Central Bank public site|https://www.ecb.europa.eu/|optional
-          World Bank public API|https://api.worldbank.org/v2/|optional
+          World Bank public API sample|https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.CD?format=json&per_page=1|optional
           Cboe historical market-volume landing page|https://www.cboe.com/markets/us/equities/market-statistics/historical-market-volume|optional
           Cboe historical market-volume archive 2009|https://cdn.cboe.com/resources/us/equities/market-statistics/historical-market-volume/market_history_2009.csv|optional
           Cboe historical market-volume archive 2015|https://cdn.cboe.com/resources/us/equities/market-statistics/historical-market-volume/market_history_2015.csv|optional
@@ -279,13 +279,13 @@ jobs:
           )
           pd_names=(seriesbreaks timeseries asof latest_sbn2024)
           pd_codes=()
-          for i in "\${!pd_urls[@]}"; do
-            code="$(curl --http1.1 --compressed --location --silent --show-error --connect-timeout 8 --max-time 35 --retry 1 --retry-delay 1 --output "$pd_dir/\${pd_names[$i]}.json" --write-out '%{http_code}' --header 'Accept: application/json' --user-agent 'QFR-NYFed-primary-dealer-source-probe' "\${pd_urls[$i]}" 2>"$pd_dir/\${pd_names[$i]}.curl-error.log" || true)"
+          for i in "${!pd_urls[@]}"; do
+            code="$(curl --http1.1 --compressed --location --silent --show-error --connect-timeout 8 --max-time 35 --retry 1 --retry-delay 1 --output "$pd_dir/${pd_names[$i]}.json" --write-out '%{http_code}' --header 'Accept: application/json' --user-agent 'QFR-NYFed-primary-dealer-source-probe' "${pd_urls[$i]}" 2>"$pd_dir/${pd_names[$i]}.curl-error.log" || true)"
             pd_codes+=("$code")
           done
           export PD_DIR="$pd_dir"
-          export PD_NAMES="\${pd_names[*]}"
-          export PD_CODES="\${pd_codes[*]}"
+          export PD_NAMES="${pd_names[*]}"
+          export PD_CODES="${pd_codes[*]}"
           python - <<'PY' > "$pd_dir/summary.txt"
           import hashlib
           import json
@@ -295,6 +295,8 @@ jobs:
           root = Path(os.environ["PD_DIR"])
           names = os.environ["PD_NAMES"].split()
           codes = os.environ["PD_CODES"].split()
+          if len(names) != 4 or len(codes) != 4:
+              raise SystemExit(f"NY Fed endpoint probe cardinality mismatch: names={names}, codes={codes}")
           print("| NY Fed Primary Dealer API endpoint | HTTP | Structural result | Details |")
           print("|---|---:|---|---|")
           for name, code in zip(names, codes):
@@ -321,10 +323,7 @@ jobs:
               else:
                   keys, collections, sample = [], {}, None
               sample_keys = sorted(str(k) for k in sample.keys()) if isinstance(sample, dict) else []
-              if not payload or (isinstance(payload, list) and not payload):
-                  result = "EMPTY_JSON"
-              else:
-                  result = "JSON_VALID"
+              result = "EMPTY_JSON" if not payload or (isinstance(payload, list) and not payload) else "JSON_VALID"
               detail = json.dumps({"root_keys": keys[:20], "collections": collections, "sample_keys": sample_keys[:30], "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}, sort_keys=True).replace("|", "/")
               print(f"| {name} | {code} | {result} | {detail} |")
           print()
