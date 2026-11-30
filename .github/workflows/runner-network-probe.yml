@@ -347,7 +347,31 @@ jobs:
                   continue
               dates = collect_dates(payload)
               date_summary = {key: {"count": len(values), "first": min(values), "last": max(values)} for key, values in list(dates.items())[:20] if values}
-              detail = json.dumps({"structure": structure(payload), "date_fields": date_summary, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}, sort_keys=True).replace("|", "/")
+              extra = {}
+              pd = payload.get("pd", {}) if isinstance(payload, dict) else {}
+              if name == "seriesbreaks":
+                  extra["seriesbreaks"] = pd.get("seriesbreaks", [])
+              elif name == "timeseries":
+                  rows = pd.get("timeseries", [])
+                  by_break = defaultdict(int)
+                  for row in rows:
+                      by_break[str(row.get("seriesbreak", "missing"))] += 1
+                  keyids = [str(row.get("keyid")) for row in rows if row.get("keyid") is not None]
+                  extra["catalog"] = {"rows": len(rows), "unique_keyids": len(set(keyids)), "duplicate_keyid_rows": len(keyids) - len(set(keyids)), "rows_by_seriesbreak": dict(sorted(by_break.items()))}
+              elif name == "asof":
+                  rows = pd.get("asofdates", [])
+                  by_break = defaultdict(list)
+                  for row in rows:
+                      value = row.get("asof")
+                      if isinstance(value, str):
+                          by_break[str(row.get("seriesbreak", "missing"))].append(value)
+                  extra["asof_coverage_by_seriesbreak"] = {key: {"records": len(values), "unique_dates": len(set(values)), "first": min(values), "last": max(values), "duplicate_date_records": len(values) - len(set(values))} for key, values in sorted(by_break.items()) if values}
+              elif name == "latest_sbn2024":
+                  rows = pd.get("timeseries", [])
+                  asof_values = [str(row.get("asofdate")) for row in rows if row.get("asofdate") is not None]
+                  keyids = [str(row.get("keyid")) for row in rows if row.get("keyid") is not None]
+                  extra["latest_series"] = {"rows": len(rows), "unique_keyids": len(set(keyids)), "duplicate_keyid_rows": len(keyids) - len(set(keyids)), "missing_asofdate_rows": len(rows) - len(asof_values), "asofdate_counts": dict(sorted({value: asof_values.count(value) for value in set(asof_values)}.items())), "missing_value_rows": sum(row.get("value") in (None, "") for row in rows)}
+              detail = json.dumps({"structure": structure(payload), "date_fields": date_summary, "source_specific": extra, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}, sort_keys=True).replace("|", "/")
               result = "EMPTY_JSON" if not payload else "JSON_VALID"
               print(f"| {name} | {code} | {result} | {detail} |")
           print()
