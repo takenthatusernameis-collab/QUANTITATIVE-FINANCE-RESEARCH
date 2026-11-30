@@ -107,7 +107,7 @@ class ControlDispatchContractTests(unittest.TestCase):
 
     def test_every_allowlisted_command_is_documented_in_readme(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        commands = re.findall(r"github\\.event\\.comment\\.body == '([^']+)'", self.text)
+        commands = re.findall(r"github[.]event[.]comment[.]body == '([^']+)'", self.text)
         self.assertTrue(commands)
         self.assertEqual(len(commands), len(set(commands)))
         for command in commands:
