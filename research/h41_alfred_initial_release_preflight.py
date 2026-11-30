@@ -132,6 +132,28 @@ def summarize_download_form(payload: bytes, page_url: str = DOWNLOAD_PAGE) -> di
     }
 
 
+def resolve_form_action(page_url: str, action: str) -> str:
+    """Resolve a form action while preserving same-origin query context such as ALFRED's series ID."""
+    resolved = urljoin(page_url, action or page_url)
+    action_parts, page_parts = urlsplit(resolved), urlsplit(page_url)
+    if action_parts.netloc.lower() == page_parts.netloc.lower():
+        action_query = list(parse_qsl(action_parts.query, keep_blank_values=True))
+        existing_names = {name for name, _ in action_query}
+        action_query.extend(
+            (name, value)
+            for name, value in parse_qsl(page_parts.query, keep_blank_values=True)
+            if name not in existing_names
+        )
+        resolved = urlunsplit((
+            action_parts.scheme,
+            action_parts.netloc,
+            action_parts.path,
+            urlencode(action_query),
+            action_parts.fragment,
+        ))
+    return resolved
+
+
 def parse_download_form(payload: bytes, page_url: str = DOWNLOAD_PAGE) -> dict:
     parser = FormParser()
     parser.feed(payload.decode("utf-8", errors="replace"))
@@ -226,7 +248,7 @@ def parse_download_form(payload: bytes, page_url: str = DOWNLOAD_PAGE) -> dict:
     if method not in {"GET", "POST"}:
         raise ValueError(f"unsupported form method: {method}")
     return {
-        "action": urljoin(page_url, form["action"] or page_url),
+        "action": resolve_form_action(page_url, form["action"]),
         "method": method,
         "params": params,
         "selected_controls": chosen,
@@ -464,10 +486,17 @@ def run_preflight(*, output_path, download_output_path, run_id, source_sha, sour
         result["download_request_probe"] = {
             "method": form["method"],
             "action_path": urlsplit(form["action"]).path,
+            "action_query": dict(parse_qsl(urlsplit(form["action"]).query, keep_blank_values=True)),
             "parameter_names": sorted(params),
             "selected_controls": form["selected_controls"],
-            "observation_start": next((value for name, value in params.items() if name.endswith("obs_start_date")), None),
-            "observation_end": next((value for name, value in params.items() if name.endswith("obs_end_date")), None),
+            "observation_start": next((
+                value for name, value in params.items()
+                if re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_").endswith("obs_start_date")
+            ), None),
+            "observation_end": next((
+                value for name, value in params.items()
+                if re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_").endswith("obs_end_date")
+            ), None),
         }
         if form["method"] == "GET":
             parts = urlsplit(form["action"])

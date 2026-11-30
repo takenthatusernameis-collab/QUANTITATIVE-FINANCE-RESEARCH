@@ -41,7 +41,7 @@ FORM_DETACHED = b"""<html><body>
 </body></html>"""
 
 FORM_CURRENT = b"""<html><body>
-<form name="form" action="/series/downloaddata?seid=WRESBAL" method="post">
+<form name="form" action="/series/downloaddata" method="post">
 <select name="form[units]"><option value="lin" selected>Levels</option><option value="chg">Change</option></select>
 <input type="text" name="form[obs_start_date]" value="">
 <input type="text" name="form[obs_end_date]" value="">
@@ -107,6 +107,7 @@ class H41AlfredTests(unittest.TestCase):
     def test_current_alfred_form_selects_initial_release_zipped_csv_and_dates(self):
         parsed = parse_download_form(FORM_CURRENT)
         self.assertEqual(parsed["method"], "POST")
+        self.assertEqual(parsed["action"], "https://alfred.stlouisfed.org/series/downloaddata?seid=WRESBAL")
         self.assertEqual(parsed["params"]["form[units]"], "lin")
         self.assertEqual(parsed["params"]["form[file_type]"], "initial")
         self.assertEqual(parsed["params"]["form[file_format]"], "csv")
@@ -264,6 +265,9 @@ class H41AlfredTests(unittest.TestCase):
             self.assertEqual(result["download_form_probe"]["structure"]["form_count"], 2)
             self.assertEqual(result["download_request_probe"]["method"], "POST")
             self.assertIn("form[file_type]", result["download_request_probe"]["parameter_names"])
+            self.assertEqual(result["download_request_probe"]["action_query"], {"seid": "WRESBAL"})
+            self.assertEqual(result["download_request_probe"]["observation_start"], "2018-01-03")
+            self.assertEqual(result["download_request_probe"]["observation_end"], "2026-11-25")
             self.assertEqual(result["download_response_probe"]["http_status"], 200)
             self.assertTrue(result["download_response_probe"]["is_zip"])
             self.assertEqual(result["checked_out_commit_sha"], "a" * 40)
