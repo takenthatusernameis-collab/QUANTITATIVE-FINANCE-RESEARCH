@@ -204,7 +204,9 @@ def parse_download_form(payload: bytes, page_url: str = DOWNLOAD_PAGE) -> dict:
         name = control.get("name", "").strip()
         if not name:
             continue
-        if "vintage" in name.lower():
+        # Empty text fields are successful HTML form controls and must be
+        # submitted. Only the unselected vintage-date multi-select is omitted.
+        if "vintage" in name.lower() and control["kind"] == "select":
             continue
         if control["kind"] == "input":
             if control["type"] not in {"file", "reset", "button", "submit"} and (control["type"] not in {"checkbox", "radio"} or control["checked"]):
