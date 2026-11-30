@@ -6,6 +6,7 @@ from research.ofr_repo_collateral_wedge_source_preflight import (
     align_two_business_day_lag,
     execution_exit_code,
     metadata_summary,
+    paired_repo_coverage,
     parse_ofr_pairs,
     parse_sofr_rows,
     run_preflight,
@@ -111,14 +112,14 @@ class OFRRepoCollateralWedgePreflightTests(unittest.TestCase):
         self.assertAlmostEqual(rows[date(2026, 11, 27)]["tail_dispersion"], 0.3)
         self.assertIsNone(rows[date(2026, 11, 27)]["volume_in_billions"])
 
-    def test_sofr_parser_reports_live_schema_keys_when_required_fields_are_missing(self):
-        with self.assertRaisesRegex(ValueError, "sample diagnostics=.*keys"):
+    def test_sofr_parser_reports_live_schema_keys_for_invalid_numeric_values(self):
+        with self.assertRaisesRegex(ValueError, "invalid NY Fed SOFR row.*keys"):
             parse_sofr_rows({"refRates": [{
                 "effectiveDate": "2026-11-27",
                 "type": "SOFR",
-                "percentile1": 3.8,
-                "percentile99": 4.1,
-                "rate": 3.9,
+                "percentPercentile1": "not-a-number",
+                "percentPercentile99": 4.1,
+                "percentRate": 3.9,
             }]})
 
     def test_sofr_parser_preserves_na_percentiles_as_missing_without_dropping_business_date(self):
@@ -175,6 +176,23 @@ class OFRRepoCollateralWedgePreflightTests(unittest.TestCase):
         )
         self.assertEqual(summary["vintage"], "Preliminary")
         self.assertEqual(summary["schedule"]["release_frequency"], "Daily")
+
+    def test_paired_repo_coverage_uses_union_denominator_for_missing_dates(self):
+        agency = {
+            date(2026, 11, 24): 4.1,
+            date(2026, 11, 25): None,
+            date(2026, 11, 26): 4.2,
+        }
+        treasury = {
+            date(2026, 11, 24): 4.0,
+            date(2026, 11, 26): 4.1,
+            date(2026, 11, 27): 4.0,
+        }
+        result = paired_repo_coverage(agency, treasury)
+        self.assertEqual(result["date_union_count"], 4)
+        self.assertEqual(result["date_intersection_count"], 2)
+        self.assertEqual(result["paired_nonnull_count"], 2)
+        self.assertEqual(result["paired_nonnull_fraction"], 0.5)
 
     def test_alignment_uses_two_business_day_lag_and_only_future_targets(self):
         calendar = business_dates(date(2026, 11, 2), date(2026, 11, 27))

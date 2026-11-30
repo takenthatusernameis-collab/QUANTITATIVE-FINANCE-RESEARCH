@@ -233,6 +233,24 @@ def metadata_summary(payload: object, mnemonic: str, expected_terms: tuple[str, 
     }
 
 
+def paired_repo_coverage(
+    agency: dict[date, float | None],
+    treasury: dict[date, float | None],
+) -> dict:
+    union_dates = sorted(set(agency) | set(treasury))
+    common_dates = sorted(set(agency) & set(treasury))
+    complete_dates = [
+        day for day in common_dates
+        if agency[day] is not None and treasury[day] is not None
+    ]
+    return {
+        "date_union_count": len(union_dates),
+        "date_intersection_count": len(common_dates),
+        "paired_nonnull_count": len(complete_dates),
+        "paired_nonnull_fraction": len(complete_dates) / len(union_dates) if union_dates else 0.0,
+    }
+
+
 def align_two_business_day_lag(
     agency: dict[date, float | None],
     treasury: dict[date, float | None],
@@ -370,11 +388,7 @@ def run_preflight(
         agency_stats = ofr_artifacts["agency_gse"]["statistics"]
         treasury_stats = ofr_artifacts["treasury"]["statistics"]
         paired_dates = sorted(set(agency) & set(treasury))
-        paired_nonnull = [
-            day for day in paired_dates
-            if agency[day] is not None and treasury[day] is not None
-        ]
-        paired_fraction = len(paired_nonnull) / len(paired_dates) if paired_dates else 0.0
+        paired_coverage = paired_repo_coverage(agency, treasury)
         alignment = align_two_business_day_lag(agency, treasury, sofr)
 
         agency_age = _age_days(today, agency_stats["last_date"])
@@ -391,8 +405,8 @@ def run_preflight(
             "sofr_percentile_missingness_is_bounded": sofr_stats["percentile_missing_fraction"] <= 0.01,
             "sofr_starts_near_launch": bool(sofr_stats["first_date"]) and sofr_stats["first_date"] <= "2018-04-05",
             "sofr_latest_observation_is_fresh": sofr_age is not None and 0 <= sofr_age <= MAX_STALE_DAYS,
-            "paired_repo_observations_are_sufficient": len(paired_nonnull) >= MIN_PAIRED_ROWS,
-            "paired_repo_missingness_is_bounded": paired_fraction >= 1.0 - MAX_MISSING_FRACTION,
+            "paired_repo_observations_are_sufficient": paired_coverage["paired_nonnull_count"] >= MIN_PAIRED_ROWS,
+            "paired_repo_missingness_is_bounded": paired_coverage["paired_nonnull_fraction"] >= 1.0 - MAX_MISSING_FRACTION,
             "aligned_five_day_forecast_windows_are_sufficient": alignment["complete_forecast_windows"] >= MIN_ALIGNED_WINDOWS,
             "two_business_day_alignment_is_forward_only": alignment["target_starts_after_signal_availability"],
         }
@@ -441,9 +455,10 @@ def run_preflight(
             "coverage": {
                 "agency_gse": {**agency_stats, "age_days": agency_age},
                 "treasury": {**treasury_stats, "age_days": treasury_age},
-                "paired_repo_dates": len(paired_dates),
-                "paired_nonnull_repo_dates": len(paired_nonnull),
-                "paired_nonnull_fraction": paired_fraction,
+                "paired_repo_date_union": paired_coverage["date_union_count"],
+                "paired_repo_date_intersection": paired_coverage["date_intersection_count"],
+                "paired_nonnull_repo_dates": paired_coverage["paired_nonnull_count"],
+                "paired_nonnull_fraction": paired_coverage["paired_nonnull_fraction"],
                 "sofr": {**sofr_stats, "age_days": sofr_age},
                 "aligned_forecast_windows": alignment,
             },
