@@ -121,6 +121,30 @@ class OFRRepoCollateralWedgePreflightTests(unittest.TestCase):
                 "rate": 3.9,
             }]})
 
+    def test_sofr_parser_preserves_na_percentiles_as_missing_without_dropping_business_date(self):
+        rows, stats = parse_sofr_rows({"refRates": [{
+            "effectiveDate": "2021-08-05",
+            "type": "SOFR",
+            "percentPercentile1": "NA",
+            "percentPercentile99": "NA",
+            "percentRate": 0.05,
+            "revisionIndicator": "",
+        }]})
+        self.assertIn(date(2021, 8, 5), rows)
+        self.assertIsNone(rows[date(2021, 8, 5)]["tail_dispersion"])
+        self.assertEqual(stats["rows"], 1)
+        self.assertEqual(stats["percentile_missing_rows"], 1)
+
+    def test_alignment_skips_missing_future_percentile_window_without_shifting_calendar(self):
+        calendar = business_dates(date(2026, 11, 2), date(2026, 11, 27))
+        agency = {day: 4.1 for day in calendar}
+        treasury = {day: 4.0 for day in calendar}
+        sofr = {day: {"tail_dispersion": 0.2} for day in calendar}
+        sofr[calendar[8]]["tail_dispersion"] = None
+        result = align_two_business_day_lag(agency, treasury, sofr)
+        self.assertLess(result["complete_forecast_windows"], len(calendar) - 7)
+        self.assertTrue(result["target_starts_after_signal_availability"])
+
     def test_sofr_parser_builds_percentile_dispersion_and_keeps_revision_flag(self):
         rows, stats = parse_sofr_rows({"refRates": [{
             "effectiveDate": "2026-11-27",

@@ -135,7 +135,18 @@ def parse_sofr_rows(payload: object) -> tuple[dict[date, dict], dict]:
     rows: dict[date, dict] = {}
     invalid = 0
     revised = 0
-    invalid_samples = []
+    percentile_missing = 0
+    rate_missing = 0
+    volume_missing = 0
+
+    def optional_number(raw, field):
+        if raw is None or str(raw).strip().upper() in ("", "NA", "N/A", "NULL"):
+            return None
+        number = float(raw)
+        if not math.isfinite(number):
+            raise ValueError(f"non-finite {field}")
+        return number
+
     for item in payload["refRates"]:
         if not isinstance(item, dict) or item.get("type") != "SOFR":
             continue
@@ -143,39 +154,32 @@ def parse_sofr_rows(payload: object) -> tuple[dict[date, dict], dict]:
         if day in rows:
             raise ValueError(f"duplicate NY Fed SOFR effective date {day.isoformat()}")
         try:
-            p1 = float(item["percentPercentile1"])
-            p99 = float(item["percentPercentile99"])
-            rate = float(item["percentRate"])
-        except (KeyError, TypeError, ValueError, OverflowError) as exc:
+            p1 = optional_number(item.get("percentPercentile1"), "percentPercentile1")
+            p99 = optional_number(item.get("percentPercentile99"), "percentPercentile99")
+            rate = optional_number(item.get("percentRate"), "percentRate")
+            volume = optional_number(item.get("volumeInBillions"), "volumeInBillions")
+        except (TypeError, ValueError, OverflowError) as exc:
             invalid += 1
-            if len(invalid_samples) < 3:
-                invalid_samples.append({
-                    "reason": f"{type(exc).__name__}: {exc}",
-                    "keys": sorted(str(key) for key in item),
-                    "sample": {key: item.get(key) for key in (
-                        "effectiveDate", "type", "percentPercentile1", "percentPercentile99",
-                        "percentRate", "volumeInBillions", "revisionIndicator",
-                        "percentile1", "percentile99", "rate", "volume",
-                    ) if key in item},
-                })
+            if invalid <= 3:
+                raise ValueError(
+                    f"invalid NY Fed SOFR row on {day.isoformat()}: {type(exc).__name__}: {exc}; "
+                    f"keys={sorted(str(key) for key in item)}"
+                ) from exc
             continue
-        volume_raw = item.get("volumeInBillions")
-        try:
-            volume = float(volume_raw) if volume_raw not in (None, "") else None
-        except (TypeError, ValueError, OverflowError):
-            volume = None
-        if not all(math.isfinite(x) for x in (p1, p99, rate)) or p99 < p1:
-            invalid += 1
-            if len(invalid_samples) < 3:
-                invalid_samples.append({
-                    "reason": "non-finite rate or inverted percentile bounds",
-                    "keys": sorted(str(key) for key in item),
-                    "sample": {key: item.get(key) for key in (
-                        "effectiveDate", "type", "percentPercentile1", "percentPercentile99",
-                        "percentRate", "volumeInBillions", "revisionIndicator",
-                    ) if key in item},
-                })
-            continue
+        if p1 is None or p99 is None:
+            percentile_missing += 1
+            dispersion = None
+        else:
+            if p99 < p1:
+                invalid += 1
+                if invalid <= 3:
+                    raise ValueError(f"inverted SOFR percentile bounds on {day.isoformat()}")
+                continue
+            dispersion = p99 - p1
+        if rate is None:
+            rate_missing += 1
+        if volume is None:
+            volume_missing += 1
         indicator = str(item.get("revisionIndicator", "")).strip().lower()
         if indicator not in ("", "0", "false", "none", "null"):
             revised += 1
@@ -184,20 +188,23 @@ def parse_sofr_rows(payload: object) -> tuple[dict[date, dict], dict]:
             "p99": p99,
             "rate": rate,
             "volume_in_billions": volume,
-            "tail_dispersion": p99 - p1,
+            "tail_dispersion": dispersion,
             "revision_indicator": item.get("revisionIndicator"),
         }
     if invalid:
-        raise ValueError(f"NY Fed SOFR response contains {invalid} invalid SOFR rows; sample diagnostics={invalid_samples[:3]}")
+        raise ValueError(f"NY Fed SOFR response contains {invalid} invalid SOFR rows")
     ordered = sorted(rows)
     return rows, {
         "rows": len(rows),
         "first_date": ordered[0].isoformat() if ordered else None,
         "last_date": ordered[-1].isoformat() if ordered else None,
         "revision_flagged_rows": revised,
+        "percentile_missing_rows": percentile_missing,
+        "percentile_missing_fraction": percentile_missing / len(rows) if rows else 1.0,
+        "rate_missing_rows": rate_missing,
+        "volume_missing_rows": volume_missing,
         "tail_dispersion_units": "percentage points (99th percentile minus 1st percentile)",
     }
-
 
 def metadata_summary(payload: object, mnemonic: str, expected_terms: tuple[str, ...]) -> dict:
     if not isinstance(payload, dict):
@@ -247,7 +254,10 @@ def align_two_business_day_lag(
         available_date = calendar[available_index]
         target_dates = calendar[available_index + 1:available_index + 6]
         target_values = [sofr[target_day]["tail_dispersion"] for target_day in target_dates]
-        if len(target_values) != 5 or not all(math.isfinite(value) for value in target_values):
+        if len(target_values) != 5 or any(
+            value is None or not isinstance(value, (int, float)) or not math.isfinite(value)
+            for value in target_values
+        ):
             continue
         if target_dates[0] <= available_date:
             raise AssertionError("look-ahead alignment error: target must follow feature availability")
@@ -378,6 +388,7 @@ def run_preflight(
             "agency_latest_observation_is_fresh": agency_age is not None and 0 <= agency_age <= MAX_STALE_DAYS,
             "treasury_latest_observation_is_fresh": treasury_age is not None and 0 <= treasury_age <= MAX_STALE_DAYS,
             "sofr_has_minimum_history": sofr_stats["rows"] >= MIN_SERIES_ROWS,
+            "sofr_percentile_missingness_is_bounded": sofr_stats["percentile_missing_fraction"] <= 0.01,
             "sofr_starts_near_launch": bool(sofr_stats["first_date"]) and sofr_stats["first_date"] <= "2018-04-05",
             "sofr_latest_observation_is_fresh": sofr_age is not None and 0 <= sofr_age <= MAX_STALE_DAYS,
             "paired_repo_observations_are_sufficient": len(paired_nonnull) >= MIN_PAIRED_ROWS,

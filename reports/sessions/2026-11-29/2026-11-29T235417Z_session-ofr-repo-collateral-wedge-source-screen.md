@@ -55,6 +55,7 @@ This is a focused novelty screen, not a claim that the entire literature has bee
 
 ## UNVERIFIED / BLOCKED
 
+- The next live run reached both official APIs and found 2,161 SOFR observations, but two historical rows (2019-05-31 and 2021-08-05) carry literal NA values for both percentile fields. The source itself is not unavailable. The parser now preserves those effective dates in the business-day calendar, marks their percentile target as missing, excludes only forecast windows that include a missing target, and applies a 1% maximum percentile-missingness gate. No imputation is permitted.
 - The first corrected dispatch passed provenance, checkout and all deterministic tests, then the live NY Fed SOFR response was rejected by the parser (2,161 rows classified invalid). This is a schema/field interpretation issue until diagnostics identify the exact fields; it is not evidence that the source is unavailable. The parser now records a small bounded sample of field names/values on schema failure and no longer requires volume, which is not part of the hypothesis feature or target. A fresh run is required before any source-acceptance decision.
 - Exact API history, source freshness, missingness and aligned sample count remain unverified until the GitHub-hosted runner executes the new preflight.
 - The historical preliminary-series behavior must be retained as a distinct vintage; final quarterly values are not interchangeable with preliminary observations.
