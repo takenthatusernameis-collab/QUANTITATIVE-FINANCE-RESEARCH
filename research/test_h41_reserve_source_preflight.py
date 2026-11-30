@@ -107,6 +107,17 @@ class H41ReserveSourcePreflightTests(unittest.TestCase):
             self.assertNotIn("raw_html", saved)
             self.assertNotIn("raw_pdf", saved)
 
+    def test_workflow_writes_a_real_github_output_line_delimiter(self):
+        workflow_path = (
+            Path(__file__).resolve().parents[1]
+            / ".github"
+            / "workflows"
+            / "h41-reserve-source-preflight.yml"
+        )
+        workflow_text = workflow_path.read_text(encoding="utf-8")
+        self.assertIn(r'handle.write(f"execution_status={status}\\n")', workflow_text)
+        self.assertNotIn(r'handle.write(f"execution_status={status}\\\\n")', workflow_text)
+
     def test_bad_provenance_is_execution_error_not_source_acceptance(self):
         with tempfile.TemporaryDirectory() as directory:
             result = run_preflight(
