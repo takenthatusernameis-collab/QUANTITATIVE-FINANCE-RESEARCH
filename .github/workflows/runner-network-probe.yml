@@ -290,6 +290,8 @@ jobs:
           import hashlib
           import json
           import os
+          import re
+          from collections import defaultdict
           from pathlib import Path
 
           root = Path(os.environ["PD_DIR"])
@@ -297,6 +299,37 @@ jobs:
           codes = os.environ["PD_CODES"].split()
           if len(names) != 4 or len(codes) != 4:
               raise SystemExit(f"NY Fed endpoint probe cardinality mismatch: names={names}, codes={codes}")
+
+          def structure(value, depth=0):
+              if depth >= 4:
+                  return {"type": type(value).__name__}
+              if isinstance(value, dict):
+                  children = {}
+                  for key, child in list(value.items())[:80]:
+                      if isinstance(child, (dict, list)):
+                          children[str(key)] = structure(child, depth + 1)
+                  return {"type": "object", "keys": sorted(str(k) for k in value.keys())[:80], "children": children}
+              if isinstance(value, list):
+                  sample = structure(value[0], depth + 1) if value else None
+                  return {"type": "array", "count": len(value), "sample": sample}
+              return {"type": type(value).__name__}
+
+          def collect_dates(value, path="root", found=None):
+              if found is None:
+                  found = defaultdict(list)
+              if isinstance(value, dict):
+                  for key, child in value.items():
+                      child_path = f"{path}.{key}"
+                      if isinstance(child, str) and "date" in str(key).lower() and re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", child):
+                          found[child_path].append(child)
+                      elif isinstance(child, (dict, list)):
+                          collect_dates(child, child_path, found)
+              elif isinstance(value, list):
+                  for index, child in enumerate(value[:20000]):
+                      if isinstance(child, (dict, list)):
+                          collect_dates(child, f"{path}[{index}]", found)
+              return found
+
           print("| NY Fed Primary Dealer API endpoint | HTTP | Structural result | Details |")
           print("|---|---:|---|---|")
           for name, code in zip(names, codes):
@@ -312,25 +345,15 @@ jobs:
               except Exception as exc:
                   print(f"| {name} | {code} | INVALID_JSON | {type(exc).__name__} |")
                   continue
-              if isinstance(payload, dict):
-                  keys = sorted(str(k) for k in payload.keys())
-                  collections = {str(k): len(v) for k, v in payload.items() if isinstance(v, list)}
-                  sample = next((v[0] for v in payload.values() if isinstance(v, list) and v), None)
-              elif isinstance(payload, list):
-                  keys = []
-                  collections = {"root": len(payload)}
-                  sample = payload[0] if payload else None
-              else:
-                  keys, collections, sample = [], {}, None
-              sample_keys = sorted(str(k) for k in sample.keys()) if isinstance(sample, dict) else []
-              result = "EMPTY_JSON" if not payload or (isinstance(payload, list) and not payload) else "JSON_VALID"
-              detail = json.dumps({"root_keys": keys[:20], "collections": collections, "sample_keys": sample_keys[:30], "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}, sort_keys=True).replace("|", "/")
+              dates = collect_dates(payload)
+              date_summary = {key: {"count": len(values), "first": min(values), "last": max(values)} for key, values in list(dates.items())[:20] if values}
+              detail = json.dumps({"structure": structure(payload), "date_fields": date_summary, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}, sort_keys=True).replace("|", "/")
+              result = "EMPTY_JSON" if not payload else "JSON_VALID"
               print(f"| {name} | {code} | {result} | {detail} |")
           print()
           print("Discovery only. Do not treat HTTP 200 or valid JSON as source acceptance.")
           PY
           cat "$pd_dir/summary.txt" | tee -a "$GITHUB_STEP_SUMMARY"
-          cat "$pd_dir/summary.txt"
           
           printf '\nRequired GitHub endpoint failures: %s\n\nThis is a connectivity check only; it does not validate any particular dataset, history, schema or API route.\n' "$required_failures" >> "$summary"
           cat "$summary" >> "$GITHUB_STEP_SUMMARY"
