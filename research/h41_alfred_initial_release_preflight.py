@@ -35,6 +35,7 @@ class FormParser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.forms, self.form, self.select, self.option = [], None, None, None
+        self.button = None
         self.page_controls = []
 
     def handle_starttag(self, tag, attrs):
@@ -58,12 +59,24 @@ class FormParser(HTMLParser):
             (self.form["controls"] if self.form is not None else self.page_controls).append(control)
         elif tag == "select":
             self.select = {"kind": "select", "name": a.get("name") or "", "form_id": a.get("form") or "", "options": []}
+        elif tag == "button":
+            self.button = {
+                "kind": "input",
+                "name": a.get("name") or "",
+                "value": a.get("value") or "",
+                "type": (a.get("type") or "submit").lower(),
+                "checked": False,
+                "form_id": a.get("form") or "",
+                "text": "",
+            }
         elif tag == "option" and self.select is not None:
             self.option = {"value": a.get("value"), "selected": "selected" in a, "text": ""}
 
     def handle_data(self, data):
         if self.option is not None:
             self.option["text"] += data
+        elif self.button is not None:
+            self.button["text"] += data
 
     def handle_endtag(self, tag):
         if tag == "option" and self.option is not None and self.select is not None:
@@ -72,6 +85,9 @@ class FormParser(HTMLParser):
         elif tag == "select" and self.select is not None:
             (self.form["controls"] if self.form is not None else self.page_controls).append(self.select)
             self.select = None
+        elif tag == "button" and self.button is not None:
+            (self.form["controls"] if self.form is not None else self.page_controls).append(self.button)
+            self.button = None
         elif tag == "form" and self.form is not None:
             if self.select is not None:
                 self.form["controls"].append(self.select)
@@ -93,7 +109,10 @@ def _has_option(control: dict, phrase: str) -> bool:
 
 def _control_summary(control: dict) -> dict:
     if control.get("kind") == "input":
-        return {"kind": "input", "name": control.get("name", ""), "type": control.get("type", ""), "form_id": control.get("form_id", "")}
+        summary = {"kind": "input", "name": control.get("name", ""), "type": control.get("type", ""), "form_id": control.get("form_id", "")}
+        if control.get("type") == "submit":
+            summary["label"] = str(control.get("value") or control.get("text") or "").strip()[:100]
+        return summary
     labels = [str(option.get("text", "")).strip()[:100] for option in control.get("options", [])]
     return {
         "kind": "select",
@@ -209,8 +228,13 @@ def parse_download_form(payload: bytes, page_url: str = DOWNLOAD_PAGE) -> dict:
         if "vintage" in name.lower() and control["kind"] == "select":
             continue
         if control["kind"] == "input":
-            if control["type"] not in {"file", "reset", "button", "submit"} and (control["type"] not in {"checkbox", "radio"} or control["checked"]):
-                params[name] = control["value"]
+            if control["type"] not in {"file", "reset", "button"} and (control["type"] not in {"checkbox", "radio"} or control["checked"]):
+                value = control.get("value", "")
+                if control["type"] == "submit" and not value:
+                    value = control.get("text", "")
+                params[name] = value
+                if control["type"] == "submit":
+                    chosen.append({"name": name, "value": str(value), "label": str(control.get("text") or value).strip()[:100]})
             continue
         options = control["options"]
         normalized = [_normalized_option_text(option["text"]) for option in options]
