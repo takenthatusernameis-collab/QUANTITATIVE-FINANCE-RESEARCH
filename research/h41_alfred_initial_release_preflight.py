@@ -217,6 +217,13 @@ def parse_download_form(payload: bytes, page_url: str = DOWNLOAD_PAGE) -> dict:
             seen.add(key)
             deduplicated.append(control)
 
+    available_vintage_dates = sorted({
+        str(option.get("value") or option.get("text") or "").strip()
+        for control in deduplicated
+        if control.get("kind") == "select" and "selected_vintage_dates" in control.get("name", "").lower()
+        for option in control.get("options", [])
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(option.get("value") or option.get("text") or "").strip())
+    })
     params, chosen = {}, []
     output_ok = file_ok = False
     for control in deduplicated:
@@ -278,6 +285,7 @@ def parse_download_form(payload: bytes, page_url: str = DOWNLOAD_PAGE) -> dict:
         "method": method,
         "params": params,
         "selected_controls": chosen,
+        "available_vintage_dates": available_vintage_dates,
         "form_structure": summarize_download_form(payload, page_url),
     }
 
@@ -467,12 +475,28 @@ def reconcile(rows: list[dict], manifest: dict, periods: list[dict]) -> dict:
     }
 
 
+def latest_available_vintage_date(vintage_dates: list[str], as_of_date: date) -> str:
+    """Choose the latest vintage option available by the preflight date."""
+    eligible = []
+    for value in vintage_dates:
+        try:
+            candidate = date.fromisoformat(value)
+        except ValueError:
+            continue
+        if candidate <= as_of_date:
+            eligible.append(candidate)
+    if not eligible:
+        raise ValueError(f"ALFRED exposed no valid vintage date on or before {as_of_date.isoformat()}")
+    return max(eligible).isoformat()
+
+
 def run_preflight(*, output_path, download_output_path, run_id, source_sha, source_comment_id, source_control_pr, source_actor, github_sha, manifest_path=SOURCE_MANIFEST, fetcher: Callable = fetch_request, now=None) -> dict:
+    current_time_utc = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
     result = {
         "candidate_id": CANDIDATE_ID, "series_id": SERIES_ID, "run_id": str(run_id),
         "source_sha": source_sha, "github_sha": github_sha, "source_comment_id": source_comment_id,
         "source_control_pr": source_control_pr, "source_actor": source_actor,
-        "retrieved_at_utc": (now or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
+        "retrieved_at_utc": current_time_utc.isoformat().replace("+00:00", "Z"),
         "execution_status": "ERROR", "source_acceptance": "NOT_ACCEPTED", "feature_source_acceptance": "NOT_ACCEPTED",
         "checked_out_commit_sha": github_sha, "download_form_probe": None,
         "errors": [], "source_urls": {"download_form": DOWNLOAD_PAGE, "series_page": SERIES_PAGE, "official_h41_archive": "https://www.federalreserve.gov/releases/h41/default.htm", "pinned_manifest": str(manifest_path)},
@@ -509,8 +533,19 @@ def run_preflight(*, output_path, download_output_path, run_id, source_sha, sour
         periods = parse_units(series_response.body)
 
         params = dict(form["params"])
+        selected_vintage_date = latest_available_vintage_date(
+            form["available_vintage_dates"], current_time_utc.date()
+        )
+        params["form[entered_vintage_dates]"] = selected_vintage_date
+        form["selected_controls"].append({
+            "name": "form[entered_vintage_dates]",
+            "value": selected_vintage_date,
+            "label": "Latest available vintage date",
+        })
         result["download_request_probe"] = {
             "method": form["method"],
+            "selected_vintage_date": selected_vintage_date,
+            "available_vintage_date_count": len(form["available_vintage_dates"]),
             "action_path": urlsplit(form["action"]).path,
             "action_query": dict(parse_qsl(urlsplit(form["action"]).query, keep_blank_values=True)),
             "parameter_names": sorted(params),

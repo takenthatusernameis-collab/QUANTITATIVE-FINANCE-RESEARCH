@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from research.h41_alfred_initial_release_preflight import (
-    parse_download, parse_download_form, parse_initial_release_rows, parse_units, reconcile, run_preflight, summarize_download_form, summarize_download_response
+    parse_download, parse_download_form, parse_initial_release_rows, parse_units, reconcile, run_preflight, summarize_download_form, summarize_download_response, latest_available_vintage_date
 )
 from research.h41_reserve_source_preflight import FetchResult
 
@@ -105,6 +105,20 @@ class H41AlfredTests(unittest.TestCase):
         self.assertNotIn("private-hidden-value", serialized)
 
 
+    def test_latest_available_vintage_date_ignores_future_options(self):
+        selected = latest_available_vintage_date(
+            ["2026-11-20", "2026-11-27", "2026-12-04"],
+            datetime(2026, 11, 30, tzinfo=timezone.utc).date(),
+        )
+        self.assertEqual(selected, "2026-11-27")
+
+    def test_latest_available_vintage_date_fails_when_no_option_is_eligible(self):
+        with self.assertRaisesRegex(ValueError, "no valid vintage date"):
+            latest_available_vintage_date(
+                ["2026-12-04"],
+                datetime(2026, 11, 30, tzinfo=timezone.utc).date(),
+            )
+
     def test_current_alfred_form_selects_initial_release_zipped_csv_and_dates(self):
         parsed = parse_download_form(FORM_CURRENT)
         self.assertEqual(parsed["method"], "POST")
@@ -115,6 +129,7 @@ class H41AlfredTests(unittest.TestCase):
         self.assertEqual(parsed["params"]["commit"], "Download data")
         self.assertEqual(parsed["params"]["form[obs_start_date]"], "2018-01-03")
         self.assertEqual(parsed["params"]["form[obs_end_date]"], "2026-11-25")
+        self.assertEqual(parsed["available_vintage_dates"], ["2026-11-20", "2026-11-27"])
         self.assertNotIn("form[selected_vintage_dates][]", parsed["params"])
         self.assertIn("form[entered_vintage_dates]", parsed["params"])
         self.assertEqual(parsed["params"]["form[entered_vintage_dates]"], "")
@@ -271,6 +286,8 @@ class H41AlfredTests(unittest.TestCase):
             self.assertEqual(result["download_request_probe"]["action_query"], {"seid": "WRESBAL"})
             self.assertEqual(result["download_request_probe"]["observation_start"], "2018-01-03")
             self.assertEqual(result["download_request_probe"]["observation_end"], "2026-11-25")
+            self.assertEqual(result["download_request_probe"]["selected_vintage_date"], "2026-11-27")
+            self.assertEqual(result["download_request_probe"]["available_vintage_date_count"], 2)
             self.assertIn("form[entered_vintage_dates]", result["download_request_probe"]["parameter_names"])
             self.assertIn("commit", result["download_request_probe"]["parameter_names"])
             self.assertEqual(result["download_response_probe"]["http_status"], 200)
