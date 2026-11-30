@@ -84,7 +84,7 @@ jobs:
           if path.exists():
               status = json.loads(path.read_text(encoding="utf-8")).get("execution_status", "ERROR")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as handle:
-              handle.write(f"execution_status={status}\\n")
+              handle.write(f"execution_status={status}\n")
           print(f"H41_SOURCE_PREFLIGHT_EXECUTION_STATUS={status}")
           if status != "COMPLETED":
               raise SystemExit(1)
