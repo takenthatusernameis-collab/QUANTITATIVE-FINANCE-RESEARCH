@@ -73,3 +73,16 @@ The substantive work was a research-data integrity audit and fail-closed repair.
 3. After the regression-tested repair is merged, dispatch the corrected mainline source SHA once through the documented bridge and verify the exact checkout SHA, run result, manifest and hashes.
 4. Keep the H.41 candidate unadmitted until the full ALFRED feature-source gate, SOFR target-vintage/calendar alignment and novelty review all pass.
 5. Continue with a materially different source-feasible research question; do not repeat or retune the completed OFR hypothesis or reuse its test sample.
+
+
+## POST-PR VALIDATION AND MERGE — 2026-11-30T06:21:18Z
+
+The finite-value repair was merged to `main` through [PR #19](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/pull/19), producing commit [ee7c4d86369934c5c517b8a6e68e7e0a4eb8749e](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/ee7c4d86369934c5c517b8a6e68e0a4eb8749e).
+
+The exact PR-head [research admission guard run #111](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46365487299) completed successfully. Its deterministic suite ran **199 tests, with 4 existing optional-dependency skips and zero failures/errors**. The log explicitly contains both new tests:
+- `test_initial_release_parser_rejects_non_finite_values`
+- `test_reconcile_rejects_non_finite_values_even_if_parser_is_bypassed`
+
+PR #19 had no review threads or submitted reviews, was 4 commits ahead / 0 behind main, and was merged with the exact tested head SHA. The report and README were included in the merge.
+
+**Updated verification status:** the source-integrity patch and its regression suite are VERIFIED on main. The old ALFRED workflow-dispatch run associated with comment 7270188516 remains UNVERIFIED; the connector still does not expose a repository-wide Actions-run listing, and no ALFRED result manifest has been observed on main. The corrected preflight has not been dispatched. All source-acceptance and research-admission gates remain unchanged.
