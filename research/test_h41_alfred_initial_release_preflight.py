@@ -59,7 +59,7 @@ def zip_data():
     b = io.BytesIO()
     with zipfile.ZipFile(b, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("README.txt", "WRESBAL initial release only")
-        z.writestr("WRESBAL.csv", "observation_date,WRESBAL,realtime_start_date\n2018-01-03,2500.0,2018-01-04\n2018-01-10,2510.0,2018-01-11\n")
+        z.writestr("WRESBAL.csv", "period_start_date,WRESBAL,realtime_start_date\n2018-01-03,2500.0,2018-01-04\n2018-01-10,2510.0,2018-01-11\n")
     return b.getvalue()
 
 
@@ -160,6 +160,17 @@ class H41AlfredTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "lacks date"):
             parse_initial_release_rows(b"date,value\n2018-01-03,2500\n")
 
+    def test_initial_release_parser_accepts_period_start_date_as_observation_period(self):
+        payload = (
+            "period_start_date,WRESBAL,realtime_start_date\n"
+            "2018-01-03,2500.0,2018-01-04\n"
+        ).encode()
+        rows, headers = parse_initial_release_rows(payload)
+        self.assertIn("period_start_date", headers)
+        self.assertEqual(rows[0]["observation_date"], "2018-01-03")
+        self.assertEqual(rows[0]["realtime_start_date"], "2018-01-04")
+        self.assertEqual(rows[0]["value"], 2500.0)
+
     def test_initial_release_parser_rejects_non_finite_values(self):
         for value in ("NaN", "nan", "Inf", "Infinity", "-Inf", "-Infinity"):
             with self.subTest(value=value):
@@ -247,6 +258,41 @@ class H41AlfredTests(unittest.TestCase):
         self.assertFalse(result["full_observation_and_release_date_coverage"])
         self.assertEqual(result["duplicate_observation_dates"], ["2018-01-03"])
         self.assertEqual(result["missing_observation_dates"], ["2018-01-10"])
+
+    def test_verified_download_archive_is_preserved_when_csv_schema_fails(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            manifest = root / "manifest.json"
+            manifest.write_text(json.dumps({
+                "execution_status": "COMPLETED",
+                "source_commit_sha": "b" * 40,
+                "release_summary": {"failed_release_pages": 0, "parsed_releases": 2, "pdf_crosscheck_count": 2},
+                "release_pages": [
+                    {"week_ended": "2018-01-03", "release_date": "2018-01-04", "fields": {"reserve_balances": 2500000}},
+                    {"week_ended": "2018-01-10", "release_date": "2018-01-11", "fields": {"reserve_balances": 2510000}},
+                ],
+            }))
+            invalid_archive = zip_data().replace(b"period_start_date", b"unrecognized_period")
+            def fake(url, timeout, data=None, headers=None):
+                if data is not None:
+                    return FetchResult(invalid_archive, 200, {"Content-Type": "application/zip"}, url)
+                if url.startswith("https://alfred.stlouisfed.org/series/downloaddata"):
+                    return FetchResult(FORM_CURRENT, 200, {"Content-Type": "text/html"}, url)
+                if url == "https://alfred.stlouisfed.org/series?seid=WRESBAL":
+                    return FetchResult(SERIES, 200, {"Content-Type": "text/html"}, url)
+                raise AssertionError(url)
+            download_path = root / "source.zip"
+            result = run_preflight(
+                output_path=root / "result.json", download_output_path=download_path,
+                run_id="456", source_sha="a" * 40, source_comment_id="123456789",
+                source_control_pr="15", source_actor="takenthatusernameis-collab",
+                github_sha="a" * 40, manifest_path=manifest, fetcher=fake,
+                now=datetime(2026, 11, 30, 4, 0, tzinfo=timezone.utc),
+            )
+            self.assertEqual(result["execution_status"], "ERROR")
+            self.assertIn("lacks date", result["errors"][0]["error"])
+            self.assertTrue(download_path.exists())
+            self.assertEqual(download_path.read_bytes(), invalid_archive)
 
     def test_end_to_end_preflight(self):
         with tempfile.TemporaryDirectory() as d:

@@ -397,7 +397,10 @@ def parse_initial_release_rows(payload: bytes) -> tuple[list[dict], list[str]]:
     if not reader.fieldnames:
         raise ValueError("initial-release file has no header")
     keys = {re.sub(r"[^a-z0-9]+", "_", h.strip().lower()).strip("_"): h for h in reader.fieldnames}
-    date_key = next((keys[k] for k in ("observation_date", "date") if k in keys), None)
+    # ALFRED's live output_type=4 CSV names the observation-period key
+    # period_start_date; normalize it to observation_date and let the pinned
+    # H.4.1 date crosswalk reject any incompatible period convention.
+    date_key = next((keys[k] for k in ("observation_date", "period_start_date", "date") if k in keys), None)
     value_key = next((keys[k] for k in ("wresbal", "value") if k in keys), None)
     vintage_key = next((keys[k] for k in ("realtime_start_date", "realtime_start", "realtime_startdate") if k in keys), None)
     if not date_key or not value_key or not vintage_key:
@@ -590,13 +593,17 @@ def run_preflight(*, output_path, download_output_path, run_id, source_sha, sour
                 f"final_url={result['download_response_probe']['final_url']!r}; "
                 f"diagnostic={result['download_response_probe'].get('html_diagnostic', {})}"
             )
+        # Preserve a verified source ZIP before parsing it. If a later schema or
+        # reconciliation gate fails, the exact response remains available in the
+        # bounded Actions artifact for diagnosis without another live request.
+        download_path = Path(download_output_path)
+        download_path.parent.mkdir(parents=True, exist_ok=True)
+        download_path.write_bytes(download_response.body)
+
         data_payload, readme_payload, members = parse_download(download_response.body)
         rows, headers = parse_initial_release_rows(data_payload)
         counts = reconcile(rows, manifest, periods)
 
-        download_path = Path(download_output_path)
-        download_path.parent.mkdir(parents=True, exist_ok=True)
-        download_path.write_bytes(download_response.body)
         result.update({
             "execution_status": "COMPLETED",
             "form": {"action": form["action"], "method": form["method"], "selected_controls": form["selected_controls"], "parameter_names": sorted(params), "sha256": hashlib.sha256(form_response.body).hexdigest()},
