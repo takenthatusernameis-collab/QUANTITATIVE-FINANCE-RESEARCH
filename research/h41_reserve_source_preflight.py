@@ -125,7 +125,7 @@ def _table_one(text: str) -> str:
 
 
 def _first_value(table: str, label_pattern: str, allow_footnote: bool = False) -> int:
-    footnote = r"(?:\s*\d{1,2})?" if allow_footnote else ""
+    footnote = r"(?:\s*(?:\(\s*\d{1,2}\s*\)|\d{1,2}))?" if allow_footnote else ""
     pattern = re.compile(
         label_pattern + footnote + r"\s+([+-]?\s*[\d,]+)",
         flags=re.IGNORECASE,

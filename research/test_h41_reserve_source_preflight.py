@@ -21,7 +21,7 @@ FIXTURE_HTML = b"""<!doctype html>
 <p>Week ended Jan 5, 2022</p>
 <p>Reserve Bank credit 8,720,173</p>
 <p>Primary credit 494</p>
-<p>Reverse repurchase agreements<sup>12</sup> 320,031</p>
+<p>Reverse repurchase agreements (12) 320,031</p>
 <p>U.S. Treasury, General Account 900,000</p>
 <p>Total factors supplying reserve funds 8,807,725</p>
 <p>Reserve balances with Federal Reserve Banks 2,500,000</p>
@@ -34,7 +34,7 @@ FIXTURE_PDF_TEXT = """
 Millions of dollars Averages of daily figures Week ended Jan 5, 2022
 Reserve Bank credit 8,720,173
 Primary credit 494
-Reverse repurchase agreements12 320,031
+Reverse repurchase agreements (12) 320,031
 U.S. Treasury, General Account 900,000
 Total factors supplying reserve funds 8,807,725
 Reserve balances with Federal Reserve Banks 2,500,000
@@ -53,6 +53,18 @@ class H41ReserveSourcePreflightTests(unittest.TestCase):
         self.assertEqual(record["fields"]["primary_credit"], 494)
         self.assertEqual(record["fields"]["reverse_repurchase_agreements"], 320_031)
         self.assertEqual(record["fields"]["tga"], 900_000)
+
+    def test_parenthesized_footnote_is_not_misread_as_a_data_value(self):
+        record = parse_release_page(FIXTURE_HTML, "2022-01-06")
+        self.assertEqual(record["fields"]["reverse_repurchase_agreements"], 320_031)
+
+    def test_superscript_footnote_is_ignored_when_present(self):
+        html = FIXTURE_HTML.replace(
+            b"Reverse repurchase agreements (12)",
+            b"Reverse repurchase agreements<sup>12</sup>",
+        )
+        record = parse_release_page(html, "2022-01-06")
+        self.assertEqual(record["fields"]["reverse_repurchase_agreements"], 320_031)
 
     def test_superscript_footnote_is_not_misread_as_a_data_value(self):
         record = parse_release_page(FIXTURE_HTML, "2022-01-06")
