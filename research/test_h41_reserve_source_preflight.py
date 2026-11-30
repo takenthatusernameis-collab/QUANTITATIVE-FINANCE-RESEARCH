@@ -3,6 +3,7 @@ import re
 import tempfile
 import unittest
 from datetime import date, datetime, timedelta, timezone
+from urllib.parse import parse_qs, urlparse
 from urllib.error import HTTPError
 from pathlib import Path
 
@@ -436,9 +437,10 @@ class H41ReserveSourcePreflightTests(unittest.TestCase):
             ).encode()
 
         def fake_fetch(url, timeout):
-            match = re.search(r"vs=(\d{4}-\d{2}-\d{2}).*&ve=(\d{4}-\d{2}-\d{2})", url)
-            self.assertIsNotNone(match)
-            window = (match.group(1), match.group(2))
+            query = parse_qs(urlparse(url).query)
+            self.assertIn("vs", query)
+            self.assertIn("ve", query)
+            window = (query["vs"][0], query["ve"][0])
             requested_windows.append(window)
             if window == ("2018-12-20", "2018-12-31"):
                 items = ("2018-12-20", "2018-12-27")
