@@ -55,11 +55,11 @@ FORM_CURRENT = b"""<html><body>
 </body></html>"""
 
 
-def zip_data():
+def zip_data(date_header="period_start_date"):
     b = io.BytesIO()
     with zipfile.ZipFile(b, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("README.txt", "WRESBAL initial release only")
-        z.writestr("WRESBAL.csv", "period_start_date,WRESBAL,realtime_start_date\n2018-01-03,2500.0,2018-01-04\n2018-01-10,2510.0,2018-01-11\n")
+        z.writestr("WRESBAL.csv", f"{date_header},WRESBAL,realtime_start_date\n2018-01-03,2500.0,2018-01-04\n2018-01-10,2510.0,2018-01-11\n")
     return b.getvalue()
 
 
@@ -272,7 +272,7 @@ class H41AlfredTests(unittest.TestCase):
                     {"week_ended": "2018-01-10", "release_date": "2018-01-11", "fields": {"reserve_balances": 2510000}},
                 ],
             }))
-            invalid_archive = zip_data().replace(b"period_start_date", b"unrecognized_period")
+            invalid_archive = zip_data("unrecognized_period")
             def fake(url, timeout, data=None, headers=None):
                 if data is not None:
                     return FetchResult(invalid_archive, 200, {"Content-Type": "application/zip"}, url)
