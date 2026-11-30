@@ -57,3 +57,8 @@ This was a bounded repository-integrity task, not a research experiment. It remo
 4. Do not repeat the 2026-11-30 backtest merely to increase run counts; that day's KPI is already met.
 
 No live trading, paid data access or credentials were used.
+
+
+## POST-COMMIT REVIEW
+
+A final source review caught an over-escaped dot pattern in the newly added Python regression test before any CI pass was claimed. The pattern was corrected to use literal-dot character classes, so it matches the listener's exact `github.event.comment.body == '...'` expressions. The correction is committed in [ca31bbc1d5d301cd8744469d3bb9d1d447501907](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/ca31bbc1d5d301cd8744469d3bb9d1d447501907). A fresh static comparison of the current listener and README finds all 14 allowlisted commands documented and none missing. The post-correction admission-guard run remains unverified; no CI pass is claimed here.
