@@ -1,0 +1,467 @@
+{
+  "candidate_id": "QFR-2026-11-30-H41-RESERVE-SUPPLY-SOFR-TAIL-01",
+  "checked_out_commit_sha": "32c22bb0ea1ac5ef66e07e0750722660fbac3ba0",
+  "data": {
+    "columns": [
+      "period_start_date",
+      "WRESBAL",
+      "realtime_start_date"
+    ],
+    "current_archive_exact_value_matches": 458,
+    "current_archive_value_mismatch_count": 7,
+    "current_archive_value_mismatches_sample": [
+      {
+        "alfred_initial_millions": 2052590.0000000002,
+        "current_archive_millions": 2052590,
+        "difference_millions": 2.3283064365386963e-10,
+        "observation_date": "2018-04-25"
+      },
+      {
+        "alfred_initial_millions": 2057268.9999999998,
+        "current_archive_millions": 2057269,
+        "difference_millions": -2.3283064365386963e-10,
+        "observation_date": "2018-06-13"
+      },
+      {
+        "alfred_initial_millions": 4186711.0000000005,
+        "current_archive_millions": 4186711,
+        "difference_millions": 4.656612873077393e-10,
+        "observation_date": "2021-08-18"
+      },
+      {
+        "alfred_initial_millions": 4167747.9999999995,
+        "current_archive_millions": 4167748,
+        "difference_millions": -4.656612873077393e-10,
+        "observation_date": "2021-08-25"
+      },
+      {
+        "alfred_initial_millions": 4156747.0000000005,
+        "current_archive_millions": 4156747,
+        "difference_millions": 4.656612873077393e-10,
+        "observation_date": "2021-09-22"
+      },
+      {
+        "alfred_initial_millions": 4162810.0000000005,
+        "current_archive_millions": 4162810,
+        "difference_millions": 4.656612873077393e-10,
+        "observation_date": "2021-11-24"
+      },
+      {
+        "alfred_initial_millions": 2855030000.0,
+        "current_archive_millions": 2855030,
+        "difference_millions": 2852174970.0,
+        "observation_date": "2025-11-12"
+      }
+    ],
+    "duplicate_observation_dates": [],
+    "expected_h41_observations": 465,
+    "first_release_date_matches": 460,
+    "first_release_date_mismatches": [
+      {
+        "alfred_date": "2018-01-11",
+        "observation_date": "2018-01-03",
+        "official_release_date": "2018-01-04"
+      },
+      {
+        "alfred_date": "2018-01-18",
+        "observation_date": "2018-01-10",
+        "official_release_date": "2018-01-11"
+      },
+      {
+        "alfred_date": "2018-06-21",
+        "observation_date": "2018-06-13",
+        "official_release_date": "2018-06-14"
+      },
+      {
+        "alfred_date": "2025-04-10",
+        "observation_date": "2025-04-02",
+        "official_release_date": "2025-04-03"
+      },
+      {
+        "alfred_date": "2025-12-26",
+        "observation_date": "2025-12-24",
+        "official_release_date": "2025-12-29"
+      }
+    ],
+    "full_observation_and_release_date_coverage": false,
+    "missing_observation_dates": [],
+    "missing_values": [],
+    "non_finite_values": [],
+    "total_initial_release_rows": 465,
+    "unique_present_observations": 465,
+    "unknown_unit_dates": []
+  },
+  "download": {
+    "archive_members": [
+      "README.txt",
+      "obs.,_initial_release_only.csv"
+    ],
+    "artifact_path": "preflight-output/alfred-initial-release.zip",
+    "bytes": 9085,
+    "content_type": "application/zip",
+    "data_file_sha256": "8b6f51125628c7697e5854299d8613496de6fab00b170898a5ed68a679605927",
+    "final_url": "https://alfred.stlouisfed.org/series/downloaddata?seid=WRESBAL",
+    "http_status": 200,
+    "readme_sha256": "7b5ab404bbbb389fefa28b54752de13234b60eb1c3db5058eaf994e9167a2ea0",
+    "sha256": "304a4ca7f99922ccc671187c847bdd9dc097da9a93251c82fcd3f45fe164f115"
+  },
+  "download_form_probe": {
+    "bytes": 123666,
+    "content_type": "text/html; charset=UTF-8",
+    "final_url": "https://alfred.stlouisfed.org/series/downloaddata?seid=WRESBAL",
+    "http_status": 200,
+    "sha256": "df4307810da39e685d7a208a2b4dae98dd5308bc84ffa87beaef219b11255384",
+    "structure": {
+      "challenge_markers": [],
+      "form_count": 3,
+      "forms": [
+        {
+          "action_path": "/search",
+          "controls": [
+            {
+              "form_id": "",
+              "kind": "select",
+              "name": "head-search",
+              "option_count": 1,
+              "option_labels": [
+                ""
+              ],
+              "option_labels_truncated": false
+            },
+            {
+              "form_id": "",
+              "kind": "input",
+              "name": "st",
+              "type": "hidden"
+            }
+          ],
+          "id": "head-search-form",
+          "method": "GET",
+          "name": ""
+        },
+        {
+          "action_path": "/series/downloaddata",
+          "controls": [
+            {
+              "form_id": "",
+              "kind": "select",
+              "name": "form[units]",
+              "option_count": 9,
+              "option_labels": [
+                "Levels",
+                "Change",
+                "Change from Year Ago",
+                "Percent Change",
+                "Percent Change from Year Ago",
+                "Compounded Annual Rate of Change",
+                "Continuously Compounded Rate of Change",
+                "Continuously Compounded Annual Rate of Change",
+                "Natural Log"
+              ],
+              "option_labels_truncated": false
+            },
+            {
+              "form_id": "",
+              "kind": "input",
+              "name": "form[obs_start_date]",
+              "type": "text"
+            },
+            {
+              "form_id": "",
+              "kind": "input",
+              "name": "form[obs_end_date]",
+              "type": "text"
+            },
+            {
+              "form_id": "",
+              "kind": "select",
+              "name": "form[selected_vintage_dates][]",
+              "option_count": 1158,
+              "option_labels": [
+                "2004-09-02",
+                "2004-09-09",
+                "2004-09-16",
+                "2004-09-23",
+                "2004-09-30",
+                "2004-10-07",
+                "2004-10-14",
+                "2004-10-21",
+                "2004-10-28",
+                "2004-11-04",
+                "2004-11-12",
+                "2004-11-18",
+                "2004-11-26",
+                "2004-12-02",
+                "2004-12-09",
+                "2004-12-16",
+                "2004-12-23",
+                "2004-12-30",
+                "2005-01-06",
+                "2005-01-13"
+              ],
+              "option_labels_truncated": true
+            },
+            {
+              "form_id": "",
+              "kind": "input",
+              "name": "form[entered_vintage_dates]",
+              "type": "text"
+            },
+            {
+              "form_id": "",
+              "kind": "select",
+              "name": "form[file_type]",
+              "option_count": 4,
+              "option_labels": [
+                "Observations by Vintage Date, All Observations",
+                "Observations by Vintage Date, New and Revised Observations Only",
+                "Observations by Real-Time Period",
+                "Observations, Initial Release Only"
+              ],
+              "option_labels_truncated": false
+            },
+            {
+              "form_id": "",
+              "kind": "select",
+              "name": "form[file_format]",
+              "option_count": 2,
+              "option_labels": [
+                "Excel",
+                "Zipped CSV"
+              ],
+              "option_labels_truncated": false
+            },
+            {
+              "form_id": "",
+              "kind": "input",
+              "label": "Download data",
+              "name": "form[download_data]",
+              "type": "submit"
+            }
+          ],
+          "id": "",
+          "method": "POST",
+          "name": "form"
+        },
+        {
+          "action_path": "/series/downloaddata",
+          "controls": [
+            {
+              "form_id": "",
+              "kind": "input",
+              "name": "email",
+              "type": "text"
+            },
+            {
+              "form_id": "",
+              "kind": "input",
+              "label": "Subscribe",
+              "name": "",
+              "type": "submit"
+            }
+          ],
+          "id": "",
+          "method": "POST",
+          "name": ""
+        }
+      ],
+      "page_controls": [
+        {
+          "form_id": "",
+          "kind": "input",
+          "label": "",
+          "name": "",
+          "type": "submit"
+        },
+        {
+          "form_id": "",
+          "kind": "input",
+          "label": "",
+          "name": "",
+          "type": "submit"
+        },
+        {
+          "form_id": "",
+          "kind": "input",
+          "label": "",
+          "name": "",
+          "type": "submit"
+        },
+        {
+          "form_id": "",
+          "kind": "input",
+          "label": "",
+          "name": "",
+          "type": "submit"
+        },
+        {
+          "form_id": "",
+          "kind": "input",
+          "label": "",
+          "name": "",
+          "type": "submit"
+        }
+      ]
+    }
+  },
+  "download_request_probe": {
+    "action_path": "/series/downloaddata",
+    "action_query": {
+      "seid": "WRESBAL"
+    },
+    "available_vintage_date_count": 1158,
+    "method": "POST",
+    "observation_end": "2026-11-25",
+    "observation_start": "2018-01-03",
+    "parameter_names": [
+      "form[download_data]",
+      "form[entered_vintage_dates]",
+      "form[file_format]",
+      "form[file_type]",
+      "form[obs_end_date]",
+      "form[obs_start_date]",
+      "form[selected_vintage_dates][]",
+      "form[units]"
+    ],
+    "selected_controls": [
+      {
+        "label": "Levels",
+        "name": "form[units]",
+        "value": "lin"
+      },
+      {
+        "label": "Observations, Initial Release Only",
+        "name": "form[file_type]",
+        "value": "4"
+      },
+      {
+        "label": "Zipped CSV",
+        "name": "form[file_format]",
+        "value": "csv"
+      },
+      {
+        "label": "Download data",
+        "name": "form[download_data]",
+        "value": "Download data"
+      },
+      {
+        "label": "All available vintage dates through preflight date",
+        "name": "form[selected_vintage_dates][]",
+        "value_count": 1158,
+        "value_sha256": "39f83542c5ce790647cc0f71abbcc2d3d17cb88ebcd64af34183786edeb37eb8"
+      }
+    ],
+    "selected_vintage_date": "2026-11-27",
+    "selected_vintage_date_count": 1158,
+    "selected_vintage_date_first": "2004-09-02",
+    "selected_vintage_date_last": "2026-11-27",
+    "selected_vintage_dates_sha256": "39f83542c5ce790647cc0f71abbcc2d3d17cb88ebcd64af34183786edeb37eb8"
+  },
+  "download_response_probe": {
+    "bytes": 9085,
+    "content_disposition": "attachment; filename=\"WRESBAL_4.zip\"",
+    "content_type": "application/zip",
+    "final_url": "https://alfred.stlouisfed.org/series/downloaddata?seid=WRESBAL",
+    "http_status": 200,
+    "is_zip": true,
+    "sha256": "304a4ca7f99922ccc671187c847bdd9dc097da9a93251c82fcd3f45fe164f115"
+  },
+  "errors": [],
+  "execution_status": "COMPLETED",
+  "feature_source_acceptance": "NOT_ACCEPTED",
+  "form": {
+    "action": "https://alfred.stlouisfed.org/series/downloaddata?seid=WRESBAL",
+    "method": "POST",
+    "parameter_names": [
+      "form[download_data]",
+      "form[entered_vintage_dates]",
+      "form[file_format]",
+      "form[file_type]",
+      "form[obs_end_date]",
+      "form[obs_start_date]",
+      "form[selected_vintage_dates][]",
+      "form[units]"
+    ],
+    "selected_controls": [
+      {
+        "label": "Levels",
+        "name": "form[units]",
+        "value": "lin"
+      },
+      {
+        "label": "Observations, Initial Release Only",
+        "name": "form[file_type]",
+        "value": "4"
+      },
+      {
+        "label": "Zipped CSV",
+        "name": "form[file_format]",
+        "value": "csv"
+      },
+      {
+        "label": "Download data",
+        "name": "form[download_data]",
+        "value": "Download data"
+      },
+      {
+        "label": "All available vintage dates through preflight date",
+        "name": "form[selected_vintage_dates][]",
+        "value_count": 1158,
+        "value_sha256": "39f83542c5ce790647cc0f71abbcc2d3d17cb88ebcd64af34183786edeb37eb8"
+      }
+    ],
+    "sha256": "df4307810da39e685d7a208a2b4dae98dd5308bc84ffa87beaef219b11255384"
+  },
+  "github_sha": "32c22bb0ea1ac5ef66e07e0750722660fbac3ba0",
+  "limitations": [
+    "The feature is a weekly average of daily figures, not a Wednesday point-in-time balance.",
+    "Differences from the current official archive may reflect revisions; initial-release values must not be overwritten with current values.",
+    "SOFR target-vintage/calendar alignment and incremental forecasting novelty remain separate admission gates."
+  ],
+  "pinned_h41_manifest": {
+    "pdf_crosscheck_count": 23,
+    "release_count": 465,
+    "sha256": "17e6397680fca70fecc718904bae76c9461654c08a1aaee872ad99ea29215974",
+    "source_commit_sha": "1259e1bffef27c048703692ff249c1590eb0dff0"
+  },
+  "retrieved_at_utc": "2026-11-30T08:36:02.671245Z",
+  "run_id": "46383065626",
+  "series_id": "WRESBAL",
+  "series_page": {
+    "sha256": "26998cd7ffce0504b8342f43edc76b49f8978bb70ec7979aa24b7fa0fdc33ac9",
+    "unit_periods": [
+      {
+        "end": "2019-08-20",
+        "scale_to_millions": 1000,
+        "start": "2004-09-02",
+        "unit": "billions"
+      },
+      {
+        "end": "2025-11-12",
+        "scale_to_millions": 1000,
+        "start": "2019-08-21",
+        "unit": "billions"
+      },
+      {
+        "end": "2026-11-27",
+        "scale_to_millions": 1,
+        "start": "2025-11-13",
+        "unit": "millions"
+      }
+    ]
+  },
+  "source_acceptance": "NOT_ACCEPTED",
+  "source_acceptance_reasons": [
+    "ALFRED initial-release observations or first-release dates did not reconcile completely to the pinned official H.4.1 archive."
+  ],
+  "source_actor": "takenthatusernameis-collab",
+  "source_comment_id": "7273100354",
+  "source_control_pr": "15",
+  "source_sha": "32c22bb0ea1ac5ef66e07e0750722660fbac3ba0",
+  "source_urls": {
+    "download_form": "https://alfred.stlouisfed.org/series/downloaddata?seid=WRESBAL",
+    "official_h41_archive": "https://www.federalreserve.gov/releases/h41/default.htm",
+    "pinned_manifest": "reports/generated/h41-reserve-source-preflight/46347784441/preflight.json",
+    "series_page": "https://alfred.stlouisfed.org/series?seid=WRESBAL"
+  }
+}
