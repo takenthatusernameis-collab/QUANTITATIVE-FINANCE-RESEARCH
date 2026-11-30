@@ -1,0 +1,306 @@
+{
+  "candidate_id": "QFR-2026-11-30-H41-RESERVE-SUPPLY-SOFR-TAIL-01",
+  "errors": [],
+  "execution_status": "COMPLETED",
+  "github_sha": "046bef6848ba28f60a129969bccdad2ad7b1f39b",
+  "limitations": [
+    "No raw source HTML or PDF bytes are persisted; only hashes, response metadata and parsed Table 1 fields are recorded.",
+    "A successful sample does not prove every weekly release exists or that the parser is valid across every historical schema change.",
+    "Dated release pages are treated as snapshots for this screen; archive immutability and later correction behavior are not yet independently proven."
+  ],
+  "retrieved_at_utc": "2026-11-30T01:40:06.144832Z",
+  "run_id": "46336222746",
+  "sample_summary": {
+    "html_pdf_field_matches": 36,
+    "parsed_releases": 6,
+    "release_dates": [
+      "2018-01-04",
+      "2019-09-19",
+      "2020-03-26",
+      "2022-01-06",
+      "2024-07-05",
+      "2026-11-27"
+    ],
+    "requested_releases": 6,
+    "required_field_count_per_release": 6,
+    "week_ended_dates": [
+      "2018-01-03",
+      "2019-09-18",
+      "2020-03-25",
+      "2022-01-05",
+      "2024-07-03",
+      "2026-11-25"
+    ]
+  },
+  "samples": [
+    {
+      "archive_html_url": "https://www.federalreserve.gov/releases/h41/20180104/",
+      "archive_pdf_url": "https://www.federalreserve.gov/releases/h41/20180104/h41.pdf",
+      "explicit_release_time": null,
+      "fields": {
+        "primary_credit": 97,
+        "reserve_balances": 2045930,
+        "reserve_bank_credit": 4407634,
+        "reverse_repurchase_agreements": 490006,
+        "tga": 211566,
+        "total_factors_supplying_reserve_funds": 4494671
+      },
+      "html_bytes": 53411,
+      "html_final_url": "https://www.federalreserve.gov/releases/h41/20180104/",
+      "html_headers": {
+        "content-length": null,
+        "content-type": "text/html",
+        "date": "Mon, 30 Nov 2026 01:40:06 GMT",
+        "etag": null,
+        "last-modified": "Thu, 11 Jan 2018 21:30:05 GMT"
+      },
+      "html_sha256": "ccd8ecf756f9bc7a6bb8347a00c146b327553420d4f371ac4a9433a2d90b4bf2",
+      "measurement_basis": "weekly average of daily figures",
+      "pdf_bytes": 236624,
+      "pdf_crosscheck": {
+        "matched_fields": 6,
+        "mismatches": {}
+      },
+      "pdf_final_url": "https://www.federalreserve.gov/releases/h41/20180104/h41.pdf",
+      "pdf_headers": {
+        "content-length": "236624",
+        "content-type": "application/pdf",
+        "date": "Mon, 30 Nov 2026 01:40:06 GMT",
+        "etag": "\"f2a4ea58238bd31:0\"",
+        "last-modified": "Thu, 11 Jan 2018 21:30:05 GMT"
+      },
+      "pdf_sha256": "20b580244dba66083531156396ba19061c375b2cbf65ea8ab59edecd9b4c99f5",
+      "release_date": "2018-01-04",
+      "time_precision": "NOT_EXPLICIT_ON_SAMPLED_PAGE",
+      "units": "millions of dollars",
+      "week_ended": "2018-01-03"
+    },
+    {
+      "archive_html_url": "https://www.federalreserve.gov/releases/h41/20190919/",
+      "archive_pdf_url": "https://www.federalreserve.gov/releases/h41/20190919/h41.pdf",
+      "explicit_release_time": null,
+      "fields": {
+        "primary_credit": 55,
+        "reserve_balances": 1394122,
+        "reserve_bank_credit": 3749961,
+        "reverse_repurchase_agreements": 299102,
+        "tga": 250226,
+        "total_factors_supplying_reserve_funds": 3836915
+      },
+      "html_bytes": 51045,
+      "html_final_url": "https://www.federalreserve.gov/releases/h41/20190919/",
+      "html_headers": {
+        "content-length": null,
+        "content-type": "text/html",
+        "date": "Mon, 30 Nov 2026 01:40:06 GMT",
+        "etag": null,
+        "last-modified": "Thu, 26 Sep 2019 20:30:09 GMT"
+      },
+      "html_sha256": "3f7d732163aaf0ace038a69932d6bea2c85f1b0392960dca993613c5ddc41339",
+      "measurement_basis": "weekly average of daily figures",
+      "pdf_bytes": 234166,
+      "pdf_crosscheck": {
+        "matched_fields": 6,
+        "mismatches": {}
+      },
+      "pdf_final_url": "https://www.federalreserve.gov/releases/h41/20190919/h41.pdf",
+      "pdf_headers": {
+        "content-length": "234166",
+        "content-type": "application/pdf",
+        "date": "Mon, 30 Nov 2026 01:40:06 GMT",
+        "etag": "\"ec67e132a974d51:0\"",
+        "last-modified": "Thu, 26 Sep 2019 20:30:12 GMT"
+      },
+      "pdf_sha256": "8f75c45ca42befe4457473c35e1f21b912d5482b53fa2f1619c8a2ec52143d94",
+      "release_date": "2019-09-19",
+      "time_precision": "NOT_EXPLICIT_ON_SAMPLED_PAGE",
+      "units": "millions of dollars",
+      "week_ended": "2019-09-18"
+    },
+    {
+      "archive_html_url": "https://www.federalreserve.gov/releases/h41/20200326/",
+      "archive_pdf_url": "https://www.federalreserve.gov/releases/h41/20200326/h41.pdf",
+      "explicit_release_time": "4:30 P.M.",
+      "fields": {
+        "primary_credit": 39929,
+        "reserve_balances": 2186971,
+        "reserve_bank_credit": 4970364,
+        "reverse_repurchase_agreements": 283469,
+        "tga": 390252,
+        "total_factors_supplying_reserve_funds": 5056887
+      },
+      "html_bytes": 48358,
+      "html_final_url": "https://www.federalreserve.gov/releases/h41/20200326/",
+      "html_headers": {
+        "content-length": null,
+        "content-type": "text/html",
+        "date": "Mon, 30 Nov 2026 01:40:07 GMT",
+        "etag": null,
+        "last-modified": "Thu, 02 Apr 2020 20:30:08 GMT"
+      },
+      "html_sha256": "feb9f7e394b72f90198a573eecdebc7b50e65be9042bd67151ef69d6b60d8c51",
+      "measurement_basis": "weekly average of daily figures",
+      "pdf_bytes": 257460,
+      "pdf_crosscheck": {
+        "matched_fields": 6,
+        "mismatches": {}
+      },
+      "pdf_final_url": "https://www.federalreserve.gov/releases/h41/20200326/h41.pdf",
+      "pdf_headers": {
+        "content-length": "257460",
+        "content-type": "application/pdf",
+        "date": "Mon, 30 Nov 2026 01:40:07 GMT",
+        "etag": "\"67b6b802d9d61:0\"",
+        "last-modified": "Thu, 02 Apr 2020 20:30:08 GMT"
+      },
+      "pdf_sha256": "069b0dd769cb30a20408d2a4463f38423661e4a1abfc86f448b3a09ce331a620",
+      "release_date": "2020-03-26",
+      "time_precision": "EXPLICIT_ON_RELEASE_PAGE",
+      "units": "millions of dollars",
+      "week_ended": "2020-03-25"
+    },
+    {
+      "archive_html_url": "https://www.federalreserve.gov/releases/h41/20220106/",
+      "archive_pdf_url": "https://www.federalreserve.gov/releases/h41/20220106/h41.pdf",
+      "explicit_release_time": null,
+      "fields": {
+        "primary_credit": 494,
+        "reserve_balances": 3859731,
+        "reserve_bank_credit": 8720173,
+        "reverse_repurchase_agreements": 1992542,
+        "tga": 389751,
+        "total_factors_supplying_reserve_funds": 8807725
+      },
+      "html_bytes": 688047,
+      "html_final_url": "https://www.federalreserve.gov/releases/h41/20220106/",
+      "html_headers": {
+        "content-length": null,
+        "content-type": "text/html",
+        "date": "Mon, 30 Nov 2026 01:40:08 GMT",
+        "etag": null,
+        "last-modified": "Thu, 06 Jan 2022 21:30:38 GMT"
+      },
+      "html_sha256": "0caafb39c8e3493af4edb1551f9d0ab48b4847a9b8ec2164a74e02e53d78768f",
+      "measurement_basis": "weekly average of daily figures",
+      "pdf_bytes": 182941,
+      "pdf_crosscheck": {
+        "matched_fields": 6,
+        "mismatches": {}
+      },
+      "pdf_final_url": "https://www.federalreserve.gov/releases/h41/20220106/h41.pdf",
+      "pdf_headers": {
+        "content-length": "182941",
+        "content-type": "application/pdf",
+        "date": "Mon, 30 Nov 2026 01:40:08 GMT",
+        "etag": "\"8de970a6443d81:0\"",
+        "last-modified": "Thu, 06 Jan 2022 21:30:39 GMT"
+      },
+      "pdf_sha256": "de711ef27e75699da2f0c466542e93c546c0b84190a3abd6bb62fcf86f82ea1f",
+      "release_date": "2022-01-06",
+      "time_precision": "NOT_EXPLICIT_ON_SAMPLED_PAGE",
+      "units": "millions of dollars",
+      "week_ended": "2022-01-05"
+    },
+    {
+      "archive_html_url": "https://www.federalreserve.gov/releases/h41/20240705/",
+      "archive_pdf_url": "https://www.federalreserve.gov/releases/h41/20240705/h41.pdf",
+      "explicit_release_time": null,
+      "fields": {
+        "primary_credit": 7125,
+        "reserve_balances": 3184180,
+        "reserve_bank_credit": 7189768,
+        "reverse_repurchase_agreements": 938698,
+        "tga": 761373,
+        "total_factors_supplying_reserve_funds": 7281658
+      },
+      "html_bytes": 717211,
+      "html_final_url": "https://www.federalreserve.gov/releases/h41/20240705/",
+      "html_headers": {
+        "content-length": null,
+        "content-type": "text/html",
+        "date": "Mon, 30 Nov 2026 01:40:08 GMT",
+        "etag": null,
+        "last-modified": "Fri, 05 Jul 2024 20:30:08 GMT"
+      },
+      "html_sha256": "3555fac2f9b71cc645f41f046b35189bba962857eb667b6e2a24f389ec751093",
+      "measurement_basis": "weekly average of daily figures",
+      "pdf_bytes": 192905,
+      "pdf_crosscheck": {
+        "matched_fields": 6,
+        "mismatches": {}
+      },
+      "pdf_final_url": "https://www.federalreserve.gov/releases/h41/20240705/h41.pdf",
+      "pdf_headers": {
+        "content-length": "192905",
+        "content-type": "application/pdf",
+        "date": "Mon, 30 Nov 2026 01:40:08 GMT",
+        "etag": "\"ea2e211acfda1:0\"",
+        "last-modified": "Fri, 05 Jul 2024 20:30:09 GMT"
+      },
+      "pdf_sha256": "96957bebc6351830a37fa92a51b8c6a83e451a4a39957c48e096fa5232b90135",
+      "release_date": "2024-07-05",
+      "time_precision": "NOT_EXPLICIT_ON_SAMPLED_PAGE",
+      "units": "millions of dollars",
+      "week_ended": "2024-07-03"
+    },
+    {
+      "archive_html_url": "https://www.federalreserve.gov/releases/h41/20261127/",
+      "archive_pdf_url": "https://www.federalreserve.gov/releases/h41/20261127/h41.pdf",
+      "explicit_release_time": null,
+      "fields": {
+        "primary_credit": 8810,
+        "reserve_balances": 2963667,
+        "reserve_bank_credit": 6693616,
+        "reverse_repurchase_agreements": 320031,
+        "tga": 902038,
+        "total_factors_supplying_reserve_funds": 6792059
+      },
+      "html_bytes": 683346,
+      "html_final_url": "https://www.federalreserve.gov/releases/h41/20261127/",
+      "html_headers": {
+        "content-length": null,
+        "content-type": "text/html",
+        "date": "Mon, 30 Nov 2026 01:40:09 GMT",
+        "etag": null,
+        "last-modified": "Fri, 27 Nov 2026 21:30:12 GMT"
+      },
+      "html_sha256": "03ae6e4abb9c68823064ac787a87087b8fdb6117cb552c3991a21e9d6c54ae82",
+      "measurement_basis": "weekly average of daily figures",
+      "pdf_bytes": 189540,
+      "pdf_crosscheck": {
+        "matched_fields": 6,
+        "mismatches": {}
+      },
+      "pdf_final_url": "https://www.federalreserve.gov/releases/h41/20261127/h41.pdf",
+      "pdf_headers": {
+        "content-length": "189540",
+        "content-type": "application/pdf",
+        "date": "Mon, 30 Nov 2026 01:40:09 GMT",
+        "etag": "\"d20997cb67edd1:0\"",
+        "last-modified": "Fri, 27 Nov 2026 21:30:13 GMT"
+      },
+      "pdf_sha256": "d309b1191ee04843f53a3f79dc1da49781974388883c933256e72085399d266c",
+      "release_date": "2026-11-27",
+      "time_precision": "NOT_EXPLICIT_ON_SAMPLED_PAGE",
+      "units": "millions of dollars",
+      "week_ended": "2026-11-25"
+    }
+  ],
+  "source_acceptance": "NOT_ACCEPTED",
+  "source_acceptance_reasons": [
+    "This is a six-release structural sample, not a complete enumeration or extraction of the 2018-present archive.",
+    "Historical release pages do not all print an explicit clock time; use a strictly forward, next-business-session availability rule until the full release calendar is reconciled.",
+    "H.4.1 Table 1 reports weekly averages of daily figures, not end-of-week point-in-time balances.",
+    "The complete historical revision/vintage policy and all release-date gaps remain to be audited.",
+    "SOFR target-vintage, calendar alignment and incremental forecasting novelty remain separate gates."
+  ],
+  "source_actor": "takenthatusernameis-collab",
+  "source_comment_id": "7266334169",
+  "source_commit_sha": "046bef6848ba28f60a129969bccdad2ad7b1f39b",
+  "source_control_pr": "15",
+  "source_urls": {
+    "historical_pdf_pattern": "https://www.federalreserve.gov/releases/h41/YYYYMMDD/h41.pdf",
+    "historical_release_pattern": "https://www.federalreserve.gov/releases/h41/YYYYMMDD/",
+    "release_schedule": "https://www.federalreserve.gov/releases/h41/"
+  }
+}
