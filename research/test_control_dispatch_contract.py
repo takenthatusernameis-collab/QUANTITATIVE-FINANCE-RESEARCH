@@ -10,10 +10,9 @@ BRIDGE = ROOT / ".github" / "workflows" / "chatgpt-control-pr-dispatch.yml"
 def workflow_branch(text: str, workflow_id: str) -> str:
     lines = text.splitlines()
     marker = f'elif [ "$workflow_id" = "{workflow_id}" ]; then'
-    try:
-        start = lines.index(marker)
-    except ValueError as exc:
-        raise AssertionError(f"missing dedicated dispatch branch for {workflow_id}") from exc
+    start = next((index for index, line in enumerate(lines) if line.strip() == marker), None)
+    if start is None:
+        raise AssertionError(f"missing dedicated dispatch branch for {workflow_id}")
     end = len(lines)
     for index in range(start + 1, len(lines)):
         if re.match(r'^\s*(?:elif \[|else$)', lines[index]):
