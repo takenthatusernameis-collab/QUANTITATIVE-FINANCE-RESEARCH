@@ -1,6 +1,9 @@
 import io
 import unittest
-from openpyxl import Workbook
+try:
+    from openpyxl import Workbook
+except ImportError:  # Installed by the task-specific source-preflight workflow.
+    Workbook = None
 from research.cftc_weekly_swaps_source_preflight import (
     EXPECTED_TERMS, execution_exit_code, parse_archive_links, select_sample_reports, summarize_workbook,
 )
@@ -37,6 +40,7 @@ class CFTCWeeklySwapsSourcePreflightTests(unittest.TestCase):
         self.assertTrue(set(dates).issubset(selected))
         self.assertIn("latest_available", {item["requested_anchor"] for item in samples})
 
+    @unittest.skipIf(Workbook is None, "openpyxl is installed by the task-specific source-preflight workflow")
     def test_workbook_summary_records_hash_sheets_and_expected_labels(self):
         workbook = Workbook()
         ws = workbook.active

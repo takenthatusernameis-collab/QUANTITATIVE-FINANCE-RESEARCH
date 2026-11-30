@@ -9,7 +9,10 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlparse
 from urllib.request import Request, urlopen
-from openpyxl import load_workbook
+try:
+    from openpyxl import load_workbook
+except ImportError:  # Installed by the task-specific source-preflight workflow.
+    load_workbook = None
 
 SOURCE_SCREEN_ID = "QFR-SOURCE-CFTC-WEEKLY-SWAPS-2026-12-01"
 ARCHIVE_URL = "https://www.cftc.gov/MarketReports/SwapsReports/Archive/index.htm"
@@ -114,6 +117,8 @@ def select_sample_reports(links, targets=SAMPLE_TARGETS):
 def summarize_workbook(raw, publication_date, url):
     if not raw.startswith(b"PK"):
         raise ValueError(f"download is not an XLSX/ZIP payload for {publication_date}")
+    if load_workbook is None:
+        raise RuntimeError("openpyxl is required for XLSX inspection; install the pinned task-specific dependency")
     workbook = load_workbook(io.BytesIO(raw), read_only=True, data_only=True)
     sheet_summaries, text_parts, date_values = [], [], []
     for sheet in workbook.worksheets:
