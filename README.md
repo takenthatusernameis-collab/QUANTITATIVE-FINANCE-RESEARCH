@@ -221,4 +221,4 @@ Report RESEARCH OUTPUT; HYPOTHESES/RANKING; DAILY KPI; CHANGED (files and commit
 
 **Operating test:** Did this session produce new empirical knowledge, a reproducible research artifact, or remove a verified bottleneck for an identified research objective? If not, do not present activity as research progress.
 
-**Latest session record (2026-11-29):** [Exact commit directive regression guard](reports/sessions/2026-11-29/2026-11-29T221900Z_session-directive-regression-guard.md).
+**Latest session record (2026-11-29):** [OFR collateral-rate wedge source screen and preflight](reports/sessions/2026-11-29/2026-11-29T235417Z_session-ofr-repo-collateral-wedge-source-screen.md).
