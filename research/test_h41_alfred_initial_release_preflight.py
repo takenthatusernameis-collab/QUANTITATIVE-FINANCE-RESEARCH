@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from research.h41_alfred_initial_release_preflight import (
-    parse_download_form, parse_initial_release_rows, parse_units, reconcile, run_preflight, summarize_download_form
+    parse_download, parse_download_form, parse_initial_release_rows, parse_units, reconcile, run_preflight, summarize_download_form
 )
 from research.h41_reserve_source_preflight import FetchResult
 
@@ -33,12 +33,25 @@ FORM_DETACHED = b"""<html><body>
 <select form="download" name="file_type"><option value="xlsx">Zipped Excel</option><option value="txt">Zipped Tab-Delimited Text</option></select>
 </body></html>"""
 
+FORM_CURRENT = b"""<html><body>
+<form name="form" action="/series/downloaddata?seid=WRESBAL" method="post">
+<select name="form[units]"><option value="lin" selected>Levels</option><option value="chg">Change</option></select>
+<input type="text" name="form[obs_start_date]" value="">
+<input type="text" name="form[obs_end_date]" value="">
+<select name="form[selected_vintage_dates][]"><option value="2026-11-20">2026-11-20</option><option value="2026-11-27">2026-11-27</option></select>
+<input type="text" name="form[entered_vintage_dates]" value="">
+<select name="form[file_type]"><option value="rtp">Observations by Real-Time Period</option><option value="initial">Observations, Initial Release Only</option></select>
+<select name="form[file_format]"><option value="xls">Excel</option><option value="csv">Zipped CSV</option></select>
+</form>
+<form action="/series/downloaddata" method="post"><input type="text" name="email" value=""></form>
+</body></html>"""
+
 
 def zip_data():
     b = io.BytesIO()
     with zipfile.ZipFile(b, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("README.txt", "WRESBAL initial release only")
-        z.writestr("WRESBAL.txt", "observation_date\tWRESBAL\trealtime_start_date\n2018-01-03\t2500.0\t2018-01-04\n2018-01-10\t2510.0\t2018-01-11\n")
+        z.writestr("WRESBAL.csv", "observation_date,WRESBAL,realtime_start_date\n2018-01-03,2500.0,2018-01-04\n2018-01-10,2510.0,2018-01-11\n")
     return b.getvalue()
 
 
@@ -71,6 +84,37 @@ class H41AlfredTests(unittest.TestCase):
         serialized = json.dumps(summary)
         self.assertIn("output_type", serialized)
         self.assertNotIn("private-hidden-value", serialized)
+
+
+    def test_current_alfred_form_selects_initial_release_zipped_csv_and_dates(self):
+        parsed = parse_download_form(FORM_CURRENT)
+        self.assertEqual(parsed["method"], "POST")
+        self.assertEqual(parsed["params"]["form[units]"], "lin")
+        self.assertEqual(parsed["params"]["form[file_type]"], "initial")
+        self.assertEqual(parsed["params"]["form[file_format]"], "csv")
+        self.assertEqual(parsed["params"]["form[obs_start_date]"], "2018-01-03")
+        self.assertEqual(parsed["params"]["form[obs_end_date]"], "2026-11-25")
+        self.assertNotIn("form[selected_vintage_dates][]", parsed["params"])
+        self.assertNotIn("form[entered_vintage_dates]", parsed["params"])
+
+    def test_form_diagnostics_report_option_counts_and_labels(self):
+        summary = summarize_download_form(FORM_CURRENT)
+        data_form = next(form for form in summary["forms"] if form["name"] == "form")
+        vintage = next(control for control in data_form["controls"] if control["name"] == "form[selected_vintage_dates][]")
+        self.assertEqual(vintage["option_count"], 2)
+        self.assertEqual(len(vintage["option_labels"]), 2)
+        self.assertFalse(vintage["option_labels_truncated"])
+
+    def test_zipped_csv_archive_is_supported(self):
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("README.txt", "WRESBAL initial release only")
+            z.writestr("WRESBAL.csv", "observation_date,WRESBAL,realtime_start_date\\n2018-01-03,2500.0,2018-01-04\\n")
+        data, readme, members = parse_download(archive.getvalue())
+        rows, headers = parse_initial_release_rows(data)
+        self.assertEqual(rows[0]["observation_date"], "2018-01-03")
+        self.assertEqual(rows[0]["realtime_start_date"], "2018-01-04")
+        self.assertIn("WRESBAL.csv", members)
 
     def test_initial_release_parser_requires_three_fields(self):
         rows, headers = parse_initial_release_rows(b"observation_date\tWRESBAL\trealtime_start_date\n2018-01-03\t2500\t2018-01-04\n")
@@ -144,7 +188,7 @@ class H41AlfredTests(unittest.TestCase):
                 if data is not None:
                     return FetchResult(payload, 200, {"Content-Type": "application/zip"}, url)
                 if url.startswith("https://alfred.stlouisfed.org/series/downloaddata"):
-                    return FetchResult(FORM, 200, {"Content-Type": "text/html"}, url)
+                    return FetchResult(FORM_CURRENT, 200, {"Content-Type": "text/html"}, url)
                 if url == "https://alfred.stlouisfed.org/series?seid=WRESBAL":
                     return FetchResult(SERIES, 200, {"Content-Type": "text/html"}, url)
                 raise AssertionError(url)

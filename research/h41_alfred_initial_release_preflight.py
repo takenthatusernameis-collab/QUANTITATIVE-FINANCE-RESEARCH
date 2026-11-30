@@ -93,11 +93,14 @@ def _has_option(control: dict, phrase: str) -> bool:
 def _control_summary(control: dict) -> dict:
     if control.get("kind") == "input":
         return {"kind": "input", "name": control.get("name", ""), "type": control.get("type", ""), "form_id": control.get("form_id", "")}
+    labels = [str(option.get("text", "")).strip()[:100] for option in control.get("options", [])]
     return {
         "kind": "select",
         "name": control.get("name", ""),
         "form_id": control.get("form_id", ""),
-        "option_labels": [str(option.get("text", "")).strip()[:100] for option in control.get("options", [])],
+        "option_count": len(labels),
+        "option_labels": labels[:20],
+        "option_labels_truncated": len(labels) > 20,
     }
 
 
@@ -178,6 +181,8 @@ def parse_download_form(payload: bytes, page_url: str = DOWNLOAD_PAGE) -> dict:
         name = control.get("name", "").strip()
         if not name:
             continue
+        if "vintage" in name.lower():
+            continue
         if control["kind"] == "input":
             if control["type"] not in {"file", "reset", "button", "submit"} and (control["type"] not in {"checkbox", "radio"} or control["checked"]):
                 params[name] = control["value"]
@@ -189,6 +194,9 @@ def parse_download_form(payload: bytes, page_url: str = DOWNLOAD_PAGE) -> dict:
             output_ok = True
         elif any("zipped tab delimited text" in value for value in normalized):
             option = next(option for option, value in zip(options, normalized) if "zipped tab delimited text" in value)
+            file_ok = True
+        elif any("zipped csv" in value for value in normalized):
+            option = next(option for option, value in zip(options, normalized) if "zipped csv" in value)
             file_ok = True
         elif any("zipped excel" in value for value in normalized):
             option = next(option for option, value in zip(options, normalized) if "zipped excel" in value)
@@ -204,9 +212,10 @@ def parse_download_form(payload: bytes, page_url: str = DOWNLOAD_PAGE) -> dict:
         chosen.append({"name": name, "value": str(value), "label": str(option["text"]).strip()[:100]})
 
     for name in list(params):
-        if name.lower() in {"observation_start", "observationstart", "cosd", "start_date"}:
+        normalized_name = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
+        if normalized_name in {"observation_start", "observationstart", "cosd", "start_date"} or normalized_name.endswith("obs_start_date"):
             params[name] = START_DATE
-        elif name.lower() in {"observation_end", "observationend", "coed", "end_date"}:
+        elif normalized_name in {"observation_end", "observationend", "coed", "end_date"} or normalized_name.endswith("obs_end_date"):
             params[name] = END_DATE
 
     if not output_ok or not file_ok:
