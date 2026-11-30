@@ -208,7 +208,10 @@ def reconcile(rows: list[dict], manifest: dict, periods: list[dict]) -> dict:
         if row["value"] is None:
             missing_values.append(obs)
             continue
-        scale = scale_for(row["realtime_start_date"], periods)
+        # ALFRED series metadata unit ranges are indexed by observation_date.
+        # realtime_start_date is the first-release/publication date and must
+        # be used for availability alignment, not for selecting observation units.
+        scale = scale_for(row["observation_date"], periods)
         if scale is None:
             unknown_units.append(obs)
             continue

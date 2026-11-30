@@ -66,6 +66,22 @@ class H41AlfredTests(unittest.TestCase):
         self.assertEqual(result["first_release_date_matches"], 2)
         self.assertEqual(result["current_archive_exact_value_matches"], 2)
 
+    def test_unit_scale_uses_observation_date_not_release_date(self):
+        periods = [
+            {"unit": "billions", "start": "2004-09-02", "end": "2019-08-20", "scale_to_millions": 1000},
+            {"unit": "billions", "start": "2019-08-21", "end": "2025-11-12", "scale_to_millions": 1000},
+            {"unit": "millions", "start": "2025-11-13", "end": "2026-11-27", "scale_to_millions": 1},
+        ]
+        manifest = {"release_pages": [
+            {"week_ended": "2025-11-12", "release_date": "2025-11-13", "fields": {"reserve_balances": 2960000}},
+        ]}
+        rows = [
+            {"observation_date": "2025-11-12", "realtime_start_date": "2025-11-13", "value": 2960.0},
+        ]
+        result = reconcile(rows, manifest, periods)
+        self.assertEqual(result["current_archive_exact_value_matches"], 1)
+        self.assertEqual(result["current_archive_value_mismatch_count"], 0)
+
     def test_duplicate_missing_and_wrong_vintage_fail_closed(self):
         periods = parse_units(SERIES)
         manifest = {"release_pages": [
