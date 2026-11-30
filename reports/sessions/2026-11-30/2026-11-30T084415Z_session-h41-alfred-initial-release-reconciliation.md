@@ -32,9 +32,9 @@ The ALFRED feature is a weekly average of daily figures, not a Wednesday point-i
 
 ## HYPOTHESES / RANKING
 
-`QFR-2026-11-30-H41-RESERVE-SUPPLY-SOFR-TAIL-01` remains **IDEA — FEATURE SOURCE PROVISIONALLY ACCEPTED / NOT ADMITTED**.
+`QFR-2026-11-30-H41-RESERVE-SUPPLY-SOFR-TAIL-01` is **PARKED — FEATURE SOURCE PROVISIONALLY ACCEPTED / AWAITING INDEPENDENT CONFIRMATION**.
 
-The source gate is now provisionally satisfied, but the hypothesis is not admitted. No preregistration, timebox, model, backtest or holdout use is authorized yet. The remaining gates are intraday availability, revision policy, SOFR target-vintage/calendar alignment and incremental novelty beyond lagged SOFR dispersion and the previously screened OFR collateral-rate wedge.
+The feature-source gate is provisionally satisfied, but the hypothesis is not admitted. The completed OFR collateral-wedge experiment used the same SOFR target history: train targets 2018-05-03–2023-07-20, validation 2023-07-24–2025-03-19 and test 2025-03-21–2026-11-25 (416 test rows). That test window is not an untouched H.4.1 confirmation set. The H.4.1 source's earlier non-overlapping target span is too short to satisfy the frozen sample minimum, and only a handful of post-2026-11-25 observations currently exist. Therefore no historical H.4.1 backtest may reuse the OFR target window. No preregistration, timebox, model or backtest is authorized until a sufficiently large non-overlapping prospective confirmation sample or materially different target is available, and intraday availability, revision policy, SOFR target-vintage/calendar alignment and incremental novelty are resolved.
 
 ## DIAGNOSTIC FINDINGS AND REPAIRS
 
@@ -78,16 +78,21 @@ Evidence persistence commit: [ed1f9eb21831c850ad7b17783849c6855c8ca278](https://
 - SOFR target-vintage/calendar alignment and incremental forecasting novelty have not been completed.
 - The overall source/candidate remains `NOT_ACCEPTED` / not admitted.
 
+
+## INDEPENDENT-CONFIRMATION CONSTRAINT
+
+The persisted OFR forecast rows were inspected to establish the exact overlap. Its target windows cover 2018-05-03–2023-07-20 in train, 2023-07-24–2025-03-19 in validation and 2025-03-21–2026-11-25 in test. The H.4.1 feature source overlaps this same SOFR target history. The OFR test period has already been used for a supported forecasting decision and must not be presented as an untouched confirmation sample for the H.4.1 hypothesis. The pre-OFR historical gap is too short to supply the frozen 250-row test minimum; as of this session, the post-2026-11-25 prospective sample is only a handful of observations. The candidate is therefore parked, not rejected: source feasibility is provisionally established, but no honest independent historical confirmation set is currently available.
+
 ## RESEARCH VS. OPERATIONS
 
 The research contribution was establishing complete initial-release value coverage and the exact date/unit semantics. Most session effort was source-engineering operations: repairing the parser, request construction, unit normalization, evidence retention, regression tests and durable persistence. No parameter tuning, model selection or empirical backtest was performed.
 
 ## NEXT
 
-1. Resolve the SOFR target series' exact vintage and publication calendar, then define a conservative feature/target lag compatible with the later-of-two availability policy.
-2. Verify intraday release timing or use a next-effective-date lag that does not depend on unverified intraday timestamps.
-3. Freeze the revision policy and determine whether initial-release values remain stable under later ALFRED vintages.
-4. Reassess novelty against the completed OFR collateral-wedge experiment and relevant literature.
-5. Only if those gates pass, create a preregistration and difficulty-adjusted timebox, then admit the hypothesis. Otherwise close or replace it without running a model.
+1. Do not reuse the OFR experiment's SOFR target test window (2025-03-21–2026-11-25) as H.4.1 confirmation; the earlier non-overlapping span is too short and the prospective sample is not yet large enough.
+2. If the candidate remains valuable, obtain a sufficiently large future SOFR target sample or define a materially different target that has not already been inspected.
+3. Resolve the target series' exact vintage and publication calendar, then define a conservative feature/target lag compatible with the later-of-two availability policy.
+4. Verify intraday release timing or use a next-effective-date lag that does not depend on unverified intraday timestamps; freeze the revision policy and assess whether initial-release values remain stable under later ALFRED vintages.
+5. Reassess novelty against the completed OFR collateral-wedge experiment and relevant literature. Only if an independent confirmation design is feasible should a preregistration and difficulty-adjusted timebox be created; otherwise keep the candidate parked or replace it.
 
 **Operating conclusion:** this session removed a verified source-ingestion and point-in-time alignment bottleneck. It did not establish a predictive edge.
