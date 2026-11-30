@@ -105,5 +105,16 @@ class ControlDispatchContractTests(unittest.TestCase):
         self.assertNotIn("python research/h41_alfred_initial_release_preflight.py", workflow)
 
 
+    def test_every_allowlisted_command_is_documented_in_readme(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        commands = re.findall(r"github\\.event\\.comment\\.body == '([^']+)'", self.text)
+        self.assertTrue(commands)
+        self.assertEqual(len(commands), len(set(commands)))
+        for command in commands:
+            with self.subTest(command=command):
+                self.assertIn(f"| `{command}` |", readme)
+
+
+
 if __name__ == "__main__":
     unittest.main()
