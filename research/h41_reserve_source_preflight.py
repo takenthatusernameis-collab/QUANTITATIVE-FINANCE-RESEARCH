@@ -1,0 +1,438 @@
+#!/usr/bin/env python3
+"""Bounded, metadata-only preflight of dated Federal Reserve H.4.1 releases."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import io
+import json
+import re
+import time
+from dataclasses import dataclass
+from datetime import date, datetime, timezone
+from html.parser import HTMLParser
+from pathlib import Path
+from typing import Callable
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+
+CANDIDATE_ID = "QFR-2026-11-30-H41-RESERVE-SUPPLY-SOFR-TAIL-01"
+BASE_URL = "https://www.federalreserve.gov/releases/h41"
+SAMPLE_RELEASE_DATES = (
+    "2018-01-04",
+    "2019-09-19",
+    "2020-03-26",
+    "2022-01-06",
+    "2024-07-05",
+    "2026-11-27",
+)
+USER_AGENT = (
+    "QFR-public-source-preflight/1.0 "
+    "(https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH)"
+)
+EXPECTED_CONTROL_PR = "15"
+EXPECTED_ACTOR = "takenthatusernameis-collab"
+
+FIELD_PATTERNS = {
+    "reserve_bank_credit": (r"Reserve Bank credit", False),
+    "primary_credit": (r"Primary credit", False),
+    "reverse_repurchase_agreements": (r"Reverse repurchase agreements", True),
+    "tga": (r"U\.S\. Treasury, General Account", False),
+    "total_factors_supplying_reserve_funds": (
+        r"Total factors supplying reserve funds",
+        False,
+    ),
+    "reserve_balances": (r"Reserve balances with Federal Reserve Banks", False),
+}
+
+
+@dataclass(frozen=True)
+class FetchResult:
+    body: bytes
+    status: int
+    headers: dict[str, str]
+    final_url: str
+
+
+class SourceSchemaError(ValueError):
+    """Raised when a dated release cannot be parsed without guessing."""
+
+
+class VisibleTextParser(HTMLParser):
+    """Extract page text while omitting scripts, styles and superscript footnotes."""
+
+    BLOCK_TAGS = {
+        "br", "p", "div", "pre", "tr", "td", "th", "li",
+        "h1", "h2", "h3", "table", "section",
+    }
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.parts: list[str] = []
+        self.skip_depth = 0
+        self.sup_depth = 0
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in {"script", "style"}:
+            self.skip_depth += 1
+        if tag == "sup":
+            self.sup_depth += 1
+        if tag in self.BLOCK_TAGS and self.skip_depth == 0 and self.sup_depth == 0:
+            self.parts.append("\n")
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in self.BLOCK_TAGS and self.skip_depth == 0 and self.sup_depth == 0:
+            self.parts.append("\n")
+        if tag == "sup" and self.sup_depth:
+            self.sup_depth -= 1
+        if tag in {"script", "style"} and self.skip_depth:
+            self.skip_depth -= 1
+
+    def handle_data(self, data: str) -> None:
+        if self.skip_depth == 0 and self.sup_depth == 0:
+            self.parts.append(data)
+
+
+def html_to_text(payload: bytes) -> str:
+    parser = VisibleTextParser()
+    parser.feed(payload.decode("utf-8", errors="replace"))
+    return re.sub(r"\s+", " ", "".join(parser.parts)).replace("\xa0", " ").strip()
+
+
+def _parse_month_date(value: str) -> date:
+    for fmt in ("%B %d, %Y", "%b %d, %Y"):
+        try:
+            return datetime.strptime(value.strip(), fmt).date()
+        except ValueError:
+            pass
+    raise SourceSchemaError(f"unrecognized English date: {value!r}")
+
+
+def _table_one(text: str) -> str:
+    flat = re.sub(r"\s+", " ", text)
+    lower = flat.lower()
+    start = lower.find("1. factors affecting reserve balances of depository institutions")
+    if start < 0:
+        raise SourceSchemaError("Table 1 heading not found")
+    ends = [
+        i for i in (
+            lower.find("1a. memorandum items", start),
+            lower.find("2. maturity distribution", start),
+        ) if i > start
+    ]
+    end = min(ends) if ends else min(len(flat), start + 12000)
+    return flat[start:end]
+
+
+def _first_value(table: str, label_pattern: str, allow_footnote: bool = False) -> int:
+    footnote = r"(?:\s*\d{1,2})?" if allow_footnote else ""
+    pattern = re.compile(
+        label_pattern + footnote + r"\s+([+-]?\s*[\d,]+)",
+        flags=re.IGNORECASE,
+    )
+    match = pattern.search(table)
+    if not match:
+        raise SourceSchemaError(f"Table 1 field not found: {label_pattern}")
+    raw = re.sub(r"[,\s+]", "", match.group(1))
+    try:
+        return int(raw)
+    except ValueError as exc:
+        raise SourceSchemaError(
+            f"Table 1 field is not an integer: {label_pattern}={match.group(1)!r}"
+        ) from exc
+
+
+def parse_table_one(text: str) -> dict[str, object]:
+    table = _table_one(text)
+    week_match = re.search(
+        r"Week ended\s+([A-Za-z]{3,9}\s+\d{1,2},\s+\d{4})",
+        table,
+        flags=re.IGNORECASE,
+    )
+    if not week_match:
+        raise SourceSchemaError("Table 1 week-ended date not found")
+    week_ended = _parse_month_date(week_match.group(1))
+    fields: dict[str, int] = {}
+    for key, (label_pattern, allow_footnote) in FIELD_PATTERNS.items():
+        fields[key] = _first_value(table, label_pattern, allow_footnote)
+    return {"week_ended": week_ended.isoformat(), "fields": fields}
+
+
+def parse_release_page(
+    html_payload: bytes,
+    expected_release_date: str,
+) -> dict[str, object]:
+    text = html_to_text(html_payload)
+    release_match = re.search(
+        r"Release Date:\s*(?:(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),?\s*)?"
+        r"([A-Za-z]+\s+\d{1,2},\s+\d{4})",
+        text,
+        flags=re.IGNORECASE,
+    )
+    if not release_match:
+        raise SourceSchemaError("explicit Release Date field not found")
+    release_date = _parse_month_date(release_match.group(1))
+    expected = date.fromisoformat(expected_release_date)
+    if release_date != expected:
+        raise SourceSchemaError(
+            f"release-date mismatch: expected {expected.isoformat()}, "
+            f"page reports {release_date.isoformat()}"
+        )
+    if "millions of dollars" not in text.lower():
+        raise SourceSchemaError("Table 1 units 'Millions of dollars' not found")
+    if "averages of daily figures" not in text.lower():
+        raise SourceSchemaError("Table 1 measurement basis 'Averages of daily figures' not found")
+    table = parse_table_one(text)
+    week_ended = date.fromisoformat(str(table["week_ended"]))
+    if not (0 < (release_date - week_ended).days <= 7):
+        raise SourceSchemaError(
+            f"week-ended date {week_ended} is not before release date {release_date}"
+        )
+    time_match = re.search(
+        r"For Release at\s+(\d{1,2}:\d{2}\s*[AP]\.?\s*M\.?)\s+(?:Eastern time|Eastern|EDT|EST)",
+        text,
+        flags=re.IGNORECASE,
+    )
+    return {
+        "release_date": release_date.isoformat(),
+        "week_ended": table["week_ended"],
+        "explicit_release_time": time_match.group(1) if time_match else None,
+        "time_precision": "EXPLICIT_ON_RELEASE_PAGE" if time_match else "NOT_EXPLICIT_ON_SAMPLED_PAGE",
+        "measurement_basis": "weekly average of daily figures",
+        "units": "millions of dollars",
+        "fields": table["fields"],
+    }
+
+
+def extract_pdf_text(pdf_payload: bytes) -> str:
+    try:
+        from pypdf import PdfReader
+    except ImportError as exc:
+        raise RuntimeError("pypdf is required by the hosted preflight workflow") from exc
+    reader = PdfReader(io.BytesIO(pdf_payload))
+    if not reader.pages:
+        raise SourceSchemaError("archived PDF has no pages")
+    return " ".join(page.extract_text() or "" for page in reader.pages)
+
+
+def validate_pdf_crosscheck(
+    pdf_text: str,
+    html_record: dict[str, object],
+) -> dict[str, object]:
+    pdf_table = parse_table_one(pdf_text)
+    if pdf_table["week_ended"] != html_record["week_ended"]:
+        raise SourceSchemaError("HTML/PDF week-ended dates disagree")
+    html_fields = html_record["fields"]
+    pdf_fields = pdf_table["fields"]
+    mismatches = {
+        key: {"html": html_fields[key], "pdf": pdf_fields[key]}
+        for key in html_fields
+        if html_fields[key] != pdf_fields[key]
+    }
+    if mismatches:
+        raise SourceSchemaError(f"HTML/PDF Table 1 values disagree: {mismatches}")
+    return {"matched_fields": len(html_fields), "mismatches": mismatches}
+
+
+def fetch_url(url: str, timeout: int = 25) -> FetchResult:
+    request = Request(
+        url,
+        headers={
+            "User-Agent": USER_AGENT,
+            "Accept": "text/html,application/pdf,*/*",
+        },
+    )
+    last_error: Exception | None = None
+    for attempt in range(3):
+        try:
+            with urlopen(request, timeout=timeout) as response:
+                return FetchResult(
+                    body=response.read(),
+                    status=int(response.status),
+                    headers={k.lower(): v for k, v in response.headers.items()},
+                    final_url=response.geturl(),
+                )
+        except HTTPError as exc:
+            last_error = exc
+            if exc.code not in {429, 500, 502, 503, 504} or attempt == 2:
+                raise
+        except URLError as exc:
+            last_error = exc
+            if attempt == 2:
+                raise
+        time.sleep(attempt + 1)
+    raise RuntimeError(f"bounded fetch retries exhausted: {last_error}")
+
+
+def validate_provenance(
+    source_comment_id: str,
+    source_control_pr: str,
+    source_actor: str,
+    source_sha: str,
+    github_sha: str,
+) -> None:
+    if not source_comment_id.isdigit():
+        raise ValueError("source_comment_id must be a numeric GitHub comment ID")
+    if source_control_pr != EXPECTED_CONTROL_PR:
+        raise ValueError("source_control_pr is not the fixed control PR #15")
+    if source_actor != EXPECTED_ACTOR:
+        raise ValueError("source_actor is not the exact authorized owner")
+    if not re.fullmatch(r"[0-9a-f]{40}", source_sha):
+        raise ValueError("source_sha must be a full lowercase Git commit SHA")
+    if source_sha != github_sha:
+        raise ValueError("source_sha does not match the target workflow GITHUB_SHA")
+
+
+def _header_subset(headers: dict[str, str]) -> dict[str, str | None]:
+    return {
+        key: headers.get(key)
+        for key in ("content-type", "content-length", "last-modified", "etag", "date")
+    }
+
+
+def run_preflight(
+    *,
+    output_path: str | Path,
+    run_id: str,
+    source_sha: str,
+    source_comment_id: str,
+    source_control_pr: str,
+    source_actor: str,
+    github_sha: str,
+    sample_dates: tuple[str, ...] = SAMPLE_RELEASE_DATES,
+    fetcher: Callable[[str, int], FetchResult] = fetch_url,
+    pdf_text_extractor: Callable[[bytes], str] = extract_pdf_text,
+    now: datetime | None = None,
+) -> dict[str, object]:
+    retrieved_at = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    samples: list[dict[str, object]] = []
+    errors: list[dict[str, str]] = []
+    try:
+        validate_provenance(
+            source_comment_id,
+            source_control_pr,
+            source_actor,
+            source_sha,
+            github_sha,
+        )
+    except ValueError as exc:
+        errors.append({"stage": "provenance", "error": str(exc)})
+
+    if not errors:
+        for release_date in sample_dates:
+            slug = release_date.replace("-", "")
+            html_url = f"{BASE_URL}/{slug}/"
+            pdf_url = f"{BASE_URL}/{slug}/h41.pdf"
+            try:
+                html_response = fetcher(html_url, 25)
+                if html_response.status != 200 or not html_response.body:
+                    raise RuntimeError(f"HTML request returned HTTP {html_response.status} or empty body")
+                html_record = parse_release_page(html_response.body, release_date)
+
+                pdf_response = fetcher(pdf_url, 25)
+                if pdf_response.status != 200 or not pdf_response.body.startswith(b"%PDF-"):
+                    raise RuntimeError(f"PDF request returned HTTP {pdf_response.status} or invalid PDF body")
+                pdf_record = validate_pdf_crosscheck(
+                    pdf_text_extractor(pdf_response.body),
+                    html_record,
+                )
+                samples.append({
+                    **html_record,
+                    "archive_html_url": html_url,
+                    "archive_pdf_url": pdf_url,
+                    "html_sha256": hashlib.sha256(html_response.body).hexdigest(),
+                    "pdf_sha256": hashlib.sha256(pdf_response.body).hexdigest(),
+                    "html_bytes": len(html_response.body),
+                    "pdf_bytes": len(pdf_response.body),
+                    "html_headers": _header_subset(html_response.headers),
+                    "pdf_headers": _header_subset(pdf_response.headers),
+                    "html_final_url": html_response.final_url,
+                    "pdf_final_url": pdf_response.final_url,
+                    "pdf_crosscheck": pdf_record,
+                })
+            except Exception as exc:
+                errors.append({"release_date": release_date, "error": f"{type(exc).__name__}: {exc}"})
+
+    execution_status = (
+        "COMPLETED"
+        if len(samples) == len(sample_dates) and not errors
+        else "ERROR"
+    )
+    result: dict[str, object] = {
+        "candidate_id": CANDIDATE_ID,
+        "run_id": str(run_id),
+        "source_commit_sha": source_sha,
+        "source_comment_id": source_comment_id,
+        "source_control_pr": source_control_pr,
+        "source_actor": source_actor,
+        "github_sha": github_sha,
+        "retrieved_at_utc": retrieved_at.isoformat().replace("+00:00", "Z"),
+        "execution_status": execution_status,
+        "source_acceptance": "NOT_ACCEPTED",
+        "source_acceptance_reasons": [
+            "This is a six-release structural sample, not a complete enumeration or extraction of the 2018-present archive.",
+            "Historical release pages do not all print an explicit clock time; use a strictly forward, next-business-session availability rule until the full release calendar is reconciled.",
+            "H.4.1 Table 1 reports weekly averages of daily figures, not end-of-week point-in-time balances.",
+            "The complete historical revision/vintage policy and all release-date gaps remain to be audited.",
+            "SOFR target-vintage, calendar alignment and incremental forecasting novelty remain separate gates.",
+        ],
+        "sample_summary": {
+            "requested_releases": len(sample_dates),
+            "parsed_releases": len(samples),
+            "html_pdf_field_matches": sum(
+                int(sample["pdf_crosscheck"]["matched_fields"]) for sample in samples
+            ),
+            "required_field_count_per_release": len(FIELD_PATTERNS),
+            "release_dates": [sample["release_date"] for sample in samples],
+            "week_ended_dates": [sample["week_ended"] for sample in samples],
+        },
+        "samples": samples,
+        "errors": errors,
+        "source_urls": {
+            "release_schedule": "https://www.federalreserve.gov/releases/h41/",
+            "historical_release_pattern": "https://www.federalreserve.gov/releases/h41/YYYYMMDD/",
+            "historical_pdf_pattern": "https://www.federalreserve.gov/releases/h41/YYYYMMDD/h41.pdf",
+        },
+        "limitations": [
+            "No raw source HTML or PDF bytes are persisted; only hashes, response metadata and parsed Table 1 fields are recorded.",
+            "A successful sample does not prove every weekly release exists or that the parser is valid across every historical schema change.",
+            "Dated release pages are treated as snapshots for this screen; archive immutability and later correction behavior are not yet independently proven.",
+        ],
+    }
+    destination = Path(output_path)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return result
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", required=True)
+    parser.add_argument("--run-id", required=True)
+    parser.add_argument("--source-sha", required=True)
+    parser.add_argument("--source-comment-id", required=True)
+    parser.add_argument("--source-control-pr", required=True)
+    parser.add_argument("--source-actor", required=True)
+    parser.add_argument("--github-sha", required=True)
+    args = parser.parse_args()
+    result = run_preflight(
+        output_path=args.output,
+        run_id=args.run_id,
+        source_sha=args.source_sha,
+        source_comment_id=args.source_comment_id,
+        source_control_pr=args.source_control_pr,
+        source_actor=args.source_actor,
+        github_sha=args.github_sha,
+    )
+    print(json.dumps({
+        "candidate_id": result["candidate_id"],
+        "execution_status": result["execution_status"],
+        "source_acceptance": result["source_acceptance"],
+        "sample_summary": result["sample_summary"],
+        "errors": result["errors"],
+    }, indent=2))
+    return 0 if result["execution_status"] == "COMPLETED" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
