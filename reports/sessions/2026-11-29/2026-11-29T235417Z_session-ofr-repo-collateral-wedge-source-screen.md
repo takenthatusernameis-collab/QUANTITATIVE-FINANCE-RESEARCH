@@ -41,6 +41,7 @@ This is a focused novelty screen, not a claim that the entire literature has bee
 
 ## IMPLEMENTATION IN THIS SESSION
 
+- The first dispatch reached the fixed target workflow but failed before checkout or any data request: the generated YAML contained literal backslashes before GitHub expression delimiters, so provenance inputs did not match. This was an execution-wiring defect, not a source failure. The workflow expressions were corrected, and a regression assertion was added before retrying.
 - Add a read-only, bounded runner preflight for the two exact OFR preliminary series and the official NY Fed SOFR percentile history.
 - Validate API metadata, preliminary vintage, date coverage, freshness, missingness, disclosure-edit rows, percentile integrity, hashes and the exact two-business-day/forward-only alignment.
 - Persist only a metadata/coverage manifest; do not persist raw source data.

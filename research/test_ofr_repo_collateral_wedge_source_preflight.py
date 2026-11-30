@@ -179,6 +179,8 @@ class OFRRepoCollateralWedgePreflightTests(unittest.TestCase):
         self.assertIn("contents: read", workflow)
         self.assertIn("contents: write", workflow)
         self.assertIn("source_acceptance", workflow)
+        self.assertNotIn("\\${{", workflow)
+        self.assertIn("${{ inputs.source_comment_id }}", workflow)
 
 
 if __name__ == "__main__":
