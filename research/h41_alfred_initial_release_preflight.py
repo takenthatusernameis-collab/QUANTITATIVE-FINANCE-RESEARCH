@@ -257,8 +257,8 @@ def parse_units(payload: bytes) -> list[dict]:
     # collapses table cells to spaces, so the dates are adjacent without "to".
     # Retain support for older prose-style pages that used an explicit "to".
     pattern = re.compile(
-        r"\\b(Billions|Millions)\\s+of\\s+(?:U\\.S\\.\\s*)?Dollars\\s+"
-        r"(\\d{4}-\\d{2}-\\d{2})\\s+(?:to\\s+)?(\\d{4}-\\d{2}-\\d{2})\\b",
+        r"\b(Billions|Millions)\s+of\s+(?:U\.S\.\s*)?Dollars\s+"
+        r"(\d{4}-\d{2}-\d{2})\s+(?:to\s+)?(\d{4}-\d{2}-\d{2})\b",
         re.I,
     )
     periods = []
