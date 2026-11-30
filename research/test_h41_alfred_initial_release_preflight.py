@@ -49,6 +49,7 @@ FORM_CURRENT = b"""<html><body>
 <input type="text" name="form[entered_vintage_dates]" value="">
 <select name="form[file_type]"><option value="rtp">Observations by Real-Time Period</option><option value="initial">Observations, Initial Release Only</option></select>
 <select name="form[file_format]"><option value="xls">Excel</option><option value="csv">Zipped CSV</option></select>
+<button type="submit" name="commit" value="Download data">Download data</button>
 </form>
 <form action="/series/downloaddata" method="post"><input type="text" name="email" value=""></form>
 </body></html>"""
@@ -111,6 +112,7 @@ class H41AlfredTests(unittest.TestCase):
         self.assertEqual(parsed["params"]["form[units]"], "lin")
         self.assertEqual(parsed["params"]["form[file_type]"], "initial")
         self.assertEqual(parsed["params"]["form[file_format]"], "csv")
+        self.assertEqual(parsed["params"]["commit"], "Download data")
         self.assertEqual(parsed["params"]["form[obs_start_date]"], "2018-01-03")
         self.assertEqual(parsed["params"]["form[obs_end_date]"], "2026-11-25")
         self.assertNotIn("form[selected_vintage_dates][]", parsed["params"])
@@ -270,6 +272,7 @@ class H41AlfredTests(unittest.TestCase):
             self.assertEqual(result["download_request_probe"]["observation_start"], "2018-01-03")
             self.assertEqual(result["download_request_probe"]["observation_end"], "2026-11-25")
             self.assertIn("form[entered_vintage_dates]", result["download_request_probe"]["parameter_names"])
+            self.assertIn("commit", result["download_request_probe"]["parameter_names"])
             self.assertEqual(result["download_response_probe"]["http_status"], 200)
             self.assertTrue(result["download_response_probe"]["is_zip"])
             self.assertEqual(result["checked_out_commit_sha"], "a" * 40)
