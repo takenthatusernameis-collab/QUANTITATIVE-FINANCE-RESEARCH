@@ -3,6 +3,7 @@ import re
 import tempfile
 import unittest
 from datetime import date, datetime, timedelta, timezone
+from urllib.error import HTTPError
 from pathlib import Path
 
 from research.h41_reserve_source_preflight import (
@@ -10,6 +11,7 @@ from research.h41_reserve_source_preflight import (
     parse_fred_calendar_page,
     parse_release_index,
     parse_release_page,
+    fetch_fred_release_dates,
     run_full_history_preflight,
     run_preflight,
     validate_pdf_crosscheck,
@@ -403,17 +405,162 @@ class H41ReserveSourcePreflightTests(unittest.TestCase):
                 github_sha="a" * 40,
                 fetcher=fake_fetch,
                 pdf_text_extractor=fake_pdf_text,
-                now=datetime(2026, 11, 30, 1, 55, tzinfo=timezone.utc),
+                now=datetime(2018, 1, 18, 1, 55, tzinfo=timezone.utc),
             )
         self.assertEqual(result["execution_status"], "COMPLETED")
         self.assertEqual(result["source_acceptance"], "NOT_ACCEPTED")
-        self.assertEqual(result["release_summary"]["index_method"], "FRED_RELEASE_CALENDAR_FALLBACK")
+        self.assertEqual(result["release_summary"]["index_method"], "FRED_YEAR_PARTITIONED_OFFICIAL_PAGE_RECONCILIATION")
         self.assertEqual(result["release_summary"]["requested_releases"], 3)
         self.assertEqual(result["release_summary"]["parsed_releases"], 3)
         self.assertEqual(result["release_summary"]["pdf_crosscheck_count"], 2)
         self.assertEqual(result["release_index"]["fred_calendar"]["page_count"], 2)
         self.assertEqual(result["release_index"]["fred_calendar"]["parsed_events"], 3)
+        self.assertEqual(result["release_index"]["fred_calendar"]["year_window_count"], 1)
+        self.assertEqual(result["release_index"]["fred_calendar"]["year_windows"][0]["year"], 2018)
         self.assertEqual(result["release_index"]["official_release_index_last_update"], "2026-11-27")
+
+    def test_fred_calendar_is_partitioned_by_calendar_year(self):
+        requested_windows = []
+
+        def fred_page(items, page_start, page_end, total):
+            rows = "".join(
+                f"<p>{date.fromisoformat(item).strftime('%A %B %d, %Y')} "
+                "Updated 3:30 pm H.4.1 Factors Affecting Reserve Balances</p>"
+                for item in items
+            )
+            return (
+                "<html><body><p>Sort By: Date | Name</p>"
+                + rows
+                + f"<p>Releases {page_start} - {page_end} of {total}</p>"
+                + "</body></html>"
+            ).encode()
+
+        def fake_fetch(url, timeout):
+            match = re.search(r"vs=(\d{4}-\d{2}-\d{2}).*&ve=(\d{4}-\d{2}-\d{2})", url)
+            self.assertIsNotNone(match)
+            window = (match.group(1), match.group(2))
+            requested_windows.append(window)
+            if window == ("2018-12-20", "2018-12-31"):
+                items = ("2018-12-20", "2018-12-27")
+            elif window == ("2019-01-01", "2019-01-10"):
+                items = ("2019-01-03", "2019-01-10")
+            else:
+                self.fail(f"unexpected FRED year window: {window}")
+            payload = fred_page(items, 1, len(items), len(items))
+            return FetchResult(payload, 200, {"content-type": "text/html"}, url)
+
+        result = fetch_fred_release_dates(
+            start_date="2018-12-20",
+            end_date="2019-01-10",
+            fetcher=fake_fetch,
+        )
+        self.assertEqual(
+            requested_windows,
+            [("2018-12-20", "2018-12-31"), ("2019-01-01", "2019-01-10")],
+        )
+        self.assertEqual(result["year_window_count"], 2)
+        self.assertEqual(result["total_events"], 4)
+        self.assertEqual(
+            result["release_dates"],
+            ["2018-12-20", "2018-12-27", "2019-01-03", "2019-01-10"],
+        )
+
+    def test_fred_calendar_rejects_out_of_window_dates_instead_of_trusting_capped_result(self):
+        payload = (
+            "<html><body><p>Sort By: Date | Name</p>"
+            "<p>Thursday January 02, 2025 Updated 3:30 pm "
+            "H.4.1 Factors Affecting Reserve Balances</p>"
+            "<p>Releases 1 - 1 of 1</p></body></html>"
+        ).encode()
+        with self.assertRaisesRegex(ValueError, "ignored the 2018 date window"):
+            fetch_fred_release_dates(
+                start_date="2018-01-01",
+                end_date="2018-12-31",
+                fetcher=lambda url, timeout: FetchResult(
+                    payload, 200, {"content-type": "text/html"}, url
+                ),
+            )
+
+    def test_fred_calendar_event_reconciles_forward_to_official_release_page_after_404(self):
+        calendar_date = "2025-12-26"
+        official_date = "2025-12-29"
+        index_url = "https://www.federalreserve.gov/releases/h41/default.htm"
+        fred_base = "https://fred.stlouisfed.org/releases/calendar"
+
+        fred_payload = (
+            "<html><body><p>Sort By: Date | Name</p>"
+            "<p>Friday December 26, 2025 Updated 3:30 pm "
+            "H.4.1 Factors Affecting Reserve Balances</p>"
+            "<p>Releases 1 - 1 of 1</p></body></html>"
+        ).encode()
+        official_index = b"<html><body><p>Last Update: November 27, 2026</p></body></html>"
+
+        def fake_fetch(url, timeout):
+            if url == index_url:
+                return FetchResult(official_index, 200, {"content-type": "text/html"}, url)
+            if url.startswith(fred_base):
+                return FetchResult(fred_payload, 200, {"content-type": "text/html"}, url)
+            match = re.search(r"/h41/(\d{8})/", url)
+            if not match:
+                self.fail(f"unexpected H.4.1 URL: {url}")
+            slug = match.group(1)
+            if slug == "20251226":
+                raise HTTPError(url, 404, "Not Found", None, None)
+            self.assertEqual(slug, "20251229")
+            if url.endswith("/h41.pdf"):
+                return FetchResult(
+                    b"%PDF-20251229",
+                    200,
+                    {"content-type": "application/pdf"},
+                    url,
+                )
+            html = FIXTURE_HTML.replace(
+                b"Thursday, January 6, 2022",
+                b"Monday, December 29, 2025",
+            ).replace(
+                b"Jan 5, 2022",
+                b"Dec 24, 2025",
+            )
+            return FetchResult(html, 200, {"content-type": "text/html"}, url)
+
+        def fake_pdf_text(payload):
+            self.assertEqual(payload, b"%PDF-20251229")
+            return FIXTURE_PDF_TEXT.replace(
+                "Jan 5, 2022",
+                "Dec 24, 2025",
+            )
+
+        with tempfile.TemporaryDirectory() as directory:
+            result = run_full_history_preflight(
+                output_path=Path(directory) / "holiday-reconciliation.json",
+                run_id="54325",
+                source_sha="b" * 40,
+                source_comment_id="123456790",
+                source_control_pr="15",
+                source_actor="takenthatusernameis-collab",
+                github_sha="b" * 40,
+                start_date=calendar_date,
+                fetcher=fake_fetch,
+                pdf_text_extractor=fake_pdf_text,
+                now=datetime(2025, 12, 26, 18, 0, tzinfo=timezone.utc),
+            )
+
+        self.assertEqual(result["execution_status"], "COMPLETED")
+        self.assertEqual(result["source_acceptance"], "NOT_ACCEPTED")
+        self.assertEqual(result["release_pages"][0]["release_date"], official_date)
+        self.assertEqual(result["release_pages"][0]["calendar_event_date"], calendar_date)
+        self.assertEqual(result["release_pages"][0]["calendar_to_release_shift_days"], 3)
+        self.assertEqual(
+            result["release_pages"][0]["calendar_resolution_method"],
+            "FORWARD_OFFICIAL_PAGE_AFTER_CALENDAR_DATE_404",
+        )
+        self.assertEqual(result["release_summary"]["calendar_mapping_count"], 1)
+        self.assertEqual(result["release_summary"]["calendar_shifted_release_count"], 1)
+        self.assertEqual(result["release_summary"]["max_calendar_to_release_shift_days"], 3)
+        self.assertEqual(
+            result["release_summary"]["calendar_date_mappings"][0]["official_release_date"],
+            official_date,
+        )
 
     def test_release_index_parser_is_defined_once_after_fallback_repair(self):
         source = Path(__file__).with_name("h41_reserve_source_preflight.py").read_text(encoding="utf-8")
