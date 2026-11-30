@@ -861,7 +861,7 @@ def run_full_history_preflight(
             "Only parsed fields, hashes and response metadata are persisted; raw source HTML and PDF bytes are not committed.",
             "PDF crosschecks cover the first and last dated release in each year plus the existing historical/schema-transition anchors, not every PDF.",
             "Current archive objects and their hashes do not establish when each historical release first became publicly available or whether it was later revised.",
-            "FRED calendar dates are a secondary enumeration aid and do not establish when the Federal Reserve archive page became available.",\n            "FRED calendar dates are a secondary enumeration aid and do not establish when the Federal Reserve archive page became available.",
+            "FRED calendar dates are a secondary enumeration aid and do not establish when the Federal Reserve archive page became available.",
             "Successful full-history parsing does not by itself establish the feature's point-in-time availability or the target series' vintage.",
         ],
     }
