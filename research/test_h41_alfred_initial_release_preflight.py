@@ -123,6 +123,16 @@ class H41AlfredTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "lacks date"):
             parse_initial_release_rows(b"date,value\n2018-01-03,2500\n")
 
+    def test_initial_release_parser_rejects_non_finite_values(self):
+        for value in ("NaN", "nan", "Inf", "Infinity", "-Inf", "-Infinity"):
+            with self.subTest(value=value):
+                payload = (
+                    "observation_date,WRESBAL,realtime_start_date\n"
+                    f"2018-01-03,{value},2018-01-04\n"
+                ).encode()
+                with self.assertRaisesRegex(ValueError, "non-finite WRESBAL value"):
+                    parse_initial_release_rows(payload)
+
     def test_units_and_full_date_reconciliation(self):
         periods = parse_units(SERIES)
         self.assertEqual(periods[0]["scale_to_millions"], 1000)
@@ -153,6 +163,21 @@ class H41AlfredTests(unittest.TestCase):
         ]
         result = reconcile(rows, manifest, periods)
         self.assertEqual(result["current_archive_exact_value_matches"], 1)
+        self.assertEqual(result["current_archive_value_mismatch_count"], 0)
+
+    def test_reconcile_rejects_non_finite_values_even_if_parser_is_bypassed(self):
+        periods = parse_units(SERIES)
+        manifest = {"release_pages": [
+            {"week_ended": "2018-01-03", "release_date": "2018-01-04", "fields": {"reserve_balances": 2500000}},
+            {"week_ended": "2018-01-10", "release_date": "2018-01-11", "fields": {"reserve_balances": 2510000}},
+        ]}
+        rows = [
+            {"observation_date": "2018-01-03", "realtime_start_date": "2018-01-04", "value": 2500.0},
+            {"observation_date": "2018-01-10", "realtime_start_date": "2018-01-11", "value": float("nan")},
+        ]
+        result = reconcile(rows, manifest, periods)
+        self.assertFalse(result["full_observation_and_release_date_coverage"])
+        self.assertEqual(result["non_finite_values"], ["2018-01-10"])
         self.assertEqual(result["current_archive_value_mismatch_count"], 0)
 
     def test_duplicate_missing_and_wrong_vintage_fail_closed(self):
