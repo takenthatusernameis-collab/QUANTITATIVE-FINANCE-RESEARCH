@@ -320,7 +320,7 @@ jobs:
               if isinstance(value, dict):
                   for key, child in value.items():
                       child_path = f"{path}.{key}"
-                      if isinstance(child, str) and "date" in str(key).lower() and re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", child):
+                      if isinstance(child, str) and "date" in str(key).lower() and re.fullmatch(r"\d{4}-\d{2}-\d{2}", child):
                           found[child_path].append(child)
                       elif isinstance(child, (dict, list)):
                           collect_dates(child, child_path, found)
