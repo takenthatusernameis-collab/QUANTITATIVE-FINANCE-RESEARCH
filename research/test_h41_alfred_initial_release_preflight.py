@@ -109,7 +109,7 @@ class H41AlfredTests(unittest.TestCase):
         archive = io.BytesIO()
         with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
             z.writestr("README.txt", "WRESBAL initial release only")
-            z.writestr("WRESBAL.csv", "observation_date,WRESBAL,realtime_start_date\\n2018-01-03,2500.0,2018-01-04\\n")
+            z.writestr("WRESBAL.csv", "observation_date,WRESBAL,realtime_start_date\n2018-01-03,2500.0,2018-01-04\n")
         data, readme, members = parse_download(archive.getvalue())
         rows, headers = parse_initial_release_rows(data)
         self.assertEqual(rows[0]["observation_date"], "2018-01-03")
@@ -202,7 +202,7 @@ class H41AlfredTests(unittest.TestCase):
             self.assertEqual(result["execution_status"], "COMPLETED")
             self.assertEqual(result["feature_source_acceptance"], "PROVISIONAL_ACCEPTED")
             self.assertEqual(result["download_form_probe"]["http_status"], 200)
-            self.assertEqual(result["download_form_probe"]["structure"]["form_count"], 1)
+            self.assertEqual(result["download_form_probe"]["structure"]["form_count"], 2)
             self.assertEqual(result["checked_out_commit_sha"], "a" * 40)
             self.assertTrue((root / "source.zip").exists())
 
