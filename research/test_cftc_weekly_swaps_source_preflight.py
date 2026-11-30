@@ -33,7 +33,7 @@ class CFTCWeeklySwapsSourcePreflightTests(unittest.TestCase):
         self.assertEqual(stats["duplicate_date_conflicts"], ["2026-11-23"])
 
     def test_sample_selection_covers_anchors_and_latest_report(self):
-        dates = ["2014-12-01", "2016-01-04", "2018-07-02", "2018-10-15", "2022-01-03", "2024-01-01", "2026-11-23"]
+        dates = ["2014-12-01", "2016-01-04", "2018-07-02", "2018-10-15", "2020-12-02", "2020-12-14", "2022-01-03", "2024-01-01", "2026-11-23"]
         links = {day: f"https://www.cftc.gov/{day}.xlsx" for day in dates}
         samples = select_sample_reports(links)
         selected = {item["publication_date"] for item in samples}
@@ -69,10 +69,15 @@ class CFTCWeeklySwapsSourcePreflightTests(unittest.TestCase):
         self.assertEqual(set(summary["expected_terms_found"]), set(EXPECTED_TERMS))
         self.assertEqual(summary["sheets"][0]["name"], "All Swaps")
 
-    def test_documented_reporting_period_uses_monday_of_release_week(self):
-        self.assertEqual(expected_reporting_period_end("2014-12-03").isoformat(), "2014-11-14")
-        self.assertEqual(expected_reporting_period_end("2018-07-05").isoformat(), "2018-06-15")
+    def test_documented_reporting_period_covers_historical_and_current_schedules(self):
+        self.assertEqual(expected_reporting_period_end("2014-12-03").isoformat(), "2014-11-21")
+        self.assertEqual(expected_reporting_period_end("2016-01-06").isoformat(), "2015-12-25")
+        self.assertEqual(expected_reporting_period_end("2018-07-05").isoformat(), "2018-06-22")
+        self.assertEqual(expected_reporting_period_end("2020-12-02").isoformat(), "2020-11-20")
+        self.assertEqual(expected_reporting_period_end("2020-12-14").isoformat(), "2020-11-27")
         self.assertEqual(expected_reporting_period_end("2026-11-30").isoformat(), "2026-11-13")
+        self.assertEqual(expected_reporting_period_end("2026-12-01").isoformat(), "2026-11-13")
+        self.assertIsNone(expected_reporting_period_end("2026-12-04"))
 
     def test_workbook_summary_rejects_non_xlsx_payload(self):
         with self.assertRaisesRegex(ValueError, "not an XLSX"):
