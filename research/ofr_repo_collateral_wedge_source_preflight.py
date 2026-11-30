@@ -135,6 +135,7 @@ def parse_sofr_rows(payload: object) -> tuple[dict[date, dict], dict]:
     rows: dict[date, dict] = {}
     invalid = 0
     revised = 0
+    invalid_samples = []
     for item in payload["refRates"]:
         if not isinstance(item, dict) or item.get("type") != "SOFR":
             continue
@@ -145,12 +146,35 @@ def parse_sofr_rows(payload: object) -> tuple[dict[date, dict], dict]:
             p1 = float(item["percentPercentile1"])
             p99 = float(item["percentPercentile99"])
             rate = float(item["percentRate"])
-            volume = float(item["volumeInBillions"])
-        except (KeyError, TypeError, ValueError, OverflowError):
+        except (KeyError, TypeError, ValueError, OverflowError) as exc:
             invalid += 1
+            if len(invalid_samples) < 3:
+                invalid_samples.append({
+                    "reason": f"{type(exc).__name__}: {exc}",
+                    "keys": sorted(str(key) for key in item),
+                    "sample": {key: item.get(key) for key in (
+                        "effectiveDate", "type", "percentPercentile1", "percentPercentile99",
+                        "percentRate", "volumeInBillions", "revisionIndicator",
+                        "percentile1", "percentile99", "rate", "volume",
+                    ) if key in item},
+                })
             continue
-        if not all(math.isfinite(x) for x in (p1, p99, rate, volume)) or p99 < p1 or volume <= 0:
+        volume_raw = item.get("volumeInBillions")
+        try:
+            volume = float(volume_raw) if volume_raw not in (None, "") else None
+        except (TypeError, ValueError, OverflowError):
+            volume = None
+        if not all(math.isfinite(x) for x in (p1, p99, rate)) or p99 < p1:
             invalid += 1
+            if len(invalid_samples) < 3:
+                invalid_samples.append({
+                    "reason": "non-finite rate or inverted percentile bounds",
+                    "keys": sorted(str(key) for key in item),
+                    "sample": {key: item.get(key) for key in (
+                        "effectiveDate", "type", "percentPercentile1", "percentPercentile99",
+                        "percentRate", "volumeInBillions", "revisionIndicator",
+                    ) if key in item},
+                })
             continue
         indicator = str(item.get("revisionIndicator", "")).strip().lower()
         if indicator not in ("", "0", "false", "none", "null"):
@@ -164,7 +188,7 @@ def parse_sofr_rows(payload: object) -> tuple[dict[date, dict], dict]:
             "revision_indicator": item.get("revisionIndicator"),
         }
     if invalid:
-        raise ValueError(f"NY Fed SOFR response contains {invalid} invalid SOFR rows")
+        raise ValueError(f"NY Fed SOFR response contains {invalid} invalid SOFR rows; sample diagnostics={invalid_samples[:3]}")
     ordered = sorted(rows)
     return rows, {
         "rows": len(rows),

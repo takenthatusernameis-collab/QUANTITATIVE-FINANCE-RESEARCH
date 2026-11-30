@@ -99,6 +99,28 @@ class OFRRepoCollateralWedgePreflightTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate OFR observation"):
             parse_ofr_pairs([["2026-11-25", 4.1], ["2026-11-25", 4.2]])
 
+    def test_sofr_parser_does_not_require_nonessential_volume_field(self):
+        rows, stats = parse_sofr_rows({"refRates": [{
+            "effectiveDate": "2026-11-27",
+            "type": "SOFR",
+            "percentPercentile1": 3.8,
+            "percentPercentile99": 4.1,
+            "percentRate": 3.9,
+            "revisionIndicator": "",
+        }]})
+        self.assertAlmostEqual(rows[date(2026, 11, 27)]["tail_dispersion"], 0.3)
+        self.assertIsNone(rows[date(2026, 11, 27)]["volume_in_billions"])
+
+    def test_sofr_parser_reports_live_schema_keys_when_required_fields_are_missing(self):
+        with self.assertRaisesRegex(ValueError, "sample diagnostics=.*keys"):
+            parse_sofr_rows({"refRates": [{
+                "effectiveDate": "2026-11-27",
+                "type": "SOFR",
+                "percentile1": 3.8,
+                "percentile99": 4.1,
+                "rate": 3.9,
+            }]})
+
     def test_sofr_parser_builds_percentile_dispersion_and_keeps_revision_flag(self):
         rows, stats = parse_sofr_rows({"refRates": [{
             "effectiveDate": "2026-11-27",
