@@ -217,25 +217,45 @@ class H41AlfredTests(unittest.TestCase):
             {"observation_date": "2018-01-10", "realtime_start_date": "2018-01-11", "value": 2510.0},
         ]
         result = reconcile(rows, manifest, periods)
-        self.assertTrue(result["full_observation_and_release_date_coverage"])
+        self.assertTrue(result["full_observation_and_conservative_availability_coverage"])
         self.assertEqual(result["first_release_date_matches"], 2)
         self.assertEqual(result["current_archive_exact_value_matches"], 2)
 
-    def test_unit_scale_uses_observation_date_not_release_date(self):
+    def test_unit_scale_uses_release_date_from_alfred_units_history(self):
         periods = [
             {"unit": "billions", "start": "2004-09-02", "end": "2019-08-20", "scale_to_millions": 1000},
             {"unit": "billions", "start": "2019-08-21", "end": "2025-11-12", "scale_to_millions": 1000},
             {"unit": "millions", "start": "2025-11-13", "end": "2026-11-27", "scale_to_millions": 1},
         ]
         manifest = {"release_pages": [
-            {"week_ended": "2025-11-12", "release_date": "2025-11-13", "fields": {"reserve_balances": 2960000}},
+            {"week_ended": "2025-11-12", "release_date": "2025-11-13", "fields": {"reserve_balances": 2855030}},
         ]}
         rows = [
-            {"observation_date": "2025-11-12", "realtime_start_date": "2025-11-13", "value": 2960.0},
+            {"observation_date": "2025-11-12", "realtime_start_date": "2025-11-13", "value": 2855030.0},
         ]
         result = reconcile(rows, manifest, periods)
         self.assertEqual(result["current_archive_exact_value_matches"], 1)
         self.assertEqual(result["current_archive_value_mismatch_count"], 0)
+
+    def test_reconcile_uses_later_of_official_and_alfred_release_dates(self):
+        periods = parse_units(SERIES)
+        manifest = {"release_pages": [
+            {"week_ended": "2018-01-03", "release_date": "2018-01-04", "fields": {"reserve_balances": 2500000}},
+            {"week_ended": "2018-01-10", "release_date": "2018-01-11", "fields": {"reserve_balances": 2510000}},
+        ]}
+        rows = [
+            {"observation_date": "2018-01-03", "realtime_start_date": "2018-01-11", "value": 2500.0},
+            {"observation_date": "2018-01-10", "realtime_start_date": "2018-01-10", "value": 2510.0},
+        ]
+        result = reconcile(rows, manifest, periods)
+        self.assertTrue(result["full_observation_and_conservative_availability_coverage"])
+        self.assertEqual(result["first_release_date_matches"], 0)
+        self.assertEqual(result["conservative_availability_date_alfred_later_count"], 1)
+        self.assertEqual(result["conservative_availability_date_official_later_count"], 1)
+        self.assertEqual(
+            [x["effective_availability_date"] for x in result["conservative_availability_date_mismatches"]],
+            ["2018-01-11", "2018-01-11"],
+        )
 
     def test_reconcile_rejects_non_finite_values_even_if_parser_is_bypassed(self):
         periods = parse_units(SERIES)
@@ -248,7 +268,7 @@ class H41AlfredTests(unittest.TestCase):
             {"observation_date": "2018-01-10", "realtime_start_date": "2018-01-11", "value": float("nan")},
         ]
         result = reconcile(rows, manifest, periods)
-        self.assertFalse(result["full_observation_and_release_date_coverage"])
+        self.assertFalse(result["full_observation_and_conservative_availability_coverage"])
         self.assertEqual(result["non_finite_values"], ["2018-01-10"])
         self.assertEqual(result["current_archive_value_mismatch_count"], 0)
 
@@ -263,7 +283,7 @@ class H41AlfredTests(unittest.TestCase):
             {"observation_date": "2018-01-03", "realtime_start_date": "2018-01-05", "value": 2500.0},
         ]
         result = reconcile(rows, manifest, periods)
-        self.assertFalse(result["full_observation_and_release_date_coverage"])
+        self.assertFalse(result["full_observation_and_conservative_availability_coverage"])
         self.assertEqual(result["duplicate_observation_dates"], ["2018-01-03"])
         self.assertEqual(result["missing_observation_dates"], ["2018-01-10"])
 

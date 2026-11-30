@@ -5,7 +5,7 @@ import csv
 import hashlib
 import io
 import json
-import math
+from decimal import Decimal, InvalidOperation
 import re
 import zipfile
 from datetime import date, datetime, timezone
@@ -413,8 +413,11 @@ def parse_initial_release_rows(payload: bytes) -> tuple[list[dict], list[str]]:
         date.fromisoformat(obs)
         date.fromisoformat(vintage)
         value_text = str(raw.get(value_key, "")).strip().replace(",", "")
-        value = None if value_text in {"", ".", "NA"} else float(value_text)
-        if value is not None and not math.isfinite(value):
+        try:
+            value = None if value_text in {"", ".", "NA"} else Decimal(value_text)
+        except InvalidOperation as exc:
+            raise ValueError(f"invalid WRESBAL value for observation_date {obs}: {value_text!r}") from exc
+        if value is not None and not value.is_finite():
             raise ValueError(f"non-finite WRESBAL value for observation_date {obs}: {value_text!r}")
         rows.append({"observation_date": obs, "realtime_start_date": vintage, "value": value})
     return rows, list(reader.fieldnames)
@@ -422,7 +425,10 @@ def parse_initial_release_rows(payload: bytes) -> tuple[list[dict], list[str]]:
 
 def reconcile(rows: list[dict], manifest: dict, periods: list[dict]) -> dict:
     expected = {
-        str(p["week_ended"]): {"release_date": str(p["release_date"]), "current_millions": int(p["fields"]["reserve_balances"])}
+        str(p["week_ended"]): {
+            "release_date": str(p["release_date"]),
+            "current_millions": int(p["fields"]["reserve_balances"]),
+        }
         for p in manifest["release_pages"]
     }
     by_date: dict[str, list[dict]] = {}
@@ -431,35 +437,82 @@ def reconcile(rows: list[dict], manifest: dict, periods: list[dict]) -> dict:
             by_date.setdefault(row["observation_date"], []).append(row)
     duplicates = sorted(k for k, v in by_date.items() if len(v) != 1)
     missing = sorted(set(expected) - set(by_date))
-    date_matches, missing_values, non_finite_values, unknown_units, current_matches = 0, [], [], [], 0
+    date_matches = 0
+    alfred_later_count = 0
+    official_later_count = 0
+    max_conservative_delay_days = 0
+    missing_values, non_finite_values, invalid_values, unknown_units = [], [], [], []
+    current_matches = 0
     date_mismatches, value_mismatches = [], []
+    availability_records = []
     for obs, items in by_date.items():
         if len(items) != 1:
             continue
         row = items[0]
-        if row["realtime_start_date"] == expected[obs]["release_date"]:
+        official_date = date.fromisoformat(expected[obs]["release_date"])
+        alfred_date = date.fromisoformat(row["realtime_start_date"])
+        effective_date = max(official_date, alfred_date)
+        delta_days = (alfred_date - official_date).days
+        if delta_days == 0:
             date_matches += 1
         else:
-            date_mismatches.append({"observation_date": obs, "alfred_date": row["realtime_start_date"], "official_release_date": expected[obs]["release_date"]})
+            date_mismatches.append({
+                "observation_date": obs,
+                "alfred_date": alfred_date.isoformat(),
+                "official_release_date": official_date.isoformat(),
+                "effective_availability_date": effective_date.isoformat(),
+                "alfred_minus_official_days": delta_days,
+            })
+        if delta_days > 0:
+            alfred_later_count += 1
+        elif delta_days < 0:
+            official_later_count += 1
+        max_conservative_delay_days = max(max_conservative_delay_days, abs(delta_days))
+        availability_records.append({
+            "observation_date": obs,
+            "official_release_date": official_date.isoformat(),
+            "alfred_realtime_start_date": alfred_date.isoformat(),
+            "effective_availability_date": effective_date.isoformat(),
+        })
         if row["value"] is None:
             missing_values.append(obs)
             continue
-        if not math.isfinite(float(row["value"])):
+        try:
+            value = Decimal(str(row["value"]))
+        except InvalidOperation:
+            invalid_values.append(obs)
+            continue
+        if not value.is_finite():
             non_finite_values.append(obs)
             continue
-        # ALFRED series metadata unit ranges are indexed by observation_date.
-        # realtime_start_date is the first-release/publication date and must
-        # be used for availability alignment, not for selecting observation units.
-        scale = scale_for(row["observation_date"], periods)
+        # ALFRED labels these unit-history intervals as "Release Dates".
+        # Select the scale using realtime_start_date, not observation_date.
+        scale = scale_for(row["realtime_start_date"], periods)
         if scale is None:
             unknown_units.append(obs)
             continue
-        normalized = float(row["value"]) * scale
-        if normalized == float(expected[obs]["current_millions"]):
+        normalized = value * scale
+        current_value = Decimal(expected[obs]["current_millions"])
+        if normalized == current_value:
             current_matches += 1
         elif len(value_mismatches) < 25:
-            value_mismatches.append({"observation_date": obs, "alfred_initial_millions": normalized, "current_archive_millions": expected[obs]["current_millions"], "difference_millions": normalized - expected[obs]["current_millions"]})
-    full = bool(expected) and not missing and not duplicates and not missing_values and not non_finite_values and not unknown_units and date_matches == len(expected)
+            difference = normalized - current_value
+            value_mismatches.append({
+                "observation_date": obs,
+                "alfred_initial_millions": float(normalized),
+                "current_archive_millions": expected[obs]["current_millions"],
+                "difference_millions": float(difference),
+            })
+    full = (
+        bool(expected)
+        and not missing
+        and not duplicates
+        and not missing_values
+        and not non_finite_values
+        and not invalid_values
+        and not unknown_units
+        and len(availability_records) == len(expected)
+    )
     unique_present = len(by_date) - len(duplicates)
     return {
         "expected_h41_observations": len(expected),
@@ -468,13 +521,25 @@ def reconcile(rows: list[dict], manifest: dict, periods: list[dict]) -> dict:
         "duplicate_observation_dates": duplicates,
         "missing_values": missing_values,
         "non_finite_values": non_finite_values,
+        "invalid_values": invalid_values,
         "unknown_unit_dates": unknown_units,
         "first_release_date_matches": date_matches,
+        "first_release_date_mismatch_count": len(date_mismatches),
         "first_release_date_mismatches": date_mismatches[:25],
+        "conservative_availability_date_policy": "max(official_h41_release_date, alfred_realtime_start_date)",
+        "conservative_availability_date_alfred_later_count": alfred_later_count,
+        "conservative_availability_date_official_later_count": official_later_count,
+        "conservative_availability_date_max_delay_days": max_conservative_delay_days,
+        "conservative_availability_date_mismatches": date_mismatches[:25],
+        "conservative_availability_date_audit_count": len(availability_records),
         "current_archive_exact_value_matches": current_matches,
-        "current_archive_value_mismatch_count": max(0, unique_present - current_matches - len(missing_values) - len(non_finite_values) - len(unknown_units)),
+        "current_archive_value_mismatch_count": max(
+            0,
+            unique_present - current_matches - len(missing_values)
+            - len(non_finite_values) - len(invalid_values) - len(unknown_units),
+        ),
         "current_archive_value_mismatches_sample": value_mismatches,
-        "full_observation_and_release_date_coverage": full,
+        "full_observation_and_conservative_availability_coverage": full,
     }
 
 
@@ -511,6 +576,8 @@ def run_preflight(*, output_path, download_output_path, run_id, source_sha, sour
         "limitations": [
             "The feature is a weekly average of daily figures, not a Wednesday point-in-time balance.",
             "Differences from the current official archive may reflect revisions; initial-release values must not be overwritten with current values.",
+            "ALFRED release dates can differ from the official H.4.1 release page; effective availability is conservatively the later of the two dates.",
+            "Release-date metadata is date-only for most observations and does not establish intraday availability.",
             "SOFR target-vintage/calendar alignment and incremental forecasting novelty remain separate admission gates.",
         ],
     }
@@ -630,16 +697,17 @@ def run_preflight(*, output_path, download_output_path, run_id, source_sha, sour
             "data": {"total_initial_release_rows": len(rows), "columns": headers, **counts},
             "pinned_h41_manifest": {"sha256": hashlib.sha256(manifest_bytes).hexdigest(), "release_count": len(manifest["release_pages"]), "pdf_crosscheck_count": manifest.get("release_summary", {}).get("pdf_crosscheck_count"), "source_commit_sha": manifest.get("source_commit_sha")},
         })
-        if counts["full_observation_and_release_date_coverage"]:
+        if counts["full_observation_and_conservative_availability_coverage"]:
             result["feature_source_acceptance"] = "PROVISIONAL_ACCEPTED"
             result["source_acceptance_reasons"] = [
-                "ALFRED's documented initial-release-only output supplied one value and first-release date for every pinned H.4.1 weekly observation.",
-                "Every ALFRED first-release date matched the official Federal Reserve H.4.1 release date.",
-                "The WRESBAL source unit changes were normalized using the dated ALFRED series metadata.",
-                "The overall hypothesis remains unadmitted pending target-vintage/calendar and novelty gates.",
+                "ALFRED's initial-release-only output supplied one finite value for every pinned H.4.1 weekly observation.",
+                f"{counts['first_release_date_mismatch_count']} ALFRED release-date metadata discrepancies were retained; effective availability is conservatively set to the later of the official H.4.1 release date and ALFRED realtime_start_date.",
+                "ALFRED explicitly labels its unit-history intervals as Release Dates; values were normalized using realtime_start_date.",
+                "The feature source is accepted provisionally at date-level only; intraday availability, SOFR target-vintage/calendar alignment and incremental novelty remain separate gates.",
+                "The overall hypothesis remains unadmitted; no model or backtest is authorized by this source preflight.",
             ]
         else:
-            result["source_acceptance_reasons"] = ["ALFRED initial-release observations or first-release dates did not reconcile completely to the pinned official H.4.1 archive."]
+            result["source_acceptance_reasons"] = ["ALFRED initial-release observations, finite values, unit history or conservative availability dates did not reconcile completely to the pinned official H.4.1 archive."]
     except Exception as exc:
         result["errors"].append({"stage": "alfred_initial_release_preflight", "error": f"{type(exc).__name__}: {exc}"})
     output = Path(output_path)
