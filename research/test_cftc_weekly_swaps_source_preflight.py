@@ -33,7 +33,7 @@ class CFTCWeeklySwapsSourcePreflightTests(unittest.TestCase):
         self.assertEqual(stats["duplicate_date_conflicts"], ["2026-11-23"])
 
     def test_sample_selection_covers_anchors_and_latest_report(self):
-        dates = ["2014-12-01", "2016-01-04", "2018-07-02", "2018-10-15", "2020-12-02", "2020-12-14", "2022-01-03", "2024-01-01", "2026-11-23"]
+        dates = ["2012-12-05", "2013-12-18", "2014-12-01", "2016-01-04", "2018-07-02", "2018-10-15", "2020-12-02", "2020-12-14", "2022-01-03", "2024-01-01", "2026-11-23"]
         links = {day: f"https://www.cftc.gov/{day}.xlsx" for day in dates}
         samples = select_sample_reports(links)
         selected = {item["publication_date"] for item in samples}
@@ -70,6 +70,8 @@ class CFTCWeeklySwapsSourcePreflightTests(unittest.TestCase):
         self.assertEqual(summary["sheets"][0]["name"], "All Swaps")
 
     def test_documented_reporting_period_covers_historical_and_current_schedules(self):
+        self.assertEqual(expected_reporting_period_end("2012-12-05").isoformat(), "2012-11-23")
+        self.assertEqual(expected_reporting_period_end("2013-12-18").isoformat(), "2013-12-06")
         self.assertEqual(expected_reporting_period_end("2014-12-03").isoformat(), "2014-11-21")
         self.assertEqual(expected_reporting_period_end("2016-01-06").isoformat(), "2015-12-25")
         self.assertEqual(expected_reporting_period_end("2018-07-05").isoformat(), "2018-06-22")
