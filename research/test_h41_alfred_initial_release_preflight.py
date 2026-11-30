@@ -1,0 +1,119 @@
+from __future__ import annotations
+
+import io
+import json
+import tempfile
+import unittest
+import zipfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+from research.h41_alfred_initial_release_preflight import (
+    parse_download_form, parse_initial_release_rows, parse_units, reconcile, run_preflight
+)
+from research.h41_reserve_source_preflight import FetchResult
+
+FORM = b"""<html><body><form action="/series/downloaddata?seid=WRESBAL" method="post">
+<input type="hidden" name="seid" value="WRESBAL">
+<input type="text" name="observation_start" value=""><input type="text" name="observation_end" value="">
+<select name="output_type"><option value="1">Observations by Real-Time Period</option><option value="4">Observations, Initial Release Only</option></select>
+<select name="file_type"><option value="xlsx">Zipped Excel</option><option value="txt" selected>Zipped Tab Delimited Text</option></select>
+<select name="vintage_dates"><option value="">None</option><option value="2026-11-27">2026-11-27</option></select>
+<input type="submit" name="submit" value="Download data"></form></body></html>"""
+SERIES = b"""<html><body>Billions of Dollars 2004-09-02 to 2019-08-20
+Billions of U.S. Dollars 2019-08-21 to 2025-11-12
+Millions of U.S. Dollars 2025-11-13 to 2026-11-27</body></html>"""
+
+
+def zip_data():
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("README.txt", "WRESBAL initial release only")
+        z.writestr("WRESBAL.txt", "observation_date\tWRESBAL\trealtime_start_date\n2018-01-03\t2500.0\t2018-01-04\n2018-01-10\t2510.0\t2018-01-11\n")
+    return b.getvalue()
+
+
+class H41AlfredTests(unittest.TestCase):
+    def test_form_selects_initial_release_and_zipped_text(self):
+        f = parse_download_form(FORM)
+        self.assertEqual(f["method"], "POST")
+        self.assertEqual(f["params"]["output_type"], "4")
+        self.assertEqual(f["params"]["file_type"], "txt")
+        self.assertEqual(f["params"]["observation_start"], "2018-01-03")
+        self.assertEqual(f["params"]["observation_end"], "2026-11-25")
+        self.assertNotIn("vintage_dates", f["params"])
+
+    def test_initial_release_parser_requires_three_fields(self):
+        rows, headers = parse_initial_release_rows(b"observation_date\tWRESBAL\trealtime_start_date\n2018-01-03\t2500\t2018-01-04\n")
+        self.assertEqual(rows[0]["value"], 2500.0)
+        self.assertEqual(rows[0]["realtime_start_date"], "2018-01-04")
+        with self.assertRaisesRegex(ValueError, "lacks date"):
+            parse_initial_release_rows(b"date,value\n2018-01-03,2500\n")
+
+    def test_units_and_full_date_reconciliation(self):
+        periods = parse_units(SERIES)
+        self.assertEqual(periods[0]["scale_to_millions"], 1000)
+        manifest = {"release_pages": [
+            {"week_ended": "2018-01-03", "release_date": "2018-01-04", "fields": {"reserve_balances": 2500000}},
+            {"week_ended": "2018-01-10", "release_date": "2018-01-11", "fields": {"reserve_balances": 2510000}},
+        ]}
+        rows = [
+            {"observation_date": "2018-01-03", "realtime_start_date": "2018-01-04", "value": 2500.0},
+            {"observation_date": "2018-01-10", "realtime_start_date": "2018-01-11", "value": 2510.0},
+        ]
+        result = reconcile(rows, manifest, periods)
+        self.assertTrue(result["full_observation_and_release_date_coverage"])
+        self.assertEqual(result["first_release_date_matches"], 2)
+        self.assertEqual(result["current_archive_exact_value_matches"], 2)
+
+    def test_duplicate_missing_and_wrong_vintage_fail_closed(self):
+        periods = parse_units(SERIES)
+        manifest = {"release_pages": [
+            {"week_ended": "2018-01-03", "release_date": "2018-01-04", "fields": {"reserve_balances": 2500000}},
+            {"week_ended": "2018-01-10", "release_date": "2018-01-11", "fields": {"reserve_balances": 2510000}},
+        ]}
+        rows = [
+            {"observation_date": "2018-01-03", "realtime_start_date": "2018-01-05", "value": 2500.0},
+            {"observation_date": "2018-01-03", "realtime_start_date": "2018-01-05", "value": 2500.0},
+        ]
+        result = reconcile(rows, manifest, periods)
+        self.assertFalse(result["full_observation_and_release_date_coverage"])
+        self.assertEqual(result["duplicate_observation_dates"], ["2018-01-03"])
+        self.assertEqual(result["missing_observation_dates"], ["2018-01-10"])
+
+    def test_end_to_end_preflight(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            manifest = root / "manifest.json"
+            manifest.write_text(json.dumps({
+                "execution_status": "COMPLETED",
+                "source_commit_sha": "b" * 40,
+                "release_summary": {"failed_release_pages": 0, "parsed_releases": 2, "pdf_crosscheck_count": 2},
+                "release_pages": [
+                    {"week_ended": "2018-01-03", "release_date": "2018-01-04", "fields": {"reserve_balances": 2500000}},
+                    {"week_ended": "2018-01-10", "release_date": "2018-01-11", "fields": {"reserve_balances": 2510000}},
+                ],
+            }))
+            payload = zip_data()
+            def fake(url, timeout, data=None, headers=None):
+                if data is not None:
+                    return FetchResult(payload, 200, {"Content-Type": "application/zip"}, url)
+                if url.startswith("https://alfred.stlouisfed.org/series/downloaddata"):
+                    return FetchResult(FORM, 200, {"Content-Type": "text/html"}, url)
+                if url == "https://alfred.stlouisfed.org/series?seid=WRESBAL":
+                    return FetchResult(SERIES, 200, {"Content-Type": "text/html"}, url)
+                raise AssertionError(url)
+            result = run_preflight(
+                output_path=root / "result.json", download_output_path=root / "source.zip",
+                run_id="123", source_sha="a" * 40, source_comment_id="123456789",
+                source_control_pr="15", source_actor="takenthatusernameis-collab",
+                github_sha="a" * 40, manifest_path=manifest, fetcher=fake,
+                now=datetime(2026, 11, 30, 4, 0, tzinfo=timezone.utc),
+            )
+            self.assertEqual(result["execution_status"], "COMPLETED")
+            self.assertEqual(result["feature_source_acceptance"], "PROVISIONAL_ACCEPTED")
+            self.assertTrue((root / "source.zip").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

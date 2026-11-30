@@ -1,0 +1,329 @@
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import io
+import json
+import re
+import zipfile
+from datetime import date, datetime, timezone
+from html.parser import HTMLParser
+from pathlib import Path
+from typing import Callable
+from urllib.parse import urlencode, urljoin, urlsplit, urlunsplit, parse_qsl
+from urllib.request import HTTPCookieProcessor, Request, build_opener
+from http.cookiejar import CookieJar
+
+from research.h41_reserve_source_preflight import FetchResult, html_to_text, validate_provenance
+
+CANDIDATE_ID = "QFR-2026-11-30-H41-RESERVE-SUPPLY-SOFR-TAIL-01"
+SERIES_ID = "WRESBAL"
+SERIES_PAGE = "https://alfred.stlouisfed.org/series?seid=WRESBAL"
+DOWNLOAD_PAGE = "https://alfred.stlouisfed.org/series/downloaddata?seid=WRESBAL"
+SOURCE_MANIFEST = Path("reports/generated/h41-reserve-source-preflight/46347784441/preflight.json")
+START_DATE = "2018-01-03"
+END_DATE = "2026-11-25"
+USER_AGENT = "QFR-H41-ALFRED-initial-release-preflight/1.0 (https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH)"
+OPENER = build_opener(HTTPCookieProcessor(CookieJar()))
+
+
+class FormParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.forms, self.form, self.select, self.option = [], None, None, None
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "form":
+            self.form = {"action": a.get("action") or "", "method": (a.get("method") or "GET").upper(), "controls": []}
+        elif self.form is not None and tag == "input":
+            self.form["controls"].append({"kind": "input", "name": a.get("name") or "", "value": a.get("value") or "", "type": (a.get("type") or "text").lower(), "checked": "checked" in a})
+        elif self.form is not None and tag == "select":
+            self.select = {"kind": "select", "name": a.get("name") or "", "options": []}
+        elif self.select is not None and tag == "option":
+            self.option = {"value": a.get("value"), "selected": "selected" in a, "text": ""}
+
+    def handle_data(self, data):
+        if self.option is not None:
+            self.option["text"] += data
+
+    def handle_endtag(self, tag):
+        if tag == "option" and self.option is not None and self.select is not None:
+            self.select["options"].append(self.option)
+            self.option = None
+        elif tag == "select" and self.select is not None and self.form is not None:
+            self.form["controls"].append(self.select)
+            self.select = None
+        elif tag == "form" and self.form is not None:
+            self.forms.append(self.form)
+            self.form = None
+
+
+def parse_download_form(payload: bytes, page_url: str = DOWNLOAD_PAGE) -> dict:
+    parser = FormParser()
+    parser.feed(payload.decode("utf-8", errors="replace"))
+    form = next((f for f in parser.forms if any(
+        c["kind"] == "select" and any("initial release only" in str(o["text"]).lower() for o in c["options"])
+        for c in f["controls"]
+    )), None)
+    if form is None:
+        raise ValueError("ALFRED form lacks 'Observations, Initial Release Only'")
+    params, chosen = {}, []
+    output_ok = file_ok = False
+    for c in form["controls"]:
+        name = c.get("name", "").strip()
+        if not name:
+            continue
+        if c["kind"] == "input":
+            if c["type"] not in {"file", "reset", "button"} and (c["type"] not in {"checkbox", "radio"} or c["checked"]):
+                params[name] = c["value"]
+            continue
+        options = c["options"]
+        texts = [str(o["text"]).strip() for o in options]
+        if any("initial release only" in t.lower() for t in texts):
+            opt = next(o for o in options if "initial release only" in str(o["text"]).lower())
+            output_ok = True
+        elif any("zipped tab delimited text" in t.lower() for t in texts):
+            opt = next(o for o in options if "zipped tab delimited text" in str(o["text"]).lower())
+            file_ok = True
+        elif any("zipped excel" in t.lower() for t in texts):
+            opt = next(o for o in options if "zipped excel" in str(o["text"]).lower())
+            file_ok = True
+        elif any(t.lower() == "levels" for t in texts):
+            opt = next(o for o in options if str(o["text"]).strip().lower() == "levels")
+        elif "vintage" in name.lower():
+            continue
+        else:
+            opt = next((o for o in options if o["selected"]), options[0])
+        value = opt["value"] if opt["value"] is not None else str(opt["text"]).strip()
+        params[name] = str(value)
+        chosen.append({"name": name, "value": str(value), "label": str(opt["text"]).strip()[:100]})
+    for name in list(params):
+        if name.lower() in {"observation_start", "observationstart", "cosd", "start_date"}:
+            params[name] = START_DATE
+        elif name.lower() in {"observation_end", "observationend", "coed", "end_date"}:
+            params[name] = END_DATE
+    if not output_ok or not file_ok:
+        raise ValueError("ALFRED form did not expose both initial-release-only and zipped file options")
+    method = form["method"]
+    if method not in {"GET", "POST"}:
+        raise ValueError(f"unsupported form method: {method}")
+    return {"action": urljoin(page_url, form["action"] or page_url), "method": method, "params": params, "selected_controls": chosen}
+
+
+def fetch_request(url: str, timeout: int, data: bytes | None = None, headers: dict | None = None) -> FetchResult:
+    request_headers = {"User-Agent": USER_AGENT, "Accept": "*/*"}
+    if headers:
+        request_headers.update(headers)
+    request = Request(url, data=data, headers=request_headers, method="POST" if data is not None else "GET")
+    try:
+        with OPENER.open(request, timeout=timeout) as response:
+            return FetchResult(response.read(), int(response.status), dict(response.headers.items()), response.geturl())
+    except Exception as exc:
+        status = getattr(exc, "code", 0) or 0
+        if status:
+            body = exc.read() if hasattr(exc, "read") else b""
+            return FetchResult(body, int(status), dict(getattr(exc, "headers", {}).items()), getattr(exc, "geturl", lambda: url)())
+        raise
+
+
+def parse_units(payload: bytes) -> list[dict]:
+    text = html_to_text(payload)
+    pattern = re.compile(r"\b(Billions|Millions)\s+of\s+(?:U\.S\.\s*)?Dollars\s+(\d{4}-\d{2}-\d{2})\s+to\s+(\d{4}-\d{2}-\d{2})", re.I)
+    periods = []
+    for m in pattern.finditer(text):
+        unit = m.group(1).lower()
+        periods.append({"unit": unit, "start": m.group(2), "end": m.group(3), "scale_to_millions": 1000 if unit == "billions" else 1})
+    if not periods:
+        raise ValueError("WRESBAL unit-history ranges were not found on the ALFRED series page")
+    return periods
+
+
+def scale_for(vintage_date: str, periods: list[dict]) -> int | None:
+    v = date.fromisoformat(vintage_date)
+    for p in periods:
+        if date.fromisoformat(p["start"]) <= v <= date.fromisoformat(p["end"]):
+            return int(p["scale_to_millions"])
+    return None
+
+
+def parse_download(payload: bytes) -> tuple[bytes, bytes | None, list[str]]:
+    if not zipfile.is_zipfile(io.BytesIO(payload)):
+        raise ValueError("ALFRED did not return the documented zipped initial-release file")
+    with zipfile.ZipFile(io.BytesIO(payload)) as z:
+        names = z.namelist()
+        data_names = [n for n in names if n.lower().endswith((".txt", ".tsv", ".csv")) and "readme" not in n.lower() and not n.endswith("/")]
+        if len(data_names) != 1:
+            raise ValueError(f"expected one ALFRED data file, found {len(data_names)}")
+        readme_name = next((n for n in names if "readme" in n.lower()), None)
+        return z.read(data_names[0]), z.read(readme_name) if readme_name else None, names
+
+
+def parse_initial_release_rows(payload: bytes) -> tuple[list[dict], list[str]]:
+    text = payload.decode("utf-8-sig", errors="replace")
+    first = next((line for line in text.splitlines() if line.strip()), "")
+    reader = csv.DictReader(io.StringIO(text), delimiter="\t" if "\t" in first else ",")
+    if not reader.fieldnames:
+        raise ValueError("initial-release file has no header")
+    keys = {re.sub(r"[^a-z0-9]+", "_", h.strip().lower()).strip("_"): h for h in reader.fieldnames}
+    date_key = next((keys[k] for k in ("observation_date", "date") if k in keys), None)
+    value_key = next((keys[k] for k in ("wresbal", "value") if k in keys), None)
+    vintage_key = next((keys[k] for k in ("realtime_start_date", "realtime_start", "realtime_startdate") if k in keys), None)
+    if not date_key or not value_key or not vintage_key:
+        raise ValueError(f"initial-release file lacks date, WRESBAL and realtime_start_date columns: {reader.fieldnames}")
+    rows = []
+    for raw in reader:
+        obs, vintage = str(raw.get(date_key, "")).strip(), str(raw.get(vintage_key, "")).strip()
+        if not obs:
+            continue
+        date.fromisoformat(obs)
+        date.fromisoformat(vintage)
+        value_text = str(raw.get(value_key, "")).strip().replace(",", "")
+        rows.append({"observation_date": obs, "realtime_start_date": vintage, "value": None if value_text in {"", ".", "NA"} else float(value_text)})
+    return rows, list(reader.fieldnames)
+
+
+def reconcile(rows: list[dict], manifest: dict, periods: list[dict]) -> dict:
+    expected = {
+        str(p["week_ended"]): {"release_date": str(p["release_date"]), "current_millions": int(p["fields"]["reserve_balances"])}
+        for p in manifest["release_pages"]
+    }
+    by_date: dict[str, list[dict]] = {}
+    for row in rows:
+        if row["observation_date"] in expected:
+            by_date.setdefault(row["observation_date"], []).append(row)
+    duplicates = sorted(k for k, v in by_date.items() if len(v) != 1)
+    missing = sorted(set(expected) - set(by_date))
+    date_matches, missing_values, unknown_units, current_matches = 0, [], [], 0
+    date_mismatches, value_mismatches = [], []
+    for obs, items in by_date.items():
+        if len(items) != 1:
+            continue
+        row = items[0]
+        if row["realtime_start_date"] == expected[obs]["release_date"]:
+            date_matches += 1
+        else:
+            date_mismatches.append({"observation_date": obs, "alfred_date": row["realtime_start_date"], "official_release_date": expected[obs]["release_date"]})
+        if row["value"] is None:
+            missing_values.append(obs)
+            continue
+        scale = scale_for(row["realtime_start_date"], periods)
+        if scale is None:
+            unknown_units.append(obs)
+            continue
+        normalized = float(row["value"]) * scale
+        if normalized == float(expected[obs]["current_millions"]):
+            current_matches += 1
+        elif len(value_mismatches) < 25:
+            value_mismatches.append({"observation_date": obs, "alfred_initial_millions": normalized, "current_archive_millions": expected[obs]["current_millions"], "difference_millions": normalized - expected[obs]["current_millions"]})
+    full = bool(expected) and not missing and not duplicates and not missing_values and not unknown_units and date_matches == len(expected)
+    unique_present = len(by_date) - len(duplicates)
+    return {
+        "expected_h41_observations": len(expected),
+        "unique_present_observations": unique_present,
+        "missing_observation_dates": missing,
+        "duplicate_observation_dates": duplicates,
+        "missing_values": missing_values,
+        "unknown_unit_dates": unknown_units,
+        "first_release_date_matches": date_matches,
+        "first_release_date_mismatches": date_mismatches[:25],
+        "current_archive_exact_value_matches": current_matches,
+        "current_archive_value_mismatch_count": max(0, unique_present - current_matches - len(missing_values) - len(unknown_units)),
+        "current_archive_value_mismatches_sample": value_mismatches,
+        "full_observation_and_release_date_coverage": full,
+    }
+
+
+def run_preflight(*, output_path, download_output_path, run_id, source_sha, source_comment_id, source_control_pr, source_actor, github_sha, manifest_path=SOURCE_MANIFEST, fetcher: Callable = fetch_request, now=None) -> dict:
+    result = {
+        "candidate_id": CANDIDATE_ID, "series_id": SERIES_ID, "run_id": str(run_id),
+        "source_sha": source_sha, "github_sha": github_sha, "source_comment_id": source_comment_id,
+        "source_control_pr": source_control_pr, "source_actor": source_actor,
+        "retrieved_at_utc": (now or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
+        "execution_status": "ERROR", "source_acceptance": "NOT_ACCEPTED", "feature_source_acceptance": "NOT_ACCEPTED",
+        "errors": [], "source_urls": {"download_form": DOWNLOAD_PAGE, "series_page": SERIES_PAGE, "official_h41_archive": "https://www.federalreserve.gov/releases/h41/default.htm", "pinned_manifest": str(manifest_path)},
+        "limitations": [
+            "The feature is a weekly average of daily figures, not a Wednesday point-in-time balance.",
+            "Differences from the current official archive may reflect revisions; initial-release values must not be overwritten with current values.",
+            "SOFR target-vintage/calendar alignment and incremental forecasting novelty remain separate admission gates.",
+        ],
+    }
+    try:
+        validate_provenance(source_comment_id, source_control_pr, source_actor, source_sha, github_sha)
+        manifest_bytes = Path(manifest_path).read_bytes()
+        manifest = json.loads(manifest_bytes.decode("utf-8"))
+        if manifest.get("execution_status") != "COMPLETED" or manifest.get("release_summary", {}).get("failed_release_pages") != 0:
+            raise ValueError("pinned H.4.1 manifest is incomplete or contains failed pages")
+        if len(manifest.get("release_pages", [])) != int(manifest.get("release_summary", {}).get("parsed_releases", -1)):
+            raise ValueError("pinned H.4.1 release count is inconsistent")
+
+        form_response = fetcher(DOWNLOAD_PAGE, 30, None, {"Referer": SERIES_PAGE})
+        if form_response.status != 200 or not form_response.body:
+            raise RuntimeError(f"ALFRED download form HTTP {form_response.status}")
+        form = parse_download_form(form_response.body, form_response.final_url or DOWNLOAD_PAGE)
+        series_response = fetcher(SERIES_PAGE, 30, None, {"Referer": DOWNLOAD_PAGE})
+        if series_response.status != 200 or not series_response.body:
+            raise RuntimeError(f"ALFRED series page HTTP {series_response.status}")
+        periods = parse_units(series_response.body)
+
+        params = dict(form["params"])
+        if form["method"] == "GET":
+            parts = urlsplit(form["action"])
+            query = list(parse_qsl(parts.query, keep_blank_values=True)) + list(params.items())
+            download_url = urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment))
+            download_response = fetcher(download_url, 90, None, {"Referer": DOWNLOAD_PAGE})
+        else:
+            download_response = fetcher(form["action"], 90, urlencode(params).encode(), {"Referer": DOWNLOAD_PAGE, "Content-Type": "application/x-www-form-urlencoded"})
+        if download_response.status != 200 or not download_response.body:
+            raise RuntimeError(f"ALFRED initial-release download HTTP {download_response.status}")
+        data_payload, readme_payload, members = parse_download(download_response.body)
+        rows, headers = parse_initial_release_rows(data_payload)
+        counts = reconcile(rows, manifest, periods)
+
+        download_path = Path(download_output_path)
+        download_path.parent.mkdir(parents=True, exist_ok=True)
+        download_path.write_bytes(download_response.body)
+        result.update({
+            "execution_status": "COMPLETED",
+            "form": {"action": form["action"], "method": form["method"], "selected_controls": form["selected_controls"], "parameter_names": sorted(params), "sha256": hashlib.sha256(form_response.body).hexdigest()},
+            "series_page": {"sha256": hashlib.sha256(series_response.body).hexdigest(), "unit_periods": periods},
+            "download": {"http_status": download_response.status, "content_type": download_response.headers.get("Content-Type"), "final_url": download_response.final_url, "bytes": len(download_response.body), "sha256": hashlib.sha256(download_response.body).hexdigest(), "archive_members": members, "data_file_sha256": hashlib.sha256(data_payload).hexdigest(), "readme_sha256": hashlib.sha256(readme_payload).hexdigest() if readme_payload else None, "artifact_path": str(download_path)},
+            "data": {"total_initial_release_rows": len(rows), "columns": headers, **counts},
+            "pinned_h41_manifest": {"sha256": hashlib.sha256(manifest_bytes).hexdigest(), "release_count": len(manifest["release_pages"]), "pdf_crosscheck_count": manifest.get("release_summary", {}).get("pdf_crosscheck_count"), "source_commit_sha": manifest.get("source_commit_sha")},
+        })
+        if counts["full_observation_and_release_date_coverage"]:
+            result["feature_source_acceptance"] = "PROVISIONAL_ACCEPTED"
+            result["source_acceptance_reasons"] = [
+                "ALFRED's documented initial-release-only output supplied one value and first-release date for every pinned H.4.1 weekly observation.",
+                "Every ALFRED first-release date matched the official Federal Reserve H.4.1 release date.",
+                "The WRESBAL source unit changes were normalized using the dated ALFRED series metadata.",
+                "The overall hypothesis remains unadmitted pending target-vintage/calendar and novelty gates.",
+            ]
+        else:
+            result["source_acceptance_reasons"] = ["ALFRED initial-release observations or first-release dates did not reconcile completely to the pinned official H.4.1 archive."]
+    except Exception as exc:
+        result["errors"].append({"stage": "alfred_initial_release_preflight", "error": f"{type(exc).__name__}: {exc}"})
+    output = Path(output_path)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return result
+
+
+def main():
+    p = argparse.ArgumentParser()
+    for arg in ("output", "download-output", "run-id", "source-sha", "source-comment-id", "source-control-pr", "source-actor", "github-sha"):
+        p.add_argument("--" + arg, required=True)
+    p.add_argument("--manifest", default=str(SOURCE_MANIFEST))
+    a = p.parse_args()
+    result = run_preflight(
+        output_path=a.output, download_output_path=a.download_output, run_id=a.run_id,
+        source_sha=a.source_sha, source_comment_id=a.source_comment_id, source_control_pr=a.source_control_pr,
+        source_actor=a.source_actor, github_sha=a.github_sha, manifest_path=a.manifest,
+    )
+    print(json.dumps({k: result.get(k) for k in ("execution_status", "source_acceptance", "feature_source_acceptance", "errors", "data")}, indent=2))
+    return 0 if result["execution_status"] == "COMPLETED" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

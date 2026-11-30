@@ -1,0 +1,144 @@
+name: H.4.1 ALFRED initial-release vintage preflight
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_comment_id:
+        description: Exact owner-authored PR #15 comment ID
+        required: true
+        type: string
+      source_control_pr:
+        description: Fixed control pull request number
+        required: true
+        type: string
+      source_actor:
+        description: Exact authorized owner login
+        required: true
+        type: string
+      source_sha:
+        description: Full main-branch source commit SHA captured by the dispatch bridge
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: qfr-h41-alfred-initial-release-preflight
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      execution_status: ${{ steps.result.outputs.execution_status }}
+    steps:
+      - name: Checkout the exact dispatched commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run deterministic ALFRED vintage tests
+        run: python -m unittest research.test_h41_alfred_initial_release_preflight -v
+
+      - name: Run bounded ALFRED initial-release-only preflight
+        id: execute
+        continue-on-error: true
+        env:
+          SOURCE_COMMENT_ID: ${{ inputs.source_comment_id }}
+          SOURCE_CONTROL_PR: ${{ inputs.source_control_pr }}
+          SOURCE_ACTOR: ${{ inputs.source_actor }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          GITHUB_SHA: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          python research/h41_alfred_initial_release_preflight.py \
+            --output preflight-output/preflight.json \
+            --download-output preflight-output/alfred-initial-release.zip \
+            --run-id "$RUN_ID" \
+            --source-sha "$SOURCE_SHA" \
+            --source-comment-id "$SOURCE_COMMENT_ID" \
+            --source-control-pr "$SOURCE_CONTROL_PR" \
+            --source-actor "$SOURCE_ACTOR" \
+            --github-sha "$GITHUB_SHA"
+
+      - name: Export execution status
+        id: result
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          path = Path("preflight-output/preflight.json")
+          status = "ERROR"
+          if path.exists():
+              status = json.loads(path.read_text(encoding="utf-8")).get("execution_status", "ERROR")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as handle:
+              handle.write(f"execution_status={status}\n")
+          print(f"H41_ALFRED_INITIAL_RELEASE_EXECUTION_STATUS={status}")
+          if status != "COMPLETED":
+              raise SystemExit(1)
+          PY
+
+      - name: Upload metadata manifest and source download
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: h41-alfred-initial-release-${{ github.run_id }}
+          path: |
+            preflight-output/preflight.json
+            preflight-output/alfred-initial-release.zip
+          if-no-files-found: warn
+          retention-days: 30
+
+  persist:
+    needs: preflight
+    if: always() && needs.preflight.outputs.execution_status == 'COMPLETED'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Checkout the exact dispatched commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Download the metadata-only manifest
+        uses: actions/download-artifact@v4
+        with:
+          name: h41-alfred-initial-release-${{ github.run_id }}
+          path: preflight-artifact
+
+      - name: Persist only if main is still the exact source commit
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          GITHUB_SHA: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          test "$SOURCE_SHA" = "$GITHUB_SHA"
+          git fetch origin main
+          CURRENT_MAIN="$(git rev-parse origin/main)"
+          if [ "$CURRENT_MAIN" != "$SOURCE_SHA" ]; then
+            echo "Main advanced after dispatch; preserve the artifact and do not write a stale commit."
+            exit 0
+          fi
+          DEST="reports/generated/h41-alfred-initial-release-preflight/$RUN_ID"
+          mkdir -p "$DEST"
+          cp preflight-artifact/preflight.json "$DEST/preflight.json"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$DEST/preflight.json"
+          git commit -m "Record H.4.1 ALFRED initial-release preflight"
+          git push origin HEAD:main
