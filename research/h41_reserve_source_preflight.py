@@ -20,6 +20,7 @@ from urllib.request import Request, urlopen
 
 CANDIDATE_ID = "QFR-2026-11-30-H41-RESERVE-SUPPLY-SOFR-TAIL-01"
 BASE_URL = "https://www.federalreserve.gov/releases/h41"
+FRED_CALENDAR_URL = "https://fred.stlouisfed.org/releases/calendar"
 SAMPLE_RELEASE_DATES = (
     "2018-01-04",
     "2019-09-19",
@@ -167,69 +168,123 @@ def parse_release_index(
     }
 
 
-class ReleaseIndexLinkParser(HTMLParser):
-    """Collect release-page links from the official H.4.1 date index."""
 
-    def __init__(self) -> None:
-        super().__init__()
-        self.hrefs: list[str] = []
-
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        if tag.lower() == "a":
-            href = dict(attrs).get("href")
-            if href:
-                self.hrefs.append(href)
-
-
-def parse_release_index(
-    payload: bytes,
-    start_date: str = "2018-01-01",
-) -> dict[str, object]:
-    """Parse dated H.4.1 release links without inferring dates from cadence."""
-    start = date.fromisoformat(start_date)
-    parser = ReleaseIndexLinkParser()
-    parser.feed(payload.decode("utf-8", errors="replace"))
-    index_url = f"{BASE_URL}/default.htm"
-    candidates: list[date] = []
-    for href in parser.hrefs:
-        resolved = urljoin(index_url, href)
-        parsed = urlparse(resolved)
-        if parsed.netloc.lower() not in {"www.federalreserve.gov", "federalreserve.gov"}:
-            continue
-        match = re.search(r"/releases/h41/(\d{8})(?:/|$)", parsed.path, flags=re.IGNORECASE)
-        if not match:
-            continue
-        try:
-            release_date = datetime.strptime(match.group(1), "%Y%m%d").date()
-        except ValueError as exc:
-            raise SourceSchemaError(f"invalid dated release link: {href!r}") from exc
-        if release_date >= start:
-            candidates.append(release_date)
-
+def parse_fred_calendar_page(payload: bytes) -> dict[str, object]:
+    """Parse one paginated FRED H.4.1 release-calendar page as a date index."""
     text = html_to_text(payload)
-    update_match = re.search(
-        r"Last Update:\s*([A-Za-z]+\s+\d{1,2},\s+\d{4})",
+    if "H.4.1 Factors Affecting Reserve Balances" not in text:
+        raise SourceSchemaError("FRED calendar page does not identify the H.4.1 release")
+    range_match = re.search(
+        r"Releases\s+(\d+)\s*[-–]\s*(\d+)\s+of\s+(\d+)",
         text,
         flags=re.IGNORECASE,
     )
-    if not update_match:
-        raise SourceSchemaError("release index Last Update date not found")
-    last_update = _parse_month_date(update_match.group(1))
-    unique_dates = sorted(set(candidates))
-    if not unique_dates:
+    if not range_match:
+        raise SourceSchemaError("FRED calendar page range/count marker not found")
+    page_start, page_end, total = (int(value) for value in range_match.groups())
+    if page_start < 1 or page_end < page_start or total < page_end:
+        raise SourceSchemaError("FRED calendar page range is internally inconsistent")
+    sort_marker = text.find("Sort By:")
+    if sort_marker < 0:
+        raise SourceSchemaError("FRED calendar event-list boundary not found")
+    event_section = text[sort_marker:range_match.start()]
+    raw_dates = re.findall(
+        r"\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\s+"
+        r"([A-Za-z]+\s+\d{1,2},\s+\d{4})",
+        event_section,
+        flags=re.IGNORECASE,
+    )
+    if len(raw_dates) != page_end - page_start + 1:
         raise SourceSchemaError(
-            f"no dated H.4.1 release links found on or after {start.isoformat()}"
+            "FRED calendar event count does not match its page range: "
+            f"parsed={len(raw_dates)} expected={page_end - page_start + 1}"
         )
-    if unique_dates[-1] > last_update:
-        raise SourceSchemaError(
-            "latest linked release date is later than the index Last Update date"
-        )
+    dates = [_parse_month_date(value).isoformat() for value in raw_dates]
+    if dates != sorted(dates):
+        raise SourceSchemaError("FRED calendar release dates are not ascending within page")
     return {
-        "release_dates": [item.isoformat() for item in unique_dates],
-        "link_count": len(candidates),
-        "duplicate_link_count": len(candidates) - len(unique_dates),
-        "last_update": last_update.isoformat(),
-        "index_url": index_url,
+        "page_start": page_start,
+        "page_end": page_end,
+        "total": total,
+        "release_dates": dates,
+    }
+
+
+def fetch_fred_release_dates(
+    *,
+    start_date: str,
+    end_date: str,
+    fetcher: Callable[[str, int], FetchResult] = fetch_url,
+    max_pages: int = 20,
+) -> dict[str, object]:
+    """Use the paginated FRED release calendar only as a secondary date index."""
+    start = date.fromisoformat(start_date)
+    end = date.fromisoformat(end_date)
+    if end < start:
+        raise ValueError("FRED calendar end_date precedes start_date")
+    release_dates: list[str] = []
+    page_records: list[dict[str, object]] = []
+    expected_total: int | None = None
+    for page_number in range(1, max_pages + 1):
+        url = (
+            f"{FRED_CALENDAR_URL}?ob=n&od=asc&pageID={page_number}&rid=20"
+            f"&ve={end.isoformat()}&view=week&vs={start.isoformat()}"
+        )
+        response = fetcher(url, 25)
+        if response.status != 200 or not response.body:
+            raise RuntimeError(
+                f"FRED calendar page {page_number} returned HTTP {response.status} or empty body"
+            )
+        parsed = parse_fred_calendar_page(response.body)
+        if parsed["page_start"] != len(release_dates) + 1:
+            raise SourceSchemaError(
+                f"FRED calendar pagination gap: page {page_number} starts at "
+                f"{parsed['page_start']} after {len(release_dates)} accumulated events"
+            )
+        if expected_total is None:
+            expected_total = int(parsed["total"])
+        elif int(parsed["total"]) != expected_total:
+            raise SourceSchemaError("FRED calendar total changed during pagination")
+        release_dates.extend(parsed["release_dates"])
+        page_records.append({
+            **parsed,
+            "url": url,
+            "sha256": hashlib.sha256(response.body).hexdigest(),
+            "bytes": len(response.body),
+            "headers": _header_subset(response.headers),
+            "final_url": response.final_url,
+        })
+        if int(parsed["page_end"]) >= expected_total:
+            break
+    else:
+        raise SourceSchemaError(
+            f"FRED calendar exceeded the bounded {max_pages}-page limit"
+        )
+
+    if expected_total is None or len(release_dates) != expected_total:
+        raise SourceSchemaError(
+            f"FRED calendar pagination incomplete: parsed={len(release_dates)} "
+            f"expected={expected_total}"
+        )
+    if len(set(release_dates)) != len(release_dates):
+        raise SourceSchemaError("FRED calendar contains duplicate release dates")
+    if release_dates != sorted(release_dates):
+        raise SourceSchemaError("FRED calendar dates are not globally ascending")
+    if any(not start.isoformat() <= item <= end.isoformat() for item in release_dates):
+        raise SourceSchemaError("FRED calendar returned a date outside the requested range")
+    return {
+        "source": "FRED_RELEASE_CALENDAR_SECONDARY_INDEX",
+        "start_date": start.isoformat(),
+        "end_date": end.isoformat(),
+        "total_events": expected_total,
+        "parsed_events": len(release_dates),
+        "page_count": len(page_records),
+        "release_dates": release_dates,
+        "pages": page_records,
+        "availability_caveat": (
+            "FRED calendar release dates are a secondary date-discovery index; "
+            "they do not guarantee when the Federal Reserve archive page became available."
+        ),
     }
 
 
@@ -556,7 +611,7 @@ def run_full_history_preflight(
     pdf_text_extractor: Callable[[bytes], str] = extract_pdf_text,
     now: datetime | None = None,
 ) -> dict[str, object]:
-    """Enumerate and parse every dated release from the official index since start_date.
+    """Enumerate and parse every dated release since start_date, using a secondary index if needed.
 
     PDF crosschecks are bounded to the first and last release in each year plus
     the existing historical/schema-transition anchors. Current archive pages
@@ -581,16 +636,47 @@ def run_full_history_preflight(
     except ValueError as exc:
         errors.append({"stage": "provenance", "error": str(exc)})
 
+    index_method: str | None = None
     if not errors:
         try:
             index_url = f"{BASE_URL}/default.htm"
             index_response = fetcher(index_url, 25)
             if index_response.status != 200 or not index_response.body:
                 raise RuntimeError(
-                    f"release index returned HTTP {index_response.status} or empty body"
+                    f"official release index returned HTTP {index_response.status} or empty body"
                 )
-            index_record = parse_release_index(index_response.body, start_date)
-            release_dates = list(index_record["release_dates"])
+            official_text = html_to_text(index_response.body)
+            update_match = re.search(
+                r"Last Update:\s*([A-Za-z]+\s+\d{1,2},\s+\d{4})",
+                official_text,
+                flags=re.IGNORECASE,
+            )
+            official_last_update = (
+                _parse_month_date(update_match.group(1)).isoformat()
+                if update_match
+                else None
+            )
+            try:
+                index_record = parse_release_index(index_response.body, start_date)
+                release_dates = list(index_record["release_dates"])
+                index_method = "OFFICIAL_FED_RELEASE_LINKS"
+            except SourceSchemaError as exc:
+                if "no dated H.4.1 release links found" not in str(exc):
+                    raise
+                calendar_end_date = retrieved_at.date().isoformat()
+                fred_index = fetch_fred_release_dates(
+                    start_date=start_date,
+                    end_date=calendar_end_date,
+                    fetcher=fetcher,
+                )
+                release_dates = list(fred_index["release_dates"])
+                index_method = "FRED_RELEASE_CALENDAR_FALLBACK"
+                index_record = {
+                    "index_method": index_method,
+                    "official_release_index_url": index_url,
+                    "official_release_index_last_update": official_last_update,
+                    "fred_calendar": fred_index,
+                }
             if len(release_dates) > max_releases:
                 raise SourceSchemaError(
                     f"release index returned {len(release_dates)} dates, above safety cap {max_releases}"
@@ -721,13 +807,14 @@ def run_full_history_preflight(
         "execution_status": execution_status,
         "source_acceptance": "NOT_ACCEPTED",
         "source_acceptance_reasons": [
-            "The live release index and dated pages establish current archive enumeration and parser coverage, not immutable first-publication vintages or a historical revision log.",
+            "The official archive pages establish current parser coverage; when their date index exposes no machine-readable links, the paginated FRED release calendar is used only as a secondary date-discovery index and every event is checked against the Federal Reserve dated page. Neither source establishes immutable first-publication vintages or a historical revision log.",
             "H.4.1 Table 1 values are weekly averages of daily figures, not end-of-week point-in-time balances.",
             "Most historical release pages do not print an explicit clock time; a conservative next-business-session rule still needs a complete market-calendar and availability review.",
             "SOFR target-vintage, calendar alignment and incremental forecasting novelty remain separate acceptance gates.",
         ],
         "release_index": (
             {
+                "index_method": index_method,
                 **index_record,
                 "sha256": hashlib.sha256(index_response.body).hexdigest(),
                 "bytes": len(index_response.body),
@@ -738,6 +825,7 @@ def run_full_history_preflight(
             else None
         ),
         "release_summary": {
+            "index_method": index_method,
             "requested_releases": len(release_dates),
             "parsed_releases": len(release_pages),
             "failed_release_pages": sum(
@@ -764,6 +852,7 @@ def run_full_history_preflight(
         "errors": errors,
         "source_urls": {
             "release_index": f"{BASE_URL}/default.htm",
+            "secondary_date_index": f"{FRED_CALENDAR_URL}?rid=20",
             "release_schedule": f"{BASE_URL}/",
             "historical_release_pattern": f"{BASE_URL}/YYYYMMDD/",
             "historical_pdf_pattern": f"{BASE_URL}/YYYYMMDD/h41.pdf",
@@ -772,6 +861,7 @@ def run_full_history_preflight(
             "Only parsed fields, hashes and response metadata are persisted; raw source HTML and PDF bytes are not committed.",
             "PDF crosschecks cover the first and last dated release in each year plus the existing historical/schema-transition anchors, not every PDF.",
             "Current archive objects and their hashes do not establish when each historical release first became publicly available or whether it was later revised.",
+            "FRED calendar dates are a secondary enumeration aid and do not establish when the Federal Reserve archive page became available.",\n            "FRED calendar dates are a secondary enumeration aid and do not establish when the Federal Reserve archive page became available.",
             "Successful full-history parsing does not by itself establish the feature's point-in-time availability or the target series' vintage.",
         ],
     }
