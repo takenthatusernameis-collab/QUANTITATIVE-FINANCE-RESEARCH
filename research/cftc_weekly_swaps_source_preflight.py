@@ -22,7 +22,7 @@ USER_AGENT = "QFR-public-research/1.0 (https://github.com/takenthatusernameis-co
 MAX_ARCHIVE_BYTES = 8_000_000
 MAX_WORKBOOK_BYTES = 25_000_000
 TIMEOUT_SECONDS = 40
-SAMPLE_TARGETS = ("2014-12-03", "2016-01-06", "2018-07-05", "2018-10-17", "2020-01-06", "2022-01-03", "2023-01-02", "2024-01-01")
+SAMPLE_TARGETS = ("2014-12-03", "2016-01-06", "2018-07-05", "2018-10-17", "2020-01-06", "2020-12-02", "2020-12-14", "2022-01-03", "2023-01-02", "2024-01-01")
 EXPECTED_TERMS = ("gross notional", "dollar volume", "ticket volume", "cleared", "uncleared", "interest rate", "credit", "fx")
 
 
@@ -130,9 +130,31 @@ def parse_date_cell(value):
 
 
 def expected_reporting_period_end(publication_date):
+    """Return the report period under the observed Wednesday- or Monday-publication schedule.
+
+    Historical Wednesday releases cover the Friday 12 days before the nominal
+    Wednesday release; a Thursday holiday delay retains that same nominal date.
+    The current Monday schedule covers the Friday 17 days before the nominal
+    Monday release; a Tuesday holiday delay retains that same nominal date.
+    Other publication weekdays are deliberately unclassified.
+    """
     publication = date.fromisoformat(publication_date) if isinstance(publication_date, str) else publication_date
-    monday_of_publication_week = publication - timedelta(days=publication.weekday())
-    return monday_of_publication_week - timedelta(days=17)
+    weekday = publication.weekday()
+    if weekday == 0:  # Monday schedule
+        nominal_publication = publication
+        lag_days = 17
+    elif weekday == 1:  # Monday schedule delayed one day
+        nominal_publication = publication - timedelta(days=1)
+        lag_days = 17
+    elif weekday == 2:  # Historical Wednesday schedule
+        nominal_publication = publication
+        lag_days = 12
+    elif weekday == 3:  # Wednesday schedule delayed one day
+        nominal_publication = publication - timedelta(days=1)
+        lag_days = 12
+    else:
+        return None
+    return nominal_publication - timedelta(days=lag_days)
 
 
 def find_label_value(sheet, label):
@@ -206,15 +228,25 @@ def summarize_workbook(raw, publication_date, url):
     terms_found = [term for term in EXPECTED_TERMS if term in all_text]
     toc_text = next((item["top_text"] for item in sheet_summaries if item["name"].lower() == "table of contents"), [])
     table_titles = [value for value in toc_text if re.match(r"^\d+\.", value)]
-    expected_period = expected_reporting_period_end(publication_date).isoformat()
+    expected_period_date = expected_reporting_period_end(publication_date)
+    expected_period = expected_period_date.isoformat() if expected_period_date else None
+    publication = date.fromisoformat(publication_date)
+    expected_rule = (
+        "Friday 17 days before nominal Monday publication"
+        if publication.weekday() in (0, 1)
+        else "Friday 12 days before nominal Wednesday publication"
+        if publication.weekday() in (2, 3)
+        else "unclassified publication weekday"
+    )
     return {
         "publication_date": publication_date,
-        "publication_weekday": date.fromisoformat(publication_date).strftime("%A"),
+        "publication_weekday": publication.strftime("%A"),
+        "expected_reporting_period_rule": expected_rule,
         "expected_reporting_period_week_ending_under_documented_rule": expected_period,
         "release_date_in_workbook": release_date,
         "reporting_period_as_of_in_workbook": reporting_period,
         "release_date_matches_archive_label": release_date == publication_date,
-        "reporting_period_matches_expected": reporting_period == expected_period,
+        "reporting_period_matches_expected": expected_period is not None and reporting_period == expected_period,
         "table_of_contents_titles": table_titles,
         "table_of_contents_title_count": len(table_titles),
         "url": url, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(),
@@ -238,8 +270,8 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
         "archive_url": ARCHIVE_URL,
         "documentation_urls": {"data_dictionary": DICTIONARY_URL, "explanatory_notes": NOTES_URL},
         "source_semantics": {
-            "publication_schedule": "Monday 15:30 America/New_York unless otherwise noted; federal holidays may delay releases.",
-            "reporting_period": "Week ending Friday two and a half weeks before the Monday publication date.",
+            "publication_schedule": "The current schedule is Monday 15:30 America/New_York. The official archive shows historical Wednesday publications through 2020-12-02 and Monday publications from 2020-12-14; one-day holiday delays are possible.",
+            "reporting_period": "Historical nominal Wednesday releases use the Friday 12 days before publication; current nominal Monday releases use the Friday 17 days before publication. A one-day holiday delay retains the nominal schedule date.",
             "gross_notional": "Market-facing active swaps outstanding at the end of the reporting period.",
             "transaction_volume": "New market-facing trade events reported during the one-week reporting period.",
             "cleared_counting": "Cleared transactions count one of the two post-clearing swaps.",
