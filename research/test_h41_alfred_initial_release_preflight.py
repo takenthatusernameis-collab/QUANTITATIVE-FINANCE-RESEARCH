@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from research.h41_alfred_initial_release_preflight import (
-    parse_download_form, parse_initial_release_rows, parse_units, reconcile, run_preflight
+    parse_download_form, parse_initial_release_rows, parse_units, reconcile, run_preflight, summarize_download_form
 )
 from research.h41_reserve_source_preflight import FetchResult
 
@@ -23,6 +23,15 @@ FORM = b"""<html><body><form action="/series/downloaddata?seid=WRESBAL" method="
 SERIES = b"""<html><body>Billions of Dollars 2004-09-02 to 2019-08-20
 Billions of U.S. Dollars 2019-08-21 to 2025-11-12
 Millions of U.S. Dollars 2025-11-13 to 2026-11-27</body></html>"""
+
+FORM_DETACHED = b"""<html><body>
+<form id="download" action="/series/downloaddata?seid=WRESBAL" method="post"></form>
+<input form="download" type="hidden" name="seid" value="WRESBAL">
+<input form="download" type="text" name="observation_start" value="">
+<input form="download" type="text" name="observation_end" value="">
+<select form="download" name="output_type"><option value="1">Observations by Real-Time Period</option><option value="4">Observations, Initial Release Only</option></select>
+<select form="download" name="file_type"><option value="xlsx">Zipped Excel</option><option value="txt">Zipped Tab-Delimited Text</option></select>
+</body></html>"""
 
 
 def zip_data():
@@ -42,6 +51,26 @@ class H41AlfredTests(unittest.TestCase):
         self.assertEqual(f["params"]["observation_start"], "2018-01-03")
         self.assertEqual(f["params"]["observation_end"], "2026-11-25")
         self.assertNotIn("vintage_dates", f["params"])
+
+
+    def test_form_parser_normalizes_punctuation_in_option_labels(self):
+        payload = FORM.replace(b"Zipped Tab Delimited Text", b"Zipped Tab-Delimited Text")
+        parsed = parse_download_form(payload)
+        self.assertEqual(parsed["params"]["file_type"], "txt")
+
+    def test_form_parser_uses_controls_associated_by_form_attribute(self):
+        parsed = parse_download_form(FORM_DETACHED)
+        self.assertEqual(parsed["method"], "POST")
+        self.assertEqual(parsed["params"]["seid"], "WRESBAL")
+        self.assertEqual(parsed["params"]["output_type"], "4")
+        self.assertEqual(parsed["params"]["file_type"], "txt")
+
+    def test_form_diagnostics_do_not_expose_hidden_input_values(self):
+        payload = FORM.replace(b'value="WRESBAL"', b'value="private-hidden-value"')
+        summary = summarize_download_form(payload)
+        serialized = json.dumps(summary)
+        self.assertIn("output_type", serialized)
+        self.assertNotIn("private-hidden-value", serialized)
 
     def test_initial_release_parser_requires_three_fields(self):
         rows, headers = parse_initial_release_rows(b"observation_date\tWRESBAL\trealtime_start_date\n2018-01-03\t2500\t2018-01-04\n")
@@ -128,6 +157,9 @@ class H41AlfredTests(unittest.TestCase):
             )
             self.assertEqual(result["execution_status"], "COMPLETED")
             self.assertEqual(result["feature_source_acceptance"], "PROVISIONAL_ACCEPTED")
+            self.assertEqual(result["download_form_probe"]["http_status"], 200)
+            self.assertEqual(result["download_form_probe"]["structure"]["form_count"], 1)
+            self.assertEqual(result["checked_out_commit_sha"], "a" * 40)
             self.assertTrue((root / "source.zip").exists())
 
 

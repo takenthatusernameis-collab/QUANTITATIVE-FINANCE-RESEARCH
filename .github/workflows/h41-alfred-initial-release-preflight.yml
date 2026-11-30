@@ -39,7 +39,7 @@ jobs:
       - name: Checkout the exact dispatched commit
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ inputs.source_sha }}
           persist-credentials: false
 
       - name: Set up Python
@@ -58,10 +58,12 @@ jobs:
           SOURCE_CONTROL_PR: ${{ inputs.source_control_pr }}
           SOURCE_ACTOR: ${{ inputs.source_actor }}
           SOURCE_SHA: ${{ inputs.source_sha }}
-          GITHUB_SHA: ${{ github.sha }}
           RUN_ID: ${{ github.run_id }}
         run: |
           set -euo pipefail
+          CHECKED_OUT_SHA="$(git rev-parse HEAD)"
+          echo "source_sha=$SOURCE_SHA checked_out_sha=$CHECKED_OUT_SHA workflow_event_sha=$GITHUB_SHA"
+          test "$CHECKED_OUT_SHA" = "$SOURCE_SHA"
           python -m research.h41_alfred_initial_release_preflight \
             --output preflight-output/preflight.json \
             --download-output preflight-output/alfred-initial-release.zip \
@@ -70,7 +72,7 @@ jobs:
             --source-comment-id "$SOURCE_COMMENT_ID" \
             --source-control-pr "$SOURCE_CONTROL_PR" \
             --source-actor "$SOURCE_ACTOR" \
-            --github-sha "$GITHUB_SHA"
+            --github-sha "$CHECKED_OUT_SHA"
 
       - name: Export execution status
         id: result
@@ -113,7 +115,7 @@ jobs:
       - name: Checkout the exact dispatched commit
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ inputs.source_sha }}
 
       - name: Download the metadata-only manifest
         uses: actions/download-artifact@v4
@@ -124,11 +126,11 @@ jobs:
       - name: Persist only if main is still the exact source commit
         env:
           SOURCE_SHA: ${{ inputs.source_sha }}
-          GITHUB_SHA: ${{ github.sha }}
           RUN_ID: ${{ github.run_id }}
         run: |
           set -euo pipefail
-          test "$SOURCE_SHA" = "$GITHUB_SHA"
+          CHECKED_OUT_SHA="$(git rev-parse HEAD)"
+          test "$SOURCE_SHA" = "$CHECKED_OUT_SHA"
           git fetch origin main
           CURRENT_MAIN="$(git rev-parse origin/main)"
           if [ "$CURRENT_MAIN" != "$SOURCE_SHA" ]; then

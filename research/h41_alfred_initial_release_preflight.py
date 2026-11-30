@@ -29,19 +29,35 @@ OPENER = build_opener(HTTPCookieProcessor(CookieJar()))
 
 
 class FormParser(HTMLParser):
+    """Parse download controls whether they are nested in or associated with a form."""
+
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.forms, self.form, self.select, self.option = [], None, None, None
+        self.page_controls = []
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         if tag == "form":
-            self.form = {"action": a.get("action") or "", "method": (a.get("method") or "GET").upper(), "controls": []}
-        elif self.form is not None and tag == "input":
-            self.form["controls"].append({"kind": "input", "name": a.get("name") or "", "value": a.get("value") or "", "type": (a.get("type") or "text").lower(), "checked": "checked" in a})
-        elif self.form is not None and tag == "select":
-            self.select = {"kind": "select", "name": a.get("name") or "", "options": []}
-        elif self.select is not None and tag == "option":
+            if self.form is not None:
+                self.forms.append(self.form)
+            self.form = {
+                "id": a.get("id") or "",
+                "name": a.get("name") or "",
+                "action": a.get("action") or "",
+                "method": (a.get("method") or "GET").upper(),
+                "controls": [],
+            }
+        elif tag == "input":
+            control = {
+                "kind": "input", "name": a.get("name") or "", "value": a.get("value") or "",
+                "type": (a.get("type") or "text").lower(), "checked": "checked" in a,
+                "form_id": a.get("form") or "",
+            }
+            (self.form["controls"] if self.form is not None else self.page_controls).append(control)
+        elif tag == "select":
+            self.select = {"kind": "select", "name": a.get("name") or "", "form_id": a.get("form") or "", "options": []}
+        elif tag == "option" and self.select is not None:
             self.option = {"value": a.get("value"), "selected": "selected" in a, "text": ""}
 
     def handle_data(self, data):
@@ -52,64 +68,160 @@ class FormParser(HTMLParser):
         if tag == "option" and self.option is not None and self.select is not None:
             self.select["options"].append(self.option)
             self.option = None
-        elif tag == "select" and self.select is not None and self.form is not None:
-            self.form["controls"].append(self.select)
+        elif tag == "select" and self.select is not None:
+            (self.form["controls"] if self.form is not None else self.page_controls).append(self.select)
             self.select = None
         elif tag == "form" and self.form is not None:
+            if self.select is not None:
+                self.form["controls"].append(self.select)
+                self.select = None
             self.forms.append(self.form)
             self.form = None
+
+
+def _normalized_option_text(value: object) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", str(value).lower()).strip()
+
+
+def _has_option(control: dict, phrase: str) -> bool:
+    return control.get("kind") == "select" and any(
+        _normalized_option_text(option.get("text", "")).find(_normalized_option_text(phrase)) >= 0
+        for option in control.get("options", [])
+    )
+
+
+def _control_summary(control: dict) -> dict:
+    if control.get("kind") == "input":
+        return {"kind": "input", "name": control.get("name", ""), "type": control.get("type", ""), "form_id": control.get("form_id", "")}
+    return {
+        "kind": "select",
+        "name": control.get("name", ""),
+        "form_id": control.get("form_id", ""),
+        "option_labels": [str(option.get("text", "")).strip()[:100] for option in control.get("options", [])],
+    }
+
+
+def summarize_download_form(payload: bytes, page_url: str = DOWNLOAD_PAGE) -> dict:
+    """Return non-sensitive form structure; never include hidden-input values or cookies."""
+    parser = FormParser()
+    parser.feed(payload.decode("utf-8", errors="replace"))
+    forms = []
+    for form in parser.forms:
+        action = urljoin(page_url, form.get("action") or page_url)
+        forms.append({
+            "id": form.get("id", ""),
+            "name": form.get("name", ""),
+            "action_path": urlsplit(action).path,
+            "method": form.get("method", ""),
+            "controls": [_control_summary(control) for control in form.get("controls", [])],
+        })
+    body_lower = payload.decode("utf-8", errors="replace").lower()
+    challenge_markers = [
+        marker for marker in ("captcha", "cloudflare", "access denied", "enable javascript", "request blocked", "rate limit")
+        if marker in body_lower
+    ]
+    return {
+        "form_count": len(forms),
+        "forms": forms,
+        "page_controls": [_control_summary(control) for control in parser.page_controls],
+        "challenge_markers": challenge_markers,
+    }
 
 
 def parse_download_form(payload: bytes, page_url: str = DOWNLOAD_PAGE) -> dict:
     parser = FormParser()
     parser.feed(payload.decode("utf-8", errors="replace"))
-    form = next((f for f in parser.forms if any(
-        c["kind"] == "select" and any("initial release only" in str(o["text"]).lower() for o in c["options"])
-        for c in f["controls"]
-    )), None)
-    if form is None:
-        raise ValueError("ALFRED form lacks 'Observations, Initial Release Only'")
+
+    download_forms = []
+    for candidate in parser.forms:
+        action = urljoin(page_url, candidate.get("action") or page_url)
+        action_path = urlsplit(action).path.lower()
+        if "downloaddata" in action_path or "download" in candidate.get("id", "").lower() or "download" in candidate.get("name", "").lower():
+            download_forms.append(candidate)
+
+    with_initial = [candidate for candidate in download_forms if any(
+        _has_option(control, "Observations, Initial Release Only") for control in candidate["controls"]
+    )]
+    if len(with_initial) == 1:
+        form = with_initial[0]
+    elif len(download_forms) == 1:
+        form = download_forms[0]
+    else:
+        diagnostic = summarize_download_form(payload, page_url)
+        raise ValueError("ALFRED download form could not be identified unambiguously; structure=" + json.dumps(diagnostic, sort_keys=True))
+
+    controls = list(form["controls"])
+    form_id = form.get("id", "")
+    for control in parser.page_controls:
+        associated = bool(form_id and control.get("form_id") == form_id)
+        unbound_data_control = not control.get("form_id") and (
+            _has_option(control, "Observations, Initial Release Only")
+            or _has_option(control, "Zipped Tab Delimited Text")
+            or _has_option(control, "Zipped Excel")
+            or (control.get("kind") == "input" and control.get("name", "").lower() in {
+                "seid", "observation_start", "observation_end", "observationstart", "observationend", "cosd", "coed"
+            })
+        )
+        if associated or unbound_data_control:
+            controls.append(control)
+
+    deduplicated, seen = [], set()
+    for control in controls:
+        key = (control.get("kind"), control.get("name"), control.get("form_id"))
+        if key not in seen:
+            seen.add(key)
+            deduplicated.append(control)
+
     params, chosen = {}, []
     output_ok = file_ok = False
-    for c in form["controls"]:
-        name = c.get("name", "").strip()
+    for control in deduplicated:
+        name = control.get("name", "").strip()
         if not name:
             continue
-        if c["kind"] == "input":
-            if c["type"] not in {"file", "reset", "button"} and (c["type"] not in {"checkbox", "radio"} or c["checked"]):
-                params[name] = c["value"]
+        if control["kind"] == "input":
+            if control["type"] not in {"file", "reset", "button", "submit"} and (control["type"] not in {"checkbox", "radio"} or control["checked"]):
+                params[name] = control["value"]
             continue
-        options = c["options"]
-        texts = [str(o["text"]).strip() for o in options]
-        if any("initial release only" in t.lower() for t in texts):
-            opt = next(o for o in options if "initial release only" in str(o["text"]).lower())
+        options = control["options"]
+        normalized = [_normalized_option_text(option["text"]) for option in options]
+        if any("observations initial release only" in value for value in normalized):
+            option = next(option for option, value in zip(options, normalized) if "observations initial release only" in value)
             output_ok = True
-        elif any("zipped tab delimited text" in t.lower() for t in texts):
-            opt = next(o for o in options if "zipped tab delimited text" in str(o["text"]).lower())
+        elif any("zipped tab delimited text" in value for value in normalized):
+            option = next(option for option, value in zip(options, normalized) if "zipped tab delimited text" in value)
             file_ok = True
-        elif any("zipped excel" in t.lower() for t in texts):
-            opt = next(o for o in options if "zipped excel" in str(o["text"]).lower())
+        elif any("zipped excel" in value for value in normalized):
+            option = next(option for option, value in zip(options, normalized) if "zipped excel" in value)
             file_ok = True
-        elif any(t.lower() == "levels" for t in texts):
-            opt = next(o for o in options if str(o["text"]).strip().lower() == "levels")
         elif "vintage" in name.lower():
             continue
+        elif not options:
+            continue
         else:
-            opt = next((o for o in options if o["selected"]), options[0])
-        value = opt["value"] if opt["value"] is not None else str(opt["text"]).strip()
+            option = next((option for option in options if option["selected"]), options[0])
+        value = option["value"] if option["value"] is not None else str(option["text"]).strip()
         params[name] = str(value)
-        chosen.append({"name": name, "value": str(value), "label": str(opt["text"]).strip()[:100]})
+        chosen.append({"name": name, "value": str(value), "label": str(option["text"]).strip()[:100]})
+
     for name in list(params):
         if name.lower() in {"observation_start", "observationstart", "cosd", "start_date"}:
             params[name] = START_DATE
         elif name.lower() in {"observation_end", "observationend", "coed", "end_date"}:
             params[name] = END_DATE
+
     if not output_ok or not file_ok:
-        raise ValueError("ALFRED form did not expose both initial-release-only and zipped file options")
+        diagnostic = summarize_download_form(payload, page_url)
+        raise ValueError("ALFRED form did not expose both initial-release-only and zipped file options; structure=" + json.dumps(diagnostic, sort_keys=True))
     method = form["method"]
     if method not in {"GET", "POST"}:
         raise ValueError(f"unsupported form method: {method}")
-    return {"action": urljoin(page_url, form["action"] or page_url), "method": method, "params": params, "selected_controls": chosen}
+    return {
+        "action": urljoin(page_url, form["action"] or page_url),
+        "method": method,
+        "params": params,
+        "selected_controls": chosen,
+        "form_structure": summarize_download_form(payload, page_url),
+    }
 
 
 def fetch_request(url: str, timeout: int, data: bytes | None = None, headers: dict | None = None) -> FetchResult:
@@ -245,6 +357,7 @@ def run_preflight(*, output_path, download_output_path, run_id, source_sha, sour
         "source_control_pr": source_control_pr, "source_actor": source_actor,
         "retrieved_at_utc": (now or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
         "execution_status": "ERROR", "source_acceptance": "NOT_ACCEPTED", "feature_source_acceptance": "NOT_ACCEPTED",
+        "checked_out_commit_sha": github_sha, "download_form_probe": None,
         "errors": [], "source_urls": {"download_form": DOWNLOAD_PAGE, "series_page": SERIES_PAGE, "official_h41_archive": "https://www.federalreserve.gov/releases/h41/default.htm", "pinned_manifest": str(manifest_path)},
         "limitations": [
             "The feature is a weekly average of daily figures, not a Wednesday point-in-time balance.",
@@ -262,6 +375,14 @@ def run_preflight(*, output_path, download_output_path, run_id, source_sha, sour
             raise ValueError("pinned H.4.1 release count is inconsistent")
 
         form_response = fetcher(DOWNLOAD_PAGE, 30, None, {"Referer": SERIES_PAGE})
+        result["download_form_probe"] = {
+            "http_status": form_response.status,
+            "content_type": next((value for key, value in form_response.headers.items() if key.lower() == "content-type"), None),
+            "final_url": form_response.final_url,
+            "bytes": len(form_response.body),
+            "sha256": hashlib.sha256(form_response.body).hexdigest(),
+            "structure": summarize_download_form(form_response.body, form_response.final_url or DOWNLOAD_PAGE),
+        }
         if form_response.status != 200 or not form_response.body:
             raise RuntimeError(f"ALFRED download form HTTP {form_response.status}")
         form = parse_download_form(form_response.body, form_response.final_url or DOWNLOAD_PAGE)
