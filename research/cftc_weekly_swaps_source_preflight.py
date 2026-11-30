@@ -14,7 +14,7 @@ try:
 except ImportError:  # Installed by the task-specific source-preflight workflow.
     load_workbook = None
 
-SOURCE_SCREEN_ID = "QFR-SOURCE-CFTC-WEEKLY-SWAPS-2026-12-01"
+SOURCE_SCREEN_ID = "QFR-SOURCE-CFTC-WEEKLY-SWAPS-2026-11-30"
 ARCHIVE_URL = "https://www.cftc.gov/MarketReports/SwapsReports/Archive/index.htm"
 DICTIONARY_URL = "https://www.cftc.gov/MarketReports/SwapsReports/DataDictionary/index.htm"
 NOTES_URL = "https://www.cftc.gov/MarketReports/SwapsReports/ExplanatoryNotes/index.htm"
@@ -22,7 +22,7 @@ USER_AGENT = "QFR-public-research/1.0 (https://github.com/takenthatusernameis-co
 MAX_ARCHIVE_BYTES = 8_000_000
 MAX_WORKBOOK_BYTES = 25_000_000
 TIMEOUT_SECONDS = 40
-SAMPLE_TARGETS = ("2014-12-03", "2016-01-06", "2018-07-05", "2018-10-17", "2022-01-03", "2024-01-01")
+SAMPLE_TARGETS = ("2014-12-03", "2016-01-06", "2018-07-05", "2018-10-17", "2020-01-06", "2022-01-03", "2023-01-02", "2024-01-01")
 EXPECTED_TERMS = ("gross notional", "dollar volume", "ticket volume", "cleared", "uncleared", "interest rate", "credit", "fx")
 
 
@@ -114,6 +114,54 @@ def select_sample_reports(links, targets=SAMPLE_TARGETS):
     return [chosen[key] for key in sorted(chosen)]
 
 
+def parse_date_cell(value):
+    if isinstance(value, datetime):
+        return value.date().isoformat()
+    if isinstance(value, date):
+        return value.isoformat()
+    if isinstance(value, str):
+        text = value.strip()
+        for fmt in ("%m/%d/%Y", "%m/%d/%y", "%Y-%m-%d"):
+            try:
+                return datetime.strptime(text, fmt).date().isoformat()
+            except ValueError:
+                pass
+    return None
+
+
+def expected_reporting_period_end(publication_date):
+    publication = date.fromisoformat(publication_date) if isinstance(publication_date, str) else publication_date
+    monday_of_publication_week = publication - timedelta(days=publication.weekday())
+    return monday_of_publication_week - timedelta(days=17)
+
+
+def find_label_value(sheet, label):
+    wanted = label.lower()
+    max_rows = min(sheet.max_row or 0, 30)
+    max_columns = min(sheet.max_column or 0, 12)
+    for row_index, row in enumerate(sheet.iter_rows(max_row=max_rows, max_col=max_columns), start=1):
+        for index, cell in enumerate(row):
+            if not isinstance(cell.value, str) or wanted not in cell.value.lower():
+                continue
+            for candidate in row[index + 1:]:
+                if candidate.value is None:
+                    continue
+                parsed = parse_date_cell(candidate.value)
+                return parsed or str(candidate.value).strip()
+            for down in sheet.iter_rows(
+                min_row=row_index + 1,
+                max_row=min(row_index + 3, max_rows),
+                min_col=cell.column,
+                max_col=cell.column,
+            ):
+                candidate = down[0]
+                if candidate.value is None:
+                    continue
+                parsed = parse_date_cell(candidate.value)
+                return parsed or str(candidate.value).strip()
+    return None
+
+
 def summarize_workbook(raw, publication_date, url):
     if not raw.startswith(b"PK"):
         raise ValueError(f"download is not an XLSX/ZIP payload for {publication_date}")
@@ -133,16 +181,15 @@ def summarize_workbook(raw, publication_date, url):
                     continue
                 row_nonempty = True
                 nonempty_cells += 1
-                if isinstance(value, datetime):
-                    date_values.append(value.date().isoformat())
-                elif isinstance(value, date):
-                    date_values.append(value.isoformat())
-                elif isinstance(value, str):
+                parsed_date = parse_date_cell(value)
+                if parsed_date:
+                    date_values.append(parsed_date)
+                if isinstance(value, str):
                     cleaned = re.sub(r"\s+", " ", value).strip()
                     if cleaned:
                         text_parts.append(cleaned)
-                        if row_index <= 20 and len(top_text) < 40:
-                            top_text.append(cleaned[:120])
+                        if row_index <= 100 and len(top_text) < 200:
+                            top_text.append(cleaned[:160])
             if row_nonempty:
                 nonempty_rows += 1
         sheet_summaries.append({
@@ -151,20 +198,35 @@ def summarize_workbook(raw, publication_date, url):
             "nonempty_rows_scanned": nonempty_rows, "nonempty_cells_scanned": nonempty_cells,
             "top_text": top_text,
         })
+    toc = next((sheet for sheet in workbook.worksheets if sheet.title.lower() == "table of contents"), None)
+    release_date = find_label_value(toc, "release date") if toc else None
+    reporting_period = find_label_value(toc, "reporting period as of") if toc else None
     workbook.close()
     all_text = " ".join(text_parts).lower()
     terms_found = [term for term in EXPECTED_TERMS if term in all_text]
-    publication = date.fromisoformat(publication_date)
+    toc_text = next((item["top_text"] for item in sheet_summaries if item["name"].lower() == "table of contents"), [])
+    table_titles = [value for value in toc_text if re.match(r"^\d+\.", value)]
+    expected_period = expected_reporting_period_end(publication_date).isoformat()
     return {
         "publication_date": publication_date,
-        "expected_reporting_period_week_ending_under_normal_schedule": (publication - timedelta(days=17)).isoformat(),
+        "publication_weekday": date.fromisoformat(publication_date).strftime("%A"),
+        "expected_reporting_period_week_ending_under_documented_rule": expected_period,
+        "release_date_in_workbook": release_date,
+        "reporting_period_as_of_in_workbook": reporting_period,
+        "release_date_matches_archive_label": release_date == publication_date,
+        "reporting_period_matches_expected": reporting_period == expected_period,
+        "table_of_contents_titles": table_titles,
+        "table_of_contents_title_count": len(table_titles),
         "url": url, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(),
         "sheet_count": len(sheet_summaries), "sheets": sheet_summaries,
         "expected_terms_found": terms_found,
         "expected_terms_missing": [term for term in EXPECTED_TERMS if term not in terms_found],
-        "workbook_date_cells": {"count": len(date_values), "minimum": min(date_values) if date_values else None, "maximum": max(date_values) if date_values else None},
+        "workbook_date_cells": {
+            "count": len(date_values),
+            "minimum": min(date_values) if date_values else None,
+            "maximum": max(date_values) if date_values else None,
+        },
     }
-
 
 def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
     now = retrieved_at or datetime.now(timezone.utc)
@@ -190,7 +252,8 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
             "The archive stores previous publication files, but the source's full revision/immutability policy has not been independently established.",
             "Historical methodology breaks require regime-aware feature construction: 2015-10-28 asset-class coverage changes; 2018-06-27 interest-rate-swap tenor methodology change; 2018-10-17 FX swaps added.",
             "The CFTC report covers market-facing swaps reported to participating SDRs, not the entire global OTC swaps market.",
-            "The current archive's latest publication may lag the expected weekly schedule; this screen records the observed date without assuming the reason.",
+            "The workbook Release Date and Reporting Period As Of fields are captured; exact first-public timestamp is still not established for every historical release, so any future model must use a conservative availability buffer.",
+            "The archive's publication-date filenames are compared with the workbook Release Date field; holiday and emergency release exceptions remain subject to a separate availability audit.",
             "No target-market data, model, backtest, or trading strategy is evaluated by this source-only screen.",
         ],
         "acceptance_checks": {}, "errors": [],
@@ -213,13 +276,22 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
             "report_file_count": len(links),
             "report_files_by_year": {str(key): year_counts[key] for key in sorted(year_counts)},
             "post_2018_10_17_report_count": sum(value >= "2018-10-17" for value in links),
+            "post_2022_12_09_report_count": sum(value >= "2022-12-09" for value in links),
             "maximum_gap_days": max(((right - left).days for left, right in zip(archive_dates, archive_dates[1:])), default=0),
+            "largest_gap": (
+                {
+                    "from_date": max(zip(archive_dates, archive_dates[1:]), key=lambda pair: (pair[1] - pair[0]).days)[0].isoformat(),
+                    "to_date": max(zip(archive_dates, archive_dates[1:]), key=lambda pair: (pair[1] - pair[0]).days)[1].isoformat(),
+                    "days": max((right - left).days for left, right in zip(archive_dates, archive_dates[1:])),
+                } if len(archive_dates) > 1 else None
+            ),
             **link_stats,
         }
         result["acceptance_checks"].update({
             "archive_http_200": True,
             "archive_has_at_least_100_reports": len(links) >= 100,
             "archive_has_post_2018_reports": any(value >= "2018-10-17" for value in links),
+            "archive_has_post_2022_methodology_reports": any(value >= "2022-12-09" for value in links),
         })
         for label, doc_url in (("data_dictionary", DICTIONARY_URL), ("explanatory_notes", NOTES_URL)):
             doc_status, doc_raw, doc_final_url, doc_headers = fetcher(doc_url, max_bytes=MAX_ARCHIVE_BYTES)
@@ -246,6 +318,9 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
             "at_least_five_archived_workbooks_parsed": len(result["sample_reports"]) >= 5,
             "all_sample_workbooks_have_sheets": all(item["sheet_count"] > 0 for item in result["sample_reports"]),
             "all_sample_workbooks_have_expected_terms": all(len(item["expected_terms_found"]) >= 5 for item in result["sample_reports"]),
+            "all_sample_release_dates_match_archive_labels": all(item["release_date_matches_archive_label"] for item in result["sample_reports"]),
+            "all_sample_reporting_periods_match_documented_rule": all(item["reporting_period_matches_expected"] for item in result["sample_reports"]),
+            "all_sample_reports_have_table_titles": all(item["table_of_contents_title_count"] > 0 for item in result["sample_reports"]),
             "archive_date_keys_unique": not result["archive"]["duplicate_date_conflicts"],
         })
         result["source_acceptance"] = "NOT_ACCEPTED"

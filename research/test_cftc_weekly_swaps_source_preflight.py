@@ -5,7 +5,7 @@ try:
 except ImportError:  # Installed by the task-specific source-preflight workflow.
     Workbook = None
 from research.cftc_weekly_swaps_source_preflight import (
-    EXPECTED_TERMS, execution_exit_code, parse_archive_links, select_sample_reports, summarize_workbook,
+    EXPECTED_TERMS, execution_exit_code, expected_reporting_period_end, parse_archive_links, select_sample_reports, summarize_workbook,
 )
 
 
@@ -45,20 +45,33 @@ class CFTCWeeklySwapsSourcePreflightTests(unittest.TestCase):
         workbook = Workbook()
         ws = workbook.active
         ws.title = "All Swaps"
+        ws.append(["CFTC Swaps Report"])
+        ws.append(["Release Date:", "11/23/2026"])
+        ws.append(["Reporting Period As Of:", "11/06/2026"])
+        ws.append(["1. Gross Notional Outstanding by Cleared Status"])
         ws.append(["Gross Notional Outstanding", "Transaction Dollar Volume", "Transaction Ticket Volume"])
         ws.append(["Cleared", "Uncleared", "Interest Rate", "Credit", "FX"])
-        ws.append(["Reporting Period", "Week Ending", "2026-11-06"])
         extra = workbook.create_sheet("Interest Rate Swaps")
         extra.append(["USD", "Cleared", "Uncleared", "Notional"])
         buffer = io.BytesIO()
         workbook.save(buffer)
         summary = summarize_workbook(buffer.getvalue(), "2026-11-23", "https://example.com/report.xlsx")
         self.assertEqual(summary["publication_date"], "2026-11-23")
-        self.assertEqual(summary["expected_reporting_period_week_ending_under_normal_schedule"], "2026-11-06")
+        self.assertEqual(summary["expected_reporting_period_week_ending_under_documented_rule"], "2026-11-06")
+        self.assertEqual(summary["release_date_in_workbook"], "2026-11-23")
+        self.assertEqual(summary["reporting_period_as_of_in_workbook"], "2026-11-06")
+        self.assertTrue(summary["release_date_matches_archive_label"])
+        self.assertTrue(summary["reporting_period_matches_expected"])
+        self.assertEqual(summary["table_of_contents_title_count"], 1)
         self.assertEqual(summary["sheet_count"], 2)
         self.assertEqual(len(summary["sha256"]), 64)
         self.assertEqual(set(summary["expected_terms_found"]), set(EXPECTED_TERMS))
         self.assertEqual(summary["sheets"][0]["name"], "All Swaps")
+
+    def test_documented_reporting_period_uses_monday_of_release_week(self):
+        self.assertEqual(expected_reporting_period_end("2014-12-03").isoformat(), "2014-11-14")
+        self.assertEqual(expected_reporting_period_end("2018-07-05").isoformat(), "2018-06-15")
+        self.assertEqual(expected_reporting_period_end("2026-11-30").isoformat(), "2026-11-13")
 
     def test_workbook_summary_rejects_non_xlsx_payload(self):
         with self.assertRaisesRegex(ValueError, "not an XLSX"):
