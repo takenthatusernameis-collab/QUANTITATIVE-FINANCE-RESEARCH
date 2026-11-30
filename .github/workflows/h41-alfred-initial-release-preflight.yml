@@ -1,4 +1,5 @@
 name: H.4.1 ALFRED initial-release vintage preflight
+run-name: H.4.1 ALFRED initial-release vintage preflight / ${{ inputs.source_sha }}
 
 on:
   workflow_dispatch:
@@ -28,7 +29,7 @@ concurrency:
 
 jobs:
   preflight:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 15
     permissions:
       contents: read

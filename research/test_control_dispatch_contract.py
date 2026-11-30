@@ -44,6 +44,21 @@ class ControlDispatchContractTests(unittest.TestCase):
         self.assertIn('/qfr-probe-h41-alfred-initial-release)', self.text)
         self.assertIn('workflow_id="h41-alfred-initial-release-preflight.yml"', self.text)
 
+    def test_bridge_uses_pinned_runner_and_new_concurrency_generation(self):
+        self.assertIn("group: qfr-control-pr-${{ github.event.issue.number }}-ubuntu2204-v2", self.text)
+        self.assertIn("runs-on: ubuntu-22.04", self.text)
+
+    def test_alfred_dispatch_is_cross_comment_idempotent_by_source_sha(self):
+        self.assertIn("actions/workflows/$workflow_id/runs?event=workflow_dispatch&per_page=100", self.text)
+        self.assertIn("display_title", self.text)
+        workflow = (ROOT / ".github" / "workflows" / "h41-alfred-initial-release-preflight.yml").read_text(encoding="utf-8")
+        self.assertIn("run-name: H.4.1 ALFRED initial-release vintage preflight / ${{ inputs.source_sha }}", workflow)
+        self.assertIn("runs-on: ubuntu-22.04", workflow)
+
+    def test_admission_guard_uses_pinned_runner(self):
+        workflow = (ROOT / ".github" / "workflows" / "research-admission-guard.yml").read_text(encoding="utf-8")
+        self.assertIn("runs-on: ubuntu-22.04", workflow)
+
     def test_alfred_workflow_runs_as_module_for_package_imports(self):
         workflow = (ROOT / ".github" / "workflows" / "h41-alfred-initial-release-preflight.yml").read_text(encoding="utf-8")
         self.assertIn("python -m research.h41_alfred_initial_release_preflight", workflow)
