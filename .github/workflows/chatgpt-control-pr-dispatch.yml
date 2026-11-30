@@ -108,7 +108,9 @@ jobs:
 
           if [ "$workflow_id" = "treasury-tga-pdf-vintage-pilot.yml" ]; then
             payload="$(jq -cn --arg comment_id "$COMMENT_ID" --arg control_pr "$CONTROL_PR" --arg actor "$COMMENT_AUTHOR" --arg source_sha "$SOURCE_SHA" --argjson full_history "$full_history" '{ref:"main",inputs:{source_comment_id:$comment_id,source_control_pr:$control_pr,source_actor:$actor,source_sha:$source_sha,full_history:$full_history}}')"
-          elif [ "$workflow_id" = "h41-reserve-source-preflight.yml" ] || [ "$workflow_id" = "h41-alfred-initial-release-preflight.yml" ]; then
+          elif [ "$workflow_id" = "h41-alfred-initial-release-preflight.yml" ]; then
+            payload="$(jq -cn --arg comment_id "$COMMENT_ID" --arg control_pr "$CONTROL_PR" --arg actor "$COMMENT_AUTHOR" --arg source_sha "$SOURCE_SHA" '{ref:"main",inputs:{source_comment_id:$comment_id,source_control_pr:$control_pr,source_actor:$actor,source_sha:$source_sha}}')"
+          elif [ "$workflow_id" = "h41-reserve-source-preflight.yml" ]; then
             payload="$(jq -cn --arg comment_id "$COMMENT_ID" --arg control_pr "$CONTROL_PR" --arg actor "$COMMENT_AUTHOR" --arg source_sha "$SOURCE_SHA" --argjson full_history "$full_history" '{ref:"main",inputs:{source_comment_id:$comment_id,source_control_pr:$control_pr,source_actor:$actor,source_sha:$source_sha,full_history:$full_history}}')"
           elif [ "$workflow_id" = "treasury-tga-source-preflight.yml" ] || [ "$workflow_id" = "treasury-tga-parser-revalidation.yml" ] || [ "$workflow_id" = "tri-party-repo-source-preflight.yml" ] || [ "$workflow_id" = "fcm-capital-source-preflight.yml" ] || [ "$workflow_id" = "cboe-market-volume-source-preflight.yml" ] || [ "$workflow_id" = "ofr-repo-collateral-wedge-source-preflight.yml" ]; then
             payload="$(jq -cn --arg comment_id "$COMMENT_ID" --arg control_pr "$CONTROL_PR" --arg actor "$COMMENT_AUTHOR" --arg source_sha "$SOURCE_SHA" '{ref:"main",inputs:{source_comment_id:$comment_id,source_control_pr:$control_pr,source_actor:$actor,source_sha:$source_sha}}')"
