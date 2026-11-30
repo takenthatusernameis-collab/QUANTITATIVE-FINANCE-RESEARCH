@@ -22,7 +22,7 @@ USER_AGENT = "QFR-public-research/1.0 (https://github.com/takenthatusernameis-co
 MAX_ARCHIVE_BYTES = 8_000_000
 MAX_WORKBOOK_BYTES = 25_000_000
 TIMEOUT_SECONDS = 40
-SAMPLE_TARGETS = ("2014-12-03", "2016-01-06", "2018-07-05", "2018-10-17", "2020-01-06", "2020-12-02", "2020-12-14", "2022-01-03", "2023-01-02", "2024-01-01")
+SAMPLE_TARGETS = ("2012-12-05", "2013-12-18", "2014-12-03", "2016-01-06", "2018-07-05", "2018-10-17", "2020-01-06", "2020-12-02", "2020-12-14", "2022-01-03", "2023-01-02", "2024-01-01")
 EXPECTED_TERMS = ("gross notional", "dollar volume", "ticket volume", "cleared", "uncleared", "interest rate", "credit", "fx")
 
 
@@ -277,12 +277,14 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
             "cleared_counting": "Cleared transactions count one of the two post-clearing swaps.",
             "participant_types": "Registered swap dealers/major swap participants versus Others; the current registration list is used and prior editions are not retroactively updated for new registrations.",
             "coverage": "Data from currently active CFTC-registered SDRs; coverage can change as SDR participation changes.",
+            "archive_versions": "The archive includes proposed and current report versions. CFTC says the proposed version began in 2012 using voluntary submissions and external sources rather than SDR data; SDR reporting began on 2013-01-01 and was incorporated into current reports in phases. Do not concatenate versions without an explicit, verified boundary.",
         },
         "archive": {}, "documentation": {}, "sample_reports": [],
         "limitations": [
             "The 2.5-week reporting-period lag makes the signal materially stale at publication; any hypothesis must use publication date as the information time and forecast only after publication.",
             "The archive stores previous publication files, but the source's full revision/immutability policy has not been independently established.",
             "Historical methodology breaks require regime-aware feature construction: 2015-10-28 asset-class coverage changes; 2018-06-27 interest-rate-swap tenor methodology change; 2018-10-17 FX swaps added.",
+            "The archive includes proposed and current report versions; the proposed version used voluntary submissions and external sources rather than SDR data, so the full archive is not one homogeneous series.",
             "The CFTC report covers market-facing swaps reported to participating SDRs, not the entire global OTC swaps market.",
             "The workbook Release Date and Reporting Period As Of fields are captured; exact first-public timestamp is still not established for every historical release, so any future model must use a conservative availability buffer.",
             "The archive's publication-date filenames are compared with the workbook Release Date field; holiday and emergency release exceptions remain subject to a separate availability audit.",
