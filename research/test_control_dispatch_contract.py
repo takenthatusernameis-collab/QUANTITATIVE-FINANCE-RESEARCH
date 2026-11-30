@@ -44,6 +44,11 @@ class ControlDispatchContractTests(unittest.TestCase):
         self.assertIn('/qfr-probe-h41-alfred-initial-release)', self.text)
         self.assertIn('workflow_id="h41-alfred-initial-release-preflight.yml"', self.text)
 
+    def test_alfred_workflow_runs_as_module_for_package_imports(self):
+        workflow = (ROOT / ".github" / "workflows" / "h41-alfred-initial-release-preflight.yml").read_text(encoding="utf-8")
+        self.assertIn("python -m research.h41_alfred_initial_release_preflight", workflow)
+        self.assertNotIn("python research/h41_alfred_initial_release_preflight.py", workflow)
+
 
 if __name__ == "__main__":
     unittest.main()
