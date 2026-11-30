@@ -24,6 +24,13 @@ SERIES = b"""<html><body>Billions of Dollars 2004-09-02 to 2019-08-20
 Billions of U.S. Dollars 2019-08-21 to 2025-11-12
 Millions of U.S. Dollars 2025-11-13 to 2026-11-27</body></html>"""
 
+SERIES_TABLE = b"""<html><body><table>
+<tr><th>Units</th><th></th><th></th></tr>
+<tr><td>Billions of Dollars</td><td>2004-09-02</td><td>2019-08-20</td></tr>
+<tr><td>Billions of U.S. Dollars</td><td>2019-08-21</td><td>2025-11-12</td></tr>
+<tr><td>Millions of U.S. Dollars</td><td>2025-11-13</td><td>2026-11-27</td></tr>
+</table></body></html>"""
+
 FORM_DETACHED = b"""<html><body>
 <form id="download" action="/series/downloaddata?seid=WRESBAL" method="post"></form>
 <input form="download" type="hidden" name="seid" value="WRESBAL">
@@ -132,6 +139,22 @@ class H41AlfredTests(unittest.TestCase):
                 ).encode()
                 with self.assertRaisesRegex(ValueError, "non-finite WRESBAL value"):
                     parse_initial_release_rows(payload)
+
+    def test_current_alfred_units_table_parses_adjacent_date_columns(self):
+        periods = parse_units(SERIES_TABLE)
+        self.assertEqual(
+            [(p["unit"], p["start"], p["end"], p["scale_to_millions"]) for p in periods],
+            [
+                ("billions", "2004-09-02", "2019-08-20", 1000),
+                ("billions", "2019-08-21", "2025-11-12", 1000),
+                ("millions", "2025-11-13", "2026-11-27", 1),
+            ],
+        )
+
+    def test_units_reject_overlapping_history_ranges(self):
+        payload = b"<html><body>Billions of Dollars 2004-09-02 2019-08-20 Millions of Dollars 2019-08-20 2026-11-27</body></html>"
+        with self.assertRaisesRegex(ValueError, "overlapping"):
+            parse_units(payload)
 
     def test_units_and_full_date_reconciliation(self):
         periods = parse_units(SERIES)
