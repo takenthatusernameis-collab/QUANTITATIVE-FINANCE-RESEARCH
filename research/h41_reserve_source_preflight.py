@@ -939,6 +939,12 @@ def run_full_history_preflight(
         pdf_dates.add(year_dates[0])
         pdf_dates.add(year_dates[-1])
     pdf_dates.update(item for item in SAMPLE_RELEASE_DATES if item in page_by_date)
+    pdf_dates.update(
+        str(item["release_date"])
+        for item in release_pages
+        if int(item.get("archive_url_to_release_date_offset_days", 0)) != 0
+        or bool(item.get("header_date_differs_from_for_release_at"))
+    )
 
     for release_date in sorted(pdf_dates):
         page_record = page_by_date[release_date]
