@@ -252,13 +252,33 @@ def fetch_request(url: str, timeout: int, data: bytes | None = None, headers: di
 
 def parse_units(payload: bytes) -> list[dict]:
     text = html_to_text(payload)
-    pattern = re.compile(r"\b(Billions|Millions)\s+of\s+(?:U\.S\.\s*)?Dollars\s+(\d{4}-\d{2}-\d{2})\s+to\s+(\d{4}-\d{2}-\d{2})", re.I)
+    # The current ALFRED series page renders unit history as a three-column
+    # table (unit, start date, end date). The shared HTML-to-text parser
+    # collapses table cells to spaces, so the dates are adjacent without "to".
+    # Retain support for older prose-style pages that used an explicit "to".
+    pattern = re.compile(
+        r"\b(Billions|Millions)\s+of\s+(?:U\.S\.\s*)?Dollars\s+"
+        r"(\d{4}-\d{2}-\d{2})\s+(?:to\s+)?(\d{4}-\d{2}-\d{2})\b",
+        re.I,
+    )
     periods = []
     for m in pattern.finditer(text):
         unit = m.group(1).lower()
-        periods.append({"unit": unit, "start": m.group(2), "end": m.group(3), "scale_to_millions": 1000 if unit == "billions" else 1})
+        start, end = m.group(2), m.group(3)
+        if date.fromisoformat(start) > date.fromisoformat(end):
+            raise ValueError(f"invalid WRESBAL unit-history range: {start} to {end}")
+        periods.append({
+            "unit": unit,
+            "start": start,
+            "end": end,
+            "scale_to_millions": 1000 if unit == "billions" else 1,
+        })
+    periods.sort(key=lambda period: period["start"])
+    for previous, current in zip(periods, periods[1:]):
+        if date.fromisoformat(current["start"]) <= date.fromisoformat(previous["end"]):
+            raise ValueError("overlapping WRESBAL unit-history ranges on the ALFRED series page")
     if not periods:
-        raise ValueError("WRESBAL unit-history ranges were not found on the ALFRED series page")
+        raise ValueError("WRESBAL unit-history rows were not found on the ALFRED series page")
     return periods
 
 
