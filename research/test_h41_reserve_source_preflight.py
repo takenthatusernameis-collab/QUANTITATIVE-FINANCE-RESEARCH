@@ -1,12 +1,15 @@
 import json
+import re
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from research.h41_reserve_source_preflight import (
     FetchResult,
+    parse_release_index,
     parse_release_page,
+    run_full_history_preflight,
     run_preflight,
     validate_pdf_crosscheck,
     validate_provenance,
@@ -147,6 +150,171 @@ class H41ReserveSourcePreflightTests(unittest.TestCase):
         self.assertEqual(result["execution_status"], "ERROR")
         self.assertEqual(result["source_acceptance"], "NOT_ACCEPTED")
         self.assertEqual(result["errors"][0]["stage"], "provenance")
+
+
+    def test_release_index_enumerates_only_unique_official_dated_links_since_cutover(self):
+        payload = b"""
+        <html><body>
+        <p>Last Update: November 27, 2026</p>
+        <a href="/releases/h41/20171228/">old</a>
+        <a href="/releases/h41/20180104/">2018</a>
+        <a href="https://www.federalreserve.gov/releases/h41/20180104/">duplicate</a>
+        <a href="/releases/h41/20261127/">latest</a>
+        <a href="https://example.com/releases/h41/20261127/">external</a>
+        </body></html>
+        """
+        result = parse_release_index(payload)
+        self.assertEqual(result["release_dates"], ["2018-01-04", "2026-11-27"])
+        self.assertEqual(result["link_count"], 3)
+        self.assertEqual(result["duplicate_link_count"], 1)
+        self.assertEqual(result["last_update"], "2026-11-27")
+
+    def test_full_history_preflight_parses_every_indexed_page_and_crosschecks_bounded_pdfs(self):
+        release_dates = ("2018-01-04", "2019-01-03", "2020-01-02", "2020-03-26")
+        index_html = (
+            '<html><body><p>Last Update: November 27, 2026</p>'
+            + "".join(
+                f'<a href="/releases/h41/{item.replace("-", "")}/">{item}</a>'
+                for item in release_dates
+            )
+            + "</body></html>"
+        ).encode()
+        index_url = "https://www.federalreserve.gov/releases/h41/default.htm"
+        pdf_payloads = {
+            ("%PDF-" + item.replace("-", "")).encode(): item
+            for item in release_dates
+        }
+
+        def fake_fetch(url, timeout):
+            if url == index_url:
+                return FetchResult(index_html, 200, {"content-type": "text/html"}, url)
+            match = re.search(r"/h41/(\d{8})/", url)
+            if not match:
+                self.fail(f"unexpected H.4.1 URL: {url}")
+            release_date = datetime.strptime(match.group(1), "%Y%m%d").date()
+            if url.endswith("/h41.pdf"):
+                payload = ("%PDF-" + match.group(1)).encode()
+                return FetchResult(payload, 200, {"content-type": "application/pdf"}, url)
+            week_ended = release_date - timedelta(days=1)
+            html = FIXTURE_HTML.replace(
+                b"Thursday, January 6, 2022",
+                f"{release_date.strftime('%A, %B')} {release_date.day}, {release_date.year}".encode(),
+            ).replace(
+                b"Jan 5, 2022",
+                f"{week_ended.strftime('%b')} {week_ended.day}, {week_ended.year}".encode(),
+            )
+            return FetchResult(html, 200, {"content-type": "text/html"}, url)
+
+        def fake_pdf_text(payload):
+            release_date = date.fromisoformat(pdf_payloads[payload])
+            week_ended = release_date - timedelta(days=1)
+            return FIXTURE_PDF_TEXT.replace(
+                "Jan 5, 2022",
+                f"{week_ended.strftime('%b')} {week_ended.day}, {week_ended.year}",
+            )
+
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "full-history.json"
+            result = run_full_history_preflight(
+                output_path=output,
+                run_id="54321",
+                source_sha="a" * 40,
+                source_comment_id="123456789",
+                source_control_pr="15",
+                source_actor="takenthatusernameis-collab",
+                github_sha="a" * 40,
+                fetcher=fake_fetch,
+                pdf_text_extractor=fake_pdf_text,
+                now=datetime(2026, 11, 30, 1, 45, tzinfo=timezone.utc),
+            )
+            self.assertEqual(result["execution_status"], "COMPLETED")
+            self.assertEqual(result["source_acceptance"], "NOT_ACCEPTED")
+            self.assertEqual(result["release_summary"]["requested_releases"], 4)
+            self.assertEqual(result["release_summary"]["parsed_releases"], 4)
+            self.assertEqual(result["release_summary"]["pdf_crosscheck_count"], 4)
+            self.assertEqual(
+                result["release_summary"]["per_year_counts"],
+                {"2018": 1, "2019": 1, "2020": 2},
+            )
+            self.assertEqual(result["release_summary"]["pdf_crosscheck_field_matches"], 24)
+            self.assertTrue(output.exists())
+            saved = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(saved["source_acceptance"], "NOT_ACCEPTED")
+            self.assertNotIn("raw_html", saved)
+            self.assertNotIn("raw_pdf", saved)
+
+    def test_full_history_preflight_fails_closed_when_an_indexed_page_is_missing(self):
+        release_dates = ("2018-01-04", "2018-01-11")
+        index_html = (
+            '<html><body><p>Last Update: January 11, 2018</p>'
+            + "".join(
+                f'<a href="/releases/h41/{item.replace("-", "")}/">{item}</a>'
+                for item in release_dates
+            )
+            + "</body></html>"
+        ).encode()
+        index_url = "https://www.federalreserve.gov/releases/h41/default.htm"
+
+        def fake_fetch(url, timeout):
+            if url == index_url:
+                return FetchResult(index_html, 200, {}, url)
+            if "/20180111/" in url and not url.endswith("/h41.pdf"):
+                return FetchResult(b"", 404, {}, url)
+            if url.endswith("/h41.pdf"):
+                return FetchResult(b"%PDF-fixture", 200, {}, url)
+            html = FIXTURE_HTML.replace(
+                b"Thursday, January 6, 2022",
+                b"Thursday, January 4, 2018",
+            ).replace(b"Jan 5, 2022", b"Jan 3, 2018")
+            return FetchResult(html, 200, {}, url)
+
+        with tempfile.TemporaryDirectory() as directory:
+            result = run_full_history_preflight(
+                output_path=Path(directory) / "failed.json",
+                run_id="54322",
+                source_sha="a" * 40,
+                source_comment_id="123456789",
+                source_control_pr="15",
+                source_actor="takenthatusernameis-collab",
+                github_sha="a" * 40,
+                fetcher=fake_fetch,
+                pdf_text_extractor=lambda payload: FIXTURE_PDF_TEXT.replace(
+                    "Jan 5, 2022", "Jan 3, 2018"
+                ),
+            )
+        self.assertEqual(result["execution_status"], "ERROR")
+        self.assertEqual(result["source_acceptance"], "NOT_ACCEPTED")
+        self.assertTrue(any(error.get("stage") == "release_page" for error in result["errors"]))
+
+    def test_full_history_preflight_rejects_bad_provenance_before_network(self):
+        with tempfile.TemporaryDirectory() as directory:
+            result = run_full_history_preflight(
+                output_path=Path(directory) / "bad-provenance.json",
+                run_id="54323",
+                source_sha="a" * 40,
+                source_comment_id="123456789",
+                source_control_pr="15",
+                source_actor="unauthorized",
+                github_sha="a" * 40,
+                fetcher=lambda url, timeout: self.fail("network must not be called"),
+                pdf_text_extractor=lambda payload: FIXTURE_PDF_TEXT,
+            )
+        self.assertEqual(result["execution_status"], "ERROR")
+        self.assertEqual(result["errors"][0]["stage"], "provenance")
+
+    def test_full_history_workflow_and_bridge_require_exact_allowlisted_command(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow_text = (root / ".github" / "workflows" / "h41-reserve-source-preflight.yml").read_text(encoding="utf-8")
+        bridge_text = (root / ".github" / "workflows" / "chatgpt-control-pr-dispatch.yml").read_text(encoding="utf-8")
+        self.assertIn("full_history:", workflow_text)
+        self.assertIn("FULL_HISTORY: " + "$" + "{{ inputs.full_history }}", workflow_text)
+        self.assertIn("--full-history", workflow_text)
+        self.assertIn("github.event.comment.body == '/qfr-audit-h41-full-history'", bridge_text)
+        self.assertIn("/qfr-audit-h41-full-history)", bridge_text)
+        self.assertIn('full_history="true"', bridge_text)
+        self.assertIn("full_history:$full_history", bridge_text)
+
+
 
 
 if __name__ == "__main__":

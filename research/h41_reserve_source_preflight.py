@@ -8,12 +8,14 @@ import io
 import json
 import re
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Callable
 from urllib.error import HTTPError, URLError
+from urllib.parse import urljoin, urlparse
 from urllib.request import Request, urlopen
 
 CANDIDATE_ID = "QFR-2026-11-30-H41-RESERVE-SUPPLY-SOFR-TAIL-01"
@@ -97,6 +99,138 @@ def html_to_text(payload: bytes) -> str:
     parser = VisibleTextParser()
     parser.feed(payload.decode("utf-8", errors="replace"))
     return re.sub(r"\s+", " ", "".join(parser.parts)).replace("\xa0", " ").strip()
+
+
+class ReleaseIndexLinkParser(HTMLParser):
+    """Collect release-page links from the official H.4.1 date index."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.hrefs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag.lower() == "a":
+            href = dict(attrs).get("href")
+            if href:
+                self.hrefs.append(href)
+
+
+def parse_release_index(
+    payload: bytes,
+    start_date: str = "2018-01-01",
+) -> dict[str, object]:
+    """Parse dated H.4.1 release links without inferring dates from cadence."""
+    start = date.fromisoformat(start_date)
+    parser = ReleaseIndexLinkParser()
+    parser.feed(payload.decode("utf-8", errors="replace"))
+    index_url = f"{BASE_URL}/default.htm"
+    candidates: list[date] = []
+    for href in parser.hrefs:
+        resolved = urljoin(index_url, href)
+        parsed = urlparse(resolved)
+        if parsed.netloc.lower() not in {"www.federalreserve.gov", "federalreserve.gov"}:
+            continue
+        match = re.search(r"/releases/h41/(\d{8})(?:/|$)", parsed.path, flags=re.IGNORECASE)
+        if not match:
+            continue
+        try:
+            release_date = datetime.strptime(match.group(1), "%Y%m%d").date()
+        except ValueError as exc:
+            raise SourceSchemaError(f"invalid dated release link: {href!r}") from exc
+        if release_date >= start:
+            candidates.append(release_date)
+
+    text = html_to_text(payload)
+    update_match = re.search(
+        r"Last Update:\s*([A-Za-z]+\s+\d{1,2},\s+\d{4})",
+        text,
+        flags=re.IGNORECASE,
+    )
+    if not update_match:
+        raise SourceSchemaError("release index Last Update date not found")
+    last_update = _parse_month_date(update_match.group(1))
+    unique_dates = sorted(set(candidates))
+    if not unique_dates:
+        raise SourceSchemaError(
+            f"no dated H.4.1 release links found on or after {start.isoformat()}"
+        )
+    if unique_dates[-1] > last_update:
+        raise SourceSchemaError(
+            "latest linked release date is later than the index Last Update date"
+        )
+    return {
+        "release_dates": [item.isoformat() for item in unique_dates],
+        "link_count": len(candidates),
+        "duplicate_link_count": len(candidates) - len(unique_dates),
+        "last_update": last_update.isoformat(),
+        "index_url": index_url,
+    }
+
+
+class ReleaseIndexLinkParser(HTMLParser):
+    """Collect release-page links from the official H.4.1 date index."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.hrefs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag.lower() == "a":
+            href = dict(attrs).get("href")
+            if href:
+                self.hrefs.append(href)
+
+
+def parse_release_index(
+    payload: bytes,
+    start_date: str = "2018-01-01",
+) -> dict[str, object]:
+    """Parse dated H.4.1 release links without inferring dates from cadence."""
+    start = date.fromisoformat(start_date)
+    parser = ReleaseIndexLinkParser()
+    parser.feed(payload.decode("utf-8", errors="replace"))
+    index_url = f"{BASE_URL}/default.htm"
+    candidates: list[date] = []
+    for href in parser.hrefs:
+        resolved = urljoin(index_url, href)
+        parsed = urlparse(resolved)
+        if parsed.netloc.lower() not in {"www.federalreserve.gov", "federalreserve.gov"}:
+            continue
+        match = re.search(r"/releases/h41/(\d{8})(?:/|$)", parsed.path, flags=re.IGNORECASE)
+        if not match:
+            continue
+        try:
+            release_date = datetime.strptime(match.group(1), "%Y%m%d").date()
+        except ValueError as exc:
+            raise SourceSchemaError(f"invalid dated release link: {href!r}") from exc
+        if release_date >= start:
+            candidates.append(release_date)
+
+    text = html_to_text(payload)
+    update_match = re.search(
+        r"Last Update:\s*([A-Za-z]+\s+\d{1,2},\s+\d{4})",
+        text,
+        flags=re.IGNORECASE,
+    )
+    if not update_match:
+        raise SourceSchemaError("release index Last Update date not found")
+    last_update = _parse_month_date(update_match.group(1))
+    unique_dates = sorted(set(candidates))
+    if not unique_dates:
+        raise SourceSchemaError(
+            f"no dated H.4.1 release links found on or after {start.isoformat()}"
+        )
+    if unique_dates[-1] > last_update:
+        raise SourceSchemaError(
+            "latest linked release date is later than the index Last Update date"
+        )
+    return {
+        "release_dates": [item.isoformat() for item in unique_dates],
+        "link_count": len(candidates),
+        "duplicate_link_count": len(candidates) - len(unique_dates),
+        "last_update": last_update.isoformat(),
+        "index_url": index_url,
+    }
 
 
 def _parse_month_date(value: str) -> date:
@@ -405,6 +539,252 @@ def run_preflight(
     return result
 
 
+
+def run_full_history_preflight(
+    *,
+    output_path: str | Path,
+    run_id: str,
+    source_sha: str,
+    source_comment_id: str,
+    source_control_pr: str,
+    source_actor: str,
+    github_sha: str,
+    start_date: str = "2018-01-01",
+    max_releases: int = 600,
+    workers: int = 4,
+    fetcher: Callable[[str, int], FetchResult] = fetch_url,
+    pdf_text_extractor: Callable[[bytes], str] = extract_pdf_text,
+    now: datetime | None = None,
+) -> dict[str, object]:
+    """Enumerate and parse every dated release from the official index since start_date.
+
+    PDF crosschecks are bounded to the first and last release in each year plus
+    the existing historical/schema-transition anchors. Current archive pages
+    are not treated as first-publication vintages.
+    """
+    retrieved_at = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    errors: list[dict[str, str]] = []
+    release_pages: list[dict[str, object]] = []
+    pdf_crosschecks: list[dict[str, object]] = []
+    index_record: dict[str, object] | None = None
+    index_response: FetchResult | None = None
+    release_dates: list[str] = []
+
+    try:
+        validate_provenance(
+            source_comment_id,
+            source_control_pr,
+            source_actor,
+            source_sha,
+            github_sha,
+        )
+    except ValueError as exc:
+        errors.append({"stage": "provenance", "error": str(exc)})
+
+    if not errors:
+        try:
+            index_url = f"{BASE_URL}/default.htm"
+            index_response = fetcher(index_url, 25)
+            if index_response.status != 200 or not index_response.body:
+                raise RuntimeError(
+                    f"release index returned HTTP {index_response.status} or empty body"
+                )
+            index_record = parse_release_index(index_response.body, start_date)
+            release_dates = list(index_record["release_dates"])
+            if len(release_dates) > max_releases:
+                raise SourceSchemaError(
+                    f"release index returned {len(release_dates)} dates, above safety cap {max_releases}"
+                )
+        except Exception as exc:
+            errors.append({"stage": "release_index", "error": f"{type(exc).__name__}: {exc}"})
+
+    def fetch_release_page(release_date: str) -> dict[str, object]:
+        slug = release_date.replace("-", "")
+        html_url = f"{BASE_URL}/{slug}/"
+        response = fetcher(html_url, 25)
+        if response.status != 200 or not response.body:
+            raise RuntimeError(
+                f"release page returned HTTP {response.status} or empty body"
+            )
+        record = parse_release_page(response.body, release_date)
+        return {
+            **record,
+            "archive_html_url": html_url,
+            "html_sha256": hashlib.sha256(response.body).hexdigest(),
+            "html_bytes": len(response.body),
+            "html_headers": _header_subset(response.headers),
+            "html_final_url": response.final_url,
+        }
+
+    if release_dates and not errors:
+        with ThreadPoolExecutor(max_workers=max(1, min(int(workers), 4))) as executor:
+            future_dates = {
+                executor.submit(fetch_release_page, release_date): release_date
+                for release_date in release_dates
+            }
+            for future in as_completed(future_dates):
+                release_date = future_dates[future]
+                try:
+                    release_pages.append(future.result())
+                except Exception as exc:
+                    errors.append({
+                        "stage": "release_page",
+                        "release_date": release_date,
+                        "error": f"{type(exc).__name__}: {exc}",
+                    })
+
+    release_pages.sort(key=lambda item: str(item["release_date"]))
+    week_dates = [
+        date.fromisoformat(str(item["week_ended"]))
+        for item in release_pages
+    ]
+    for previous, current in zip(week_dates, week_dates[1:]):
+        if current <= previous:
+            errors.append({
+                "stage": "chronology",
+                "error": (
+                    "week-ended dates are not strictly increasing: "
+                    f"{previous.isoformat()} then {current.isoformat()}"
+                ),
+            })
+            break
+
+    page_by_date = {
+        str(item["release_date"]): item
+        for item in release_pages
+    }
+    dates_by_year: dict[str, list[str]] = {}
+    for release_date in sorted(page_by_date):
+        dates_by_year.setdefault(release_date[:4], []).append(release_date)
+    pdf_dates: set[str] = set()
+    for year_dates in dates_by_year.values():
+        pdf_dates.add(year_dates[0])
+        pdf_dates.add(year_dates[-1])
+    pdf_dates.update(item for item in SAMPLE_RELEASE_DATES if item in page_by_date)
+
+    for release_date in sorted(pdf_dates):
+        page_record = page_by_date[release_date]
+        slug = release_date.replace("-", "")
+        pdf_url = f"{BASE_URL}/{slug}/h41.pdf"
+        try:
+            pdf_response = fetcher(pdf_url, 25)
+            if pdf_response.status != 200 or not pdf_response.body.startswith(b"%PDF-"):
+                raise RuntimeError(
+                    f"PDF request returned HTTP {pdf_response.status} or invalid PDF body"
+                )
+            crosscheck = validate_pdf_crosscheck(
+                pdf_text_extractor(pdf_response.body),
+                page_record,
+            )
+            pdf_crosschecks.append({
+                "release_date": release_date,
+                "archive_pdf_url": pdf_url,
+                "pdf_sha256": hashlib.sha256(pdf_response.body).hexdigest(),
+                "pdf_bytes": len(pdf_response.body),
+                "pdf_headers": _header_subset(pdf_response.headers),
+                "pdf_final_url": pdf_response.final_url,
+                "pdf_crosscheck": crosscheck,
+            })
+        except Exception as exc:
+            errors.append({
+                "stage": "pdf_crosscheck",
+                "release_date": release_date,
+                "error": f"{type(exc).__name__}: {exc}",
+            })
+
+    per_year_counts = {
+        year: len(year_dates)
+        for year, year_dates in sorted(dates_by_year.items())
+    }
+    sorted_page_dates = sorted(page_by_date)
+    release_gap_days = [
+        (date.fromisoformat(right) - date.fromisoformat(left)).days
+        for left, right in zip(sorted_page_dates, sorted_page_dates[1:])
+    ]
+    execution_status = (
+        "COMPLETED"
+        if release_dates
+        and len(release_pages) == len(release_dates)
+        and len(pdf_crosschecks) == len(pdf_dates)
+        and not errors
+        else "ERROR"
+    )
+    result: dict[str, object] = {
+        "candidate_id": CANDIDATE_ID,
+        "run_id": str(run_id),
+        "source_commit_sha": source_sha,
+        "source_comment_id": source_comment_id,
+        "source_control_pr": source_control_pr,
+        "source_actor": source_actor,
+        "github_sha": github_sha,
+        "retrieved_at_utc": retrieved_at.isoformat().replace("+00:00", "Z"),
+        "execution_status": execution_status,
+        "source_acceptance": "NOT_ACCEPTED",
+        "source_acceptance_reasons": [
+            "The live release index and dated pages establish current archive enumeration and parser coverage, not immutable first-publication vintages or a historical revision log.",
+            "H.4.1 Table 1 values are weekly averages of daily figures, not end-of-week point-in-time balances.",
+            "Most historical release pages do not print an explicit clock time; a conservative next-business-session rule still needs a complete market-calendar and availability review.",
+            "SOFR target-vintage, calendar alignment and incremental forecasting novelty remain separate acceptance gates.",
+        ],
+        "release_index": (
+            {
+                **index_record,
+                "sha256": hashlib.sha256(index_response.body).hexdigest(),
+                "bytes": len(index_response.body),
+                "headers": _header_subset(index_response.headers),
+                "final_url": index_response.final_url,
+            }
+            if index_record is not None and index_response is not None
+            else None
+        ),
+        "release_summary": {
+            "requested_releases": len(release_dates),
+            "parsed_releases": len(release_pages),
+            "failed_release_pages": sum(
+                1 for error in errors if error.get("stage") == "release_page"
+            ),
+            "first_release_date": min(page_by_date) if page_by_date else None,
+            "last_release_date": max(page_by_date) if page_by_date else None,
+            "per_year_counts": per_year_counts,
+            "first_week_ended": str(release_pages[0]["week_ended"]) if release_pages else None,
+            "last_week_ended": str(release_pages[-1]["week_ended"]) if release_pages else None,
+            "explicit_release_clock_times": sum(
+                1 for item in release_pages if item["explicit_release_time"] is not None
+            ),
+            "max_gap_between_release_dates_days": max(release_gap_days) if release_gap_days else None,
+            "pdf_crosscheck_count": len(pdf_crosschecks),
+            "pdf_crosscheck_dates": [item["release_date"] for item in pdf_crosschecks],
+            "pdf_crosscheck_field_matches": sum(
+                int(item["pdf_crosscheck"]["matched_fields"])
+                for item in pdf_crosschecks
+            ),
+        },
+        "release_pages": release_pages,
+        "pdf_crosschecks": pdf_crosschecks,
+        "errors": errors,
+        "source_urls": {
+            "release_index": f"{BASE_URL}/default.htm",
+            "release_schedule": f"{BASE_URL}/",
+            "historical_release_pattern": f"{BASE_URL}/YYYYMMDD/",
+            "historical_pdf_pattern": f"{BASE_URL}/YYYYMMDD/h41.pdf",
+        },
+        "limitations": [
+            "Only parsed fields, hashes and response metadata are persisted; raw source HTML and PDF bytes are not committed.",
+            "PDF crosschecks cover the first and last dated release in each year plus the existing historical/schema-transition anchors, not every PDF.",
+            "Current archive objects and their hashes do not establish when each historical release first became publicly available or whether it was later revised.",
+            "Successful full-history parsing does not by itself establish the feature's point-in-time availability or the target series' vintage.",
+        ],
+    }
+    destination = Path(output_path)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(
+        json.dumps(result, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    return result
+
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", required=True)
@@ -414,8 +794,14 @@ def main() -> int:
     parser.add_argument("--source-control-pr", required=True)
     parser.add_argument("--source-actor", required=True)
     parser.add_argument("--github-sha", required=True)
+    parser.add_argument(
+        "--full-history",
+        action="store_true",
+        help="enumerate and parse every dated release since 2018-01-01",
+    )
     args = parser.parse_args()
-    result = run_preflight(
+    runner = run_full_history_preflight if args.full_history else run_preflight
+    result = runner(
         output_path=args.output,
         run_id=args.run_id,
         source_sha=args.source_sha,
@@ -428,7 +814,7 @@ def main() -> int:
         "candidate_id": result["candidate_id"],
         "execution_status": result["execution_status"],
         "source_acceptance": result["source_acceptance"],
-        "sample_summary": result["sample_summary"],
+        "summary": result.get("release_summary", result.get("sample_summary")),
         "errors": result["errors"],
     }, indent=2))
     return 0 if result["execution_status"] == "COMPLETED" else 1
