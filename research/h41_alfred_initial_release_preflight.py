@@ -5,6 +5,7 @@ import csv
 import hashlib
 import io
 import json
+import math
 import re
 import zipfile
 from datetime import date, datetime, timezone
@@ -301,7 +302,10 @@ def parse_initial_release_rows(payload: bytes) -> tuple[list[dict], list[str]]:
         date.fromisoformat(obs)
         date.fromisoformat(vintage)
         value_text = str(raw.get(value_key, "")).strip().replace(",", "")
-        rows.append({"observation_date": obs, "realtime_start_date": vintage, "value": None if value_text in {"", ".", "NA"} else float(value_text)})
+        value = None if value_text in {"", ".", "NA"} else float(value_text)
+        if value is not None and not math.isfinite(value):
+            raise ValueError(f"non-finite WRESBAL value for observation_date {obs}: {value_text!r}")
+        rows.append({"observation_date": obs, "realtime_start_date": vintage, "value": value})
     return rows, list(reader.fieldnames)
 
 
@@ -316,7 +320,7 @@ def reconcile(rows: list[dict], manifest: dict, periods: list[dict]) -> dict:
             by_date.setdefault(row["observation_date"], []).append(row)
     duplicates = sorted(k for k, v in by_date.items() if len(v) != 1)
     missing = sorted(set(expected) - set(by_date))
-    date_matches, missing_values, unknown_units, current_matches = 0, [], [], 0
+    date_matches, missing_values, non_finite_values, unknown_units, current_matches = 0, [], [], [], 0
     date_mismatches, value_mismatches = [], []
     for obs, items in by_date.items():
         if len(items) != 1:
@@ -328,6 +332,9 @@ def reconcile(rows: list[dict], manifest: dict, periods: list[dict]) -> dict:
             date_mismatches.append({"observation_date": obs, "alfred_date": row["realtime_start_date"], "official_release_date": expected[obs]["release_date"]})
         if row["value"] is None:
             missing_values.append(obs)
+            continue
+        if not math.isfinite(float(row["value"])):
+            non_finite_values.append(obs)
             continue
         # ALFRED series metadata unit ranges are indexed by observation_date.
         # realtime_start_date is the first-release/publication date and must
@@ -341,7 +348,7 @@ def reconcile(rows: list[dict], manifest: dict, periods: list[dict]) -> dict:
             current_matches += 1
         elif len(value_mismatches) < 25:
             value_mismatches.append({"observation_date": obs, "alfred_initial_millions": normalized, "current_archive_millions": expected[obs]["current_millions"], "difference_millions": normalized - expected[obs]["current_millions"]})
-    full = bool(expected) and not missing and not duplicates and not missing_values and not unknown_units and date_matches == len(expected)
+    full = bool(expected) and not missing and not duplicates and not missing_values and not non_finite_values and not unknown_units and date_matches == len(expected)
     unique_present = len(by_date) - len(duplicates)
     return {
         "expected_h41_observations": len(expected),
@@ -349,11 +356,12 @@ def reconcile(rows: list[dict], manifest: dict, periods: list[dict]) -> dict:
         "missing_observation_dates": missing,
         "duplicate_observation_dates": duplicates,
         "missing_values": missing_values,
+        "non_finite_values": non_finite_values,
         "unknown_unit_dates": unknown_units,
         "first_release_date_matches": date_matches,
         "first_release_date_mismatches": date_mismatches[:25],
         "current_archive_exact_value_matches": current_matches,
-        "current_archive_value_mismatch_count": max(0, unique_present - current_matches - len(missing_values) - len(unknown_units)),
+        "current_archive_value_mismatch_count": max(0, unique_present - current_matches - len(missing_values) - len(non_finite_values) - len(unknown_units)),
         "current_archive_value_mismatches_sample": value_mismatches,
         "full_observation_and_release_date_coverage": full,
     }
