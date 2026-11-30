@@ -290,6 +290,38 @@ def scale_for(vintage_date: str, periods: list[dict]) -> int | None:
     return None
 
 
+def summarize_download_response(response: FetchResult) -> dict:
+    content_type = next(
+        (value for key, value in response.headers.items() if key.lower() == "content-type"),
+        None,
+    )
+    content_disposition = next(
+        (value for key, value in response.headers.items() if key.lower() == "content-disposition"),
+        None,
+    )
+    is_zip = zipfile.is_zipfile(io.BytesIO(response.body))
+    result = {
+        "http_status": response.status,
+        "content_type": content_type,
+        "content_disposition": content_disposition,
+        "final_url": response.final_url,
+        "bytes": len(response.body),
+        "sha256": hashlib.sha256(response.body).hexdigest(),
+        "is_zip": is_zip,
+    }
+    if not is_zip and (
+        (content_type and "html" in content_type.lower())
+        or response.body.lstrip().lower().startswith((b"<!doctype html", b"<html"))
+    ):
+        page = summarize_download_form(response.body, response.final_url or DOWNLOAD_PAGE)
+        result["html_diagnostic"] = {
+            "challenge_markers": page["challenge_markers"],
+            "form_count": page["form_count"],
+            "visible_text_excerpt": html_to_text(response.body)[:2000],
+        }
+    return result
+
+
 def parse_download(payload: bytes) -> tuple[bytes, bytes | None, list[str]]:
     if not zipfile.is_zipfile(io.BytesIO(payload)):
         raise ValueError("ALFRED did not return the documented zipped initial-release file")
@@ -429,15 +461,45 @@ def run_preflight(*, output_path, download_output_path, run_id, source_sha, sour
         periods = parse_units(series_response.body)
 
         params = dict(form["params"])
+        result["download_request_probe"] = {
+            "method": form["method"],
+            "action_path": urlsplit(form["action"]).path,
+            "parameter_names": sorted(params),
+            "selected_controls": form["selected_controls"],
+            "observation_start": next((value for name, value in params.items() if name.endswith("obs_start_date")), None),
+            "observation_end": next((value for name, value in params.items() if name.endswith("obs_end_date")), None),
+        }
         if form["method"] == "GET":
             parts = urlsplit(form["action"])
             query = list(parse_qsl(parts.query, keep_blank_values=True)) + list(params.items())
             download_url = urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment))
-            download_response = fetcher(download_url, 90, None, {"Referer": DOWNLOAD_PAGE})
+            download_response = fetcher(download_url, 90, None, {"Referer": DOWNLOAD_PAGE, "Accept": "application/zip, application/octet-stream, */*"})
         else:
-            download_response = fetcher(form["action"], 90, urlencode(params).encode(), {"Referer": DOWNLOAD_PAGE, "Content-Type": "application/x-www-form-urlencoded"})
+            download_response = fetcher(
+                form["action"],
+                90,
+                urlencode(params).encode(),
+                {
+                    "Referer": DOWNLOAD_PAGE,
+                    "Origin": "https://alfred.stlouisfed.org",
+                    "Accept": "application/zip, application/octet-stream, */*",
+                    "Content-Type": "application/x-www-form-urlencoded",
+                },
+            )
+        result["download_response_probe"] = summarize_download_response(download_response)
         if download_response.status != 200 or not download_response.body:
-            raise RuntimeError(f"ALFRED initial-release download HTTP {download_response.status}")
+            raise RuntimeError(
+                f"ALFRED initial-release download HTTP {download_response.status}; "
+                f"content_type={result['download_response_probe']['content_type']!r}; "
+                f"bytes={result['download_response_probe']['bytes']}"
+            )
+        if not result["download_response_probe"]["is_zip"]:
+            raise ValueError(
+                "ALFRED initial-release response was not a ZIP; "
+                f"content_type={result['download_response_probe']['content_type']!r}; "
+                f"final_url={result['download_response_probe']['final_url']!r}; "
+                f"diagnostic={result['download_response_probe'].get('html_diagnostic', {})}"
+            )
         data_payload, readme_payload, members = parse_download(download_response.body)
         rows, headers = parse_initial_release_rows(data_payload)
         counts = reconcile(rows, manifest, periods)

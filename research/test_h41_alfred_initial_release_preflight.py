@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from research.h41_alfred_initial_release_preflight import (
-    parse_download, parse_download_form, parse_initial_release_rows, parse_units, reconcile, run_preflight, summarize_download_form
+    parse_download, parse_download_form, parse_initial_release_rows, parse_units, reconcile, run_preflight, summarize_download_form, summarize_download_response
 )
 from research.h41_reserve_source_preflight import FetchResult
 
@@ -63,6 +63,17 @@ def zip_data():
 
 
 class H41AlfredTests(unittest.TestCase):
+    def test_download_response_diagnostic_summarizes_html_without_hidden_values(self):
+        body = b"""<html><body><p>Invalid download request</p>
+        <form><input type="hidden" name="token" value="private-token"></form>
+        </body></html>"""
+        response = FetchResult(body, 200, {"Content-Type": "text/html"}, "https://alfred.stlouisfed.org/error")
+        result = summarize_download_response(response)
+        self.assertFalse(result["is_zip"])
+        self.assertEqual(result["http_status"], 200)
+        self.assertIn("Invalid download request", result["html_diagnostic"]["visible_text_excerpt"])
+        self.assertNotIn("private-token", json.dumps(result))
+
     def test_form_selects_initial_release_and_zipped_text(self):
         f = parse_download_form(FORM)
         self.assertEqual(f["method"], "POST")
@@ -251,6 +262,10 @@ class H41AlfredTests(unittest.TestCase):
             self.assertEqual(result["feature_source_acceptance"], "PROVISIONAL_ACCEPTED")
             self.assertEqual(result["download_form_probe"]["http_status"], 200)
             self.assertEqual(result["download_form_probe"]["structure"]["form_count"], 2)
+            self.assertEqual(result["download_request_probe"]["method"], "POST")
+            self.assertIn("form[file_type]", result["download_request_probe"]["parameter_names"])
+            self.assertEqual(result["download_response_probe"]["http_status"], 200)
+            self.assertTrue(result["download_response_probe"]["is_zip"])
             self.assertEqual(result["checked_out_commit_sha"], "a" * 40)
             self.assertTrue((root / "source.zip").exists())
 
