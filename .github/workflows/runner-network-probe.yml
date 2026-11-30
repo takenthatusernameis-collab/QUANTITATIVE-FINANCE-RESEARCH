@@ -265,6 +265,74 @@ jobs:
           printf '| Kenneth French daily market-factor ZIP | %s | %s |\\n' "$french_code" "$french_result" | tee -a "$summary"
           printf '\\nFama/French source detail: %s\\n' "$french_detail" >> "$summary"
 
+          # Bounded structural probe of the official NY Fed Primary Dealer
+          # Statistics API. This is discovery only: it does not establish
+          # historical first-publication vintages, revision completeness,
+          # semantic comparability across series breaks, or source acceptance.
+          pd_dir="$RUNNER_TEMP/nyfed-primary-dealer"
+          mkdir -p "$pd_dir"
+          pd_urls=(
+            "https://markets.newyorkfed.org/api/pd/list/seriesbreaks.json"
+            "https://markets.newyorkfed.org/api/pd/list/timeseries.json"
+            "https://markets.newyorkfed.org/api/pd/list/asof.json"
+            "https://markets.newyorkfed.org/api/pd/latest/SBN2024.json"
+          )
+          pd_names=(seriesbreaks timeseries asof latest_sbn2024)
+          pd_codes=()
+          for i in "\${!pd_urls[@]}"; do
+            code="$(curl --http1.1 --compressed --location --silent --show-error --connect-timeout 8 --max-time 35 --retry 1 --retry-delay 1 --output "$pd_dir/\${pd_names[$i]}.json" --write-out '%{http_code}' --header 'Accept: application/json' --user-agent 'QFR-NYFed-primary-dealer-source-probe' "\${pd_urls[$i]}" 2>"$pd_dir/\${pd_names[$i]}.curl-error.log" || true)"
+            pd_codes+=("$code")
+          done
+          export PD_DIR="$pd_dir"
+          export PD_NAMES="\${pd_names[*]}"
+          export PD_CODES="\${pd_codes[*]}"
+          python - <<'PY' > "$pd_dir/summary.txt"
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path(os.environ["PD_DIR"])
+          names = os.environ["PD_NAMES"].split()
+          codes = os.environ["PD_CODES"].split()
+          print("| NY Fed Primary Dealer API endpoint | HTTP | Structural result | Details |")
+          print("|---|---:|---|---|")
+          for name, code in zip(names, codes):
+              path = root / f"{name}.json"
+              if code != "200" or not path.exists():
+                  error_path = root / f"{name}.curl-error.log"
+                  detail = error_path.read_text(errors="replace").strip().replace("|", "/")[:180] if error_path.exists() else ""
+                  print(f"| {name} | {code or 'n/a'} | UNAVAILABLE | {detail} |")
+                  continue
+              raw = path.read_bytes()
+              try:
+                  payload = json.loads(raw)
+              except Exception as exc:
+                  print(f"| {name} | {code} | INVALID_JSON | {type(exc).__name__} |")
+                  continue
+              if isinstance(payload, dict):
+                  keys = sorted(str(k) for k in payload.keys())
+                  collections = {str(k): len(v) for k, v in payload.items() if isinstance(v, list)}
+                  sample = next((v[0] for v in payload.values() if isinstance(v, list) and v), None)
+              elif isinstance(payload, list):
+                  keys = []
+                  collections = {"root": len(payload)}
+                  sample = payload[0] if payload else None
+              else:
+                  keys, collections, sample = [], {}, None
+              sample_keys = sorted(str(k) for k in sample.keys()) if isinstance(sample, dict) else []
+              if not payload or (isinstance(payload, list) and not payload):
+                  result = "EMPTY_JSON"
+              else:
+                  result = "JSON_VALID"
+              detail = json.dumps({"root_keys": keys[:20], "collections": collections, "sample_keys": sample_keys[:30], "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}, sort_keys=True).replace("|", "/")
+              print(f"| {name} | {code} | {result} | {detail} |")
+          print()
+          print("Discovery only. Do not treat HTTP 200 or valid JSON as source acceptance.")
+          PY
+          cat "$pd_dir/summary.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+          cat "$pd_dir/summary.txt"
+          
           printf '\nRequired GitHub endpoint failures: %s\n\nThis is a connectivity check only; it does not validate any particular dataset, history, schema or API route.\n' "$required_failures" >> "$summary"
           cat "$summary" >> "$GITHUB_STEP_SUMMARY"
           echo "RUNNER_EGRESS_PROBE run=$GITHUB_RUN_ID sha=$GITHUB_SHA required_failures=$required_failures"
