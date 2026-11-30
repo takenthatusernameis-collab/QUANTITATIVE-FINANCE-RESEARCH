@@ -20,7 +20,7 @@ from urllib.request import Request, urlopen
 
 CANDIDATE_ID = "QFR-2026-11-30-H41-RESERVE-SUPPLY-SOFR-TAIL-01"
 BASE_URL = "https://www.federalreserve.gov/releases/h41"
-FRED_CALENDAR_URL = "https://fred.stlouisfed.org/releases/calendar"
+ALFRED_CALENDAR_URL = "https://alfred.stlouisfed.org/releases/calendar"
 SAMPLE_RELEASE_DATES = (
     "2018-01-04",
     "2019-09-19",
@@ -169,24 +169,24 @@ def parse_release_index(
 
 
 
-def parse_fred_calendar_page(payload: bytes) -> dict[str, object]:
-    """Parse one paginated FRED H.4.1 release-calendar page as a date index."""
+def parse_alfred_calendar_page(payload: bytes) -> dict[str, object]:
+    """Parse one paginated ALFRED H.4.1 release-calendar page as a date index."""
     text = html_to_text(payload)
     if "H.4.1 Factors Affecting Reserve Balances" not in text:
-        raise SourceSchemaError("FRED calendar page does not identify the H.4.1 release")
+        raise SourceSchemaError("ALFRED calendar page does not identify the H.4.1 release")
     range_match = re.search(
         r"Releases\s+(\d+)\s*[-–]\s*(\d+)\s+of\s+(\d+)",
         text,
         flags=re.IGNORECASE,
     )
     if not range_match:
-        raise SourceSchemaError("FRED calendar page range/count marker not found")
+        raise SourceSchemaError("ALFRED calendar page range/count marker not found")
     page_start, page_end, total = (int(value) for value in range_match.groups())
     if page_start < 1 or page_end < page_start or total < page_end:
-        raise SourceSchemaError("FRED calendar page range is internally inconsistent")
+        raise SourceSchemaError("ALFRED calendar page range is internally inconsistent")
     sort_marker = text.find("Sort By:")
     if sort_marker < 0:
-        raise SourceSchemaError("FRED calendar event-list boundary not found")
+        raise SourceSchemaError("ALFRED calendar event-list boundary not found")
     event_section = text[sort_marker:range_match.start()]
     raw_dates = re.findall(
         r"\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\s+"
@@ -196,12 +196,12 @@ def parse_fred_calendar_page(payload: bytes) -> dict[str, object]:
     )
     if len(raw_dates) != page_end - page_start + 1:
         raise SourceSchemaError(
-            "FRED calendar event count does not match its page range: "
+            "ALFRED calendar event count does not match its page range: "
             f"parsed={len(raw_dates)} expected={page_end - page_start + 1}"
         )
     dates = [_parse_month_date(value).isoformat() for value in raw_dates]
     if dates != sorted(dates):
-        raise SourceSchemaError("FRED calendar release dates are not ascending within page")
+        raise SourceSchemaError("ALFRED calendar release dates are not ascending within page")
     return {
         "page_start": page_start,
         "page_end": page_end,
@@ -210,25 +210,25 @@ def parse_fred_calendar_page(payload: bytes) -> dict[str, object]:
     }
 
 
-def fetch_fred_release_dates(
+def fetch_alfred_release_dates(
     *,
     start_date: str,
     end_date: str,
     fetcher: Callable[[str, int], FetchResult] | None = None,
     max_pages: int = 20,
 ) -> dict[str, object]:
-    """Use FRED only as a year-partitioned secondary date-discovery index.
+    """Use ALFRED only as a year-partitioned secondary date-discovery index.
 
-    FRED's calendar page uses a year selector (y=YYYY) and paginated 50-row
-    results. Its vs/ve date-window parameters are ignored. Query each calendar
-    year, paginate until the reported total is exhausted, reject events outside
-    the selected year, then apply the requested partial-year bounds locally.
+    ALFRED's historical release calendar supports an explicit year selector
+    (y=YYYY) and paginated 50-row results. Query each calendar year, paginate
+    until the reported total is exhausted, reject events outside the selected
+    year, then apply the requested partial-year bounds locally.
     """
     fetcher = fetcher or fetch_url
     start = date.fromisoformat(start_date)
     end = date.fromisoformat(end_date)
     if end < start:
-        raise ValueError("FRED calendar end_date precedes start_date")
+        raise ValueError("ALFRED calendar end_date precedes start_date")
 
     release_dates: list[str] = []
     page_records: list[dict[str, object]] = []
@@ -242,19 +242,19 @@ def fetch_fred_release_dates(
 
         for page_number in range(1, max_pages + 1):
             url = (
-                f"{FRED_CALENDAR_URL}?ob=rd&od=asc&pageID={page_number}&rid=20"
+                f"{ALFRED_CALENDAR_URL}?ob=rd&od=asc&pageID={page_number}&rid=20"
                 f"&y={window_start.year}"
             )
             response = fetcher(url, 25)
             if response.status != 200 or not response.body:
                 raise RuntimeError(
-                    f"FRED calendar page {page_number} for "
+                    f"ALFRED calendar page {page_number} for "
                     f"{window_start.year} returned HTTP {response.status} or empty body"
                 )
-            parsed = parse_fred_calendar_page(response.body)
+            parsed = parse_alfred_calendar_page(response.body)
             if parsed["page_start"] != len(window_dates) + 1:
                 raise SourceSchemaError(
-                    f"FRED calendar pagination gap in {window_start.year}: "
+                    f"ALFRED calendar pagination gap in {window_start.year}: "
                     f"page {page_number} starts at {parsed['page_start']} "
                     f"after {len(window_dates)} accumulated events"
                 )
@@ -262,7 +262,7 @@ def fetch_fred_release_dates(
                 expected_total = int(parsed["total"])
             elif int(parsed["total"]) != expected_total:
                 raise SourceSchemaError(
-                    f"FRED calendar total changed during {window_start.year} pagination"
+                    f"ALFRED calendar total changed during {window_start.year} pagination"
                 )
 
             page_dates = list(parsed["release_dates"])
@@ -272,7 +272,7 @@ def fetch_fred_release_dates(
             ]
             if wrong_year:
                 raise SourceSchemaError(
-                    f"FRED calendar ignored the {window_start.year} year selector; "
+                    f"ALFRED calendar ignored the {window_start.year} year selector; "
                     f"out_of_year={wrong_year[:5]}"
                 )
             window_dates.extend(page_dates)
@@ -292,26 +292,26 @@ def fetch_fred_release_dates(
                 break
         else:
             raise SourceSchemaError(
-                f"FRED calendar exceeded the bounded {max_pages}-page limit "
+                f"ALFRED calendar exceeded the bounded {max_pages}-page limit "
                 f"for {window_start.year}"
             )
 
         if expected_total is None or len(window_dates) != expected_total:
             raise SourceSchemaError(
-                f"FRED calendar pagination incomplete for {window_start.year}: "
+                f"ALFRED calendar pagination incomplete for {window_start.year}: "
                 f"parsed={len(window_dates)} expected={expected_total}"
             )
         if not window_dates:
             raise SourceSchemaError(
-                f"FRED calendar returned no H.4.1 events for {window_start.year}"
+                f"ALFRED calendar returned no H.4.1 events for {window_start.year}"
             )
         if len(set(window_dates)) != len(window_dates):
             raise SourceSchemaError(
-                f"FRED calendar contains duplicate dates in {window_start.year}"
+                f"ALFRED calendar contains duplicate dates in {window_start.year}"
             )
         if window_dates != sorted(window_dates):
             raise SourceSchemaError(
-                f"FRED calendar dates are not ascending in {window_start.year}"
+                f"ALFRED calendar dates are not ascending in {window_start.year}"
             )
 
         included_dates = [
@@ -333,13 +333,13 @@ def fetch_fred_release_dates(
         window_start = window_end + timedelta(days=1)
 
     if not release_dates:
-        raise SourceSchemaError("FRED calendar returned no H.4.1 events within the requested date window")
+        raise SourceSchemaError("ALFRED calendar returned no H.4.1 events within the requested date window")
     if len(set(release_dates)) != len(release_dates):
-        raise SourceSchemaError("FRED calendar contains duplicate dates across year windows")
+        raise SourceSchemaError("ALFRED calendar contains duplicate dates across year windows")
     if release_dates != sorted(release_dates):
-        raise SourceSchemaError("FRED calendar dates are not globally ascending")
+        raise SourceSchemaError("ALFRED calendar dates are not globally ascending")
     return {
-        "source": "FRED_RELEASE_CALENDAR_YEAR_PARTITIONED_SECONDARY_INDEX",
+        "source": "ALFRED_RELEASE_CALENDAR_YEAR_PARTITIONED_SECONDARY_INDEX",
         "start_date": start.isoformat(),
         "end_date": end.isoformat(),
         "total_events": len(release_dates),
@@ -350,7 +350,7 @@ def fetch_fred_release_dates(
         "release_dates": release_dates,
         "pages": page_records,
         "availability_caveat": (
-            "FRED calendar dates are secondary date-discovery events, not assumed "
+            "ALFRED calendar dates are secondary date-discovery events, not assumed "
             "Federal Reserve archive release dates or first-publication timestamps. "
             "Every event must be reconciled to an official dated Federal Reserve page."
         ),
@@ -733,18 +733,18 @@ def run_full_history_preflight(
                 if "no dated H.4.1 release links found" not in str(exc):
                     raise
                 calendar_end_date = retrieved_at.date().isoformat()
-                fred_index = fetch_fred_release_dates(
+                alfred_index = fetch_alfred_release_dates(
                     start_date=start_date,
                     end_date=calendar_end_date,
                     fetcher=fetcher,
                 )
-                release_dates = list(fred_index["release_dates"])
-                index_method = "FRED_YEAR_PARTITIONED_OFFICIAL_PAGE_RECONCILIATION"
+                release_dates = list(alfred_index["release_dates"])
+                index_method = "ALFRED_YEAR_PARTITIONED_OFFICIAL_PAGE_RECONCILIATION"
                 index_record = {
                     "index_method": index_method,
                     "official_release_index_url": index_url,
                     "official_release_index_last_update": official_last_update,
-                    "fred_calendar": fred_index,
+                    "alfred_calendar": alfred_index,
                 }
             if len(release_dates) > max_releases:
                 raise SourceSchemaError(
@@ -755,7 +755,7 @@ def run_full_history_preflight(
 
     def fetch_release_page(indexed_date: str) -> dict[str, object]:
         calendar_date = date.fromisoformat(indexed_date)
-        reconcile_calendar = index_method == "FRED_YEAR_PARTITIONED_OFFICIAL_PAGE_RECONCILIATION"
+        reconcile_calendar = index_method == "ALFRED_YEAR_PARTITIONED_OFFICIAL_PAGE_RECONCILIATION"
         candidate_dates = [calendar_date]
         if reconcile_calendar:
             cursor = calendar_date
@@ -805,7 +805,7 @@ def run_full_history_preflight(
             }
 
         raise SourceSchemaError(
-            f"FRED calendar event {indexed_date} did not resolve to an official "
+            f"ALFRED calendar event {indexed_date} did not resolve to an official "
             f"H.4.1 page within five subsequent business days; "
             f"attempted={attempted_urls}"
         )
@@ -926,7 +926,7 @@ def run_full_history_preflight(
         "execution_status": execution_status,
         "source_acceptance": "NOT_ACCEPTED",
         "source_acceptance_reasons": [
-            "When the official archive index exposes no machine-readable release links, the FRED calendar is queried with its explicit y=YYYY year selector and paginated to avoid the 100-event response cap. The calendar page ignores the vs/ve date-window parameters; therefore each full calendar year is fetched, checked to contain only that year, and filtered locally to the requested bounds. FRED event dates are not assumed to be Federal Reserve release dates: each is reconciled to an official dated page, with any forward shift after an HTTP 404 recorded. This establishes current archive-page coverage only, not immutable first-publication vintages or a historical revision log.",
+            "When the official archive index exposes no machine-readable release links, the ALFRED calendar is queried with its explicit y=YYYY year selector and paginated to avoid the 100-event response cap. The calendar page ignores the vs/ve date-window parameters; therefore each full calendar year is fetched, checked to contain only that year, and filtered locally to the requested bounds. ALFRED event dates are not assumed to be Federal Reserve release dates: each is reconciled to an official dated page, with any forward shift after an HTTP 404 recorded. This establishes current archive-page coverage only, not immutable first-publication vintages or a historical revision log.",
             "H.4.1 Table 1 values are weekly averages of daily figures, not end-of-week point-in-time balances.",
             "Most historical release pages do not print an explicit clock time; a conservative next-business-session rule still needs a complete market-calendar and availability review.",
             "SOFR target-vintage, calendar alignment and incremental forecasting novelty remain separate acceptance gates.",
@@ -988,7 +988,7 @@ def run_full_history_preflight(
         "errors": errors,
         "source_urls": {
             "release_index": f"{BASE_URL}/default.htm",
-            "secondary_date_index": f"{FRED_CALENDAR_URL}?rid=20",
+            "secondary_date_index": f"{ALFRED_CALENDAR_URL}?rid=20",
             "release_schedule": f"{BASE_URL}/",
             "historical_release_pattern": f"{BASE_URL}/YYYYMMDD/",
             "historical_pdf_pattern": f"{BASE_URL}/YYYYMMDD/h41.pdf",
@@ -997,7 +997,7 @@ def run_full_history_preflight(
             "Only parsed fields, hashes and response metadata are persisted; raw source HTML and PDF bytes are not committed.",
             "PDF crosschecks cover the first and last dated release in each year plus the existing historical/schema-transition anchors, not every PDF.",
             "Current archive objects and their hashes do not establish when each historical release first became publicly available or whether it was later revised.",
-            "FRED calendar requests are partitioned by calendar year and each response is checked against its requested date window; a FRED event date may differ from the official Federal Reserve archive date, so every event is reconciled to a dated page and the mapping is persisted. This still does not establish first-publication availability.",
+            "ALFRED calendar requests are partitioned by calendar year and each response is checked against its requested date window; a ALFRED event date may differ from the official Federal Reserve archive date, so every event is reconciled to a dated page and the mapping is persisted. This still does not establish first-publication availability.",
             "Successful full-history parsing does not by itself establish the feature's point-in-time availability or the target series' vintage.",
         ],
     }

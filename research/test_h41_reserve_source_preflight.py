@@ -9,10 +9,10 @@ from pathlib import Path
 
 from research.h41_reserve_source_preflight import (
     FetchResult,
-    parse_fred_calendar_page,
+    parse_alfred_calendar_page,
     parse_release_index,
     parse_release_page,
-    fetch_fred_release_dates,
+    fetch_alfred_release_dates,
     run_full_history_preflight,
     run_preflight,
     validate_pdf_crosscheck,
@@ -321,7 +321,7 @@ class H41ReserveSourcePreflightTests(unittest.TestCase):
 
 
 
-    def test_fred_calendar_page_parses_h41_dates_and_exact_page_range(self):
+    def test_alfred_calendar_page_parses_h41_dates_and_exact_page_range(self):
         payload = b"""
         <html><body>
         <p>Sort By: Date | Name</p>
@@ -330,19 +330,19 @@ class H41ReserveSourcePreflightTests(unittest.TestCase):
         <p>Releases 1 - 2 of 3</p>
         </body></html>
         """
-        result = parse_fred_calendar_page(payload)
+        result = parse_alfred_calendar_page(payload)
         self.assertEqual(result["page_start"], 1)
         self.assertEqual(result["page_end"], 2)
         self.assertEqual(result["total"], 3)
         self.assertEqual(result["release_dates"], ["2018-01-04", "2018-01-11"])
 
-    def test_full_history_uses_paginated_fred_index_when_official_index_has_no_links(self):
+    def test_full_history_uses_paginated_alfred_index_when_official_index_has_no_links(self):
         release_dates = ("2018-01-04", "2018-01-11", "2018-01-18")
         index_url = "https://www.federalreserve.gov/releases/h41/default.htm"
-        fred_base = "https://fred.stlouisfed.org/releases/calendar"
+        alfred_base = "https://alfred.stlouisfed.org/releases/calendar"
         official_index = b"<html><body><p>Last Update: November 27, 2026</p></body></html>"
 
-        def fred_page(items, page_start, page_end, total):
+        def alfred_page(items, page_start, page_end, total):
             rows = "".join(
                 f"<p>Thursday {date.fromisoformat(item).strftime('%B %d, %Y')} "
                 "Updated 3:30 pm H.4.1 Factors Affecting Reserve Balances</p>"
@@ -355,21 +355,21 @@ class H41ReserveSourcePreflightTests(unittest.TestCase):
                 + "</body></html>"
             ).encode()
 
-        fred_pages = {
-            1: fred_page(release_dates[:2], 1, 2, 3),
-            2: fred_page(release_dates[2:], 3, 3, 3),
+        alfred_pages = {
+            1: alfred_page(release_dates[:2], 1, 2, 3),
+            2: alfred_page(release_dates[2:], 3, 3, 3),
         }
 
         def fake_fetch(url, timeout):
             if url == index_url:
                 return FetchResult(official_index, 200, {"content-type": "text/html"}, url)
-            if url.startswith(fred_base):
+            if url.startswith(alfred_base):
                 query = parse_qs(urlparse(url).query)
                 self.assertEqual(query.get("y"), ["2018"])
                 self.assertEqual(query.get("ob"), ["rd"])
                 self.assertEqual(query.get("od"), ["asc"])
                 page_number = int(query["pageID"][0])
-                return FetchResult(fred_pages[page_number], 200, {"content-type": "text/html"}, url)
+                return FetchResult(alfred_pages[page_number], 200, {"content-type": "text/html"}, url)
             match = re.search(r"/h41/(\d{8})/", url)
             if not match:
                 self.fail(f"unexpected H.4.1 URL: {url}")
@@ -401,7 +401,7 @@ class H41ReserveSourcePreflightTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as directory:
             result = run_full_history_preflight(
-                output_path=Path(directory) / "fred-fallback.json",
+                output_path=Path(directory) / "alfred-fallback.json",
                 run_id="54324",
                 source_sha="a" * 40,
                 source_comment_id="123456789",
@@ -414,20 +414,20 @@ class H41ReserveSourcePreflightTests(unittest.TestCase):
             )
         self.assertEqual(result["execution_status"], "COMPLETED")
         self.assertEqual(result["source_acceptance"], "NOT_ACCEPTED")
-        self.assertEqual(result["release_summary"]["index_method"], "FRED_YEAR_PARTITIONED_OFFICIAL_PAGE_RECONCILIATION")
+        self.assertEqual(result["release_summary"]["index_method"], "ALFRED_YEAR_PARTITIONED_OFFICIAL_PAGE_RECONCILIATION")
         self.assertEqual(result["release_summary"]["requested_releases"], 3)
         self.assertEqual(result["release_summary"]["parsed_releases"], 3)
         self.assertEqual(result["release_summary"]["pdf_crosscheck_count"], 2)
-        self.assertEqual(result["release_index"]["fred_calendar"]["page_count"], 2)
-        self.assertEqual(result["release_index"]["fred_calendar"]["parsed_events"], 3)
-        self.assertEqual(result["release_index"]["fred_calendar"]["year_window_count"], 1)
-        self.assertEqual(result["release_index"]["fred_calendar"]["year_windows"][0]["year"], 2018)
+        self.assertEqual(result["release_index"]["alfred_calendar"]["page_count"], 2)
+        self.assertEqual(result["release_index"]["alfred_calendar"]["parsed_events"], 3)
+        self.assertEqual(result["release_index"]["alfred_calendar"]["year_window_count"], 1)
+        self.assertEqual(result["release_index"]["alfred_calendar"]["year_windows"][0]["year"], 2018)
         self.assertEqual(result["release_index"]["official_release_index_last_update"], "2026-11-27")
 
-    def test_fred_calendar_is_partitioned_by_calendar_year(self):
+    def test_alfred_calendar_is_partitioned_by_calendar_year(self):
         requested_years = []
 
-        def fred_page(items, page_start, page_end, total):
+        def alfred_page(items, page_start, page_end, total):
             rows = "".join(
                 f"<p>{date.fromisoformat(item).strftime('%A %B %d, %Y')} "
                 "Updated 3:30 pm H.4.1 Factors Affecting Reserve Balances</p>"
@@ -455,11 +455,11 @@ class H41ReserveSourcePreflightTests(unittest.TestCase):
                 # The final January event is beyond the requested end date.
                 items = ("2019-01-03", "2019-01-10", "2019-01-17")
             else:
-                self.fail(f"unexpected FRED calendar year: {year}")
-            payload = fred_page(items, 1, len(items), len(items))
+                self.fail(f"unexpected ALFRED calendar year: {year}")
+            payload = alfred_page(items, 1, len(items), len(items))
             return FetchResult(payload, 200, {"content-type": "text/html"}, url)
 
-        result = fetch_fred_release_dates(
+        result = fetch_alfred_release_dates(
             start_date="2018-12-20",
             end_date="2019-01-10",
             fetcher=fake_fetch,
@@ -475,7 +475,7 @@ class H41ReserveSourcePreflightTests(unittest.TestCase):
         self.assertEqual(result["year_windows"][1]["parsed_events"], 3)
         self.assertEqual(result["year_windows"][1]["included_events"], 2)
 
-    def test_fred_calendar_rejects_wrong_year_even_if_page_count_is_complete(self):
+    def test_alfred_calendar_rejects_wrong_year_even_if_page_count_is_complete(self):
         payload = (
             "<html><body><p>Sort By: Date | Name</p>"
             "<p>Thursday January 02, 2025 Updated 3:30 pm "
@@ -483,7 +483,7 @@ class H41ReserveSourcePreflightTests(unittest.TestCase):
             "<p>Releases 1 - 1 of 1</p></body></html>"
         ).encode()
         with self.assertRaisesRegex(ValueError, "ignored the 2018 year selector"):
-            fetch_fred_release_dates(
+            fetch_alfred_release_dates(
                 start_date="2018-01-01",
                 end_date="2018-12-31",
                 fetcher=lambda url, timeout: FetchResult(
@@ -492,13 +492,13 @@ class H41ReserveSourcePreflightTests(unittest.TestCase):
             )
 
 
-    def test_fred_calendar_event_reconciles_forward_to_official_release_page_after_404(self):
+    def test_alfred_calendar_event_reconciles_forward_to_official_release_page_after_404(self):
         calendar_date = "2025-12-26"
         official_date = "2025-12-29"
         index_url = "https://www.federalreserve.gov/releases/h41/default.htm"
-        fred_base = "https://fred.stlouisfed.org/releases/calendar"
+        alfred_base = "https://alfred.stlouisfed.org/releases/calendar"
 
-        fred_payload = (
+        alfred_payload = (
             "<html><body><p>Sort By: Date | Name</p>"
             "<p>Friday December 26, 2025 Updated 3:30 pm "
             "H.4.1 Factors Affecting Reserve Balances</p>"
@@ -509,8 +509,8 @@ class H41ReserveSourcePreflightTests(unittest.TestCase):
         def fake_fetch(url, timeout):
             if url == index_url:
                 return FetchResult(official_index, 200, {"content-type": "text/html"}, url)
-            if url.startswith(fred_base):
-                return FetchResult(fred_payload, 200, {"content-type": "text/html"}, url)
+            if url.startswith(alfred_base):
+                return FetchResult(alfred_payload, 200, {"content-type": "text/html"}, url)
             match = re.search(r"/h41/(\d{8})/", url)
             if not match:
                 self.fail(f"unexpected H.4.1 URL: {url}")
