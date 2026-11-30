@@ -214,10 +214,11 @@ def fetch_fred_release_dates(
     *,
     start_date: str,
     end_date: str,
-    fetcher: Callable[[str, int], FetchResult] = fetch_url,
+    fetcher: Callable[[str, int], FetchResult] | None = None,
     max_pages: int = 20,
 ) -> dict[str, object]:
     """Use the paginated FRED release calendar only as a secondary date index."""
+    fetcher = fetcher or fetch_url
     start = date.fromisoformat(start_date)
     end = date.fromisoformat(end_date)
     if end < start:
