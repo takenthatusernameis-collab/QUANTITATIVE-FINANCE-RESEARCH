@@ -115,8 +115,8 @@ class H41ReserveSourcePreflightTests(unittest.TestCase):
             / "h41-reserve-source-preflight.yml"
         )
         workflow_text = workflow_path.read_text(encoding="utf-8")
-        self.assertIn(r'handle.write(f"execution_status={status}\\n")', workflow_text)
-        self.assertNotIn(r'handle.write(f"execution_status={status}\\\\n")', workflow_text)
+        self.assertIn(r'handle.write(f"execution_status={status}\n")', workflow_text)
+        self.assertNotIn(r'handle.write(f"execution_status={status}\\n")', workflow_text)
 
     def test_bad_provenance_is_execution_error_not_source_acceptance(self):
         with tempfile.TemporaryDirectory() as directory:
