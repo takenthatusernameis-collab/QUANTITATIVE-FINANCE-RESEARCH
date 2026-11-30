@@ -926,7 +926,7 @@ def run_full_history_preflight(
         "execution_status": execution_status,
         "source_acceptance": "NOT_ACCEPTED",
         "source_acceptance_reasons": [
-            "When the official archive index exposes no machine-readable release links, the ALFRED calendar is queried with its explicit y=YYYY year selector and paginated to avoid the 100-event response cap. The calendar page ignores the vs/ve date-window parameters; therefore each full calendar year is fetched, checked to contain only that year, and filtered locally to the requested bounds. ALFRED event dates are not assumed to be Federal Reserve release dates: each is reconciled to an official dated page, with any forward shift after an HTTP 404 recorded. This establishes current archive-page coverage only, not immutable first-publication vintages or a historical revision log.",
+            "When the Federal Reserve archive index exposes no machine-readable release links, the ALFRED historical release calendar is queried with its explicit y=YYYY selector and paginated through every reported 50-row page. Each calendar year is checked for out-of-year dates, and partial-year bounds are applied locally. ALFRED dates remain a secondary index: every event is reconciled to an official Federal Reserve dated page, with any forward shift after an HTTP 404 recorded. This establishes current archive-page coverage only, not immutable first-publication vintages or a historical revision log.",
             "H.4.1 Table 1 values are weekly averages of daily figures, not end-of-week point-in-time balances.",
             "Most historical release pages do not print an explicit clock time; a conservative next-business-session rule still needs a complete market-calendar and availability review.",
             "SOFR target-vintage, calendar alignment and incremental forecasting novelty remain separate acceptance gates.",
@@ -997,7 +997,7 @@ def run_full_history_preflight(
             "Only parsed fields, hashes and response metadata are persisted; raw source HTML and PDF bytes are not committed.",
             "PDF crosschecks cover the first and last dated release in each year plus the existing historical/schema-transition anchors, not every PDF.",
             "Current archive objects and their hashes do not establish when each historical release first became publicly available or whether it was later revised.",
-            "ALFRED calendar requests are partitioned by calendar year and each response is checked against its requested date window; a ALFRED event date may differ from the official Federal Reserve archive date, so every event is reconciled to a dated page and the mapping is persisted. This still does not establish first-publication availability.",
+            "ALFRED calendar requests are partitioned by calendar year and each response is checked against its selected year; an ALFRED event date may differ from the official Federal Reserve archive date, so every event is reconciled to a dated page and the mapping is persisted. This still does not establish first-publication availability.",
             "Successful full-history parsing does not by itself establish the feature's point-in-time availability or the target series' vintage.",
         ],
     }
