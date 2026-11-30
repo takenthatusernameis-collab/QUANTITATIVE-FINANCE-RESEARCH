@@ -81,6 +81,55 @@ class H41ReserveSourcePreflightTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "release-date mismatch"):
             parse_release_page(FIXTURE_HTML, "2022-01-13")
 
+    def test_release_page_uses_for_release_at_date_and_records_later_revision_header(self):
+        html = (
+            FIXTURE_HTML
+            .replace(
+                b"Release Date: Thursday, January 6, 2022",
+                b"Release Date: Friday, May 15, 2020",
+            )
+            .replace(
+                b"Week ended Jan 5, 2022",
+                b"Week ended May 13, 2020",
+            )
+            .replace(
+                b"<h2>1. Factors Affecting Reserve Balances",
+                b"<p>For Release at 4:30 P.M. Eastern time May 14, 2020</p>"
+                b"<p>Note: The cover note was revised on May 15, 2020, to provide clarification.</p>"
+                b"<h2>1. Factors Affecting Reserve Balances",
+            )
+        )
+        record = parse_release_page(html, "2020-05-14")
+        self.assertEqual(record["release_date"], "2020-05-14")
+        self.assertEqual(record["release_date_source"], "FOR_RELEASE_AT")
+        self.assertEqual(record["page_header_release_date"], "2020-05-15")
+        self.assertEqual(record["page_revision_date"], "2020-05-15")
+        self.assertTrue(record["header_date_differs_from_for_release_at"])
+        self.assertEqual(record["explicit_release_date"], "2020-05-14")
+        self.assertEqual(record["explicit_release_time"], "4:30 P.M.")
+        self.assertEqual(record["explicit_release_timezone"], "Eastern time")
+        self.assertEqual(record["time_precision"], "EXPLICIT_ON_RELEASE_PAGE")
+
+    def test_release_page_rejects_unexplained_header_and_for_release_at_date_disagreement(self):
+        html = (
+            FIXTURE_HTML
+            .replace(
+                b"Release Date: Thursday, January 6, 2022",
+                b"Release Date: Friday, May 15, 2020",
+            )
+            .replace(
+                b"Week ended Jan 5, 2022",
+                b"Week ended May 13, 2020",
+            )
+            .replace(
+                b"<h2>1. Factors Affecting Reserve Balances",
+                b"<p>For Release at 4:30 P.M. Eastern time May 14, 2020</p>"
+                b"<h2>1. Factors Affecting Reserve Balances",
+            )
+        )
+        with self.assertRaisesRegex(ValueError, "without a matching revision note"):
+            parse_release_page(html, "2020-05-14")
+
     def test_pdf_table_one_values_must_match_historical_html(self):
         record = parse_release_page(FIXTURE_HTML, "2022-01-06")
         result = validate_pdf_crosscheck(FIXTURE_PDF_TEXT, record)
@@ -492,6 +541,96 @@ class H41ReserveSourcePreflightTests(unittest.TestCase):
             )
 
 
+    def test_alfred_calendar_event_resolves_previous_archive_slug_without_mapping_to_next_release(self):
+        calendar_date = "2019-11-29"
+        next_release_date = "2019-12-05"
+        index_url = "https://www.federalreserve.gov/releases/h41/default.htm"
+        alfred_base = "https://alfred.stlouisfed.org/releases/calendar"
+        alfred_payload = (
+            "<html><body><p>Sort By: Date | Name</p>"
+            "<p>Friday November 29, 2019 Updated 3:30 pm H.4.1 Factors Affecting Reserve Balances</p>"
+            "<p>Thursday December 05, 2019 Updated 3:30 pm H.4.1 Factors Affecting Reserve Balances</p>"
+            "<p>Releases 1 - 2 of 2</p></body></html>"
+        ).encode()
+        official_index = b"<html><body><p>Last Update: November 27, 2026</p></body></html>"
+
+        def fake_fetch(url, timeout):
+            if url == index_url:
+                return FetchResult(official_index, 200, {"content-type": "text/html"}, url)
+            if url.startswith(alfred_base):
+                return FetchResult(alfred_payload, 200, {"content-type": "text/html"}, url)
+            match = re.search(r"/h41/(\d{8})/", url)
+            if not match:
+                self.fail(f"unexpected H.4.1 URL: {url}")
+            slug = match.group(1)
+            if slug == "20191129":
+                raise HTTPError(url, 404, "Not Found", None, None)
+            if slug == "20191128":
+                if url.endswith("/h41.pdf"):
+                    return FetchResult(b"%PDF-20191128", 200, {"content-type": "application/pdf"}, url)
+                html = FIXTURE_HTML.replace(
+                    b"Thursday, January 6, 2022",
+                    b"Friday, November 29, 2019",
+                ).replace(b"Jan 5, 2022", b"Nov 27, 2019")
+                return FetchResult(html, 200, {"content-type": "text/html"}, url)
+            if slug == "20191205":
+                if url.endswith("/h41.pdf"):
+                    return FetchResult(b"%PDF-20191205", 200, {"content-type": "application/pdf"}, url)
+                html = FIXTURE_HTML.replace(
+                    b"Thursday, January 6, 2022",
+                    b"Thursday, December 5, 2019",
+                ).replace(b"Jan 5, 2022", b"Dec 4, 2019")
+                return FetchResult(html, 200, {"content-type": "text/html"}, url)
+            self.fail(f"unexpected archive URL date: {slug}")
+
+        def fake_pdf_text(payload):
+            if payload == b"%PDF-20191128":
+                week_ended = "Nov 27, 2019"
+            elif payload == b"%PDF-20191205":
+                week_ended = "Dec 4, 2019"
+            else:
+                self.fail(f"unexpected PDF payload: {payload!r}")
+            return FIXTURE_PDF_TEXT.replace("Jan 5, 2022", week_ended)
+
+        with tempfile.TemporaryDirectory() as directory:
+            result = run_full_history_preflight(
+                output_path=Path(directory) / "previous-url-date.json",
+                run_id="54326",
+                source_sha="c" * 40,
+                source_comment_id="123456791",
+                source_control_pr="15",
+                source_actor="takenthatusernameis-collab",
+                github_sha="c" * 40,
+                start_date=calendar_date,
+                fetcher=fake_fetch,
+                pdf_text_extractor=fake_pdf_text,
+                now=datetime(2019, 12, 5, 18, 0, tzinfo=timezone.utc),
+            )
+
+        self.assertEqual(result["execution_status"], "COMPLETED")
+        self.assertEqual(result["source_acceptance"], "NOT_ACCEPTED")
+        self.assertEqual(result["release_summary"]["requested_releases"], 2)
+        self.assertEqual(result["release_summary"]["parsed_releases"], 2)
+        self.assertEqual(result["release_summary"]["pdf_crosscheck_count"], 2)
+        self.assertEqual(result["release_summary"]["calendar_mapping_count"], 2)
+        self.assertEqual(result["release_summary"]["calendar_shifted_release_count"], 0)
+        self.assertEqual(result["release_summary"]["calendar_archive_url_offset_count"], 1)
+        self.assertEqual(result["release_pages"][0]["release_date"], calendar_date)
+        self.assertEqual(result["release_pages"][0]["archive_url_date"], "2019-11-28")
+        self.assertEqual(result["release_pages"][0]["archive_url_to_release_date_offset_days"], -1)
+        self.assertEqual(
+            result["release_pages"][0]["calendar_resolution_method"],
+            "PREVIOUS_ARCHIVE_URL_DATE_MATCHES_CALENDAR_EVENT",
+        )
+        self.assertEqual(result["release_pages"][1]["release_date"], next_release_date)
+        self.assertEqual(result["release_summary"]["calendar_date_mappings"][0]["release_shift_days"], 0)
+        self.assertEqual(result["release_summary"]["calendar_date_mappings"][0]["archive_url_date"], "2019-11-28")
+        self.assertEqual(
+            result["pdf_crosschecks"][0]["archive_pdf_url"],
+            "https://www.federalreserve.gov/releases/h41/20191128/h41.pdf",
+        )
+
+
     def test_alfred_calendar_event_reconciles_forward_to_official_release_page_after_404(self):
         calendar_date = "2025-12-26"
         official_date = "2025-12-29"
@@ -515,7 +654,7 @@ class H41ReserveSourcePreflightTests(unittest.TestCase):
             if not match:
                 self.fail(f"unexpected H.4.1 URL: {url}")
             slug = match.group(1)
-            if slug == "20251226":
+            if slug in {"20251226", "20251225"}:
                 raise HTTPError(url, 404, "Not Found", None, None)
             self.assertEqual(slug, "20251229")
             if url.endswith("/h41.pdf"):
@@ -561,6 +700,9 @@ class H41ReserveSourcePreflightTests(unittest.TestCase):
         self.assertEqual(result["release_pages"][0]["release_date"], official_date)
         self.assertEqual(result["release_pages"][0]["calendar_event_date"], calendar_date)
         self.assertEqual(result["release_pages"][0]["calendar_to_release_shift_days"], 3)
+        self.assertEqual(result["release_pages"][0]["archive_url_date"], "2025-12-29")
+        self.assertEqual(result["release_pages"][0]["archive_url_date_offset_days"], 3)
+        self.assertEqual(result["release_pages"][0]["archive_url_to_release_date_offset_days"], 0)
         self.assertEqual(
             result["release_pages"][0]["calendar_resolution_method"],
             "FORWARD_OFFICIAL_PAGE_AFTER_CALENDAR_DATE_404",
@@ -568,9 +710,19 @@ class H41ReserveSourcePreflightTests(unittest.TestCase):
         self.assertEqual(result["release_summary"]["calendar_mapping_count"], 1)
         self.assertEqual(result["release_summary"]["calendar_shifted_release_count"], 1)
         self.assertEqual(result["release_summary"]["max_calendar_to_release_shift_days"], 3)
+        self.assertEqual(result["release_summary"]["calendar_archive_url_offset_count"], 1)
+        self.assertEqual(result["release_summary"]["max_abs_calendar_to_archive_url_offset_days"], 3)
         self.assertEqual(
             result["release_summary"]["calendar_date_mappings"][0]["official_release_date"],
             official_date,
+        )
+        self.assertEqual(
+            result["release_summary"]["calendar_date_mappings"][0]["archive_url_date"],
+            "2025-12-29",
+        )
+        self.assertEqual(
+            result["pdf_crosschecks"][0]["archive_url_date"],
+            "2025-12-29",
         )
 
     def test_release_index_parser_is_defined_once_after_fallback_repair(self):
