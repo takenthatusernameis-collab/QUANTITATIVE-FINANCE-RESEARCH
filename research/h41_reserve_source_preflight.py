@@ -418,7 +418,7 @@ def parse_table_one(text: str) -> dict[str, object]:
 
 def parse_release_page(
     html_payload: bytes,
-    expected_release_date: str,
+    expected_release_date: str | None,
 ) -> dict[str, object]:
     text = html_to_text(html_payload)
     release_match = re.search(
@@ -429,13 +429,45 @@ def parse_release_page(
     )
     if not release_match:
         raise SourceSchemaError("explicit Release Date field not found")
-    release_date = _parse_month_date(release_match.group(1))
-    expected = date.fromisoformat(expected_release_date)
-    if release_date != expected:
+    page_header_release_date = _parse_month_date(release_match.group(1))
+    for_release_match = re.search(
+        r"For Release at\s+(\d{1,2}:\d{2}\s*[AP]\.?M\.?)\s+"
+        r"(Eastern time|Eastern|EDT|EST)(?:\s+([A-Za-z]+\s+\d{1,2},\s+\d{4}))?",
+        text,
+        flags=re.IGNORECASE,
+    )
+    explicit_release_date = (
+        _parse_month_date(for_release_match.group(3))
+        if for_release_match and for_release_match.group(3)
+        else None
+    )
+    revision_note_match = re.search(
+        r"\brevised on\s+([A-Za-z]+\s+\d{1,2},\s+\d{4})",
+        text,
+        flags=re.IGNORECASE,
+    )
+    page_revision_date = (
+        _parse_month_date(revision_note_match.group(1))
+        if revision_note_match
+        else None
+    )
+    if (
+        explicit_release_date is not None
+        and explicit_release_date != page_header_release_date
+        and page_revision_date != page_header_release_date
+    ):
         raise SourceSchemaError(
-            f"release-date mismatch: expected {expected.isoformat()}, "
-            f"page reports {release_date.isoformat()}"
+            "Release Date header differs from explicit For Release at date "
+            "without a matching revision note"
         )
+    release_date = explicit_release_date or page_header_release_date
+    if expected_release_date is not None:
+        expected = date.fromisoformat(expected_release_date)
+        if release_date != expected:
+            raise SourceSchemaError(
+                f"release-date mismatch: expected {expected.isoformat()}, "
+                f"page reports {release_date.isoformat()}"
+            )
     if "millions of dollars" not in text.lower():
         raise SourceSchemaError("Table 1 units 'Millions of dollars' not found")
     if "averages of daily figures" not in text.lower():
@@ -446,16 +478,20 @@ def parse_release_page(
         raise SourceSchemaError(
             f"week-ended date {week_ended} is not before release date {release_date}"
         )
-    time_match = re.search(
-        r"For Release at\s+(\d{1,2}:\d{2}\s*[AP]\.?\s*M\.?)\s+(?:Eastern time|Eastern|EDT|EST)",
-        text,
-        flags=re.IGNORECASE,
-    )
     return {
         "release_date": release_date.isoformat(),
+        "release_date_source": "FOR_RELEASE_AT" if explicit_release_date else "RELEASE_DATE_HEADER",
+        "page_header_release_date": page_header_release_date.isoformat(),
+        "page_revision_date": page_revision_date.isoformat() if page_revision_date else None,
+        "header_date_differs_from_for_release_at": (
+            explicit_release_date is not None
+            and explicit_release_date != page_header_release_date
+        ),
+        "explicit_release_date": explicit_release_date.isoformat() if explicit_release_date else None,
         "week_ended": table["week_ended"],
-        "explicit_release_time": time_match.group(1) if time_match else None,
-        "time_precision": "EXPLICIT_ON_RELEASE_PAGE" if time_match else "NOT_EXPLICIT_ON_SAMPLED_PAGE",
+        "explicit_release_time": for_release_match.group(1) if for_release_match else None,
+        "explicit_release_timezone": for_release_match.group(2) if for_release_match else None,
+        "time_precision": "EXPLICIT_ON_RELEASE_PAGE" if for_release_match else "NOT_EXPLICIT_ON_SAMPLED_PAGE",
         "measurement_basis": "weekly average of daily figures",
         "units": "millions of dollars",
         "fields": table["fields"],
@@ -756,19 +792,21 @@ def run_full_history_preflight(
     def fetch_release_page(indexed_date: str) -> dict[str, object]:
         calendar_date = date.fromisoformat(indexed_date)
         reconcile_calendar = index_method == "ALFRED_YEAR_PARTITIONED_OFFICIAL_PAGE_RECONCILIATION"
-        candidate_dates = [calendar_date]
+        candidate_specs: list[tuple[date, str]] = [(calendar_date, "EXACT")]
         if reconcile_calendar:
+            candidate_specs.append((calendar_date - timedelta(days=1), "PREVIOUS_URL_DATE"))
             cursor = calendar_date
             following_business_days = 0
             while following_business_days < 5:
                 cursor += timedelta(days=1)
                 if cursor.weekday() < 5:
-                    candidate_dates.append(cursor)
+                    candidate_specs.append((cursor, "FORWARD"))
                     following_business_days += 1
 
         attempted_urls: list[str] = []
-        for candidate_date in candidate_dates:
-            official_date = candidate_date.isoformat()
+        date_mismatches: list[str] = []
+        for candidate_date, candidate_kind in candidate_specs:
+            archive_url_date = candidate_date.isoformat()
             slug = candidate_date.strftime("%Y%m%d")
             html_url = f"{BASE_URL}/{slug}/"
             attempted_urls.append(html_url)
@@ -786,17 +824,49 @@ def run_full_history_preflight(
                     f"for indexed date {indexed_date}"
                 )
 
-            record = parse_release_page(response.body, official_date)
-            shift_days = (candidate_date - calendar_date).days
+            if not reconcile_calendar:
+                expected_page_date = None
+            elif candidate_kind in {"EXACT", "PREVIOUS_URL_DATE"}:
+                expected_page_date = indexed_date
+            else:
+                expected_page_date = archive_url_date
+            try:
+                record = parse_release_page(response.body, expected_page_date)
+            except SourceSchemaError as exc:
+                if reconcile_calendar and "release-date mismatch" in str(exc):
+                    date_mismatches.append(f"{archive_url_date}: {exc}")
+                    continue
+                raise
+
+            actual_release_date = date.fromisoformat(str(record["release_date"]))
+            release_shift_days = (
+                (actual_release_date - calendar_date).days
+                if reconcile_calendar
+                else 0
+            )
+            archive_url_offset_days = (
+                (candidate_date - calendar_date).days
+                if reconcile_calendar
+                else 0
+            )
+            if not reconcile_calendar:
+                resolution_method = "OFFICIAL_RELEASE_INDEX_DATE"
+            elif candidate_kind == "EXACT":
+                resolution_method = "EXACT_OFFICIAL_PAGE_DATE"
+            elif candidate_kind == "PREVIOUS_URL_DATE":
+                resolution_method = "PREVIOUS_ARCHIVE_URL_DATE_MATCHES_CALENDAR_EVENT"
+            else:
+                resolution_method = "FORWARD_OFFICIAL_PAGE_AFTER_CALENDAR_DATE_404"
             return {
                 **record,
                 "calendar_event_date": indexed_date if reconcile_calendar else None,
-                "calendar_to_release_shift_days": shift_days if reconcile_calendar else 0,
-                "calendar_resolution_method": (
-                    "EXACT_OFFICIAL_PAGE_DATE"
-                    if shift_days == 0
-                    else "FORWARD_OFFICIAL_PAGE_AFTER_CALENDAR_DATE_404"
-                ) if reconcile_calendar else "OFFICIAL_RELEASE_INDEX_DATE",
+                "calendar_to_release_shift_days": release_shift_days,
+                "archive_url_date": archive_url_date,
+                "archive_url_date_offset_days": archive_url_offset_days,
+                "archive_url_to_release_date_offset_days": (
+                    candidate_date - actual_release_date
+                ).days,
+                "calendar_resolution_method": resolution_method,
                 "archive_html_url": html_url,
                 "html_sha256": hashlib.sha256(response.body).hexdigest(),
                 "html_bytes": len(response.body),
@@ -805,10 +875,13 @@ def run_full_history_preflight(
             }
 
         raise SourceSchemaError(
-            f"ALFRED calendar event {indexed_date} did not resolve to an official "
-            f"H.4.1 page within five subsequent business days; "
-            f"attempted={attempted_urls}"
+            f"ALFRED calendar event {indexed_date} did not resolve to a matching official "
+            f"H.4.1 page using its date, previous-day URL, or five subsequent business days; "
+            f"attempted={attempted_urls}; date_mismatches={date_mismatches}"
         )
+
+
+
 
     if release_dates and not errors:
         with ThreadPoolExecutor(max_workers=max(1, min(int(workers), 4))) as executor:
@@ -869,7 +942,8 @@ def run_full_history_preflight(
 
     for release_date in sorted(pdf_dates):
         page_record = page_by_date[release_date]
-        slug = release_date.replace("-", "")
+        archive_url_date = str(page_record.get("archive_url_date") or release_date)
+        slug = archive_url_date.replace("-", "")
         pdf_url = f"{BASE_URL}/{slug}/h41.pdf"
         try:
             pdf_response = fetcher(pdf_url, 25)
@@ -883,6 +957,7 @@ def run_full_history_preflight(
             )
             pdf_crosschecks.append({
                 "release_date": release_date,
+                "archive_url_date": archive_url_date,
                 "archive_pdf_url": pdf_url,
                 "pdf_sha256": hashlib.sha256(pdf_response.body).hexdigest(),
                 "pdf_bytes": len(pdf_response.body),
@@ -926,7 +1001,7 @@ def run_full_history_preflight(
         "execution_status": execution_status,
         "source_acceptance": "NOT_ACCEPTED",
         "source_acceptance_reasons": [
-            "When the Federal Reserve archive index exposes no machine-readable release links, the ALFRED historical release calendar is queried with its explicit y=YYYY selector and paginated through every reported 50-row page. Each calendar year is checked for out-of-year dates, and partial-year bounds are applied locally. ALFRED dates remain a secondary index: every event is reconciled to an official Federal Reserve dated page, with any forward shift after an HTTP 404 recorded. This establishes current archive-page coverage only, not immutable first-publication vintages or a historical revision log.",
+            "When the Federal Reserve archive index exposes no machine-readable release links, the ALFRED historical release calendar is queried with its explicit y=YYYY selector and paginated through every reported 50-row page. Each calendar year is checked for out-of-year dates, and partial-year bounds are applied locally. ALFRED dates remain a secondary index. Reconciliation separates the calendar event date, archive URL slug, effective release date and any later page-header revision date; it tests a previous-day archive slug before forward-delay candidates and uses the actual archive slug for PDF crosschecks. This establishes current archive-page coverage only, not immutable first-publication vintages or a historical revision log.",
             "H.4.1 Table 1 values are weekly averages of daily figures, not end-of-week point-in-time balances.",
             "Most historical release pages do not print an explicit clock time; a conservative next-business-session rule still needs a complete market-calendar and availability review.",
             "SOFR target-vintage, calendar alignment and incremental forecasting novelty remain separate acceptance gates.",
@@ -967,11 +1042,22 @@ def run_full_history_preflight(
                 (int(item.get("calendar_to_release_shift_days", 0)) for item in release_pages),
                 default=0,
             ),
+            "calendar_archive_url_offset_count": sum(
+                1 for item in release_pages if item.get("calendar_event_date")
+                and int(item.get("archive_url_date_offset_days", 0)) != 0
+            ),
+            "max_abs_calendar_to_archive_url_offset_days": max(
+                (abs(int(item.get("archive_url_date_offset_days", 0))) for item in release_pages if item.get("calendar_event_date")),
+                default=0,
+            ),
             "calendar_date_mappings": [
                 {
                     "calendar_event_date": item["calendar_event_date"],
                     "official_release_date": item["release_date"],
-                    "shift_days": item["calendar_to_release_shift_days"],
+                    "archive_url_date": item["archive_url_date"],
+                    "release_shift_days": item["calendar_to_release_shift_days"],
+                    "archive_url_date_offset_days": item["archive_url_date_offset_days"],
+                    "archive_url_to_release_date_offset_days": item["archive_url_to_release_date_offset_days"],
                     "resolution_method": item["calendar_resolution_method"],
                 }
                 for item in release_pages if item.get("calendar_event_date")
@@ -997,7 +1083,7 @@ def run_full_history_preflight(
             "Only parsed fields, hashes and response metadata are persisted; raw source HTML and PDF bytes are not committed.",
             "PDF crosschecks cover the first and last dated release in each year plus the existing historical/schema-transition anchors, not every PDF.",
             "Current archive objects and their hashes do not establish when each historical release first became publicly available or whether it was later revised.",
-            "ALFRED calendar requests are partitioned by calendar year and each response is checked against its selected year; an ALFRED event date may differ from the official Federal Reserve archive date, so every event is reconciled to a dated page and the mapping is persisted. This still does not establish first-publication availability.",
+            "ALFRED calendar requests are partitioned by calendar year and each response is checked against its selected year. The audit separately records the calendar event date, archive URL slug, effective release date and any later page-header revision date; previous-day archive slugs are tested before forward-delay candidates, and PDF crosschecks use the actual archive URL slug. This still does not establish first-publication availability.",
             "Successful full-history parsing does not by itself establish the feature's point-in-time availability or the target series' vintage.",
         ],
     }
