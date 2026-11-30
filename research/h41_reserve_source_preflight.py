@@ -219,10 +219,10 @@ def fetch_fred_release_dates(
 ) -> dict[str, object]:
     """Use FRED only as a year-partitioned secondary date-discovery index.
 
-    FRED's calendar response is capped at 100 events. A single multi-year query
-    can therefore silently omit older history while still reporting a complete
-    two-page result. Partition by calendar year and reject any out-of-window
-    response so that this cap cannot masquerade as full historical coverage.
+    FRED's calendar page uses a year selector (y=YYYY) and paginated 50-row
+    results. Its vs/ve date-window parameters are ignored. Query each calendar
+    year, paginate until the reported total is exhausted, reject events outside
+    the selected year, then apply the requested partial-year bounds locally.
     """
     fetcher = fetcher or fetch_url
     start = date.fromisoformat(start_date)
@@ -243,7 +243,7 @@ def fetch_fred_release_dates(
         for page_number in range(1, max_pages + 1):
             url = (
                 f"{FRED_CALENDAR_URL}?ob=rd&od=asc&pageID={page_number}&rid=20"
-                f"&view=week&y={window_start.year}"
+                f"&y={window_start.year}"
             )
             response = fetcher(url, 25)
             if response.status != 200 or not response.body:
