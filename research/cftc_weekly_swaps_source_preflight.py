@@ -1,0 +1,282 @@
+#!/usr/bin/env python3
+"""Bounded, metadata-only feasibility screen for the CFTC Weekly Swaps Report archive."""
+from __future__ import annotations
+import argparse, hashlib, io, json, re, time
+from collections import Counter
+from datetime import date, datetime, timedelta, timezone
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.parse import urljoin, urlparse
+from urllib.request import Request, urlopen
+from openpyxl import load_workbook
+
+SOURCE_SCREEN_ID = "QFR-SOURCE-CFTC-WEEKLY-SWAPS-2026-12-01"
+ARCHIVE_URL = "https://www.cftc.gov/MarketReports/SwapsReports/Archive/index.htm"
+DICTIONARY_URL = "https://www.cftc.gov/MarketReports/SwapsReports/DataDictionary/index.htm"
+NOTES_URL = "https://www.cftc.gov/MarketReports/SwapsReports/ExplanatoryNotes/index.htm"
+USER_AGENT = "QFR-public-research/1.0 (https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH)"
+MAX_ARCHIVE_BYTES = 8_000_000
+MAX_WORKBOOK_BYTES = 25_000_000
+TIMEOUT_SECONDS = 40
+SAMPLE_TARGETS = ("2014-12-03", "2016-01-06", "2018-07-05", "2018-10-17", "2022-01-03", "2024-01-01")
+EXPECTED_TERMS = ("gross notional", "dollar volume", "ticket volume", "cleared", "uncleared", "interest rate", "credit", "fx")
+
+
+class ArchiveLinkParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.hrefs = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() == "a":
+            href = dict(attrs).get("href")
+            if href:
+                self.hrefs.append(href)
+
+
+def fetch_bytes(url, *, max_bytes=MAX_ARCHIVE_BYTES):
+    request = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,*/*"})
+    for attempt in range(3):
+        try:
+            with urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+                body = response.read(max_bytes + 1)
+                if len(body) > max_bytes:
+                    raise RuntimeError(f"response exceeds {max_bytes} byte limit: {url}")
+                headers = {str(k).lower(): str(v) for k, v in response.headers.items()}
+                return int(response.status), body, response.geturl(), headers
+        except HTTPError as exc:
+            body = exc.read(max_bytes + 1)[:max_bytes]
+            if exc.code >= 500 and attempt < 2:
+                time.sleep(attempt + 1)
+                continue
+            return int(exc.code), body, exc.geturl(), {str(k).lower(): str(v) for k, v in exc.headers.items()}
+        except URLError as exc:
+            if attempt < 2:
+                time.sleep(attempt + 1)
+                continue
+            raise RuntimeError(f"network error for {url}: {exc}") from exc
+    raise RuntimeError(f"bounded retries exhausted for {url}")
+
+
+def parse_archive_links(html, archive_url=ARCHIVE_URL):
+    parser = ArchiveLinkParser()
+    parser.feed(html)
+    links, duplicate_dates = {}, []
+    rejected_hosts = invalid_dates = 0
+    for href in parser.hrefs:
+        absolute = urljoin(archive_url, href)
+        parsed = urlparse(absolute)
+        if parsed.hostname not in {"www.cftc.gov", "cftc.gov"}:
+            rejected_hosts += 1
+            continue
+        match = re.search(r"CFTC_Swaps_Report_(\d{2})_(\d{2})_(\d{4})\.xlsx$", parsed.path, flags=re.IGNORECASE)
+        if not match:
+            continue
+        try:
+            report_date = date(int(match.group(3)), int(match.group(1)), int(match.group(2))).isoformat()
+        except ValueError:
+            invalid_dates += 1
+            continue
+        if report_date in links:
+            if links[report_date] != absolute:
+                duplicate_dates.append(report_date)
+            continue
+        links[report_date] = absolute
+    return dict(sorted(links.items())), {
+        "anchor_count": len(parser.hrefs),
+        "unique_report_dates": len(links),
+        "duplicate_date_conflicts": sorted(set(duplicate_dates)),
+        "rejected_non_cftc_hosts": rejected_hosts,
+        "invalid_filename_dates": invalid_dates,
+    }
+
+
+def select_sample_reports(links, targets=SAMPLE_TARGETS):
+    available = sorted(date.fromisoformat(value) for value in links)
+    if not available:
+        return []
+    chosen = {}
+    for target_text in targets:
+        target = date.fromisoformat(target_text)
+        candidate = min(available, key=lambda value: (abs((value - target).days), value))
+        if abs((candidate - target).days) <= 21:
+            key = candidate.isoformat()
+            chosen[key] = {"publication_date": key, "url": links[key], "requested_anchor": target_text}
+    latest = available[-1].isoformat()
+    earliest_post_2018 = next((value.isoformat() for value in available if value >= date(2018, 10, 17)), None)
+    for value, anchor in ((latest, "latest_available"), (earliest_post_2018, "post_2018_fx_regime_start")):
+        if value:
+            chosen.setdefault(value, {"publication_date": value, "url": links[value], "requested_anchor": anchor})
+    return [chosen[key] for key in sorted(chosen)]
+
+
+def summarize_workbook(raw, publication_date, url):
+    if not raw.startswith(b"PK"):
+        raise ValueError(f"download is not an XLSX/ZIP payload for {publication_date}")
+    workbook = load_workbook(io.BytesIO(raw), read_only=True, data_only=True)
+    sheet_summaries, text_parts, date_values = [], [], []
+    for sheet in workbook.worksheets:
+        nonempty_cells = nonempty_rows = 0
+        top_text = []
+        scan_rows, scan_columns = min(sheet.max_row or 0, 10000), min(sheet.max_column or 0, 60)
+        for row_index, row in enumerate(sheet.iter_rows(max_row=scan_rows, max_col=scan_columns), start=1):
+            row_nonempty = False
+            for cell in row:
+                value = cell.value
+                if value is None:
+                    continue
+                row_nonempty = True
+                nonempty_cells += 1
+                if isinstance(value, datetime):
+                    date_values.append(value.date().isoformat())
+                elif isinstance(value, date):
+                    date_values.append(value.isoformat())
+                elif isinstance(value, str):
+                    cleaned = re.sub(r"\s+", " ", value).strip()
+                    if cleaned:
+                        text_parts.append(cleaned)
+                        if row_index <= 20 and len(top_text) < 40:
+                            top_text.append(cleaned[:120])
+            if row_nonempty:
+                nonempty_rows += 1
+        sheet_summaries.append({
+            "name": sheet.title, "max_row": sheet.max_row, "max_column": sheet.max_column,
+            "scan_truncated": (sheet.max_row or 0) > 10000 or (sheet.max_column or 0) > 60,
+            "nonempty_rows_scanned": nonempty_rows, "nonempty_cells_scanned": nonempty_cells,
+            "top_text": top_text,
+        })
+    workbook.close()
+    all_text = " ".join(text_parts).lower()
+    terms_found = [term for term in EXPECTED_TERMS if term in all_text]
+    publication = date.fromisoformat(publication_date)
+    return {
+        "publication_date": publication_date,
+        "expected_reporting_period_week_ending_under_normal_schedule": (publication - timedelta(days=17)).isoformat(),
+        "url": url, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(),
+        "sheet_count": len(sheet_summaries), "sheets": sheet_summaries,
+        "expected_terms_found": terms_found,
+        "expected_terms_missing": [term for term in EXPECTED_TERMS if term not in terms_found],
+        "workbook_date_cells": {"count": len(date_values), "minimum": min(date_values) if date_values else None, "maximum": max(date_values) if date_values else None},
+    }
+
+
+def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
+    now = retrieved_at or datetime.now(timezone.utc)
+    result = {
+        "source_screen_id": SOURCE_SCREEN_ID,
+        "retrieved_at_utc": now.astimezone(timezone.utc).isoformat(timespec="seconds"),
+        "provenance": provenance or {},
+        "execution_status": "COMPLETED", "source_acceptance": "NOT_ACCEPTED",
+        "archive_url": ARCHIVE_URL,
+        "documentation_urls": {"data_dictionary": DICTIONARY_URL, "explanatory_notes": NOTES_URL},
+        "source_semantics": {
+            "publication_schedule": "Monday 15:30 America/New_York unless otherwise noted; federal holidays may delay releases.",
+            "reporting_period": "Week ending Friday two and a half weeks before the Monday publication date.",
+            "gross_notional": "Market-facing active swaps outstanding at the end of the reporting period.",
+            "transaction_volume": "New market-facing trade events reported during the one-week reporting period.",
+            "cleared_counting": "Cleared transactions count one of the two post-clearing swaps.",
+            "participant_types": "Registered swap dealers/major swap participants versus Others; the current registration list is used and prior editions are not retroactively updated for new registrations.",
+            "coverage": "Data from currently active CFTC-registered SDRs; coverage can change as SDR participation changes.",
+        },
+        "archive": {}, "documentation": {}, "sample_reports": [],
+        "limitations": [
+            "The 2.5-week reporting-period lag makes the signal materially stale at publication; any hypothesis must use publication date as the information time and forecast only after publication.",
+            "The archive stores previous publication files, but the source's full revision/immutability policy has not been independently established.",
+            "Historical methodology breaks require regime-aware feature construction: 2015-10-28 asset-class coverage changes; 2018-06-27 interest-rate-swap tenor methodology change; 2018-10-17 FX swaps added.",
+            "The CFTC report covers market-facing swaps reported to participating SDRs, not the entire global OTC swaps market.",
+            "The current archive's latest publication may lag the expected weekly schedule; this screen records the observed date without assuming the reason.",
+            "No target-market data, model, backtest, or trading strategy is evaluated by this source-only screen.",
+        ],
+        "acceptance_checks": {}, "errors": [],
+    }
+    try:
+        status, archive_raw, final_url, headers = fetcher(ARCHIVE_URL, max_bytes=MAX_ARCHIVE_BYTES)
+        if status != 200 or not archive_raw:
+            raise RuntimeError(f"CFTC archive HTTP {status} or empty response")
+        links, link_stats = parse_archive_links(archive_raw.decode("utf-8", errors="replace"), final_url)
+        if len(links) < 100:
+            raise RuntimeError(f"unexpectedly small archive link set: {len(links)}")
+        archive_dates = [date.fromisoformat(value) for value in links]
+        latest = archive_dates[-1]
+        year_counts = Counter(value.year for value in archive_dates)
+        result["archive"] = {
+            "http_status": status, "final_url": final_url, "content_type": headers.get("content-type"),
+            "bytes": len(archive_raw), "sha256": hashlib.sha256(archive_raw).hexdigest(),
+            "first_publication_date": min(links), "latest_publication_date": max(links),
+            "latest_publication_age_days": (now.date() - latest).days,
+            "report_file_count": len(links),
+            "report_files_by_year": {str(key): year_counts[key] for key in sorted(year_counts)},
+            "post_2018_10_17_report_count": sum(value >= "2018-10-17" for value in links),
+            "maximum_gap_days": max(((right - left).days for left, right in zip(archive_dates, archive_dates[1:])), default=0),
+            **link_stats,
+        }
+        result["acceptance_checks"].update({
+            "archive_http_200": True,
+            "archive_has_at_least_100_reports": len(links) >= 100,
+            "archive_has_post_2018_reports": any(value >= "2018-10-17" for value in links),
+        })
+        for label, doc_url in (("data_dictionary", DICTIONARY_URL), ("explanatory_notes", NOTES_URL)):
+            doc_status, doc_raw, doc_final_url, doc_headers = fetcher(doc_url, max_bytes=MAX_ARCHIVE_BYTES)
+            if doc_status != 200 or not doc_raw:
+                raise RuntimeError(f"CFTC {label} HTTP {doc_status} or empty response")
+            result["documentation"][label] = {
+                "http_status": doc_status, "final_url": doc_final_url,
+                "content_type": doc_headers.get("content-type"), "bytes": len(doc_raw),
+                "sha256": hashlib.sha256(doc_raw).hexdigest(),
+            }
+        samples = select_sample_reports(links)
+        if len(samples) < 5:
+            raise RuntimeError(f"fewer than five representative archived reports selected: {len(samples)}")
+        for sample in samples:
+            report_status, report_raw, report_final_url, report_headers = fetcher(sample["url"], max_bytes=MAX_WORKBOOK_BYTES)
+            if report_status != 200:
+                raise RuntimeError(f"archived workbook HTTP {report_status} for {sample['publication_date']}")
+            summary = summarize_workbook(report_raw, sample["publication_date"], report_final_url)
+            summary["content_type"] = report_headers.get("content-type")
+            summary["requested_anchor"] = sample["requested_anchor"]
+            result["sample_reports"].append(summary)
+        result["acceptance_checks"].update({
+            "documentation_pages_http_200": len(result["documentation"]) == 2,
+            "at_least_five_archived_workbooks_parsed": len(result["sample_reports"]) >= 5,
+            "all_sample_workbooks_have_sheets": all(item["sheet_count"] > 0 for item in result["sample_reports"]),
+            "all_sample_workbooks_have_expected_terms": all(len(item["expected_terms_found"]) >= 5 for item in result["sample_reports"]),
+            "archive_date_keys_unique": not result["archive"]["duplicate_date_conflicts"],
+        })
+        result["source_acceptance"] = "NOT_ACCEPTED"
+    except Exception as exc:
+        result["execution_status"] = "ERROR"
+        result["source_acceptance"] = "NOT_ACCEPTED"
+        result["errors"].append(f"{type(exc).__name__}: {exc}")
+    return result
+
+
+def execution_exit_code(result):
+    return 0 if result.get("execution_status") == "COMPLETED" else 1
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--source-sha", required=True)
+    parser.add_argument("--source-comment-id", required=True)
+    parser.add_argument("--source-control-pr", required=True)
+    parser.add_argument("--source-actor", required=True)
+    args = parser.parse_args()
+    provenance = {
+        "source_sha": args.source_sha, "source_comment_id": args.source_comment_id,
+        "source_control_pr": args.source_control_pr, "source_actor": args.source_actor,
+    }
+    result = run_preflight(provenance=provenance)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(json.dumps({
+        "execution_status": result["execution_status"], "source_acceptance": result["source_acceptance"],
+        "report_file_count": result.get("archive", {}).get("report_file_count"),
+        "sample_count": len(result.get("sample_reports", [])), "errors": result["errors"],
+    }, sort_keys=True))
+    return execution_exit_code(result)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

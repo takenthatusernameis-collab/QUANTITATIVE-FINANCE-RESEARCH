@@ -66,6 +66,35 @@ class ControlDispatchContractTests(unittest.TestCase):
         self.assertNotIn('--github-sha "$GITHUB_SHA"', workflow)
         self.assertIn('test "$SOURCE_SHA" = "$CHECKED_OUT_SHA"', workflow)
 
+
+    def test_cftc_swaps_target_receives_only_declared_provenance_inputs(self):
+        branch = workflow_branch(self.text, "cftc-weekly-swaps-source-preflight.yml")
+        self.assertIn("source_comment_id:$comment_id", branch)
+        self.assertIn("source_control_pr:$control_pr", branch)
+        self.assertIn("source_actor:$actor", branch)
+        self.assertIn("source_sha:$source_sha", branch)
+        self.assertNotIn("full_history", branch)
+
+    def test_cftc_swaps_command_is_exactly_allowlisted_to_its_target(self):
+        self.assertIn("github.event.comment.body == '/qfr-preflight-cftc-weekly-swaps-source'", self.text)
+        self.assertIn('/qfr-preflight-cftc-weekly-swaps-source)', self.text)
+        self.assertIn('workflow_id="cftc-weekly-swaps-source-preflight.yml"', self.text)
+
+    def test_cftc_swaps_dispatch_is_cross_comment_idempotent_by_source_sha(self):
+        self.assertIn('Equivalent CFTC Weekly Swaps source preflight already exists', self.text)
+        workflow = (ROOT / ".github" / "workflows" / "cftc-weekly-swaps-source-preflight.yml").read_text(encoding="utf-8")
+        self.assertIn("run-name: CFTC Weekly Swaps source preflight / __INPUT_SOURCE_SHA__", workflow)
+        self.assertIn("actions/workflows/$workflow_id/runs?event=workflow_dispatch&per_page=100", self.text)
+
+    def test_cftc_swaps_target_checks_out_the_exact_dispatched_commit(self):
+        workflow = (ROOT / ".github" / "workflows" / "cftc-weekly-swaps-source-preflight.yml").read_text(encoding="utf-8")
+        self.assertEqual(workflow.count("ref: __INPUT_SOURCE_SHA__"), 2)
+        self.assertIn('CHECKED_OUT_SHA="$(git rev-parse HEAD)"', workflow)
+        self.assertIn('test "$CHECKED_OUT_SHA" = "$SOURCE_SHA"', workflow)
+        self.assertIn('--source-sha "$SOURCE_SHA"', workflow)
+        self.assertNotIn("push:", workflow)
+        self.assertNotIn("schedule:", workflow)
+
     def test_admission_guard_uses_pinned_runner(self):
         workflow = (ROOT / ".github" / "workflows" / "research-admission-guard.yml").read_text(encoding="utf-8")
         self.assertIn("runs-on: ubuntu-22.04", workflow)
