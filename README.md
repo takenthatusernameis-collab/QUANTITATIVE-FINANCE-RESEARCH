@@ -1,4 +1,4 @@
-COMMIT TO REPOSITORY THE PENDING TASK
+CONTINUE THE RESEARCH FACTORY WAKE-UP CONTRACT
 
 # Quantitative Finance Research Factory — Wake-up Contract
 
@@ -155,6 +155,7 @@ The active implementation is `research/admission_guard.py`, invoked by `.github/
 | `/qfr-probe-h41-alfred-initial-release` | `h41-alfred-initial-release-preflight.yml` | Selects every available ALFRED vintage date, parses the live `period_start_date` schema, normalizes units by ALFRED Release Date, and records conservative later-of-official/ALFRED availability against all 465 pinned H.4.1 observations; metadata-only, no model or backtest |
 | `/qfr-preflight-cftc-weekly-swaps-source` | `cftc-weekly-swaps-source-preflight.yml` | Bounded read-only CFTC Weekly Swaps archive/XLSX schedule, release-date, reporting-period and schema screen; metadata-only; no model or backtest |
 | `/qfr-preflight-eia-ngs-regional-storage-source` | `eia-ngs-regional-storage-source-preflight.yml` | Extends the bounded EIA weekly-storage source audit with an ALFRED DHHNGSP Initial Release Only target-vintage download, strict post-event five-return window reconstruction and date-level reconciliation; ZIP stays in the workflow artifact, metadata-only manifest is persisted, no model or backtest |
+| `/qfr-preflight-dol-state-iur-source` | `dol-state-iur-source-preflight.yml` | Four cross-era official DOL weekly-claims PDF anchors; verifies 8:30 a.m. Eastern release timestamps, ETA-539 state-of-residence IUR table, observation weeks and state coverage; metadata-only, no model or backtest |
 
 The Tri-Party/GCF target is a structural source screen only: even a successful download and workbook parse must remain `source_acceptance=NOT_ACCEPTED` until the reporting break, field semantics, release timing, revision/vintage status and target alignment are independently reviewed.
 
@@ -246,9 +247,11 @@ Report RESEARCH OUTPUT; HYPOTHESES/RANKING; DAILY KPI; CHANGED (files and commit
 
 **Latest CFTC Weekly Swaps source screen (2026-11-30):** [Final preflight manifest](reports/generated/cftc-weekly-swaps-source-preflight/46530754862/preflight.json). Execution completed, but `source_acceptance=NOT_ACCEPTED`; no hypothesis was admitted and no backtest was run. The XLSX parser matched 678 workbooks (2012-12-05–2026-11-30), but the official archive also lists earlier proposed-version publications not represented in that matched inventory. Of 13 representative workbooks, 12 matched their internal Release Date and schedule-derived Reporting Period As Of; the earliest matched 2012 workbook lacked both fields. The archive contains proposed/current versions and later methodology breaks (2015-10-28, 2018-06-27, 2018-10-17); the reporting period is about 2.5 weeks stale at publication, and archive-wide revision/first-publication policy remains unverified. The corrected Wednesday-to-Monday schedule logic passed [admission guard #46530671472](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46530671472), and the final preflight plus evidence persistence passed [run #46530754862](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46530754862). No registry change or new hypothesis was warranted; the 2026-11-30 daily backtest KPI was already met by [OFR run #46330294220](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46330294220). See [full session report](reports/sessions/2026-11-30/2026-11-30T225000Z_session-cftc-weekly-swaps-source-vintage-audit.md).
 
-**Latest session record (2026-12-01):** [EIA regional-flow / NYMEX futures-volatility disposition](reports/sessions/2026-12-01/2026-12-01T081930Z_session-eia-regional-flow-futures-volatility-disposition.md).
+**Previous session record (2026-12-01):** [EIA regional-flow / NYMEX futures-volatility disposition](reports/sessions/2026-12-01/2026-12-01T081930Z_session-eia-regional-flow-futures-volatility-disposition.md).
 
-## Latest source-screen lead — 2026-12-01
+**Latest session record (2026-12-01T13:25:06Z):** [DOL state-IUR first-release source screen](reports/sessions/2026-12-01/2026-12-01T132506Z_session-dol-state-iur-source-screen.md).
+
+## Previous source-screen lead — EIA regional storage — 2026-12-01
 
 **IDEA — NOT ADMITTED:** cross-region dispersion in first-release weekly natural-gas storage shocks may predict next-five-daily-observation Henry Hub spot-price realized variance beyond national storage surprise and recent realized variance. This remains a source-screen candidate only; no preregistration, hypothesis timebox, model or backtest has been admitted.
 
@@ -304,3 +307,12 @@ The README entrypoint's pending-task instruction was applied to the explicitly i
 The restoration was committed atomically at [`0cc998e503a776a8a0a8e4f5237dd3092a30cbea`](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/0cc998e503a776a8a0a8e4f5237dd3092a30cbea). All **19 selector regression tests** were included in the repository-wide admission-guard test discovery; [run #46647197050](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46647197050) completed successfully on that exact commit.
 
 No quantitative hypothesis was admitted and no empirical backtest was run. The 2026-12-01 daily real-data backtest minimum had already been met by the distinct H.4.1 experiment [#46545607461](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46545607461). No active research or bounded engineering task remains after this restoration. See the [session report](reports/sessions/2026-12-01/2026-12-01T123333Z_session-decision-hierarchy-restoration.md).
+
+
+## 2026-12-01 — DOL state-IUR first-release source screen
+
+A new source-only candidate is being screened: cross-state dispersion in first-release ETA-539 insured-unemployment rates may add information about next-five-session realized equity–Treasury correlation. This is distinct in source, geography and target from the unadmitted JOLTS cross-industry layoffs/quits idea, but adjacent literature means novelty is not assumed. The candidate remains IDEA — NOT ADMITTED; no model, hypothesis timebox or backtest is authorized.
+
+The official [DOL weekly claims archive](https://oui.doleta.gov/unemploy/claims_arch.asp) states that prior releases are available through its archive tool and that releases are normally Thursday at 8:30 a.m. Eastern, with federal-holiday exceptions. Four cross-era PDFs were identified: [2015-07-02](https://oui.doleta.gov/press/2015/070215.pdf), [2020-01-02](https://oui.doleta.gov/press/2020/010220.pdf), [2025-01-02](https://oui.doleta.gov/press/2025/010225.pdf) and [2026-11-25](https://oui.doleta.gov/press/2026/112526.pdf). The relevant source is the ETA-539 state-of-residence table and its STATE (%) insured-unemployment-rate field, not the ETA-538 advance state-liable claims table. The release PDFs explain that ETA-539 follows the advance report and reflects state of residence; the table's over-the-week change columns include revisions, so only the current first-published value should be used.
+
+A LOW, two-cycle source-preflight task is active: [DOL-STATE-IUR-ARCHIVE-PREFLIGHT](tasks/DOL-STATE-IUR-ARCHIVE-PREFLIGHT.md). It starts 2026-12-01T13:25:06Z, has an implementation deadline of 2026-12-02T13:25:06Z and a hard source-feasibility conclusion deadline of 2026-12-03T13:25:06Z. The four-PDF sample workflow is only SAMPLE_ONLY; full archive coverage, state missingness, first-release policy, market-target acceptance and strict post-release alignment remain outstanding. See the [session report](reports/sessions/2026-12-01/2026-12-01T132506Z_session-dol-state-iur-source-screen.md).
