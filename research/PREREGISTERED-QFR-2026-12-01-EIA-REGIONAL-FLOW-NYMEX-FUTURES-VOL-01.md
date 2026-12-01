@@ -104,7 +104,7 @@ Baseline OLS predictors:
 - mean log realized variance over the previous 13 eligible windows;
 - signed aggregate first-release flow rate N(t);
 - absolute aggregate first-release flow rate |N(t)|;
-- month-of-year fixed effects;
+- month-of-year fixed effects based on the Thursday WNGSR release month;
 - 2018-sample regime indicator.
 
 Augmented model: the identical baseline plus standardized regional flow dispersion D(t). Standardize continuous predictors using training-sample means and standard deviations only. Use no model selection or hyperparameter tuning.
