@@ -1,6 +1,6 @@
 # Active source and research task queue
 
-Last updated: 2026-12-01T070045Z
+Last updated: 2026-12-01T07:00:45Z
 
 This queue contains bounded source/engineering tasks only. It does not admit a quantitative hypothesis, start a hypothesis timebox, authorize model fitting, or authorize a backtest.
 
