@@ -10,6 +10,7 @@ import re
 from datetime import date, datetime, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
+from html.parser import HTMLParser
 
 SOURCE_SCREEN_ID = "QFR-2026-12-01-DOL-STATE-IUR-SOURCE-PREFLIGHT"
 TIMEOUT_SECONDS = 30
@@ -163,6 +164,163 @@ def inspect_release_pages(pages: list[str], sample: dict) -> dict:
     }
 
 
+
+
+class ArchiveApplicationHTMLParser(HTMLParser):
+    """Extract bounded form metadata without retaining raw page HTML."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.forms = []
+        self.links = []
+        self.script_sources = []
+        self.iframe_sources = []
+        self.current_form = None
+        self.current_select = None
+        self.current_option = None
+        self.current_anchor = None
+
+    @staticmethod
+    def _safe_attrs(attrs):
+        allowed = {"action", "method", "id", "name", "type", "value", "class", "enctype"}
+        return {key: value for key, value in attrs if key in allowed and value is not None}
+
+    def handle_starttag(self, tag, attrs):
+        attrs_dict = dict(attrs)
+        if tag == "form":
+            self.current_form = {
+                "attributes": self._safe_attrs(attrs),
+                "inputs": [],
+                "selects": [],
+                "buttons": [],
+            }
+            self.forms.append(self.current_form)
+        elif tag == "select" and self.current_form is not None:
+            self.current_select = {
+                "attributes": self._safe_attrs(attrs),
+                "options": [],
+            }
+            self.current_form["selects"].append(self.current_select)
+        elif tag == "option" and self.current_select is not None:
+            self.current_option = {
+                "value": attrs_dict.get("value"),
+                "selected": "selected" in attrs_dict,
+                "label": "",
+            }
+            self.current_select["options"].append(self.current_option)
+        elif tag == "input" and self.current_form is not None:
+            self.current_form["inputs"].append(self._safe_attrs(attrs))
+        elif tag == "button" and self.current_form is not None:
+            self.current_form["buttons"].append(self._safe_attrs(attrs))
+        elif tag == "a":
+            self.current_anchor = {"href": attrs_dict.get("href"), "text": ""}
+        elif tag == "script" and attrs_dict.get("src"):
+            self.script_sources.append(attrs_dict["src"])
+        elif tag == "iframe" and attrs_dict.get("src"):
+            self.iframe_sources.append(attrs_dict["src"])
+
+    def handle_data(self, data):
+        if self.current_option is not None:
+            self.current_option["label"] += data
+        if self.current_anchor is not None:
+            self.current_anchor["text"] += data
+
+    def handle_endtag(self, tag):
+        if tag == "option":
+            self.current_option = None
+        elif tag == "select":
+            self.current_select = None
+        elif tag == "form":
+            self.current_form = None
+        elif tag == "a":
+            if self.current_anchor is not None:
+                self.current_anchor["text"] = re.sub(r"\\s+", " ", self.current_anchor["text"]).strip()
+                if self.current_anchor["href"]:
+                    self.links.append(self.current_anchor)
+            self.current_anchor = None
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        self.handle_endtag(tag)
+
+
+def inspect_archive_application_html(html: str) -> dict:
+    parser = ArchiveApplicationHTMLParser()
+    parser.feed(html)
+    forms = []
+    for form in parser.forms[:20]:
+        selects = []
+        for select in form["selects"][:20]:
+            options = select["options"][:500]
+            selects.append({
+                "attributes": select["attributes"],
+                "option_count": len(select["options"]),
+                "options": [
+                    {
+                        "value": option["value"],
+                        "label": re.sub(r"\\s+", " ", option["label"]).strip(),
+                        "selected": option["selected"],
+                    }
+                    for option in options
+                ],
+            })
+        forms.append({
+            "attributes": form["attributes"],
+            "inputs": form["inputs"][:100],
+            "selects": selects,
+            "buttons": form["buttons"][:50],
+        })
+    lowered = normalize(html)
+    return {
+        "form_count": len(parser.forms),
+        "forms": forms,
+        "pdf_links": [
+            link for link in parser.links
+            if ".pdf" in (link["href"] or "").casefold()
+        ][:100],
+        "link_count": len(parser.links),
+        "script_sources": parser.script_sources[:50],
+        "iframe_sources": parser.iframe_sources[:20],
+        "visible_markers": {
+            "choose_weekly_report": "choose a weekly report" in lowered,
+            "year_label": "year" in lowered,
+            "news_release_label": "news release" in lowered,
+            "archive_application": "prior versions of the news release" in lowered,
+        },
+    }
+
+
+def fetch_archive_application() -> dict:
+    request = Request(
+        ARCHIVE_URL,
+        headers={
+            "User-Agent": USER_AGENT,
+            "Accept": "text/html,application/xhtml+xml",
+        },
+    )
+    with urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+        body = response.read(5_000_001)
+        status = getattr(response, "status", 200)
+        headers = dict(response.headers.items())
+        final_url = response.geturl()
+    if status != 200:
+        raise RuntimeError(f"HTTP {status} for DOL archive application")
+    if len(body) > 5_000_000:
+        raise RuntimeError("DOL archive application HTML exceeded 5 MB cap")
+    if b"<html" not in body[:4096].lower():
+        raise RuntimeError("DOL archive application did not return recognizable HTML")
+    html = body.decode("utf-8", "replace")
+    return {
+        "http_status": status,
+        "final_url": final_url,
+        "bytes": len(body),
+        "sha256": hashlib.sha256(body).hexdigest(),
+        "content_type": headers.get("Content-Type"),
+        "last_modified": headers.get("Last-Modified"),
+        "structure": inspect_archive_application_html(html),
+    }
+
+
 def fetch_pdf(url: str) -> dict:
     request = Request(
         url,
@@ -207,6 +365,7 @@ def run_preflight(provenance: dict) -> dict:
             "target_table": "ETA-539 state-of-residence insured-unemployment-rate table",
             "explicitly_excluded_table": "ETA-538 advance state-liable claims table",
         },
+        "archive_application": {"probe_status": "PENDING"},
         "samples": [],
         "reasons_not_accepted": [
             "The four anchors are a cross-era sample, not a complete 2015-2026 archive inventory.",
@@ -216,6 +375,14 @@ def run_preflight(provenance: dict) -> dict:
             "No model, hypothesis timebox, empirical backtest or strategy conclusion is authorized by this source-only preflight.",
         ],
     }
+
+    try:
+        result["archive_application"] = fetch_archive_application()
+    except Exception as exc:
+        result["archive_application"] = {
+            "probe_status": "ERROR",
+            "error": f"{type(exc).__name__}: {exc}",
+        }
 
     try:
         from pypdf import PdfReader
@@ -251,7 +418,8 @@ def run_preflight(provenance: dict) -> dict:
     result["execution_status"] = "COMPLETED"
     result["decision"] = (
         "The four cross-era official PDF samples were retrieved and structurally inspected. "
-        "They support a bounded full-archive preflight of first-release ETA-539 state IUR data, "
+        "The DOL archive application page was also screened for its form, selector and link structure. "
+        "These checks support a bounded full-archive preflight of first-release ETA-539 state IUR data, "
         "but do not establish complete archive coverage or accept a market target. "
         "The candidate remains IDEA — NOT ADMITTED."
     )

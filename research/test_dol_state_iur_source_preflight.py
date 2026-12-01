@@ -6,6 +6,7 @@ from research.dol_state_iur_source_preflight import (
     STATE_NAMES,
     execution_exit_code,
     inspect_release_pages,
+    inspect_archive_application_html,
 )
 
 
@@ -108,6 +109,40 @@ class DOLStateIURSourcePreflightTests(unittest.TestCase):
             1,
         )
 
+    def test_archive_application_parser_captures_report_and_year_selectors(self):
+        html = """
+        <html><body>
+          <form action="/unemploy/archive.asp" method="post" id="archive">
+            <input type="hidden" name="mode" value="weekly">
+            <select name="report" id="report">
+              <option value="NR">News Release</option>
+              <option value="TR">Trigger Notice</option>
+            </select>
+            <select name="year" id="year">
+              <option value="2015">2015</option>
+              <option value="2026" selected>2026</option>
+            </select>
+            <input type="submit" name="submit" value="Submit">
+          </form>
+          <script src="/scripts/archive.js"></script>
+        </body></html>
+        """
+        result = inspect_archive_application_html(html)
+        self.assertEqual(result["form_count"], 1)
+        self.assertEqual(result["forms"][0]["attributes"]["method"], "post")
+        selects = result["forms"][0]["selects"]
+        self.assertEqual([item["attributes"]["name"] for item in selects], ["report", "year"])
+        self.assertEqual(selects[0]["options"][0]["value"], "NR")
+        self.assertEqual(selects[1]["options"][1]["value"], "2026")
+        self.assertTrue(selects[1]["options"][1]["selected"])
+        self.assertEqual(result["script_sources"], ["/scripts/archive.js"])
+
+    def test_archive_application_parser_handles_pages_without_forms(self):
+        result = inspect_archive_application_html("<html><body>Archive unavailable</body></html>")
+        self.assertEqual(result["form_count"], 0)
+        self.assertEqual(result["forms"], [])
+        self.assertFalse(result["visible_markers"]["choose_weekly_report"])
+
     def test_control_bridge_and_workflow_have_fixed_provenance(self):
         from pathlib import Path
         bridge = Path(".github/workflows/chatgpt-control-pr-dispatch.yml").read_text(encoding="utf-8")
@@ -118,6 +153,10 @@ class DOLStateIURSourcePreflightTests(unittest.TestCase):
         self.assertIn('test "$SOURCE_ACTOR" = "takenthatusernameis-collab"', workflow)
         self.assertIn('test "$SOURCE_SHA" = "$GITHUB_SHA"', workflow)
         self.assertIn("source_acceptance", workflow)
+        self.assertNotIn(r"\${{", workflow)
+        self.assertIn("${{ inputs.source_comment_id }}", workflow)
+        self.assertIn("${{ inputs.source_sha }}", workflow)
+        self.assertIn("${{ github.run_id }}", workflow)
         self.assertNotIn(r"\${{", workflow)
         self.assertIn("${{ inputs.source_comment_id }}", workflow)
         self.assertIn("${{ inputs.source_sha }}", workflow)
