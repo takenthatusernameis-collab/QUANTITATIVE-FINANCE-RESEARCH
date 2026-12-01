@@ -18,7 +18,7 @@ The fixed read-only source runner was initiated through the authenticated PR #15
 | Cycle 2 source preflight | [#46744664725](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46744664725) | Completed; source NOT_ACCEPTED |
 | Final admission CI | [#46744567747](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46744567747) | 361 tests passed |
 
-The cycle-2 runner executed 11 deterministic source-preflight tests successfully. Both target runs checked out the exact source SHA and persisted metadata-only manifests. The cycle-2 manifest is the canonical evidence record; the cycle-1 manifest is retained separately.
+The cycle-2 runner executed 11 deterministic source-preflight tests successfully. Both target runs checked out the exact source SHA and persisted metadata-only manifests. The [cycle-2 manifest](../reports/generated/cftc-cleared-margin-source-preflight/46744664725/preflight.json) is the canonical evidence record; the [cycle-1 manifest](../reports/generated/cftc-cleared-margin-source-preflight/46744044327/preflight.json) is retained separately.
 
 ## CFTC source findings
 

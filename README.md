@@ -335,6 +335,8 @@ The corrected main commit [`4163964`](https://github.com/takenthatusernameis-col
 
 ## 2026-12-01 — CFTC cleared-margin candidate closed
 
+The CFTC cleared-margin source route closed after its two substantive source-feasibility cycles; the exact dispatch command and workflow are retired. The parser, tests and evidence remain for audit.
+
 **CLOSED — INCONCLUSIVE/INFEASIBLE for this exact source route.** The candidate remains IDEA — NOT ADMITTED; source acceptance is NOT_ACCEPTED. The two-cycle source-feasibility cap was used in full. This is a source/vintage/timing disposition, not a predictive-performance rejection.
 
 The authenticated PR #15 bridge dispatched two bounded read-only runner cycles:
