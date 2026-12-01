@@ -1,9 +1,9 @@
 # EIA regional storage source preflight — first-release reconstruction and spot-target replacement
 
 **Date:** 2026-12-01 (UTC)
-**Source commit:** [c7ae8635](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/c7ae8635b79cb7eb990d74caabccfe6951f96f65)
-**Final preflight:** [run 46560776323](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46560776323) — success; manifest persisted at `reports/generated/eia-ngs-regional-storage-source-preflight/46560776323/preflight.json`
-**Final admission guard:** [run 46560695856](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46560695856) — success, 255 deterministic tests
+**Source commit:** [c7ae8635](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/9b21b74c4fbc41ae2c7a616cd84bef3120b4a84c)
+**Final preflight:** [run 46561563765](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46561563765) — success; manifest persisted at `reports/generated/eia-ngs-regional-storage-source-preflight/46561563765/preflight.json`
+**Final admission guard:** [run 46561490195](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46561490195) — success, 255 deterministic tests
 **Candidate:** `QFR-2026-12-01-EIA-REGIONAL-STORAGE-SHOCK-GAS-SPOT-VOL-01`
 **Disposition:** IDEA / NOT ADMITTED. Source-only work; no preregistration, timebox, model or backtest.
 
@@ -41,7 +41,7 @@ Sources: [EIA 2018 sample transition](https://ir.eia.gov/ngs/samplechanges2018.h
 
 ## Henry Hub spot target audit
 
-The live EIA daily Henry Hub spot page parsed **7,505 observations** from 1997-01-07 through 2026-11-24, with zero duplicate dates and zero nonpositive values. EIA's definitions identify Refinitiv (LSEG) as the spot-price source.
+The live EIA daily Henry Hub spot page parsed **7,505 observations** from 1997-01-07 through 2026-11-24, with zero duplicate dates and zero nonpositive values. EIA defines spot as a one-time open-market transaction for immediate delivery and identifies Refinitiv (LSEG) as the source; it does not specify the daily assessment cutoff in the definitions page.
 
 The provisional target uses the release-date price as a baseline, followed by the next five weekday observations (Friday through the following Thursday), producing five squared log changes. This avoids treating an uncertain same-day spot observation as a predictor and keeps the target strictly outcome-only. It is a target-alignment hypothesis, not a verified Refinitiv timestamp convention.
 
@@ -64,7 +64,7 @@ The official EIA Contract 1/2/3 pages support a synthetic 45-calendar-day consta
 
 ## Source acceptance and research decision
 
-All 18 structural/source acceptance checks in the completed preflight are true. This means the bounded parser, workbook reconstruction, target-window construction and documentation checks completed; it does **not** mean the candidate passed the remaining research gates.
+All 20 structural/source acceptance checks in the completed preflight are true, including explicit checks for EIA's spot-price definition and Refinitiv source attribution. This means the bounded parser, workbook reconstruction, target-window construction and documentation checks completed; it does **not** mean the candidate passed the remaining research gates.
 
 The candidate remains **NOT ACCEPTED / NOT ADMITTED** for four reasons:
 
@@ -85,7 +85,7 @@ The new code adds:
 - Regression coverage for original-value selection, duplicate/gap rejection, transition labels, next-session alignment and incomplete-window rejection.
 - The synthetic NYMEX target retained only as a diagnostic cross-check.
 
-The first guard attempt [46560529184](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46560529184) exposed test-fixture defects (sparse rows where a contiguous archive was required, missing explanation fields in duplicate fixtures, and an outdated 2018-transition expectation). These were corrected immediately. The subsequent [46560695856](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46560695856) passed the full 255-test deterministic suite. The authorized exact-SHA source preflight [46560776323](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46560776323) then passed both execution and evidence-persistence jobs.
+The first guard attempt [46560529184](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46560529184) exposed test-fixture defects (sparse rows where a contiguous archive was required, missing explanation fields in duplicate fixtures, and an outdated 2018-transition expectation). These were corrected immediately. The subsequent [46561490195](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46561490195) passed the full 255-test deterministic suite. The authorized exact-SHA source preflight [46561563765](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46561563765) then passed both execution and evidence-persistence jobs.
 
 ## Next bounded work
 
