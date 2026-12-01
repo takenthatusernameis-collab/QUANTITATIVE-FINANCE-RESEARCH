@@ -123,7 +123,9 @@ class EIANaturalGasSourcePreflightTests(unittest.TestCase):
         from datetime import date
         from research import eia_ngs_source_preflight as module
         weeks,dates,prices,availability=self._alfred_target_fixture()
-        csv_payload=("period_start_date,DHHNGSP,realtime_start_date\n"+"".join(
+        availability["1997-01-07"]="2014-12-17"
+        csv_payload=("period_start_date,DHHNGSP,realtime_start_date\n"
+                     "1997-01-07,3.00,2014-12-17\n"+"".join(
             f'{d},{p["value"]:.2f},{availability[d]}\n' for d,p in zip(dates,prices))).encode()
         archive=io.BytesIO()
         with zipfile.ZipFile(archive,"w",zipfile.ZIP_DEFLATED) as z:
