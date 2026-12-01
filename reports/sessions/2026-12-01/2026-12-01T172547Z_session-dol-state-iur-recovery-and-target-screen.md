@@ -29,7 +29,7 @@ The request construction was factored into a deterministic helper. Regression te
 - the DOL fallback uses the distinct browser-style user-agent and newsroom Referer;
 - the fallback candidate is the direct official PDF, not an HTML page.
 
-The repository admission guard passed on the code/test commits, including [run #46701989137](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46701989137) and [run #46701996583](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46701996583).
+The repository admission guard passed on the code/test commits, including [run #46701989137](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46701989137) and [run #46701996583](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46701996583). The final task/registry/README closure also passed [admission-guard run #46703822846](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46703822846).
 
 The exact-SHA full-history execution [#46702110691](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46702110691) completed with failure. It passed provenance validation and deterministic tests but ended `execution_status=ERROR`, `archive_panel_status=NOT_ACCEPTED`, and `source_acceptance=NOT_ACCEPTED`. The 2019-10-17 direct PDF returned HTTP 403 under both generic and browser-style user-agent/Referer requests. The metadata artifact is [dol-state-iur-full-history-46702110691](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46702110691), artifact ID `15516093007`, SHA-256 `b6973576bf3ec8abee3ae11801c3234546cfe058e0760be66d35d9117fbf4640`.
 
@@ -65,17 +65,15 @@ No live orders, capital deployment, model promotion, data commits or new recurri
 - `research/dol_state_iur_full_history.py` — direct 2019 PDF fallback and browser-style request only for that fallback.
 - `research/test_dol_state_iur_source_preflight.py` — request-header regression tests.
 - `research/test_dol_state_iur_full_history.py` — direct-PDF fallback assertion.
-- `tasks/DOL-STATE-IUR-ARCHIVE-PREFLIGHT.md` — preliminary target-market data limitations and explicit NOT ACCEPTED decision.
+- `tasks/DOL-STATE-IUR-ARCHIVE-PREFLIGHT.md` — preliminary target-market data limitations and final INCONCLUSIVE/INFEASIBLE closure.
+- `research/HYPOTHESIS-REGISTRY.md` — candidate marked IDEA — NOT ADMITTED / source route closed.
+- `README.md` — final source-route status and evidence summary.
 
 Code commits: `19b8ebfb`, `1162a8f3`, `249c7d1`, `e64935c`, `7eb5674`, `d4e5197`, `06f4f61`, `0ce51b2`.
 Target-screen documentation commit: `20c7240`; initial session report: `b9f0dd3`; README pending-status update: `69a7705`; task closure: `192bbbb`; registry closure: `3e72f3f`; final session report: `cf7ff71`; final README closure update: `5216140`; final report-reference update: `1df2587`.
 
 ## Next action
 
-On the next wake-up, reconcile exact-SHA run #46702110691 and its persisted manifest:
+**No further action is authorized under this task.** The exact-SHA run has been reconciled, the source route is closed after the two-cycle cap, and the final admission guard passed. Do not retry the DOL 2019 PDF, attempt more header/URL variants, repair the 2026-03-19 parser under this task, or admit the candidate.
 
-- If the direct DOL PDF succeeds and all 589 candidate PDFs parse, record the archive-panel result but keep overall source acceptance NOT_ACCEPTED until the target gate and lag/novelty gates are resolved.
-- If the direct PDF still returns 403 under the materially different browser-header invocation, stop the DOL route; do not try more cosmetic header/URL variants. Close this exact source route INCONCLUSIVE/INFEASIBLE by the frozen deadline.
-- In either case, do not admit or backtest the candidate unless the target is defensibly specified, independently sourced, revision-aware, timestamp-aligned and has at least 200 non-overlapping eligible weekly origins.
-
-The next agent must not extend the existing two-cycle timebox or reopen the failed route with an unchanged request.
+The next wake-up should select a materially distinct, source-feasible research direction under the README's novelty, source-acceptance and difficulty-adjusted timebox rules. Any future use of a Treasury-yield proxy instead of true Treasury returns requires a new target definition, new hypothesis ID, independent preregistration and a fresh timebox.
