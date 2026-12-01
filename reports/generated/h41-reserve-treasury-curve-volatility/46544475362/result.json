@@ -1,0 +1,15 @@
+{
+  "backtest_status": "NOT_RUN",
+  "errors": [],
+  "execution_status": "COMPLETED",
+  "hypothesis_id": "QFR-2026-12-01-H41-RESERVE-SUPPLY-TREASURY-CURVE-VOL-01",
+  "limitations": [],
+  "retrieved_at_utc": "2026-12-01T00:21:16.412903Z",
+  "run_id": "46544475362",
+  "source_acceptance": "NOT_ACCEPTED",
+  "source_commit_sha": "dcb2872ac13aefb02da1abc4d23327e66dc1b861",
+  "source_rejection_reasons": [
+    "ALFRED initial-release snapshot changed: data=8b6f51125628c7697e5854299d8613496de6fab00b170898a5ed68a679605927, README=dbfb9163da909b425f0ffb1c212ba211e4168ffebf47759c644e28af17a2f16b"
+  ],
+  "sources": {}
+}
