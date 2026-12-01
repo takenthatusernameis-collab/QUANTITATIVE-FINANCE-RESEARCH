@@ -1,4 +1,4 @@
-CONTINUE THE RESEARCH FACTORY WAKE-UP CONTRACT
+COMMIT TO REPOSITORY THE PENDING TASK
 
 # Quantitative Finance Research Factory — Wake-up Contract
 
