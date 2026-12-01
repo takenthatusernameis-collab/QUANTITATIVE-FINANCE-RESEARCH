@@ -124,7 +124,7 @@ jobs:
           name: eia-ngs-regional-storage-source-preflight-${{ github.run_id }}
           path: |
             ${{ runner.temp }}/preflight.json
-            ${{ runner.temp }}/alfred-dhhngsp-initial-release.zip
+            ${{ runner.temp }}/alfred-dhhngsp-initial-release*.zip
           if-no-files-found: warn
           retention-days: 30
 
