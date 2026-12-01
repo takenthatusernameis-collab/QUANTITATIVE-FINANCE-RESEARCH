@@ -177,6 +177,97 @@ class EIANaturalGasSourcePreflightTests(unittest.TestCase):
             "2018_sample_first_release": 1,
         })
 
+
+
+    def test_first_release_panel_uses_original_archive_values_and_labels_both_sample_transitions(self):
+        def row(day, index, east):
+            return {
+                "date": day,
+                "row_index": index,
+                "source": "EIA-912",
+                "explanation": "",
+                "values": {
+                    "east": east, "midwest": 200.0, "mountain": 50.0,
+                    "pacific": 40.0, "south_central": 150.0,
+                },
+            }
+        records = [
+            row("2015-11-06", 1, 90.0),
+            row("2015-11-13", 2, 100.0),
+            row("2018-07-13", 3, 110.0),
+            row("2018-08-31", 4, 120.0),
+            row("2018-09-07", 5, 130.0),
+            row("2024-09-20", 6, 140.0),
+            row("2024-11-08", 7, 150.0),
+            row("2024-11-15", 8, 160.0),
+        ]
+        panel = eia.build_first_release_panel(records)
+        self.assertEqual(panel["summary"]["eligible_first_release_row_count"], 7)
+        self.assertEqual(panel["records"][0]["values"]["east"], 100.0)
+        self.assertEqual(panel["summary"]["sample_regime_counts"], {
+            "2015_sample_first_release": 1,
+            "2018_transition_2015_sample_first_release": 2,
+            "2018_sample_first_release": 1,
+            "2024_transition_2018_sample_first_release": 2,
+            "2024_sample_first_release": 1,
+        })
+        self.assertEqual(len(panel["summary"]["sha256"]), 64)
+
+    def test_first_release_panel_fails_closed_on_duplicate_or_gapped_archive(self):
+        regional = {
+            "east": 100.0, "midwest": 200.0, "mountain": 50.0,
+            "pacific": 40.0, "south_central": 150.0,
+        }
+        duplicate = [
+            {"date": "2015-11-13", "row_index": 1, "source": "EIA-912", "values": regional},
+            {"date": "2015-11-13", "row_index": 2, "source": "EIA-912", "values": regional},
+        ]
+        with self.assertRaisesRegex(ValueError, "unique and contiguous"):
+            eia.build_first_release_panel(duplicate)
+        gap = [
+            {"date": "2015-11-13", "row_index": 1, "source": "EIA-912", "values": regional},
+            {"date": "2015-11-27", "row_index": 2, "source": "EIA-912", "values": regional},
+        ]
+        with self.assertRaisesRegex(ValueError, "unique and contiguous"):
+            eia.build_first_release_panel(gap)
+
+    def test_spot_target_starts_after_release_and_uses_release_day_as_baseline(self):
+        regional = {
+            "east": 100.0, "midwest": 200.0, "mountain": 50.0,
+            "pacific": 40.0, "south_central": 150.0,
+        }
+        records = [{"date": "2015-11-27", "values": regional}]
+        dates = [
+            "2015-12-03", "2015-12-04", "2015-12-07",
+            "2015-12-08", "2015-12-09", "2015-12-10",
+        ]
+        prices = [{"date": day, "value": 3.0 + index * 0.1} for index, day in enumerate(dates)]
+        result = eia.build_spot_forecast_window_audit(records, prices)
+        self.assertEqual(result["complete_forecast_window_count"], 1)
+        self.assertEqual(result["first_release_date"], "2015-12-03")
+        self.assertEqual(result["target_first_session"], "2015-12-04")
+        self.assertEqual(result["target_last_session"], "2015-12-10")
+        self.assertEqual(result["target_return_count"], 5)
+        self.assertFalse(result["target_assessment_time_verified"])
+        self.assertEqual(result["target_vintage"], "CURRENT_VINTAGE_OUTCOME_ONLY")
+
+    def test_spot_target_rejects_missing_release_baseline_or_incomplete_five_session_window(self):
+        regional = {
+            "east": 100.0, "midwest": 200.0, "mountain": 50.0,
+            "pacific": 40.0, "south_central": 150.0,
+        }
+        records = [{"date": "2015-11-27", "values": regional}]
+        incomplete = [
+            {"date": "2015-12-04", "value": 3.1},
+            {"date": "2015-12-07", "value": 3.2},
+            {"date": "2015-12-08", "value": 3.3},
+            {"date": "2015-12-09", "value": 3.4},
+            {"date": "2015-12-10", "value": 3.5},
+        ]
+        with self.assertRaisesRegex(ValueError, "no complete five-session"):
+            eia.build_spot_forecast_window_audit(records, incomplete)
+
+
     def test_parse_date_text_accepts_iso_and_month_name_forms(self):
         self.assertEqual(eia.parse_date_text("2026-11-25"), "2026-11-25")
         self.assertEqual(eia.parse_date_text("November 25, 2026"), "2026-11-25")

@@ -520,7 +520,7 @@ def build_forecast_window_audit(revision_records, futures_observations):
         prices = [price_map[day.isoformat()] for day in price_dates]
         returns = [math.log(prices[index + 1] / prices[index]) for index in range(5)]
         realized_variance = sum(value * value for value in returns)
-        sample_regime = "2015_sample_first_release" if week_ending < date(2018, 9, 7) else "2018_sample_first_release"
+        sample_regime = classify_sample_regime(week_ending)
         sample_regime_counts[sample_regime] += 1
         eligible.append({
             "week_ending": day_text,
@@ -891,6 +891,237 @@ def audit_weekly_vintages(history_records, revision_records):
     }
 
 
+
+def classify_sample_regime(week_ending):
+    day = date.fromisoformat(week_ending) if isinstance(week_ending, str) else week_ending
+    if day < date(2018, 7, 13):
+        return "2015_sample_first_release"
+    if day <= date(2018, 8, 31):
+        return "2018_transition_2015_sample_first_release"
+    if day < date(2024, 9, 20):
+        return "2018_sample_first_release"
+    if day <= date(2024, 11, 8):
+        return "2024_transition_2018_sample_first_release"
+    return "2024_sample_first_release"
+
+
+def build_first_release_panel(revision_records):
+    archive = _weekly_record_summary(revision_records)
+    if archive["duplicate_date_count"] or not archive["dates_contiguous_weekly"]:
+        raise ValueError("original-estimate archive must be unique and contiguous weekly")
+    eligible = []
+    invalid_source = []
+    missing_values = []
+    for record in sorted(revision_records, key=lambda item: item["date"]):
+        day = date.fromisoformat(record["date"])
+        if day < date.fromisoformat(FIRST_REGULAR_FIVE_REGION_WEEK_ENDING):
+            continue
+        if day.weekday() != 4:
+            raise ValueError(f"first-release archive contains a non-Friday week ending: {record['date']}")
+        if record.get("source") != "EIA-912":
+            invalid_source.append({"date": record["date"], "source": record.get("source")})
+            continue
+        values = record.get("values", {})
+        if any(
+            field not in values
+            or values[field] is None
+            or not math.isfinite(float(values[field]))
+            or float(values[field]) < 0
+            for field in REGIONAL_FEATURE_FIELDS
+        ):
+            missing_values.append(record["date"])
+            continue
+        eligible.append(record)
+    if invalid_source:
+        raise ValueError(f"original-estimate archive contains non-EIA-912 rows: {len(invalid_source)}")
+    if missing_values:
+        raise ValueError(f"original-estimate archive has missing/invalid regional values: {len(missing_values)}")
+    if not eligible:
+        raise ValueError("no regular five-region first-release rows remain after cutoff")
+    eligible_summary = _weekly_record_summary(eligible)
+    if eligible_summary["duplicate_date_count"] or not eligible_summary["dates_contiguous_weekly"]:
+        raise ValueError("eligible first-release feature panel is not unique and contiguous weekly")
+    canonical = "".join(
+        record["date"] + "," + ",".join(
+            f'{float(record["values"][field]):.12g}' for field in REGIONAL_FEATURE_FIELDS
+        ) + "\\n"
+        for record in eligible
+    ).encode()
+    regime_counts = Counter(classify_sample_regime(record["date"]) for record in eligible)
+    return {
+        "records": eligible,
+        "summary": {
+            "source": "revision_history_xls",
+            "value_semantics": "original EIA-912 estimates before published revisions",
+            "archive_row_count": archive["row_count"],
+            "archive_unique_date_count": archive["unique_date_count"],
+            "archive_duplicate_date_count": archive["duplicate_date_count"],
+            "archive_dates_contiguous_weekly": archive["dates_contiguous_weekly"],
+            "archive_first_date": archive["first_date"],
+            "archive_last_date": archive["last_date"],
+            "eligible_rows_before_first_regular_five_region_cutoff": archive["row_count"] - len(eligible),
+            "first_regular_five_region_week_ending": eligible[0]["date"],
+            "last_first_release_week_ending": eligible[-1]["date"],
+            "eligible_first_release_row_count": len(eligible),
+            "eligible_duplicate_date_count": eligible_summary["duplicate_date_count"],
+            "eligible_dates_contiguous_weekly": eligible_summary["dates_contiguous_weekly"],
+            "missing_or_invalid_regional_rows": len(missing_values),
+            "non_eia_912_rows": len(invalid_source),
+            "sample_regime_counts": dict(sorted(regime_counts.items())),
+            "regional_fields": list(REGIONAL_FEATURE_FIELDS),
+            "sha256": hashlib.sha256(canonical).hexdigest(),
+            "policy": (
+                "Use the revision workbook's original estimates, never current-history values, for first-release features. "
+                "The archive ends at its last observed date; later current-history rows without an original-estimate "
+                "vintage are excluded rather than backfilled."
+            ),
+        },
+    }
+
+
+def build_spot_forecast_window_audit(first_release_records, spot_observations):
+    price_map = {}
+    for item in spot_observations:
+        day = item["date"]
+        if day in price_map:
+            raise ValueError(f"Henry Hub spot target contains duplicate date {day}")
+        value = float(item["value"])
+        if value <= 0 or not math.isfinite(value):
+            raise ValueError(f"invalid Henry Hub spot target value on {day}")
+        price_map[day] = value
+    if not price_map:
+        raise ValueError("Henry Hub spot target is empty")
+    price_dates = sorted(date.fromisoformat(day) for day in price_map)
+    first_price_date = price_dates[0].isoformat()
+    last_price_date = price_dates[-1].isoformat()
+    records_by_date = defaultdict(list)
+    for record in first_release_records:
+        records_by_date[record["date"]].append(record)
+
+    duplicate_weeks = 0
+    missing_region_rows = 0
+    holiday_exclusions = 0
+    missing_target_windows = 0
+    outside_target_history = 0
+    eligible = []
+    regime_counts = Counter()
+    start = date.fromisoformat(FIRST_REGULAR_FIVE_REGION_WEEK_ENDING)
+    special_dates = set(SPECIAL_EIA_CLOSURES)
+
+    for week_text in sorted(records_by_date):
+        week_ending = date.fromisoformat(week_text)
+        if week_ending < start:
+            continue
+        rows = records_by_date[week_text]
+        if len(rows) != 1:
+            duplicate_weeks += 1
+            continue
+        record = rows[0]
+        if any(
+            record.get("values", {}).get(field) is None
+            for field in REGIONAL_FEATURE_FIELDS
+        ):
+            missing_region_rows += 1
+            continue
+        if week_ending.weekday() != 4:
+            missing_target_windows += 1
+            continue
+
+        release_date = week_ending + timedelta(days=6)
+        next_release_date = release_date + timedelta(days=7)
+        if next_release_date > price_dates[-1]:
+            outside_target_history += 1
+            continue
+        current_release_week = _monday_friday_window(release_date)
+        next_release_week = _monday_friday_window(next_release_date)
+        holiday_dates = set()
+        for year in {release_date.year, next_release_date.year}:
+            holiday_dates.update(us_federal_holidays(year))
+        if any(day in holiday_dates or day in special_dates for day in current_release_week + next_release_week):
+            holiday_exclusions += 1
+            continue
+
+        # The release-date spot observation is the pre-release baseline for delivery that day.
+        # The five subsequent delivery-day observations run Friday through the following Thursday.
+        baseline_key = release_date.isoformat()
+        if baseline_key not in price_map:
+            missing_target_windows += 1
+            continue
+        target_dates = [day for day in price_dates if day > release_date][:5]
+        if len(target_dates) != 5:
+            outside_target_history += 1
+            continue
+        if target_dates[-1] != next_release_date:
+            missing_target_windows += 1
+            continue
+        if any(day.weekday() >= 5 or day in holiday_dates or day in special_dates for day in target_dates):
+            holiday_exclusions += 1
+            continue
+
+        price_days = [release_date] + target_dates
+        prices = [price_map[day.isoformat()] for day in price_days]
+        returns = [math.log(prices[index + 1] / prices[index]) for index in range(5)]
+        realized_variance = sum(value * value for value in returns)
+        regime = classify_sample_regime(week_ending)
+        regime_counts[regime] += 1
+        eligible.append({
+            "week_ending": week_text,
+            "release_date": release_date.isoformat(),
+            "sample_regime": regime,
+            "target_first_session": target_dates[0].isoformat(),
+            "target_last_session": target_dates[-1].isoformat(),
+            "realized_variance": realized_variance,
+        })
+
+    if not eligible:
+        raise ValueError("no complete five-session WNGSR-to-Henry-Hub-spot target windows were found")
+    canonical = "".join(
+        f'{row["week_ending"]},{row["release_date"]},{row["realized_variance"]:.16g}\\n'
+        for row in eligible
+    ).encode()
+    transition_count = sum(
+        count for regime, count in regime_counts.items() if "transition" in regime
+    )
+    return {
+        "complete_forecast_window_count": len(eligible),
+        "sample_regime_counts": dict(sorted(regime_counts.items())),
+        "transition_window_count": transition_count,
+        "first_week_ending": eligible[0]["week_ending"],
+        "last_week_ending": eligible[-1]["week_ending"],
+        "first_release_date": eligible[0]["release_date"],
+        "last_release_date": eligible[-1]["release_date"],
+        "target_first_session": eligible[0]["target_first_session"],
+        "target_last_session": eligible[-1]["target_last_session"],
+        "target_horizon_trading_sessions": 5,
+        "target_return_count": 5,
+        "target_definition": (
+            "Sum of five squared log changes in the EIA Henry Hub daily spot-price series. "
+            "Use the Thursday release-date price as the pre-release baseline, then the next five "
+            "weekday delivery observations (Friday through the following Thursday). The exact "
+            "Refinitiv assessment clock is not pinned; this alignment is a conservative hypothesis "
+            "for an outcome-only target and must be independently confirmed before admission."
+        ),
+        "target_price_first_date": first_price_date,
+        "target_price_last_date": last_price_date,
+        "target_source": "EIA daily Henry Hub spot series; Refinitiv source per EIA definitions",
+        "target_vintage": "CURRENT_VINTAGE_OUTCOME_ONLY",
+        "target_is_executable": False,
+        "target_assessment_time_verified": False,
+        "holiday_or_special_schedule_weeks_excluded": holiday_exclusions,
+        "missing_or_incomplete_spot_target_windows_excluded": missing_target_windows,
+        "outside_target_history_rows_excluded": outside_target_history,
+        "duplicate_week_rows_excluded": duplicate_weeks,
+        "missing_regional_value_rows_excluded": missing_region_rows,
+        "forecast_window_sha256": hashlib.sha256(canonical).hexdigest(),
+        "holiday_policy": (
+            "Exclude U.S. federal holidays and the known 2018-12-05 national day of mourning in "
+            "the release week or following release week. Require the release-date baseline and all "
+            "five subsequent weekday delivery observations through the next standard Thursday."
+        ),
+        "sample_rows": eligible[:3] + eligible[-3:] if len(eligible) > 6 else eligible,
+    }
+
+
 def html_text(raw: bytes):
     text = raw.decode("utf-8", errors="replace")
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text)).strip()
@@ -946,7 +1177,13 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
     history_records = extract_weekly_records(bodies["history_xls"], "history_xls", sheet_index=0)
     revision_records = extract_weekly_records(bodies["revision_history_xls"], "revision_history_xls", sheet_index=0)
     result["vintage_reconstruction_audit"] = audit_weekly_vintages(history_records, revision_records)
-    result["spot_price_reference"] = parse_spot_prices_html(bodies["spot_prices_html"])
+    first_release = build_first_release_panel(revision_records)
+    result["first_release_panel"] = first_release["summary"]
+    spot_prices = parse_daily_price_html(bodies["spot_prices_html"], label="Henry Hub spot price")
+    result["spot_price_reference"] = {key: value for key, value in spot_prices.items() if key != "observations"}
+    result["spot_price_reference"]["source"] = "Refinitiv, per EIA definitions"
+    result["spot_price_reference"]["role"] = "outcome_only; current-vintage; non-executable"
+    result["spot_target"] = build_spot_forecast_window_audit(first_release["records"], spot_prices["observations"])
     contract_pages = {}
     contract_observations = {}
     for contract in (1, 2, 3):
@@ -989,6 +1226,7 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
         "2015_first_regular_five_region_release_mapped": "november 19, 2015" in region_transition_2015 and "week ending november 13, 2015" in region_transition_2015 and "november 16, 2015" in region_transition_2015,
         "2018_sample_transition_documented": "september 13, 2018" in sample_change_2018 and "july 13, 2018" in sample_change_2018 and "august 31, 2018" in sample_change_2018,
         "spot_price_series_present": "henry hub" in spot_series and "spot price" in spot_series,
+        "spot_price_source_documented": "spot price: refinitiv" in html_text(bodies["futures_definitions_html"]).lower(),
         "futures_close_time_documented": "2:30 p.m." in futures_definitions,
         "contract1_expiry_rule_documented": "contract 1" in futures_definitions and "three business days prior" in futures_definitions,
         "successive_contract_months_documented": "contract 2-4" in futures_definitions and "successive delivery months" in futures_definitions,
@@ -1003,6 +1241,9 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
         "revision_workbook_parsed": result["workbooks"]["revision_history_xls"].get("sheet_count", 0) > 0,
         "sampling_variability_workbook_parsed": result["workbooks"]["sampling_variability_xls"].get("sheet_count", 0) > 0,
         "spot_price_reference_parsed": result["spot_price_reference"].get("observation_count", 0) >= 100,
+        "first_release_panel_reconstructed": result["first_release_panel"].get("eligible_first_release_row_count", 0) >= 500 and result["first_release_panel"].get("eligible_duplicate_date_count") == 0 and result["first_release_panel"].get("eligible_dates_contiguous_weekly") is True,
+        "five_session_spot_target_windows_available": result["spot_target"].get("complete_forecast_window_count", 0) >= 200,
+        "spot_target_source_documented": result["documentation_checks"]["spot_price_source_documented"],
         "daily_futures_target_constructed": result["futures_target"]["constant_maturity"].get("observation_count", 0) >= 100,
         "five_session_forecast_windows_available": result["futures_target"]["forecast_window_audit"].get("complete_forecast_window_count", 0) >= 200,
         "release_schedule_documented": result["documentation_checks"]["schedule_mentions_thursday_1030_et"],
@@ -1016,12 +1257,12 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
     result["acceptance_checks"] = checks
     result["source_acceptance"] = "NOT_ACCEPTED"
     result["source_acceptance_reasons"] = [
-        "The official revisions workbook provides original estimates prior to published revisions, but this preflight compares original and current values rather than reconstructing every intermediate historical vintage. The candidate must use the original-estimate panel and must not silently substitute current-history values.",
-        "The point-in-time feature sample starts with the first regular five-region report for week ending 2015-11-13; 20 historical backfill rows plus the 2015-11-06 special-transition week are excluded. The 2018 sample regime starts with week ending 2018-09-07; the eight prior transition weeks retain first-release 2015-sample values and require a frozen regime/transition sensitivity.",
-        "The 45-calendar-day-to-delivery-start NYMEX target is a synthetic interpolation, not a directly executable contract. Its history ends 2024-04-05, and the target sample must be truncated to complete five-session windows before that cutoff.",
-        "The holiday filter is conservative but does not yet prove every historical WNGSR release timestamp; any additional weather or special-schedule exceptions must be reconciled before admission.",
-        "The daily Henry Hub spot series is not used as target because its exact assessment timestamp was not established. The futures close is documented at 2:30 p.m., after the standard 10:30 a.m. Thursday WNGSR release.",
-        "The economic novelty screen remains preliminary and must establish incremental information beyond national storage surprise, seasonality and recent futures volatility.",
+        "The revision workbook is a continuous, unique weekly archive of original estimates before published revisions from 2015-06-19 through 2026-04-10. The first-release panel now uses those original values, not current-history values. The 32 later current-history weeks have no corresponding original-estimate archive and are excluded; unpublished sub-threshold respondent resubmissions are not exposed.",
+        "The 2018 transition weeks ending 2018-07-13 through 2018-08-31 were first published on the old 2015 sample and later revised to blended estimates. The 2024 transition weeks ending 2024-09-20 through 2024-11-08 were first published on the old 2018 sample and later revised to blended estimates. Both are explicitly labeled; a frozen transition-exclusion sensitivity is required.",
+        "The primary target candidate is the EIA daily Henry Hub spot series, sourced from Refinitiv. Its provisional target uses the release-date price as a pre-release baseline and the next five weekday delivery observations (Friday through the following Thursday). The exact Refinitiv assessment clock and historical target revision policy are not pinned, so the series remains a current-vintage, outcome-only, non-executable target.",
+        "Historical WNGSR release dates are still approximated from the regular Thursday schedule. The federal-holiday and known-special-closure filter is conservative but does not reconstruct every historical weather or special-schedule exception; actual report publication dates must be reconciled before admission.",
+        "The official NYMEX comparison target is a synthetic 45-calendar-day constant-maturity interpolation, is not directly executable, and ends 2024-04-05. It produces only a shorter historical cross-check and is not the primary target.",
+        "The economic novelty screen remains preliminary and must establish incremental information beyond national storage surprise, seasonality and recent Henry Hub spot volatility.",
     ]
     return result
 
@@ -1068,6 +1309,8 @@ def main(argv=None):
         "source_acceptance": result.get("source_acceptance"),
         "current_release": result.get("current_release"),
         "spot_price_reference": result.get("spot_price_reference"),
+        "first_release_panel": result.get("first_release_panel"),
+        "spot_target": result.get("spot_target"),
         "futures_target": {key: value for key, value in result.get("futures_target", {}).items() if key != "contract_pages"},
         "acceptance_checks": result.get("acceptance_checks"),
         "error": result.get("error"),
