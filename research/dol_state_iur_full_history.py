@@ -13,14 +13,26 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.error import HTTPError
 
-from research.dol_state_iur_source_preflight import (
-    ARCHIVE_URL,
-    STATE_NAMES,
-    extract_release_metadata_from_first_page,
-    fetch_archive_application,
-    fetch_pdf,
-    normalize,
-)
+try:
+    from research.dol_state_iur_source_preflight import (
+        ARCHIVE_URL,
+        STATE_NAMES,
+        extract_release_metadata_from_first_page,
+        fetch_archive_application,
+        fetch_pdf,
+        normalize,
+    )
+except ModuleNotFoundError:
+    # Direct execution (python research/dol_state_iur_full_history.py) places
+    # the research directory, not the repository root, on sys.path.
+    from dol_state_iur_source_preflight import (
+        ARCHIVE_URL,
+        STATE_NAMES,
+        extract_release_metadata_from_first_page,
+        fetch_archive_application,
+        fetch_pdf,
+        normalize,
+    )
 
 SOURCE_SCREEN_ID = "QFR-2026-12-01-DOL-STATE-IUR-FULL-HISTORY"
 SCOPE_START = date(2015, 7, 2)
