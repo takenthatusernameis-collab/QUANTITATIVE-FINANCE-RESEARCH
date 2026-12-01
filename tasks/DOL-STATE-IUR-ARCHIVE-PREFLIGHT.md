@@ -1,0 +1,67 @@
+# DOL state-IUR first-release archive preflight
+
+- **Task ID:** DOL-STATE-IUR-ARCHIVE-PREFLIGHT
+- **Status:** ACTIVE — source feasibility only
+- **Candidate hypothesis:** QFR-2026-12-01-DOL-STATE-IUR-DISPERSION-EQUITY-BOND-CORR-01
+- **Difficulty:** LOW
+- **Start:** 2026-12-01T13:25:06Z
+- **Maximum substantive cycles:** 2
+- **Implementation deadline:** 2026-12-02T13:25:06Z
+- **Final source-feasibility conclusion deadline:** 2026-12-03T13:25:06Z
+- **Expiry rule:** If full source acceptance and a defensible target cannot be established by the conclusion deadline, close this exact route as INCONCLUSIVE/INFEASIBLE. Do not infer a performance NO-GO, extend the clock or admit a model.
+
+## Purpose
+
+Determine whether archived U.S. Department of Labor (DOL) Weekly Claims News Release PDFs provide a sufficiently complete, reproducible, point-in-time history of state-level insured unemployment rates (IUR) for a new spatial labor-stress research candidate.
+
+This is a source task only. It does not admit a hypothesis, authorize model fitting, authorize a backtest or count toward the daily empirical-backtest KPI.
+
+## Critical source distinction
+
+Use the **ETA-539 state-of-residence table** in the archived weekly release PDF. It contains state-level insured-unemployment rates under the STATE (%) field.
+
+Do **not** substitute the separate ETA-538 advance state-claims table. ETA-538 reports claims by the state liable for payment before interstate sorting; the DOL technical notes distinguish this from the following-week ETA-539 report, which reflects claimants by state of residence.
+
+For the ETA-539 panel, use only the current first-published state values in the archived PDF for that release. Do not use the prior-week or change columns as first-release observations: the release notes state that those change columns reflect revisions to prior-week state submissions.
+
+## Initial sample anchors
+
+The first sample workflow checks four official PDFs:
+
+| Release date | PDF | Initial-claims week | State-IUR week |
+|---|---|---|---|
+| 2015-07-02 | https://oui.doleta.gov/press/2015/070215.pdf | 2015-06-20 | 2015-06-13 |
+| 2020-01-02 | https://oui.doleta.gov/press/2020/010220.pdf | 2019-12-21 | 2019-12-14 |
+| 2025-01-02 | https://oui.doleta.gov/press/2025/010225.pdf | 2024-12-21 | 2024-12-14 |
+| 2026-11-25 | https://oui.doleta.gov/press/2026/112526.pdf | 2026-11-14 | 2026-11-07 |
+
+The release page states that weekly claims releases are normally published Thursday at 8:30 a.m. Eastern, with holiday exceptions. The 2026-11-25 sample is an explicit Wednesday holiday-shifted release. Each PDF's first page must independently confirm its actual date and 8:30 a.m. Eastern timestamp.
+
+## Required acceptance gates
+
+1. Reconstruct the complete official release-date inventory from the first state-IUR PDF sample (2015-07-02) through the latest available release.
+2. Verify each expected archived PDF, actual release date/time, holiday exception and missing-document count. Do not assume every Thursday URL exists.
+3. Verify that the ETA-539 state-IUR table is identifiable across all material PDF/schema eras, including the state-of-residence semantics and the observation week.
+4. Quantify state/jurisdiction coverage, missing values, estimated rows, duplicates, schema changes and any structural breaks. Do not silently fill missing states or rates.
+5. Reconstruct only first-published current-week state-IUR values from each release PDF; preserve PDF hashes and release metadata. Keep later revisions separate.
+6. Establish a defensible historical release calendar and strictly post-release target interval.
+7. Independently validate a daily equity and Treasury market target, including coverage, revisions, close timestamps, holidays and at least 200 non-overlapping eligible weekly forecasts. The candidate target is next-five-session realized equity–Treasury correlation; it is not accepted yet.
+8. Complete a novelty review against the existing JOLTS labor-dispersion idea and prior market-correlation experiments before any hypothesis admission.
+
+## Stop conditions
+
+- The initial four-PDF workflow is SAMPLE_ONLY; it cannot mark the source accepted.
+- A parser/network error is execution_status=ERROR, not source non-acceptance.
+- A completed sample with incomplete history is execution_status=COMPLETED, source_acceptance=NOT_ACCEPTED.
+- If a full archive or target gate fails, document the exact missing dimension and close this source route by the hard deadline.
+- No model, backtest, hypothesis timebox or strategy ranking is authorized by this task.
+
+## Execution
+
+- Exact control-PR command: /qfr-preflight-dol-state-iur-source
+- Workflow: .github/workflows/dol-state-iur-source-preflight.yml
+- Implementation: research/dol_state_iur_source_preflight.py
+- Deterministic tests: research/test_dol_state_iur_source_preflight.py
+- Persisted manifest: reports/generated/dol-state-iur-source-preflight/<run_id>/preflight.json
+
+The workflow downloads only four bounded PDF samples in memory. It persists a metadata-only manifest with response hashes; it does not persist the raw PDFs.
