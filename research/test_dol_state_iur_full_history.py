@@ -1,0 +1,114 @@
+import unittest
+from datetime import date
+
+from research.dol_state_iur_source_preflight import STATE_NAMES
+from research.dol_state_iur_full_history import (
+    build_release_candidates,
+    classify_release_gaps,
+    extract_week_ending,
+    infer_week_ending,
+    parse_state_iur_rows,
+)
+
+
+def synthetic_table(missing_state=None, missing_rate_state=None):
+    rows = []
+    for index, state in enumerate(STATE_NAMES):
+        if state == missing_state:
+            continue
+        values = [
+            "100", "1", "-2", "3", "4", "5000",
+            "—" if state == missing_rate_state else f"{1.0 + index / 10:.1f}",
+            "0", "0", "0", "0", "5100",
+        ]
+        marker = "*" if state == "Alabama" else ""
+        rows.append(f"{state}{marker} " + " ".join(values))
+    return "STATE (%) 2 CHANGE FROM LAST WEEK YEAR AGO " + " ".join(rows) + " US Total 1 2 3"
+
+
+class DOLStateIURFullHistoryTests(unittest.TestCase):
+    def test_extracts_all_53_current_state_rates_and_estimate_markers(self):
+        result = parse_state_iur_rows(synthetic_table())
+        self.assertEqual(result["state_jurisdictions_found"], 53)
+        self.assertEqual(result["missing_states"], [])
+        self.assertEqual(result["missing_rate_states"], [])
+        self.assertEqual(result["estimated_row_count"], 1)
+        self.assertIn("District of Columbia", result["state_iur_values"])
+        self.assertEqual(result["row_width_counts"], {"12": 53})
+        self.assertTrue(result["row_schema_complete"])
+
+    def test_missing_state_is_explicit_not_filled(self):
+        result = parse_state_iur_rows(synthetic_table(missing_state="Wyoming"))
+        self.assertEqual(result["missing_states"], ["Wyoming"])
+        self.assertFalse(result["row_schema_complete"])
+
+    def test_missing_iur_rate_is_explicit_not_zero(self):
+        result = parse_state_iur_rows(synthetic_table(missing_rate_state="Alaska"))
+        self.assertEqual(result["missing_rate_states"], ["Alaska"])
+        self.assertIsNone(result["state_iur_values"]["Alaska"])
+        self.assertFalse(result["row_schema_complete"])
+
+    def test_year_is_inferred_backwards_across_january_release(self):
+        self.assertEqual(
+            infer_week_ending("December 14", date(2020, 1, 2)),
+            date(2019, 12, 14),
+        )
+
+    def test_week_ending_headers_are_extracted_from_eta539_page(self):
+        table = (
+            "INITIAL CLAIMS FILED DURING WEEK ENDED October 5 "
+            "INSURED UNEMPLOYMENT FOR WEEK ENDED September 28 STATE (%)"
+        )
+        self.assertEqual(
+            extract_week_ending(
+                table,
+                r"initial claims filed during week ended",
+                date(2019, 10, 17),
+            ),
+            date(2019, 10, 5),
+        )
+        self.assertEqual(
+            extract_week_ending(
+                table,
+                r"insured unemployment for week ended",
+                date(2019, 10, 17),
+            ),
+            date(2019, 9, 28),
+        )
+
+    def test_official_newsroom_fallback_fills_archive_omission_without_duplicate(self):
+        archive = {
+            "year_listing_inventory": [
+                {
+                    "pdf_links": [
+                        {
+                            "url": "https://oui.doleta.gov/press/2019/101019.pdf",
+                            "release_date_from_url": "2019-10-10",
+                        },
+                        {
+                            "url": "https://oui.doleta.gov/press/2019/102419.pdf",
+                            "release_date_from_url": "2019-10-24",
+                        },
+                    ]
+                }
+            ]
+        }
+        result = build_release_candidates(archive)
+        dates = [item["release_date"] for item in result["candidates"]]
+        self.assertIn("2019-10-17", dates)
+        self.assertEqual(len(result["fallbacks_added"]), 1)
+        self.assertEqual(result["duplicate_release_dates"], {})
+
+    def test_shutdown_weeks_are_documented_separately_from_missing_documents(self):
+        result = classify_release_gaps([
+            "2025-09-25",
+            "2025-11-20",
+            "2025-11-26",
+        ])
+        self.assertEqual(result["missing_week_count"], 7)
+        self.assertEqual(len(result["documented_shutdown_nonpublication_week_starts"]), 7)
+        self.assertEqual(result["unexplained_missing_week_starts"], [])
+
+
+if __name__ == "__main__":
+    unittest.main()
