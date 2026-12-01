@@ -150,6 +150,12 @@ class DOLStateIURFullHistoryTests(unittest.TestCase):
         dates = [item["release_date"] for item in result["candidates"]]
         self.assertIn("2019-10-17", dates)
         self.assertEqual(len(result["fallbacks_added"]), 1)
+        fallback = next(item for item in result["candidates"] if item["release_date"] == "2019-10-17")
+        self.assertEqual(
+            fallback["url"],
+            "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20191832.pdf",
+        )
+        self.assertEqual(fallback["source_kind"], "official_dol_newsroom_fallback")
         self.assertEqual(result["duplicate_release_dates"], {})
 
     def test_archive_year_coverage_requires_every_year_in_frozen_scope(self):
