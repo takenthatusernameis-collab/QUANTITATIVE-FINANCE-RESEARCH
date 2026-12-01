@@ -124,6 +124,7 @@ class DOLStateIURSourcePreflightTests(unittest.TestCase):
             </select>
             <input type="submit" name="submit" value="Submit">
           </form>
+          <a href="/press/2015/070215.pdf">Weekly  Claims PDF</a>
           <script src="/scripts/archive.js"></script>
         </body></html>
         """
@@ -133,9 +134,11 @@ class DOLStateIURSourcePreflightTests(unittest.TestCase):
         selects = result["forms"][0]["selects"]
         self.assertEqual([item["attributes"]["name"] for item in selects], ["report", "year"])
         self.assertEqual(selects[0]["options"][0]["value"], "NR")
+        self.assertEqual(selects[0]["options"][0]["label"], "News Release")
         self.assertEqual(selects[1]["options"][1]["value"], "2026")
         self.assertTrue(selects[1]["options"][1]["selected"])
         self.assertEqual(result["script_sources"], ["/scripts/archive.js"])
+        self.assertEqual(result["pdf_links"][0]["text"], "Weekly Claims PDF")
 
     def test_archive_application_parser_handles_pages_without_forms(self):
         result = inspect_archive_application_html("<html><body>Archive unavailable</body></html>")

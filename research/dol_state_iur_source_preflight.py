@@ -234,7 +234,7 @@ class ArchiveApplicationHTMLParser(HTMLParser):
             self.current_form = None
         elif tag == "a":
             if self.current_anchor is not None:
-                self.current_anchor["text"] = re.sub(r"\\s+", " ", self.current_anchor["text"]).strip()
+                self.current_anchor["text"] = re.sub(r"\s+", " ", self.current_anchor["text"]).strip()
                 if self.current_anchor["href"]:
                     self.links.append(self.current_anchor)
             self.current_anchor = None
@@ -258,7 +258,7 @@ def inspect_archive_application_html(html: str) -> dict:
                 "options": [
                     {
                         "value": option["value"],
-                        "label": re.sub(r"\\s+", " ", option["label"]).strip(),
+                        "label": re.sub(r"\s+", " ", option["label"]).strip(),
                         "selected": option["selected"],
                     }
                     for option in options
