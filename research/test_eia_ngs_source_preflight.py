@@ -299,6 +299,9 @@ class EIANaturalGasSourcePreflightTests(unittest.TestCase):
         self.assertEqual(result["co_released_week_rows_excluded"], 2)
         self.assertEqual(result["special_schedule_weeks_excluded"], 1)
 
+    def test_html_text_decodes_release_calendar_punctuation_entities(self):
+        self.assertIn("November 8-10, 2023", eia.html_text(b"November 8&ndash;10, 2023"))
+
     def test_parse_date_text_accepts_iso_and_month_name_forms(self):
         self.assertEqual(eia.parse_date_text("2026-11-25"), "2026-11-25")
         self.assertEqual(eia.parse_date_text("November 25, 2026"), "2026-11-25")

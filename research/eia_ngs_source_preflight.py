@@ -12,6 +12,7 @@ import re
 import time
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -1161,7 +1162,8 @@ def build_spot_forecast_window_audit(first_release_records, spot_observations):
 
 def html_text(raw: bytes):
     text = raw.decode("utf-8", errors="replace")
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text)).strip()
+    plain = re.sub(r"<[^>]+>", " ", text)
+    return unescape(re.sub(r"\s+", " ", plain)).strip()
 
 
 def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
