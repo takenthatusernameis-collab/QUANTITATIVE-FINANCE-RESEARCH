@@ -61,6 +61,7 @@ ALFRED_TRACKING_BOUNDARY = "2014-12-17"
 ALFRED_SERIES_FIRST_DATE = "2014-12-10"
 ALFRED_OBSERVATION_FIRST_DATE = "1997-01-07"
 ALFRED_MAX_DOWNLOAD_BYTES = 20_000_000
+ALFRED_MAX_VINTAGES_PER_REQUEST = 450
 ALFRED_URLS = {
     "download_form": "https://alfred.stlouisfed.org/series/downloaddata?seid=DHHNGSP",
     "series_page": "https://alfred.stlouisfed.org/series?seid=DHHNGSP",
@@ -1203,7 +1204,7 @@ def html_text(raw: bytes):
     return unescape(re.sub(r"\s+", " ", plain)).strip()
 
 
-def parse_dhhngsp_initial_release_rows(payload: bytes):
+def parse_dhhngsp_initial_release_rows(payload: bytes, *, allow_empty: bool = False):
     text = payload.decode("utf-8-sig", errors="strict")
     first = next((line for line in text.splitlines() if line.strip()), "")
     reader = csv.DictReader(io.StringIO(text), delimiter="\t" if "\t" in first else ",")
@@ -1247,7 +1248,7 @@ def parse_dhhngsp_initial_release_rows(payload: bytes):
             if value <= 0:
                 raise ValueError(f"nonpositive DHHNGSP price at CSV line {line}: {value_text!r}")
         rows.append({"observation_date": obs_date.isoformat(), "realtime_start_date": realtime_date.isoformat(), "value": value})
-    if not rows:
+    if not rows and not allow_empty:
         raise ValueError("DHHNGSP initial-release file contains no observations")
     duplicates = sorted(day for day,count in Counter(r["observation_date"] for r in rows).items() if count > 1)
     if duplicates:
@@ -1392,11 +1393,53 @@ def _set_alfred_observation_range(params, start_date, end_date):
     return starts, ends
 
 
+def chunk_alfred_vintage_dates(vintages, max_per_request=ALFRED_MAX_VINTAGES_PER_REQUEST):
+    dates = list(vintages)
+    if not dates:
+        raise ValueError("ALFRED returned no eligible vintage dates")
+    if len(set(dates)) != len(dates):
+        raise ValueError("ALFRED vintage-date list contains duplicates")
+    if dates != sorted(dates):
+        raise ValueError("ALFRED vintage dates must be sorted before batching")
+    for value in dates:
+        date.fromisoformat(value)
+    if max_per_request < 1 or max_per_request > ALFRED_MAX_VINTAGES_PER_REQUEST:
+        raise ValueError(
+            f"ALFRED daily vintage batch size must be between 1 and {ALFRED_MAX_VINTAGES_PER_REQUEST}"
+        )
+    return [dates[index:index + max_per_request] for index in range(0, len(dates), max_per_request)]
+
+
+def merge_dhhngsp_initial_release_batches(batch_rows):
+    by_date = {}
+    duplicate_count = 0
+    for batch_index, rows in batch_rows:
+        for row in rows:
+            day = row["observation_date"]
+            previous = by_date.get(day)
+            if previous is None:
+                by_date[day] = row
+                continue
+            if (
+                previous["realtime_start_date"] == row["realtime_start_date"]
+                and previous["value"] == row["value"]
+            ):
+                duplicate_count += 1
+                continue
+            raise ValueError(
+                f"conflicting duplicate DHHNGSP initial-release observation across batches "
+                f"at {day} (batch {batch_index})"
+            )
+    merged = sorted(by_date.values(), key=lambda row: row["observation_date"])
+    return merged, duplicate_count
+
+
 def run_dhhngsp_alfred_preflight(*, first_release_records, current_spot_observations,
                                   download_output_path, as_of_date, fetcher=fetch_alfred_request):
     result = {
         "execution_status":"ERROR", "target_vintage_status":"NOT_ACCEPTED", "series_id":"DHHNGSP",
         "tracking_boundary":ALFRED_TRACKING_BOUNDARY, "source_urls":ALFRED_URLS, "errors":[],
+        "download_batches":[],
         "limitations":[
             "ALFRED realtime_start_date is date-only and does not prove intraday availability relative to the 10:30 a.m. ET WNGSR release.",
             "ALFRED release dates may be original-source, data-provider or first-FRED-availability dates; exact Refinitiv assessment timing remains unverified.",
@@ -1426,8 +1469,10 @@ def run_dhhngsp_alfred_preflight(*, first_release_records, current_spot_observat
         release_response = fetcher(ALFRED_URLS["release_page"],30,None,{"Referer":ALFRED_URLS["series_page"]})
         result["series_page"] = _alfred_page_summary(series_response)
         result["release_page"] = _alfred_page_summary(release_response)
-        if series_response.status!=200 or not series_response.body: raise RuntimeError(f"DHHNGSP series page HTTP {series_response.status}")
-        if release_response.status!=200 or not release_response.body: raise RuntimeError(f"ALFRED release page HTTP {release_response.status}")
+        if series_response.status!=200 or not series_response.body:
+            raise RuntimeError(f"DHHNGSP series page HTTP {series_response.status}")
+        if release_response.status!=200 or not release_response.body:
+            raise RuntimeError(f"ALFRED release page HTTP {release_response.status}")
         st, rt = html_text(series_response.body).lower(), html_text(release_response.body).lower()
         metadata = {
             "series_id_present":"dhhngsp" in series_response.body.decode("utf-8",errors="replace").lower(),
@@ -1437,122 +1482,222 @@ def run_dhhngsp_alfred_preflight(*, first_release_records, current_spot_observat
             "release_first_date_2014_12_17_present":_alfred_page_contains_date(release_response.body,ALFRED_TRACKING_BOUNDARY),
             "release_title_present":"natural gas spot and futures prices" in rt,
         }
-        result["metadata_checks"]=metadata
-        result["series_metadata_date_tokens"]=sorted(set(re.findall(r"\b\d{4}-\d{2}-\d{2}\b",series_response.body.decode("utf-8",errors="replace"))))
-        result["release_metadata_date_tokens"]=sorted(set(re.findall(r"\b\d{4}-\d{2}-\d{2}\b",release_response.body.decode("utf-8",errors="replace"))))
+        result["metadata_checks"] = metadata
+        result["series_metadata_date_tokens"] = sorted(set(re.findall(r"\b\d{4}-\d{2}-\d{2}\b",series_response.body.decode("utf-8",errors="replace"))))
+        result["release_metadata_date_tokens"] = sorted(set(re.findall(r"\b\d{4}-\d{2}-\d{2}\b",release_response.body.decode("utf-8",errors="replace"))))
 
         stage = "download_request"
-        params = dict(form["params"])
+        base_params = dict(form["params"])
         observation_end = max(item["date"] for item in current_spot_observations)
-        starts, ends = _set_alfred_observation_range(params,ALFRED_OBSERVATION_FIRST_DATE,observation_end)
-        submit_names = [name for name in params if name.lower().endswith("[download_data]")]
+        starts, ends = _set_alfred_observation_range(base_params,ALFRED_OBSERVATION_FIRST_DATE,observation_end)
+        submit_names = [name for name in base_params if name.lower().endswith("[download_data]")]
         if len(submit_names) != 1:
             raise ValueError("ALFRED download form must expose exactly one download submit control")
         submit_name = submit_names[0]
-        if not str(params[submit_name] or "").strip():
+        if not str(base_params[submit_name] or "").strip():
             submit_control = next((item for item in form["selected_controls"] if item.get("name") == submit_name), {})
-            params[submit_name] = submit_control.get("label") or submit_control.get("text") or "Download data"
+            base_params[submit_name] = submit_control.get("label") or submit_control.get("text") or "Download data"
         vintages = eligible_alfred_vintage_dates(form["available_vintage_dates"],as_of_date)
+        batches = chunk_alfred_vintage_dates(vintages)
         vintage_hash = hashlib.sha256("\n".join(vintages).encode()).hexdigest()
-        params["form[selected_vintage_dates][]"]=vintages
-        params.setdefault("form[entered_vintage_dates]","")
-        result["download_request"]={
+        base_params.setdefault("form[entered_vintage_dates]","")
+        result["download_request"] = {
             "method":form["method"],"action_path":urlsplit(form["action"]).path,
             "action_query_parameter_names":sorted(k for k,_ in parse_qsl(urlsplit(form["action"]).query,keep_blank_values=True)),
-            "parameter_names":sorted(params),"observation_start_parameter_names":starts,
-            "observation_end_parameter_names":ends,"observation_start":ALFRED_OBSERVATION_FIRST_DATE,
-            "observation_end":observation_end,"observation_end_source":"last date in the hash-matched current EIA spot snapshot",
+            "parameter_names":sorted(set(base_params) | {"form[selected_vintage_dates][]"}),
+            "observation_start_parameter_names":starts,"observation_end_parameter_names":ends,
+            "observation_start":ALFRED_OBSERVATION_FIRST_DATE,"observation_end":observation_end,
+            "observation_end_source":"last date in the hash-matched current EIA spot snapshot",
             "preflight_date":as_of_date.isoformat(),"available_vintage_date_count":len(form["available_vintage_dates"]),
             "selected_vintage_date_count":len(vintages),"selected_vintage_date_first":vintages[0],
             "selected_vintage_date_last":vintages[-1],"selected_vintage_dates_sha256":vintage_hash,
+            "max_vintages_per_request":ALFRED_MAX_VINTAGES_PER_REQUEST,
+            "batch_count":len(batches),"batch_sizes":[len(batch) for batch in batches],
             "form_structure":form["form_structure"],"selected_controls":form["selected_controls"],
-            "download_submit_control":{"name":submit_name,"value":params[submit_name]},
+            "download_submit_control":{"name":submit_name,"value":base_params[submit_name]},
         }
-        if form["method"]=="GET":
-            parts=urlsplit(form["action"])
-            query=list(parse_qsl(parts.query,keep_blank_values=True))+list(params.items())
-            url=urlunsplit((parts.scheme,parts.netloc,parts.path,urlencode(query,doseq=True),parts.fragment))
-            download_response=fetcher(url,90,None,{"Referer":ALFRED_URLS["download_form"],"Accept":"application/zip, application/octet-stream, */*"})
-        elif form["method"]=="POST":
-            download_response=fetcher(form["action"],90,urlencode(params,doseq=True).encode(),{
-                "Referer":ALFRED_URLS["download_form"],"Origin":"https://alfred.stlouisfed.org",
-                "Accept":"application/zip, application/octet-stream, */*",
-                "Content-Type":"application/x-www-form-urlencoded",
-            })
-        else:
-            raise ValueError(f"unsupported ALFRED form method: {form['method']}")
-        result["download_response"]=summarize_alfred_download_response(download_response)
-        if not result["download_response"].get("is_zip") and download_response.body:
-            try:
-                returned_form = parse_alfred_download_form(
-                    download_response.body, download_response.final_url or form["action"]
-                )
-                result["download_response"]["returned_form_diagnostic"] = {
-                    "method": returned_form["method"],
-                    "action_path": urlsplit(returned_form["action"]).path,
-                    "parameter_names": sorted(returned_form["params"]),
-                    "selected_controls": returned_form["selected_controls"],
-                    "available_vintage_date_count": len(returned_form["available_vintage_dates"]),
-                    "form_structure": returned_form["form_structure"],
-                }
-            except Exception as diagnostic_error:
-                result["download_response"]["returned_form_diagnostic_error"] = (
-                    f"{type(diagnostic_error).__name__}: {diagnostic_error}"
-                )
-        if download_response.status!=200 or not download_response.body:
-            raise RuntimeError(f"ALFRED DHHNGSP download HTTP {download_response.status}; bytes={len(download_response.body)}")
-        if len(download_response.body)>ALFRED_MAX_DOWNLOAD_BYTES:
-            raise ValueError(f"ALFRED ZIP exceeds {ALFRED_MAX_DOWNLOAD_BYTES} byte bound")
-        if not result["download_response"].get("is_zip"):
-            raise ValueError("ALFRED DHHNGSP response is not a ZIP archive")
-        # Preserve the exact ZIP before parsing; the workflow uploads it but never commits it.
-        path=Path(download_output_path); path.parent.mkdir(parents=True,exist_ok=True); path.write_bytes(download_response.body)
 
-        stage = "archive_and_csv_parse"
-        data_payload, readme_payload, members = parse_alfred_download(download_response.body)
-        rows, headers = parse_dhhngsp_initial_release_rows(data_payload)
+        output_base = Path(download_output_path)
+        batch_rows = []
+        batch_headers = None
+        archive_summaries = []
+        total_zip_bytes = 0
+        for batch_index, batch_vintages in enumerate(batches, start=1):
+            stage = f"download_batch_{batch_index}_request"
+            batch_params = dict(base_params)
+            batch_params["form[selected_vintage_dates][]"] = batch_vintages
+            batch_hash = hashlib.sha256("\n".join(batch_vintages).encode()).hexdigest()
+            batch_record = {
+                "batch_index":batch_index,
+                "selected_vintage_date_count":len(batch_vintages),
+                "selected_vintage_date_first":batch_vintages[0],
+                "selected_vintage_date_last":batch_vintages[-1],
+                "selected_vintage_dates_sha256":batch_hash,
+            }
+            result["download_batches"].append(batch_record)
+            if form["method"] == "GET":
+                parts = urlsplit(form["action"])
+                query = list(parse_qsl(parts.query,keep_blank_values=True)) + list(batch_params.items())
+                request_url = urlunsplit((parts.scheme,parts.netloc,parts.path,urlencode(query,doseq=True),parts.fragment))
+                download_response = fetcher(request_url,90,None,{
+                    "Referer":ALFRED_URLS["download_form"],
+                    "Accept":"application/zip, application/octet-stream, */*",
+                })
+            elif form["method"] == "POST":
+                download_response = fetcher(form["action"],90,urlencode(batch_params,doseq=True).encode(),{
+                    "Referer":ALFRED_URLS["download_form"],"Origin":"https://alfred.stlouisfed.org",
+                    "Accept":"application/zip, application/octet-stream, */*",
+                    "Content-Type":"application/x-www-form-urlencoded",
+                })
+            else:
+                raise ValueError(f"unsupported ALFRED form method: {form['method']}")
+
+            response_summary = summarize_alfred_download_response(download_response)
+            batch_record["response"] = response_summary
+            if not response_summary.get("is_zip") and download_response.body:
+                try:
+                    returned_form = parse_alfred_download_form(
+                        download_response.body, download_response.final_url or form["action"]
+                    )
+                    response_summary["returned_form_diagnostic"] = {
+                        "method":returned_form["method"],
+                        "action_path":urlsplit(returned_form["action"]).path,
+                        "parameter_names":sorted(returned_form["params"]),
+                        "selected_controls":returned_form["selected_controls"],
+                        "available_vintage_date_count":len(returned_form["available_vintage_dates"]),
+                        "form_structure":returned_form["form_structure"],
+                    }
+                except Exception as diagnostic_error:
+                    response_summary["returned_form_diagnostic_error"] = (
+                        f"{type(diagnostic_error).__name__}: {diagnostic_error}"
+                    )
+            if download_response.status != 200 or not download_response.body:
+                raise RuntimeError(
+                    f"ALFRED DHHNGSP batch {batch_index}/{len(batches)} HTTP "
+                    f"{download_response.status}; bytes={len(download_response.body)}"
+                )
+            if len(download_response.body) > ALFRED_MAX_DOWNLOAD_BYTES:
+                raise ValueError(
+                    f"ALFRED DHHNGSP batch {batch_index}/{len(batches)} ZIP exceeds "
+                    f"{ALFRED_MAX_DOWNLOAD_BYTES} byte bound"
+                )
+            if not response_summary.get("is_zip"):
+                excerpt = response_summary.get("html_diagnostic",{}).get("visible_text_excerpt","")
+                raise ValueError(
+                    f"ALFRED DHHNGSP batch {batch_index}/{len(batches)} response is not a ZIP archive; "
+                    f"response excerpt: {excerpt[:500]}"
+                )
+
+            if len(batches) == 1:
+                batch_path = output_base
+            else:
+                suffix = output_base.suffix or ".zip"
+                batch_path = output_base.with_name(
+                    f"{output_base.stem}-batch-{batch_index:03d}{suffix}"
+                )
+            batch_path.parent.mkdir(parents=True,exist_ok=True)
+            batch_path.write_bytes(download_response.body)
+            total_zip_bytes += len(download_response.body)
+
+            stage = f"download_batch_{batch_index}_archive_parse"
+            data_payload, readme_payload, members = parse_alfred_download(download_response.body)
+            rows, headers = parse_dhhngsp_initial_release_rows(data_payload,allow_empty=True)
+            if batch_headers is None:
+                batch_headers = headers
+            elif headers != batch_headers:
+                raise ValueError(
+                    f"ALFRED DHHNGSP CSV headers differ across batches: batch 1 {batch_headers}; "
+                    f"batch {batch_index} {headers}"
+                )
+            row_dates = [row["observation_date"] for row in rows]
+            realtime_dates = [row["realtime_start_date"] for row in rows]
+            batch_record["archive"] = {
+                "artifact_path":str(batch_path),"bytes":len(download_response.body),
+                "sha256":hashlib.sha256(download_response.body).hexdigest(),
+                "archive_members":members,
+                "data_file_sha256":hashlib.sha256(data_payload).hexdigest(),
+                "readme_sha256":hashlib.sha256(readme_payload).hexdigest() if readme_payload else None,
+            }
+            batch_record["csv"] = {
+                "headers":headers,"row_count":len(rows),
+                "observation_date_range":{
+                    "first":min(row_dates) if row_dates else None,
+                    "last":max(row_dates) if row_dates else None,
+                },
+                "realtime_start_date_range":{
+                    "first":min(realtime_dates) if realtime_dates else None,
+                    "last":max(realtime_dates) if realtime_dates else None,
+                },
+                "rows_with_initial_release_date_in_selected_batch":sum(
+                    row["realtime_start_date"] in set(batch_vintages) for row in rows
+                ),
+                "rows_with_initial_release_date_outside_selected_batch":sum(
+                    row["realtime_start_date"] not in set(batch_vintages) for row in rows
+                ),
+            }
+            batch_rows.append((batch_index,rows))
+            archive_summaries.append(batch_record["archive"])
+
+        rows, cross_batch_duplicates = merge_dhhngsp_initial_release_batches(batch_rows)
+        if not rows:
+            raise ValueError("ALFRED DHHNGSP initial-release batches produced no observations")
         reconciliation = reconcile_dhhngsp_initial_release(rows,current_spot_observations)
-        availability={r["observation_date"]:r["realtime_start_date"] for r in rows}
-        target_prices=[{"date":r["observation_date"],"value":r["value"]} for r in rows if r["value"] is not None]
-        target=build_spot_forecast_window_audit(
+        availability = {row["observation_date"]:row["realtime_start_date"] for row in rows}
+        target_prices = [
+            {"date":row["observation_date"],"value":row["value"]}
+            for row in rows if row["value"] is not None
+        ]
+        target = build_spot_forecast_window_audit(
             first_release_records,target_prices,availability_by_date=availability,
             tracking_boundary=ALFRED_TRACKING_BOUNDARY,
             target_vintage="ALFRED_INITIAL_RELEASE_ONLY_DATE_LEVEL",allow_empty=True,
         )
-        complete=(reconciliation["complete_current_snapshot_date_coverage"]
-                  and reconciliation["missing_value_count"]==0
-                  and target["missing_target_vintage_windows_excluded"]==0)
-        provisional=(all(metadata.values()) and complete and target["complete_forecast_window_count"]>=200)
+        complete = (
+            reconciliation["complete_current_snapshot_date_coverage"]
+            and reconciliation["missing_value_count"] == 0
+            and target["missing_target_vintage_windows_excluded"] == 0
+        )
+        provisional = all(metadata.values()) and complete and target["complete_forecast_window_count"] >= 200
+        all_row_dates = [row["observation_date"] for row in rows]
+        all_realtime_dates = [row["realtime_start_date"] for row in rows]
         result.update({
             "execution_status":"COMPLETED",
             "download":{
-                "http_status":download_response.status,
-                "content_type":next((v for k,v in download_response.headers.items() if k.lower()=="content-type"),None),
-                "final_url":download_response.final_url,"bytes":len(download_response.body),
-                "sha256":hashlib.sha256(download_response.body).hexdigest(),"archive_members":members,
-                "data_file_sha256":hashlib.sha256(data_payload).hexdigest(),
-                "readme_sha256":hashlib.sha256(readme_payload).hexdigest() if readme_payload else None,
-                "artifact_path":str(path),
+                "batch_count":len(archive_summaries),
+                "max_vintages_per_request":ALFRED_MAX_VINTAGES_PER_REQUEST,
+                "total_zip_bytes":total_zip_bytes,
+                "archive_sha256s":[item["sha256"] for item in archive_summaries],
+                "artifact_paths":[item["artifact_path"] for item in archive_summaries],
             },
-            "csv":{"headers":headers,"row_count":len(rows),
-                   "observation_date_range":reconciliation["observation_date_range"],
-                   "realtime_start_date_range":reconciliation["realtime_start_date_range"]},
+            "csv":{
+                "headers":batch_headers,"row_count":len(rows),
+                "observation_date_range":{
+                    "first":min(all_row_dates),"last":max(all_row_dates),
+                },
+                "realtime_start_date_range":{
+                    "first":min(all_realtime_dates),"last":max(all_realtime_dates),
+                },
+                "batch_row_counts":[item["csv"]["row_count"] for item in result["download_batches"]],
+                "cross_batch_duplicate_observation_row_count":cross_batch_duplicates,
+            },
             "reconciliation":reconciliation,"target_window_audit":target,
             "target_vintage_status":"PROVISIONAL_DATE_LEVEL" if provisional else "NOT_ACCEPTED",
             "acceptance_checks":{
                 "series_and_release_metadata_verified":all(metadata.values()),
+                "all_available_vintage_dates_requested":sum(len(batch) for batch in batches) == len(vintages),
+                "no_batch_exceeded_450_vintage_dates":all(len(batch) <= ALFRED_MAX_VINTAGES_PER_REQUEST for batch in batches),
                 "initial_release_panel_covers_current_snapshot_dates":reconciliation["complete_current_snapshot_date_coverage"],
-                "no_missing_initial_release_values":reconciliation["missing_value_count"]==0,
-                "at_least_200_strict_post_event_five_return_windows":target["complete_forecast_window_count"]>=200,
-                "no_missing_vintage_dates_in_accepted_target_windows":target["missing_target_vintage_windows_excluded"]==0,
+                "no_missing_initial_release_values":reconciliation["missing_value_count"] == 0,
+                "at_least_200_strict_post_event_five_return_windows":target["complete_forecast_window_count"] >= 200,
+                "no_missing_vintage_dates_in_accepted_target_windows":target["missing_target_vintage_windows_excluded"] == 0,
+                "no_conflicting_cross_batch_duplicates":True,
             },
         })
     except Exception as exc:
-        result["execution_status"]="ERROR"
-        result["failed_stage"]=stage
+        result["execution_status"] = "ERROR"
+        result["failed_stage"] = stage
         result["errors"].append(f"{type(exc).__name__}: {exc}")
     return result
-
 
 def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None, *,
                   alfred_fetcher=fetch_alfred_request, alfred_download_output_path=None):
