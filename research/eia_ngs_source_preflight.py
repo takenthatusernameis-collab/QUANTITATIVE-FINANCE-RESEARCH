@@ -159,7 +159,7 @@ def parse_wngsr_csv(raw: bytes):
     }
 
 
-def parse_spot_prices_html(raw: bytes):
+def parse_spot_prices_html(raw: bytes, *, min_observations: int = 100):
     html = raw.decode("utf-8", errors="replace")
     parser = TableRowParser()
     parser.feed(html)
@@ -199,7 +199,7 @@ def parse_spot_prices_html(raw: bytes):
     dates = [item[0] for item in observations]
     if len(dates) != len(set(dates)):
         raise ValueError("Henry Hub spot-price page contains duplicate daily observations")
-    if len(observations) < 100:
+    if len(observations) < min_observations:
         raise ValueError(f"Henry Hub spot-price parser found too few observations: {len(observations)}")
     return {
         "observation_count": len(observations),

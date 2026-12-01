@@ -40,11 +40,13 @@ class EIANaturalGasSourcePreflightTests(unittest.TestCase):
           <tr><td>2026 Nov-30 to Dec- 4</td><td>3.60</td><td>3.70</td><td></td><td></td><td></td></tr>
         </table>
         """
-        parsed = eia.parse_spot_prices_html(html)
+        parsed = eia.parse_spot_prices_html(html, min_observations=1)
         self.assertEqual(parsed["observation_count"], 7)
         self.assertEqual(parsed["first_date"], "2026-11-23")
         self.assertEqual(parsed["last_date"], "2026-12-01")
         self.assertEqual(parsed["duplicate_dates"], 0)
+        with self.assertRaisesRegex(ValueError, "too few observations"):
+            eia.parse_spot_prices_html(html)
 
     def test_daily_spot_price_parser_rejects_duplicate_dates(self):
         html = b"""
@@ -115,6 +117,10 @@ class EIANaturalGasSourcePreflightTests(unittest.TestCase):
         self.assertIn("github.event.comment.body == '/qfr-preflight-eia-ngs-regional-storage-source'", bridge)
         self.assertIn('/qfr-preflight-eia-ngs-regional-storage-source)', bridge)
         self.assertIn('workflow_id="eia-ngs-regional-storage-source-preflight.yml"', bridge)
+        self.assertIn('elif [ "$workflow_id" = "cftc-weekly-swaps-source-preflight.yml" ]; then', bridge)
+        self.assertIn('elif [ "$workflow_id" = "eia-ngs-regional-storage-source-preflight.yml" ]; then', bridge)
+        self.assertIn("Equivalent CFTC Weekly Swaps source preflight already exists", bridge)
+        self.assertIn("Equivalent EIA WNGSR source preflight already exists", bridge)
         self.assertIn('github.event.comment.user.login == \'takenthatusernameis-collab\'', bridge)
         self.assertIn('github.event.issue.number == 15', bridge)
         self.assertIn('source_sha:$source_sha', bridge)

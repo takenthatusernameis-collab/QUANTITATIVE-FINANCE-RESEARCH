@@ -78,3 +78,14 @@ The research output was a new source-feasibility direction and a bounded test ha
 4. If the source is infeasible, record the exact blocker and close the candidate INCONCLUSIVE/INFEASIBLE; do not fit a model to current-vintage storage data.
 5. If all gates pass, freeze a new difficulty-adjusted timebox and preregister the exact feature, target, timing, sample, baseline, purges and falsification criteria before implementation.
 6. Keep the 2026-12-01 daily KPI satisfied; do not manufacture another run.
+
+
+## INITIAL CI FAILURE AND SAME-SESSION CORRECTION
+
+The first admission-guard run for the new source-preflight commit, [#46553560129](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46553560129), exposed three deterministic-test/compatibility issues before any external source retrieval:
+
+1. The seven-row synthetic spot-price fixture was below the production parser's 100-observation minimum. The parser now exposes a test-only configurable minimum while retaining the 100-observation production default; the fixture explicitly requests one observation and asserts that the default still rejects the small sample.
+2. The bridge's CFTC duplicate-suppression branch had been combined with the new EIA branch, breaking two existing CFTC contract tests. The CFTC branch and its exact message were restored unchanged; EIA now has a separate fixed-target duplicate-suppression and provenance-payload branch.
+3. The EIA bridge regression tests now assert both dedicated branches and both duplicate-suppression messages.
+
+The corrections are committed in ordinary, unmarked commits. No source-preflight dispatch occurred before deterministic CI was repaired. Final admission-guard revalidation is pending.
