@@ -1,12 +1,12 @@
-# Pending source task — EIA DHHNGSP ALFRED initial-release target-vintage preflight
+# Closed source task — EIA DHHNGSP ALFRED initial-release target-vintage preflight
 
-- **Status:** Pending
+- **Status:** CLOSED — INCONCLUSIVE/INFEASIBLE (the frozen ALFRED initial-release completeness gate failed)
 - **Priority:** High
 - **Task type:** Source feasibility only; not a quantitative hypothesis
 - **Started:** 2026-12-01T05:23:45Z
 - **Maximum substantive cycles:** 1 bounded preflight cycle, with only materially different repair attempts for demonstrated implementation defects
-- **Hard deadline:** 2026-12-02T08:00:00Z
-- **Expiry outcome:** If the initial-release archive, schema, or usable target coverage cannot be established by the deadline, close as INCONCLUSIVE/INFEASIBLE, preserve the evidence, and select another source-feasible research direction. Do not extend automatically.
+- **Original hard deadline:** 2026-12-02T08:00:00Z (closed early on 2026-12-01 after the single bounded source-feasibility cycle)
+- **Closure outcome:** The archive and schema were retrieved, but the complete initial-release target panel failed the frozen completeness gate. The exact-first-vintage alternate representation confirmed the missing/zero observations and recovered none. Preserve the evidence; do not repeat the unchanged route, substitute current values or extend automatically.
 
 ## Objective
 
@@ -47,3 +47,16 @@ Candidate hypothesis (still IDEA — NOT ADMITTED): `QFR-2026-12-01-EIA-REGIONAL
 ## Required handoff
 
 Update the EIA source manifest, the EIA source-screen section in `README.md`, the hypothesis registry's evidence note (without changing the IDEA — NOT ADMITTED disposition), this task's status, and a timestamped session report. State separately what was technically retrieved, what was reconciled, what remains unverified, and whether the target source is only provisional at date-level.
+
+
+## Final execution and disposition — 2026-12-01T07:00:45Z
+
+**Exact-SHA execution:** [EIA source-preflight run #46593778196](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46593778196), source commit `7874397b77b75be680582be0cd96bc41b6055bbd`. The preflight and evidence-persistence jobs succeeded. The final [manifest](../reports/generated/eia-ngs-regional-storage-source-preflight/46593778196/preflight.json) records `execution_status=COMPLETED`, `source_acceptance=NOT_ACCEPTED` and `target_vintage_status=NOT_ACCEPTED`. The workflow artifact (ID `15461160575`) preserves the ZIP archives; only metadata was committed to Git.
+
+All 617 available ALFRED vintage dates were selected in two batches (450 and 167). The two Initial Release Only CSV batches contain 3,118 rows, with no duplicate observation dates. The conservative 2014-12-17 tracking boundary leaves 3,113 rows. Of 3,006 current-snapshot dates compared, 2,985 match and 21 differ. Four current-snapshot dates have blank initial-release values (2019-11-29, 2020-07-02, 2020-12-31, 2021-10-11). Nine target-period observations contain zero first-release values; a tenth zero (2018-01-05) is outside the target sample. The exact-first-vintage New and Revised cross-check covered all 13 affected observations, confirmed nine zeros and four blanks, and recovered none. No current-vintage substitutions or synthetic fills were used.
+
+The date-level strict target reconstruction contains 324 complete five-return windows, release dates 2015-12-03–2026-04-16. Ten incomplete target windows were excluded. The 324 windows exceed the numerical 200-window minimum, but the frozen acceptance rule also requires a complete panel with no missing or invalid target observations. That condition failed; the target remains NOT_ACCEPTED. ALFRED date-only vintages do not establish the intraday Refinitiv cutoff or exact source-publication clock. Overall EIA source acceptance remains NOT_ACCEPTED for additional calendar, transition, target-timing and novelty gates.
+
+**Disposition:** close this exact source route as INCONCLUSIVE/INFEASIBLE under the frozen criteria. This is not a forecast-performance NO-GO. Keep candidate `QFR-2026-12-01-EIA-REGIONAL-STORAGE-SHOCK-GAS-SPOT-VOL-01` at IDEA — NOT ADMITTED. No model, forecast metrics, backtest, preregistration or hypothesis timebox was created. The 2026-12-01 daily real-data backtest minimum had already been met by [H.4.1 run #46545607461](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46545607461).
+
+The next wake-up should discover a materially distinct source-feasible research direction. Do not rerun the same ALFRED representation or weaken the completeness gate.
