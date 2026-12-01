@@ -147,9 +147,19 @@ def inspect_workbook(body: bytes) -> dict:
         raise ValueError(f"Excel response lacks XLSX ZIP signature: {body[:16]!r}")
     from openpyxl import load_workbook
     wb = load_workbook(io.BytesIO(body), read_only=True, data_only=True)
-    sheets, all_dates = [], set()
+    sheets, all_dates, anchors = [], set(), []
+    anchor_specs = (
+        ("CME CDS clearing exit", "2018-02", "2018-03", "2018-03-16"),
+        ("Eurex IRS inclusion", "2019-12", "2020-01", "2020-01-01"),
+        ("ICEU CDS clearing exit", "2023-09", "2023-10", "2023-10-27"),
+    )
+    component_fields = ("Total", "Futures", "CDS", "IRS", "Customer Futures",
+                        "House Futures", "Customer CDS", "House CDS",
+                        "Customer IRS", "House IRS")
     for ws in wb.worksheets:
         rows, nonempty, samples, columns = 0, 0, [], {}
+        header = None
+        dated_rows = {}
         for row in ws.iter_rows(values_only=True):
             rows += 1
             if any(value is not None for value in row):
@@ -157,10 +167,16 @@ def inspect_workbook(body: bytes) -> dict:
             if rows <= 8:
                 samples.append([value.isoformat() if isinstance(value, (date, datetime)) else value
                                 for value in row[:20]])
+            if rows <= 12 and header is None:
+                labels = [re.sub(r"\s+", " ", str(value or "")).strip().lower() for value in row]
+                if labels and labels[0] in {"business date", "date", "report date"}:
+                    header = [str(value or "").replace("\n", " ").strip() for value in row]
             for index, value in enumerate(row):
                 parsed = parse_date(value)
                 if parsed:
                     columns.setdefault(index, []).append(parsed.isoformat())
+                    if header is not None and index == 0:
+                        dated_rows[parsed.isoformat()] = row
         date_columns = []
         for index, values in sorted(columns.items()):
             unique = sorted(set(values))
@@ -172,8 +188,59 @@ def inspect_workbook(body: bytes) -> dict:
                     "unique_months": len({value[:7] for value in unique}),
                 })
                 all_dates.update(unique)
-        sheets.append({"name": ws.title, "rows": rows, "nonempty_rows": nonempty,
-                       "date_columns": date_columns, "top_rows": samples})
+        coverage = None
+        if dated_rows:
+            unique_dates = sorted(dated_rows)
+            actual_months = {value[:7] for value in unique_dates}
+            first_y, first_m = map(int, unique_dates[0][:7].split("-"))
+            last_y, last_m = map(int, unique_dates[-1][:7].split("-"))
+            expected_months = []
+            y, m = first_y, first_m
+            while (y, m) <= (last_y, last_m):
+                expected_months.append(f"{y:04d}-{m:02d}")
+                m += 1
+                if m == 13:
+                    y, m = y + 1, 1
+            coverage = {
+                "unique_monthly_dates": len(unique_dates),
+                "expected_month_slots": len(expected_months),
+                "missing_months": sorted(set(expected_months) - actual_months),
+                "duplicate_date_rows": sum(columns.get(0, []).count(x) - 1 for x in set(columns.get(0, []))),
+                "first_date": unique_dates[0], "last_date": unique_dates[-1],
+            }
+            if header:
+                field_indices = {re.sub(r"\s+", " ", name).strip().lower(): i for i, name in enumerate(header)}
+                for label, before_month, after_month, event_date in anchor_specs:
+                    before_date = next((x for x in unique_dates if x.startswith(before_month)), None)
+                    after_date = next((x for x in unique_dates if x.startswith(after_month)), None)
+                    if not before_date or not after_date:
+                        anchors.append({"event": label, "event_date": event_date, "status": "ANCHOR_MONTH_MISSING"})
+                        continue
+                    before_row, after_row = dated_rows[before_date], dated_rows[after_date]
+                    changes = []
+                    for field in component_fields:
+                        idx = field_indices.get(field.lower())
+                        if idx is None or idx >= len(before_row) or idx >= len(after_row):
+                            continue
+                        before_value, after_value = before_row[idx], after_row[idx]
+                        if isinstance(before_value, (int, float)) and isinstance(after_value, (int, float)):
+                            changes.append({
+                                "field": field, "before": before_value, "after": after_value,
+                                "absolute_change": after_value - before_value,
+                                "percent_change": (after_value / before_value - 1.0) if before_value else None,
+                            })
+                    anchors.append({
+                        "event": label, "event_date": event_date,
+                        "before_report_date": before_date, "after_report_date": after_date,
+                        "component_changes": changes,
+                        "interpretation": "DESCRIPTIVE_MONTHLY_CHANGE_NOT_CAUSAL_OR_ISOLATED_DCO_EFFECT",
+                        "dco_effect_attribution": "NOT_IDENTIFIABLE_FROM_AGGREGATE_PANEL",
+                    })
+        sheets.append({
+            "name": ws.title, "rows": rows, "nonempty_rows": nonempty,
+            "date_columns": date_columns, "monthly_coverage": coverage,
+            "header": header, "top_rows": samples,
+        })
     created = wb.properties.created.isoformat() if wb.properties.created else None
     modified = wb.properties.modified.isoformat() if wb.properties.modified else None
     wb.close()
@@ -184,10 +251,12 @@ def inspect_workbook(body: bytes) -> dict:
         "first_date_across_sheets": ordered[0] if ordered else None,
         "last_date_across_sheets": ordered[-1] if ordered else None,
         "unique_months_across_sheets": len({x[:7] for x in ordered}),
+        "composition_transition_anchors": anchors,
+        "dco_level_breakdown_present": False,
+        "unit_label_explicit_in_workbook": False,
         "created_property": created, "modified_property": modified,
         "property_warning": "Workbook properties are not evidence of first-publication availability or historical vintage.",
     }
-
 
 def inspect_pdf(body: bytes) -> dict:
     if not body.startswith(b"%PDF"):
@@ -203,6 +272,7 @@ def inspect_pdf(body: bytes) -> dict:
     ) if phrase.lower() in normalized.lower()]
     return {"page_count": len(reader.pages), "text_characters": len(text),
             "date_tokens": dates[:40], "composition_unit_notes_found": notes,
+            "billions_axis_label_found": "billiions" in normalized.lower() or "billions" in normalized.lower(),
             "text_preview": normalized[:1600]}
 
 
@@ -339,7 +409,7 @@ def run(args) -> dict:
             "target_definition": "next-21-session average of official Cboe VIX daily closing values",
             "strictly_post_publication_alignment_verified": False,
         },
-        "source_acceptance_blockers": blockers,
+        "source_acceptance_blockers": blockers + ([\"The workbook reports aggregate asset-class totals, not DCO-level components; the documented DCO composition changes cannot be isolated from this workbook.\"] if not workbook[\"dco_level_breakdown_present\"] else []),
         "model_fitted": False, "backtest_run": False, "ranking_changed": False,
         "raw_source_files_committed": False,
     }
