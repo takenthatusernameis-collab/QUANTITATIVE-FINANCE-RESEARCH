@@ -16,6 +16,8 @@ from research.eia_ngs_source_preflight import (
 )
 from research.eia_regional_flow_futures_volatility import (
     EXPECTED_SOURCE_HASHES,
+    HYPOTHESIS_ID,
+    run_experiment,
     add_har_features,
     build_feature_rows,
     build_full_target_windows,
@@ -330,6 +332,40 @@ class EIARegionalFlowFuturesVolatilityTests(unittest.TestCase):
         }
         disposition, _ = determine_disposition(primary, sensitivity)
         self.assertIn("REJECTED", disposition)
+
+
+    def test_closed_hypothesis_fails_before_source_fetch(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            research = root / "research"
+            research.mkdir()
+            closure = research / f"CLOSED-{HYPOTHESIS_ID}.md"
+            closure.write_text("Status: CLOSED — REJECTED\\n", encoding="utf-8")
+            fetch_calls = []
+
+            def forbidden_fetch(*args, **kwargs):
+                fetch_calls.append((args, kwargs))
+                raise AssertionError("closed hypothesis must fail before source retrieval")
+
+            result = run_experiment(
+                root / "out",
+                run_id="closed-hypothesis-test",
+                source_sha="test-source-sha",
+                repo_root=root,
+                fetcher=forbidden_fetch,
+            )
+            self.assertEqual(result["execution_status"], "ERROR")
+            self.assertEqual(result["backtest_status"], "NOT_COMPLETED")
+            self.assertTrue(any("HYPOTHESIS_CLOSED" in error for error in result["errors"]))
+            self.assertEqual(fetch_calls, [])
+
+    def test_closed_hypothesis_has_no_active_empirical_workflow(self):
+        root = Path(__file__).resolve().parents[1]
+        closure = root / "research" / f"CLOSED-{HYPOTHESIS_ID}.md"
+        workflow = root / ".github" / "workflows" / "eia-regional-flow-futures-volatility.yml"
+        self.assertTrue(closure.is_file())
+        self.assertIn("CLOSED — REJECTED", closure.read_text(encoding="utf-8"))
+        self.assertFalse(workflow.exists())
 
 
 if __name__ == "__main__":

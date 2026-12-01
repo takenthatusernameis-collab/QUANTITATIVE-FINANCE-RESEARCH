@@ -791,6 +791,12 @@ def run_experiment(
         "errors": [],
     }
     try:
+        closure_path = repo_root / "research" / f"CLOSED-{HYPOTHESIS_ID}.md"
+        if closure_path.is_file():
+            raise RuntimeError(
+                f"HYPOTHESIS_CLOSED: {HYPOTHESIS_ID}; see {closure_path.name}. "
+                "A new target or information set requires a new hypothesis identity and preregistration."
+            )
         prereg_path = repo_root / "research/PREREGISTERED-QFR-2026-12-01-EIA-REGIONAL-FLOW-NYMEX-FUTURES-VOL-01.md"
         prereg_raw = prereg_path.read_bytes()
         prereg_text = prereg_raw.decode("utf-8")
