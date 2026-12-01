@@ -249,7 +249,7 @@ Report RESEARCH OUTPUT; HYPOTHESES/RANKING; DAILY KPI; CHANGED (files and commit
 
 **Previous session record (2026-12-01):** [EIA regional-flow / NYMEX futures-volatility disposition](reports/sessions/2026-12-01/2026-12-01T081930Z_session-eia-regional-flow-futures-volatility-disposition.md).
 
-**Latest session record (2026-12-01T13:25:06Z):** [DOL state-IUR first-release source screen](reports/sessions/2026-12-01/2026-12-01T132506Z_session-dol-state-iur-source-screen.md).
+**Latest session record (2026-12-01T17:25:47Z):** [DOL state-IUR recovery and target-screen final disposition](reports/sessions/2026-12-01/2026-12-01T172547Z_session-dol-state-iur-recovery-and-target-screen.md).
 
 ## Previous source-screen lead — EIA regional storage — 2026-12-01
 
