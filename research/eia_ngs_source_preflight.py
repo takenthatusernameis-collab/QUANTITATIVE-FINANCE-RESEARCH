@@ -1564,7 +1564,15 @@ def parse_alfred_new_revised_vintage_values(payload, observation_dates, vintage_
     )
     if observation_column is None:
         raise ValueError("ALFRED new/revised output lacks an observation-date column")
-    missing_vintage_columns = [vintage for vintage in vintage_dates if vintage not in normalized_headers]
+    vintage_header_by_date = {}
+    for normalized, raw_header in normalized_headers.items():
+        match = re.fullmatch(r"DHHNGSP_(\d{8})", normalized, flags=re.IGNORECASE)
+        if match:
+            vintage_date = datetime.strptime(match.group(1), "%Y%m%d").date().isoformat()
+            vintage_header_by_date[vintage_date] = raw_header
+        elif re.fullmatch(r"\d{4}-\d{2}-\d{2}", normalized):
+            vintage_header_by_date[normalized] = raw_header
+    missing_vintage_columns = [vintage for vintage in vintage_dates if vintage not in vintage_header_by_date]
     if missing_vintage_columns:
         raise ValueError(
             f"ALFRED new/revised output lacks requested vintage columns: {missing_vintage_columns}"
@@ -1585,11 +1593,10 @@ def parse_alfred_new_revised_vintage_values(payload, observation_dates, vintage_
                 f"duplicate observation date in ALFRED new/revised output at CSV line {line}: {observation_date}"
             )
         values_by_observation[observation_date] = {
-            vintage: str(raw.get(normalized_headers[vintage], "")).strip()
+            vintage: str(raw.get(vintage_header_by_date[vintage], "")).strip()
             for vintage in vintage_dates
         }
     return raw_headers, values_by_observation, row_count
-
 
 def crosscheck_missing_initial_release_rows_with_new_revised(
     *, rows, current_spot_observations, form_response, form, base_params,
