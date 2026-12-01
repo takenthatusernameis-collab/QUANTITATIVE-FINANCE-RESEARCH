@@ -1,0 +1,1226 @@
+{
+  "acceptance_checks": {
+    "all_http_requests_succeeded": true,
+    "current_release_contains_regional_rows": true,
+    "current_release_timestamp_and_week_end_parsed": true,
+    "daily_futures_target_constructed": true,
+    "five_region_first_regular_release_date_documented": true,
+    "five_session_forecast_windows_available": true,
+    "futures_target_cutoff_matches_documentation": true,
+    "futures_target_timing_documented": true,
+    "history_workbook_parsed": true,
+    "original_revision_history_documented": true,
+    "release_schedule_documented": true,
+    "revision_workbook_parsed": true,
+    "sampling_variability_workbook_parsed": true,
+    "spot_price_reference_parsed": true,
+    "structural_breaks_documented": true,
+    "vintage_reconstruction_audit_completed": true
+  },
+  "backtest_status": "NOT_RUN",
+  "current_release": {
+    "bytes": 1472,
+    "region_row_count": 8,
+    "region_rows": [
+      "East",
+      "Midwest",
+      "Mountain",
+      "Pacific",
+      "South Central",
+      "Salt",
+      "Nonsalt",
+      "Total"
+    ],
+    "release_timestamp_local": "2026-11-25T12:00",
+    "release_timezone": "America/New_York",
+    "sha256": "cd6850151ddb7e595f638d602d2b323e1640c1e13d239d4a5680504c1cdcac1f",
+    "week_ending": "2026-11-20"
+  },
+  "documentation_checks": {
+    "2015_first_regular_five_region_release_mapped": true,
+    "2018_sample_features": true,
+    "2018_sample_transition_documented": true,
+    "2024_sample_reselection_documented": true,
+    "contract1_expiry_rule_documented": true,
+    "five_regions_and_2015_transition": true,
+    "futures_close_time_documented": true,
+    "futures_history_end_date_disclosed": true,
+    "published_revision_threshold_4_bcf": true,
+    "revision_file_begins_november_2015": true,
+    "revision_file_original_estimate_note": true,
+    "schedule_mentions_thursday_1030_et": true,
+    "spot_price_series_present": true,
+    "successive_contract_months_documented": true,
+    "three_daily_futures_contract_pages_parsed": true,
+    "unscheduled_revision_threshold_10_bcf": true
+  },
+  "execution_status": "COMPLETED",
+  "futures_target": {
+    "constant_maturity": {
+      "construction": "Linear calendar-day interpolation to 45 days before delivery-month start. Contract 1 is selected using the NYMEX third-business-day-prior last-trading-day rule and the NYMEX settlement holiday calendar; Contract 2 and 3 are successive delivery months.",
+      "first_date": "2015-11-18",
+      "interpolation_pair_counts": {
+        "1-2": 1379,
+        "2-3": 736
+      },
+      "last_date": "2024-04-05",
+      "missing_pair_date_count": 0,
+      "missing_pair_date_examples": [],
+      "observation_count": 2115,
+      "sha256": "9e199691c257b261a65f5f25e444e326903143496e4473602fe361c64a6f4f4d",
+      "synthetic_not_executable": true,
+      "target_maturity_days_to_delivery_start": 45
+    },
+    "contract_pages": {
+      "1": {
+        "bytes": 351864,
+        "duplicate_dates": 0,
+        "first_date": "1994-01-13",
+        "last_date": "2024-04-05",
+        "nonpositive_values": 0,
+        "observation_count": 7592,
+        "sha256": "4ba68a5e7b9de70cbc4f25df9a3846a064a7b93447efa3d4e30288bcd419c5c4"
+      },
+      "2": {
+        "bytes": 351870,
+        "duplicate_dates": 0,
+        "first_date": "1994-01-12",
+        "last_date": "2024-04-05",
+        "nonpositive_values": 0,
+        "observation_count": 7593,
+        "sha256": "40c5b9dad64db62f2dfbbd4e3fe43fa52bbe2b469d528c59c41b23a451189658"
+      },
+      "3": {
+        "bytes": 351674,
+        "duplicate_dates": 0,
+        "first_date": "1994-01-19",
+        "last_date": "2024-04-05",
+        "nonpositive_values": 0,
+        "observation_count": 7588,
+        "sha256": "8b251fd7d2544e369214599ca6e2c2ad89691cdc9a2d35825ce86ab70e7689fa"
+      }
+    },
+    "contract_roll_rule": "Contract 1 last trades on the third NYMEX business day before delivery-month start; Contract 2/3 are successive delivery months.",
+    "forecast_window_audit": {
+      "candidate_complete_region_rows": 544,
+      "complete_forecast_window_count": 259,
+      "duplicate_week_rows_excluded": 0,
+      "first_regular_five_region_week_ending": "2015-11-13",
+      "first_release_date": "2015-12-03",
+      "first_week_ending": "2015-11-27",
+      "forecast_window_sha256": "1c867d7576606bbf68206a99d5c05ad03bfc38636f4d5d1d0a4ad15528f4675b",
+      "holiday_or_special_schedule_weeks_excluded": 177,
+      "holiday_policy": "Conservatively exclude a forecast if a U.S. federal holiday or the known 2018-12-05 national day of mourning occurs in its release week or the following report-release week, or if any target session is a NYMEX settlement holiday. Require all five target sessions and the prior Wednesday close.",
+      "last_release_date": "2024-03-21",
+      "last_week_ending": "2024-03-15",
+      "missing_or_incomplete_futures_target_windows_excluded": 1,
+      "missing_regional_value_rows_excluded": 0,
+      "outside_target_history_rows_excluded": 107,
+      "revision_rows_before_five_region_start_excluded": 21,
+      "sample_regime_counts": {
+        "2015_sample_first_release": 90,
+        "2018_sample_first_release": 169
+      },
+      "sample_rows": [
+        {
+          "realized_variance": 0.0027028821591208825,
+          "release_date": "2015-12-03",
+          "sample_regime": "2015_sample_first_release",
+          "target_first_session": "2015-12-03",
+          "target_last_session": "2015-12-09",
+          "week_ending": "2015-11-27"
+        },
+        {
+          "realized_variance": 0.0038469566388352585,
+          "release_date": "2015-12-10",
+          "sample_regime": "2015_sample_first_release",
+          "target_first_session": "2015-12-10",
+          "target_last_session": "2015-12-16",
+          "week_ending": "2015-12-04"
+        },
+        {
+          "realized_variance": 0.007656416940714361,
+          "release_date": "2016-01-07",
+          "sample_regime": "2015_sample_first_release",
+          "target_first_session": "2016-01-07",
+          "target_last_session": "2016-01-13",
+          "week_ending": "2016-01-01"
+        },
+        {
+          "realized_variance": 0.0048377451369488135,
+          "release_date": "2024-03-07",
+          "sample_regime": "2018_sample_first_release",
+          "target_first_session": "2024-03-07",
+          "target_last_session": "2024-03-13",
+          "week_ending": "2024-03-01"
+        },
+        {
+          "realized_variance": 0.005587672621547375,
+          "release_date": "2024-03-14",
+          "sample_regime": "2018_sample_first_release",
+          "target_first_session": "2024-03-14",
+          "target_last_session": "2024-03-20",
+          "week_ending": "2024-03-08"
+        },
+        {
+          "realized_variance": 0.0011690959330062035,
+          "release_date": "2024-03-21",
+          "sample_regime": "2018_sample_first_release",
+          "target_first_session": "2024-03-21",
+          "target_last_session": "2024-03-27",
+          "week_ending": "2024-03-15"
+        }
+      ],
+      "target_definition": "Sum of five squared daily log returns in the 45-calendar-day-to-delivery-start NYMEX series, from the prior Wednesday 2:30 p.m. close through the next Wednesday 2:30 p.m. close. The Thursday 2:30 p.m. close is after the regular 10:30 a.m. WNGSR release; the target ends before the next standard Thursday release.",
+      "target_first_session": "2015-12-03",
+      "target_horizon_trading_sessions": 5,
+      "target_last_session": "2024-03-27",
+      "target_price_first_date": "2015-11-18",
+      "target_price_last_date": "2024-04-05"
+    },
+    "price_close_time": "2:30 p.m. Eastern (EIA-published NYMEX official daily close)",
+    "sample_price_range": {
+      "end": "2024-04-05",
+      "start": "2015-11-18"
+    },
+    "target_not_directly_executable": true
+  },
+  "http": {
+    "current_release_csv": {
+      "bytes": 1472,
+      "content_type": "text/plain",
+      "final_url": "https://ir.eia.gov/secure/ngs/wngsr.csv?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9pci5laWEuZ292L3NlY3VyZS9uZ3MvKiIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTc5NjMwNzYwMH0sIkRhdGVHcmVhdGVyVGhhbiI6eyJBV1M6RXBvY2hUaW1lIjoxNzk1NjI2MDAwfX19XX0&Signature=Me~YKC-nd2NipNwpQ-iyLG2LWwDzIGrVSxtNuEOjH~95fnG4nNbuqe3x-sdEX1NflNAJBtQBIjKlQciTgsMl-tyN85~yrK9Y~Sf8hJM6NznsNWKhTvjO440w2RDiJ~AOhPBosBUXn1P9xTZ2Eb-RfFqd~rJmS1plltOv5t0vM5SG6rXpybp0a3BXWGzjHLruA6pYIpBfbAbYKSp7JLC0emOBln2coFHdzCzTm-cj886LoSa31kemzcupFyww61-yiHi7A9-fuvJsZsA6krTfsbAUCCzAJVif2UWQPP~Hw677vU2CtKZY-jfeBLKNsLcWqJ5OKX5~vpOIsgUiquwUQQ&Key-Pair-Id=K3LA5VTSIIJNB8",
+      "last_modified": "Wed, 25 Nov 2026 16:06:10 GMT",
+      "sha256": "cd6850151ddb7e595f638d602d2b323e1640c1e13d239d4a5680504c1cdcac1f",
+      "status": 200
+    },
+    "futures_contract_1_html": {
+      "bytes": 351864,
+      "content_type": "text/html",
+      "final_url": "https://www.eia.gov/dnav/ng/hist/rngc1d.htm",
+      "last_modified": "Wed, 25 Nov 2026 20:11:57 GMT",
+      "sha256": "4ba68a5e7b9de70cbc4f25df9a3846a064a7b93447efa3d4e30288bcd419c5c4",
+      "status": 200
+    },
+    "futures_contract_2_html": {
+      "bytes": 351870,
+      "content_type": "text/html",
+      "final_url": "https://www.eia.gov/dnav/ng/hist/rngc2d.htm",
+      "last_modified": "Wed, 25 Nov 2026 20:12:02 GMT",
+      "sha256": "40c5b9dad64db62f2dfbbd4e3fe43fa52bbe2b469d528c59c41b23a451189658",
+      "status": 200
+    },
+    "futures_contract_3_html": {
+      "bytes": 351674,
+      "content_type": "text/html",
+      "final_url": "https://www.eia.gov/dnav/ng/hist/rngc3d.htm",
+      "last_modified": "Wed, 25 Nov 2026 20:12:06 GMT",
+      "sha256": "8b251fd7d2544e369214599ca6e2c2ad89691cdc9a2d35825ce86ab70e7689fa",
+      "status": 200
+    },
+    "futures_definitions_html": {
+      "bytes": 6655,
+      "content_type": "text/html",
+      "final_url": "https://www.eia.gov/dnav/ng/TblDefs/ng_pri_fut_tbldef2.asp",
+      "last_modified": null,
+      "sha256": "110ec983961ddf9d5e046ddf0ca19feb47f387eeb4ba6dacf48dd54adb2ecfce",
+      "status": 200
+    },
+    "history_xls": {
+      "bytes": 804352,
+      "content_type": "application/vnd.ms-excel",
+      "final_url": "https://ir.eia.gov/secure/ngs/ngshistory.xls?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9pci5laWEuZ292L3NlY3VyZS9uZ3MvKiIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTc5NjMwNzYwMH0sIkRhdGVHcmVhdGVyVGhhbiI6eyJBV1M6RXBvY2hUaW1lIjoxNzk1NjI2MDAwfX19XX0&Signature=Me~YKC-nd2NipNwpQ-iyLG2LWwDzIGrVSxtNuEOjH~95fnG4nNbuqe3x-sdEX1NflNAJBtQBIjKlQciTgsMl-tyN85~yrK9Y~Sf8hJM6NznsNWKhTvjO440w2RDiJ~AOhPBosBUXn1P9xTZ2Eb-RfFqd~rJmS1plltOv5t0vM5SG6rXpybp0a3BXWGzjHLruA6pYIpBfbAbYKSp7JLC0emOBln2coFHdzCzTm-cj886LoSa31kemzcupFyww61-yiHi7A9-fuvJsZsA6krTfsbAUCCzAJVif2UWQPP~Hw677vU2CtKZY-jfeBLKNsLcWqJ5OKX5~vpOIsgUiquwUQQ&Key-Pair-Id=K3LA5VTSIIJNB8",
+      "last_modified": "Wed, 25 Nov 2026 16:06:08 GMT",
+      "sha256": "1783bf0d89300198e674ac3424d5b8ac4b1334bcaed1c583e4190187012b7405",
+      "status": 200
+    },
+    "methodology_html": {
+      "bytes": 66833,
+      "content_type": "text/html",
+      "final_url": "https://ir.eia.gov/ngs/methodology.html",
+      "last_modified": "Tue, 06 Jan 2026 15:20:51 GMT",
+      "sha256": "69ef6b8b41d322e1752cd1d71163f480ca7cf1f3afc37d0ecd7a5d50f3faaca2",
+      "status": 200
+    },
+    "region_transition_2015_html": {
+      "bytes": 14714,
+      "content_type": "text/html",
+      "final_url": "https://ir.eia.gov/ngs/faqregions.html",
+      "last_modified": "Mon, 05 Jan 2026 17:16:08 GMT",
+      "sha256": "36130697676064673866a4ed898c08c596fd320ed9dd1a584d6c91b77f8f5a2e",
+      "status": 200
+    },
+    "revision_history_xls": {
+      "bytes": 121856,
+      "content_type": "application/vnd.ms-excel",
+      "final_url": "https://ir.eia.gov/secure/ngs/revisions.xls?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9pci5laWEuZ292L3NlY3VyZS9uZ3MvKiIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTc5NjMwNzYwMH0sIkRhdGVHcmVhdGVyVGhhbiI6eyJBV1M6RXBvY2hUaW1lIjoxNzk1NjI2MDAwfX19XX0&Signature=Me~YKC-nd2NipNwpQ-iyLG2LWwDzIGrVSxtNuEOjH~95fnG4nNbuqe3x-sdEX1NflNAJBtQBIjKlQciTgsMl-tyN85~yrK9Y~Sf8hJM6NznsNWKhTvjO440w2RDiJ~AOhPBosBUXn1P9xTZ2Eb-RfFqd~rJmS1plltOv5t0vM5SG6rXpybp0a3BXWGzjHLruA6pYIpBfbAbYKSp7JLC0emOBln2coFHdzCzTm-cj886LoSa31kemzcupFyww61-yiHi7A9-fuvJsZsA6krTfsbAUCCzAJVif2UWQPP~Hw677vU2CtKZY-jfeBLKNsLcWqJ5OKX5~vpOIsgUiquwUQQ&Key-Pair-Id=K3LA5VTSIIJNB8",
+      "last_modified": "Wed, 25 Nov 2026 16:06:09 GMT",
+      "sha256": "ee7c703c6d30176d0253b879aa4c8c6dc0178b411c36d73036d89aeff412dd3c",
+      "status": 200
+    },
+    "revision_policy_html": {
+      "bytes": 11957,
+      "content_type": "text/html",
+      "final_url": "https://ir.eia.gov/ngs/revisions.html",
+      "last_modified": "Mon, 05 Jan 2026 17:15:34 GMT",
+      "sha256": "5010d9cbe98275436855b1f3f997887e8f9ae1a5857c84834627d8befd92bbcc",
+      "status": 200
+    },
+    "sample_reselection_2018_html": {
+      "bytes": 27843,
+      "content_type": "text/html",
+      "final_url": "https://ir.eia.gov/ngs/samplechanges2018.html",
+      "last_modified": "Mon, 05 Jan 2026 17:15:34 GMT",
+      "sha256": "ed1d13fbde8d041144f16e3d4f0c79a8e9024b0138072f4aa1dfe9dac326524c",
+      "status": 200
+    },
+    "sample_reselection_2024_html": {
+      "bytes": 20945,
+      "content_type": "text/html",
+      "final_url": "https://ir.eia.gov/ngs/samplechanges2024.html",
+      "last_modified": "Mon, 05 Jan 2026 17:15:34 GMT",
+      "sha256": "1ab1213a6c9a3521ca29d30d10263bccf6b2dc11a81ecac51c051c96e7214f38",
+      "status": 200
+    },
+    "sampling_variability_xls": {
+      "bytes": 213504,
+      "content_type": "application/vnd.ms-excel",
+      "final_url": "https://ir.eia.gov/secure/ngs/cvhistory.xls?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9pci5laWEuZ292L3NlY3VyZS9uZ3MvKiIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTc5NjMwNzYwMH0sIkRhdGVHcmVhdGVyVGhhbiI6eyJBV1M6RXBvY2hUaW1lIjoxNzk1NjI2MDAwfX19XX0&Signature=Me~YKC-nd2NipNwpQ-iyLG2LWwDzIGrVSxtNuEOjH~95fnG4nNbuqe3x-sdEX1NflNAJBtQBIjKlQciTgsMl-tyN85~yrK9Y~Sf8hJM6NznsNWKhTvjO440w2RDiJ~AOhPBosBUXn1P9xTZ2Eb-RfFqd~rJmS1plltOv5t0vM5SG6rXpybp0a3BXWGzjHLruA6pYIpBfbAbYKSp7JLC0emOBln2coFHdzCzTm-cj886LoSa31kemzcupFyww61-yiHi7A9-fuvJsZsA6krTfsbAUCCzAJVif2UWQPP~Hw677vU2CtKZY-jfeBLKNsLcWqJ5OKX5~vpOIsgUiquwUQQ&Key-Pair-Id=K3LA5VTSIIJNB8",
+      "last_modified": "Wed, 25 Nov 2026 16:06:07 GMT",
+      "sha256": "ed02d24e93362f157b3bf3df5bcfa10b404aa248cf0d5e1075aa1ad592e7b7ea",
+      "status": 200
+    },
+    "schedule_html": {
+      "bytes": 8553,
+      "content_type": "text/html",
+      "final_url": "https://ir.eia.gov/ngs/schedule.html",
+      "last_modified": "Thu, 19 Nov 2026 22:05:35 GMT",
+      "sha256": "7be3c12431fe1be0244b54efea300d8e6e24bd85d39e9ef6969ce0472cc574cd",
+      "status": 200
+    },
+    "spot_prices_html": {
+      "bytes": 340198,
+      "content_type": "text/html",
+      "final_url": "https://www.eia.gov/dnav/ng/hist/rngwhhdD.htm",
+      "last_modified": "Wed, 25 Nov 2026 20:16:31 GMT",
+      "sha256": "fad0de24a09abc0b906ae66dc9d5eabd261642274d4e24761c5ee64369c84b35",
+      "status": 200
+    },
+    "spot_series_html": {
+      "bytes": 11758,
+      "content_type": "text/html",
+      "final_url": "https://www.eia.gov/dnav/ng/ng_pri_fut_s1_d.htm",
+      "last_modified": "Wed, 25 Nov 2026 19:21:04 GMT",
+      "sha256": "50bb7d20f2596e15757fe170ef4dd0d30b7fe8705ff69373954cc5765640b018",
+      "status": 200
+    }
+  },
+  "limitations": [
+    "The weekly history file is a current archive snapshot and may contain revisions to prior observations.",
+    "EIA says the separate revisions/reclassifications file preserves the original estimate and accompanying note from November 2015 onward; its actual schema, completeness and reconstruction order still require independent validation.",
+    "The public revision policy does not expose every sub-threshold respondent resubmission as a published revision; the published first-release series must not be confused with EIA's internal analytical database.",
+    "Twenty pre-cutoff rows are historical five-region backfill, and the week ending 2015-11-06 was a special replacement release rather than a normal weekly five-region release; the point-in-time panel starts with the first regular five-region report for week ending 2015-11-13.",
+    "The 2018 sample transition creates a regime break; the 2024 sample transition is outside the futures-target period ending 2024-04-05.",
+    "The daily Henry Hub spot series is retained only as context because its exact daily assessment timestamp was not established; it is not the forecasting target.",
+    "The target is a 45-calendar-day-to-delivery-start synthetic series interpolated from official NYMEX Contract 1/2/3 daily closes. Contract rolls use the third-business-day-prior rule and a NYMEX settlement calendar; historical holiday-calendar changes still require audit. It is not a directly executable contract and EIA futures history ends after 2024-04-05.",
+    "Historical release exceptions are not fully reconstructed. The source screen conservatively excludes weeks with federal holidays or the known 2018-12-05 national day of mourning in the release week or following report week, and requires all five target sessions.",
+    "Prior literature already studies aggregate storage levels, seasonal inventory deviations and storage-announcement volatility. Regional shock dispersion is a distinct candidate mechanism, not a proven novelty claim.",
+    "This is a metadata/source-feasibility screen only. It does not admit a hypothesis, implement a model, inspect an empirical forecast result or establish a trading edge."
+  ],
+  "provenance": {
+    "source_actor": "takenthatusernameis-collab",
+    "source_comment_id": "7298253411",
+    "source_control_pr": "15",
+    "source_sha": "c5847c50ead3c33aa387478526945f3023388391"
+  },
+  "retrieved_at_utc": "2026-12-01T02:07:19+00:00",
+  "source_acceptance": "NOT_ACCEPTED",
+  "source_acceptance_reasons": [
+    "The official revisions workbook provides original estimates prior to published revisions, but this preflight compares original and current values rather than reconstructing every intermediate historical vintage. The candidate must use the original-estimate panel and must not silently substitute current-history values.",
+    "The point-in-time feature sample starts with the first regular five-region report for week ending 2015-11-13; 20 historical backfill rows plus the 2015-11-06 special-transition week are excluded. The 2018 sample regime starts with week ending 2018-09-07; the eight prior transition weeks retain first-release 2015-sample values and require a frozen regime/transition sensitivity.",
+    "The 45-calendar-day-to-delivery-start NYMEX target is a synthetic interpolation, not a directly executable contract. Its history ends 2024-04-05, and the target sample must be truncated to complete five-session windows before that cutoff.",
+    "The holiday filter is conservative but does not yet prove every historical WNGSR release timestamp; any additional weather or special-schedule exceptions must be reconciled before admission.",
+    "The daily Henry Hub spot series is not used as target because its exact assessment timestamp was not established. The futures close is documented at 2:30 p.m., after the standard 10:30 a.m. Thursday WNGSR release.",
+    "The economic novelty screen remains preliminary and must establish incremental information beyond national storage surprise, seasonality and recent futures volatility."
+  ],
+  "source_screen_id": "QFR-SOURCE-EIA-WNGSR-REGIONAL-STORAGE-2026-12-01",
+  "spot_price_reference": {
+    "bytes": 340198,
+    "duplicate_dates": 0,
+    "first_date": "1997-01-07",
+    "last_date": "2026-11-24",
+    "nonpositive_values": 0,
+    "observation_count": 7505,
+    "sha256": "fad0de24a09abc0b906ae66dc9d5eabd261642274d4e24761c5ee64369c84b35",
+    "target_source_note": "EIA daily Henry Hub spot series; retained as a reference only, not the forecasting target."
+  },
+  "urls": {
+    "current_release_csv": "https://ir.eia.gov/ngs/wngsr.csv",
+    "futures_contract_1_html": "https://www.eia.gov/dnav/ng/hist/rngc1d.htm",
+    "futures_contract_2_html": "https://www.eia.gov/dnav/ng/hist/rngc2d.htm",
+    "futures_contract_3_html": "https://www.eia.gov/dnav/ng/hist/rngc3d.htm",
+    "futures_definitions_html": "https://www.eia.gov/dnav/ng/TblDefs/ng_pri_fut_tbldef2.asp",
+    "history_xls": "https://ir.eia.gov/ngs/ngshistory.xls",
+    "methodology_html": "https://ir.eia.gov/ngs/methodology.html",
+    "region_transition_2015_html": "https://ir.eia.gov/ngs/faqregions.html",
+    "revision_history_xls": "https://ir.eia.gov/ngs/revisions.xls",
+    "revision_policy_html": "https://ir.eia.gov/ngs/revisions.html",
+    "sample_reselection_2018_html": "https://ir.eia.gov/ngs/samplechanges2018.html",
+    "sample_reselection_2024_html": "https://ir.eia.gov/ngs/samplechanges2024.html",
+    "sampling_variability_xls": "https://ir.eia.gov/ngs/cvhistory.xls",
+    "schedule_html": "https://ir.eia.gov/ngs/schedule.html",
+    "spot_prices_html": "https://www.eia.gov/dnav/ng/hist/rngwhhdD.htm",
+    "spot_series_html": "https://www.eia.gov/dnav/ng/ng_pri_fut_s1_d.htm"
+  },
+  "vintage_reconstruction_audit": {
+    "ambiguous_current_history_dates": [],
+    "history": {
+      "dates_contiguous_weekly": true,
+      "duplicate_date_count": 0,
+      "duplicate_dates": {},
+      "explanation_examples": [],
+      "first_date": "2010-01-01",
+      "gap_samples": [],
+      "irregular_interval_count": 0,
+      "last_date": "2026-11-20",
+      "missing_week_count_between_observed_dates": 0,
+      "row_count": 882,
+      "rows_with_explanation": 0,
+      "source_counts": {
+        "Derived EIA Weekly Estimates": 285,
+        "EIA-912": 597
+      },
+      "unique_date_count": 882
+    },
+    "history_dates_after_revision_archive_tail_count": 32,
+    "history_dates_after_revision_archive_tail_first": "2026-04-17",
+    "history_dates_after_revision_archive_tail_last": "2026-11-20",
+    "history_dates_before_revision_archive_start_count": 285,
+    "interpretation": "The revision workbook has a continuous weekly date panel over its observed range; this is consistent with, but does not prove, an original-estimate archive. Duplicate dates, explanation rows and original-versus-current value differences must be interpreted against EIA's revision policy before any first-release reconstruction.",
+    "overlap_unique_date_count": 565,
+    "revision_archive": {
+      "dates_contiguous_weekly": true,
+      "duplicate_date_count": 0,
+      "duplicate_dates": {},
+      "explanation_examples": [
+        {
+          "date": "2015-07-17",
+          "text": "Reclassifications from working gas to base gas resulted in decreased working gas stocks of approximately 7 Bcf in the East region for the week ending July 17, 2015. The implied flow for the week is an increase of 68 Bcf to working gas stocks. (See Notes and Definitions for more information on \"implied flow.\")"
+        },
+        {
+          "date": "2015-08-28",
+          "text": "Reclassifications from base gas to working gas resulted in increased working gas stocks of approximately 8 Bcf in the Midwest region for the week ending August 28, 2015. The implied flow for the week is an increase of 86 Bcf to working gas stocks. (See Notes and Definitions for more information on \"implied flow.\")."
+        },
+        {
+          "date": "2016-01-01",
+          "text": "Reclassifications from base gas to working gas resulted in increased working gas stocks of approximately 4 Bcf in the South Central Nonsalt region for the week ending January 1, 2016.  The implied flow for the week is a decrease of 117 Bcf to working gas stocks.  (See Notes and Definitions for more information on \u201cimplied flow.\u201d)"
+        },
+        {
+          "date": "2016-02-12",
+          "text": "The reported revision caused the stocks for February 12, 2016 to change from 2,706 Bcf to 2,701 Bcf. As a result, the implied net change between the weeks ending February 05 and February 12 changed from -158 Bcf to -163 Bcf."
+        },
+        {
+          "date": "2016-06-24",
+          "text": "Non-flow-related adjustments decreased working gas stocks by approximately 5 Bcf in the Pacific region for the week ending June 24, 2016.  The implied flow for the week is an increase of 42 Bcf to working gas stocks.  (See Notes and Definitions for more information on \u201cimplied flow.\u201d)"
+        },
+        {
+          "date": "2017-02-03",
+          "text": "Reclassifications from working gas to base gas resulted in decreased working gas stocks of approximately 5 Bcf in the Pacific region for the week ending February 3, 2017. The implied flow for the week is a decrease of 147 Bcf to working gas stocks. (See Notes and Definitions for more information on \u201cimplied flow.\u201d)"
+        },
+        {
+          "date": "2017-03-03",
+          "text": "Reclassifications from working gas to base gas resulted in decreased working gas stocks of approximately 4 Bcf in the South Central Salt region for the week ending March 3, 2017. The implied flow for the week is a decrease of 64 Bcf to working gas stocks. (See Notes and Definitions for more information on \"implied flow.\")"
+        },
+        {
+          "date": "2017-05-26",
+          "text": "Reclassifications from working gas to base gas resulted in decreased working gas stocks of approximately 4 Bcf in the Mountain region for the week ending May 26, 2017. The implied flow for the week is an increase of 85 Bcf to working gas stocks. (See Notes and Definitions for more information on \"implied flow.\")"
+        },
+        {
+          "date": "2017-06-30",
+          "text": "Working gas stocks were revised to reflect resubmissions of data during the six-week period from June 30, 2017 to August 4, 2017, in large part because of restatements of natural gas in storage from working gas to base gas.  The effect of revisions on the weekly implied net change ranged between 0 Bcf and 2 Bcf in magnitude, because the working gas levels were revised downward by 10 Bcf on average each week during this period.  Reported revisions caused working gas stocks for August 4, 2017, to "
+        },
+        {
+          "date": "2018-03-30",
+          "text": "Non-flow-related adjustments decreased working gas stocks by approximately 9 Bcf in the South Central Nonsalt region for the week ending March 30, 2018.  The implied flow for the week is a withdrawal of 20 Bcf from working gas stocks in the Lower 48 states.  (See Notes and Definitions for more information on \u201cimplied flow.\u201d"
+        },
+        {
+          "date": "2018-06-15",
+          "text": "The reported revision caused the stocks for June 15, 2018, to change from 2,004 Bcf to 2,008 Bcf. As a result, the implied net change between the weeks ending June 08 and June 15 changed from 91 Bcf to 95 Bcf."
+        },
+        {
+          "date": "2018-08-31",
+          "text": "This report, for the week ending August 31, 2018, will be the last report EIA publishes using the current sample. As previously announced, on Monday, September 10, 2018, at 3:00 p.m., EIA will revise estimates for the eight weeks covering July 13, 2018, through August 31, 2018, to gradually phase in the estimates from the new sample. For additional information, please see the notice of changes to the WNGSR: http://ir.eia.gov/ngs/notice.html."
+        }
+      ],
+      "first_date": "2015-06-19",
+      "gap_samples": [],
+      "irregular_interval_count": 0,
+      "last_date": "2026-04-10",
+      "missing_week_count_between_observed_dates": 0,
+      "row_count": 565,
+      "rows_with_explanation": 30,
+      "source_counts": {
+        "EIA-912": 565
+      },
+      "unique_date_count": 565
+    },
+    "revision_date_coverage_fraction_within_its_observed_range": 1.0,
+    "revision_dates_before_official_five_region_cutoff": 20,
+    "revision_dates_missing_from_current_history": [],
+    "revision_dates_missing_from_current_history_count": 0,
+    "revision_dates_on_or_after_official_five_region_cutoff": 545,
+    "value_comparison": {
+      "changed_examples": [
+        {
+          "current_history_value": 568.0,
+          "date": "2016-02-12",
+          "explanation": "The reported revision caused the stocks for February 12, 2016 to change from 2,706 Bcf to 2,701 Bcf. As a result, the implied net change between the weeks ending February 05 and February 12 changed from -158 Bcf to -163 Bcf.",
+          "field": "east",
+          "original_archive_value": 569.0,
+          "revision_row_index": 36
+        },
+        {
+          "current_history_value": 1042.0,
+          "date": "2016-02-12",
+          "explanation": "The reported revision caused the stocks for February 12, 2016 to change from 2,706 Bcf to 2,701 Bcf. As a result, the implied net change between the weeks ending February 05 and February 12 changed from -158 Bcf to -163 Bcf.",
+          "field": "south_central",
+          "original_archive_value": 1046.0,
+          "revision_row_index": 36
+        },
+        {
+          "current_history_value": 286.0,
+          "date": "2016-02-12",
+          "explanation": "The reported revision caused the stocks for February 12, 2016 to change from 2,706 Bcf to 2,701 Bcf. As a result, the implied net change between the weeks ending February 05 and February 12 changed from -158 Bcf to -163 Bcf.",
+          "field": "salt",
+          "original_archive_value": 290.0,
+          "revision_row_index": 36
+        },
+        {
+          "current_history_value": 2701.0,
+          "date": "2016-02-12",
+          "explanation": "The reported revision caused the stocks for February 12, 2016 to change from 2,706 Bcf to 2,701 Bcf. As a result, the implied net change between the weeks ending February 05 and February 12 changed from -158 Bcf to -163 Bcf.",
+          "field": "total_lower48",
+          "original_archive_value": 2706.0,
+          "revision_row_index": 36
+        },
+        {
+          "current_history_value": 1141.0,
+          "date": "2017-06-30",
+          "explanation": "Working gas stocks were revised to reflect resubmissions of data during the six-week period from June 30, 2017 to August 4, 2017, in large part because of restatements of natural gas in storage from working gas to base gas.  The effect of revisions on the weekly implied net change ranged between 0 B",
+          "field": "south_central",
+          "original_archive_value": 1151.0,
+          "revision_row_index": 108
+        },
+        {
+          "current_history_value": 332.0,
+          "date": "2017-06-30",
+          "explanation": "Working gas stocks were revised to reflect resubmissions of data during the six-week period from June 30, 2017 to August 4, 2017, in large part because of restatements of natural gas in storage from working gas to base gas.  The effect of revisions on the weekly implied net change ranged between 0 B",
+          "field": "salt",
+          "original_archive_value": 341.0,
+          "revision_row_index": 108
+        },
+        {
+          "current_history_value": 2878.0,
+          "date": "2017-06-30",
+          "explanation": "Working gas stocks were revised to reflect resubmissions of data during the six-week period from June 30, 2017 to August 4, 2017, in large part because of restatements of natural gas in storage from working gas to base gas.  The effect of revisions on the weekly implied net change ranged between 0 B",
+          "field": "total_lower48",
+          "original_archive_value": 2888.0,
+          "revision_row_index": 108
+        },
+        {
+          "current_history_value": 1144.0,
+          "date": "2017-07-07",
+          "explanation": "",
+          "field": "south_central",
+          "original_archive_value": 1153.0,
+          "revision_row_index": 109
+        },
+        {
+          "current_history_value": 327.0,
+          "date": "2017-07-07",
+          "explanation": "",
+          "field": "salt",
+          "original_archive_value": 336.0,
+          "revision_row_index": 109
+        },
+        {
+          "current_history_value": 2936.0,
+          "date": "2017-07-07",
+          "explanation": "",
+          "field": "total_lower48",
+          "original_archive_value": 2945.0,
+          "revision_row_index": 109
+        },
+        {
+          "current_history_value": 1135.0,
+          "date": "2017-07-14",
+          "explanation": "",
+          "field": "south_central",
+          "original_archive_value": 1145.0,
+          "revision_row_index": 110
+        },
+        {
+          "current_history_value": 319.0,
+          "date": "2017-07-14",
+          "explanation": "",
+          "field": "salt",
+          "original_archive_value": 330.0,
+          "revision_row_index": 110
+        },
+        {
+          "current_history_value": 2963.0,
+          "date": "2017-07-14",
+          "explanation": "",
+          "field": "total_lower48",
+          "original_archive_value": 2973.0,
+          "revision_row_index": 110
+        },
+        {
+          "current_history_value": 743.0,
+          "date": "2017-07-21",
+          "explanation": "",
+          "field": "midwest",
+          "original_archive_value": 744.0,
+          "revision_row_index": 111
+        },
+        {
+          "current_history_value": 1120.0,
+          "date": "2017-07-21",
+          "explanation": "",
+          "field": "south_central",
+          "original_archive_value": 1129.0,
+          "revision_row_index": 111
+        },
+        {
+          "current_history_value": 308.0,
+          "date": "2017-07-21",
+          "explanation": "",
+          "field": "salt",
+          "original_archive_value": 318.0,
+          "revision_row_index": 111
+        },
+        {
+          "current_history_value": 2980.0,
+          "date": "2017-07-21",
+          "explanation": "",
+          "field": "total_lower48",
+          "original_archive_value": 2990.0,
+          "revision_row_index": 111
+        },
+        {
+          "current_history_value": 1101.0,
+          "date": "2017-07-28",
+          "explanation": "",
+          "field": "south_central",
+          "original_archive_value": 1112.0,
+          "revision_row_index": 112
+        },
+        {
+          "current_history_value": 296.0,
+          "date": "2017-07-28",
+          "explanation": "",
+          "field": "salt",
+          "original_archive_value": 306.0,
+          "revision_row_index": 112
+        },
+        {
+          "current_history_value": 805.0,
+          "date": "2017-07-28",
+          "explanation": "",
+          "field": "nonsalt",
+          "original_archive_value": 806.0,
+          "revision_row_index": 112
+        }
+      ],
+      "changed_fraction": 0.05154867256637168,
+      "changed_values": 233,
+      "compared_by_field": {
+        "east": 565,
+        "midwest": 565,
+        "mountain": 565,
+        "nonsalt": 565,
+        "pacific": 565,
+        "salt": 565,
+        "south_central": 565,
+        "total_lower48": 565
+      },
+      "equal_values": 4287,
+      "numeric_comparisons": 4520
+    }
+  },
+  "workbooks": {
+    "history_xls": {
+      "bytes": 804352,
+      "date_cell_count": 1764,
+      "first_detected_date": "2010-01-01",
+      "keyword_counts": {
+        "revision": 2,
+        "week ending": 3
+      },
+      "label": "history_xls",
+      "last_detected_date": "2026-11-20",
+      "sha256": "1783bf0d89300198e674ac3424d5b8ac4b1334bcaed1c583e4190187012b7405",
+      "sheet_count": 2,
+      "sheets": [
+        {
+          "columns": 10,
+          "name": "html_report_history",
+          "nonempty_rows_scanned": 889,
+          "rows": 889,
+          "rows_scanned": 889,
+          "scan_truncated": false,
+          "top_rows": [
+            [
+              "NOTE:  BE ADVISED THAT THE DATA IN THIS FILE ARE COMPRISED OF BOTH DATA AND DERIVED ESTIMATES.",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "1.  To view the survey form and/or instructions, go to: http://www.eia.gov/survey/#eia-912",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "2.  Official data for the five-region structure were introduced for week ending November 6, 2015.  The data for weeks Ja",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "3.  Historical archive of storage data for previous three region structure:  http://ir.eia.gov/ngs/notes.html.",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "4.  Revision data history:  http://ir.eia.gov/ngs/revisions.xls.",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "LATEST ESTIMATES (Bcf) AS OF NOVEMBER 25, 2026",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "Week ending",
+              "Source",
+              "East Region",
+              "Midwest Region",
+              "Mountain Region",
+              "Pacific Region",
+              "South Central Region",
+              "Salt",
+              "NonSalt",
+              "Total Lower 48"
+            ],
+            [
+              "40179.0",
+              "Derived EIA Weekly Estimates",
+              "769.0",
+              "900.0",
+              "195.0",
+              "268.0",
+              "985.0",
+              "159.0",
+              "826.0",
+              "3117.0"
+            ]
+          ]
+        },
+        {
+          "columns": 10,
+          "name": "weekly_net_changes",
+          "nonempty_rows_scanned": 889,
+          "rows": 889,
+          "rows_scanned": 889,
+          "scan_truncated": false,
+          "top_rows": [
+            [
+              "NOTE:  BE ADVISED THAT THE DATA IN THIS FILE ARE COMPRISED OF BOTH DATA AND DERIVED ESTIMATES.",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "1.  To view the survey form and/or instructions, go to: http://www.eia.gov/survey/#eia-912",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "2.  Official data for the five-region structure were introduced for week ending November 6, 2015.  The data for weeks Ja",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "3.  Historical archive of storage data for previous three region structure:  http://ir.eia.gov/ngs/notes.html.",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "4.  Revision data history:  http://ir.eia.gov/ngs/revisions.xls.",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "Weekly Net Changes (Bcf) AS OF NOVEMBER 25, 2026",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "",
+              "",
+              "East Region",
+              "Midwest Region",
+              "Mountain Region",
+              "Pacific Region",
+              "South Central Region",
+              "Salt",
+              "NonSalt",
+              "Total Lower 48"
+            ],
+            [
+              "40179.0",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          ]
+        }
+      ],
+      "unique_date_count": 882
+    },
+    "revision_history_xls": {
+      "bytes": 121856,
+      "date_cell_count": 565,
+      "first_detected_date": "2015-06-19",
+      "keyword_counts": {
+        "original estimate": 1,
+        "reclassification": 15,
+        "revision": 15,
+        "week ending": 23,
+        "working gas": 21
+      },
+      "label": "revision_history_xls",
+      "last_detected_date": "2026-04-10",
+      "sha256": "ee7c703c6d30176d0253b879aa4c8c6dc0178b411c36d73036d89aeff412dd3c",
+      "sheet_count": 1,
+      "sheets": [
+        {
+          "columns": 11,
+          "name": "original_data",
+          "nonempty_rows_scanned": 567,
+          "rows": 567,
+          "rows_scanned": 567,
+          "scan_truncated": false,
+          "top_rows": [
+            [
+              "1.  Beginning in November 2015, EIA will release a historical file of revisions and reclassifications. Each time a revis",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "Week ending",
+              "Source",
+              "East Region",
+              "Midwest Region",
+              "Mountain Region",
+              "Pacific Region",
+              "South Central Region",
+              "Salt",
+              "NonSalt",
+              "Total Lower 48",
+              "Explanation"
+            ],
+            [
+              "42174.0",
+              "EIA-912",
+              "524.0",
+              "517.0",
+              "150.0",
+              "333.0",
+              "982.0",
+              "295.0",
+              "686.0",
+              "2506.0",
+              ""
+            ],
+            [
+              "42181.0",
+              "EIA-912",
+              "552.0",
+              "546.0",
+              "155.0",
+              "333.0",
+              "993.0",
+              "292.0",
+              "700.0",
+              "2579.0",
+              ""
+            ],
+            [
+              "42188.0",
+              "EIA-912",
+              "584.0",
+              "582.0",
+              "158.0",
+              "329.0",
+              "1013.0",
+              "297.0",
+              "716.0",
+              "2666.0",
+              ""
+            ],
+            [
+              "42195.0",
+              "EIA-912",
+              "609.0",
+              "612.0",
+              "164.0",
+              "334.0",
+              "1045.0",
+              "305.0",
+              "739.0",
+              "2764.0",
+              ""
+            ],
+            [
+              "42202.0",
+              "EIA-912",
+              "627.0",
+              "636.0",
+              "167.0",
+              "337.0",
+              "1056.0",
+              "304.0",
+              "752.0",
+              "2823.0",
+              "Reclassifications from working gas to base gas resulted in decreased working gas stocks of approximately 7 Bcf in the Ea"
+            ],
+            [
+              "42209.0",
+              "EIA-912",
+              "643.0",
+              "659.0",
+              "171.0",
+              "340.0",
+              "1059.0",
+              "300.0",
+              "759.0",
+              "2872.0",
+              ""
+            ]
+          ]
+        }
+      ],
+      "unique_date_count": 565
+    },
+    "sampling_variability_xls": {
+      "bytes": 213504,
+      "date_cell_count": 1214,
+      "first_detected_date": "2015-04-10",
+      "keyword_counts": {
+        "week ending": 2,
+        "working gas": 2
+      },
+      "label": "sampling_variability_xls",
+      "last_detected_date": "2026-11-20",
+      "sha256": "ed02d24e93362f157b3bf3df5bcfa10b404aa248cf0d5e1075aa1ad592e7b7ea",
+      "sheet_count": 2,
+      "sheets": [
+        {
+          "columns": 9,
+          "name": "Standard_Error",
+          "nonempty_rows_scanned": 614,
+          "rows": 614,
+          "rows_scanned": 614,
+          "scan_truncated": false,
+          "top_rows": [
+            [
+              "Estimated Standard Errors for Published Weekly Estimates of Net Changes in Working Gas Stocks in the Weekly Natural Gas ",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "1.  To view the survey form and/or instructions for the WNGSR, go to: http://www.eia.gov/survey/#eia-912",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "2.  To view the methodology for computing weekly underground natural gas storage estimates in the WNGSR, go to: http://i",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "3.  For more information on the types of possible survey errors in the WNGSR, go to: http://ir.eia.gov/ngs/possiblesurve",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "4.  For a list of Frequently Asked Questions on estimated standard errors and coefficients of variation for the WNGSR es",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "LATEST ESTIMATES (Bcf) AS OF NOVEMBER 25, 2026",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "Week ending",
+              "East Region",
+              "Midwest Region",
+              "Mountain Region",
+              "Pacific Region",
+              "South Central Region",
+              "Salt",
+              "NonSalt",
+              "Total Lower 48"
+            ],
+            [
+              "42104.0",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          ]
+        },
+        {
+          "columns": 9,
+          "name": "Coefficient_of_Variation",
+          "nonempty_rows_scanned": 614,
+          "rows": 614,
+          "rows_scanned": 614,
+          "scan_truncated": false,
+          "top_rows": [
+            [
+              "Estimated Coefficients of Variation for Published Weekly Estimates of Working Gas Stocks in the Weekly Natural Gas Stora",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "1.  To view the survey form and/or instructions for the WNGSR, go to: http://www.eia.gov/survey/#eia-912",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "2.  To view the methodology for computing weekly underground natural gas storage estimates in the WNGSR, go to: http://i",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "3.  For more information on the types of possible survey errors in the WNGSR, go to: http://ir.eia.gov/ngs/possiblesurve",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "4.  For a list of Frequently Asked Questions on estimated standard errors and coefficients of variation for the WNGSR es",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "LATEST ESTIMATES (%) AS OF NOVEMBER 25, 2026",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "Week ending",
+              "East Region",
+              "Midwest Region",
+              "Mountain Region",
+              "Pacific Region",
+              "South Central Region",
+              "Salt",
+              "NonSalt",
+              "Total Lower 48"
+            ],
+            [
+              "42104.0",
+              "0.022",
+              "0.017",
+              "0.032",
+              "0.041",
+              "0.018",
+              "0.033",
+              "0.021",
+              "0.012"
+            ]
+          ]
+        }
+      ],
+      "unique_date_count": 607
+    }
+  }
+}
