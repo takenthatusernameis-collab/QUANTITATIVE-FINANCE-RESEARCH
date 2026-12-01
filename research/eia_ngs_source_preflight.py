@@ -1441,7 +1441,7 @@ def run_dhhngsp_alfred_preflight(*, first_release_records, current_spot_observat
             "method":form["method"],"action_path":urlsplit(form["action"]).path,
             "action_query_parameter_names":sorted(k for k,_ in parse_qsl(urlsplit(form["action"]).query,keep_blank_values=True)),
             "parameter_names":sorted(params),"observation_start_parameter_names":starts,
-            "observation_end_parameter_names":ends,"observation_start":ALFRED_SERIES_FIRST_DATE,
+            "observation_end_parameter_names":ends,"observation_start":ALFRED_OBSERVATION_FIRST_DATE,
             "observation_end":as_of_date.isoformat(),"available_vintage_date_count":len(form["available_vintage_dates"]),
             "selected_vintage_date_count":len(vintages),"selected_vintage_date_first":vintages[0],
             "selected_vintage_date_last":vintages[-1],"selected_vintage_dates_sha256":vintage_hash,
