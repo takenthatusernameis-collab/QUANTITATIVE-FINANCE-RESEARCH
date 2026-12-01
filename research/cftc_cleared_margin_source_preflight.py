@@ -323,6 +323,12 @@ def timing_assessment(text: str) -> dict:
     }
 
 
+def response_metadata(response: dict) -> dict:
+    headers = {str(key).lower(): value for key, value in response.get("headers", {}).items()}
+    wanted = ("content-type", "content-length", "last-modified", "etag", "date")
+    return {key: headers[key] for key in wanted if headers.get(key) is not None}
+
+
 def run(args) -> dict:
     started = utc_now()
     index = fetch(CFTC_INDEX_URL, CFTC_HOST, "/MarketReports/ClearedMarginReports/")
@@ -384,17 +390,20 @@ def run(args) -> dict:
         "cftc": {
             "index_url": CFTC_INDEX_URL, "index_http_status": index["status"],
             "index_retrieved_at_utc": index["retrieved_at_utc"], "index_sha256": sha256(index["body"]),
+            "index_response_metadata": response_metadata(index),
             "current_report_month": month, "report_discovery": discovery,
             "excel": {
                 "url": xlsx["url"], "http_status": xlsx["status"],
                 "retrieved_at_utc": xlsx["retrieved_at_utc"],
                 "content_type": {k.lower(): v for k, v in xlsx["headers"].items()}.get("content-type"),
+                "response_metadata": response_metadata(xlsx),
                 "bytes": len(xlsx["body"]), "sha256": sha256(xlsx["body"]), "inspection": workbook,
             },
             "pdf": {
                 "url": pdf["url"], "http_status": pdf["status"],
                 "retrieved_at_utc": pdf["retrieved_at_utc"],
                 "content_type": {k.lower(): v for k, v in pdf["headers"].items()}.get("content-type"),
+                "response_metadata": response_metadata(pdf),
                 "bytes": len(pdf["body"]), "sha256": sha256(pdf["body"]), "inspection": pdf_info,
             },
             "publication_timing": timing,
@@ -403,13 +412,17 @@ def run(args) -> dict:
             "landing_page_url": CBOE_VIX_PAGE_URL, "csv_url": vix_links[0],
             "http_status": vix["status"], "retrieved_at_utc": vix["retrieved_at_utc"],
             "content_type": {k.lower(): v for k, v in vix["headers"].items()}.get("content-type"),
+            "response_metadata": response_metadata(vix),
             "bytes": len(vix["body"]), "sha256": sha256(vix["body"]), "inspection": vix_info,
         },
         "target_alignment": {
             "target_definition": "next-21-session average of official Cboe VIX daily closing values",
             "strictly_post_publication_alignment_verified": False,
         },
-        "source_acceptance_blockers": blockers + (["The workbook reports aggregate asset-class totals, not DCO-level components; the documented DCO composition changes cannot be isolated from this workbook."] if not workbook["dco_level_breakdown_present"] else []),
+        "source_acceptance_blockers": blockers
+            + (["The workbook reports aggregate asset-class totals, not DCO-level components; the documented DCO composition changes cannot be isolated from this workbook."] if not workbook["dco_level_breakdown_present"] else [])
+            + (["The workbook headers do not explicitly state units; the PDF chart axis uses billions, but the raw workbook unit mapping still needs a documented cross-check."] if not workbook["unit_label_explicit_in_workbook"] else [])
+            + ["The VIX landing page identifies daily closing values but does not state an exact timestamp/time zone for each CSV close."],
         "model_fitted": False, "backtest_run": False, "ranking_changed": False,
         "raw_source_files_committed": False,
     }
