@@ -87,7 +87,13 @@ This hierarchy applies to every admitted research objective. It is a decision or
 
 ### Executable reference policy
 
-`research/decision_hierarchy.py` is the intended pure, side-effect-free selector for the next safe action from caller-supplied verified state, but it is not present in the current bootstrap tree. Do not assume it exists or invoke it until it is explicitly restored and tested. If restored, it must preserve the preregistered provider order, stop repeated routes, advance to data architectures after two distinct non-transient provider failures, enforce the perpetual-funding gate, reuse valid outputs, avoid concurrent duplicate execution and expose whether independent work can continue. It must not fetch data, schedule jobs, authorize access or replace scientific review. Its deterministic regression suite runs in the repository admission-guard workflow.
+`research/decision_hierarchy.py` is now restored as a pure, side-effect-free selector. `choose_next_action(DecisionState)` consumes caller-supplied, already-verified state and returns one deterministic next action; it does not fetch data, dispatch or schedule jobs, persist results, relax scientific gates, authorize access, or trade.
+
+The selector enforces the operating hierarchy: hard-invariant blocks; reuse of verified outputs; concurrent-owner reconciliation; the final-funding-acceptance gate for perpetual research; deadline-aware direct-agent recovery; preregistered provider order; route exhaustion after two identical non-transient failures; transition to materially different data architectures after two distinct providers fail; then defensible timeframe/model alternatives or hypothesis replacement. Every decision exposes whether independent work can continue.
+
+The matching `research/test_decision_hierarchy.py` suite contains **19 deterministic regression tests** covering these branches, including repeated-route handling, transient failures, funding separation and provider-order preservation. The repository admission-guard workflow discovers all `test_*.py` files under `research`, so this suite is included automatically. Restoration was verified by [admission-guard run #46647197050](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46647197050) against commit [`0cc998e`](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/0cc998e503a776a8a0a8e4f5237dd3092a30cbea).
+
+The selector is advisory: callers must supply verified state and retain responsibility for preregistration, timeboxes, source acceptance and scientific review. Its output does not itself authorize an action.
 
 
 ## Mandatory difficulty-adjusted model timeboxes
@@ -289,3 +295,12 @@ The red-team found a separate **forecast-time alignment defect**. EIA publishes 
 Do not shift the same inspected sample or reuse its validation/test observations for a post-release retest. Any future investigation needs a new hypothesis identity/timebox, an explicit forecast timestamp, a target interval wholly after that timestamp, independently justified target provenance and an untouched confirmation sample. The 2026-12-01 daily real-data backtest minimum was already met by the distinct H.4.1 run [#46545607461](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46545607461); this experiment was additional research, not quota-driven.
 
 See the [closed hypothesis record](research/CLOSED-QFR-2026-12-01-EIA-REGIONAL-FLOW-NYMEX-FUTURES-VOL-01.md), [final task disposition](tasks/EIA-NGS-REGIONAL-FLOW-NYMEX-FUTURES-VOLATILITY.md), [result manifest](reports/generated/eia-regional-flow-futures-volatility/46604562016/result.json) and [session report](reports/sessions/2026-12-01/2026-12-01T081930Z_session-eia-regional-flow-futures-volatility-disposition.md).
+
+
+## 2026-12-01 — deterministic research action selector restored
+
+The README entrypoint's pending-task instruction was applied to the explicitly identified missing implementation: `research/decision_hierarchy.py` and its deterministic regression suite. Both files were restored from the previously committed implementation at [`2930958302`](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/2930958302d11ad609bb53a2299952436a7f4b86), rather than recreated from an unverified description.
+
+The restoration was committed atomically at [`0cc998e503a776a8a0a8e4f5237dd3092a30cbea`](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/0cc998e503a776a8a0a8e4f5237dd3092a30cbea). All **19 selector regression tests** were included in the repository-wide admission-guard test discovery; [run #46647197050](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46647197050) completed successfully on that exact commit.
+
+No quantitative hypothesis was admitted and no empirical backtest was run. The 2026-12-01 daily real-data backtest minimum had already been met by the distinct H.4.1 experiment [#46545607461](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46545607461). No active research or bounded engineering task remains after this restoration. See the [session report](reports/sessions/2026-12-01/2026-12-01T123333Z_session-decision-hierarchy-restoration.md).

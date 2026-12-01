@@ -1,6 +1,6 @@
 # Active source and research task queue
 
-Last updated: 2026-12-01T08:19:30Z
+Last updated: 2026-12-01T12:33:33Z
 
 This queue records bounded source/engineering tasks and references active hypotheses. It does not itself admit a hypothesis, start a timebox, authorize model fitting or authorize a backtest.
 
@@ -11,6 +11,7 @@ This queue records bounded source/engineering tasks and references active hypoth
 
 | Task | Status | Evidence |
 |---|---|---|
+| Restore deterministic research action selector and regression suite | COMPLETED — restored from the verified historical implementation; 19 selector tests included in the repository admission-guard suite | [commit](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/0cc998e503a776a8a0a8e4f5237dd3092a30cbea); [CI run #46647197050](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46647197050); [session report](../reports/sessions/2026-12-01/2026-12-01T123333Z_session-decision-hierarchy-restoration.md) |
 | [EIA DHHNGSP ALFRED initial-release target-vintage preflight](EIA-DHHNGSP-ALFRED-TARGET-VINTAGE-PREFLIGHT.md) | CLOSED — INCONCLUSIVE/INFEASIBLE for this exact route; frozen target-panel completeness gate failed | [Final manifest](../reports/generated/eia-ngs-regional-storage-source-preflight/46593778196/preflight.json); [exact-SHA run #46593778196](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46593778196); [session report](../reports/sessions/2026-12-01/2026-12-01T070045Z_session-eia-alfred-target-vintage-disposition.md) |
 | [EIA regional-flow / NYMEX futures-volatility](EIA-NGS-REGIONAL-FLOW-NYMEX-FUTURES-VOLATILITY.md) | CLOSED — REJECTED under frozen forecasting criteria; event-time alignment defect also recorded | [Result #46604562016](../reports/generated/eia-regional-flow-futures-volatility/46604562016/result.json); [closure record](../research/CLOSED-QFR-2026-12-01-EIA-REGIONAL-FLOW-NYMEX-FUTURES-VOL-01.md); [session report](../reports/sessions/2026-12-01/2026-12-01T081930Z_session-eia-regional-flow-futures-volatility-disposition.md) |
 
