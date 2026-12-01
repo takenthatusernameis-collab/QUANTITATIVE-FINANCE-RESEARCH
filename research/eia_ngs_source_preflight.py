@@ -1293,15 +1293,22 @@ def reconcile_dhhngsp_initial_release(rows, current_spot_observations):
         and date.fromisoformat(row["observation_date"]) >= boundary
         and row["observation_date"] not in current
     )
+    expected_set = set(expected)
     missing_values = sorted(
         row["observation_date"] for row in rows
-        if row["value"] is None and row["observation_date"] in current
+        if row["value"] is None and row["observation_date"] in expected_set
     )
     blank_missing_dates = sorted(
-        row["observation_date"] for row in rows if row.get("value_status") == "missing_blank"
+        row["observation_date"] for row in rows
+        if row.get("value_status") in {"missing_blank", "missing_blank_confirmed", "missing_not_returned"}
     )
     zero_sentinel_dates = sorted(
-        row["observation_date"] for row in rows if row.get("value_status") == "invalid_zero_sentinel"
+        row["observation_date"] for row in rows
+        if row.get("value_status") in {"invalid_zero_sentinel", "invalid_zero_sentinel_confirmed"}
+    )
+    recovered_dates = sorted(
+        row["observation_date"] for row in rows
+        if row.get("value_status") == "recovered_from_new_revised_first_vintage"
     )
     noncurrent_missing_dates = sorted(
         row["observation_date"] for row in rows
@@ -1314,7 +1321,8 @@ def reconcile_dhhngsp_initial_release(rows, current_spot_observations):
             "current_snapshot_value": str(current[row["observation_date"]]),
         }
         for row in rows
-        if row.get("value_status") == "invalid_zero_sentinel" and row["observation_date"] in current
+        if row.get("value_status") in {"invalid_zero_sentinel", "invalid_zero_sentinel_confirmed"}
+        and row["observation_date"] in current
     ]
     comparisons = exact = changed = 0
     examples = []
@@ -1395,6 +1403,8 @@ def reconcile_dhhngsp_initial_release(rows, current_spot_observations):
         "blank_missing_value_dates": blank_missing_dates[:50],
         "zero_sentinel_value_count": len(zero_sentinel_dates),
         "zero_sentinel_value_dates": zero_sentinel_dates[:50],
+        "recovered_from_new_revised_first_vintage_count": len(recovered_dates),
+        "recovered_from_new_revised_first_vintage_dates": recovered_dates[:50],
         "zero_sentinel_current_snapshot_comparison_count": len(zero_sentinel_current_snapshot_comparisons),
         "zero_sentinel_current_snapshot_comparisons": zero_sentinel_current_snapshot_comparisons[:50],
         "noncurrent_missing_value_count": len(noncurrent_missing_dates),
@@ -1405,7 +1415,7 @@ def reconcile_dhhngsp_initial_release(rows, current_spot_observations):
         "non_monotone_realtime_start_sequence_count": len(non_monotone),
         "non_monotone_realtime_start_sequence_examples": non_monotone[:25],
         "complete_current_snapshot_date_coverage": complete,
-        "value_policy": "Initial-release values remain the target; current EIA values are comparison-only and never overwrite them.",
+        "value_policy": "Initial-release values remain the target. Missing Initial Release Only cells are cross-checked only at their exact ALFRED first-vintage date using New and Revised Observations Only; later-vintage or current EIA values never overwrite initial values.",
     }
 
 
