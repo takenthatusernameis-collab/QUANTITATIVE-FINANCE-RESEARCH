@@ -59,6 +59,18 @@ After this reconciliation, the expected source inventory is **589 official relea
 8. Quantify the state-IUR observation age at publication and explicitly assess the lagging-indicator limitation; do not assume a 5-session forecast is economically justified.
 9. Complete a novelty review against the existing JOLTS labor-dispersion idea and prior market-correlation experiments before any hypothesis admission.
 
+## Preliminary market-target screen — 2026-12-01 (NOT ACCEPTED)
+
+The independent target screen has identified a material measurement constraint:
+
+- FRED's **SP500** daily series covers 2016-12-01 through 2026-11-27 in the retrieved table data. It is a price index (dividends excluded), observed at the S&P 500 market close, normally 4:00 p.m. ET. FRED's series notes limit daily history to ten years and mark the series as copyrighted with pre-approval required. Source: https://fred.stlouisfed.org/series/SP500 and https://fred.stlouisfed.org/data/SP500.
+- The official Treasury 10-year constant-maturity yield (DGS10) is a daily yield series, not a Treasury total-return index. Treasury's methodology says its indicative bid-side inputs are obtained at or near 3:30 p.m. ET; rates are ordinarily posted by 6:00 p.m. ET. The Treasury curve methodology changed on 2021-12-06 from the prior quasi-cubic Hermite spline method to the monotone-convex method. Sources: https://fred.stlouisfed.org/series/DGS10 and https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics/treasury-yield-curve-methodology.
+- FRED's Nasdaq Compoundr U.S. Treasury 10-Year Note Total Return Index begins only on 2025-07-16 in the retrieved series catalogue and therefore supplies far fewer than the required 200 non-overlapping weekly forecast origins. Source: https://fred.stlouisfed.org/tags/series?t=10-year%3Bdaily%3Bu.s.+treasury.
+
+**Current target decision: NOT ACCEPTED.** The readily available long-history pair is S&P 500 price returns versus Treasury-yield changes, not two synchronized total-return series. The 3:30 p.m. Treasury input time and 4:00 p.m. equity close also differ by 30 minutes. Calling negative DGS10 changes a Treasury *return* would overstate what the data measure. A clearly labelled yield-shock / bond-price proxy could be considered only as a separately specified target with its own acceptance tests, explicit 30-minute alignment limitation, DGS10 vintage/revision treatment and methodology-break handling. Do not silently substitute that proxy into this candidate's frozen next-five-session realized equity–Treasury return-correlation target.
+
+The ten-year SP500 price history appears long enough for the numerical 200-week minimum, but its dividend exclusion, copyright restriction and revision/vintage treatment still require explicit handling. No target data were downloaded or backtested in this screen; no hypothesis or model is admitted.
+
 ## Stop conditions
 
 - The four cross-era anchors are regression checks only; source acceptance requires the full-history panel and every remaining target gate.
