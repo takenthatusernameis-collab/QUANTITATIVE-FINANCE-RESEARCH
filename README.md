@@ -354,4 +354,4 @@ The official Cboe VIX CSV is structurally complete for this screen: 9,327 unique
 
 The 155 monthly rows exceed the 120-origin minimum in raw count, but no usable point-in-time origin count can be accepted without historical vintages and a hard availability bound. The source route therefore closed before any model, backtest, preregistration or ranking. The parser, deterministic tests and manifests remain for audit; the bridge command and manually dispatchable workflow were retired so this unchanged route cannot be repeatedly relaunched. Any materially different source, target or vintage route requires a new candidate identity and separate admission decision.
 
-No paid data, new credentials, live trading, capital deployment or strategy promotion was used.
+The retired-route regression and final post-closure admission guard [#46745438119](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46745438119) passed **359 tests**, with seven optional-dependency skips. No paid data, new credentials, live trading, capital deployment or strategy promotion was used.

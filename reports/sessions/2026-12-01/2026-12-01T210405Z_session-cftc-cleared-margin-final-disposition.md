@@ -16,7 +16,8 @@ The fixed read-only source runner was initiated through the authenticated PR #15
 | Cycle 1 source preflight | [#46744044327](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46744044327) | Completed; source NOT_ACCEPTED |
 | Cycle 2 bridge | [#46744646475](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46744646475) | Success |
 | Cycle 2 source preflight | [#46744664725](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46744664725) | Completed; source NOT_ACCEPTED |
-| Final admission CI | [#46744567747](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46744567747) | 361 tests passed |
+| Pre-retirement admission CI | [#46744567747](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46744567747) | 361 tests passed |
+| Final post-closure admission CI | [#46745438119](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46745438119) | 359 tests passed; 7 optional-dependency skips |
 
 The cycle-2 runner executed 11 deterministic source-preflight tests successfully. Both target runs checked out the exact source SHA and persisted metadata-only manifests. The [cycle-2 manifest](../reports/generated/cftc-cleared-margin-source-preflight/46744664725/preflight.json) is the canonical evidence record; the [cycle-1 manifest](../reports/generated/cftc-cleared-margin-source-preflight/46744044327/preflight.json) is retained separately.
 
@@ -69,4 +70,4 @@ Therefore the exact source route is closed INCONCLUSIVE/INFEASIBLE. This is not 
 
 The CFTC source parser, deterministic tests and manifests remain for audit. The PR #15 command and manually dispatchable workflow were retired to prevent repeated execution of the unchanged route. A materially different source/vintage/target route requires a new candidate identity, source review and separate admission decision.
 
-No paid data, new credentials, live trading or capital deployment was used.
+The final mainline commit after route retirement is 56dec10054c463ed34ae9981d33acc46681577bb. The post-closure admission guard passed 359 tests with seven optional-dependency skips. No paid data, new credentials, live trading or capital deployment was used.
