@@ -29,16 +29,13 @@ concurrency:
 
 jobs:
   preflight:
-    outputs:
-      execution_status: ${{ steps.export-status.outputs.execution_status }}
-      manifest_present: ${{ steps.export-status.outputs.manifest_present }}
     if: >-
       inputs.source_control_pr == '15' &&
       inputs.source_actor == 'takenthatusernameis-collab' &&
       inputs.source_comment_id != '' &&
       inputs.source_sha != ''
     runs-on: ubuntu-22.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     permissions:
       contents: read
     steps:
@@ -72,8 +69,8 @@ jobs:
       - name: Run deterministic tests before source retrieval
         run: |
           set -euo pipefail
-          python -m unittest research.test_eia_ngs_source_preflight -v
-      - name: Execute bounded metadata-only source preflight
+          python -m unittest research.test_eia_ngs_source_preflight research.test_eia_dhhngsp_alfred_target_preflight -v
+      - name: Execute bounded EIA and ALFRED target-vintage preflight
         env:
           SOURCE_SHA: ${{ inputs.source_sha }}
           SOURCE_COMMENT_ID: ${{ inputs.source_comment_id }}
@@ -83,54 +80,43 @@ jobs:
           set -euo pipefail
           python -m research.eia_ngs_source_preflight \
             --output "$RUNNER_TEMP/preflight.json" \
-            --alfred-download-output "$RUNNER_TEMP/alfred-dhhngsp-initial-release.zip" \
             --source-sha "$SOURCE_SHA" \
             --source-comment-id "$SOURCE_COMMENT_ID" \
             --source-control-pr "$SOURCE_CONTROL_PR" \
             --source-actor "$SOURCE_ACTOR"
+          python -m research.eia_dhhngsp_alfred_target_preflight \
+            --manifest "$RUNNER_TEMP/preflight.json" \
+            --download-output "$RUNNER_TEMP/dhhngsp_initial_release.zip" \
+            --run-id "$GITHUB_RUN_ID" \
+            --source-sha "$SOURCE_SHA" \
+            --source-comment-id "$SOURCE_COMMENT_ID" \
+            --source-control-pr "$SOURCE_CONTROL_PR" \
+            --source-actor "$SOURCE_ACTOR" \
+            --github-sha "$GITHUB_SHA"
           python - <<'PY'
           import json, os
           with open(os.path.join(os.environ["RUNNER_TEMP"], "preflight.json"), encoding="utf-8") as f:
               result = json.load(f)
           if result.get("execution_status") != "COMPLETED":
-              raise SystemExit("Source preflight did not complete successfully.")
-          print("Source acceptance:", result.get("source_acceptance"))
+              raise SystemExit("EIA/ALFRED source preflight did not complete successfully.")
+          print("Overall source acceptance:", result.get("source_acceptance"))
+          print("ALFRED target-vintage status:", result.get("alfred_target_vintage", {}).get("target_vintage_status"))
+          print("ALFRED errors:", result.get("alfred_target_vintage", {}).get("errors"))
           PY
-      - name: Export execution status and manifest presence
-        id: export-status
-        if: always()
-        run: |
-          set -euo pipefail
-          python - <<'PY'
-          import json, os
-          from pathlib import Path
-          path = Path(os.environ["RUNNER_TEMP"]) / "preflight.json"
-          status = "ERROR"
-          present = path.is_file()
-          if present:
-              try:
-                  status = json.loads(path.read_text(encoding="utf-8")).get("execution_status", "ERROR")
-              except Exception:
-                  status = "ERROR"
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as handle:
-              handle.write(f"execution_status={status}\\n")
-              handle.write(f"manifest_present={'true' if present else 'false'}\\n")
-          print(f"EIA_NGS_EXECUTION_STATUS={status} MANIFEST_PRESENT={present}")
-          PY
-      - name: Upload source-preflight manifest and ALFRED ZIP
+      - name: Upload source-preflight manifest and exact ALFRED ZIP
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: eia-ngs-regional-storage-source-preflight-${{ github.run_id }}
           path: |
             ${{ runner.temp }}/preflight.json
-            ${{ runner.temp }}/alfred-dhhngsp-initial-release.zip
+            ${{ runner.temp }}/dhhngsp_initial_release.zip
           if-no-files-found: warn
           retention-days: 30
 
   persist-evidence:
     needs: preflight
-    if: always() && needs.preflight.outputs.manifest_present == 'true'
+    if: always() && needs.preflight.result != 'cancelled' && needs.preflight.result != 'skipped'
     runs-on: ubuntu-22.04
     timeout-minutes: 5
     permissions:
@@ -143,6 +129,7 @@ jobs:
           ref: ${{ inputs.source_sha }}
       - name: Download the metadata-only manifest
         uses: actions/download-artifact@v4
+        continue-on-error: true
         with:
           name: eia-ngs-regional-storage-source-preflight-${{ github.run_id }}
           path: ${{ runner.temp }}/preflight
@@ -152,17 +139,22 @@ jobs:
           SOURCE_SHA: ${{ inputs.source_sha }}
         run: |
           set -euo pipefail
+          source_manifest="$RUNNER_TEMP/preflight/preflight.json"
+          if [ ! -s "$source_manifest" ]; then
+            echo "No metadata manifest was produced; any available failure evidence remains in the workflow logs."
+            exit 0
+          fi
           output="reports/generated/eia-ngs-regional-storage-source-preflight/$RUN_ID/preflight.json"
           mkdir -p "$(dirname "$output")"
-          cp "$RUNNER_TEMP/preflight/preflight.json" "$output"
+          cp "$source_manifest" "$output"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin main
           current_main="$(git rev-parse origin/main)"
           if [ "$current_main" != "$SOURCE_SHA" ]; then
-            echo "Main advanced after this run started; evidence remains in the workflow artifact and no stale branch update was attempted."
+            echo "Main advanced after this run started; metadata remains in the workflow artifact and no stale branch update was attempted."
             exit 0
           fi
           git add "$output"
-          git commit -m "QFR evidence: EIA WNGSR regional source preflight run $RUN_ID"
+          git commit -m "QFR evidence: EIA WNGSR/ALFRED target-vintage preflight run $RUN_ID"
           git push origin HEAD:main
