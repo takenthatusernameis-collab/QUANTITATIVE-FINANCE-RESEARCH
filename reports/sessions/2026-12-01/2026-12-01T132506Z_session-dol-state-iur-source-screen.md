@@ -29,6 +29,8 @@ Four cross-era official PDF anchors were located:
 
 The 2026 sample is a Wednesday release shifted for Thanksgiving. Its first page explicitly records 8:30 a.m. Eastern on November 25, 2026.
 
+The state-IUR observation is **18–19 calendar days old at release** across the four anchors (the accompanying initial-claims week is 11–12 days old). DOL technical notes state that continued claims are not a leading indicator: they roughly coincide with economic cycles at peaks and lag at troughs. This is a material weakness for a five-session market-correlation forecast. The candidate is therefore a slow-moving spatial-stress hypothesis, not a timely labor-market shock signal, and may be closed if the lag undermines the mechanism.
+
 The relevant state-IUR table is the later ETA-539/state-of-residence table in the release PDF, not the earlier ETA-538 advance state-claims table. DOL's technical notes explain that ETA-538 reports by the state liable for payment before interstate sorting, while ETA-539 is the following-week report reflecting claimants by state of residence. The table's STATE (%) field is an insured-unemployment rate and is documented as not seasonally adjusted.
 
 The PDF also warns that over-the-week change columns reflect revisions to prior-week state submissions. A point-in-time panel must therefore use the current first-published value from each archived PDF and must not treat the later revision columns as first-release data.
