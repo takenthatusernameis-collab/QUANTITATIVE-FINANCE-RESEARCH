@@ -156,9 +156,9 @@ class EIANaturalGasSourcePreflightTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             path=Path(d)/"dhhngsp.zip"
             parser=module.parse_dhhngsp_initial_release_rows
-            def check_saved(payload):
+            def check_saved(payload, allow_empty=False):
                 self.assertTrue(path.exists() and zipfile.is_zipfile(path))
-                return parser(payload)
+                return parser(payload, allow_empty=allow_empty)
             with patch.object(module,"parse_dhhngsp_initial_release_rows",side_effect=check_saved):
                 result=module.run_dhhngsp_alfred_preflight(
                     first_release_records=weeks,current_spot_observations=prices,
@@ -176,6 +176,115 @@ class EIANaturalGasSourcePreflightTests(unittest.TestCase):
             self.assertEqual(submitted["form[obs_end_date]"],["2015-12-17"])
             self.assertEqual(submitted["form[download_data]"],["Download data"])
             self.assertEqual(submitted["form[selected_vintage_dates][]"],sorted(set(availability.values())))
+
+
+    def test_alfred_vintage_chunking_respects_daily_limit_and_preserves_order(self):
+        start=date(2014,12,10)
+        vintages=[(start+timedelta(days=i)).isoformat() for i in range(451)]
+        batches=eia.chunk_alfred_vintage_dates(vintages)
+        self.assertEqual([len(batch) for batch in batches],[450,1])
+        self.assertEqual([item for batch in batches for item in batch],vintages)
+        with self.assertRaisesRegex(ValueError,"duplicates"):
+            eia.chunk_alfred_vintage_dates([vintages[0],vintages[0]])
+        with self.assertRaisesRegex(ValueError,"sorted"):
+            eia.chunk_alfred_vintage_dates([vintages[1],vintages[0]])
+
+    def test_dhhngsp_batch_merge_deduplicates_identical_rows_and_rejects_conflicts(self):
+        row={"observation_date":"2015-12-10","realtime_start_date":"2015-12-11","value":Decimal("3.10")}
+        merged,duplicates=eia.merge_dhhngsp_initial_release_batches([(1,[row]),(2,[dict(row)])])
+        self.assertEqual(merged,[row])
+        self.assertEqual(duplicates,1)
+        conflicting={**row,"value":Decimal("3.11")}
+        with self.assertRaisesRegex(ValueError,"conflicting duplicate"):
+            eia.merge_dhhngsp_initial_release_batches([(1,[row]),(2,[conflicting])])
+
+    def test_dhhngsp_preflight_batches_all_vintages_and_merges_exact_archives(self):
+        from datetime import date
+        from research import eia_ngs_source_preflight as module
+        weeks,dates,prices,availability=self._alfred_target_fixture()
+        start=date(2014,12,10)
+        vintages=[(start+timedelta(days=i)).isoformat() for i in range(451)]
+        availability.update({
+            dates[0]:vintages[400],
+            dates[1]:vintages[401],
+            dates[2]:vintages[402],
+            dates[3]:vintages[-1],
+            dates[4]:vintages[-1],
+            dates[5]:vintages[-1],
+        })
+        options="".join(f'<option value="{value}">{value}</option>' for value in vintages)
+        form=f"""<html><body><form name="form" action="/series/downloaddata?seid=DHHNGSP" method="post">
+        <select name="form[units]"><option value="lin" selected>Dollars per Million BTU</option></select>
+        <input type="text" name="form[obs_start_date]" value=""><input type="text" name="form[obs_end_date]" value="">
+        <select name="form[selected_vintage_dates][]">{options}</select>
+        <input type="text" name="form[entered_vintage_dates]" value="">
+        <select name="form[file_type]"><option value="rtp">Observations by Real-Time Period</option><option value="initial">Observations, Initial Release Only</option></select>
+        <select name="form[file_format]"><option value="xls">Excel</option><option value="csv">Zipped CSV</option></select>
+        <input type="submit" name="form[download_data]" value="Download data"></form></body></html>""".encode()
+        series=b"<html><body>DHHNGSP Daily Dollars per Million BTU 2014-12-10</body></html>"
+        release=b"<html><body>Natural Gas Spot and Futures Prices (NYMEX) 2014-12-17</body></html>"
+        backfill=[{"observation_date":"1997-01-07","realtime_start_date":"2014-12-17","value":Decimal("3.00")}]
+        first_batch_rows=[
+            {"observation_date":day,"realtime_start_date":availability[day],"value":Decimal(str(price["value"]))}
+            for day,price in zip(dates[:3],prices[:3])
+        ]
+        second_batch_rows=[
+            {"observation_date":day,"realtime_start_date":availability[day],"value":Decimal(str(price["value"]))}
+            for day,price in zip(dates[3:],prices[3:])
+        ]
+        def make_zip(rows):
+            csv_payload=("period_start_date,DHHNGSP,realtime_start_date\n"+"".join(
+                f'{row["observation_date"]},{row["value"]:.2f},{row["realtime_start_date"]}\n'
+                for row in rows
+            )).encode()
+            archive=io.BytesIO()
+            with zipfile.ZipFile(archive,"w",zipfile.ZIP_DEFLATED) as z:
+                z.writestr("README.txt","DHHNGSP initial release only")
+                z.writestr("DHHNGSP.csv",csv_payload)
+            return archive.getvalue()
+        first_zip=make_zip(backfill+first_batch_rows)
+        second_zip=make_zip(second_batch_rows)
+        calls=[]
+        def resp(body,ctype,url):
+            return SimpleNamespace(body=body,status=200,headers={"Content-Type":ctype},final_url=url)
+        def fake(url,timeout,data=None,headers=None):
+            if data is None:
+                if url==module.ALFRED_URLS["download_form"]: return resp(form,"text/html",url)
+                if url==module.ALFRED_URLS["series_page"]: return resp(series,"text/html",url)
+                if url==module.ALFRED_URLS["release_page"]: return resp(release,"text/html",url)
+                raise AssertionError(url)
+            submitted=parse_qs(data.decode())
+            selected=submitted["form[selected_vintage_dates][]"]
+            calls.append(selected)
+            if vintages[-1] in selected:
+                return resp(second_zip,"application/zip",url)
+            return resp(first_zip,"application/zip",url)
+        with tempfile.TemporaryDirectory() as directory:
+            base=Path(directory)/"dhhngsp.zip"
+            parser=module.parse_dhhngsp_initial_release_rows
+            parsed_paths=[]
+            def check_saved(payload,allow_empty=False):
+                index=len(parsed_paths)+1
+                archive_path=base.with_name(f"{base.stem}-batch-{index:03d}{base.suffix}")
+                self.assertTrue(archive_path.exists() and zipfile.is_zipfile(archive_path))
+                parsed_paths.append(archive_path)
+                return parser(payload,allow_empty=allow_empty)
+            with patch.object(module,"parse_dhhngsp_initial_release_rows",side_effect=check_saved):
+                result=module.run_dhhngsp_alfred_preflight(
+                    first_release_records=weeks,current_spot_observations=prices,
+                    download_output_path=base,as_of_date=date(2026,12,1),fetcher=fake)
+            self.assertEqual(result["execution_status"],"COMPLETED",result)
+            self.assertEqual(result["download_request"]["selected_vintage_date_count"],451)
+            self.assertEqual(result["download_request"]["batch_sizes"],[450,1])
+            self.assertEqual([len(batch) for batch in calls],[450,1])
+            self.assertEqual([value for batch in calls for value in batch],vintages)
+            self.assertEqual(result["csv"]["row_count"],7)
+            self.assertEqual(result["csv"]["cross_batch_duplicate_observation_row_count"],0)
+            self.assertEqual(result["csv"]["batch_row_counts"],[4,3])
+            self.assertEqual(result["reconciliation"]["initial_release_backfill_rows_on_or_before_boundary"],1)
+            self.assertEqual(result["target_window_audit"]["complete_forecast_window_count"],1)
+            self.assertEqual(len(result["download"]["artifact_paths"]),2)
+            self.assertTrue(all(path.exists() and zipfile.is_zipfile(path) for path in parsed_paths))
 
     def test_wngsr_csv_extracts_release_timestamp_week_end_and_regions(self):
         raw = (
