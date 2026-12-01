@@ -230,7 +230,7 @@ Vintage Dates Specified:
         )
         self.assertFalse(result["accepted"])
         self.assertFalse(result["checks"]["required_series_release_frequency_and_notes"])
-        self.assertFalse(result["checks"]["full_vintage_date_list_matches_form_selection"])
+        self.assertFalse(result["checks"]["vintage_list_matches_exactly_or_known_inception_omission"])
 
     def test_block_bootstrap_is_deterministic(self):
         values = [float((i % 9) - 4) for i in range(120)]
