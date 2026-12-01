@@ -1,0 +1,277 @@
+{
+  "backtest_run": false,
+  "candidate_status": "IDEA_NOT_ADMITTED",
+  "cboe_vix": {
+    "bytes": 475420,
+    "content_type": "text/csv",
+    "csv_url": "https://cdn-api.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv",
+    "http_status": 200,
+    "inspection": {
+      "close_column": "CLOSE",
+      "columns": [
+        "DATE",
+        "OPEN",
+        "HIGH",
+        "LOW",
+        "CLOSE"
+      ],
+      "daily_closing_values": true,
+      "date_column": "DATE",
+      "duplicate_date_rows": 0,
+      "exact_intraday_close_timestamp_stated_by_landing_page": false,
+      "first_date": "1990-01-02",
+      "invalid_or_missing_values": 0,
+      "last_date": "2026-11-30",
+      "unique_dates": 9327,
+      "valid_date_rows": 9327
+    },
+    "landing_page_url": "https://www.cboe.com/tradable-products/vix/vix-historical-data",
+    "retrieved_at_utc": "2026-12-01T21:00:42Z",
+    "sha256": "acccc015bd21c0e497543fa9c0707a65a08fbc1165463ea63fdb9c9d50cd699e"
+  },
+  "cftc": {
+    "current_report_month": "2026-10",
+    "excel": {
+      "bytes": 32106,
+      "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "http_status": 200,
+      "inspection": {
+        "created_property": "2026-11-09T15:41:47",
+        "first_date_across_sheets": "2013-12-31",
+        "format": "xlsx",
+        "last_date_across_sheets": "2026-10-30",
+        "modified_property": "2026-11-09T15:41:47",
+        "property_warning": "Workbook properties are not evidence of first-publication availability or historical vintage.",
+        "sheet_count": 1,
+        "sheets": [
+          {
+            "date_columns": [
+              {
+                "column_1based": 1,
+                "date_cells": 155,
+                "duplicates": 0,
+                "first_date": "2013-12-31",
+                "last_date": "2026-10-30",
+                "unique_dates": 155,
+                "unique_months": 155
+              }
+            ],
+            "name": "CFTC ClearedMargin Data",
+            "nonempty_rows": 156,
+            "rows": 156,
+            "top_rows": [
+              [
+                "Business\nDate",
+                "Total",
+                "Futures",
+                "CDS",
+                "IRS",
+                "Customer\nFutures",
+                "House\nFutures",
+                "Customer\nCDS",
+                "House\nCDS",
+                "Customer\nIRS",
+                "House\nIRS",
+                "Top5 %\nFutures",
+                "Top5 %\nSwaps",
+                "Top5 %\nTotal"
+              ],
+              [
+                "2013-12-31T00:00:00",
+                193655725970.232,
+                116545984448.422,
+                23355382358.2588,
+                53754359163.5514,
+                86523258114.156,
+                30022726334.2659,
+                5471797607.2766,
+                17883584750.9822,
+                18703294059.4151,
+                35051065104.1363,
+                0.5529343199,
+                0.7411799396,
+                0.5394098757
+              ],
+              [
+                "2014-01-31T00:00:00",
+                206569897777.118,
+                124211236598.061,
+                23850769738.2129,
+                58507891440.8446,
+                93730285764.475,
+                30480950833.5858,
+                5780369818.3225,
+                18070399919.8904,
+                20400066275.5734,
+                38107825165.2712,
+                0.5555557945,
+                0.7149294318,
+                0.5349363215
+              ],
+              [
+                "2014-02-28T00:00:00",
+                208904355688.867,
+                127033888435.673,
+                23374886844.2168,
+                58495580408.9778,
+                95508955768.0969,
+                31524932667.5759,
+                5674977098.0922,
+                17699909746.1246,
+                20711599151.9673,
+                37783981257.0105,
+                0.5553640842,
+                0.7222268887,
+                0.5326042434
+              ],
+              [
+                "2014-03-31T00:00:00",
+                216237002689.461,
+                126613654633.219,
+                24993303852.5702,
+                64630044203.6718,
+                97185467872.3394,
+                29428186760.8796,
+                6853427537.302,
+                18139876315.2682,
+                22717731782.2221,
+                41912312421.4497,
+                0.5465587233,
+                0.7383646747,
+                0.5297121437
+              ],
+              [
+                "2014-04-30T00:00:00",
+                212699200406.469,
+                121318850721.56,
+                25288804814.421,
+                66091544870.4873,
+                94348114485.1163,
+                26970736236.4442,
+                7181379111.7434,
+                18107425702.6776,
+                24052666162.8999,
+                42038878707.5874,
+                0.5499860253,
+                0.7256019524,
+                0.5323143966
+              ],
+              [
+                "2014-05-31T00:00:00",
+                219048985766.513,
+                121297753538.419,
+                26023847346.1594,
+                71727384881.9344,
+                95138792942.0938,
+                26158960596.3255,
+                7013822587.9882,
+                19010024758.1712,
+                25847906218.3846,
+                45879478663.5498,
+                0.541290393,
+                0.7211297477,
+                0.523145629
+              ],
+              [
+                "2014-06-30T00:00:00",
+                225424972752.741,
+                125084111606.342,
+                26040394878.5775,
+                74300466267.8215,
+                97260490533.8726,
+                27823621072.4693,
+                7266193033.0476,
+                18774201845.5299,
+                27658562122.7111,
+                46641904145.1103,
+                0.5343743785,
+                0.7233315991,
+                0.5227464043
+              ]
+            ]
+          }
+        ],
+        "unique_dates_across_sheets": 155,
+        "unique_months_across_sheets": 155
+      },
+      "retrieved_at_utc": "2026-12-01T21:00:39Z",
+      "sha256": "8914ddd88b4f9544aa08d3cf95b9dfbfe7eb154b189722aaed345b2a1c4626a0",
+      "url": "https://www.cftc.gov/sites/default/files/clearedmarginreports/CFTC%20ClearedMarginReport%20Data_OCT2026.xlsx"
+    },
+    "index_http_status": 200,
+    "index_retrieved_at_utc": "2026-12-01T21:00:39Z",
+    "index_sha256": "adc322deab78648560c659680316fbaf93a381b0ec88ea2deee40e8b6d8cd528",
+    "index_url": "https://www.cftc.gov/MarketReports/ClearedMarginReports/index.htm",
+    "pdf": {
+      "bytes": 233009,
+      "content_type": "application/pdf",
+      "http_status": 200,
+      "inspection": {
+        "composition_unit_notes_found": [
+          "All data are month-end",
+          "Eurex included from",
+          "exited its CDS clearing business",
+          "Billiions"
+        ],
+        "date_tokens": [
+          "10/30/2026"
+        ],
+        "page_count": 6,
+        "text_characters": 2840,
+        "text_preview": "DCO Initial Margin Requirements Cleared CDS, IRS, Futures & Options: October 2026 Division of Clearing and Risk 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026 2027 *T otal requirements held by clearinghouses from clearing members, including add-ons. These include non-FCM data but no e xcess collateral, so should not be compared to \"Financial Data for FCMs\" elsewhere on this website. **As of March 16, 2018, CME exited its CDS clearing business. As of October 27, 2023, ICEU e xited its CDS clearing business. ***Eurex included from Jan 2020. $0 $100 $200 $300 $400 $500 $600 $700 $800 $900 Billiions 10/30/2026 T otal Futures CDS IRS Futures data include CME, ICEU, & ICUS. IRS data include CME, LCH Ltd, & Eur ex***. CDS data include CME**, ICC, ICEU**, & LCH SA. All data are month-end. Initial Margin Requirements* 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026 2027 $0 $50 $100 $150 $200 $250 $300 $350 $400 $450 Billiions 10/30/2026 T otal Futures House Customer Data include CME, ICEU, and ICUS. All data ar e month-end. Initial Margin Requirements - Futures 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026 2027 *Eurex included from Jan 2020 $0 $50 $100 $150 $200 $250 $300 $350 $400 Billiions 10/30/2026 T otal IRS House Customer Data include CME, LCH Ltd, & Eurex*. All data are month-end. Initial Margin Requirements - IRS 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026 2027 *As of March 16, 2018, CME exited its CDS clearing business. **As of October 27, 2023, ICEU exited its CDS clearing business. $0 $10 $20 $30 $"
+      },
+      "retrieved_at_utc": "2026-12-01T21:00:39Z",
+      "sha256": "7b1bf3e24e054235469e96b0acd85238f7c133330718a81bc9f4938625e71661",
+      "url": "https://www.cftc.gov/sites/default/files/clearedmarginreports/CFTC%20ClearedMarginReport_Graph_OCT2026.pdf"
+    },
+    "publication_timing": {
+      "cumulative_history_from_december_2013_statement": true,
+      "general_ten_business_day_statement": true,
+      "hard_historical_publication_bound_established": false,
+      "posted_report_no_revision_statement": true,
+      "status": "GENERAL_GUIDANCE_ONLY_NOT_A_VERIFIED_HARD_AVAILABILITY_BOUND"
+    },
+    "report_discovery": {
+      "complete_monthly_pairs": 1,
+      "discovered_months": [
+        "2026-10"
+      ],
+      "historical_snapshot_coverage_established": false,
+      "historical_snapshot_reason": "Current cumulative files are not proof of historical first-release snapshots or vintage preservation.",
+      "incomplete_reports": {},
+      "rejected_links": [],
+      "reports": {
+        "2026-10": {
+          "excel": "https://www.cftc.gov/sites/default/files/clearedmarginreports/CFTC%20ClearedMarginReport%20Data_OCT2026.xlsx",
+          "pdf": "https://www.cftc.gov/sites/default/files/clearedmarginreports/CFTC%20ClearedMarginReport_Graph_OCT2026.pdf"
+        }
+      }
+    }
+  },
+  "completed_at_utc": "2026-12-01T21:00:42Z",
+  "execution_status": "COMPLETED",
+  "model_fitted": false,
+  "provenance": {
+    "github_sha": "6e0c9f6a252ad00ef33daae003b6a1127fa7dac6",
+    "run_id": "46744044327",
+    "source_actor": "takenthatusernameis-collab",
+    "source_comment_id": "7325596940",
+    "source_control_pr": "15",
+    "source_sha": "6e0c9f6a252ad00ef33daae003b6a1127fa7dac6"
+  },
+  "ranking_changed": false,
+  "raw_source_files_committed": false,
+  "schema_version": 1,
+  "source_acceptance": "NOT_ACCEPTED",
+  "source_acceptance_blockers": [
+    "The current official index does not establish a multi-month first-release snapshot archive; the cumulative workbook cannot substitute for historical vintages.",
+    "The official page says reports are generally updated within ten business days, not that every historical report was available by a hard, verified timestamp.",
+    "Strictly post-publication VIX target windows and the minimum 120 complete monthly origins cannot be accepted until historical vintages and publication timing are resolved."
+  ],
+  "source_screen_id": "QFR-2026-12-01-CCP-MARGIN-VIX-01",
+  "started_at_utc": "2026-12-01T21:00:39Z",
+  "target_alignment": {
+    "strictly_post_publication_alignment_verified": false,
+    "target_definition": "next-21-session average of official Cboe VIX daily closing values"
+  }
+}
