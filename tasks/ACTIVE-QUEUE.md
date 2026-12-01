@@ -1,11 +1,11 @@
 # Active source and research task queue
 
-Last updated: 2026-12-01T12:33:33Z
+Last updated: 2026-12-01T13:25:06Z
 
 This queue records bounded source/engineering tasks and references active hypotheses. It does not itself admit a hypothesis, start a timebox, authorize model fitting or authorize a backtest.
 
-**No active bounded source/engineering tasks remain.**
-**No admitted quantitative hypotheses are currently active.** The failed DHHNGSP ALFRED spot route remains closed; do not repeat it or substitute current-vintage values for its failed point-in-time gate.
+**One active bounded source task:** [DOL state-IUR first-release archive preflight](DOL-STATE-IUR-ARCHIVE-PREFLIGHT.md) — LOW, 2 substantive cycles; implementation deadline 2026-12-02T13:25:06Z; final source-feasibility conclusion deadline 2026-12-03T13:25:06Z.
+**No admitted quantitative hypotheses are currently active.** The DOL state-IUR candidate is IDEA — NOT ADMITTED; its bounded source preflight does not authorize implementation or a backtest. The failed DHHNGSP ALFRED spot route remains closed; do not repeat it or substitute current-vintage values for its failed point-in-time gate.
 
 ## Recently closed
 
