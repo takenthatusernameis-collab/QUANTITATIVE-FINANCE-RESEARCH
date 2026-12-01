@@ -409,7 +409,7 @@ def run(args) -> dict:
             "target_definition": "next-21-session average of official Cboe VIX daily closing values",
             "strictly_post_publication_alignment_verified": False,
         },
-        "source_acceptance_blockers": blockers + ([\"The workbook reports aggregate asset-class totals, not DCO-level components; the documented DCO composition changes cannot be isolated from this workbook.\"] if not workbook[\"dco_level_breakdown_present\"] else []),
+        "source_acceptance_blockers": blockers + (["The workbook reports aggregate asset-class totals, not DCO-level components; the documented DCO composition changes cannot be isolated from this workbook."] if not workbook["dco_level_breakdown_present"] else []),
         "model_fitted": False, "backtest_run": False, "ranking_changed": False,
         "raw_source_files_committed": False,
     }
