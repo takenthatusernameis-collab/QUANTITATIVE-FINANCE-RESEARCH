@@ -123,7 +123,9 @@ class EIANaturalGasSourcePreflightTests(unittest.TestCase):
         from datetime import date
         from research import eia_ngs_source_preflight as module
         weeks,dates,prices,availability=self._alfred_target_fixture()
-        csv_payload=("period_start_date,DHHNGSP,realtime_start_date\n"+"".join(
+        availability["1997-01-07"]="2014-12-17"
+        csv_payload=("period_start_date,DHHNGSP,realtime_start_date\n"
+                     "1997-01-07,3.00,2014-12-17\n"+"".join(
             f'{d},{p["value"]:.2f},{availability[d]}\n' for d,p in zip(dates,prices))).encode()
         archive=io.BytesIO()
         with zipfile.ZipFile(archive,"w",zipfile.ZIP_DEFLATED) as z:
@@ -132,12 +134,13 @@ class EIANaturalGasSourcePreflightTests(unittest.TestCase):
         zip_bytes=archive.getvalue()
         options="".join(f'<option value="{v}">{v}</option>' for v in sorted(set(availability.values())))
         form=f"""<html><body><form name="form" action="/series/downloaddata?seid=DHHNGSP" method="post">
+        <select name="form[units]"><option value="lin" selected>Dollars per Million BTU</option></select>
         <input type="text" name="form[obs_start_date]" value=""><input type="text" name="form[obs_end_date]" value="">
         <select name="form[selected_vintage_dates][]">{options}</select>
         <input type="text" name="form[entered_vintage_dates]" value="">
         <select name="form[file_type]"><option value="rtp">Observations by Real-Time Period</option><option value="initial">Observations, Initial Release Only</option></select>
         <select name="form[file_format]"><option value="xls">Excel</option><option value="csv">Zipped CSV</option></select>
-        <button type="submit" name="commit" value="Download data">Download data</button></form></body></html>""".encode()
+        <input type="submit" name="form[download_data]" value="Download data"></form></body></html>""".encode()
         series=b"<html><body>DHHNGSP Daily Dollars per Million BTU 2014-12-10 2026-11-25</body></html>"
         release=b"<html><body>Natural Gas Spot and Futures Prices (NYMEX) 2014-12-17 2026-11-25</body></html>"
         calls=[]
@@ -161,12 +164,14 @@ class EIANaturalGasSourcePreflightTests(unittest.TestCase):
                     first_release_records=weeks,current_spot_observations=prices,
                     download_output_path=path,as_of_date=date(2015,12,18),fetcher=fake)
             self.assertEqual(result["execution_status"],"COMPLETED",result)
-            self.assertEqual(result["csv"]["row_count"],6)
+            self.assertEqual(result["csv"]["row_count"],7)
             self.assertEqual(result["target_window_audit"]["complete_forecast_window_count"],1)
             self.assertEqual(result["target_vintage_status"],"NOT_ACCEPTED")
+            self.assertEqual(result["reconciliation"]["initial_release_backfill_rows_on_or_before_boundary"],1)
             submitted=parse_qs(next(data for _,data in calls if data is not None).decode())
-            self.assertEqual(submitted["form[obs_start_date]"],[eia.ALFRED_SERIES_FIRST_DATE])
-            self.assertEqual(submitted["form[obs_end_date]"],["2015-12-18"])
+            self.assertEqual(submitted["form[obs_start_date]"],[eia.ALFRED_OBSERVATION_FIRST_DATE])
+            self.assertEqual(submitted["form[obs_end_date]"],["2015-12-17"])
+            self.assertEqual(submitted["form[download_data]"],["Download data"])
             self.assertEqual(submitted["form[selected_vintage_dates][]"],sorted(set(availability.values())))
 
     def test_wngsr_csv_extracts_release_timestamp_week_end_and_regions(self):

@@ -26,6 +26,7 @@ from research.h41_alfred_initial_release_preflight import (
     parse_download as parse_alfred_download,
     parse_download_form as parse_alfred_download_form,
     summarize_download_response as summarize_alfred_download_response,
+    summarize_download_form as summarize_alfred_download_form,
 )
 
 try:
@@ -58,6 +59,7 @@ URLS = {
 MAX_BYTES = 30_000_000
 ALFRED_TRACKING_BOUNDARY = "2014-12-17"
 ALFRED_SERIES_FIRST_DATE = "2014-12-10"
+ALFRED_OBSERVATION_FIRST_DATE = "1997-01-07"
 ALFRED_MAX_DOWNLOAD_BYTES = 20_000_000
 ALFRED_URLS = {
     "download_form": "https://alfred.stlouisfed.org/series/downloaddata?seid=DHHNGSP",
@@ -1408,6 +1410,16 @@ def run_dhhngsp_alfred_preflight(*, first_release_records, current_spot_observat
         if form_response.status!=200 or not form_response.body:
             raise RuntimeError(f"ALFRED download form HTTP {form_response.status}")
         form = parse_alfred_download_form(form_response.body,form_response.final_url or ALFRED_URLS["download_form"])
+        selected_by_name = {item.get("name"): item for item in form["selected_controls"]}
+        for required_name in ("form[units]", "form[file_type]", "form[file_format]"):
+            if required_name not in selected_by_name:
+                raise ValueError(f"ALFRED form did not select required control {required_name}")
+        if "dollars per million btu" not in selected_by_name["form[units]"].get("label", "").lower():
+            raise ValueError("ALFRED DHHNGSP download must use level units: Dollars per Million BTU")
+        if "observations, initial release only" not in selected_by_name["form[file_type]"].get("label", "").lower():
+            raise ValueError("ALFRED DHHNGSP output is not Observations, Initial Release Only")
+        if "zipped csv" not in selected_by_name["form[file_format]"].get("label", "").lower():
+            raise ValueError("ALFRED DHHNGSP output is not Zipped CSV")
 
         stage = "series_and_release_metadata"
         series_response = fetcher(ALFRED_URLS["series_page"],30,None,{"Referer":ALFRED_URLS["download_form"]})
@@ -1431,7 +1443,15 @@ def run_dhhngsp_alfred_preflight(*, first_release_records, current_spot_observat
 
         stage = "download_request"
         params = dict(form["params"])
-        starts, ends = _set_alfred_observation_range(params,ALFRED_SERIES_FIRST_DATE,as_of_date.isoformat())
+        observation_end = max(item["date"] for item in current_spot_observations)
+        starts, ends = _set_alfred_observation_range(params,ALFRED_OBSERVATION_FIRST_DATE,observation_end)
+        submit_names = [name for name in params if name.lower().endswith("[download_data]")]
+        if len(submit_names) != 1:
+            raise ValueError("ALFRED download form must expose exactly one download submit control")
+        submit_name = submit_names[0]
+        if not str(params[submit_name] or "").strip():
+            submit_control = next((item for item in form["selected_controls"] if item.get("name") == submit_name), {})
+            params[submit_name] = submit_control.get("label") or submit_control.get("text") or "Download data"
         vintages = eligible_alfred_vintage_dates(form["available_vintage_dates"],as_of_date)
         vintage_hash = hashlib.sha256("\n".join(vintages).encode()).hexdigest()
         params["form[selected_vintage_dates][]"]=vintages
@@ -1440,11 +1460,13 @@ def run_dhhngsp_alfred_preflight(*, first_release_records, current_spot_observat
             "method":form["method"],"action_path":urlsplit(form["action"]).path,
             "action_query_parameter_names":sorted(k for k,_ in parse_qsl(urlsplit(form["action"]).query,keep_blank_values=True)),
             "parameter_names":sorted(params),"observation_start_parameter_names":starts,
-            "observation_end_parameter_names":ends,"observation_start":ALFRED_SERIES_FIRST_DATE,
-            "observation_end":as_of_date.isoformat(),"available_vintage_date_count":len(form["available_vintage_dates"]),
+            "observation_end_parameter_names":ends,"observation_start":ALFRED_OBSERVATION_FIRST_DATE,
+            "observation_end":observation_end,"observation_end_source":"last date in the hash-matched current EIA spot snapshot",
+            "preflight_date":as_of_date.isoformat(),"available_vintage_date_count":len(form["available_vintage_dates"]),
             "selected_vintage_date_count":len(vintages),"selected_vintage_date_first":vintages[0],
             "selected_vintage_date_last":vintages[-1],"selected_vintage_dates_sha256":vintage_hash,
-            "form_structure":form["form_structure"],
+            "form_structure":form["form_structure"],"selected_controls":form["selected_controls"],
+            "download_submit_control":{"name":submit_name,"value":params[submit_name]},
         }
         if form["method"]=="GET":
             parts=urlsplit(form["action"])
@@ -1460,6 +1482,23 @@ def run_dhhngsp_alfred_preflight(*, first_release_records, current_spot_observat
         else:
             raise ValueError(f"unsupported ALFRED form method: {form['method']}")
         result["download_response"]=summarize_alfred_download_response(download_response)
+        if not result["download_response"].get("is_zip") and download_response.body:
+            try:
+                returned_form = parse_alfred_download_form(
+                    download_response.body, download_response.final_url or form["action"]
+                )
+                result["download_response"]["returned_form_diagnostic"] = {
+                    "method": returned_form["method"],
+                    "action_path": urlsplit(returned_form["action"]).path,
+                    "parameter_names": sorted(returned_form["params"]),
+                    "selected_controls": returned_form["selected_controls"],
+                    "available_vintage_date_count": len(returned_form["available_vintage_dates"]),
+                    "form_structure": returned_form["form_structure"],
+                }
+            except Exception as diagnostic_error:
+                result["download_response"]["returned_form_diagnostic_error"] = (
+                    f"{type(diagnostic_error).__name__}: {diagnostic_error}"
+                )
         if download_response.status!=200 or not download_response.body:
             raise RuntimeError(f"ALFRED DHHNGSP download HTTP {download_response.status}; bytes={len(download_response.body)}")
         if len(download_response.body)>ALFRED_MAX_DOWNLOAD_BYTES:
