@@ -2,8 +2,12 @@ import unittest
 from datetime import date
 
 from research.dol_state_iur_source_preflight import (
+    BROWSER_USER_AGENT,
+    NEWSROOM_REFERRER,
     SAMPLES,
     STATE_NAMES,
+    USER_AGENT,
+    build_pdf_request,
     execution_exit_code,
     inspect_release_pages,
     inspect_archive_application_html,
