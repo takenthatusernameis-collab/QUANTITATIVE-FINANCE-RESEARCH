@@ -44,12 +44,48 @@ class EIANaturalGasSourcePreflightTests(unittest.TestCase):
         cases=[
             (b"observation_date,DHHNGSP,realtime_start_date\nnot-a-date,3.1,2015-12-04\n","invalid ISO date"),
             (b"observation_date,DHHNGSP,realtime_start_date\n2015-12-03,NaN,2015-12-04\n","non-finite"),
+            (b"observation_date,DHHNGSP,realtime_start_date\n2015-12-03,-1.0,2015-12-04\n","negative"),
             (b"observation_date,DHHNGSP,realtime_start_date\n2015-12-03,3.1,2015-12-04\n2015-12-03,3.2,2015-12-05\n","duplicate"),
         ]
         for payload,message in cases:
             with self.subTest(message=message):
                 with self.assertRaisesRegex(ValueError,message):
                     eia.parse_dhhngsp_initial_release_rows(payload)
+
+
+    def test_dhhngsp_parser_marks_zero_and_blank_values_without_fabricating_prices(self):
+        payload=(
+            "period_start_date,DHHNGSP,realtime_start_date\n"
+            "2018-01-05,0.00,2018-01-10\n"
+            "2018-01-15,,2018-01-24\n"
+        ).encode()
+        rows,_=eia.parse_dhhngsp_initial_release_rows(payload)
+        self.assertEqual(rows[0]["value"],None)
+        self.assertEqual(rows[0]["value_status"],"invalid_zero_sentinel")
+        self.assertEqual(rows[1]["value"],None)
+        self.assertEqual(rows[1]["value_status"],"missing_blank")
+
+    def test_dhhngsp_reconciliation_distinguishes_noncurrent_missing_rows_from_invalid_current_values(self):
+        rows=[
+            {"observation_date":"2015-12-10","realtime_start_date":"2015-12-11","value":None,"value_status":"invalid_zero_sentinel"},
+            {"observation_date":"2015-12-11","realtime_start_date":"2015-12-14","value":None,"value_status":"missing_blank"},
+            {"observation_date":"2015-12-12","realtime_start_date":"2015-12-14","value":None,"value_status":"missing_blank"},
+            {"observation_date":"2015-12-13","realtime_start_date":"2015-12-14","value":Decimal("3.20"),"value_status":"valid"},
+        ]
+        current=[
+            {"date":"2015-12-10","value":3.10},
+            {"date":"2015-12-12","value":3.20},
+            {"date":"2015-12-13","value":3.30},
+        ]
+        result=eia.reconcile_dhhngsp_initial_release(rows,current)
+        self.assertEqual(result["missing_value_count"],2)
+        self.assertEqual(result["missing_value_dates"],["2015-12-10","2015-12-12"])
+        self.assertEqual(result["blank_missing_value_count"],2)
+        self.assertEqual(result["zero_sentinel_value_count"],1)
+        self.assertEqual(result["zero_sentinel_current_snapshot_comparison_count"],1)
+        self.assertEqual(result["zero_sentinel_current_snapshot_comparisons"][0]["current_snapshot_value"],"3.1")
+        self.assertEqual(result["noncurrent_missing_value_count"],1)
+        self.assertFalse(result["complete_current_snapshot_date_coverage"])
 
     def test_dhhngsp_reconciliation_reports_revision_differences_and_tracking_backfill(self):
         rows=[
