@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bounded, metadata-only feasibility screen for EIA weekly gas storage and Henry Hub spot prices."""
+"""Bounded, metadata-only feasibility screen for EIA weekly gas storage and NYMEX futures prices."""
 from __future__ import annotations
 
 import argparse
@@ -35,6 +35,12 @@ URLS = {
     "sample_reselection_2024_html": "https://ir.eia.gov/ngs/samplechanges2024.html",
     "spot_prices_html": "https://www.eia.gov/dnav/ng/hist/rngwhhdD.htm",
     "spot_series_html": "https://www.eia.gov/dnav/ng/ng_pri_fut_s1_d.htm",
+    "futures_definitions_html": "https://www.eia.gov/dnav/ng/TblDefs/ng_pri_fut_tbldef2.asp",
+    "region_transition_2015_html": "https://ir.eia.gov/ngs/faqregions.html",
+    "sample_reselection_2018_html": "https://ir.eia.gov/ngs/samplechanges2018.html",
+    "futures_contract_1_html": "https://www.eia.gov/dnav/ng/hist/rngc1d.htm",
+    "futures_contract_2_html": "https://www.eia.gov/dnav/ng/hist/rngc2d.htm",
+    "futures_contract_3_html": "https://www.eia.gov/dnav/ng/hist/rngc3d.htm",
 }
 MAX_BYTES = 30_000_000
 TIMEOUT_SECONDS = 35
@@ -45,6 +51,11 @@ DATE_FORMATS = (
 MONTHS = {name.lower(): number for number, name in enumerate(
     ("", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 ) if name}
+REGIONAL_FEATURE_FIELDS = ("east", "midwest", "mountain", "pacific", "south_central")
+FUTURES_CONSTANT_MATURITY_DAYS = 45
+FUTURES_HISTORY_LAST_DATE = "2024-04-05"
+FIRST_REGULAR_FIVE_REGION_WEEK_ENDING = "2015-11-13"
+SPECIAL_EIA_CLOSURES = {date(2018, 12, 5)}
 
 
 def fetch_bytes(url: str, *, max_bytes: int = MAX_BYTES):
@@ -159,7 +170,7 @@ def parse_wngsr_csv(raw: bytes):
     }
 
 
-def parse_spot_prices_html(raw: bytes, *, min_observations: int = 100):
+def parse_daily_price_html(raw: bytes, *, label: str, min_observations: int = 100):
     html = raw.decode("utf-8", errors="replace")
     parser = TableRowParser()
     parser.feed(html)
@@ -168,8 +179,8 @@ def parse_spot_prices_html(raw: bytes, *, min_observations: int = 100):
     for row in parser.rows:
         if len(row) < 6:
             continue
-        label = row[0].replace("\xa0", " ").strip()
-        match = pattern.match(label)
+        row_label = row[0].replace("\xa0", " ").strip()
+        match = pattern.match(row_label)
         if not match:
             continue
         year, month_name, first_day, last_day = match.groups()
@@ -188,19 +199,19 @@ def parse_spot_prices_html(raw: bytes, *, min_observations: int = 100):
                 continue
             try:
                 value = float(value_text)
-            except ValueError:
-                continue
-            if value <= 0 or not math.isfinite(value):
-                raise ValueError(f"invalid Henry Hub spot price on {start + timedelta(days=offset)}")
+            except ValueError as exc:
+                raise ValueError(f"unparseable {label} value {value_text!r} on {start + timedelta(days=offset)}") from exc
             day = start + timedelta(days=offset)
             if day <= end:
-                observations.append((day.isoformat(), value))
-    observations.sort()
-    dates = [item[0] for item in observations]
+                if value <= 0 or not math.isfinite(value):
+                    raise ValueError(f"invalid {label} value on {day}")
+                observations.append({"date": day.isoformat(), "value": value})
+    observations.sort(key=lambda item: item["date"])
+    dates = [item["date"] for item in observations]
     if len(dates) != len(set(dates)):
-        raise ValueError("Henry Hub spot-price page contains duplicate daily observations")
+        raise ValueError(f"{label} page contains duplicate daily observations")
     if len(observations) < min_observations:
-        raise ValueError(f"Henry Hub spot-price parser found too few observations: {len(observations)}")
+        raise ValueError(f"{label} parser found too few observations: {len(observations)}")
     return {
         "observation_count": len(observations),
         "first_date": dates[0],
@@ -209,9 +220,358 @@ def parse_spot_prices_html(raw: bytes, *, min_observations: int = 100):
         "nonpositive_values": 0,
         "bytes": len(raw),
         "sha256": hashlib.sha256(raw).hexdigest(),
-        "target_source_note": "EIA daily Henry Hub spot series; EIA definitions page identifies Refinitiv as the spot-price source.",
+        "observations": observations,
     }
 
+
+def parse_spot_prices_html(raw: bytes, *, min_observations: int = 100):
+    parsed = parse_daily_price_html(raw, label="Henry Hub spot price", min_observations=min_observations)
+    parsed.pop("observations")
+    parsed["target_source_note"] = (
+        "EIA daily Henry Hub spot series; retained as a reference only, not the forecasting target."
+    )
+    return parsed
+
+
+def _first_day_of_month_after(day: date, months_after: int):
+    month_index = day.year * 12 + day.month - 1 + months_after
+    year, month_zero = divmod(month_index, 12)
+    return date(year, month_zero + 1, 1)
+
+
+def _easter_sunday(year):
+    a = year % 19
+    b = year // 100
+    c = year % 100
+    d = b // 4
+    e = b % 4
+    f = (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i = c // 4
+    k = c % 4
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    month = (h + l - 7 * m + 114) // 31
+    day = ((h + l - 7 * m + 114) % 31) + 1
+    return date(year, month, day)
+
+
+def _nymex_holidays_for_calendar_year(year):
+    holidays = set()
+    new_year = date(year, 1, 1)
+    if new_year.weekday() == 5:
+        holidays.add(new_year - timedelta(days=1))
+    elif new_year.weekday() == 6:
+        holidays.add(new_year + timedelta(days=1))
+    else:
+        holidays.add(new_year)
+
+    fixed = [
+        date(year, 7, 4),
+        date(year, 12, 25),
+    ]
+    if year >= 2022:
+        fixed.append(date(year, 6, 19))
+    holidays.update(_observed_fixed_holiday(day) for day in fixed)
+    holidays.update({
+        _nth_weekday(year, 1, 0, 3),
+        _nth_weekday(year, 2, 0, 3),
+        _easter_sunday(year) - timedelta(days=2),
+        _last_weekday(year, 5, 0),
+        _nth_weekday(year, 9, 0, 1),
+        _nth_weekday(year, 11, 3, 4),
+    })
+    return holidays
+
+
+def nymex_settlement_holidays(year):
+    candidates = set()
+    for calendar_year in (year - 1, year, year + 1):
+        candidates.update(_nymex_holidays_for_calendar_year(calendar_year))
+    return {day for day in candidates if day.year == year}
+
+
+def _add_nymex_business_days(day, offset):
+    if offset == 0:
+        return day
+    step = 1 if offset > 0 else -1
+    remaining = abs(offset)
+    cursor = day
+    while remaining:
+        cursor += timedelta(days=step)
+        holidays = nymex_settlement_holidays(cursor.year)
+        if cursor.weekday() < 5 and cursor not in holidays:
+            remaining -= 1
+    return cursor
+
+
+def _contract1_delivery_month(trade_date):
+    for months_after in range(1, 7):
+        delivery_month = _first_day_of_month_after(trade_date, months_after)
+        last_trade_day = _add_nymex_business_days(delivery_month, -3)
+        if trade_date <= last_trade_day:
+            return delivery_month
+    raise ValueError(f"unable to identify NYMEX Contract 1 delivery month on {trade_date}")
+
+
+def build_constant_maturity_series(contract_observations, target_days=FUTURES_CONSTANT_MATURITY_DAYS):
+    if target_days <= 0:
+        raise ValueError("constant-maturity target must be positive")
+    maps = {}
+    for contract in (1, 2, 3):
+        observations = contract_observations.get(contract)
+        if not observations:
+            raise ValueError(f"missing NYMEX contract {contract} observations")
+        mapping = {}
+        for item in observations:
+            day = item["date"]
+            if day in mapping:
+                raise ValueError(f"duplicate NYMEX contract {contract} date {day}")
+            value = float(item["value"])
+            if value <= 0 or not math.isfinite(value):
+                raise ValueError(f"invalid NYMEX contract {contract} value on {day}")
+            mapping[day] = value
+        maps[contract] = mapping
+
+    all_dates = sorted(set().union(*(set(mapping) for mapping in maps.values())))
+    result = []
+    pair_counts = Counter()
+    missing_pair_dates = []
+    for day_text in all_dates:
+        day = date.fromisoformat(day_text)
+        first_delivery_month = _contract1_delivery_month(day)
+        delivery_months = {
+            contract: _first_day_of_month_after(first_delivery_month, contract - 1)
+            for contract in (1, 2, 3)
+        }
+        delivery_days = {
+            contract: (delivery_months[contract] - day).days
+            for contract in (1, 2, 3)
+        }
+        if delivery_days[1] <= target_days <= delivery_days[2]:
+            left, right = 1, 2
+        elif delivery_days[2] <= target_days <= delivery_days[3]:
+            left, right = 2, 3
+        else:
+            raise ValueError(f"45-day-to-delivery maturity is not bracketed by adjacent contracts on {day_text}")
+        if day_text not in maps[left] or day_text not in maps[right]:
+            missing_pair_dates.append(day_text)
+            continue
+        left_days, right_days = delivery_days[left], delivery_days[right]
+        fraction = (target_days - left_days) / (right_days - left_days)
+        value = maps[left][day_text] + fraction * (maps[right][day_text] - maps[left][day_text])
+        if value <= 0 or not math.isfinite(value):
+            raise ValueError(f"invalid constant-maturity price on {day_text}")
+        result.append({"date": day_text, "value": value})
+        pair_counts[f"{left}-{right}"] += 1
+
+    if not result:
+        raise ValueError("no valid 45-day-to-delivery observations were constructed")
+    canonical = "".join(f'{item["date"]},{item["value"]:.12f}\n' for item in result).encode()
+    return {
+        "target_maturity_days_to_delivery_start": target_days,
+        "observation_count": len(result),
+        "first_date": result[0]["date"],
+        "last_date": result[-1]["date"],
+        "interpolation_pair_counts": dict(sorted(pair_counts.items())),
+        "missing_pair_date_count": len(missing_pair_dates),
+        "missing_pair_date_examples": missing_pair_dates[:20],
+        "sha256": hashlib.sha256(canonical).hexdigest(),
+        "synthetic_not_executable": True,
+        "construction": (
+            "Linear calendar-day interpolation to 45 days before delivery-month start. Contract 1 "
+            "is selected using the NYMEX third-business-day-prior last-trading-day rule and the "
+            "NYMEX settlement holiday calendar; Contract 2 and 3 are successive delivery months."
+        ),
+        "observations": result,
+    }
+
+def _nth_weekday(year, month, weekday, occurrence):
+    first = date(year, month, 1)
+    return first + timedelta(days=(weekday - first.weekday()) % 7 + 7 * (occurrence - 1))
+
+
+def _last_weekday(year, month, weekday):
+    if month == 12:
+        last = date(year, 12, 31)
+    else:
+        last = date(year, month + 1, 1) - timedelta(days=1)
+    return last - timedelta(days=(last.weekday() - weekday) % 7)
+
+
+def _observed_fixed_holiday(day):
+    if day.weekday() == 5:
+        return day - timedelta(days=1)
+    if day.weekday() == 6:
+        return day + timedelta(days=1)
+    return day
+
+
+def _federal_holidays_for_calendar_year(year):
+    fixed = [
+        date(year, 1, 1),
+        date(year, 7, 4),
+        date(year, 11, 11),
+        date(year, 12, 25),
+    ]
+    if year >= 2021:
+        fixed.append(date(year, 6, 19))
+    holidays = {_observed_fixed_holiday(day) for day in fixed}
+    holidays.update({
+        _nth_weekday(year, 1, 0, 3),
+        _nth_weekday(year, 2, 0, 3),
+        _last_weekday(year, 5, 0),
+        _nth_weekday(year, 9, 0, 1),
+        _nth_weekday(year, 10, 0, 2),
+        _nth_weekday(year, 11, 3, 4),
+    })
+    return holidays
+
+
+def us_federal_holidays(year):
+    candidates = set()
+    for calendar_year in (year - 1, year, year + 1):
+        candidates.update(_federal_holidays_for_calendar_year(calendar_year))
+    return {day for day in candidates if day.year == year}
+
+
+def _monday_friday_window(day):
+    monday = day - timedelta(days=day.weekday())
+    return [monday + timedelta(days=offset) for offset in range(5)]
+
+
+def build_forecast_window_audit(revision_records, futures_observations):
+    price_map = {item["date"]: float(item["value"]) for item in futures_observations}
+    if len(price_map) != len(futures_observations):
+        raise ValueError("constant-maturity futures target contains duplicate dates")
+    if not price_map:
+        raise ValueError("constant-maturity futures target is empty")
+    first_price_date = min(price_map)
+    last_price_date = max(price_map)
+    records_by_date = defaultdict(list)
+    for record in revision_records:
+        records_by_date[record["date"]].append(record)
+
+    pre_cutoff = 0
+    duplicate_weeks = 0
+    missing_region_rows = 0
+    holiday_exclusions = 0
+    missing_target_windows = 0
+    outside_target_history = 0
+    eligible = []
+    sample_regime_counts = Counter()
+    candidate_rows = 0
+    start = date.fromisoformat(FIRST_REGULAR_FIVE_REGION_WEEK_ENDING)
+    special_dates = set(SPECIAL_EIA_CLOSURES)
+
+    for day_text in sorted(records_by_date):
+        week_ending = date.fromisoformat(day_text)
+        if week_ending < start:
+            pre_cutoff += 1
+            continue
+        rows = records_by_date[day_text]
+        if len(rows) != 1:
+            duplicate_weeks += 1
+            continue
+        record = rows[0]
+        if any(record.get("values", {}).get(field) is None for field in REGIONAL_FEATURE_FIELDS):
+            missing_region_rows += 1
+            continue
+        candidate_rows += 1
+        if week_ending.weekday() != 4:
+            missing_target_windows += 1
+            continue
+
+        release_date = week_ending + timedelta(days=6)
+        if release_date + timedelta(days=6) > date.fromisoformat(last_price_date):
+            outside_target_history += 1
+            continue
+        if release_date.weekday() != 3:
+            missing_target_windows += 1
+            continue
+        current_release_week = _monday_friday_window(release_date)
+        next_release_date = release_date + timedelta(days=7)
+        next_release_week = _monday_friday_window(next_release_date)
+        holiday_dates = set()
+        for year in {release_date.year, next_release_date.year}:
+            holiday_dates.update(us_federal_holidays(year))
+        if any(day in holiday_dates or day in special_dates for day in current_release_week + next_release_week):
+            holiday_exclusions += 1
+            continue
+
+        target_dates = []
+        cursor = release_date
+        while len(target_dates) < 5:
+            if cursor.weekday() < 5:
+                target_dates.append(cursor)
+            cursor += timedelta(days=1)
+        target_nymex_holidays = set()
+        for year in {day.year for day in target_dates}:
+            target_nymex_holidays.update(nymex_settlement_holidays(year))
+        if any(day in target_nymex_holidays for day in target_dates):
+            holiday_exclusions += 1
+            continue
+        price_dates = [release_date - timedelta(days=1)] + target_dates
+        if any(day.isoformat() not in price_map for day in price_dates):
+            missing_target_windows += 1
+            continue
+
+        prices = [price_map[day.isoformat()] for day in price_dates]
+        returns = [math.log(prices[index + 1] / prices[index]) for index in range(5)]
+        realized_variance = sum(value * value for value in returns)
+        sample_regime = "2015_sample_first_release" if week_ending < date(2018, 9, 7) else "2018_sample_first_release"
+        sample_regime_counts[sample_regime] += 1
+        eligible.append({
+            "week_ending": day_text,
+            "release_date": release_date.isoformat(),
+            "sample_regime": sample_regime,
+            "target_first_session": target_dates[0].isoformat(),
+            "target_last_session": target_dates[-1].isoformat(),
+            "realized_variance": realized_variance,
+        })
+
+    if not eligible:
+        raise ValueError("no complete five-session WNGSR-to-NYMEX target windows were found")
+    canonical = "".join(
+        f'{row["week_ending"]},{row["release_date"]},{row["realized_variance"]:.16g}\n'
+        for row in eligible
+    ).encode()
+    return {
+        "first_regular_five_region_week_ending": FIRST_REGULAR_FIVE_REGION_WEEK_ENDING,
+        "revision_rows_before_five_region_start_excluded": pre_cutoff,
+        "candidate_complete_region_rows": candidate_rows,
+        "duplicate_week_rows_excluded": duplicate_weeks,
+        "missing_regional_value_rows_excluded": missing_region_rows,
+        "holiday_or_special_schedule_weeks_excluded": holiday_exclusions,
+        "missing_or_incomplete_futures_target_windows_excluded": missing_target_windows,
+        "outside_target_history_rows_excluded": outside_target_history,
+        "complete_forecast_window_count": len(eligible),
+        "sample_regime_counts": dict(sorted(sample_regime_counts.items())),
+        "first_week_ending": eligible[0]["week_ending"],
+        "last_week_ending": eligible[-1]["week_ending"],
+        "first_release_date": eligible[0]["release_date"],
+        "last_release_date": eligible[-1]["release_date"],
+        "target_first_session": eligible[0]["target_first_session"],
+        "target_last_session": eligible[-1]["target_last_session"],
+        "target_horizon_trading_sessions": 5,
+        "target_definition": (
+            "Sum of five squared daily log returns in the 45-calendar-day-to-delivery-start NYMEX series, "
+            "from the prior Wednesday 2:30 p.m. close through the next Wednesday 2:30 p.m. close. "
+            "The Thursday 2:30 p.m. close is after the regular 10:30 a.m. WNGSR release; the target "
+            "ends before the next standard Thursday release."
+        ),
+        "target_price_first_date": first_price_date,
+        "target_price_last_date": last_price_date,
+        "forecast_window_sha256": hashlib.sha256(canonical).hexdigest(),
+        "holiday_policy": (
+            "Conservatively exclude a forecast if a U.S. federal holiday or the known 2018-12-05 "
+            "national day of mourning occurs in its release week or the following report-release week, "
+            "or if any target session is a NYMEX settlement holiday. Require all five target sessions "
+            "and the prior Wednesday close."
+        ),
+        "sample_rows": eligible[:3] + eligible[-3:] if len(eligible) > 6 else eligible,
+    }
 
 def summarize_xls(raw: bytes, label: str):
     if xlrd is None:
@@ -549,16 +909,18 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
         "http": {},
         "workbooks": {},
         "current_release": {},
-        "spot_price_target": {},
+        "spot_price_reference": {},
         "documentation_checks": {},
         "acceptance_checks": {},
         "limitations": [
             "The weekly history file is a current archive snapshot and may contain revisions to prior observations.",
             "EIA says the separate revisions/reclassifications file preserves the original estimate and accompanying note from November 2015 onward; its actual schema, completeness and reconstruction order still require independent validation.",
             "The public revision policy does not expose every sub-threshold respondent resubmission as a published revision; the published first-release series must not be confused with EIA's internal analytical database.",
-            "Five-region history before 2015-11-19 is backcast from three-region data; sample/methodology changes in 2015, 2018 and 2024 require explicit treatment.",
-            "The Henry Hub target is the daily spot-price series, not an executable futures settlement. EIA identifies Refinitiv as the spot-price source; the historical target archive is current-vintage and no immutable target-vintage archive was established.",
-            "EIA's NYMEX futures-price history ends after 2024-04-05; this screen therefore evaluates the spot-price target only.",
+            "Twenty pre-cutoff rows are historical five-region backfill, and the week ending 2015-11-06 was a special replacement release rather than a normal weekly five-region release; the point-in-time panel starts with the first regular five-region report for week ending 2015-11-13.",
+            "The 2018 sample transition creates a regime break; the 2024 sample transition is outside the futures-target period ending 2024-04-05.",
+            "The daily Henry Hub spot series is retained only as context because its exact daily assessment timestamp was not established; it is not the forecasting target.",
+            "The target is a 45-calendar-day-to-delivery-start synthetic series interpolated from official NYMEX Contract 1/2/3 daily closes. Contract rolls use the third-business-day-prior rule and a NYMEX settlement calendar; historical holiday-calendar changes still require audit. It is not a directly executable contract and EIA futures history ends after 2024-04-05.",
+            "Historical release exceptions are not fully reconstructed. The source screen conservatively excludes weeks with federal holidays or the known 2018-12-05 national day of mourning in the release week or following report week, and requires all five target sessions.",
             "Prior literature already studies aggregate storage levels, seasonal inventory deviations and storage-announcement volatility. Regional shock dispersion is a distinct candidate mechanism, not a proven novelty claim.",
             "This is a metadata/source-feasibility screen only. It does not admit a hypothesis, implement a model, inspect an empirical forecast result or establish a trading edge.",
         ],
@@ -584,13 +946,37 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
     history_records = extract_weekly_records(bodies["history_xls"], "history_xls", sheet_index=0)
     revision_records = extract_weekly_records(bodies["revision_history_xls"], "revision_history_xls", sheet_index=0)
     result["vintage_reconstruction_audit"] = audit_weekly_vintages(history_records, revision_records)
-    result["spot_price_target"] = parse_spot_prices_html(bodies["spot_prices_html"])
+    result["spot_price_reference"] = parse_spot_prices_html(bodies["spot_prices_html"])
+    contract_pages = {}
+    contract_observations = {}
+    for contract in (1, 2, 3):
+        key = f"futures_contract_{contract}_html"
+        parsed = parse_daily_price_html(bodies[key], label=f"NYMEX Contract {contract}")
+        contract_observations[contract] = [
+            item for item in parsed["observations"]
+            if "2015-11-18" <= item["date"] <= FUTURES_HISTORY_LAST_DATE
+        ]
+        contract_pages[str(contract)] = {field: value for field, value in parsed.items() if field != "observations"}
+    constant_maturity = build_constant_maturity_series(contract_observations)
+    window_audit = build_forecast_window_audit(revision_records, constant_maturity["observations"])
+    result["futures_target"] = {
+        "contract_pages": contract_pages,
+        "constant_maturity": {field: value for field, value in constant_maturity.items() if field != "observations"},
+        "forecast_window_audit": window_audit,
+        "price_close_time": "2:30 p.m. Eastern (EIA-published NYMEX official daily close)",
+        "contract_roll_rule": "Contract 1 last trades on the third NYMEX business day before delivery-month start; Contract 2/3 are successive delivery months.",
+        "target_not_directly_executable": True,
+        "sample_price_range": {"start": "2015-11-18", "end": FUTURES_HISTORY_LAST_DATE},
+    }
 
     schedule = html_text(bodies["schedule_html"]).lower()
     revision = html_text(bodies["revision_policy_html"]).lower()
     methodology = html_text(bodies["methodology_html"]).lower()
     sample_change = html_text(bodies["sample_reselection_2024_html"]).lower()
+    sample_change_2018 = html_text(bodies["sample_reselection_2018_html"]).lower()
+    region_transition_2015 = html_text(bodies["region_transition_2015_html"]).lower()
     spot_series = html_text(bodies["spot_series_html"]).lower()
+    futures_definitions = html_text(bodies["futures_definitions_html"]).lower()
     result["documentation_checks"] = {
         "schedule_mentions_thursday_1030_et": "10:30 a.m. eastern" in schedule and "thursdays" in schedule,
         "revision_file_original_estimate_note": "original estimate prior to the revision" in revision,
@@ -600,8 +986,14 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
         "five_regions_and_2015_transition": "five regions" in methodology and "november 19, 2015" in methodology,
         "2018_sample_features": "2018 sample" in methodology and "salt and nonsalt" in methodology,
         "2024_sample_reselection_documented": "2024 sample" in sample_change and "unpublished revisions" in sample_change,
+        "2015_first_regular_five_region_release_mapped": "november 19, 2015" in region_transition_2015 and "week ending november 13, 2015" in region_transition_2015 and "november 16, 2015" in region_transition_2015,
+        "2018_sample_transition_documented": "september 13, 2018" in sample_change_2018 and "july 13, 2018" in sample_change_2018 and "august 31, 2018" in sample_change_2018,
         "spot_price_series_present": "henry hub" in spot_series and "spot price" in spot_series,
+        "futures_close_time_documented": "2:30 p.m." in futures_definitions,
+        "contract1_expiry_rule_documented": "contract 1" in futures_definitions and "three business days prior" in futures_definitions,
+        "successive_contract_months_documented": "contract 2-4" in futures_definitions and "successive delivery months" in futures_definitions,
         "futures_history_end_date_disclosed": "after april 5, 2024" in spot_series,
+        "three_daily_futures_contract_pages_parsed": len(contract_pages) == 3 and all(item["observation_count"] >= 100 for item in contract_pages.values()),
     }
     checks = {
         "all_http_requests_succeeded": len(result["http"]) == len(URLS),
@@ -610,19 +1002,26 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
         "history_workbook_parsed": result["workbooks"]["history_xls"].get("sheet_count", 0) > 0,
         "revision_workbook_parsed": result["workbooks"]["revision_history_xls"].get("sheet_count", 0) > 0,
         "sampling_variability_workbook_parsed": result["workbooks"]["sampling_variability_xls"].get("sheet_count", 0) > 0,
-        "spot_price_history_parsed": result["spot_price_target"].get("observation_count", 0) >= 100,
+        "spot_price_reference_parsed": result["spot_price_reference"].get("observation_count", 0) >= 100,
+        "daily_futures_target_constructed": result["futures_target"]["constant_maturity"].get("observation_count", 0) >= 100,
+        "five_session_forecast_windows_available": result["futures_target"]["forecast_window_audit"].get("complete_forecast_window_count", 0) >= 200,
         "release_schedule_documented": result["documentation_checks"]["schedule_mentions_thursday_1030_et"],
         "original_revision_history_documented": result["documentation_checks"]["revision_file_original_estimate_note"] and result["documentation_checks"]["revision_file_begins_november_2015"],
-        "structural_breaks_documented": result["documentation_checks"]["five_regions_and_2015_transition"] and result["documentation_checks"]["2018_sample_features"] and result["documentation_checks"]["2024_sample_reselection_documented"],
+        "structural_breaks_documented": result["documentation_checks"]["five_regions_and_2015_transition"] and result["documentation_checks"]["2018_sample_features"] and result["documentation_checks"]["2024_sample_reselection_documented"] and result["documentation_checks"]["2018_sample_transition_documented"],
+        "five_region_first_regular_release_date_documented": result["documentation_checks"]["2015_first_regular_five_region_release_mapped"],
+        "futures_target_timing_documented": result["documentation_checks"]["futures_close_time_documented"] and result["documentation_checks"]["futures_history_end_date_disclosed"] and result["documentation_checks"]["contract1_expiry_rule_documented"] and result["documentation_checks"]["successive_contract_months_documented"],
+        "futures_target_cutoff_matches_documentation": result["futures_target"]["constant_maturity"].get("last_date") == FUTURES_HISTORY_LAST_DATE,
         "vintage_reconstruction_audit_completed": result["vintage_reconstruction_audit"]["revision_archive"]["row_count"] > 0 and result["vintage_reconstruction_audit"]["history"]["row_count"] > 0,
     }
     result["acceptance_checks"] = checks
     result["source_acceptance"] = "NOT_ACCEPTED"
     result["source_acceptance_reasons"] = [
-        "The first-release reconstruction from the current history file plus the revisions/reclassifications workbook has not yet been independently implemented and reconciled across all historical revision events.",
-        "The 2015/2018/2024 region and sampling changes need a frozen regime policy and comparable feature construction.",
-        "The Henry Hub target is a current-vintage spot-price archive; target revision policy and exact weekly publication-time alignment remain unverified.",
-        "The economic novelty screen is preliminary and does not establish that regional storage-shock dispersion adds information beyond national storage surprise and seasonal effects.",
+        "The official revisions workbook provides original estimates prior to published revisions, but this preflight compares original and current values rather than reconstructing every intermediate historical vintage. The candidate must use the original-estimate panel and must not silently substitute current-history values.",
+        "The point-in-time feature sample starts with the first regular five-region report for week ending 2015-11-13; 20 historical backfill rows plus the 2015-11-06 special-transition week are excluded. The 2018 sample regime starts with week ending 2018-09-07; the eight prior transition weeks retain first-release 2015-sample values and require a frozen regime/transition sensitivity.",
+        "The 45-calendar-day-to-delivery-start NYMEX target is a synthetic interpolation, not a directly executable contract. Its history ends 2024-04-05, and the target sample must be truncated to complete five-session windows before that cutoff.",
+        "The holiday filter is conservative but does not yet prove every historical WNGSR release timestamp; any additional weather or special-schedule exceptions must be reconciled before admission.",
+        "The daily Henry Hub spot series is not used as target because its exact assessment timestamp was not established. The futures close is documented at 2:30 p.m., after the standard 10:30 a.m. Thursday WNGSR release.",
+        "The economic novelty screen remains preliminary and must establish incremental information beyond national storage surprise, seasonality and recent futures volatility.",
     ]
     return result
 
@@ -668,7 +1067,8 @@ def main(argv=None):
         "execution_status": result.get("execution_status"),
         "source_acceptance": result.get("source_acceptance"),
         "current_release": result.get("current_release"),
-        "spot_price_target": result.get("spot_price_target"),
+        "spot_price_reference": result.get("spot_price_reference"),
+        "futures_target": {key: value for key, value in result.get("futures_target", {}).items() if key != "contract_pages"},
         "acceptance_checks": result.get("acceptance_checks"),
         "error": result.get("error"),
     }, indent=2, sort_keys=True))

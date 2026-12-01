@@ -58,6 +58,124 @@ class EIANaturalGasSourcePreflightTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate daily observations"):
             eia.parse_spot_prices_html(html)
 
+
+    def test_daily_price_parser_returns_contract_observations(self):
+        html = b"""
+        <table>
+          <tr><th>Week Of</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th></tr>
+          <tr><td>2024 Jan-15 to Jan-19</td><td>3.0</td><td>3.1</td><td>3.2</td><td>3.3</td><td>3.4</td></tr>
+        </table>
+        """
+        parsed = eia.parse_daily_price_html(html, label="NYMEX Contract 1", min_observations=1)
+        self.assertEqual(parsed["observation_count"], 5)
+        self.assertEqual(parsed["first_date"], "2024-01-15")
+        self.assertEqual(parsed["last_date"], "2024-01-19")
+        self.assertEqual(parsed["observations"][3]["value"], 3.3)
+
+    def test_45_day_constant_maturity_interpolates_adjacent_contracts_across_contract_roll(self):
+        dates = ["2024-01-15", "2024-01-29", "2024-01-30"]
+        contracts = {
+            1: [
+                {"date": dates[0], "value": 3.0},
+                {"date": dates[1], "value": 3.4},
+                {"date": dates[2], "value": 3.5},
+            ],
+            2: [
+                {"date": dates[0], "value": 4.0},
+                {"date": dates[1], "value": 4.4},
+                {"date": dates[2], "value": 4.5},
+            ],
+            3: [
+                {"date": dates[0], "value": 5.0},
+                {"date": dates[1], "value": 5.4},
+                {"date": dates[2], "value": 5.5},
+            ],
+        }
+        result = eia.build_constant_maturity_series(contracts, target_days=45)
+        values = {item["date"]: item["value"] for item in result["observations"]}
+        self.assertAlmostEqual(values["2024-01-15"], 3.0 + 28.0 / 29.0)
+        self.assertAlmostEqual(values["2024-01-29"], 4.4 + 13.0 / 31.0)
+        self.assertAlmostEqual(values["2024-01-30"], 3.5 + 14.0 / 31.0)
+        self.assertEqual(result["interpolation_pair_counts"], {"1-2": 2, "2-3": 1})
+        self.assertTrue(result["synthetic_not_executable"])
+
+    def test_nymex_contract1_rolls_after_third_business_day_prior_expiry(self):
+        self.assertEqual(eia._contract1_delivery_month(date(2024, 1, 29)), date(2024, 2, 1))
+        self.assertEqual(eia._contract1_delivery_month(date(2024, 1, 30)), date(2024, 3, 1))
+        self.assertEqual(eia._contract1_delivery_month(date(2024, 3, 26)), date(2024, 4, 1))
+        self.assertEqual(eia._contract1_delivery_month(date(2024, 3, 27)), date(2024, 5, 1))
+
+    def test_nymex_settlement_calendar_includes_good_friday_and_juneteenth(self):
+        self.assertIn(date(2024, 3, 29), eia.nymex_settlement_holidays(2024))
+        self.assertIn(date(2022, 6, 20), eia.nymex_settlement_holidays(2022))
+        self.assertNotIn(date(2024, 10, 14), eia.nymex_settlement_holidays(2024))
+        self.assertNotIn(date(2024, 11, 11), eia.nymex_settlement_holidays(2024))
+
+    def test_federal_holiday_calendar_includes_thanksgiving_and_observed_july_fourth(self):
+        self.assertIn(date(2015, 11, 26), eia.us_federal_holidays(2015))
+        self.assertIn(date(2021, 7, 5), eia.us_federal_holidays(2021))
+        self.assertIn(date(2024, 6, 19), eia.us_federal_holidays(2024))
+
+    def test_forecast_window_audit_excludes_next_thanksgiving_release_and_keeps_clean_window(self):
+        regional_values = {
+            "east": 100.0, "midwest": 200.0, "mountain": 50.0,
+            "pacific": 40.0, "south_central": 150.0,
+        }
+        records = [
+            {"date": "2015-11-13", "values": regional_values},
+            {"date": "2015-11-27", "values": regional_values},
+        ]
+        price_dates = [
+            "2015-12-02", "2015-12-03", "2015-12-04",
+            "2015-12-07", "2015-12-08", "2015-12-09",
+        ]
+        prices = [{"date": day, "value": 3.0 + index * 0.1} for index, day in enumerate(price_dates)]
+        result = eia.build_forecast_window_audit(records, prices)
+        self.assertEqual(result["revision_rows_before_five_region_start_excluded"], 0)
+        self.assertEqual(result["holiday_or_special_schedule_weeks_excluded"], 1)
+        self.assertEqual(result["complete_forecast_window_count"], 1)
+        self.assertEqual(result["first_week_ending"], "2015-11-27")
+        self.assertEqual(result["first_release_date"], "2015-12-03")
+        self.assertEqual(result["target_last_session"], "2015-12-09")
+        self.assertGreater(result["sample_rows"][0]["realized_variance"], 0)
+
+
+    def test_forecast_window_audit_excludes_nymex_settlement_holiday_target_session(self):
+        regional_values = {
+            "east": 100.0, "midwest": 200.0, "mountain": 50.0,
+            "pacific": 40.0, "south_central": 150.0,
+        }
+        records = [{"date": "2024-03-22", "values": regional_values}]
+        price_dates = [
+            "2024-03-27", "2024-03-28", "2024-03-29",
+            "2024-04-01", "2024-04-02", "2024-04-03",
+        ]
+        prices = [{"date": day, "value": 2.0 + index * 0.1} for index, day in enumerate(price_dates)]
+        with self.assertRaisesRegex(ValueError, "no complete five-session"):
+            eia.build_forecast_window_audit(records, prices)
+
+
+    def test_forecast_window_audit_labels_2018_sample_regime_break(self):
+        regional_values = {
+            "east": 100.0, "midwest": 200.0, "mountain": 50.0,
+            "pacific": 40.0, "south_central": 150.0,
+        }
+        records = [
+            {"date": "2018-08-10", "values": regional_values},
+            {"date": "2018-09-07", "values": regional_values},
+        ]
+        price_dates = [
+            "2018-08-15", "2018-08-16", "2018-08-17", "2018-08-20", "2018-08-21", "2018-08-22",
+            "2018-09-12", "2018-09-13", "2018-09-14", "2018-09-17", "2018-09-18", "2018-09-19",
+        ]
+        prices = [{"date": day, "value": 2.0 + index * 0.01} for index, day in enumerate(price_dates)]
+        result = eia.build_forecast_window_audit(records, prices)
+        self.assertEqual(result["complete_forecast_window_count"], 2)
+        self.assertEqual(result["sample_regime_counts"], {
+            "2015_sample_first_release": 1,
+            "2018_sample_first_release": 1,
+        })
+
     def test_parse_date_text_accepts_iso_and_month_name_forms(self):
         self.assertEqual(eia.parse_date_text("2026-11-25"), "2026-11-25")
         self.assertEqual(eia.parse_date_text("November 25, 2026"), "2026-11-25")
