@@ -333,6 +333,40 @@ def build_release_candidates(archive_application: dict) -> dict:
     }
 
 
+def summarize_archive_year_coverage(archive: dict) -> dict:
+    """Fail closed when any required archive-year listing is unavailable."""
+    required_years = list(range(SCOPE_START.year, SCOPE_END.year + 1))
+    inventory = archive.get("year_listing_inventory", [])
+    available_years = sorted({
+        int(item["requested_year"])
+        for item in inventory
+        if item.get("requested_year") is not None
+        and item.get("http_status") == 200
+        and item.get("probe_status") not in {"YEAR_NOT_IN_SELECTOR", "ERROR"}
+    })
+    missing_years = sorted(set(required_years) - set(available_years))
+    errors = [
+        {
+            "requested_year": item.get("requested_year"),
+            "error": item.get("error") or item.get("probe_status") or "archive year listing unavailable",
+        }
+        for item in inventory
+        if item.get("probe_status") == "ERROR"
+    ]
+    return {
+        "required_years": required_years,
+        "available_years": available_years,
+        "missing_years": missing_years,
+        "errors": errors,
+    }
+
+
+def has_full_scope_boundaries(release_dates: list[str]) -> bool:
+    """Require the reconstructed archive to cover both frozen scope endpoints."""
+    dates = sorted({date.fromisoformat(value) for value in release_dates})
+    return bool(dates and dates[0] == SCOPE_START and dates[-1] == SCOPE_END)
+
+
 def classify_release_gaps(release_dates: list[str]) -> dict:
     dates = sorted({date.fromisoformat(value) for value in release_dates})
     week_starts = {item - timedelta(days=item.weekday()) for item in dates}
@@ -392,13 +426,21 @@ def run_full_history_audit(provenance: dict) -> dict:
     }
 
     archive = fetch_archive_application()
+    archive_year_coverage = summarize_archive_year_coverage(archive)
     candidate_result = build_release_candidates(archive)
     candidates = candidate_result["candidates"]
     if not candidates:
         raise RuntimeError("No in-scope official DOL release PDFs were discovered")
 
     records = []
-    errors = []
+    errors = [
+        {
+            "source": "archive_year_listing",
+            "requested_year": item["requested_year"],
+            "error": item["error"],
+        }
+        for item in archive_year_coverage["errors"]
+    ]
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
         futures = {
             executor.submit(parse_release_pdf, candidate): candidate
@@ -434,6 +476,7 @@ def run_full_history_audit(provenance: dict) -> dict:
     successful = [item for item in records if not item.get("missing_document")]
     release_dates = [item["release_date"] for item in successful]
     gap_summary = classify_release_gaps(release_dates)
+    scope_boundaries_verified = has_full_scope_boundaries(release_dates)
     schema_signatures = Counter(
         item["table_header_signature"] for item in successful
     )
@@ -475,6 +518,8 @@ def run_full_history_audit(provenance: dict) -> dict:
         and no_duplicate_dates
         and no_duplicate_urls
         and no_unexplained_gaps
+        and not archive_year_coverage["missing_years"]
+        and scope_boundaries_verified
         and all_panels_complete
         and semantic_failures == 0
         and non_nsa_failures == 0
@@ -493,6 +538,7 @@ def run_full_history_audit(provenance: dict) -> dict:
             "final_url": archive.get("final_url"),
             "sha256": archive.get("sha256"),
             "year_selector": archive.get("year_selector"),
+            "year_coverage": archive_year_coverage,
             "inventory_summary": archive.get("inventory_summary"),
             "pdf_availability": archive.get("pdf_availability"),
             "year_listing_hashes": [
@@ -517,6 +563,8 @@ def run_full_history_audit(provenance: dict) -> dict:
             "fallback_duplicates": candidate_result["fallback_duplicates"],
             "duplicate_release_dates": candidate_result["duplicate_release_dates"],
             "duplicate_urls": candidate_result["duplicate_urls"],
+            "missing_archive_years": archive_year_coverage["missing_years"],
+            "archive_year_listing_errors": archive_year_coverage["errors"],
         },
         "release_calendar": gap_summary,
         "panel_summary": {
@@ -539,6 +587,8 @@ def run_full_history_audit(provenance: dict) -> dict:
             "no_duplicate_release_dates": no_duplicate_dates,
             "no_duplicate_urls": no_duplicate_urls,
             "no_unexplained_release_week_gaps": no_unexplained_gaps,
+            "all_required_archive_year_listings_available": not archive_year_coverage["missing_years"],
+            "scope_start_and_end_verified": scope_boundaries_verified,
             "all_53_state_rows_and_rates_present": all_panels_complete,
             "eta539_state_of_residence_semantics_verified": semantic_failures == 0,
             "state_iur_not_seasonally_adjusted": non_nsa_failures == 0,
@@ -553,7 +603,7 @@ def run_full_history_audit(provenance: dict) -> dict:
         ],
     })
     if errors:
-        result["execution_error_summary"] = f"{len(errors)} release PDFs failed to fetch or parse"
+        result["execution_error_summary"] = f"{len(errors)} archive-year or release-PDF retrieval/parse operations failed"
     result["decision"] = (
         "Full-history PDF retrieval and first-release ETA-539 panel reconstruction completed. "
         "The archive panel is evaluated separately from the unaccepted market target. "
