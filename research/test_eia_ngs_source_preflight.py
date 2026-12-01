@@ -173,7 +173,7 @@ class EIANaturalGasSourcePreflightTests(unittest.TestCase):
         result = eia.build_forecast_window_audit(records, prices)
         self.assertEqual(result["complete_forecast_window_count"], 2)
         self.assertEqual(result["sample_regime_counts"], {
-            "2015_sample_first_release": 1,
+            "2018_transition_2015_sample_first_release": 1,
             "2018_sample_first_release": 1,
         })
 
@@ -191,26 +191,23 @@ class EIANaturalGasSourcePreflightTests(unittest.TestCase):
                     "pacific": 40.0, "south_central": 150.0,
                 },
             }
-        records = [
-            row("2015-11-06", 1, 90.0),
-            row("2015-11-13", 2, 100.0),
-            row("2018-07-13", 3, 110.0),
-            row("2018-08-31", 4, 120.0),
-            row("2018-09-07", 5, 130.0),
-            row("2024-09-20", 6, 140.0),
-            row("2024-11-08", 7, 150.0),
-            row("2024-11-15", 8, 160.0),
-        ]
+        start = date(2015, 11, 6)
+        end = date(2024, 11, 15)
+        records = []
+        cursor = start
+        index = 0
+        while cursor <= end:
+            records.append(row(cursor.isoformat(), index + 1, 90.0 + index))
+            cursor += eia.timedelta(days=7)
+            index += 1
         panel = eia.build_first_release_panel(records)
-        self.assertEqual(panel["summary"]["eligible_first_release_row_count"], 7)
-        self.assertEqual(panel["records"][0]["values"]["east"], 100.0)
-        self.assertEqual(panel["summary"]["sample_regime_counts"], {
-            "2015_sample_first_release": 1,
-            "2018_transition_2015_sample_first_release": 2,
-            "2018_sample_first_release": 1,
-            "2024_transition_2018_sample_first_release": 2,
-            "2024_sample_first_release": 1,
-        })
+        self.assertEqual(panel["summary"]["eligible_first_release_row_count"], 471)
+        self.assertEqual(panel["records"][0]["values"]["east"], 91.0)
+        regimes = panel["summary"]["sample_regime_counts"]
+        self.assertEqual(regimes["2018_transition_2015_sample_first_release"], 8)
+        self.assertEqual(regimes["2024_transition_2018_sample_first_release"], 8)
+        self.assertEqual(regimes["2024_sample_first_release"], 1)
+        self.assertEqual(sum(regimes.values()), 471)
         self.assertEqual(len(panel["summary"]["sha256"]), 64)
 
     def test_first_release_panel_fails_closed_on_duplicate_or_gapped_archive(self):
@@ -219,14 +216,14 @@ class EIANaturalGasSourcePreflightTests(unittest.TestCase):
             "pacific": 40.0, "south_central": 150.0,
         }
         duplicate = [
-            {"date": "2015-11-13", "row_index": 1, "source": "EIA-912", "values": regional},
-            {"date": "2015-11-13", "row_index": 2, "source": "EIA-912", "values": regional},
+            {"date": "2015-11-13", "row_index": 1, "source": "EIA-912", "explanation": "", "values": regional},
+            {"date": "2015-11-13", "row_index": 2, "source": "EIA-912", "explanation": "", "values": regional},
         ]
         with self.assertRaisesRegex(ValueError, "unique and contiguous"):
             eia.build_first_release_panel(duplicate)
         gap = [
-            {"date": "2015-11-13", "row_index": 1, "source": "EIA-912", "values": regional},
-            {"date": "2015-11-27", "row_index": 2, "source": "EIA-912", "values": regional},
+            {"date": "2015-11-13", "row_index": 1, "source": "EIA-912", "explanation": "", "values": regional},
+            {"date": "2015-11-27", "row_index": 2, "source": "EIA-912", "explanation": "", "values": regional},
         ]
         with self.assertRaisesRegex(ValueError, "unique and contiguous"):
             eia.build_first_release_panel(gap)
