@@ -7,9 +7,11 @@ import hashlib
 import io
 import json
 import re
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError
 from html.parser import HTMLParser
 from urllib.parse import urlencode, urljoin, urlsplit
 
@@ -368,6 +370,246 @@ def fetch_archive_year_listing(year: int) -> dict:
     }
 
 
+def parse_year_selector_options(html: str) -> list[dict]:
+    wrapped = "<form><select name='year'>" + html + "</select></form>"
+    structure = inspect_archive_application_html(wrapped)
+    if not structure["forms"] or not structure["forms"][0]["selects"]:
+        return []
+    return structure["forms"][0]["selects"][0]["options"]
+
+
+def fetch_year_selector_options() -> dict:
+    url = urljoin(ARCHIVE_URL, "year_search.php")
+    payload = urlencode({"dir": "press"}).encode("ascii")
+    request = Request(
+        url,
+        data=payload,
+        headers={
+            "User-Agent": USER_AGENT,
+            "Accept": "text/html,application/xhtml+xml",
+            "Content-Type": "application/x-www-form-urlencoded",
+        },
+        method="POST",
+    )
+    with urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+        body = response.read(1_000_001)
+        status = getattr(response, "status", 200)
+        headers = dict(response.headers.items())
+        final_url = response.geturl()
+    if status != 200:
+        raise RuntimeError(f"HTTP {status} for DOL year selector")
+    if len(body) > 1_000_000:
+        raise RuntimeError("DOL year selector response exceeded 1 MB cap")
+    html = body.decode("utf-8", "replace")
+    options = parse_year_selector_options(html)
+    years = sorted({
+        int(item["value"])
+        for item in options
+        if (item.get("value") or "").isdigit()
+    })
+    return {
+        "url": url,
+        "final_url": final_url,
+        "http_status": status,
+        "bytes": len(body),
+        "sha256": hashlib.sha256(body).hexdigest(),
+        "content_type": headers.get("Content-Type"),
+        "options": options,
+        "available_years": years,
+    }
+
+
+def build_archive_inventory_summary(year_listings: list[dict], start_date: str, end_date: str) -> dict:
+    all_links = [
+        link
+        for listing in year_listings
+        for link in listing.get("pdf_links", [])
+    ]
+    parsed = [
+        link for link in all_links
+        if link.get("release_date_from_url") is not None
+    ]
+    start = date.fromisoformat(start_date)
+    end = date.fromisoformat(end_date)
+    in_scope = [
+        link for link in parsed
+        if start <= date.fromisoformat(link["release_date_from_url"]) <= end
+    ]
+    dates = sorted({
+        date.fromisoformat(link["release_date_from_url"])
+        for link in in_scope
+    })
+    week_starts = {
+        item - timedelta(days=item.weekday())
+        for item in dates
+    }
+    missing_week_starts = []
+    if dates:
+        cursor = min(week_starts)
+        last = max(week_starts)
+        while cursor <= last:
+            if cursor not in week_starts:
+                missing_week_starts.append(cursor.isoformat())
+            cursor += timedelta(days=7)
+    gaps = []
+    for previous, current in zip(dates, dates[1:]):
+        days = (current - previous).days
+        if days > 7:
+            gaps.append({
+                "previous_release": previous.isoformat(),
+                "next_release": current.isoformat(),
+                "calendar_days": days,
+                "missing_week_starts_between": [
+                    week.isoformat()
+                    for week in (
+                        previous - timedelta(days=previous.weekday()) + timedelta(days=7 * n)
+                        for n in range(1, max(1, days // 7))
+                    )
+                    if week not in week_starts
+                ],
+            })
+    counts_by_year = {}
+    for item in dates:
+        counts_by_year[str(item.year)] = counts_by_year.get(str(item.year), 0) + 1
+    weekdays = {}
+    for item in dates:
+        name = item.strftime("%A")
+        weekdays[name] = weekdays.get(name, 0) + 1
+    urls = [link["url"] for link in in_scope]
+    duplicate_urls = len(urls) - len(set(urls))
+    duplicate_dates = len([link["release_date_from_url"] for link in in_scope]) - len(dates)
+    return {
+        "scope_start": start_date,
+        "scope_end": end_date,
+        "year_listing_count": len(year_listings),
+        "year_listing_errors": [
+            item for item in year_listings
+            if item.get("probe_status") == "ERROR"
+        ],
+        "pdf_links_all_years": len(all_links),
+        "pdf_links_with_parseable_dates": len(parsed),
+        "unparsed_pdf_link_count": len(all_links) - len(parsed),
+        "unique_release_dates_in_scope": len(dates),
+        "duplicate_url_count": duplicate_urls,
+        "duplicate_release_date_count": duplicate_dates,
+        "release_date_range": [
+            dates[0].isoformat(), dates[-1].isoformat()
+        ] if dates else [],
+        "annual_release_counts": counts_by_year,
+        "release_weekday_counts": weekdays,
+        "missing_week_count": len(missing_week_starts),
+        "missing_week_starts": missing_week_starts,
+        "release_gaps_over_seven_days": gaps,
+        "release_dates": [item.isoformat() for item in dates],
+    }
+
+
+def head_pdf(url: str) -> dict:
+    request = Request(
+        url,
+        headers={"User-Agent": USER_AGENT, "Accept": "application/pdf"},
+        method="HEAD",
+    )
+    try:
+        with urlopen(request, timeout=15) as response:
+            status = getattr(response, "status", 200)
+            headers = dict(response.headers.items())
+        content_type = headers.get("Content-Type", "")
+        return {
+            "url": url,
+            "method": "HEAD",
+            "http_status": status,
+            "content_type": content_type,
+            "content_length": headers.get("Content-Length"),
+            "last_modified": headers.get("Last-Modified"),
+            "etag": headers.get("ETag"),
+            "pdf_content_type": "pdf" in content_type.casefold(),
+        }
+    except HTTPError as exc:
+        if exc.code not in (405, 501):
+            return {
+                "url": url,
+                "method": "HEAD",
+                "http_status": exc.code,
+                "error": f"HTTPError: {exc.code}",
+            }
+    except Exception as exc:
+        return {
+            "url": url,
+            "method": "HEAD",
+            "http_status": None,
+            "error": f"{type(exc).__name__}: {exc}",
+        }
+
+    range_request = Request(
+        url,
+        headers={
+            "User-Agent": USER_AGENT,
+            "Accept": "application/pdf",
+            "Range": "bytes=0-0",
+            "Accept-Encoding": "identity",
+        },
+        method="GET",
+    )
+    try:
+        with urlopen(range_request, timeout=15) as response:
+            first_byte = response.read(1)
+            status = getattr(response, "status", 200)
+            headers = dict(response.headers.items())
+        content_type = headers.get("Content-Type", "")
+        return {
+            "url": url,
+            "method": "GET_RANGE",
+            "http_status": status,
+            "content_type": content_type,
+            "content_length": headers.get("Content-Length"),
+            "content_range": headers.get("Content-Range"),
+            "last_modified": headers.get("Last-Modified"),
+            "etag": headers.get("ETag"),
+            "pdf_content_type": "pdf" in content_type.casefold(),
+            "pdf_signature_byte": first_byte == b"%",
+        }
+    except Exception as exc:
+        return {
+            "url": url,
+            "method": "GET_RANGE",
+            "http_status": None,
+            "error": f"{type(exc).__name__}: {exc}",
+        }
+
+
+def verify_archive_pdf_links(urls: list[str]) -> dict:
+    results = []
+    with ThreadPoolExecutor(max_workers=3) as executor:
+        futures = {executor.submit(head_pdf, url): url for url in urls}
+        for future in as_completed(futures):
+            try:
+                results.append(future.result())
+            except Exception as exc:
+                results.append({
+                    "url": futures[future],
+                    "http_status": None,
+                    "error": f"{type(exc).__name__}: {exc}",
+                })
+    results.sort(key=lambda item: item["url"])
+    verified = [
+        item for item in results
+        if item.get("http_status") in (200, 206)
+        and item.get("pdf_content_type")
+        and (item.get("method") != "GET_RANGE" or item.get("pdf_signature_byte"))
+    ]
+    return {
+        "checked_count": len(results),
+        "verified_pdf_count": len(verified),
+        "failed_or_unverified_count": len(results) - len(verified),
+        "method_counts": {
+            method: sum(item.get("method") == method for item in results)
+            for method in ("HEAD", "GET_RANGE")
+        },
+        "failures": [item for item in results if item not in verified],
+    }
+
+
 def fetch_archive_application() -> dict:
     request = Request(
         ARCHIVE_URL,
@@ -427,21 +669,59 @@ def fetch_archive_application() -> dict:
                 "error": f"{type(exc).__name__}: {exc}",
             })
 
-    year_listing_samples = []
-    for year in (2015, 2020, 2025, 2026):
+    year_selector = {}
+    try:
+        year_selector = fetch_year_selector_options()
+    except Exception as exc:
+        year_selector = {
+            "probe_status": "ERROR",
+            "error": f"{type(exc).__name__}: {exc}",
+            "available_years": [],
+        }
+
+    available_years = set(year_selector.get("available_years", []))
+    requested_years = list(range(2015, 2027))
+    year_listing_inventory = []
+    for year in requested_years:
+        if available_years and year not in available_years:
+            year_listing_inventory.append({
+                "requested_year": year,
+                "probe_status": "YEAR_NOT_IN_SELECTOR",
+            })
+            continue
         try:
-            year_listing_samples.append(fetch_archive_year_listing(year))
+            year_listing_inventory.append(fetch_archive_year_listing(year))
         except Exception as exc:
-            year_listing_samples.append({
+            year_listing_inventory.append({
                 "requested_year": year,
                 "probe_status": "ERROR",
                 "error": f"{type(exc).__name__}: {exc}",
             })
 
+    inventory = build_archive_inventory_summary(
+        year_listing_inventory,
+        start_date="2015-07-02",
+        end_date="2026-11-25",
+    )
+    all_urls = sorted({
+        link["url"]
+        for listing in year_listing_inventory
+        for link in listing.get("pdf_links", [])
+        if link.get("release_date_from_url") is not None
+        and "2015-07-02" <= link["release_date_from_url"] <= "2026-11-25"
+    })
+    pdf_availability = verify_archive_pdf_links(all_urls) if all_urls else {
+        "checked_count": 0,
+        "verified_pdf_count": 0,
+        "failed_or_unverified_count": 0,
+        "method_counts": {},
+        "failures": [],
+    }
+
     expected_sample_urls = {item["url"] for item in SAMPLES}
     observed_urls = {
         link["url"]
-        for listing in year_listing_samples
+        for listing in year_listing_inventory
         for link in listing.get("pdf_links", [])
     }
     return {
@@ -453,7 +733,10 @@ def fetch_archive_application() -> dict:
         "last_modified": headers.get("Last-Modified"),
         "structure": structure,
         "script_assets": script_assets,
-        "year_listing_samples": year_listing_samples,
+        "year_selector": year_selector,
+        "year_listing_inventory": year_listing_inventory,
+        "inventory_summary": inventory,
+        "pdf_availability": pdf_availability,
         "expected_sample_pdfs_found_in_archive_listings": sorted(expected_sample_urls & observed_urls),
         "expected_sample_pdfs_missing_from_archive_listings": sorted(expected_sample_urls - observed_urls),
     }
@@ -556,7 +839,7 @@ def run_preflight(provenance: dict) -> dict:
     result["execution_status"] = "COMPLETED"
     result["decision"] = (
         "The four cross-era official PDF samples were retrieved and structurally inspected. "
-        "The DOL archive application page, its year-selector script and four historical year listings were screened. "
+        "The DOL archive application, all available 2015-2026 year listings and each in-scope PDF URL were checked for availability. "
         "These checks support a bounded full-archive preflight of first-release ETA-539 state IUR data, "
         "but do not establish complete archive coverage or accept a market target. "
         "The candidate remains IDEA — NOT ADMITTED."

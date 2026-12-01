@@ -9,6 +9,8 @@ from research.dol_state_iur_source_preflight import (
     inspect_archive_application_html,
     extract_archive_year_tokens,
     release_date_from_pdf_url,
+    parse_year_selector_options,
+    build_archive_inventory_summary,
 )
 
 
@@ -141,6 +143,33 @@ class DOLStateIURSourcePreflightTests(unittest.TestCase):
         self.assertTrue(selects[1]["options"][1]["selected"])
         self.assertEqual(result["script_sources"], ["/scripts/archive.js"])
         self.assertEqual(result["pdf_links"][0]["text"], "Weekly Claims PDF")
+
+    def test_year_selector_options_are_parsed_from_dynamic_fragment(self):
+        html = """
+        <option value="">Select</option>
+        <option value="2026">2026</option>
+        <option value="2025" selected>2025</option>
+        """
+        options = parse_year_selector_options(html)
+        self.assertEqual([item["value"] for item in options], ["", "2026", "2025"])
+        self.assertTrue(options[2]["selected"])
+
+    def test_archive_inventory_summary_counts_missing_weeks_not_missing_pdfs(self):
+        listings = [{
+            "requested_year": 2015,
+            "pdf_links": [
+                {"url": "https://oui.doleta.gov/press/2015/070215.pdf", "release_date_from_url": "2015-07-02"},
+                {"url": "https://oui.doleta.gov/press/2015/070915.pdf", "release_date_from_url": "2015-07-09"},
+                {"url": "https://oui.doleta.gov/press/2015/072315.pdf", "release_date_from_url": "2015-07-23"},
+            ],
+        }]
+        summary = build_archive_inventory_summary(
+            listings, "2015-07-02", "2015-07-23"
+        )
+        self.assertEqual(summary["unique_release_dates_in_scope"], 3)
+        self.assertEqual(summary["missing_week_count"], 1)
+        self.assertEqual(summary["missing_week_starts"], ["2015-07-13"])
+        self.assertEqual(summary["duplicate_url_count"], 0)
 
     def test_archive_year_tokens_are_sorted_and_deduplicated(self):
         self.assertEqual(
