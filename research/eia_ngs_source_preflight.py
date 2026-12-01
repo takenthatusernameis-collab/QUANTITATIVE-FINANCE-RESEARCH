@@ -1246,10 +1246,9 @@ def parse_dhhngsp_initial_release_rows(payload: bytes, *, allow_empty: bool = Fa
             if not value.is_finite():
                 raise ValueError(f"non-finite DHHNGSP value at CSV line {line}: {value_text!r}")
             if value == 0:
-                # The live EIA daily table marks non-published observations as NA;
-                # ALFRED's initial-release export can encode those rows as 0.00.
-                # Preserve the row and date, but never treat zero as a valid price.
-                value, value_status = None, "invalid_zero_sentinel"
+                # Preserve an ALFRED first-release zero as the published initial value,
+                # but never feed it into a logarithmic return.
+                value_status = "zero_first_release_unusable_for_log"
             elif value < 0:
                 raise ValueError(f"negative DHHNGSP price at CSV line {line}: {value_text!r}")
             else:
@@ -1304,7 +1303,18 @@ def reconcile_dhhngsp_initial_release(rows, current_spot_observations):
     )
     zero_sentinel_dates = sorted(
         row["observation_date"] for row in rows
-        if row.get("value_status") in {"invalid_zero_sentinel", "invalid_zero_sentinel_confirmed"}
+        if row.get("value_status") in {
+            "zero_first_release_unusable_for_log",
+            "zero_first_release_unusable_for_log_confirmed",
+            "invalid_zero_sentinel",
+            "invalid_zero_sentinel_confirmed",
+        }
+    )
+    invalid_target_value_dates = sorted(
+        row["observation_date"] for row in rows
+        if row["observation_date"] in expected_set
+        and row["value"] is not None
+        and row["value"] <= 0
     )
     recovered_dates = sorted(
         row["observation_date"] for row in rows
@@ -1321,8 +1331,12 @@ def reconcile_dhhngsp_initial_release(rows, current_spot_observations):
             "current_snapshot_value": str(current[row["observation_date"]]),
         }
         for row in rows
-        if row.get("value_status") in {"invalid_zero_sentinel", "invalid_zero_sentinel_confirmed"}
-        and row["observation_date"] in current
+        if row.get("value_status") in {
+            "zero_first_release_unusable_for_log",
+            "zero_first_release_unusable_for_log_confirmed",
+            "invalid_zero_sentinel",
+            "invalid_zero_sentinel_confirmed",
+        } and row["observation_date"] in current
     ]
     comparisons = exact = changed = 0
     examples = []
@@ -1380,7 +1394,10 @@ def reconcile_dhhngsp_initial_release(rows, current_spot_observations):
     post = [r for r in rows if date.fromisoformat(r["realtime_start_date"]) > boundary]
     obs_dates = sorted(r["observation_date"] for r in rows)
     rt_dates = sorted(r["realtime_start_date"] for r in rows)
-    complete = not missing and not missing_values and len(by_date)==len(rows) and bool(expected)
+    complete = (
+        not missing and not missing_values and not invalid_target_value_dates
+        and len(by_date)==len(rows) and bool(expected)
+    )
     return {
         "tracking_boundary": ALFRED_TRACKING_BOUNDARY,
         "current_snapshot_observation_count_after_boundary": len(expected),
@@ -1407,6 +1424,8 @@ def reconcile_dhhngsp_initial_release(rows, current_spot_observations):
         "recovered_from_new_revised_first_vintage_dates": recovered_dates[:50],
         "zero_sentinel_current_snapshot_comparison_count": len(zero_sentinel_current_snapshot_comparisons),
         "zero_sentinel_current_snapshot_comparisons": zero_sentinel_current_snapshot_comparisons[:50],
+        "invalid_target_value_count": len(invalid_target_value_dates),
+        "invalid_target_value_dates": invalid_target_value_dates[:50],
         "noncurrent_missing_value_count": len(noncurrent_missing_dates),
         "noncurrent_missing_value_dates": noncurrent_missing_dates[:50],
         "duplicate_observation_date_count": 0,
@@ -1415,7 +1434,7 @@ def reconcile_dhhngsp_initial_release(rows, current_spot_observations):
         "non_monotone_realtime_start_sequence_count": len(non_monotone),
         "non_monotone_realtime_start_sequence_examples": non_monotone[:25],
         "complete_current_snapshot_date_coverage": complete,
-        "value_policy": "Initial-release values remain the target. Missing Initial Release Only cells are cross-checked only at their exact ALFRED first-vintage date using New and Revised Observations Only; later-vintage or current EIA values never overwrite initial values.",
+        "value_policy": "Initial-release values remain the target. Missing Initial Release Only cells are cross-checked only at their exact ALFRED first-vintage date using New and Revised Observations Only; later-vintage or current EIA values never overwrite initial values. Zero first-release values are preserved as published but excluded from logarithmic returns.",
     }
 
 
@@ -1584,7 +1603,8 @@ def crosscheck_missing_initial_release_rows_with_new_revised(
     }
     missing_rows = [
         row for row in rows
-        if row["value"] is None and row["observation_date"] in current_dates
+        if (row["value"] is None or row["value"] <= 0)
+        and row["observation_date"] in current_dates
     ]
     if not missing_rows:
         return {
@@ -1698,8 +1718,8 @@ def crosscheck_missing_initial_release_rows_with_new_revised(
                 row["value"] = parsed_value
                 row["value_status"] = "recovered_from_new_revised_first_vintage"
             elif status == "zero":
-                row["value"] = None
-                row["value_status"] = "invalid_zero_sentinel_confirmed"
+                row["value"] = parsed_value
+                row["value_status"] = "zero_first_release_unusable_for_log_confirmed"
             elif status == "blank":
                 row["value"] = None
                 row["value_status"] = "missing_blank_confirmed"
@@ -1950,7 +1970,7 @@ def run_dhhngsp_alfred_preflight(*, first_release_records, current_spot_observat
         availability = {row["observation_date"]:row["realtime_start_date"] for row in rows}
         target_prices = [
             {"date":row["observation_date"],"value":row["value"]}
-            for row in rows if row["value"] is not None
+            for row in rows if row["value"] is not None and row["value"] > 0
         ]
         target = build_spot_forecast_window_audit(
             first_release_records,target_prices,availability_by_date=availability,
@@ -1993,7 +2013,11 @@ def run_dhhngsp_alfred_preflight(*, first_release_records, current_spot_observat
                 "all_available_vintage_dates_requested":sum(len(batch) for batch in batches) == len(vintages),
                 "no_batch_exceeded_450_vintage_dates":all(len(batch) <= ALFRED_MAX_VINTAGES_PER_REQUEST for batch in batches),
                 "initial_release_panel_covers_current_snapshot_dates":reconciliation["complete_current_snapshot_date_coverage"],
-                "no_missing_initial_release_values":reconciliation["missing_value_count"] == 0,
+                "no_missing_initial_release_values":(
+                    reconciliation["missing_value_count"] == 0
+                    and reconciliation["invalid_target_value_count"] == 0
+                ),
+                "no_invalid_nonpositive_target_values":reconciliation["invalid_target_value_count"] == 0,
                 "at_least_200_strict_post_event_five_return_windows":target["complete_forecast_window_count"] >= 200,
                 "no_missing_vintage_dates_in_accepted_target_windows":target["missing_target_vintage_windows_excluded"] == 0,
                 "no_conflicting_cross_batch_duplicates":True,
