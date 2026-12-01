@@ -252,7 +252,7 @@ Report RESEARCH OUTPUT; HYPOTHESES/RANKING; DAILY KPI; CHANGED (files and commit
 
 **Previous session record (2026-12-01T17:25:47Z):** [DOL state-IUR recovery and target-screen final disposition](reports/sessions/2026-12-01/2026-12-01T172547Z_session-dol-state-iur-recovery-and-target-screen.md).
 
-**Latest session record (2026-12-01T18:18:52Z):** [retire closed DOL state-IUR dispatch route](reports/sessions/2026-12-01/2026-12-01T181852Z_session-retire-closed-dol-dispatch-route.md).
+**Previous session record (2026-12-01T18:18:52Z):** [retire closed DOL state-IUR dispatch route](reports/sessions/2026-12-01/2026-12-01T181852Z_session-retire-closed-dol-dispatch-route.md).
 
 ## Previous source-screen lead — EIA regional storage — 2026-12-01
 
@@ -329,3 +329,22 @@ Retired the route: removed the command and DOL-specific branches from the main l
 No source requests, model fitting, backtests or market-data downloads were performed. The 2026-12-01 daily real-data backtest minimum was already met by the distinct H.4.1 experiment [#46545607461](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46545607461). No research hypothesis was admitted and no trading activity occurred.
 
 The corrected main commit [`4163964`](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/416396468732f0cbef38052a2c715a63815f16f6) passed the admission guard [run #46714323134](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46714323134): **347 tests passed, 5 optional-dependency tests skipped**. Both closed-route regression tests passed.
+
+
+**Latest session record (2026-12-01T18:59:04Z):** [CFTC cleared-margin source feasibility screen](reports/sessions/2026-12-01/2026-12-01T185904Z_session-cftc-cleared-margin-source-screen.md).
+
+## 2026-12-01 — CFTC cleared-margin forecasting candidate
+
+**IDEA — NOT ADMITTED:** monthly changes in aggregate initial-margin requirements reported by selected derivatives clearing organizations may add information about the next-21-session average Cboe VIX beyond lagged VIX and recent VIX dynamics. This is a forecasting question, not a causal or trading claim. No preregistration, model or backtest is authorized.
+
+The official [CFTC Cleared Margin Reports page](https://www.cftc.gov/MarketReports/ClearedMarginReports/index.htm) states that derivatives clearing organizations submit daily initial-margin reports; public aggregate summaries are generally updated within ten business days after month-end; once posted, the CFTC does not revise the report; and the cumulative series begins in December 2013. The published panel names CME, Eurex, ICC, ICUS, ICEU, LCH Ltd. and LCH SA. Documented composition changes include Eurex IRS from January 2020, CME exit from CDS in March 2018, and ICEU exit from CDS in October 2023.
+
+This is promising source evidence, not acceptance. Historical monthly workbook snapshots, exact publication dates/times, cumulative-file treatment of earlier months, workbook schema continuity and missing observations remain unverified. The current page links an October 2026 PDF and Excel workbook. The browser retrieval path did not parse the XLSX, and the direct file-download attempt failed in this environment; no workbook contents were inspected. The CFTC's phrase "generally within ten business days" is not yet a hard point-in-time availability bound.
+
+The proposed target is the next-21-session average of the official [Cboe VIX daily close history](https://www.cboe.com/tradable-products/vix/vix-historical-data). VIX is an implied-volatility index, not realized variance. Its target history, source terms, exact timestamps and calendar alignment still require verification. The potential panel contains at most 155 month-end observations from December 2013 through October 2026 before gaps, timing filters and purges; this is a coverage ceiling, not a verified usable sample.
+
+The quick novelty screen found adjacent work on margin procyclicality and market effects, including [Glasserman and Wu](https://www.financialresearch.gov/working-papers/2017/02/21/persistence-and-procyclicality-in-margin-requirements/), [Abruzzo and Park](https://www.federalreserve.gov/econres/feds/an-empirical-analysis-of-futures-margin-changes-determinants-and-policy-implications.htm), and [Daskalaki and Skiadopoulos](https://econpapers.repec.org/paper/qmwqmwecw/736.htm). The incremental forecast question using the CFTC multi-DCO aggregate panel was not established as novel by this bounded search. Novelty remains PROVISIONAL and requires a fuller review before admission.
+
+A LOW, two-cycle source preflight is active: [task](tasks/CFTC-CLEARED-MARGIN-SOURCE-PREFLIGHT.md), start 2026-12-01T18:59:04Z, implementation deadline 2026-12-02T18:59:04Z, final conclusion deadline 2026-12-03T18:59:04Z. It must verify historical snapshots, release-time bounds, schema/composition breaks, missingness and VIX target alignment. If point-in-time availability or source integrity cannot be established, close INCONCLUSIVE/INFEASIBLE. No model or backtest may run under this candidate unless a new preregistration and hypothesis timebox are admitted after source acceptance and novelty review.
+
+The 2026-12-01 daily real-data backtest minimum was already met by the distinct H.4.1 reserve-supply / Treasury-curve-volatility experiment [run #46545607461](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46545607461), which was REJECTED under its frozen criteria. This source screen does not count as another backtest. No paid data, live trading, capital deployment, new credentials or permission changes were used.

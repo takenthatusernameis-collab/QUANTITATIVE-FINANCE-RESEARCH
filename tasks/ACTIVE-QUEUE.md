@@ -1,10 +1,14 @@
 # Active source and research task queue
 
-Last updated: 2026-12-01T18:24:26Z
+Last updated: 2026-12-01T18:59:04Z
 
-This queue records bounded source/engineering tasks and references active hypotheses. It does not itself admit a hypothesis, start a timebox, authorize model fitting or authorize a backtest.
+**One active bounded source task remains. No admitted quantitative hypotheses are currently active.** The CFTC cleared-margin candidate remains IDEA — NOT ADMITTED; this task authorizes source feasibility work only, not a model or backtest.
 
-**No active bounded source or engineering tasks remain.** The DOL state-IUR archive preflight has been closed INCONCLUSIVE/INFEASIBLE after its two-cycle cap; see the final disposition below. No admitted quantitative hypotheses are currently active. The DOL candidate remains IDEA — NOT ADMITTED and no model or backtest was authorized. The failed DHHNGSP ALFRED spot route remains closed; do not repeat it or substitute current-vintage values for its failed point-in-time gate.
+## Active
+
+| Task | Status | Difficulty / cycle cap | Deadlines | Next action |
+|---|---|---|---|---|
+| [CFTC Cleared Margin Reports source preflight](CFTC-CLEARED-MARGIN-SOURCE-PREFLIGHT.md) | ACTIVE — SOURCE FEASIBILITY ONLY; candidate not admitted | LOW; maximum 2 substantive cycles; 2 calendar days | Start 2026-12-01T18:59:04Z; implementation 2026-12-02T18:59:04Z; final conclusion 2026-12-03T18:59:04Z | Use a bounded GitHub-hosted runner to retrieve and inspect official historical Excel/PDF snapshots, publication dates, cumulative-history behavior, schema, DCO composition and missingness; verify the official VIX target and event-time alignment. No model/backtest. |
 
 ## Recently closed
 
