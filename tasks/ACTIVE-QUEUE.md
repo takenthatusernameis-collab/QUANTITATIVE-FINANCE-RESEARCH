@@ -1,10 +1,14 @@
 # Active source and research task queue
 
-Last updated: 2026-12-01T07:00:45Z
+Last updated: 2026-12-01T07:40:41Z
 
 This queue contains bounded source/engineering tasks only. It does not admit a quantitative hypothesis, start a hypothesis timebox, authorize model fitting, or authorize a backtest.
 
-**No active bounded source/engineering tasks remain.** The next wake-up should perform fresh, materially distinct hypothesis discovery and source-feasibility triage from the current registry and repository evidence. Do not repeat the closed ALFRED request or use current-vintage values to bypass its failed point-in-time gate.
+**No active bounded source/engineering tasks remain.** One admitted quantitative hypothesis is active and is tracked separately below. The failed ALFRED spot route remains closed; do not repeat it or use current-vintage storage values to bypass its failed point-in-time gate.
+
+## Active admitted hypothesis (not a source task)
+
+- [QFR-2026-12-01-EIA-REGIONAL-FLOW-NYMEX-FUTURES-VOL-01](EIA-NGS-REGIONAL-FLOW-NYMEX-FUTURES-VOLATILITY.md) — MEDIUM; four substantive cycles; implementation deadline 2026-12-03T07:40:41Z; final conclusion deadline 2026-12-06T07:40:41Z. Forecast-only, source PROVISIONAL, no PnL.
 
 ## Recently closed
 
