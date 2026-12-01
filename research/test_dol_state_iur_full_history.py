@@ -1,3 +1,5 @@
+import subprocess
+import sys
 import unittest
 from datetime import date
 
@@ -27,6 +29,16 @@ def synthetic_table(missing_state=None, missing_rate_state=None):
 
 
 class DOLStateIURFullHistoryTests(unittest.TestCase):
+    def test_direct_script_entrypoint_resolves_repository_module_import(self):
+        completed = subprocess.run(
+            [sys.executable, "research/dol_state_iur_full_history.py", "--help"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        self.assertIn("--source-sha", completed.stdout)
+
     def test_extracts_all_53_current_state_rates_and_estimate_markers(self):
         result = parse_state_iur_rows(synthetic_table())
         self.assertEqual(result["state_jurisdictions_found"], 53)
