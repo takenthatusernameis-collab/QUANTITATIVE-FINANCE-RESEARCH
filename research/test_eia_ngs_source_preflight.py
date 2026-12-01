@@ -145,10 +145,10 @@ class EIANaturalGasSourcePreflightTests(unittest.TestCase):
             return SimpleNamespace(body=body,status=200,headers={"Content-Type":ctype},final_url=url)
         def fake(url,timeout,data=None,headers=None):
             calls.append((url,data))
+            if data is not None: return resp(zip_bytes,"application/zip",url)
             if url==module.ALFRED_URLS["download_form"]: return resp(form,"text/html",url)
             if url==module.ALFRED_URLS["series_page"]: return resp(series,"text/html",url)
             if url==module.ALFRED_URLS["release_page"]: return resp(release,"text/html",url)
-            if data is not None: return resp(zip_bytes,"application/zip",url)
             raise AssertionError(url)
         with tempfile.TemporaryDirectory() as d:
             path=Path(d)/"dhhngsp.zip"

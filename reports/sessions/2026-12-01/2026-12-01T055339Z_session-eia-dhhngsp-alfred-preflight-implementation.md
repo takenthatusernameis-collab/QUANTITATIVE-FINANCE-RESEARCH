@@ -58,3 +58,8 @@ The failures exposed:
 5. The workflow's GITHUB_OUTPUT writer had an over-escaped newline; it now writes distinct job outputs so an error manifest can be persisted without copying the ZIP into Git.
 
 The failed source-preflight job did not reach its retrieval step, produced no manifest or ZIP artifact, and made no ALFRED requests. The task remains pending. The corrected revision must pass the admission guard before a new exact-SHA preflight is dispatched.
+
+
+## REPAIR CHECKPOINT — 2026-12-01T06:14Z
+
+The follow-up admission guard [#46588854454](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46588854454) confirmed that the earlier date-key comparison and missing-window fixture were repaired. Two test issues remained: the target-definition wording had not yet matched the existing contract, and the synthetic POST handler returned the HTML form because the POST reused the form's URL. The POST handler is now matched before URL routing, and the exact existing target wording is restored. The live ALFRED endpoint has still not been contacted; the next admission-guard run must pass before dispatch.

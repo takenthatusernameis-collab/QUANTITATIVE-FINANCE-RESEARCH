@@ -1156,7 +1156,7 @@ def build_spot_forecast_window_audit(
     else:
         definition = (
             "Five squared log changes in the EIA Henry Hub daily spot-price series, using the Thursday "
-            "release-date observation as baseline and the next five weekday observations. EIA Appendix A "
+            "release-date observation as baseline and the next five weekday spot observations. EIA Appendix A "
             "identifies daily closing spot prices from Refinitiv; exact assessment cutoff, date-label "
             "convention and historical revision policy remain unverified."
         )
