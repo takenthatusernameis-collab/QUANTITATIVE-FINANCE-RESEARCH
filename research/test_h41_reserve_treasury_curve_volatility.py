@@ -169,6 +169,39 @@ Vintage Dates Specified:
         self.assertEqual(result["vintage_date_count"], 2)
         self.assertEqual(result["file_created_timestamp"], "2026-11-30 6:23 PM CST")
 
+    def test_alfred_readme_accepts_only_the_known_first_series_inception_omission(self):
+        readme = """Series ID: WRESBAL
+Output Format: Observations, Initial Release Only
+File Created: 2026-11-30 6:23 PM CST
+Board of Governors of the Federal Reserve System (US)
+H.4.1 Factors Affecting Reserve Balances
+Reserve Balances with Federal Reserve Banks
+Reserve Balances With Federal Reserve Banks: Week Average
+Billions of Dollars 2004-09-02 2019-08-20
+Frequency
+Weekly, Ending Wednesday
+Seasonal Adjustment
+Not Seasonally Adjusted
+Jan 1991 to date: Federal Reserve Board, H.4.1.
+Vintage Dates Specified:
+----------
+2004-09-09
+2004-09-16
+----------
+"""
+        periods = [
+            {"unit": "billions", "start": "2004-09-02", "end": "2019-08-20", "scale_to_millions": 1000}
+        ]
+        result = validate_alfred_readme(
+            readme,
+            ["2004-09-02", "2004-09-09", "2004-09-16"],
+            periods,
+        )
+        self.assertTrue(result["accepted"])
+        self.assertEqual(result["vintage_match_mode"], "OMITS_FIRST_SERIES_INCEPTION_DATE")
+        self.assertEqual(result["missing_from_readme"], ["2004-09-02"])
+        self.assertEqual(result["extra_in_readme"], [])
+
     def test_alfred_readme_semantics_reject_changed_vintage_list_or_output_format(self):
         readme = """Series ID: WRESBAL
 Output Format: Observations, Current Values

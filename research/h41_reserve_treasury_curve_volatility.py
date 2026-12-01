@@ -44,6 +44,7 @@ H41_ALFRED_PREFLIGHT_GIT_BLOB_SHA = "24e4a21018d5f537981e94648da8c827ee90fb8b"
 H41_DATA_SHA256 = "8b6f51125628c7697e5854299d8613496de6fab00b170898a5ed68a679605927"
 H41_README_SHA256 = "4a3338af6b1335d1d95cacfe34bf43477db8d9e368428326533617b6c1ccbc44"
 H41_SELECTED_VINTAGE_COUNT = 1158
+H41_SELECTED_VINTAGE_DATES_SHA256 = "39f83542c5ce790647cc0f71abbcc2d3d17cb88ebcd64af34183786edeb37eb8"
 H41_EXPECTED_OBSERVATIONS = 465
 
 SAMPLE_CUTOFF_DATE = date(2026, 11, 30)
@@ -161,12 +162,28 @@ def validate_alfred_readme(
                 break
             if started and re.fullmatch(r"\d{4}-\d{2}-\d{2}", token):
                 parsed_vintages.append(token)
-    vintage_match = parsed_vintages == selected_vintages
+    if parsed_vintages == selected_vintages:
+        vintage_match_mode = "EXACT"
+    elif (
+        selected_vintages
+        and selected_vintages[0] == "2004-09-02"
+        and parsed_vintages == selected_vintages[1:]
+    ):
+        # ALFRED's selection form exposes the series-inception vintage
+        # (2004-09-02), while its README date list begins at the first
+        # observation vintage (2004-09-09). The pinned prior preflight
+        # records the same 1,158-date form selection. Keep this explicit.
+        vintage_match_mode = "OMITS_FIRST_SERIES_INCEPTION_DATE"
+    else:
+        vintage_match_mode = "MISMATCH"
+    vintage_match = vintage_match_mode != "MISMATCH"
+    missing_from_readme = [value for value in selected_vintages if value not in parsed_vintages]
+    extra_in_readme = [value for value in parsed_vintages if value not in selected_vintages]
     file_created_match = re.search(r"(?m)^File Created:\s*(.+)$", text)
     checks = {
         "required_series_release_frequency_and_notes": not missing_phrases,
         "unit_history_matches_pinned_periods": all(item["accepted"] for item in unit_checks),
-        "full_vintage_date_list_matches_form_selection": vintage_match,
+        "vintage_list_matches_exactly_or_known_inception_omission": vintage_match,
         "file_created_timestamp_present": file_created_match is not None,
     }
     return {
@@ -177,6 +194,9 @@ def validate_alfred_readme(
         "vintage_date_count": len(parsed_vintages),
         "selected_vintage_count": len(selected_vintages),
         "vintage_dates_match": vintage_match,
+        "vintage_match_mode": vintage_match_mode,
+        "missing_from_readme": missing_from_readme,
+        "extra_in_readme": extra_in_readme,
         "vintage_first": parsed_vintages[0] if parsed_vintages else None,
         "vintage_last": parsed_vintages[-1] if parsed_vintages else None,
         "file_created_timestamp": file_created_match.group(1).strip() if file_created_match else None,
@@ -341,9 +361,14 @@ def download_h41_initial_release() -> tuple[list[dict], dict, dict]:
     selected_vintages = eligible_vintage_dates(
         form["available_vintage_dates"], SAMPLE_CUTOFF_DATE
     )
-    if len(selected_vintages) != H41_SELECTED_VINTAGE_COUNT:
+    selected_vintage_dates_sha256 = sha256("\n".join(selected_vintages).encode("utf-8"))
+    if (
+        len(selected_vintages) != H41_SELECTED_VINTAGE_COUNT
+        or selected_vintage_dates_sha256 != H41_SELECTED_VINTAGE_DATES_SHA256
+        or selected_vintage_dates_sha256 != preflight.get("download_request_probe", {}).get("selected_vintage_dates_sha256")
+    ):
         raise SourceAcceptanceFailure(
-            f"ALFRED selected-vintage count changed: {len(selected_vintages)}"
+            "ALFRED selected-vintage date list differs from the frozen preflight."
         )
     params = dict(form["params"])
     params["form[selected_vintage_dates][]"] = selected_vintages
@@ -442,6 +467,7 @@ def download_h41_initial_release() -> tuple[list[dict], dict, dict]:
         "zip_bytes": len(response.body),
         "archive_members": members,
         "selected_vintage_date_count": len(selected_vintages),
+        "selected_vintage_dates_sha256": selected_vintage_dates_sha256,
         "header_columns": headers,
         "observation_count": len(normalized),
         "first_observation_date": normalized[0]["observation_date"].isoformat(),
@@ -457,6 +483,7 @@ def download_h41_initial_release() -> tuple[list[dict], dict, dict]:
         "alfred_zip": response.body,
         "alfred_data": data_payload,
         "alfred_readme": readme_payload or b"",
+        "selected_vintage_dates": ("\n".join(selected_vintages) + "\n").encode("utf-8"),
     }
 
 
@@ -778,7 +805,7 @@ def run_backtest(
         ),
         "source_acceptance_reasons": [
             "The 465-row ALFRED initial-release feature snapshot reconciled exactly to the pinned official H.4.1 crosswalk.",
-            "The ALFRED README hash differs from the earlier generated file, but its series/release/frequency/seasonal/unit metadata and complete selected-vintage list pass semantic checks; the raw README is preserved.",
+            "The ALFRED README hash differs from the earlier generated file; semantic fields match and its 1,157-date list omits only the first 2004-09-02 series-inception vintage exposed by the 1,158-date form. The exact form list hash, raw README and raw data are preserved.",
             "The effective H.4.1 release date is the later of official page date and ALFRED realtime_start_date.",
             "One full Treasury observation session is skipped before the signal is treated as available.",
             "All four Treasury par-yield maturities passed the frozen coverage and freshness checks.",
@@ -899,6 +926,7 @@ def run(output_dir: Path, run_id: str, source_sha: str) -> tuple[dict, list, lis
             ("alfred_initial_release.zip", "alfred_zip"),
             ("alfred_initial_release_data.csv", "alfred_data"),
             ("alfred_initial_release_readme.txt", "alfred_readme"),
+            ("alfred_selected_vintage_dates.txt", "selected_vintage_dates"),
         ):
             payload = h41_artifacts.get(key)
             if payload is not None:
