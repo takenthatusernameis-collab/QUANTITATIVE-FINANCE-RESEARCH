@@ -44,7 +44,7 @@ MAX_WORKERS = 3
 OFFICIAL_FALLBACKS = (
     {
         "release_date": "2019-10-17",
-        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20191832.pdf",
+        "url": "https://www.dol.gov/newsroom/releases/eta/eta20191017",
         "source_kind": "official_dol_newsroom_fallback",
     },
 )
@@ -111,7 +111,7 @@ def extract_week_ending(table_text: str, label_pattern: str, release_date: date)
 
 def parse_numeric_token(token: str) -> float | None:
     token = token.strip()
-    if token in {"—", "–", "-", "N/A", "NA"}:
+    if token in {"—", "–", "-"} or token.casefold() in {"n/a", "na"}:
         return None
     return float(token.replace(",", ""))
 
@@ -187,13 +187,17 @@ def parse_state_iur_rows(table_text: str) -> dict:
         ),
         "estimated_row_count": sum(row["estimated"] for row in rows),
         "row_width_counts": row_width_counts,
+        "short_non_target_rows": sorted(
+            row["state"] for row in rows if row["row_token_count"] == 11
+        ),
         "row_schema_complete": (
             len(rows) == len(STATE_NAMES)
             and not missing_states
             and not duplicate_states
             and not missing_rate_states
             and not invalid_rate_states
-            and set(row_width_counts) == {"12"}
+            and set(row_width_counts).issubset({"11", "12"})
+            and all(row["row_token_count"] >= 7 for row in rows)
         ),
         "table_header_signature": hashlib.sha256(
             header_text.encode("utf-8")
@@ -216,6 +220,51 @@ def find_eta539_table(pages: list[str]) -> tuple[int, str]:
         raise ValueError(f"Expected exactly one ETA-539 state-IUR table page; found {candidates}")
     index = candidates[0]
     return index, pages[index]
+
+
+def extract_week_ending_with_layout_fallback(
+    primary_text: str,
+    layout_text_factory,
+    label_pattern: str,
+    release_date: date,
+) -> tuple[date, str]:
+    """Retry a missing table header with pypdf's layout-preserving extraction."""
+    try:
+        return extract_week_ending(primary_text, label_pattern, release_date), "pypdf_default"
+    except ValueError as primary_error:
+        layout_text = layout_text_factory()
+        try:
+            return extract_week_ending(layout_text, label_pattern, release_date), "pypdf_layout"
+        except ValueError as layout_error:
+            raise ValueError(
+                f"{primary_error}; layout fallback also failed: {layout_error}"
+            ) from primary_error
+
+
+def parse_state_iur_rows_with_layout_fallback(primary_text: str, layout_text_factory) -> tuple[dict, str]:
+    """Use layout extraction only when default PDF text loses row alignment."""
+    try:
+        primary = parse_state_iur_rows(primary_text)
+    except ValueError as primary_error:
+        primary = None
+    if primary is not None and primary["row_schema_complete"]:
+        return primary, "pypdf_default"
+
+    layout_text = layout_text_factory()
+    try:
+        layout = parse_state_iur_rows(layout_text)
+    except ValueError as layout_error:
+        if primary is not None:
+            return primary, "pypdf_default_incomplete"
+        raise ValueError(
+            f"{primary_error}; layout fallback also failed: {layout_error}"
+        ) from primary_error
+
+    if layout["row_schema_complete"]:
+        return layout, "pypdf_layout"
+    if primary is not None:
+        return primary, "pypdf_default_incomplete"
+    return layout, "pypdf_layout_incomplete"
 
 
 def parse_release_pdf(candidate: dict) -> dict:
@@ -241,23 +290,38 @@ def parse_release_pdf(candidate: dict) -> dict:
         raise ValueError(f"First-page weekday/date mismatch for {expected_date}")
 
     table_index, table_text = find_eta539_table(pages)
-    initial_week = extract_week_ending(
+    layout_table_text = None
+
+    def get_layout_table_text():
+        nonlocal layout_table_text
+        if layout_table_text is None:
+            layout_table_text = reader.pages[table_index].extract_text(
+                extraction_mode="layout"
+            ) or ""
+        return layout_table_text
+
+    release = date.fromisoformat(expected_date)
+    initial_week, initial_week_mode = extract_week_ending_with_layout_fallback(
         table_text,
+        get_layout_table_text,
         r"initial claims filed during week ended",
-        date.fromisoformat(expected_date),
+        release,
     )
-    iur_week = extract_week_ending(
+    iur_week, iur_week_mode = extract_week_ending_with_layout_fallback(
         table_text,
+        get_layout_table_text,
         r"insured unemployment for week ended",
-        date.fromisoformat(expected_date),
+        release,
     )
     all_text = normalize(" ".join(pages))
     semantics_verified = (
         ("eta 539" in all_text or "eta-539" in all_text)
         and "state of residence" in all_text
     )
-    panel = parse_state_iur_rows(table_text)
-    release = date.fromisoformat(expected_date)
+    panel, panel_extraction_mode = parse_state_iur_rows_with_layout_fallback(
+        table_text,
+        get_layout_table_text,
+    )
     return {
         "release_date": expected_date,
         "release_weekday": release_metadata["release_weekday"],
@@ -267,6 +331,9 @@ def parse_release_pdf(candidate: dict) -> dict:
         "weekday_matches_date": True,
         "pdf_page_count": len(pages),
         "eta539_state_table_page_index_zero_based": table_index,
+        "table_extraction_mode": panel_extraction_mode,
+        "initial_week_ending_extraction_mode": initial_week_mode,
+        "iur_week_ending_extraction_mode": iur_week_mode,
         "eta539_state_of_residence_semantics_verified": semantics_verified,
         "initial_claims_week_ending": initial_week.isoformat(),
         "initial_claims_observation_age_days_at_release": (release - initial_week).days,

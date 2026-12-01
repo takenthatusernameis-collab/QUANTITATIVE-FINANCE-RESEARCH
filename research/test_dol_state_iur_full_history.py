@@ -8,14 +8,17 @@ from research.dol_state_iur_full_history import (
     build_release_candidates,
     classify_release_gaps,
     extract_week_ending,
+    extract_week_ending_with_layout_fallback,
     infer_week_ending,
+    parse_numeric_token,
     parse_state_iur_rows,
+    parse_state_iur_rows_with_layout_fallback,
     summarize_archive_year_coverage,
     has_full_scope_boundaries,
 )
 
 
-def synthetic_table(missing_state=None, missing_rate_state=None):
+def synthetic_table(missing_state=None, missing_rate_state=None, short_row_state=None):
     rows = []
     for index, state in enumerate(STATE_NAMES):
         if state == missing_state:
@@ -25,6 +28,8 @@ def synthetic_table(missing_state=None, missing_rate_state=None):
             "—" if state == missing_rate_state else f"{1.0 + index / 10:.1f}",
             "0", "0", "0", "0", "5100",
         ]
+        if state == short_row_state:
+            values = values[:-1]
         marker = "*" if state == "Alabama" else ""
         rows.append(f"{state}{marker} " + " ".join(values))
     return "STATE (%) 2 CHANGE FROM LAST WEEK YEAR AGO " + " ".join(rows) + " US Total 1 2 3"
@@ -55,6 +60,40 @@ class DOLStateIURFullHistoryTests(unittest.TestCase):
         result = parse_state_iur_rows(synthetic_table(missing_state="Wyoming"))
         self.assertEqual(result["missing_states"], ["Wyoming"])
         self.assertFalse(result["row_schema_complete"])
+
+    def test_lowercase_na_is_a_missing_token_not_a_numeric_error(self):
+        self.assertIsNone(parse_numeric_token("na"))
+        self.assertIsNone(parse_numeric_token("Na"))
+        self.assertIsNone(parse_numeric_token("N/A"))
+
+    def test_non_target_short_row_keeps_valid_state_iur_rate(self):
+        result = parse_state_iur_rows(synthetic_table(short_row_state="Wyoming"))
+        self.assertTrue(result["row_schema_complete"])
+        self.assertEqual(result["short_non_target_rows"], ["Wyoming"])
+        self.assertIsNotNone(result["state_iur_values"]["Wyoming"])
+
+    def test_week_ending_header_retries_layout_extraction(self):
+        layout_text = (
+            "INITIAL CLAIMS FILED DURING WEEK ENDED July 11 "
+            "INSURED UNEMPLOYMENT FOR WEEK ENDED July 4 STATE (%)"
+        )
+        result, mode = extract_week_ending_with_layout_fallback(
+            "STATE (%) header without an insured unemployment date",
+            lambda: layout_text,
+            r"insured unemployment for week ended",
+            date(2020, 7, 16),
+        )
+        self.assertEqual(result, date(2020, 7, 4))
+        self.assertEqual(mode, "pypdf_layout")
+
+    def test_state_rows_retry_layout_extraction_when_default_loses_alignment(self):
+        empty_rows = "STATE (%) " + " ".join(STATE_NAMES)
+        result, mode = parse_state_iur_rows_with_layout_fallback(
+            empty_rows,
+            lambda: synthetic_table(),
+        )
+        self.assertTrue(result["row_schema_complete"])
+        self.assertEqual(mode, "pypdf_layout")
 
     def test_missing_iur_rate_is_explicit_not_zero(self):
         result = parse_state_iur_rows(synthetic_table(missing_rate_state="Alaska"))
