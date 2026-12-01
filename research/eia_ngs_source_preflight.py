@@ -1432,7 +1432,15 @@ def run_dhhngsp_alfred_preflight(*, first_release_records, current_spot_observat
 
         stage = "download_request"
         params = dict(form["params"])
-        starts, ends = _set_alfred_observation_range(params,ALFRED_OBSERVATION_FIRST_DATE,as_of_date.isoformat())
+        observation_end = max(item["date"] for item in current_spot_observations)
+        starts, ends = _set_alfred_observation_range(params,ALFRED_OBSERVATION_FIRST_DATE,observation_end)
+        submit_names = [name for name in params if name.lower().endswith("[download_data]")]
+        if len(submit_names) != 1:
+            raise ValueError("ALFRED download form must expose exactly one download submit control")
+        submit_name = submit_names[0]
+        if not str(params[submit_name] or "").strip():
+            submit_control = next((item for item in form["selected_controls"] if item.get("name") == submit_name), {})
+            params[submit_name] = submit_control.get("label") or submit_control.get("text") or "Download data"
         vintages = eligible_alfred_vintage_dates(form["available_vintage_dates"],as_of_date)
         vintage_hash = hashlib.sha256("\n".join(vintages).encode()).hexdigest()
         params["form[selected_vintage_dates][]"]=vintages
@@ -1442,10 +1450,12 @@ def run_dhhngsp_alfred_preflight(*, first_release_records, current_spot_observat
             "action_query_parameter_names":sorted(k for k,_ in parse_qsl(urlsplit(form["action"]).query,keep_blank_values=True)),
             "parameter_names":sorted(params),"observation_start_parameter_names":starts,
             "observation_end_parameter_names":ends,"observation_start":ALFRED_OBSERVATION_FIRST_DATE,
-            "observation_end":as_of_date.isoformat(),"available_vintage_date_count":len(form["available_vintage_dates"]),
+            "observation_end":observation_end,"observation_end_source":"last date in the hash-matched current EIA spot snapshot",
+            "preflight_date":as_of_date.isoformat(),"available_vintage_date_count":len(form["available_vintage_dates"]),
             "selected_vintage_date_count":len(vintages),"selected_vintage_date_first":vintages[0],
             "selected_vintage_date_last":vintages[-1],"selected_vintage_dates_sha256":vintage_hash,
-            "form_structure":form["form_structure"],
+            "form_structure":form["form_structure"],"selected_controls":form["selected_controls"],
+            "download_submit_control":{"name":submit_name,"value":params[submit_name]},
         }
         if form["method"]=="GET":
             parts=urlsplit(form["action"])
