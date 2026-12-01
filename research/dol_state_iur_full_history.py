@@ -16,6 +16,8 @@ from urllib.error import HTTPError
 try:
     from research.dol_state_iur_source_preflight import (
         ARCHIVE_URL,
+        BROWSER_USER_AGENT,
+        NEWSROOM_REFERRER,
         STATE_NAMES,
         extract_release_metadata_from_first_page,
         fetch_archive_application,
@@ -27,6 +29,8 @@ except ModuleNotFoundError:
     # the research directory, not the repository root, on sys.path.
     from dol_state_iur_source_preflight import (
         ARCHIVE_URL,
+        BROWSER_USER_AGENT,
+        NEWSROOM_REFERRER,
         STATE_NAMES,
         extract_release_metadata_from_first_page,
         fetch_archive_application,
