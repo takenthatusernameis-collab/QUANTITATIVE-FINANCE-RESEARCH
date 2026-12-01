@@ -25,13 +25,13 @@ Despite that closure, the exact command `/qfr-preflight-dol-state-iur-source` re
 The parser, source modules, deterministic tests, persisted manifest and historical reports were retained. No data or scientific evidence was deleted.
 
 
-## CI correction after the first retirement commit
+## CI correction and final verification
 
-The first post-retirement admission-guard run [#46714040288](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46714040288) exposed two cleanup defects: the legacy DOL parser test still attempted to read the now-retired workflow, and removing the final allowlist command left a trailing logical OR in the listener condition. The DOL test now verifies that the closed route has no bridge mapping or workflow, and the final allowlist predicate no longer has a dangling operator. This corrective commit triggers the full admission guard again; the final run is checked separately before declaring the retirement verified.
+The first post-retirement admission-guard run [#46714040288](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46714040288) exposed two cleanup defects: the legacy DOL parser test still attempted to read the now-retired workflow, and removing the final allowlist command left a trailing logical OR in the listener condition. The DOL test now verifies that the closed route has no bridge mapping or workflow, and the final allowlist predicate no longer has a dangling operator.
 
-## Verification plan
+The corrective commit [`416396468732f0cbef38052a2c715a63815f16f6`](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/416396468732f0cbef38052a2c715a63815f16f6) passed the repository admission guard [run #46714323134](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46714323134) on that exact SHA. The full suite ran **347 tests successfully, with 5 optional-dependency tests skipped**. Both the control-dispatch regression and the retained DOL parser-suite retirement regression passed.
 
-The push changes `.github/workflows/**` and `README.md`, so the repository admission-guard workflow should run automatically. Its full test discovery includes `research/test_control_dispatch_contract.py`. Final verification must confirm the new guard run succeeds on the resulting main commit and that PR #15 remains open and in draft.
+PR #15 remains open and in draft. The DOL command is absent from its description and from the authoritative main-branch allowlist.
 
 ## Research and operational boundaries
 
