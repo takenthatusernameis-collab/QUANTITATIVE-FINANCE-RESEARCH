@@ -1237,7 +1237,7 @@ def parse_dhhngsp_initial_release_rows(payload: bytes, *, allow_empty: bool = Fa
             raise ValueError(f"invalid ISO date at CSV line {line}: {exc}") from exc
         value_text = str(raw.get(value_key, "")).strip().replace(",", "")
         if value_text in {"", ".", "NA", "N/A", "null", "NULL"}:
-            value = None
+            value, value_status = None, "missing_blank"
         else:
             try:
                 value = Decimal(value_text)
@@ -1245,9 +1245,21 @@ def parse_dhhngsp_initial_release_rows(payload: bytes, *, allow_empty: bool = Fa
                 raise ValueError(f"invalid DHHNGSP value at CSV line {line}: {value_text!r}") from exc
             if not value.is_finite():
                 raise ValueError(f"non-finite DHHNGSP value at CSV line {line}: {value_text!r}")
-            if value <= 0:
-                raise ValueError(f"nonpositive DHHNGSP price at CSV line {line}: {value_text!r}")
-        rows.append({"observation_date": obs_date.isoformat(), "realtime_start_date": realtime_date.isoformat(), "value": value})
+            if value == 0:
+                # The live EIA daily table marks non-published observations as NA;
+                # ALFRED's initial-release export can encode those rows as 0.00.
+                # Preserve the row and date, but never treat zero as a valid price.
+                value, value_status = None, "invalid_zero_sentinel"
+            elif value < 0:
+                raise ValueError(f"negative DHHNGSP price at CSV line {line}: {value_text!r}")
+            else:
+                value_status = "valid"
+        rows.append({
+            "observation_date": obs_date.isoformat(),
+            "realtime_start_date": realtime_date.isoformat(),
+            "value": value,
+            "value_status": value_status,
+        })
     if not rows and not allow_empty:
         raise ValueError("DHHNGSP initial-release file contains no observations")
     duplicates = sorted(day for day,count in Counter(r["observation_date"] for r in rows).items() if count > 1)
@@ -1275,8 +1287,35 @@ def reconcile_dhhngsp_initial_release(rows, current_spot_observations):
 
     expected = sorted(day for day in current if date.fromisoformat(day) >= boundary)
     missing = sorted(set(expected) - set(by_date))
-    extra = sorted(day for day in by_date if date.fromisoformat(day) >= boundary and day not in current)
-    missing_values = sorted(row["observation_date"] for row in rows if row["value"] is None)
+    extra = sorted(
+        row["observation_date"] for row in rows
+        if row["value"] is not None
+        and date.fromisoformat(row["observation_date"]) >= boundary
+        and row["observation_date"] not in current
+    )
+    missing_values = sorted(
+        row["observation_date"] for row in rows
+        if row["value"] is None and row["observation_date"] in current
+    )
+    blank_missing_dates = sorted(
+        row["observation_date"] for row in rows if row.get("value_status") == "missing_blank"
+    )
+    zero_sentinel_dates = sorted(
+        row["observation_date"] for row in rows if row.get("value_status") == "invalid_zero_sentinel"
+    )
+    noncurrent_missing_dates = sorted(
+        row["observation_date"] for row in rows
+        if row["value"] is None and row["observation_date"] not in current
+    )
+    zero_sentinel_current_snapshot_comparisons = [
+        {
+            "observation_date": row["observation_date"],
+            "realtime_start_date": row["realtime_start_date"],
+            "current_snapshot_value": str(current[row["observation_date"]]),
+        }
+        for row in rows
+        if row.get("value_status") == "invalid_zero_sentinel" and row["observation_date"] in current
+    ]
     comparisons = exact = changed = 0
     examples = []
     for day in expected:
@@ -1352,6 +1391,14 @@ def reconcile_dhhngsp_initial_release(rows, current_spot_observations):
         "extra_initial_release_date_count": len(extra),
         "missing_value_dates": missing_values[:50],
         "missing_value_count": len(missing_values),
+        "blank_missing_value_count": len(blank_missing_dates),
+        "blank_missing_value_dates": blank_missing_dates[:50],
+        "zero_sentinel_value_count": len(zero_sentinel_dates),
+        "zero_sentinel_value_dates": zero_sentinel_dates[:50],
+        "zero_sentinel_current_snapshot_comparison_count": len(zero_sentinel_current_snapshot_comparisons),
+        "zero_sentinel_current_snapshot_comparisons": zero_sentinel_current_snapshot_comparisons[:50],
+        "noncurrent_missing_value_count": len(noncurrent_missing_dates),
+        "noncurrent_missing_value_dates": noncurrent_missing_dates[:50],
         "duplicate_observation_date_count": 0,
         "invalid_row_count": 0,
         "release_lag_distribution_days": lag_summary,
@@ -1423,6 +1470,7 @@ def merge_dhhngsp_initial_release_batches(batch_rows):
             if (
                 previous["realtime_start_date"] == row["realtime_start_date"]
                 and previous["value"] == row["value"]
+                and previous.get("value_status", "valid") == row.get("value_status", "valid")
             ):
                 duplicate_count += 1
                 continue
