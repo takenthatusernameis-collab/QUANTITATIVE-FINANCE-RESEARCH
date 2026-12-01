@@ -322,6 +322,121 @@ class EIANaturalGasSourcePreflightTests(unittest.TestCase):
             self.assertEqual(len(result["download"]["artifact_paths"]),2)
             self.assertTrue(all(path.exists() and zipfile.is_zipfile(path) for path in parsed_paths))
 
+
+    def test_alfred_new_revised_helpers_select_exact_format_and_parse_vintage_columns(self):
+        html=b"""<form><select name="form[file_type]">
+        <option value="1">Observations by Vintage Date, All Observations</option>
+        <option value="2">Observations by Vintage Date, New and Revised Observations Only</option>
+        <option value="4" selected>Observations, Initial Release Only</option>
+        </select></form>"""
+        value=eia.alfred_option_value_for_label(
+            html,"form[file_type]","Observations by Vintage Date, New and Revised Observations Only")
+        self.assertEqual(value,"2")
+        payload=(
+            "observation_date,2018-01-10,2020-03-11\n"
+            "2018-01-05,0.00,\n"
+            "2020-02-26,,1.96\n"
+        ).encode()
+        headers,values,row_count=eia.parse_alfred_new_revised_vintage_values(
+            payload,["2018-01-05","2020-02-26"],["2018-01-10","2020-03-11"])
+        self.assertEqual(headers,["observation_date","2018-01-10","2020-03-11"])
+        self.assertEqual(row_count,2)
+        self.assertEqual(values["2018-01-05"]["2018-01-10"],"0.00")
+        self.assertEqual(values["2020-02-26"]["2020-03-11"],"1.96")
+
+    def test_dhhngsp_preflight_recovers_missing_values_only_from_exact_first_vintage(self):
+        from datetime import date
+        from research import eia_ngs_source_preflight as module
+        weeks,dates,prices,_=self._alfred_target_fixture()
+        vintages=["2015-12-11","2015-12-14","2015-12-16","2015-12-23"]
+        availability={
+            dates[0]:vintages[0],
+            dates[1]:vintages[1],
+            dates[2]:vintages[2],
+            dates[3]:vintages[2],
+            dates[4]:vintages[3],
+            dates[5]:vintages[3],
+        }
+        options="".join(f'<option value="{value}">{value}</option>' for value in vintages)
+        form=f"""<html><body><form name="form" action="/series/downloaddata?seid=DHHNGSP" method="post">
+        <select name="form[units]"><option value="lin" selected>Dollars per Million BTU</option></select>
+        <input type="text" name="form[obs_start_date]" value=""><input type="text" name="form[obs_end_date]" value="">
+        <select name="form[selected_vintage_dates][]">{options}</select>
+        <input type="text" name="form[entered_vintage_dates]" value="">
+        <select name="form[file_type]">
+          <option value="1">Observations by Vintage Date, All Observations</option>
+          <option value="2">Observations by Vintage Date, New and Revised Observations Only</option>
+          <option value="3">Observations by Real-Time Period</option>
+          <option value="4" selected>Observations, Initial Release Only</option>
+        </select>
+        <select name="form[file_format]"><option value="xls">Excel</option><option value="csv">Zipped CSV</option></select>
+        <input type="submit" name="form[download_data]" value="Download data"></form></body></html>""".encode()
+        series=b"<html><body>DHHNGSP Daily Dollars per Million BTU 2014-12-10</body></html>"
+        release=b"<html><body>Natural Gas Spot and Futures Prices (NYMEX) 2014-12-17</body></html>"
+        initial_rows=[]
+        for index,(day,price) in enumerate(zip(dates,prices)):
+            value="0.00" if index==0 else ("" if index==1 else f'{price["value"]:.2f}')
+            initial_rows.append((day,value,availability[day]))
+        def make_zip(filename,csv_payload,readme):
+            archive=io.BytesIO()
+            with zipfile.ZipFile(archive,"w",zipfile.ZIP_DEFLATED) as z:
+                z.writestr("README.txt",readme)
+                z.writestr(filename,csv_payload.encode())
+            return archive.getvalue()
+        initial_csv="period_start_date,DHHNGSP,realtime_start_date\n"+"".join(
+            f"{day},{value},{realtime}\n" for day,value,realtime in initial_rows)
+        initial_zip=make_zip("obs.,_initial_release_only.csv",initial_csv,"Initial Release Only")
+        crosscheck_csv=(
+            "observation_date,2015-12-11,2015-12-14\n"
+            f'{dates[0]},{prices[0]["value"]:.2f},\n'
+            f'{dates[1]},,{prices[1]["value"]:.2f}\n'
+        )
+        crosscheck_zip=make_zip("new_and_revised.csv",crosscheck_csv,"New and Revised Observations Only")
+        requests=[]
+        def resp(body,ctype,url):
+            return SimpleNamespace(body=body,status=200,headers={"Content-Type":ctype},final_url=url)
+        def fake(url,timeout,data=None,headers=None):
+            if data is None:
+                if url==module.ALFRED_URLS["download_form"]: return resp(form,"text/html",url)
+                if url==module.ALFRED_URLS["series_page"]: return resp(series,"text/html",url)
+                if url==module.ALFRED_URLS["release_page"]: return resp(release,"text/html",url)
+                raise AssertionError(url)
+            submitted=parse_qs(data.decode())
+            file_type=submitted["form[file_type]"][0]
+            selected=submitted["form[selected_vintage_dates][]"]
+            requests.append((file_type,selected))
+            if file_type=="4":
+                return resp(initial_zip,"application/zip",url)
+            if file_type=="2":
+                return resp(crosscheck_zip,"application/zip",url)
+            raise AssertionError(file_type)
+        with tempfile.TemporaryDirectory() as directory:
+            base=Path(directory)/"alfred-dhhngsp-initial-release.zip"
+            crosscheck_path=base.with_name(
+                f"{base.stem}-new-revised-first-vintage-crosscheck{base.suffix}")
+            parser=module.parse_alfred_download
+            def check_archive_saved(payload):
+                if payload==crosscheck_zip:
+                    self.assertTrue(crosscheck_path.exists() and zipfile.is_zipfile(crosscheck_path))
+                else:
+                    self.assertTrue(base.exists() and zipfile.is_zipfile(base))
+                return parser(payload)
+            with patch.object(module,"parse_alfred_download",side_effect=check_archive_saved):
+                result=module.run_dhhngsp_alfred_preflight(
+                    first_release_records=weeks,current_spot_observations=prices,
+                    download_output_path=base,as_of_date=date(2026,12,1),fetcher=fake)
+            self.assertEqual(result["execution_status"],"COMPLETED",result)
+            self.assertEqual(requests[0][0],"4")
+            self.assertEqual(requests[1][0],"2")
+            self.assertEqual(requests[1][1],["2015-12-11","2015-12-14"])
+            crosscheck=result["new_revised_first_vintage_crosscheck"]
+            self.assertEqual(crosscheck["status"],"COMPLETED",crosscheck)
+            self.assertEqual(crosscheck["recovered_value_count"],2)
+            self.assertEqual(result["reconciliation"]["missing_value_count"],0)
+            self.assertEqual(result["reconciliation"]["recovered_from_new_revised_first_vintage_count"],2)
+            self.assertEqual(result["target_window_audit"]["complete_forecast_window_count"],1)
+            self.assertTrue(crosscheck_path.exists() and zipfile.is_zipfile(crosscheck_path))
+
     def test_wngsr_csv_extracts_release_timestamp_week_end_and_regions(self):
         raw = (
             '"Energy Information Administration"\n'
