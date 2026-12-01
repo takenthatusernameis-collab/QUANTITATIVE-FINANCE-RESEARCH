@@ -3,7 +3,10 @@ import io
 import unittest
 from datetime import datetime
 
-from openpyxl import Workbook
+try:
+    from openpyxl import Workbook
+except ImportError:
+    Workbook = None
 
 from research.cftc_cleared_margin_source_preflight import (
     CFTC_HOST, CBOE_HOST, discover_reports, inspect_workbook, inspect_vix_csv,
@@ -52,6 +55,7 @@ class CFTCClearedMarginPreflightTests(unittest.TestCase):
             CBOE_HOST, "/api/global/us_indices/daily_prices/"
         ))
 
+    @unittest.skipIf(Workbook is None, "openpyxl is optional in the repository-wide unit-test environment")
     def test_inspects_workbook_date_columns(self):
         workbook = Workbook()
         sheet = workbook.active
