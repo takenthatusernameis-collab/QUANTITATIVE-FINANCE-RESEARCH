@@ -134,6 +134,7 @@ class EIANaturalGasSourcePreflightTests(unittest.TestCase):
         zip_bytes=archive.getvalue()
         options="".join(f'<option value="{v}">{v}</option>' for v in sorted(set(availability.values())))
         form=f"""<html><body><form name="form" action="/series/downloaddata?seid=DHHNGSP" method="post">
+        <select name="form[units]"><option value="lin" selected>Dollars per Million BTU</option></select>
         <input type="text" name="form[obs_start_date]" value=""><input type="text" name="form[obs_end_date]" value="">
         <select name="form[selected_vintage_dates][]">{options}</select>
         <input type="text" name="form[entered_vintage_dates]" value="">
