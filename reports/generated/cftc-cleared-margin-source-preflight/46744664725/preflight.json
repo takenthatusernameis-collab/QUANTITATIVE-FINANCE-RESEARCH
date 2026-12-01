@@ -1,0 +1,572 @@
+{
+  "backtest_run": false,
+  "candidate_status": "IDEA_NOT_ADMITTED",
+  "cboe_vix": {
+    "bytes": 475420,
+    "content_type": "text/csv",
+    "csv_url": "https://cdn-api.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv",
+    "http_status": 200,
+    "inspection": {
+      "close_column": "CLOSE",
+      "columns": [
+        "DATE",
+        "OPEN",
+        "HIGH",
+        "LOW",
+        "CLOSE"
+      ],
+      "daily_closing_values": true,
+      "date_column": "DATE",
+      "duplicate_date_rows": 0,
+      "exact_intraday_close_timestamp_stated_by_landing_page": false,
+      "first_date": "1990-01-02",
+      "invalid_or_missing_values": 0,
+      "last_date": "2026-11-30",
+      "unique_dates": 9327,
+      "valid_date_rows": 9327
+    },
+    "landing_page_url": "https://www.cboe.com/tradable-products/vix/vix-historical-data",
+    "response_metadata": {
+      "content-type": "text/csv",
+      "date": "Tue, 01 Dec 2026 21:04:03 GMT",
+      "etag": "W/\"4f6c555abf1c494360ae5d352e5b769a\"",
+      "last-modified": "Tue, 01 Dec 2026 02:31:03 GMT"
+    },
+    "retrieved_at_utc": "2026-12-01T21:04:03Z",
+    "sha256": "acccc015bd21c0e497543fa9c0707a65a08fbc1165463ea63fdb9c9d50cd699e"
+  },
+  "cftc": {
+    "current_report_month": "2026-10",
+    "excel": {
+      "bytes": 32106,
+      "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "http_status": 200,
+      "inspection": {
+        "composition_transition_anchors": [
+          {
+            "after_report_date": "2018-03-31",
+            "before_report_date": "2018-02-28",
+            "component_changes": [
+              {
+                "absolute_change": 9810029732.177002,
+                "after": 340303014152.912,
+                "before": 330492984420.735,
+                "field": "Total",
+                "percent_change": 0.0296830195938087
+              },
+              {
+                "absolute_change": -969255096.5929871,
+                "after": 141860051800.273,
+                "before": 142829306896.866,
+                "field": "Futures",
+                "percent_change": -0.006786107960972343
+              },
+              {
+                "absolute_change": 2247146385.172203,
+                "after": 38529067621.6872,
+                "before": 36281921236.515,
+                "field": "CDS",
+                "percent_change": 0.06193570540334625
+              },
+              {
+                "absolute_change": 8532138443.596985,
+                "after": 159913894730.951,
+                "before": 151381756287.354,
+                "field": "IRS",
+                "percent_change": 0.05636173507857323
+              },
+              {
+                "absolute_change": -1478467644.3419952,
+                "after": 110268496493.716,
+                "before": 111746964138.058,
+                "field": "Customer Futures",
+                "percent_change": -0.013230494946739002
+              },
+              {
+                "absolute_change": 509212547.74900055,
+                "after": 31591555306.5572,
+                "before": 31082342758.8082,
+                "field": "House Futures",
+                "percent_change": 0.016382695207384224
+              },
+              {
+                "absolute_change": 1584976054.524601,
+                "after": 18715585026.59,
+                "before": 17130608972.0654,
+                "field": "Customer CDS",
+                "percent_change": 0.09252304206518258
+              },
+              {
+                "absolute_change": 662170330.6475983,
+                "after": 19813482595.0972,
+                "before": 19151312264.4496,
+                "field": "House CDS",
+                "percent_change": 0.03457571583106489
+              },
+              {
+                "absolute_change": 4817381853.250504,
+                "after": 94064080427.8103,
+                "before": 89246698574.5598,
+                "field": "Customer IRS",
+                "percent_change": 0.053978263960384965
+              },
+              {
+                "absolute_change": 3714756590.346901,
+                "after": 65849814303.1406,
+                "before": 62135057712.7937,
+                "field": "House IRS",
+                "percent_change": 0.05978519578299246
+              }
+            ],
+            "dco_effect_attribution": "NOT_IDENTIFIABLE_FROM_AGGREGATE_PANEL",
+            "event": "CME CDS clearing exit",
+            "event_date": "2018-03-16",
+            "interpretation": "DESCRIPTIVE_MONTHLY_CHANGE_NOT_CAUSAL_OR_ISOLATED_DCO_EFFECT"
+          },
+          {
+            "after_report_date": "2020-01-31",
+            "before_report_date": "2019-12-31",
+            "component_changes": [
+              {
+                "absolute_change": 29840055386.17505,
+                "after": 451759408543.619,
+                "before": 421919353157.444,
+                "field": "Total",
+                "percent_change": 0.07072454762472091
+              },
+              {
+                "absolute_change": 977679804.5700073,
+                "after": 176587239503.183,
+                "before": 175609559698.613,
+                "field": "Futures",
+                "percent_change": 0.00556734955800775
+              },
+              {
+                "absolute_change": 1631825816.6330948,
+                "after": 47374274226.3278,
+                "before": 45742448409.6947,
+                "field": "CDS",
+                "percent_change": 0.03567421232063395
+              },
+              {
+                "absolute_change": 27230549764.972015,
+                "after": 227797894814.108,
+                "before": 200567345049.136,
+                "field": "IRS",
+                "percent_change": 0.13576761340835897
+              },
+              {
+                "absolute_change": 1684594398.0299988,
+                "after": 141967514900.594,
+                "before": 140282920502.564,
+                "field": "Customer Futures",
+                "percent_change": 0.01200854952260011
+              },
+              {
+                "absolute_change": -706914593.459404,
+                "after": 34619724602.5899,
+                "before": 35326639196.0493,
+                "field": "House Futures",
+                "percent_change": -0.020010807977976608
+              },
+              {
+                "absolute_change": 1355904448.0623016,
+                "after": 25915208169.4565,
+                "before": 24559303721.3942,
+                "field": "Customer CDS",
+                "percent_change": 0.0552094010255324
+              },
+              {
+                "absolute_change": 275921368.5708008,
+                "after": 21459066056.8713,
+                "before": 21183144688.3005,
+                "field": "House CDS",
+                "percent_change": 0.013025514985185005
+              },
+              {
+                "absolute_change": 16386740076.573013,
+                "after": 142416165851.195,
+                "before": 126029425774.622,
+                "field": "Customer IRS",
+                "percent_change": 0.13002312734390586
+              },
+              {
+                "absolute_change": 10843809688.399002,
+                "after": 85381728962.9131,
+                "before": 74537919274.5141,
+                "field": "House IRS",
+                "percent_change": 0.14548044530814663
+              }
+            ],
+            "dco_effect_attribution": "NOT_IDENTIFIABLE_FROM_AGGREGATE_PANEL",
+            "event": "Eurex IRS inclusion",
+            "event_date": "2020-01-01",
+            "interpretation": "DESCRIPTIVE_MONTHLY_CHANGE_NOT_CAUSAL_OR_ISOLATED_DCO_EFFECT"
+          },
+          {
+            "after_report_date": "2023-10-31",
+            "before_report_date": "2023-09-29",
+            "component_changes": [
+              {
+                "absolute_change": -7845763402.940063,
+                "after": 611501022498.445,
+                "before": 619346785901.385,
+                "field": "Total",
+                "percent_change": -0.012667803533559119
+              },
+              {
+                "absolute_change": -855233012.0770264,
+                "after": 284394726032.662,
+                "before": 285249959044.739,
+                "field": "Futures",
+                "percent_change": -0.0029981880275848916
+              },
+              {
+                "absolute_change": -700693881.6004028,
+                "after": 61900949356.6748,
+                "before": 62601643238.2752,
+                "field": "CDS",
+                "percent_change": -0.011192899185304306
+              },
+              {
+                "absolute_change": -6289836509.2630005,
+                "after": 265205347109.108,
+                "before": 271495183618.371,
+                "field": "IRS",
+                "percent_change": -0.02316739628834208
+              },
+              {
+                "absolute_change": -129529733.67202759,
+                "after": 234381119614.416,
+                "before": 234510649348.088,
+                "field": "Customer Futures",
+                "percent_change": -0.0005523405185738905
+              },
+              {
+                "absolute_change": -725703278.405304,
+                "after": 50013606418.2454,
+                "before": 50739309696.6507,
+                "field": "House Futures",
+                "percent_change": -0.014302584775866767
+              },
+              {
+                "absolute_change": -1493238346.2047043,
+                "after": 35364325514.89,
+                "before": 36857563861.0947,
+                "field": "Customer CDS",
+                "percent_change": -0.04051375592354067
+              },
+              {
+                "absolute_change": 792544464.6043015,
+                "after": 26536623841.7848,
+                "before": 25744079377.1805,
+                "field": "House CDS",
+                "percent_change": 0.03078550423157922
+              },
+              {
+                "absolute_change": -3423216583.784027,
+                "after": 177570695407.304,
+                "before": 180993911991.088,
+                "field": "Customer IRS",
+                "percent_change": -0.018913434966545073
+              },
+              {
+                "absolute_change": -2866619925.4797974,
+                "after": 87634651701.8038,
+                "before": 90501271627.2836,
+                "field": "House IRS",
+                "percent_change": -0.03167491322426452
+              }
+            ],
+            "dco_effect_attribution": "NOT_IDENTIFIABLE_FROM_AGGREGATE_PANEL",
+            "event": "ICEU CDS clearing exit",
+            "event_date": "2023-10-27",
+            "interpretation": "DESCRIPTIVE_MONTHLY_CHANGE_NOT_CAUSAL_OR_ISOLATED_DCO_EFFECT"
+          }
+        ],
+        "created_property": "2026-11-09T15:41:47",
+        "dco_level_breakdown_present": false,
+        "first_date_across_sheets": "2013-12-31",
+        "format": "xlsx",
+        "last_date_across_sheets": "2026-10-30",
+        "modified_property": "2026-11-09T15:41:47",
+        "property_warning": "Workbook properties are not evidence of first-publication availability or historical vintage.",
+        "sheet_count": 1,
+        "sheets": [
+          {
+            "date_columns": [
+              {
+                "column_1based": 1,
+                "date_cells": 155,
+                "duplicates": 0,
+                "first_date": "2013-12-31",
+                "last_date": "2026-10-30",
+                "unique_dates": 155,
+                "unique_months": 155
+              }
+            ],
+            "header": [
+              "Business Date",
+              "Total",
+              "Futures",
+              "CDS",
+              "IRS",
+              "Customer Futures",
+              "House Futures",
+              "Customer CDS",
+              "House CDS",
+              "Customer IRS",
+              "House IRS",
+              "Top5 % Futures",
+              "Top5 % Swaps",
+              "Top5 % Total"
+            ],
+            "monthly_coverage": {
+              "duplicate_date_rows": 0,
+              "expected_month_slots": 155,
+              "first_date": "2013-12-31",
+              "last_date": "2026-10-30",
+              "missing_months": [],
+              "unique_monthly_dates": 155
+            },
+            "name": "CFTC ClearedMargin Data",
+            "nonempty_rows": 156,
+            "rows": 156,
+            "top_rows": [
+              [
+                "Business\nDate",
+                "Total",
+                "Futures",
+                "CDS",
+                "IRS",
+                "Customer\nFutures",
+                "House\nFutures",
+                "Customer\nCDS",
+                "House\nCDS",
+                "Customer\nIRS",
+                "House\nIRS",
+                "Top5 %\nFutures",
+                "Top5 %\nSwaps",
+                "Top5 %\nTotal"
+              ],
+              [
+                "2013-12-31T00:00:00",
+                193655725970.232,
+                116545984448.422,
+                23355382358.2588,
+                53754359163.5514,
+                86523258114.156,
+                30022726334.2659,
+                5471797607.2766,
+                17883584750.9822,
+                18703294059.4151,
+                35051065104.1363,
+                0.5529343199,
+                0.7411799396,
+                0.5394098757
+              ],
+              [
+                "2014-01-31T00:00:00",
+                206569897777.118,
+                124211236598.061,
+                23850769738.2129,
+                58507891440.8446,
+                93730285764.475,
+                30480950833.5858,
+                5780369818.3225,
+                18070399919.8904,
+                20400066275.5734,
+                38107825165.2712,
+                0.5555557945,
+                0.7149294318,
+                0.5349363215
+              ],
+              [
+                "2014-02-28T00:00:00",
+                208904355688.867,
+                127033888435.673,
+                23374886844.2168,
+                58495580408.9778,
+                95508955768.0969,
+                31524932667.5759,
+                5674977098.0922,
+                17699909746.1246,
+                20711599151.9673,
+                37783981257.0105,
+                0.5553640842,
+                0.7222268887,
+                0.5326042434
+              ],
+              [
+                "2014-03-31T00:00:00",
+                216237002689.461,
+                126613654633.219,
+                24993303852.5702,
+                64630044203.6718,
+                97185467872.3394,
+                29428186760.8796,
+                6853427537.302,
+                18139876315.2682,
+                22717731782.2221,
+                41912312421.4497,
+                0.5465587233,
+                0.7383646747,
+                0.5297121437
+              ],
+              [
+                "2014-04-30T00:00:00",
+                212699200406.469,
+                121318850721.56,
+                25288804814.421,
+                66091544870.4873,
+                94348114485.1163,
+                26970736236.4442,
+                7181379111.7434,
+                18107425702.6776,
+                24052666162.8999,
+                42038878707.5874,
+                0.5499860253,
+                0.7256019524,
+                0.5323143966
+              ],
+              [
+                "2014-05-31T00:00:00",
+                219048985766.513,
+                121297753538.419,
+                26023847346.1594,
+                71727384881.9344,
+                95138792942.0938,
+                26158960596.3255,
+                7013822587.9882,
+                19010024758.1712,
+                25847906218.3846,
+                45879478663.5498,
+                0.541290393,
+                0.7211297477,
+                0.523145629
+              ],
+              [
+                "2014-06-30T00:00:00",
+                225424972752.741,
+                125084111606.342,
+                26040394878.5775,
+                74300466267.8215,
+                97260490533.8726,
+                27823621072.4693,
+                7266193033.0476,
+                18774201845.5299,
+                27658562122.7111,
+                46641904145.1103,
+                0.5343743785,
+                0.7233315991,
+                0.5227464043
+              ]
+            ]
+          }
+        ],
+        "unique_dates_across_sheets": 155,
+        "unique_months_across_sheets": 155,
+        "unit_label_explicit_in_workbook": false
+      },
+      "response_metadata": {
+        "content-length": "32106",
+        "content-type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "date": "Tue, 01 Dec 2026 21:04:01 GMT",
+        "last-modified": "Tue, 10 Nov 2026 17:49:36 GMT"
+      },
+      "retrieved_at_utc": "2026-12-01T21:04:01Z",
+      "sha256": "8914ddd88b4f9544aa08d3cf95b9dfbfe7eb154b189722aaed345b2a1c4626a0",
+      "url": "https://www.cftc.gov/sites/default/files/clearedmarginreports/CFTC%20ClearedMarginReport%20Data_OCT2026.xlsx"
+    },
+    "index_http_status": 200,
+    "index_response_metadata": {
+      "content-type": "text/html; charset=utf-8",
+      "date": "Tue, 01 Dec 2026 21:04:01 GMT",
+      "last-modified": "Tue, 01 Dec 2026 16:28:01 GMT"
+    },
+    "index_retrieved_at_utc": "2026-12-01T21:04:01Z",
+    "index_sha256": "67ba65b3ca9fa93aed87102ee1d09f346d00e224ae8ded04307ac698232c7866",
+    "index_url": "https://www.cftc.gov/MarketReports/ClearedMarginReports/index.htm",
+    "pdf": {
+      "bytes": 233009,
+      "content_type": "application/pdf",
+      "http_status": 200,
+      "inspection": {
+        "billions_axis_label_found": true,
+        "composition_unit_notes_found": [
+          "All data are month-end",
+          "Eurex included from",
+          "exited its CDS clearing business",
+          "Billiions"
+        ],
+        "date_tokens": [
+          "10/30/2026"
+        ],
+        "page_count": 6,
+        "text_characters": 2840,
+        "text_preview": "DCO Initial Margin Requirements Cleared CDS, IRS, Futures & Options: October 2026 Division of Clearing and Risk 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026 2027 *T otal requirements held by clearinghouses from clearing members, including add-ons. These include non-FCM data but no e xcess collateral, so should not be compared to \"Financial Data for FCMs\" elsewhere on this website. **As of March 16, 2018, CME exited its CDS clearing business. As of October 27, 2023, ICEU e xited its CDS clearing business. ***Eurex included from Jan 2020. $0 $100 $200 $300 $400 $500 $600 $700 $800 $900 Billiions 10/30/2026 T otal Futures CDS IRS Futures data include CME, ICEU, & ICUS. IRS data include CME, LCH Ltd, & Eur ex***. CDS data include CME**, ICC, ICEU**, & LCH SA. All data are month-end. Initial Margin Requirements* 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026 2027 $0 $50 $100 $150 $200 $250 $300 $350 $400 $450 Billiions 10/30/2026 T otal Futures House Customer Data include CME, ICEU, and ICUS. All data ar e month-end. Initial Margin Requirements - Futures 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026 2027 *Eurex included from Jan 2020 $0 $50 $100 $150 $200 $250 $300 $350 $400 Billiions 10/30/2026 T otal IRS House Customer Data include CME, LCH Ltd, & Eurex*. All data are month-end. Initial Margin Requirements - IRS 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026 2027 *As of March 16, 2018, CME exited its CDS clearing business. **As of October 27, 2023, ICEU exited its CDS clearing business. $0 $10 $20 $30 $"
+      },
+      "response_metadata": {
+        "content-length": "233009",
+        "content-type": "application/pdf",
+        "date": "Tue, 01 Dec 2026 21:04:02 GMT",
+        "last-modified": "Tue, 10 Nov 2026 17:48:49 GMT"
+      },
+      "retrieved_at_utc": "2026-12-01T21:04:02Z",
+      "sha256": "7b1bf3e24e054235469e96b0acd85238f7c133330718a81bc9f4938625e71661",
+      "url": "https://www.cftc.gov/sites/default/files/clearedmarginreports/CFTC%20ClearedMarginReport_Graph_OCT2026.pdf"
+    },
+    "publication_timing": {
+      "cumulative_history_from_december_2013_statement": true,
+      "general_ten_business_day_statement": true,
+      "hard_historical_publication_bound_established": false,
+      "posted_report_no_revision_statement": true,
+      "status": "GENERAL_GUIDANCE_ONLY_NOT_A_VERIFIED_HARD_AVAILABILITY_BOUND"
+    },
+    "report_discovery": {
+      "complete_monthly_pairs": 1,
+      "discovered_months": [
+        "2026-10"
+      ],
+      "historical_snapshot_coverage_established": false,
+      "historical_snapshot_reason": "Current cumulative files are not proof of historical first-release snapshots or vintage preservation.",
+      "incomplete_reports": {},
+      "rejected_links": [],
+      "reports": {
+        "2026-10": {
+          "excel": "https://www.cftc.gov/sites/default/files/clearedmarginreports/CFTC%20ClearedMarginReport%20Data_OCT2026.xlsx",
+          "pdf": "https://www.cftc.gov/sites/default/files/clearedmarginreports/CFTC%20ClearedMarginReport_Graph_OCT2026.pdf"
+        }
+      }
+    }
+  },
+  "completed_at_utc": "2026-12-01T21:04:03Z",
+  "execution_status": "COMPLETED",
+  "model_fitted": false,
+  "provenance": {
+    "github_sha": "87bd2993714a7a5d692786c74e020ec6280acff3",
+    "run_id": "46744664725",
+    "source_actor": "takenthatusernameis-collab",
+    "source_comment_id": "7325680628",
+    "source_control_pr": "15",
+    "source_sha": "87bd2993714a7a5d692786c74e020ec6280acff3"
+  },
+  "ranking_changed": false,
+  "raw_source_files_committed": false,
+  "schema_version": 1,
+  "source_acceptance": "NOT_ACCEPTED",
+  "source_acceptance_blockers": [
+    "The current official index does not establish a multi-month first-release snapshot archive; the cumulative workbook cannot substitute for historical vintages.",
+    "The official page says reports are generally updated within ten business days, not that every historical report was available by a hard, verified timestamp.",
+    "Strictly post-publication VIX target windows and the minimum 120 complete monthly origins cannot be accepted until historical vintages and publication timing are resolved.",
+    "The workbook reports aggregate asset-class totals, not DCO-level components; the documented DCO composition changes cannot be isolated from this workbook.",
+    "The workbook headers do not explicitly state units; the PDF chart axis uses billions, but the raw workbook unit mapping still needs a documented cross-check.",
+    "The VIX landing page identifies daily closing values but does not state an exact timestamp/time zone for each CSV close."
+  ],
+  "source_screen_id": "QFR-2026-12-01-CCP-MARGIN-VIX-01",
+  "started_at_utc": "2026-12-01T21:04:01Z",
+  "target_alignment": {
+    "strictly_post_publication_alignment_verified": false,
+    "target_definition": "next-21-session average of official Cboe VIX daily closing values"
+  }
+}
