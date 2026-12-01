@@ -1558,7 +1558,7 @@ def parse_alfred_new_revised_vintage_values(payload, observation_dates, vintage_
         raw_date = str(raw.get(observation_column, "")).strip()
         if not raw_date:
             continue
-        observation_date = parse_date(raw_date).isoformat()
+        observation_date = date.fromisoformat(raw_date).isoformat()
         if observation_date not in requested_observations:
             continue
         if observation_date in values_by_observation:
