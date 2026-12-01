@@ -1,0 +1,136 @@
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from research import eia_ngs_source_preflight as eia
+
+
+class EIANaturalGasSourcePreflightTests(unittest.TestCase):
+    def test_wngsr_csv_extracts_release_timestamp_week_end_and_regions(self):
+        raw = (
+            '"Energy Information Administration"\n'
+            '"Released: November 25, 2026 at 12:00 p.m. (eastern time) for the Week Ending November 20, 2026"\n'
+            'Region,Stocks,Previous,Net Change\n'
+            'East,919,938,-19\n'
+            'Midwest,1117,1128,-11\n'
+            'Mountain,264,265,-1\n'
+            'Pacific,302,303,-1\n'
+            'South Central,1256,1248,8\n'
+            'Salt,332,323,9\n'
+            'Nonsalt,924,925,-1\n'
+            'Total,3858,3882,-24\n'
+        ).encode()
+        parsed = eia.parse_wngsr_csv(raw)
+        self.assertEqual(parsed["release_timestamp_local"], "2026-11-25T12:00")
+        self.assertEqual(parsed["release_timezone"], "America/New_York")
+        self.assertEqual(parsed["week_ending"], "2026-11-20")
+        self.assertEqual(parsed["region_row_count"], 8)
+        self.assertIn("South Central", parsed["region_rows"])
+        self.assertEqual(len(parsed["sha256"]), 64)
+
+    def test_wngsr_csv_rejects_missing_release_metadata(self):
+        with self.assertRaisesRegex(ValueError, "release timestamp"):
+            eia.parse_wngsr_csv(b"Region,Stocks\nEast,100\n")
+
+    def test_daily_spot_price_parser_maps_weekday_values_to_dates(self):
+        html = b"""
+        <table>
+          <tr><th>Week Of</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th></tr>
+          <tr><td>2026 Nov-23 to Nov-27</td><td>3.10</td><td>3.20</td><td>3.30</td><td>3.40</td><td>3.50</td></tr>
+          <tr><td>2026 Nov-30 to Dec- 4</td><td>3.60</td><td>3.70</td><td></td><td></td><td></td></tr>
+        </table>
+        """
+        parsed = eia.parse_spot_prices_html(html)
+        self.assertEqual(parsed["observation_count"], 7)
+        self.assertEqual(parsed["first_date"], "2026-11-23")
+        self.assertEqual(parsed["last_date"], "2026-12-01")
+        self.assertEqual(parsed["duplicate_dates"], 0)
+
+    def test_daily_spot_price_parser_rejects_duplicate_dates(self):
+        html = b"""
+        <table>
+          <tr><td>2026 Nov-23 to Nov-27</td><td>3.1</td><td>3.2</td><td>3.3</td><td>3.4</td><td>3.5</td></tr>
+          <tr><td>2026 Nov-23 to Nov-27</td><td>3.1</td><td>3.2</td><td>3.3</td><td>3.4</td><td>3.5</td></tr>
+        </table>
+        """
+        with self.assertRaisesRegex(ValueError, "duplicate daily observations"):
+            eia.parse_spot_prices_html(html)
+
+    def test_parse_date_text_accepts_iso_and_month_name_forms(self):
+        self.assertEqual(eia.parse_date_text("2026-11-25"), "2026-11-25")
+        self.assertEqual(eia.parse_date_text("November 25, 2026"), "2026-11-25")
+        self.assertEqual(eia.parse_date_text("25-Nov-26"), "2026-11-25")
+        self.assertIsNone(eia.parse_date_text("not a date"))
+
+    def test_xls_summary_uses_pinned_parser_and_records_hash_and_date_range(self):
+        class FakeSheet:
+            name = "Historical Estimates"
+            nrows = 3
+            ncols = 3
+            values = [
+                ["Week Ending", "East", "Total"],
+                ["2026-11-20", 919, 3858],
+                ["2026-11-27", 910, 3810],
+            ]
+            def cell_value(self, row, col):
+                return self.values[row][col]
+            def cell_type(self, row, col):
+                return 1 if isinstance(self.values[row][col], str) else 2
+
+        class FakeBook:
+            datemode = 0
+            def sheets(self):
+                return [FakeSheet()]
+            def release_resources(self):
+                pass
+
+        class FakeXlrd:
+            XL_CELL_DATE = 3
+            @staticmethod
+            def open_workbook(file_contents, on_demand):
+                return FakeBook()
+
+        with patch.object(eia, "xlrd", FakeXlrd):
+            result = eia.summarize_xls(b"mock-xls-bytes", "history_xls")
+        self.assertEqual(result["sheet_count"], 1)
+        self.assertEqual(result["sheets"][0]["name"], "Historical Estimates")
+        self.assertEqual(result["unique_date_count"], 2)
+        self.assertEqual(result["first_detected_date"], "2026-11-20")
+        self.assertEqual(result["last_detected_date"], "2026-11-27")
+        self.assertEqual(len(result["sha256"]), 64)
+
+    def test_xls_summary_fails_closed_when_dependency_missing(self):
+        with patch.object(eia, "xlrd", None):
+            with self.assertRaisesRegex(RuntimeError, "xlrd==2.0.2"):
+                eia.summarize_xls(b"mock", "history_xls")
+
+    def test_completed_nonacceptance_is_a_valid_source_screen_result(self):
+        self.assertEqual(eia.execution_exit_code({"execution_status": "COMPLETED", "source_acceptance": "NOT_ACCEPTED"}), 0)
+        self.assertEqual(eia.execution_exit_code({"execution_status": "ERROR", "source_acceptance": "NOT_ACCEPTED"}), 1)
+
+
+    def test_control_bridge_uses_exact_owner_command_and_fixed_target(self):
+        root = Path(__file__).resolve().parents[1]
+        bridge = (root / ".github" / "workflows" / "chatgpt-control-pr-dispatch.yml").read_text(encoding="utf-8")
+        self.assertIn("github.event.comment.body == '/qfr-preflight-eia-ngs-regional-storage-source'", bridge)
+        self.assertIn('/qfr-preflight-eia-ngs-regional-storage-source)', bridge)
+        self.assertIn('workflow_id="eia-ngs-regional-storage-source-preflight.yml"', bridge)
+        self.assertIn('github.event.comment.user.login == \'takenthatusernameis-collab\'', bridge)
+        self.assertIn('github.event.issue.number == 15', bridge)
+        self.assertIn('source_sha:$source_sha', bridge)
+
+    def test_target_workflow_is_exact_sha_read_only_preflight_with_separate_persistence(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = (root / ".github" / "workflows" / "eia-ngs-regional-storage-source-preflight.yml").read_text(encoding="utf-8")
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertNotIn("\n  push:", workflow)
+        self.assertIn("ref: ${{ inputs.source_sha }}", workflow)
+        self.assertIn("cancel-in-progress: false", workflow)
+        self.assertIn("timeout-minutes: 20", workflow)
+        self.assertIn("contents: read", workflow)
+        self.assertIn("contents: write", workflow)
+        self.assertIn("source_actor", workflow)
+
+
+if __name__ == "__main__":
+    unittest.main()
