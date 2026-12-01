@@ -44,6 +44,22 @@ def valid_pages(sample):
 
 
 class DOLStateIURSourcePreflightTests(unittest.TestCase):
+    def test_default_pdf_request_keeps_qfr_user_agent(self):
+        request = build_pdf_request("https://oui.doleta.gov/press/2026/112526.pdf")
+        self.assertEqual(request.get_header("User-agent"), USER_AGENT)
+        self.assertEqual(request.get_header("Accept"), "application/pdf")
+        self.assertIsNone(request.get_header("Referer"))
+
+    def test_dol_fallback_request_uses_browser_user_agent_and_newsroom_referer(self):
+        request = build_pdf_request(
+            "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20191832.pdf",
+            user_agent=BROWSER_USER_AGENT,
+            referer=NEWSROOM_REFERRER,
+        )
+        self.assertEqual(request.get_header("User-agent"), BROWSER_USER_AGENT)
+        self.assertEqual(request.get_header("Referer"), NEWSROOM_REFERRER)
+        self.assertEqual(request.get_header("Accept"), "application/pdf")
+
     def test_four_cross_era_samples_are_fixed_and_distinct(self):
         self.assertEqual(len(SAMPLES), 4)
         self.assertEqual(
