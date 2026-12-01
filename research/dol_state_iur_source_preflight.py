@@ -19,6 +19,8 @@ SOURCE_SCREEN_ID = "QFR-2026-12-01-DOL-STATE-IUR-SOURCE-PREFLIGHT"
 TIMEOUT_SECONDS = 30
 MAX_BYTES = 20_000_000
 USER_AGENT = "QFR-read-only-source-preflight/1.0"
+BROWSER_USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+NEWSROOM_REFERRER = "https://www.dol.gov/newsroom/releases/eta/eta20191017"
 ARCHIVE_URL = "https://oui.doleta.gov/unemploy/claims_arch.asp"
 
 STATE_NAMES = (
