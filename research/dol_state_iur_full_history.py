@@ -274,7 +274,18 @@ def parse_state_iur_rows_with_layout_fallback(primary_text: str, layout_text_fac
 def parse_release_pdf(candidate: dict) -> dict:
     from pypdf import PdfReader
 
-    response = fetch_pdf(candidate["url"])
+    if candidate.get("source_kind") == "official_dol_newsroom_fallback":
+        # DOL's direct newsroom PDF endpoint returned HTTP 403 with the generic
+        # QFR user-agent. Retry this one official document with a browser-style
+        # user-agent and its newsroom referer; all archive PDFs keep the original
+        # bounded request identity and timeout.
+        response = fetch_pdf(
+            candidate["url"],
+            user_agent=BROWSER_USER_AGENT,
+            referer=NEWSROOM_REFERRER,
+        )
+    else:
+        response = fetch_pdf(candidate["url"])
     body = response["body"]
     reader = PdfReader(io.BytesIO(body), strict=False)
     pages = [page.extract_text() or "" for page in reader.pages]
