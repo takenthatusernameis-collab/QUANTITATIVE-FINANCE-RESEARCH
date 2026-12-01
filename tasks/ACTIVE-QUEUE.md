@@ -1,19 +1,18 @@
 # Active source and research task queue
 
-Last updated: 2026-12-01T18:59:04Z
+Last updated: 2026-12-01T21:04:05Z
 
-**One active bounded source task remains. No admitted quantitative hypotheses are currently active.** The CFTC cleared-margin candidate remains IDEA — NOT ADMITTED; this task authorizes source feasibility work only, not a model or backtest.
+**No bounded source/engineering tasks or admitted quantitative hypotheses are currently active.**
 
 ## Active
 
-| Task | Status | Difficulty / cycle cap | Deadlines | Next action |
-|---|---|---|---|---|
-| [CFTC Cleared Margin Reports source preflight](CFTC-CLEARED-MARGIN-SOURCE-PREFLIGHT.md) | ACTIVE — SOURCE FEASIBILITY ONLY; candidate not admitted | LOW; maximum 2 substantive cycles; 2 calendar days | Start 2026-12-01T18:59:04Z; implementation 2026-12-02T18:59:04Z; final conclusion 2026-12-03T18:59:04Z | Use a bounded GitHub-hosted runner to retrieve and inspect official historical Excel/PDF snapshots, publication dates, cumulative-history behavior, schema, DCO composition and missingness; verify the official VIX target and event-time alignment. No model/backtest. |
+None.
 
 ## Recently closed
 
 | Task | Status | Evidence |
 |---|---|---|
+| [CFTC Cleared Margin Reports source preflight](CFTC-CLEARED-MARGIN-SOURCE-PREFLIGHT.md) | CLOSED — INCONCLUSIVE/INFEASIBLE after 2/2 cycles; source NOT_ACCEPTED; no performance conclusion | [Exact-SHA run #46744664725](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46744664725); [final manifest](../reports/generated/cftc-cleared-margin-source-preflight/46744664725/preflight.json); [final session report](../reports/sessions/2026-12-01/2026-12-01T210405Z_session-cftc-cleared-margin-final-disposition.md) |
 | Restore deterministic research action selector and regression suite | COMPLETED — restored from the verified historical implementation; 19 selector tests included in the repository admission-guard suite | [commit](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/0cc998e503a776a8a0a8e4f5237dd3092a30cbea); [CI run #46647197050](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46647197050); [session report](../reports/sessions/2026-12-01/2026-12-01T123333Z_session-decision-hierarchy-restoration.md) |
 | [EIA DHHNGSP ALFRED initial-release target-vintage preflight](EIA-DHHNGSP-ALFRED-TARGET-VINTAGE-PREFLIGHT.md) | CLOSED — INCONCLUSIVE/INFEASIBLE for this exact route; frozen target-panel completeness gate failed | [Final manifest](../reports/generated/eia-ngs-regional-storage-source-preflight/46593778196/preflight.json); [exact-SHA run #46593778196](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46593778196); [session report](../reports/sessions/2026-12-01/2026-12-01T070045Z_session-eia-alfred-target-vintage-disposition.md) |
 | [EIA regional-flow / NYMEX futures-volatility](EIA-NGS-REGIONAL-FLOW-NYMEX-FUTURES-VOLATILITY.md) | CLOSED — REJECTED under frozen forecasting criteria; event-time alignment defect also recorded | [Result #46604562016](../reports/generated/eia-regional-flow-futures-volatility/46604562016/result.json); [closure record](../research/CLOSED-QFR-2026-12-01-EIA-REGIONAL-FLOW-NYMEX-FUTURES-VOL-01.md); [session report](../reports/sessions/2026-12-01/2026-12-01T081930Z_session-eia-regional-flow-futures-volatility-disposition.md) |

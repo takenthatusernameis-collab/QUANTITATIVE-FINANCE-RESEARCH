@@ -1,13 +1,15 @@
 # CFTC Cleared Margin Reports — bounded source preflight
 
-- **Status:** ACTIVE — source feasibility only; candidate remains IDEA — NOT ADMITTED
+- **Status:** CLOSED — INCONCLUSIVE/INFEASIBLE; source acceptance NOT_ACCEPTED; candidate remains IDEA — NOT ADMITTED
 - **Candidate ID:** QFR-2026-12-01-CCP-MARGIN-VIX-01
 - **Difficulty:** LOW
 - **Start (UTC):** 2026-12-01T18:59:04Z
 - **Maximum substantive cycles:** 2
 - **Hard implementation deadline (UTC):** 2026-12-02T18:59:04Z
 - **Hard final conclusion deadline (UTC):** 2026-12-03T18:59:04Z
-- **Expiry:** close with the strongest defensible source disposition; if publication timing, historical snapshot integrity or target acceptance remains unresolved, close INCONCLUSIVE/INFEASIBLE. Do not infer forecast-performance NO-GO.
+- **Closed (UTC):** 2026-12-01T21:04:05Z
+- **Cycles used:** 2/2
+- **Final disposition:** INCONCLUSIVE/INFEASIBLE for this exact source route; no performance conclusion.
 
 ## Candidate question — not admitted
 
@@ -83,6 +85,25 @@ All are required before any hypothesis admission:
 
 These establish adjacent mechanisms, not the novelty or validity of this candidate.
 
-## Prior execution note
+## Cycle 1 result — completed
 
-The browser-based retrieval path did not parse the official XLSX because of its binary content type, and the direct file-download attempt failed in the current environment. No workbook content has been inspected. The next cycle must use a bounded GitHub-hosted runner and record the exact source SHA. No runner workflow or bridge command was created in this session.
+The exact-SHA runner [#46744044327](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46744044327) completed successfully through the PR #15 bridge. The official index exposed one complete monthly pair only: October 2026. The current workbook contained 155 monthly observations from 2013-12-31 through 2026-10-30, with no missing month slots or duplicate dates. It had one sheet and 14 columns. The PDF contained six pages and confirmed month-end data and documented DCO composition changes. The official Cboe VIX CSV contained 9,327 unique daily closes from 1990-01-02 through 2026-11-30, with no missing/invalid close values or duplicate dates.
+
+## Cycle 2 result — completed
+
+The exact-SHA runner [#46744664725](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46744664725) completed successfully and persisted the final [machine-readable manifest](../reports/generated/cftc-cleared-margin-source-preflight/46744664725/preflight.json). Eleven deterministic source-preflight tests passed.
+
+The workbook's 155 monthly dates reconcile to all 155 expected month slots. Descriptive component changes around the documented panel transitions were:
+
+- CME CDS exit: 2018-02-28 to 2018-03-31 — total +2.97%, futures -0.68%, CDS +6.19%, IRS +5.64%.
+- Eurex IRS inclusion: 2019-12-31 to 2020-01-31 — total +7.07%, IRS +13.58%.
+- ICEU CDS exit: 2023-09-29 to 2023-10-31 — total -1.27%, CDS -1.12%, IRS -2.32%.
+
+These are descriptive adjacent-month changes, not isolated DCO effects. The workbook has no DCO-level decomposition and no explicit unit label. The PDF chart uses billions, but the workbook's raw unit mapping was not independently reconciled. The current index exposes no multi-month historical snapshot archive. CFTC's “generally within ten business days” statement is not a hard publication bound. The Cboe daily CSV does not identify the exact close timestamp/time zone per row; the separate Cboe product specification and 2021 dissemination notice document a 16:15 ET/16:15:15 ET end-time regime, but the CSV-to-timestamp mapping remains unverified.
+
+## Final disposition
+
+**CLOSED — INCONCLUSIVE/INFEASIBLE for this exact route.** The source is not accepted and the candidate is not admitted. The missing historical vintages, hard publication-time bound, DCO-level decomposition and explicit unit mapping prevent a defensible point-in-time feature series. The target is structurally complete but its exact daily timestamp mapping remains unresolved. The raw 155-month count is not an accepted usable-origin count.
+
+No model, backtest, ranking, paid data acquisition or trading activity occurred. Retain the source parser, deterministic tests and metadata manifests for audit. Retire the PR #15 command and the manually dispatchable workflow; do not retry this unchanged route. Any materially different information set or target requires a new candidate identity and admission decision.
+

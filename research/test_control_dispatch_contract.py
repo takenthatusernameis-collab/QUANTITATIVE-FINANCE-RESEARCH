@@ -127,32 +127,17 @@ class ControlDispatchContractTests(unittest.TestCase):
         self.assertNotIn(f"| `{command}` |", readme)
 
 
-    def test_cftc_cleared_margin_command_is_exactly_allowlisted_to_its_target(self):
+    def test_closed_cftc_cleared_margin_route_is_not_dispatchable(self):
         command = "/qfr-preflight-cftc-cleared-margin-source"
         workflow_id = "cftc-cleared-margin-source-preflight.yml"
-        self.assertIn(f"github.event.comment.body == '{command}'", self.text)
-        self.assertIn(f"{command})", self.text)
-        self.assertIn(f'workflow_id="{workflow_id}"', self.text)
-
-    def test_cftc_cleared_margin_dispatch_is_cross_comment_idempotent_by_source_sha(self):
-        workflow_id = "cftc-cleared-margin-source-preflight.yml"
-        self.assertIn("Equivalent CFTC cleared-margin source preflight already exists", self.text)
-        workflow = (ROOT / ".github" / "workflows" / workflow_id).read_text(encoding="utf-8")
-        self.assertIn("run-name: CFTC cleared-margin source preflight / ${{ inputs.source_sha }}", workflow)
-        self.assertIn("actions/workflows/$workflow_id/runs?event=workflow_dispatch&per_page=100", self.text)
-
-    def test_cftc_cleared_margin_target_receives_exact_provenance_and_checkout(self):
-        workflow_id = "cftc-cleared-margin-source-preflight.yml"
-        branch = workflow_branch(self.text, workflow_id)
-        for token in ("source_comment_id:$comment_id", "source_control_pr:$control_pr",
-                      "source_actor:$actor", "source_sha:$source_sha"):
-            self.assertIn(token, branch)
-        workflow = (ROOT / ".github" / "workflows" / workflow_id).read_text(encoding="utf-8")
-        self.assertEqual(workflow.count("ref: ${{ inputs.source_sha }}"), 2)
-        self.assertIn('test "$CHECKED_OUT_SHA" = "$SOURCE_SHA"', workflow)
-        self.assertIn('--source-sha "$SOURCE_SHA"', workflow)
-        self.assertNotIn("push:", workflow)
-        self.assertNotIn("schedule:", workflow)
+        self.assertNotIn(f"github.event.comment.body == '{command}'", self.text)
+        self.assertNotIn(f"{command})", self.text)
+        self.assertNotIn(f'workflow_id="{workflow_id}"', self.text)
+        self.assertNotIn(f'if [ "$workflow_id" = "{workflow_id}" ]', self.text)
+        self.assertFalse((ROOT / ".github" / "workflows" / workflow_id).exists())
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertNotIn("| " + command + " |", readme)
+        self.assertIn("CFTC cleared-margin source route closed", readme)
 
 
 
