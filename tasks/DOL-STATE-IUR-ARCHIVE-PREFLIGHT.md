@@ -37,6 +37,8 @@ The first sample workflow checks four official PDFs:
 
 The release page states that weekly claims releases are normally published Thursday at 8:30 a.m. Eastern, with holiday exceptions. The 2026-11-25 sample is an explicit Wednesday holiday-shifted release. Each PDF's first page must independently confirm its actual date and 8:30 a.m. Eastern timestamp.
 
+The state-IUR observation is **18–19 calendar days old at publication** in these four anchors; the initial-claims week in the same table is 11–12 days old. DOL technical notes describe continued claims as a lagging rather than leading labor-market indicator. This materially weakens the candidate's short-horizon economic rationale. Do not ignore or conceal the lag: assess whether a slow-moving cross-state stress-dispersion measure can plausibly add information about future equity–Treasury correlation, and close the candidate if it cannot.
+
 ## Required acceptance gates
 
 1. Reconstruct the complete official release-date inventory from the first state-IUR PDF sample (2015-07-02) through the latest available release.
@@ -46,7 +48,8 @@ The release page states that weekly claims releases are normally published Thurs
 5. Reconstruct only first-published current-week state-IUR values from each release PDF; preserve PDF hashes and release metadata. Keep later revisions separate.
 6. Establish a defensible historical release calendar and strictly post-release target interval.
 7. Independently validate a daily equity and Treasury market target, including coverage, revisions, close timestamps, holidays and at least 200 non-overlapping eligible weekly forecasts. The candidate target is next-five-session realized equity–Treasury correlation; it is not accepted yet.
-8. Complete a novelty review against the existing JOLTS labor-dispersion idea and prior market-correlation experiments before any hypothesis admission.
+8. Quantify the state-IUR observation age at publication and explicitly assess the lagging-indicator limitation; do not assume a 5-session forecast is economically justified.
+9. Complete a novelty review against the existing JOLTS labor-dispersion idea and prior market-correlation experiments before any hypothesis admission.
 
 ## Stop conditions
 
