@@ -161,11 +161,12 @@ class EIANaturalGasSourcePreflightTests(unittest.TestCase):
                     first_release_records=weeks,current_spot_observations=prices,
                     download_output_path=path,as_of_date=date(2015,12,18),fetcher=fake)
             self.assertEqual(result["execution_status"],"COMPLETED",result)
-            self.assertEqual(result["csv"]["row_count"],6)
+            self.assertEqual(result["csv"]["row_count"],7)
             self.assertEqual(result["target_window_audit"]["complete_forecast_window_count"],1)
             self.assertEqual(result["target_vintage_status"],"NOT_ACCEPTED")
+            self.assertEqual(result["reconciliation"]["initial_release_backfill_rows_on_or_before_boundary"],1)
             submitted=parse_qs(next(data for _,data in calls if data is not None).decode())
-            self.assertEqual(submitted["form[obs_start_date]"],[eia.ALFRED_SERIES_FIRST_DATE])
+            self.assertEqual(submitted["form[obs_start_date]"],[eia.ALFRED_OBSERVATION_FIRST_DATE])
             self.assertEqual(submitted["form[obs_end_date]"],["2015-12-18"])
             self.assertEqual(submitted["form[selected_vintage_dates][]"],sorted(set(availability.values())))
 
