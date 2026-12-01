@@ -56,6 +56,8 @@ class DOLStateIURSourcePreflightTests(unittest.TestCase):
         self.assertTrue(result["eta539_state_of_residence_semantics_verified"])
         self.assertTrue(result["initial_claims_week_ending_verified"])
         self.assertTrue(result["state_iur_week_ending_verified"])
+        self.assertEqual(result["initial_claims_observation_age_days_at_release"], 12)
+        self.assertEqual(result["state_iur_observation_age_days_at_release"], 19)
         self.assertEqual(result["state_jurisdictions_found"], 53)
         self.assertTrue(result["sample_schema_complete"])
 
@@ -64,6 +66,8 @@ class DOLStateIURSourcePreflightTests(unittest.TestCase):
         result = inspect_release_pages(valid_pages(sample), sample)
         self.assertEqual(result["release_weekday"], "Wednesday")
         self.assertTrue(result["release_time_verified"])
+        self.assertEqual(result["initial_claims_observation_age_days_at_release"], 11)
+        self.assertEqual(result["state_iur_observation_age_days_at_release"], 18)
 
     def test_wrong_release_date_is_a_parse_error(self):
         sample = SAMPLES[0]
