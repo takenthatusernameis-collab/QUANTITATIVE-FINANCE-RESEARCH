@@ -1,4 +1,4 @@
-name: DOL state-IUR source preflight
+name: DOL state-IUR full-history audit
 
 on:
   workflow_dispatch:
@@ -30,7 +30,7 @@ jobs:
   preflight:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     permissions:
       contents: read
     outputs:
@@ -78,9 +78,9 @@ jobs:
 
       - name: Run deterministic source-preflight tests
         run: |
-          python -m unittest research.test_dol_state_iur_source_preflight -v
+          python -m unittest research.test_dol_state_iur_source_preflight research.test_dol_state_iur_full_history -v
 
-      - name: Execute bounded official-source preflight
+      - name: Execute full official first-release PDF history audit
         id: run
         env:
           SOURCE_SHA: ${{ inputs.source_sha }}
@@ -89,15 +89,15 @@ jobs:
           SOURCE_ACTOR: ${{ inputs.source_actor }}
         run: |
           set -euo pipefail
-          python research/dol_state_iur_source_preflight.py \
+          python research/dol_state_iur_full_history.py \
             --source-sha "$SOURCE_SHA" \
             --run-id "$GITHUB_RUN_ID" \
             --source-comment-id "$SOURCE_COMMENT_ID" \
             --source-control-pr "$SOURCE_CONTROL_PR" \
             --source-actor "$SOURCE_ACTOR" \
-            --output "$RUNNER_TEMP/dol-state-iur-source-preflight.json"
-          status="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["execution_status"])' "$RUNNER_TEMP/dol-state-iur-source-preflight.json")"
-          acceptance="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["source_acceptance"])' "$RUNNER_TEMP/dol-state-iur-source-preflight.json")"
+            --output "$RUNNER_TEMP/dol-state-iur-full-history.json"
+          status="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["execution_status"])' "$RUNNER_TEMP/dol-state-iur-full-history.json")"
+          acceptance="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["source_acceptance"])' "$RUNNER_TEMP/dol-state-iur-full-history.json")"
           echo "execution_status=$status" >> "$GITHUB_OUTPUT"
           echo "source_acceptance=$acceptance" >> "$GITHUB_OUTPUT"
           test "$status" = "COMPLETED"
@@ -106,11 +106,11 @@ jobs:
         if: always()
         run: |
           set -euo pipefail
-          if [ -f "$RUNNER_TEMP/dol-state-iur-source-preflight.json" ]; then
+          if [ -f "$RUNNER_TEMP/dol-state-iur-full-history.json" ]; then
             {
-              echo "# DOL state-IUR source preflight"
+              echo "# DOL state-IUR full-history audit"
               echo
-              cat "$RUNNER_TEMP/dol-state-iur-source-preflight.json"
+              cat "$RUNNER_TEMP/dol-state-iur-full-history.json"
             } >> "$GITHUB_STEP_SUMMARY"
           fi
 
@@ -118,8 +118,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dol-state-iur-source-preflight-${{ github.run_id }}
-          path: ${{ runner.temp }}/dol-state-iur-source-preflight.json
+          name: dol-state-iur-full-history-${{ github.run_id }}
+          path: ${{ runner.temp }}/dol-state-iur-full-history.json
           if-no-files-found: warn
           retention-days: 30
 
@@ -140,7 +140,7 @@ jobs:
       - name: Download the metadata-only manifest
         uses: actions/download-artifact@v4
         with:
-          name: dol-state-iur-source-preflight-${{ github.run_id }}
+          name: dol-state-iur-full-history-${{ github.run_id }}
           path: ${{ runner.temp }}/preflight
 
       - name: Persist manifest with a fast-forward check
@@ -149,9 +149,9 @@ jobs:
           SOURCE_SHA: ${{ inputs.source_sha }}
         run: |
           set -euo pipefail
-          output="reports/generated/dol-state-iur-source-preflight/$RUN_ID/preflight.json"
+          output="reports/generated/dol-state-iur-full-history/$RUN_ID/full-history.json"
           mkdir -p "$(dirname "$output")"
-          cp "$RUNNER_TEMP/preflight/dol-state-iur-source-preflight.json" "$output"
+          cp "$RUNNER_TEMP/preflight/dol-state-iur-full-history.json" "$output"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin main
@@ -161,5 +161,5 @@ jobs:
             exit 0
           fi
           git add "$output"
-          git commit -m "QFR evidence: DOL state-IUR source preflight run $RUN_ID"
+          git commit -m "QFR evidence: DOL state-IUR full-history audit run $RUN_ID"
           git push origin HEAD:main

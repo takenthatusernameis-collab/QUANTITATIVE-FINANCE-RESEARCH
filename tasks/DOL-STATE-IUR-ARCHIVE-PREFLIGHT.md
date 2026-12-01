@@ -26,7 +26,7 @@ For the ETA-539 panel, use only the current first-published state values in the 
 
 ## Initial sample anchors
 
-The first sample workflow checks four official PDFs:
+The four cross-era PDFs remain fixed regression anchors within the full-history audit:
 
 | Release date | PDF | Initial-claims week | State-IUR week |
 |---|---|---|---|
@@ -38,6 +38,14 @@ The first sample workflow checks four official PDFs:
 The release page states that weekly claims releases are normally published Thursday at 8:30 a.m. Eastern, with holiday exceptions. The 2026-11-25 sample is an explicit Wednesday holiday-shifted release. Each PDF's first page must independently confirm its actual date and 8:30 a.m. Eastern timestamp.
 
 The state-IUR observation is **18–19 calendar days old at publication** in these four anchors; the initial-claims week in the same table is 11–12 days old. DOL technical notes describe continued claims as a lagging rather than leading labor-market indicator. This materially weakens the candidate's short-horizon economic rationale. Do not ignore or conceal the lag: assess whether a slow-moving cross-state stress-dispersion measure can plausibly add information about future equity–Treasury correlation, and close the candidate if it cannot.
+
+## Archive-inventory reconciliation discovered on 2026-12-01
+
+The first full archive-index screen found 588 in-scope release dates and 588/588 PDF URLs returning a PDF response. It initially showed eight weekly gaps. One is an archive-index omission, not a missing release: the official DOL newsroom retains the **2019-10-17** weekly release at [20191832.pdf](https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20191832.pdf). Its first page states 8:30 a.m. Eastern on Thursday, October 17, 2019; its ETA-539 table is present and includes the current STATE (%) values for the 53 jurisdictions. The full-history audit must add this as an official DOL newsroom fallback, verify it from the PDF itself and retain its SHA-256. See the [DOL newsroom release page](https://www.dol.gov/newsroom/releases/eta/eta20191017).
+
+The remaining seven weekly gaps are the Thursdays **2025-10-02 through 2025-11-13**. DOL told Bloomberg that weekly reports were not released during the federal shutdown and that the missed reports would not be published; Reuters separately reported DOL's clarification that weekly claims data would not be released during a shutdown. Treat these as documented non-publication weeks, not seven missing PDF files, while preserving the missing observation weeks in the panel. Sources: [Bloomberg, 2025-11-18](https://news.bloomberglaw.com/daily-labor-report/us-weekly-jobless-claims-data-to-be-released-thursday-dol-says) and [Reuters, 2025-09-30](https://www.reuters.com/world/us/us-weekly-jobless-claims-report-will-not-be-released-if-government-shuts-down-2025-09-30/).
+
+After this reconciliation, the expected source inventory is **589 official releases** (588 archive-index releases plus the 2019-10-17 newsroom fallback), with seven documented non-publication weeks. This is a candidate inventory, not yet an accepted full state panel: all 589 PDFs still require full retrieval, first-page date/time verification, ETA-539 parsing, 53-jurisdiction value extraction, estimated-row/missingness/schema accounting and hash preservation.
 
 ## Required acceptance gates
 
@@ -53,9 +61,9 @@ The state-IUR observation is **18–19 calendar days old at publication** in the
 
 ## Stop conditions
 
-- The initial four-PDF workflow is SAMPLE_ONLY; it cannot mark the source accepted.
+- The four cross-era anchors are regression checks only; source acceptance requires the full-history panel and every remaining target gate.
 - A parser/network error is execution_status=ERROR, not source non-acceptance.
-- A completed sample with incomplete history is execution_status=COMPLETED, source_acceptance=NOT_ACCEPTED.
+- A completed full-history audit may still have source_acceptance=NOT_ACCEPTED; that is a valid source-feasibility result, not a model or backtest.
 - If a full archive or target gate fails, document the exact missing dimension and close this source route by the hard deadline.
 - No model, backtest, hypothesis timebox or strategy ranking is authorized by this task.
 
@@ -63,8 +71,9 @@ The state-IUR observation is **18–19 calendar days old at publication** in the
 
 - Exact control-PR command: /qfr-preflight-dol-state-iur-source
 - Workflow: .github/workflows/dol-state-iur-source-preflight.yml
-- Implementation: research/dol_state_iur_source_preflight.py
-- Deterministic tests: research/test_dol_state_iur_source_preflight.py
-- Persisted manifest: reports/generated/dol-state-iur-source-preflight/<run_id>/preflight.json
+- Archive discovery / bounded index screen: research/dol_state_iur_source_preflight.py
+- Full-history parser: research/dol_state_iur_full_history.py
+- Deterministic tests: research/test_dol_state_iur_source_preflight.py and research/test_dol_state_iur_full_history.py
+- Persisted manifest: reports/generated/dol-state-iur-full-history/<run_id>/full-history.json
 
-The workflow downloads only four bounded PDF samples in memory. It persists a metadata-only manifest with response hashes; it does not persist the raw PDFs.
+The workflow performs a bounded full-history audit of all 588 archive-index PDFs plus the verified 2019-10-17 DOL newsroom fallback (589 candidates). It downloads and parses PDFs in memory with three concurrent workers, preserves every PDF SHA-256 and release metadata, and commits the extracted 53-jurisdiction first-release panel plus a metadata-only manifest. Raw PDFs are not persisted. Seven documented 2025 shutdown non-publication weeks remain explicit gaps.

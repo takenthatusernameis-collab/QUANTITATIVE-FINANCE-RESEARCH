@@ -4,7 +4,7 @@ Last updated: 2026-12-01T13:25:06Z
 
 This queue records bounded source/engineering tasks and references active hypotheses. It does not itself admit a hypothesis, start a timebox, authorize model fitting or authorize a backtest.
 
-**One active bounded source task:** [DOL state-IUR first-release archive preflight](DOL-STATE-IUR-ARCHIVE-PREFLIGHT.md) — LOW, 2 substantive cycles; implementation deadline 2026-12-02T13:25:06Z; final source-feasibility conclusion deadline 2026-12-03T13:25:06Z.
+**One active bounded source task:** [DOL state-IUR first-release archive preflight](DOL-STATE-IUR-ARCHIVE-PREFLIGHT.md) — LOW, 2 substantive cycles; implementation deadline 2026-12-02T13:25:06Z; final source-feasibility conclusion deadline 2026-12-03T13:25:06Z. The next exact-SHA workflow run now audits all 588 archive-index PDFs plus the official 2019-10-17 newsroom fallback, preserving the 53-jurisdiction first-release panel; seven 2025 shutdown weeks are documented non-publications.
 **No admitted quantitative hypotheses are currently active.** The DOL state-IUR candidate is IDEA — NOT ADMITTED; its bounded source preflight does not authorize implementation or a backtest. The failed DHHNGSP ALFRED spot route remains closed; do not repeat it or substitute current-vintage values for its failed point-in-time gate.
 
 ## Recently closed
