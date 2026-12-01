@@ -109,50 +109,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ -f "$MANIFEST" ]; then
-            python - <<'PY'
-            import json
-            import os
-            from pathlib import Path
-
-            manifest = json.loads(Path(os.environ["MANIFEST"]).read_text(encoding="utf-8"))
-            candidate = manifest.get("candidate_summary", {})
-            calendar = manifest.get("release_calendar", {})
-            panel = manifest.get("panel_summary", {})
-            gate = manifest.get("archive_panel_gate", {})
-            lines = [
-                "# DOL state-IUR full-history audit",
-                "",
-                f"- Execution status: **{manifest.get('execution_status', 'UNKNOWN')}**",
-                f"- Overall source acceptance: **{manifest.get('source_acceptance', 'UNKNOWN')}**",
-                f"- Archive panel status: **{manifest.get('archive_panel_status', 'UNKNOWN')}**",
-                f"- Candidate PDFs: {candidate.get('candidate_pdf_count', 0)}",
-                f"- Successfully parsed PDFs: {candidate.get('successful_pdf_count', 0)}",
-                f"- Missing documents: {candidate.get('missing_document_count', 0)}",
-                f"- Unique release dates: {calendar.get('unique_release_dates', 0)}",
-                f"- Missing weekly observations: {calendar.get('missing_week_count', 0)}",
-                f"- Unexplained missing weeks: {len(calendar.get('unexplained_missing_week_starts', []))}",
-                f"- State rows: {panel.get('total_state_rows', 0)} / {panel.get('expected_state_rows', 0)}",
-                f"- Missing state rows / rates: {panel.get('missing_state_rows', 0)} / {panel.get('missing_rate_rows', 0)}",
-                f"- Estimated rows: {panel.get('estimated_row_count', 0)}",
-                f"- Header/schema signatures: {panel.get('unique_header_signatures', 0)}",
-                "",
-                "## Archive-panel gates",
-            ]
-            lines.extend(f"- {'PASS' if passed else 'NOT PASS'} — {name.replace('_', ' ')}" for name, passed in gate.items())
-            lines.extend(["", "## Disposition", "", manifest.get("decision", "No decision text recorded.")])
-            reasons = manifest.get("reasons_not_accepted", [])
-            if reasons:
-                lines.extend(["", "## Remaining acceptance blockers", ""])
-                lines.extend(f"- {reason}" for reason in reasons)
-            errors = manifest.get("errors", [])
-            if errors:
-                lines.extend(["", "## Execution errors", ""])
-                lines.extend(f"- {item}" for item in errors[:20])
-                if len(errors) > 20:
-                    lines.append(f"- … plus {len(errors) - 20} additional errors in the artifact")
-            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as output:
-                output.write("\n".join(lines) + "\n")
-            PY
+            python -c 'import json,sys; m=json.load(open(sys.argv[1])); c=m.get("candidate_summary",{}); cal=m.get("release_calendar",{}); p=m.get("panel_summary",{}); g=m.get("archive_panel_gate",{}); lines=["# DOL state-IUR full-history audit", "", "- Execution status: **"+str(m.get("execution_status","UNKNOWN"))+"**", "- Overall source acceptance: **"+str(m.get("source_acceptance","UNKNOWN"))+"**", "- Archive panel status: **"+str(m.get("archive_panel_status","UNKNOWN"))+"**", "- Candidate PDFs: "+str(c.get("candidate_pdf_count",0)), "- Successfully parsed PDFs: "+str(c.get("successful_pdf_count",0)), "- Missing documents: "+str(c.get("missing_document_count",0)), "- Unique release dates: "+str(cal.get("unique_release_dates",0)), "- Missing weekly observations: "+str(cal.get("missing_week_count",0)), "- Unexplained missing weeks: "+str(len(cal.get("unexplained_missing_week_starts",[]))), "- State rows: "+str(p.get("total_state_rows",0))+" / "+str(p.get("expected_state_rows",0)), "- Missing state rows / rates: "+str(p.get("missing_state_rows",0))+" / "+str(p.get("missing_rate_rows",0)), "- Estimated rows: "+str(p.get("estimated_row_count",0)), "- Header/schema signatures: "+str(p.get("unique_header_signatures",0)), "", "## Archive-panel gates"]; lines += ["- "+("PASS" if v else "NOT PASS")+" — "+k.replace("_"," ") for k,v in g.items()]; lines += ["", "## Disposition", "", str(m.get("decision","No decision text recorded."))]; print("\n".join(lines))' "$MANIFEST" >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Preserve metadata-only manifest
