@@ -17,6 +17,16 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
+from decimal import Decimal, InvalidOperation
+from urllib.parse import urlencode, urlsplit, urlunsplit, parse_qsl
+
+from research.h41_alfred_initial_release_preflight import (
+    eligible_vintage_dates as eligible_alfred_vintage_dates,
+    fetch_request as fetch_alfred_request,
+    parse_download as parse_alfred_download,
+    parse_download_form as parse_alfred_download_form,
+    summarize_download_response as summarize_alfred_download_response,
+)
 
 try:
     import xlrd
@@ -46,6 +56,14 @@ URLS = {
     "futures_contract_3_html": "https://www.eia.gov/dnav/ng/hist/rngc3d.htm",
 }
 MAX_BYTES = 30_000_000
+ALFRED_TRACKING_BOUNDARY = "2014-12-17"
+ALFRED_SERIES_FIRST_DATE = "2014-12-10"
+ALFRED_MAX_DOWNLOAD_BYTES = 20_000_000
+ALFRED_URLS = {
+    "download_form": "https://alfred.stlouisfed.org/series/downloaddata?seid=DHHNGSP",
+    "series_page": "https://alfred.stlouisfed.org/series?seid=DHHNGSP",
+    "release_page": "https://alfred.stlouisfed.org/release?rid=342",
+}
 TIMEOUT_SECONDS = 35
 DATE_FORMATS = (
     "%Y-%m-%d", "%m/%d/%Y", "%m/%d/%y", "%d-%b-%Y", "%d-%b-%y",
@@ -1003,12 +1021,17 @@ def build_first_release_panel(revision_records):
     }
 
 
-def build_spot_forecast_window_audit(first_release_records, spot_observations):
+def build_spot_forecast_window_audit(
+    first_release_records, spot_observations, *, availability_by_date=None,
+    tracking_boundary=None, target_vintage="CURRENT_VINTAGE_OUTCOME_ONLY", allow_empty=False,
+):
     price_map = {}
     for item in spot_observations:
         day = item["date"]
         if day in price_map:
             raise ValueError(f"Henry Hub spot target contains duplicate date {day}")
+        if item.get("value") is None:
+            continue
         value = float(item["value"])
         if value <= 0 or not math.isfinite(value):
             raise ValueError(f"invalid Henry Hub spot target value on {day}")
@@ -1016,23 +1039,19 @@ def build_spot_forecast_window_audit(first_release_records, spot_observations):
     if not price_map:
         raise ValueError("Henry Hub spot target is empty")
     price_dates = sorted(date.fromisoformat(day) for day in price_map)
-    first_price_date = price_dates[0].isoformat()
-    last_price_date = price_dates[-1].isoformat()
     records_by_date = defaultdict(list)
     for record in first_release_records:
         records_by_date[record["date"]].append(record)
 
-    duplicate_weeks = 0
-    missing_region_rows = 0
-    holiday_exclusions = 0
-    special_schedule_exclusions = 0
-    co_released_week_rows = 0
-    missing_target_windows = 0
-    outside_target_history = 0
+    duplicate_weeks = missing_region_rows = holiday_exclusions = 0
+    special_schedule_exclusions = co_released_week_rows = 0
+    missing_target_windows = outside_target_history = 0
+    missing_target_vintage_windows = pre_tracking_vintage_windows = pre_event_vintage_windows = 0
     eligible = []
     regime_counts = Counter()
     start = date.fromisoformat(FIRST_REGULAR_FIVE_REGION_WEEK_ENDING)
     special_dates = set(SPECIAL_EIA_SCHEDULE_DATES)
+    boundary = date.fromisoformat(tracking_boundary) if tracking_boundary else None
 
     for week_text in sorted(records_by_date):
         week_ending = date.fromisoformat(week_text)
@@ -1043,10 +1062,7 @@ def build_spot_forecast_window_audit(first_release_records, spot_observations):
             duplicate_weeks += 1
             continue
         record = rows[0]
-        if any(
-            record.get("values", {}).get(field) is None
-            for field in REGIONAL_FEATURE_FIELDS
-        ):
+        if any(record.get("values", {}).get(field) is None for field in REGIONAL_FEATURE_FIELDS):
             missing_region_rows += 1
             continue
         if week_ending in CO_RELEASED_WEEK_ENDINGS:
@@ -1074,15 +1090,15 @@ def build_spot_forecast_window_audit(first_release_records, spot_observations):
                 special_schedule_exclusions += 1
             continue
 
-        # Use the release-date daily spot observation as a baseline; its exact assessment clock is unverified.
-        # The five subsequent weekday spot observations run Friday through the following Thursday.
-        baseline_key = release_date.isoformat()
-        if baseline_key not in price_map:
+        if release_date.isoformat() not in price_map:
             missing_target_windows += 1
             continue
         target_dates = [day for day in price_dates if day > release_date][:5]
         if len(target_dates) != 5:
-            outside_target_history += 1
+            if next_release_date in price_map:
+                missing_target_windows += 1
+            else:
+                outside_target_history += 1
             continue
         if target_dates[-1] != next_release_date:
             missing_target_windows += 1
@@ -1092,55 +1108,71 @@ def build_spot_forecast_window_audit(first_release_records, spot_observations):
             continue
 
         price_days = [release_date] + target_dates
+        availability_dates = None
+        if availability_by_date is not None:
+            availability_dates = [availability_by_date.get(day.isoformat()) for day in price_days]
+            if any(value is None for value in availability_dates):
+                missing_target_vintage_windows += 1
+                continue
+            parsed = [date.fromisoformat(value) for value in availability_dates]
+            if boundary is not None and any(value <= boundary for value in parsed):
+                pre_tracking_vintage_windows += 1
+                continue
+            # Same-day date-only vintages cannot be ordered relative to the 10:30 ET event.
+            if any(value <= release_date for value in parsed):
+                pre_event_vintage_windows += 1
+                continue
+
         prices = [price_map[day.isoformat()] for day in price_days]
-        returns = [math.log(prices[index + 1] / prices[index]) for index in range(5)]
-        realized_variance = sum(value * value for value in returns)
+        returns = [math.log(prices[i + 1] / prices[i]) for i in range(5)]
         regime = classify_sample_regime(week_ending)
         regime_counts[regime] += 1
-        eligible.append({
-            "week_ending": week_text,
-            "release_date": release_date.isoformat(),
-            "sample_regime": regime,
-            "target_first_session": target_dates[0].isoformat(),
+        sample = {
+            "week_ending": week_text, "release_date": release_date.isoformat(),
+            "sample_regime": regime, "target_first_session": target_dates[0].isoformat(),
             "target_last_session": target_dates[-1].isoformat(),
-            "realized_variance": realized_variance,
-        })
+            "realized_variance": sum(value * value for value in returns),
+        }
+        if availability_dates is not None:
+            sample["initial_release_dates"] = availability_dates
+        eligible.append(sample)
 
-    if not eligible:
+    if not eligible and not allow_empty:
         raise ValueError("no complete five-session WNGSR-to-Henry-Hub-spot target windows were found")
     canonical = "".join(
-        f'{row["week_ending"]},{row["release_date"]},{row["realized_variance"]:.16g}\\n'
+        f'{row["week_ending"]},{row["release_date"]},{row["realized_variance"]:.16g}\n'
         for row in eligible
     ).encode()
-    transition_count = sum(
-        count for regime, count in regime_counts.items() if "transition" in regime
-    )
+    regimes = dict(sorted(regime_counts.items()))
+    first, last = (eligible[0], eligible[-1]) if eligible else ({}, {})
+    if availability_by_date is not None:
+        definition = (
+            "Five squared daily log returns using ALFRED DHHNGSP Initial Release Only values: "
+            "the Thursday WNGSR release-date close is the baseline, followed by the next five weekday "
+            "observations. All six realtime_start_date values must be strictly later than the WNGSR "
+            "release date; same-day date-only vintages are excluded."
+        )
+        source = "ALFRED DHHNGSP Observations, Initial Release Only; EIA-sourced daily Henry Hub spot price"
+    else:
+        definition = (
+            "Five squared log changes in the EIA Henry Hub daily spot-price series, using the Thursday "
+            "release-date observation as baseline and the next five weekday observations. EIA Appendix A "
+            "identifies daily closing spot prices from Refinitiv; exact assessment cutoff, date-label "
+            "convention and historical revision policy remain unverified."
+        )
+        source = "EIA daily Henry Hub spot series; Refinitiv source per EIA definitions"
     return {
         "complete_forecast_window_count": len(eligible),
-        "sample_regime_counts": dict(sorted(regime_counts.items())),
-        "transition_window_count": transition_count,
-        "first_week_ending": eligible[0]["week_ending"],
-        "last_week_ending": eligible[-1]["week_ending"],
-        "first_release_date": eligible[0]["release_date"],
-        "last_release_date": eligible[-1]["release_date"],
-        "target_first_session": eligible[0]["target_first_session"],
-        "target_last_session": eligible[-1]["target_last_session"],
-        "target_horizon_trading_sessions": 5,
-        "target_return_count": 5,
-        "target_definition": (
-            "Sum of five squared log changes in the EIA Henry Hub daily spot-price series. "
-            "Use the Thursday release-date observation as a baseline, then the next five weekday "
-            "spot observations (Friday through the following Thursday). EIA Natural Gas Monthly "
-            "Appendix A identifies the series as an average of daily closing spot prices from Refinitiv. "
-            "The exact Refinitiv assessment cutoff, date-label convention and historical revision policy "
-            "remain unverified; this remains a conservative outcome-only target requiring further confirmation."
-        ),
-        "target_price_first_date": first_price_date,
-        "target_price_last_date": last_price_date,
-        "target_source": "EIA daily Henry Hub spot series; Refinitiv source per EIA definitions",
-        "target_vintage": "CURRENT_VINTAGE_OUTCOME_ONLY",
-        "target_is_executable": False,
-        "target_assessment_time_verified": False,
+        "sample_regime_counts": regimes,
+        "transition_window_count": sum(v for k,v in regimes.items() if "transition" in k),
+        "first_week_ending": first.get("week_ending"), "last_week_ending": last.get("week_ending"),
+        "first_release_date": first.get("release_date"), "last_release_date": last.get("release_date"),
+        "target_first_session": first.get("target_first_session"), "target_last_session": last.get("target_last_session"),
+        "target_horizon_trading_sessions": 5, "target_return_count": 5,
+        "target_definition": definition,
+        "target_price_first_date": price_dates[0].isoformat(), "target_price_last_date": price_dates[-1].isoformat(),
+        "target_source": source, "target_vintage": target_vintage,
+        "target_is_executable": False, "target_assessment_time_verified": False,
         "holiday_or_special_schedule_weeks_excluded": holiday_exclusions,
         "special_schedule_weeks_excluded": special_schedule_exclusions,
         "co_released_week_rows_excluded": co_released_week_rows,
@@ -1148,6 +1180,9 @@ def build_spot_forecast_window_audit(first_release_records, spot_observations):
         "outside_target_history_rows_excluded": outside_target_history,
         "duplicate_week_rows_excluded": duplicate_weeks,
         "missing_regional_value_rows_excluded": missing_region_rows,
+        "missing_target_vintage_windows_excluded": missing_target_vintage_windows,
+        "pre_tracking_backfill_windows_excluded": pre_tracking_vintage_windows,
+        "same_day_or_pre_event_vintage_windows_excluded": pre_event_vintage_windows,
         "forecast_window_sha256": hashlib.sha256(canonical).hexdigest(),
         "holiday_policy": (
             "Exclude U.S. federal holidays, the known 2018-12-05 national day of mourning, and "
@@ -1166,7 +1201,322 @@ def html_text(raw: bytes):
     return unescape(re.sub(r"\s+", " ", plain)).strip()
 
 
-def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
+def parse_dhhngsp_initial_release_rows(payload: bytes):
+    text = payload.decode("utf-8-sig", errors="strict")
+    first = next((line for line in text.splitlines() if line.strip()), "")
+    reader = csv.DictReader(io.StringIO(text), delimiter="\t" if "\t" in first else ",")
+    if not reader.fieldnames:
+        raise ValueError("DHHNGSP initial-release file has no header")
+    normalized = {}
+    for header in reader.fieldnames:
+        key = re.sub(r"[^a-z0-9]+", "_", header.strip().lower()).strip("_")
+        if key in normalized:
+            raise ValueError(f"ambiguous duplicate normalized DHHNGSP column: {key}")
+        normalized[key] = header
+
+    def choose(names, label):
+        matches = [normalized[name] for name in names if name in normalized]
+        if len(matches) != 1:
+            raise ValueError(f"initial-release file requires exactly one {label} column; found {matches or 'none'}")
+        return matches[0]
+
+    date_key = choose(("period_start_date", "observation_date"), "observation-date")
+    value_key = choose(("dhhngsp", "value"), "DHHNGSP value")
+    realtime_key = choose(("realtime_start_date",), "realtime_start_date")
+    rows = []
+    for line, raw in enumerate(reader, start=2):
+        obs, realtime = str(raw.get(date_key, "")).strip(), str(raw.get(realtime_key, "")).strip()
+        if not obs or not realtime:
+            raise ValueError(f"missing observation or realtime date at CSV line {line}")
+        try:
+            obs_date, realtime_date = date.fromisoformat(obs), date.fromisoformat(realtime)
+        except ValueError as exc:
+            raise ValueError(f"invalid ISO date at CSV line {line}: {exc}") from exc
+        value_text = str(raw.get(value_key, "")).strip().replace(",", "")
+        if value_text in {"", ".", "NA", "N/A", "null", "NULL"}:
+            value = None
+        else:
+            try:
+                value = Decimal(value_text)
+            except InvalidOperation as exc:
+                raise ValueError(f"invalid DHHNGSP value at CSV line {line}: {value_text!r}") from exc
+            if not value.is_finite():
+                raise ValueError(f"non-finite DHHNGSP value at CSV line {line}: {value_text!r}")
+            if value <= 0:
+                raise ValueError(f"nonpositive DHHNGSP price at CSV line {line}: {value_text!r}")
+        rows.append({"observation_date": obs_date.isoformat(), "realtime_start_date": realtime_date.isoformat(), "value": value})
+    if not rows:
+        raise ValueError("DHHNGSP initial-release file contains no observations")
+    duplicates = sorted(day for day,count in Counter(r["observation_date"] for r in rows).items() if count > 1)
+    if duplicates:
+        raise ValueError(f"duplicate DHHNGSP observation dates: {duplicates[:10]}")
+    return rows, list(reader.fieldnames)
+
+
+def reconcile_dhhngsp_initial_release(rows, current_spot_observations):
+    boundary = date.fromisoformat(ALFRED_TRACKING_BOUNDARY)
+    current = {}
+    for item in current_spot_observations:
+        day = date.fromisoformat(item["date"]).isoformat()
+        if day in current:
+            raise ValueError(f"current EIA spot snapshot has duplicate date {day}")
+        value = Decimal(str(item["value"]))
+        if not value.is_finite() or value <= 0:
+            raise ValueError(f"invalid current EIA spot price on {day}")
+        current[day] = value
+    by_date = {}
+    for row in rows:
+        if row["observation_date"] in by_date:
+            raise ValueError(f"duplicate DHHNGSP observation date {row['observation_date']}")
+        by_date[row["observation_date"]] = row
+
+    expected = sorted(day for day in current if date.fromisoformat(day) >= boundary)
+    missing = sorted(set(expected) - set(by_date))
+    extra = sorted(day for day in by_date if date.fromisoformat(day) >= boundary and day not in current)
+    missing_values = sorted(row["observation_date"] for row in rows if row["value"] is None)
+    comparisons = exact = changed = 0
+    examples = []
+    for day in expected:
+        row = by_date.get(day)
+        if row is None or row["value"] is None:
+            continue
+        comparisons += 1
+        initial, latest = Decimal(str(row["value"])), current[day]
+        if initial == latest:
+            exact += 1
+        else:
+            changed += 1
+            if len(examples) < 25:
+                examples.append({
+                    "observation_date": day,
+                    "initial_release_value": str(initial),
+                    "current_snapshot_value": str(latest),
+                    "initial_minus_current": str(initial-latest),
+                })
+
+    ordered = sorted(rows, key=lambda row: row["observation_date"])
+    lags = [
+        (date.fromisoformat(row["realtime_start_date"])-date.fromisoformat(row["observation_date"])).days
+        for row in ordered
+    ]
+    non_monotone = [
+        {
+            "previous_observation_date": a["observation_date"],
+            "previous_realtime_start_date": a["realtime_start_date"],
+            "observation_date": b["observation_date"],
+            "realtime_start_date": b["realtime_start_date"],
+        }
+        for a,b in zip(ordered,ordered[1:])
+        if date.fromisoformat(b["realtime_start_date"]) < date.fromisoformat(a["realtime_start_date"])
+    ]
+    sorted_lags = sorted(lags)
+    if sorted_lags:
+        p90 = sorted_lags[max(0, math.ceil(.9*len(sorted_lags))-1)]
+        median = sorted_lags[len(sorted_lags)//2] if len(sorted_lags)%2 else (
+            sorted_lags[len(sorted_lags)//2-1]+sorted_lags[len(sorted_lags)//2]
+        )/2
+        lag_summary = {
+            "minimum_days": sorted_lags[0], "median_days": median, "p90_days": p90,
+            "maximum_days": sorted_lags[-1],
+            "negative_lag_count": sum(v<0 for v in lags),
+            "same_day_count": sum(v==0 for v in lags),
+            "positive_lag_count": sum(v>0 for v in lags),
+            "lag_day_counts": dict(sorted(Counter(lags).items())),
+        }
+    else:
+        lag_summary = {"minimum_days":None,"median_days":None,"p90_days":None,"maximum_days":None,
+                       "negative_lag_count":0,"same_day_count":0,"positive_lag_count":0,"lag_day_counts":{}}
+    backfill = [r for r in rows if date.fromisoformat(r["realtime_start_date"]) <= boundary]
+    post = [r for r in rows if date.fromisoformat(r["realtime_start_date"]) > boundary]
+    obs_dates = sorted(r["observation_date"] for r in rows)
+    rt_dates = sorted(r["realtime_start_date"] for r in rows)
+    complete = not missing and not missing_values and len(by_date)==len(rows) and bool(expected)
+    return {
+        "tracking_boundary": ALFRED_TRACKING_BOUNDARY,
+        "current_snapshot_observation_count_after_boundary": len(expected),
+        "initial_release_row_count": len(rows),
+        "initial_release_rows_after_boundary": len(post),
+        "initial_release_backfill_rows_on_or_before_boundary": len(backfill),
+        "observation_date_range": {"first":obs_dates[0] if obs_dates else None,"last":obs_dates[-1] if obs_dates else None},
+        "realtime_start_date_range": {"first":rt_dates[0] if rt_dates else None,"last":rt_dates[-1] if rt_dates else None},
+        "current_snapshot_dates_compared": comparisons,
+        "exact_value_matches": exact,
+        "changed_value_count": changed,
+        "changed_value_examples": examples,
+        "missing_current_snapshot_dates": missing[:50],
+        "missing_current_snapshot_date_count": len(missing),
+        "extra_initial_release_dates_not_in_current_snapshot": extra[:50],
+        "extra_initial_release_date_count": len(extra),
+        "missing_value_dates": missing_values[:50],
+        "missing_value_count": len(missing_values),
+        "duplicate_observation_date_count": 0,
+        "invalid_row_count": 0,
+        "release_lag_distribution_days": lag_summary,
+        "non_monotone_realtime_start_sequence_count": len(non_monotone),
+        "non_monotone_realtime_start_sequence_examples": non_monotone[:25],
+        "complete_current_snapshot_date_coverage": complete,
+        "value_policy": "Initial-release values remain the target; current EIA values are comparison-only and never overwrite them.",
+    }
+
+
+def _alfred_page_summary(response):
+    headers = {str(k).lower():str(v) for k,v in response.headers.items()}
+    return {
+        "http_status": response.status, "content_type": headers.get("content-type"),
+        "last_modified": headers.get("last-modified"), "final_url": response.final_url,
+        "bytes": len(response.body), "sha256": hashlib.sha256(response.body).hexdigest(),
+    }
+
+
+def _alfred_page_contains_date(payload, iso_date):
+    parsed = date.fromisoformat(iso_date)
+    body = payload.decode("utf-8", errors="replace").lower()
+    return any(s.lower() in body for s in (
+        iso_date, f"{parsed.strftime('%b')} {parsed.day}, {parsed.year}",
+        f"{parsed.strftime('%B')} {parsed.day}, {parsed.year}",
+    ))
+
+
+def _set_alfred_observation_range(params, start_date, end_date):
+    starts, ends = [], []
+    for name in list(params):
+        key = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
+        if key in {"observation_start","observationstart","cosd","start_date"} or key.endswith("obs_start_date"):
+            params[name]=start_date; starts.append(name)
+        elif key in {"observation_end","observationend","coed","end_date"} or key.endswith("obs_end_date"):
+            params[name]=end_date; ends.append(name)
+    if not starts or not ends:
+        raise ValueError("ALFRED form lacks identifiable observation start/end parameters")
+    return starts, ends
+
+
+def run_dhhngsp_alfred_preflight(*, first_release_records, current_spot_observations,
+                                  download_output_path, as_of_date, fetcher=fetch_alfred_request):
+    result = {
+        "execution_status":"ERROR", "target_vintage_status":"NOT_ACCEPTED", "series_id":"DHHNGSP",
+        "tracking_boundary":ALFRED_TRACKING_BOUNDARY, "source_urls":ALFRED_URLS, "errors":[],
+        "limitations":[
+            "ALFRED realtime_start_date is date-only and does not prove intraday availability relative to the 10:30 a.m. ET WNGSR release.",
+            "ALFRED release dates may be original-source, data-provider or first-FRED-availability dates; exact Refinitiv assessment timing remains unverified.",
+            "Overall EIA source acceptance remains NOT_ACCEPTED even if this target passes its date-level gate.",
+        ],
+    }
+    stage = "download_form"
+    try:
+        form_response = fetcher(ALFRED_URLS["download_form"],30,None,{"Referer":ALFRED_URLS["series_page"]})
+        result["download_form_page"] = _alfred_page_summary(form_response)
+        if form_response.status!=200 or not form_response.body:
+            raise RuntimeError(f"ALFRED download form HTTP {form_response.status}")
+        form = parse_alfred_download_form(form_response.body,form_response.final_url or ALFRED_URLS["download_form"])
+
+        stage = "series_and_release_metadata"
+        series_response = fetcher(ALFRED_URLS["series_page"],30,None,{"Referer":ALFRED_URLS["download_form"]})
+        release_response = fetcher(ALFRED_URLS["release_page"],30,None,{"Referer":ALFRED_URLS["series_page"]})
+        result["series_page"] = _alfred_page_summary(series_response)
+        result["release_page"] = _alfred_page_summary(release_response)
+        if series_response.status!=200 or not series_response.body: raise RuntimeError(f"DHHNGSP series page HTTP {series_response.status}")
+        if release_response.status!=200 or not release_response.body: raise RuntimeError(f"ALFRED release page HTTP {release_response.status}")
+        st, rt = html_text(series_response.body).lower(), html_text(release_response.body).lower()
+        metadata = {
+            "series_id_present":"dhhngsp" in series_response.body.decode("utf-8",errors="replace").lower(),
+            "daily_frequency_present":"daily" in st,
+            "dollars_per_million_btu_units_present":("dollars per million btu" in st or "dollars per million british thermal units" in st or "$/mmbtu" in st),
+            "series_first_date_2014_12_10_present":_alfred_page_contains_date(series_response.body,ALFRED_SERIES_FIRST_DATE),
+            "release_first_date_2014_12_17_present":_alfred_page_contains_date(release_response.body,ALFRED_TRACKING_BOUNDARY),
+            "release_title_present":"natural gas spot and futures prices" in rt,
+        }
+        result["metadata_checks"]=metadata
+        result["series_metadata_date_tokens"]=sorted(set(re.findall(r"\b\d{4}-\d{2}-\d{2}\b",series_response.body.decode("utf-8",errors="replace"))))
+        result["release_metadata_date_tokens"]=sorted(set(re.findall(r"\b\d{4}-\d{2}-\d{2}\b",release_response.body.decode("utf-8",errors="replace"))))
+
+        stage = "download_request"
+        params = dict(form["params"])
+        starts, ends = _set_alfred_observation_range(params,ALFRED_SERIES_FIRST_DATE,as_of_date.isoformat())
+        vintages = eligible_alfred_vintage_dates(form["available_vintage_dates"],as_of_date)
+        vintage_hash = hashlib.sha256("\n".join(vintages).encode()).hexdigest()
+        params["form[selected_vintage_dates][]"]=vintages
+        params.setdefault("form[entered_vintage_dates]","")
+        result["download_request"]={
+            "method":form["method"],"action_path":urlsplit(form["action"]).path,
+            "action_query_parameter_names":sorted(k for k,_ in parse_qsl(urlsplit(form["action"]).query,keep_blank_values=True)),
+            "parameter_names":sorted(params),"observation_start_parameter_names":starts,
+            "observation_end_parameter_names":ends,"observation_start":ALFRED_SERIES_FIRST_DATE,
+            "observation_end":as_of_date.isoformat(),"available_vintage_date_count":len(form["available_vintage_dates"]),
+            "selected_vintage_date_count":len(vintages),"selected_vintage_date_first":vintages[0],
+            "selected_vintage_date_last":vintages[-1],"selected_vintage_dates_sha256":vintage_hash,
+            "form_structure":form["form_structure"],
+        }
+        if form["method"]=="GET":
+            parts=urlsplit(form["action"])
+            query=list(parse_qsl(parts.query,keep_blank_values=True))+list(params.items())
+            url=urlunsplit((parts.scheme,parts.netloc,parts.path,urlencode(query,doseq=True),parts.fragment))
+            download_response=fetcher(url,90,None,{"Referer":ALFRED_URLS["download_form"],"Accept":"application/zip, application/octet-stream, */*"})
+        elif form["method"]=="POST":
+            download_response=fetcher(form["action"],90,urlencode(params,doseq=True).encode(),{
+                "Referer":ALFRED_URLS["download_form"],"Origin":"https://alfred.stlouisfed.org",
+                "Accept":"application/zip, application/octet-stream, */*",
+                "Content-Type":"application/x-www-form-urlencoded",
+            })
+        else:
+            raise ValueError(f"unsupported ALFRED form method: {form['method']}")
+        result["download_response"]=summarize_alfred_download_response(download_response)
+        if download_response.status!=200 or not download_response.body:
+            raise RuntimeError(f"ALFRED DHHNGSP download HTTP {download_response.status}; bytes={len(download_response.body)}")
+        if len(download_response.body)>ALFRED_MAX_DOWNLOAD_BYTES:
+            raise ValueError(f"ALFRED ZIP exceeds {ALFRED_MAX_DOWNLOAD_BYTES} byte bound")
+        if not result["download_response"].get("is_zip"):
+            raise ValueError("ALFRED DHHNGSP response is not a ZIP archive")
+        # Preserve the exact ZIP before parsing; the workflow uploads it but never commits it.
+        path=Path(download_output_path); path.parent.mkdir(parents=True,exist_ok=True); path.write_bytes(download_response.body)
+
+        stage = "archive_and_csv_parse"
+        data_payload, readme_payload, members = parse_alfred_download(download_response.body)
+        rows, headers = parse_dhhngsp_initial_release_rows(data_payload)
+        reconciliation = reconcile_dhhngsp_initial_release(rows,current_spot_observations)
+        availability={r["observation_date"]:r["realtime_start_date"] for r in rows}
+        target_prices=[{"date":r["observation_date"],"value":r["value"]} for r in rows if r["value"] is not None]
+        target=build_spot_forecast_window_audit(
+            first_release_records,target_prices,availability_by_date=availability,
+            tracking_boundary=ALFRED_TRACKING_BOUNDARY,
+            target_vintage="ALFRED_INITIAL_RELEASE_ONLY_DATE_LEVEL",allow_empty=True,
+        )
+        complete=(reconciliation["complete_current_snapshot_date_coverage"]
+                  and reconciliation["missing_value_count"]==0
+                  and target["missing_target_vintage_windows_excluded"]==0)
+        provisional=(all(metadata.values()) and complete and target["complete_forecast_window_count"]>=200)
+        result.update({
+            "execution_status":"COMPLETED",
+            "download":{
+                "http_status":download_response.status,
+                "content_type":next((v for k,v in download_response.headers.items() if k.lower()=="content-type"),None),
+                "final_url":download_response.final_url,"bytes":len(download_response.body),
+                "sha256":hashlib.sha256(download_response.body).hexdigest(),"archive_members":members,
+                "data_file_sha256":hashlib.sha256(data_payload).hexdigest(),
+                "readme_sha256":hashlib.sha256(readme_payload).hexdigest() if readme_payload else None,
+                "artifact_path":str(path),
+            },
+            "csv":{"headers":headers,"row_count":len(rows),
+                   "observation_date_range":reconciliation["observation_date_range"],
+                   "realtime_start_date_range":reconciliation["realtime_start_date_range"]},
+            "reconciliation":reconciliation,"target_window_audit":target,
+            "target_vintage_status":"PROVISIONAL_DATE_LEVEL" if provisional else "NOT_ACCEPTED",
+            "acceptance_checks":{
+                "series_and_release_metadata_verified":all(metadata.values()),
+                "initial_release_panel_covers_current_snapshot_dates":reconciliation["complete_current_snapshot_date_coverage"],
+                "no_missing_initial_release_values":reconciliation["missing_value_count"]==0,
+                "at_least_200_strict_post_event_five_return_windows":target["complete_forecast_window_count"]>=200,
+                "no_missing_vintage_dates_in_accepted_target_windows":target["missing_target_vintage_windows_excluded"]==0,
+            },
+        })
+    except Exception as exc:
+        result["execution_status"]="ERROR"
+        result["failed_stage"]=stage
+        result["errors"].append(f"{type(exc).__name__}: {exc}")
+    return result
+
+
+def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None, *,
+                  alfred_fetcher=fetch_alfred_request, alfred_download_output_path=None):
     now = retrieved_at or datetime.now(timezone.utc)
     result = {
         "source_screen_id": SOURCE_SCREEN_ID,
@@ -1236,6 +1586,16 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
         "historical_calendar_fully_reconstructed": False,
     }
     result["spot_target"] = build_spot_forecast_window_audit(first_release["records"], spot_prices["observations"])
+
+    result["alfred_initial_release_target"] = run_dhhngsp_alfred_preflight(
+        first_release_records=first_release["records"],
+        current_spot_observations=spot_prices["observations"],
+        download_output_path=alfred_download_output_path or "alfred-dhhngsp-initial-release.zip",
+        as_of_date=now.astimezone(timezone.utc).date(),
+        fetcher=alfred_fetcher,
+    )
+    if result["alfred_initial_release_target"]["execution_status"] != "COMPLETED":
+        result["execution_status"] = "ERROR"
     contract_pages = {}
     contract_observations = {}
     for contract in (1, 2, 3):
@@ -1311,6 +1671,8 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
         "futures_target_timing_documented": result["documentation_checks"]["futures_close_time_documented"] and result["documentation_checks"]["futures_history_end_date_disclosed"] and result["documentation_checks"]["contract1_expiry_rule_documented"] and result["documentation_checks"]["successive_contract_months_documented"],
         "futures_target_cutoff_matches_documentation": result["futures_target"]["constant_maturity"].get("last_date") == FUTURES_HISTORY_LAST_DATE,
         "vintage_reconstruction_audit_completed": result["vintage_reconstruction_audit"]["revision_archive"]["row_count"] > 0 and result["vintage_reconstruction_audit"]["history"]["row_count"] > 0,
+        "alfred_dhhngsp_initial_release_preflight_completed": result["alfred_initial_release_target"]["execution_status"] == "COMPLETED",
+        "alfred_dhhngsp_target_vintage_provisional": result["alfred_initial_release_target"].get("target_vintage_status") == "PROVISIONAL_DATE_LEVEL",
     }
     result["acceptance_checks"] = checks
     result["source_acceptance"] = "NOT_ACCEPTED"
@@ -1321,6 +1683,7 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
         "Historical WNGSR release dates are still approximated from the regular Thursday schedule. The October 19, 2023 EIA notice documents a delay from November 9 to November 16 and two weeks of statistics published together; the inferred week-ending November 3 and November 10 rows are excluded, along with adjacent windows. The federal-holiday and known-special-date filter remains conservative and does not reconstruct every historical weather or preapproved exception.",
         "The official NYMEX comparison target is a synthetic 45-calendar-day constant-maturity interpolation, is not directly executable, and ends 2024-04-05. It produces only a shorter historical cross-check and is not the primary target.",
         "The economic novelty screen remains preliminary and must establish incremental information beyond national storage surprise, seasonality and recent Henry Hub spot volatility.",
+        "The DHHNGSP ALFRED target is a separate date-level gate. A provisional target-vintage result would not resolve the Refinitiv intraday cutoff, full WNGSR release calendar, transition sensitivity or incremental novelty; overall source acceptance remains NOT_ACCEPTED.",
     ]
     return result
 
@@ -1336,6 +1699,7 @@ def main(argv=None):
     parser.add_argument("--source-comment-id", required=True)
     parser.add_argument("--source-control-pr", required=True)
     parser.add_argument("--source-actor", required=True)
+    parser.add_argument("--alfred-download-output", required=True)
     args = parser.parse_args(argv)
     provenance = {
         "source_sha": args.source_sha,
@@ -1348,7 +1712,7 @@ def main(argv=None):
             raise ValueError("source SHA must be a full lowercase 40-character commit")
         if not args.source_comment_id.isdigit() or args.source_control_pr != "15" or args.source_actor != "takenthatusernameis-collab":
             raise ValueError("dispatch provenance does not match the authorized control PR contract")
-        result = run_preflight(provenance=provenance)
+        result = run_preflight(provenance=provenance, alfred_download_output_path=args.alfred_download_output)
     except Exception as exc:
         result = {
             "source_screen_id": SOURCE_SCREEN_ID,
@@ -1369,6 +1733,7 @@ def main(argv=None):
         "spot_price_reference": result.get("spot_price_reference"),
         "first_release_panel": result.get("first_release_panel"),
         "spot_target": result.get("spot_target"),
+        "alfred_initial_release_target": result.get("alfred_initial_release_target"),
         "futures_target": {key: value for key, value in result.get("futures_target", {}).items() if key != "contract_pages"},
         "acceptance_checks": result.get("acceptance_checks"),
         "error": result.get("error"),

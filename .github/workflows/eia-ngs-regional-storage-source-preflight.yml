@@ -29,6 +29,9 @@ concurrency:
 
 jobs:
   preflight:
+    outputs:
+      execution_status: ${{ steps.export-status.outputs.execution_status }}
+      manifest_present: ${{ steps.export-status.outputs.manifest_present }}
     if: >-
       inputs.source_control_pr == '15' &&
       inputs.source_actor == 'takenthatusernameis-collab' &&
@@ -80,6 +83,7 @@ jobs:
           set -euo pipefail
           python -m research.eia_ngs_source_preflight \
             --output "$RUNNER_TEMP/preflight.json" \
+            --alfred-download-output "$RUNNER_TEMP/alfred-dhhngsp-initial-release.zip" \
             --source-sha "$SOURCE_SHA" \
             --source-comment-id "$SOURCE_COMMENT_ID" \
             --source-control-pr "$SOURCE_CONTROL_PR" \
@@ -92,18 +96,41 @@ jobs:
               raise SystemExit("Source preflight did not complete successfully.")
           print("Source acceptance:", result.get("source_acceptance"))
           PY
-      - name: Upload source-preflight manifest
+      - name: Export execution status and manifest presence
+        id: export-status
+        if: always()
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          path = Path(os.environ["RUNNER_TEMP"]) / "preflight.json"
+          status = "ERROR"
+          present = path.is_file()
+          if present:
+              try:
+                  status = json.loads(path.read_text(encoding="utf-8")).get("execution_status", "ERROR")
+              except Exception:
+                  status = "ERROR"
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as handle:
+              handle.write(f"execution_status={status}\\n")
+              handle.write(f"manifest_present={'true' if present else 'false'}\\n")
+          print(f"EIA_NGS_EXECUTION_STATUS={status} MANIFEST_PRESENT={present}")
+          PY
+      - name: Upload source-preflight manifest and ALFRED ZIP
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: eia-ngs-regional-storage-source-preflight-${{ github.run_id }}
-          path: ${{ runner.temp }}/preflight.json
+          path: |
+            ${{ runner.temp }}/preflight.json
+            ${{ runner.temp }}/alfred-dhhngsp-initial-release.zip
           if-no-files-found: warn
           retention-days: 30
 
   persist-evidence:
     needs: preflight
-    if: needs.preflight.result == 'success'
+    if: always() && needs.preflight.outputs.manifest_present == 'true'
     runs-on: ubuntu-22.04
     timeout-minutes: 5
     permissions:

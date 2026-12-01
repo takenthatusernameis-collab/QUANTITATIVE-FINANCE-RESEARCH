@@ -1,4 +1,11 @@
+import io
+import math
+import tempfile
 import unittest
+import zipfile
+from decimal import Decimal
+from types import SimpleNamespace
+from urllib.parse import parse_qs
 from datetime import date, timedelta
 from pathlib import Path
 from unittest.mock import patch
@@ -7,6 +14,161 @@ from research import eia_ngs_source_preflight as eia
 
 
 class EIANaturalGasSourcePreflightTests(unittest.TestCase):
+
+    def _alfred_target_fixture(self):
+        regional={"east":100.0,"midwest":200.0,"mountain":50.0,"pacific":40.0,"south_central":150.0}
+        weeks=[{"date":"2015-11-27","values":regional}]
+        dates=["2015-12-03","2015-12-04","2015-12-07","2015-12-08","2015-12-09","2015-12-10"]
+        prices=[{"date":d,"value":3.0+i*0.1} for i,d in enumerate(dates)]
+        availability=dict(zip(dates,["2015-12-04","2015-12-07","2015-12-08","2015-12-09","2015-12-10","2015-12-11"]))
+        return weeks,dates,prices,availability
+
+    def test_dhhngsp_parser_accepts_both_date_and_value_aliases(self):
+        for dcol in ("period_start_date","observation_date"):
+            for vcol in ("DHHNGSP","value"):
+                payload=f"{dcol},{vcol},realtime_start_date\n2015-12-03,3.10,2015-12-04\n".encode()
+                rows,headers=eia.parse_dhhngsp_initial_release_rows(payload)
+                self.assertIn(dcol,headers)
+                self.assertEqual(rows[0]["value"],Decimal("3.10"))
+                self.assertEqual(rows[0]["observation_date"],"2015-12-03")
+
+    def test_dhhngsp_parser_rejects_missing_or_ambiguous_columns(self):
+        with self.assertRaisesRegex(ValueError,"observation-date"):
+            eia.parse_dhhngsp_initial_release_rows(b"date,value,realtime_start_date\n2015-12-03,3.1,2015-12-04\n")
+        with self.assertRaisesRegex(ValueError,"exactly one observation-date"):
+            eia.parse_dhhngsp_initial_release_rows(b"period_start_date,observation_date,DHHNGSP,realtime_start_date\n2015-12-03,2015-12-03,3.1,2015-12-04\n")
+        with self.assertRaisesRegex(ValueError,"exactly one DHHNGSP value"):
+            eia.parse_dhhngsp_initial_release_rows(b"observation_date,DHHNGSP,value,realtime_start_date\n2015-12-03,3.1,3.1,2015-12-04\n")
+
+    def test_dhhngsp_parser_rejects_invalid_dates_nonfinite_values_and_duplicates(self):
+        cases=[
+            (b"observation_date,DHHNGSP,realtime_start_date\nnot-a-date,3.1,2015-12-04\n","invalid ISO date"),
+            (b"observation_date,DHHNGSP,realtime_start_date\n2015-12-03,NaN,2015-12-04\n","non-finite"),
+            (b"observation_date,DHHNGSP,realtime_start_date\n2015-12-03,3.1,2015-12-04\n2015-12-03,3.2,2015-12-05\n","duplicate"),
+        ]
+        for payload,message in cases:
+            with self.subTest(message=message):
+                with self.assertRaisesRegex(ValueError,message):
+                    eia.parse_dhhngsp_initial_release_rows(payload)
+
+    def test_dhhngsp_reconciliation_reports_revision_differences_and_tracking_backfill(self):
+        rows=[
+            {"observation_date":"2014-12-10","realtime_start_date":"2014-12-16","value":Decimal("3.00")},
+            {"observation_date":"2014-12-17","realtime_start_date":"2014-12-17","value":Decimal("3.10")},
+            {"observation_date":"2014-12-18","realtime_start_date":"2014-12-19","value":Decimal("3.20")},
+        ]
+        current=[{"date":"2014-12-17","value":3.10},{"date":"2014-12-18","value":3.25}]
+        result=eia.reconcile_dhhngsp_initial_release(rows,current)
+        self.assertEqual(result["initial_release_backfill_rows_on_or_before_boundary"],2)
+        self.assertEqual(result["exact_value_matches"],1)
+        self.assertEqual(result["changed_value_count"],1)
+        self.assertEqual(result["missing_current_snapshot_date_count"],0)
+        self.assertEqual(result["release_lag_distribution_days"]["same_day_count"],1)
+        self.assertTrue(result["complete_current_snapshot_date_coverage"])
+        self.assertEqual(rows[2]["value"],Decimal("3.20"))
+
+    def test_dhhngsp_reconciliation_reports_missing_values_dates_and_nonmonotone_vintages(self):
+        rows=[
+            {"observation_date":"2014-12-17","realtime_start_date":"2014-12-18","value":None},
+            {"observation_date":"2014-12-19","realtime_start_date":"2014-12-19","value":Decimal("3.20")},
+            {"observation_date":"2014-12-22","realtime_start_date":"2014-12-18","value":Decimal("3.30")},
+        ]
+        current=[{"date":"2014-12-17","value":3.10},{"date":"2014-12-18","value":3.15},
+                 {"date":"2014-12-19","value":3.20},{"date":"2014-12-22","value":3.30}]
+        result=eia.reconcile_dhhngsp_initial_release(rows,current)
+        self.assertEqual(result["missing_current_snapshot_date_count"],1)
+        self.assertEqual(result["missing_value_count"],1)
+        self.assertEqual(result["non_monotone_realtime_start_sequence_count"],1)
+        self.assertFalse(result["complete_current_snapshot_date_coverage"])
+
+    def test_initial_release_target_requires_six_post_event_vintages_and_exactly_five_returns(self):
+        weeks,dates,prices,availability=self._alfred_target_fixture()
+        result=eia.build_spot_forecast_window_audit(
+            weeks,prices,availability_by_date=availability,tracking_boundary=eia.ALFRED_TRACKING_BOUNDARY,
+            target_vintage="ALFRED_INITIAL_RELEASE_ONLY_DATE_LEVEL")
+        self.assertEqual(result["complete_forecast_window_count"],1)
+        self.assertEqual(result["target_return_count"],5)
+        self.assertEqual(result["sample_rows"][0]["initial_release_dates"],list(availability.values()))
+        expected=sum(math.log(prices[i+1]["value"]/prices[i]["value"])**2 for i in range(5))
+        self.assertAlmostEqual(result["sample_rows"][0]["realized_variance"],expected)
+
+    def test_initial_release_target_excludes_same_day_vintage(self):
+        weeks,dates,prices,availability=self._alfred_target_fixture()
+        availability[dates[0]]="2015-12-03"
+        result=eia.build_spot_forecast_window_audit(
+            weeks,prices,availability_by_date=availability,tracking_boundary=eia.ALFRED_TRACKING_BOUNDARY,
+            target_vintage="ALFRED_INITIAL_RELEASE_ONLY_DATE_LEVEL",allow_empty=True)
+        self.assertEqual(result["complete_forecast_window_count"],0)
+        self.assertEqual(result["same_day_or_pre_event_vintage_windows_excluded"],1)
+
+    def test_initial_release_target_excludes_tracking_boundary_backfill(self):
+        weeks,dates,prices,availability=self._alfred_target_fixture()
+        availability[dates[1]]="2014-12-17"
+        result=eia.build_spot_forecast_window_audit(
+            weeks,prices,availability_by_date=availability,tracking_boundary=eia.ALFRED_TRACKING_BOUNDARY,
+            target_vintage="ALFRED_INITIAL_RELEASE_ONLY_DATE_LEVEL",allow_empty=True)
+        self.assertEqual(result["complete_forecast_window_count"],0)
+        self.assertEqual(result["pre_tracking_backfill_windows_excluded"],1)
+
+    def test_initial_release_target_excludes_missing_daily_observation(self):
+        weeks,dates,prices,availability=self._alfred_target_fixture()
+        incomplete=[item for item in prices if item["date"]!=dates[2]]
+        result=eia.build_spot_forecast_window_audit(
+            weeks,incomplete,availability_by_date=availability,tracking_boundary=eia.ALFRED_TRACKING_BOUNDARY,
+            target_vintage="ALFRED_INITIAL_RELEASE_ONLY_DATE_LEVEL",allow_empty=True)
+        self.assertEqual(result["complete_forecast_window_count"],0)
+        self.assertEqual(result["missing_or_incomplete_spot_target_windows_excluded"],1)
+
+    def test_dhhngsp_preflight_selects_all_vintages_and_saves_zip_before_parse(self):
+        from datetime import date
+        from research import eia_ngs_source_preflight as module
+        weeks,dates,prices,availability=self._alfred_target_fixture()
+        csv_payload=("period_start_date,DHHNGSP,realtime_start_date\n"+"".join(
+            f'{d},{p["value"]:.2f},{availability[d]}\n' for d,p in zip(dates,prices))).encode()
+        archive=io.BytesIO()
+        with zipfile.ZipFile(archive,"w",zipfile.ZIP_DEFLATED) as z:
+            z.writestr("README.txt","DHHNGSP initial release only")
+            z.writestr("DHHNGSP.csv",csv_payload)
+        zip_bytes=archive.getvalue()
+        options="".join(f'<option value="{v}">{v}</option>' for v in sorted(set(availability.values())))
+        form=f"""<html><body><form name="form" action="/series/downloaddata?seid=DHHNGSP" method="post">
+        <input type="text" name="form[obs_start_date]" value=""><input type="text" name="form[obs_end_date]" value="">
+        <select name="form[selected_vintage_dates][]">{options}</select>
+        <input type="text" name="form[entered_vintage_dates]" value="">
+        <select name="form[file_type]"><option value="rtp">Observations by Real-Time Period</option><option value="initial">Observations, Initial Release Only</option></select>
+        <select name="form[file_format]"><option value="xls">Excel</option><option value="csv">Zipped CSV</option></select>
+        <button type="submit" name="commit" value="Download data">Download data</button></form></body></html>""".encode()
+        series=b"<html><body>DHHNGSP Daily Dollars per Million BTU 2014-12-10 2026-11-25</body></html>"
+        release=b"<html><body>Natural Gas Spot and Futures Prices (NYMEX) 2014-12-17 2026-11-25</body></html>"
+        calls=[]
+        def resp(body,ctype,url):
+            return SimpleNamespace(body=body,status=200,headers={"Content-Type":ctype},final_url=url)
+        def fake(url,timeout,data=None,headers=None):
+            calls.append((url,data))
+            if url==module.ALFRED_URLS["download_form"]: return resp(form,"text/html",url)
+            if url==module.ALFRED_URLS["series_page"]: return resp(series,"text/html",url)
+            if url==module.ALFRED_URLS["release_page"]: return resp(release,"text/html",url)
+            if data is not None: return resp(zip_bytes,"application/zip",url)
+            raise AssertionError(url)
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/"dhhngsp.zip"
+            parser=module.parse_dhhngsp_initial_release_rows
+            def check_saved(payload):
+                self.assertTrue(path.exists() and zipfile.is_zipfile(path))
+                return parser(payload)
+            with patch.object(module,"parse_dhhngsp_initial_release_rows",side_effect=check_saved):
+                result=module.run_dhhngsp_alfred_preflight(
+                    first_release_records=weeks,current_spot_observations=prices,
+                    download_output_path=path,as_of_date=date(2015,12,11),fetcher=fake)
+            self.assertEqual(result["execution_status"],"COMPLETED")
+            self.assertEqual(result["csv"]["row_count"],6)
+            self.assertEqual(result["target_window_audit"]["complete_forecast_window_count"],1)
+            self.assertEqual(result["target_vintage_status"],"NOT_ACCEPTED")
+            submitted=parse_qs(next(data for _,data in calls if data is not None).decode())
+            self.assertEqual(submitted["form[obs_start_date]"],[eia.ALFRED_SERIES_FIRST_DATE])
+            self.assertEqual(submitted["form[obs_end_date]"],["2015-12-11"])
+            self.assertEqual(submitted["form[selected_vintage_dates][]"],sorted(set(availability.values())))
+
     def test_wngsr_csv_extracts_release_timestamp_week_end_and_regions(self):
         raw = (
             '"Energy Information Administration"\n'
