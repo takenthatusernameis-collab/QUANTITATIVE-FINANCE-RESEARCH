@@ -11,6 +11,7 @@ from research.dol_state_iur_source_preflight import (
     release_date_from_pdf_url,
     parse_year_selector_options,
     build_archive_inventory_summary,
+    extract_release_metadata_from_first_page,
 )
 
 
@@ -176,6 +177,22 @@ class DOLStateIURSourcePreflightTests(unittest.TestCase):
             extract_archive_year_tokens("var first = 2015; var last = 2026; var again = 2015;"),
             [2015, 2026],
         )
+
+    def test_first_page_release_metadata_corrects_a_misnamed_archive_path(self):
+        text = (
+            "TRANSMISSION OF MATERIALS IN THIS RELEASE IS EMBARGOED UNTIL "
+            "8:30 A.M. (Eastern) Thursday, January 3, 2019"
+        )
+        result = extract_release_metadata_from_first_page(text)
+        self.assertEqual(result["release_date"], "2019-01-03")
+        self.assertEqual(result["release_weekday"], "Thursday")
+        self.assertTrue(result["release_time_verified"])
+        self.assertTrue(result["weekday_matches_date"])
+
+    def test_first_page_release_metadata_rejects_missing_timestamp(self):
+        result = extract_release_metadata_from_first_page("Thursday, January 3, 2019")
+        self.assertEqual(result["release_date"], "2019-01-03")
+        self.assertFalse(result["release_time_verified"])
 
     def test_release_date_is_parsed_only_from_consistent_pdf_paths(self):
         self.assertEqual(

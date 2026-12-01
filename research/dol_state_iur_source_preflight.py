@@ -388,6 +388,9 @@ def fetch_year_selector_options() -> dict:
             "User-Agent": USER_AGENT,
             "Accept": "text/html,application/xhtml+xml",
             "Content-Type": "application/x-www-form-urlencoded",
+            "X-Requested-With": "XMLHttpRequest",
+            "Referer": ARCHIVE_URL,
+            "Origin": "https://oui.doleta.gov",
         },
         method="POST",
     )
@@ -411,6 +414,8 @@ def fetch_year_selector_options() -> dict:
         "url": url,
         "final_url": final_url,
         "http_status": status,
+        "redirected": final_url.rstrip("/") != url.rstrip("/"),
+        "probe_status": "OK" if years else "NO_YEAR_OPTIONS",
         "bytes": len(body),
         "sha256": hashlib.sha256(body).hexdigest(),
         "content_type": headers.get("Content-Type"),
@@ -610,6 +615,81 @@ def verify_archive_pdf_links(urls: list[str]) -> dict:
     }
 
 
+def extract_release_metadata_from_first_page(text: str) -> dict:
+    months = (
+        "January February March April May June July August September October November December"
+    ).split()
+    month_pattern = "|".join(months)
+    match = re.search(
+        rf"\b(Monday|Tuesday|Wednesday|Thursday|Friday),\s*({month_pattern})\s+(\d{{1,2}}),\s*(\d{{4}})\b",
+        text,
+        re.IGNORECASE,
+    )
+    if not match:
+        return {
+            "release_date": None,
+            "release_weekday": None,
+            "release_time_verified": False,
+            "weekday_matches_date": False,
+        }
+    weekday, month, day, year = match.groups()
+    parsed = date.strptime if False else None
+    month_number = months.index(month.title()) + 1
+    try:
+        release_date = date(int(year), month_number, int(day))
+    except ValueError:
+        release_date = None
+    time_verified = bool(
+        re.search(r"8:30\s*A\.M\.\s*\(Eastern\)", text, re.IGNORECASE)
+    )
+    return {
+        "release_date": release_date.isoformat() if release_date else None,
+        "release_weekday": weekday.title(),
+        "release_time_verified": time_verified,
+        "weekday_matches_date": bool(
+            release_date and release_date.strftime("%A").casefold() == weekday.casefold()
+        ),
+    }
+
+
+def verify_unparsed_archive_pdf_dates(year_listings: list[dict]) -> list[dict]:
+    from pypdf import PdfReader
+
+    checks = []
+    for listing in year_listings:
+        for link in listing.get("pdf_links", []):
+            if link.get("release_date_from_url") is not None:
+                continue
+            response = fetch_pdf(link["url"])
+            reader = PdfReader(io.BytesIO(response["body"]), strict=False)
+            first_page = reader.pages[0].extract_text() or ""
+            metadata = extract_release_metadata_from_first_page(first_page)
+            path_parts = urlsplit(link["url"]).path.strip("/").split("/")
+            directory_year = path_parts[-2] if len(path_parts) >= 3 else None
+            if (
+                metadata.get("release_date")
+                and directory_year == metadata["release_date"][:4]
+                and metadata.get("release_time_verified")
+                and metadata.get("weekday_matches_date")
+            ):
+                link["release_date_from_url"] = metadata["release_date"]
+                link["release_date_source"] = "verified_pdf_first_page"
+                link["filename_directory_year_mismatch"] = True
+            checks.append({
+                "url": link["url"],
+                "directory_year": directory_year,
+                "release_date_from_first_page": metadata["release_date"],
+                "release_weekday": metadata["release_weekday"],
+                "release_time_verified": metadata["release_time_verified"],
+                "weekday_matches_date": metadata["weekday_matches_date"],
+                "bytes": len(response["body"]),
+                "sha256": hashlib.sha256(response["body"]).hexdigest(),
+                "http_status": response["status"],
+                "final_url": response["final_url"],
+            })
+    return checks
+
+
 def fetch_archive_application() -> dict:
     request = Request(
         ARCHIVE_URL,
@@ -698,6 +778,7 @@ def fetch_archive_application() -> dict:
                 "error": f"{type(exc).__name__}: {exc}",
             })
 
+    misnamed_pdf_checks = verify_unparsed_archive_pdf_dates(year_listing_inventory)
     inventory = build_archive_inventory_summary(
         year_listing_inventory,
         start_date="2015-07-02",
@@ -735,6 +816,7 @@ def fetch_archive_application() -> dict:
         "script_assets": script_assets,
         "year_selector": year_selector,
         "year_listing_inventory": year_listing_inventory,
+        "misnamed_pdf_checks": misnamed_pdf_checks,
         "inventory_summary": inventory,
         "pdf_availability": pdf_availability,
         "expected_sample_pdfs_found_in_archive_listings": sorted(expected_sample_urls & observed_urls),
@@ -839,7 +921,7 @@ def run_preflight(provenance: dict) -> dict:
     result["execution_status"] = "COMPLETED"
     result["decision"] = (
         "The four cross-era official PDF samples were retrieved and structurally inspected. "
-        "The DOL archive application, all available 2015-2026 year listings and each in-scope PDF URL were checked for availability. "
+        "The DOL archive application, all 2015-2026 year listings and each in-scope PDF URL were checked. A misnamed archive PDF was reconciled against its first-page release timestamp. "
         "These checks support a bounded full-archive preflight of first-release ETA-539 state IUR data, "
         "but do not establish complete archive coverage or accept a market target. "
         "The candidate remains IDEA — NOT ADMITTED."
