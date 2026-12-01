@@ -26,7 +26,7 @@ For the ETA-539 panel, use only the current first-published state values in the 
 
 ## Initial sample anchors
 
-The first sample workflow checks four official PDFs:
+The four cross-era PDFs remain fixed regression anchors within the full-history audit:
 
 | Release date | PDF | Initial-claims week | State-IUR week |
 |---|---|---|---|
@@ -61,9 +61,9 @@ After this reconciliation, the expected source inventory is **589 official relea
 
 ## Stop conditions
 
-- The initial four-PDF workflow is SAMPLE_ONLY; it cannot mark the source accepted.
+- The four cross-era anchors are regression checks only; source acceptance requires the full-history panel and every remaining target gate.
 - A parser/network error is execution_status=ERROR, not source non-acceptance.
-- A completed sample with incomplete history is execution_status=COMPLETED, source_acceptance=NOT_ACCEPTED.
+- A completed full-history audit may still have source_acceptance=NOT_ACCEPTED; that is a valid source-feasibility result, not a model or backtest.
 - If a full archive or target gate fails, document the exact missing dimension and close this source route by the hard deadline.
 - No model, backtest, hypothesis timebox or strategy ranking is authorized by this task.
 
@@ -71,8 +71,9 @@ After this reconciliation, the expected source inventory is **589 official relea
 
 - Exact control-PR command: /qfr-preflight-dol-state-iur-source
 - Workflow: .github/workflows/dol-state-iur-source-preflight.yml
-- Implementation: research/dol_state_iur_source_preflight.py
-- Deterministic tests: research/test_dol_state_iur_source_preflight.py
+- Archive discovery / bounded index screen: research/dol_state_iur_source_preflight.py
+- Full-history parser: research/dol_state_iur_full_history.py
+- Deterministic tests: research/test_dol_state_iur_source_preflight.py and research/test_dol_state_iur_full_history.py
 - Persisted manifest: reports/generated/dol-state-iur-full-history/<run_id>/full-history.json
 
-The workflow downloads only four bounded PDF samples in memory. It persists a metadata-only manifest with response hashes; it does not persist the raw PDFs.
+The workflow performs a bounded full-history audit of all 588 archive-index PDFs plus the verified 2019-10-17 DOL newsroom fallback (589 candidates). It downloads and parses PDFs in memory with three concurrent workers, preserves every PDF SHA-256 and release metadata, and commits the extracted 53-jurisdiction first-release panel plus a metadata-only manifest. Raw PDFs are not persisted. Seven documented 2025 shutdown non-publication weeks remain explicit gaps.
