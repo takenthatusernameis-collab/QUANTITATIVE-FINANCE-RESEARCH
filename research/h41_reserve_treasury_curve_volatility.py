@@ -7,6 +7,7 @@ import csv
 import hashlib
 import json
 import math
+import re
 import urllib.request
 import xml.etree.ElementTree as ET
 from bisect import bisect_right
@@ -107,6 +108,79 @@ def as_float(value: str | None) -> float | None:
     except ValueError:
         return None
     return result if math.isfinite(result) else None
+
+
+def validate_alfred_readme(
+    readme_text: str,
+    selected_vintages: list[str],
+    periods: list[dict],
+) -> dict:
+    text = readme_text.replace("\r\n", "\n")
+    required_phrases = [
+        "Series ID: WRESBAL",
+        "Output Format: Observations, Initial Release Only",
+        "Board of Governors of the Federal Reserve System (US)",
+        "H.4.1 Factors Affecting Reserve Balances",
+        "Weekly, Ending Wednesday",
+        "Not Seasonally Adjusted",
+        "Reserve Balances with Federal Reserve Banks",
+        "Reserve Balances With Federal Reserve Banks: Week Average",
+        "Jan 1991 to date: Federal Reserve Board, H.4.1.",
+    ]
+    missing_phrases = [phrase for phrase in required_phrases if phrase.lower() not in text.lower()]
+    latest_unit_end = max((period["end"] for period in periods), default=None)
+    unit_checks = []
+    for period in periods:
+        unit_ok = str(period["unit"]).lower() in text.lower()
+        start_ok = str(period["start"]) in text
+        end = str(period["end"])
+        end_ok = end in text or (end == latest_unit_end and "current" in text.lower())
+        unit_checks.append({
+            "unit": period["unit"],
+            "start": period["start"],
+            "end": period["end"],
+            "unit_present": unit_ok,
+            "start_present": start_ok,
+            "end_or_current_present": end_ok,
+            "accepted": unit_ok and start_ok and end_ok,
+        })
+
+    marker = "Vintage Dates Specified:"
+    parsed_vintages = []
+    if marker in text:
+        lines = text.split(marker, 1)[1].splitlines()
+        started = False
+        for line in lines:
+            token = line.strip()
+            if not token:
+                continue
+            if token and set(token) == {"-"}:
+                if not started:
+                    started = True
+                    continue
+                break
+            if started and re.fullmatch(r"\d{4}-\d{2}-\d{2}", token):
+                parsed_vintages.append(token)
+    vintage_match = parsed_vintages == selected_vintages
+    file_created_match = re.search(r"(?m)^File Created:\s*(.+)$", text)
+    checks = {
+        "required_series_release_frequency_and_notes": not missing_phrases,
+        "unit_history_matches_pinned_periods": all(item["accepted"] for item in unit_checks),
+        "full_vintage_date_list_matches_form_selection": vintage_match,
+        "file_created_timestamp_present": file_created_match is not None,
+    }
+    return {
+        "accepted": all(checks.values()),
+        "checks": checks,
+        "missing_phrases": missing_phrases,
+        "unit_period_checks": unit_checks,
+        "vintage_date_count": len(parsed_vintages),
+        "selected_vintage_count": len(selected_vintages),
+        "vintage_dates_match": vintage_match,
+        "vintage_first": parsed_vintages[0] if parsed_vintages else None,
+        "vintage_last": parsed_vintages[-1] if parsed_vintages else None,
+        "file_created_timestamp": file_created_match.group(1).strip() if file_created_match else None,
+    }
 
 
 def parse_treasury_xml(raw: bytes) -> dict[date, dict[str, float | None]]:
@@ -310,6 +384,11 @@ def download_h41_initial_release() -> tuple[list[dict], dict, dict]:
 
     rows, headers = parse_initial_release_rows(data_payload)
     counts = reconcile(rows, source_manifest, periods)
+    readme_semantics = validate_alfred_readme(
+        readme_text,
+        selected_vintages,
+        periods,
+    )
     if (
         len(rows) != H41_EXPECTED_OBSERVATIONS
         or counts.get("full_observation_and_conservative_availability_coverage") is not True
@@ -357,6 +436,7 @@ def download_h41_initial_release() -> tuple[list[dict], dict, dict]:
         "data_file_sha256": data_digest,
         "readme_sha256": readme_digest,
         "readme_hash_match": readme_hash_match,
+        "readme_semantics": readme_semantics,
         "readme_preview": readme_text[:3000],
         "zip_sha256": sha256(response.body),
         "zip_bytes": len(response.body),
@@ -698,6 +778,7 @@ def run_backtest(
         ),
         "source_acceptance_reasons": [
             "The 465-row ALFRED initial-release feature snapshot reconciled exactly to the pinned official H.4.1 crosswalk.",
+            "The ALFRED README hash differs from the earlier generated file, but its series/release/frequency/seasonal/unit metadata and complete selected-vintage list pass semantic checks; the raw README is preserved.",
             "The effective H.4.1 release date is the later of official page date and ALFRED realtime_start_date.",
             "One full Treasury observation session is skipped before the signal is treated as available.",
             "All four Treasury par-yield maturities passed the frozen coverage and freshness checks.",
@@ -822,10 +903,9 @@ def run(output_dir: Path, run_id: str, source_sha: str) -> tuple[dict, list, lis
             payload = h41_artifacts.get(key)
             if payload is not None:
                 (output_dir / filename).write_bytes(payload)
-        if not h41_info.get("readme_hash_match"):
+        if not h41_info.get("readme_semantics", {}).get("accepted"):
             raise SourceAcceptanceFailure(
-                "ALFRED README hash changed; raw README and matching initial-release data "
-                "were preserved for semantic review before source acceptance."
+                "ALFRED README semantic metadata/vintage-list checks failed; raw source files were preserved."
             )
 
         treasury_rows, treasury_info, treasury_gate = fetch_treasury_history()

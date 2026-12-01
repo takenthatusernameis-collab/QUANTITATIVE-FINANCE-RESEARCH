@@ -10,6 +10,7 @@ from research.h41_reserve_treasury_curve_volatility import (
     parse_treasury_xml,
     predict,
     split_samples,
+    validate_alfred_readme,
 )
 
 
@@ -137,6 +138,66 @@ class H41ReserveTreasuryCurveVolatilityTests(unittest.TestCase):
         prediction = predict(model, rows, "x_augmented")
         self.assertLess(float(np.max(np.abs(prediction - np.asarray([r["y"] for r in rows])))), 1e-8)
         self.assertGreater(float(model["beta"][-1]), 0.0)
+
+    def test_alfred_readme_semantics_ignore_dynamic_file_created_timestamp(self):
+        readme = """Series ID: WRESBAL
+Output Format: Observations, Initial Release Only
+File Created: 2026-11-30 6:23 PM CST
+Board of Governors of the Federal Reserve System (US)
+H.4.1 Factors Affecting Reserve Balances
+Reserve Balances with Federal Reserve Banks
+Reserve Balances With Federal Reserve Banks: Week Average
+Billions of Dollars 2020-01-01 2020-01-08
+Frequency
+Weekly, Ending Wednesday
+Seasonal Adjustment
+Not Seasonally Adjusted
+Jan 1991 to date: Federal Reserve Board, H.4.1.
+Vintage Dates Specified:
+----------
+2020-01-02
+2020-01-09
+----------
+"""
+        periods = [
+            {"unit": "billions", "start": "2020-01-01", "end": "2020-01-08", "scale_to_millions": 1000}
+        ]
+        result = validate_alfred_readme(
+            readme, ["2020-01-02", "2020-01-09"], periods
+        )
+        self.assertTrue(result["accepted"])
+        self.assertEqual(result["vintage_date_count"], 2)
+        self.assertEqual(result["file_created_timestamp"], "2026-11-30 6:23 PM CST")
+
+    def test_alfred_readme_semantics_reject_changed_vintage_list_or_output_format(self):
+        readme = """Series ID: WRESBAL
+Output Format: Observations, Current Values
+File Created: 2026-11-30 6:23 PM CST
+Board of Governors of the Federal Reserve System (US)
+H.4.1 Factors Affecting Reserve Balances
+Reserve Balances with Federal Reserve Banks
+Reserve Balances With Federal Reserve Banks: Week Average
+Billions of Dollars 2020-01-01 2020-01-08
+Frequency
+Weekly, Ending Wednesday
+Seasonal Adjustment
+Not Seasonally Adjusted
+Jan 1991 to date: Federal Reserve Board, H.4.1.
+Vintage Dates Specified:
+----------
+2020-01-02
+2020-01-16
+----------
+"""
+        periods = [
+            {"unit": "billions", "start": "2020-01-01", "end": "2020-01-08", "scale_to_millions": 1000}
+        ]
+        result = validate_alfred_readme(
+            readme, ["2020-01-02", "2020-01-09"], periods
+        )
+        self.assertFalse(result["accepted"])
+        self.assertFalse(result["checks"]["required_series_release_frequency_and_notes"])
+        self.assertFalse(result["checks"]["full_vintage_date_list_matches_form_selection"])
 
     def test_block_bootstrap_is_deterministic(self):
         values = [float((i % 9) - 4) for i in range(120)]
