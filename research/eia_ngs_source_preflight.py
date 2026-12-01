@@ -26,6 +26,7 @@ from research.h41_alfred_initial_release_preflight import (
     parse_download as parse_alfred_download,
     parse_download_form as parse_alfred_download_form,
     summarize_download_response as summarize_alfred_download_response,
+    summarize_download_form as summarize_alfred_download_form,
 )
 
 try:
@@ -1409,6 +1410,16 @@ def run_dhhngsp_alfred_preflight(*, first_release_records, current_spot_observat
         if form_response.status!=200 or not form_response.body:
             raise RuntimeError(f"ALFRED download form HTTP {form_response.status}")
         form = parse_alfred_download_form(form_response.body,form_response.final_url or ALFRED_URLS["download_form"])
+        selected_by_name = {item.get("name"): item for item in form["selected_controls"]}
+        for required_name in ("form[units]", "form[file_type]", "form[file_format]"):
+            if required_name not in selected_by_name:
+                raise ValueError(f"ALFRED form did not select required control {required_name}")
+        if "dollars per million btu" not in selected_by_name["form[units]"].get("label", "").lower():
+            raise ValueError("ALFRED DHHNGSP download must use level units: Dollars per Million BTU")
+        if "observations, initial release only" not in selected_by_name["form[file_type]"].get("label", "").lower():
+            raise ValueError("ALFRED DHHNGSP output is not Observations, Initial Release Only")
+        if "zipped csv" not in selected_by_name["form[file_format]"].get("label", "").lower():
+            raise ValueError("ALFRED DHHNGSP output is not Zipped CSV")
 
         stage = "series_and_release_metadata"
         series_response = fetcher(ALFRED_URLS["series_page"],30,None,{"Referer":ALFRED_URLS["download_form"]})
@@ -1471,6 +1482,23 @@ def run_dhhngsp_alfred_preflight(*, first_release_records, current_spot_observat
         else:
             raise ValueError(f"unsupported ALFRED form method: {form['method']}")
         result["download_response"]=summarize_alfred_download_response(download_response)
+        if not result["download_response"].get("is_zip") and download_response.body:
+            try:
+                returned_form = parse_alfred_download_form(
+                    download_response.body, download_response.final_url or form["action"]
+                )
+                result["download_response"]["returned_form_diagnostic"] = {
+                    "method": returned_form["method"],
+                    "action_path": urlsplit(returned_form["action"]).path,
+                    "parameter_names": sorted(returned_form["params"]),
+                    "selected_controls": returned_form["selected_controls"],
+                    "available_vintage_date_count": len(returned_form["available_vintage_dates"]),
+                    "form_structure": returned_form["form_structure"],
+                }
+            except Exception as diagnostic_error:
+                result["download_response"]["returned_form_diagnostic_error"] = (
+                    f"{type(diagnostic_error).__name__}: {diagnostic_error}"
+                )
         if download_response.status!=200 or not download_response.body:
             raise RuntimeError(f"ALFRED DHHNGSP download HTTP {download_response.status}; bytes={len(download_response.body)}")
         if len(download_response.body)>ALFRED_MAX_DOWNLOAD_BYTES:
