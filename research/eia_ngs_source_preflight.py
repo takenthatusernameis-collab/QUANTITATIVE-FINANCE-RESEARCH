@@ -35,6 +35,8 @@ URLS = {
     "sample_reselection_2024_html": "https://ir.eia.gov/ngs/samplechanges2024.html",
     "spot_prices_html": "https://www.eia.gov/dnav/ng/hist/rngwhhdD.htm",
     "spot_series_html": "https://www.eia.gov/dnav/ng/ng_pri_fut_s1_d.htm",
+    "spot_price_methodology_pdf": "https://www.eia.gov/naturalgas/monthly/pdf/appendix_a.pdf",
+    "eia_2023_release_delay_html": "https://www.eia.gov/pressroom/releases/press545.php",
     "futures_definitions_html": "https://www.eia.gov/dnav/ng/TblDefs/ng_pri_fut_tbldef2.asp",
     "region_transition_2015_html": "https://ir.eia.gov/ngs/faqregions.html",
     "sample_reselection_2018_html": "https://ir.eia.gov/ngs/samplechanges2018.html",
@@ -55,7 +57,16 @@ REGIONAL_FEATURE_FIELDS = ("east", "midwest", "mountain", "pacific", "south_cent
 FUTURES_CONSTANT_MATURITY_DAYS = 45
 FUTURES_HISTORY_LAST_DATE = "2024-04-05"
 FIRST_REGULAR_FIVE_REGION_WEEK_ENDING = "2015-11-13"
-SPECIAL_EIA_CLOSURES = {date(2018, 12, 5)}
+SPECIAL_EIA_SCHEDULE_DATES = {date(2018, 12, 5), date(2023, 11, 9), date(2023, 11, 16)}
+CO_RELEASED_WEEK_ENDINGS = {date(2023, 11, 3), date(2023, 11, 10)}
+EIA_SPECIAL_RELEASE_EVENTS = [{
+    "event": "2023 EIA systems-upgrade delay",
+    "original_scheduled_release_date": "2023-11-09",
+    "actual_release_date": "2023-11-16",
+    "affected_week_endings_inferred_from_friday_reporting_cadence": ["2023-11-03", "2023-11-10"],
+    "treatment": "Exclude both co-released week-ending rows and conservatively exclude adjacent event windows.",
+    "source_url": URLS["eia_2023_release_delay_html"],
+}]
 
 
 def fetch_bytes(url: str, *, max_bytes: int = MAX_BYTES):
@@ -228,7 +239,7 @@ def parse_spot_prices_html(raw: bytes, *, min_observations: int = 100):
     parsed = parse_daily_price_html(raw, label="Henry Hub spot price", min_observations=min_observations)
     parsed.pop("observations")
     parsed["target_source_note"] = (
-        "EIA daily Henry Hub spot series; retained as a reference only, not the forecasting target."
+        "EIA daily Henry Hub spot series; EIA NGM Appendix A identifies the series as an average of daily closing spot prices from Refinitiv."
     )
     return parsed
 
@@ -457,13 +468,15 @@ def build_forecast_window_audit(revision_records, futures_observations):
     duplicate_weeks = 0
     missing_region_rows = 0
     holiday_exclusions = 0
+    special_schedule_exclusions = 0
+    co_released_week_rows = 0
     missing_target_windows = 0
     outside_target_history = 0
     eligible = []
     sample_regime_counts = Counter()
     candidate_rows = 0
     start = date.fromisoformat(FIRST_REGULAR_FIVE_REGION_WEEK_ENDING)
-    special_dates = set(SPECIAL_EIA_CLOSURES)
+    special_dates = set(SPECIAL_EIA_SCHEDULE_DATES)
 
     for day_text in sorted(records_by_date):
         week_ending = date.fromisoformat(day_text)
@@ -479,6 +492,9 @@ def build_forecast_window_audit(revision_records, futures_observations):
             missing_region_rows += 1
             continue
         candidate_rows += 1
+        if week_ending in CO_RELEASED_WEEK_ENDINGS:
+            co_released_week_rows += 1
+            continue
         if week_ending.weekday() != 4:
             missing_target_windows += 1
             continue
@@ -496,8 +512,12 @@ def build_forecast_window_audit(revision_records, futures_observations):
         holiday_dates = set()
         for year in {release_date.year, next_release_date.year}:
             holiday_dates.update(us_federal_holidays(year))
-        if any(day in holiday_dates or day in special_dates for day in current_release_week + next_release_week):
+        schedule_window = current_release_week + next_release_week
+        special_hits = [day for day in schedule_window if day in special_dates]
+        if any(day in holiday_dates for day in schedule_window) or special_hits:
             holiday_exclusions += 1
+            if special_hits:
+                special_schedule_exclusions += 1
             continue
 
         target_dates = []
@@ -544,6 +564,8 @@ def build_forecast_window_audit(revision_records, futures_observations):
         "duplicate_week_rows_excluded": duplicate_weeks,
         "missing_regional_value_rows_excluded": missing_region_rows,
         "holiday_or_special_schedule_weeks_excluded": holiday_exclusions,
+        "special_schedule_weeks_excluded": special_schedule_exclusions,
+        "co_released_week_rows_excluded": co_released_week_rows,
         "missing_or_incomplete_futures_target_windows_excluded": missing_target_windows,
         "outside_target_history_rows_excluded": outside_target_history,
         "complete_forecast_window_count": len(eligible),
@@ -565,10 +587,11 @@ def build_forecast_window_audit(revision_records, futures_observations):
         "target_price_last_date": last_price_date,
         "forecast_window_sha256": hashlib.sha256(canonical).hexdigest(),
         "holiday_policy": (
-            "Conservatively exclude a forecast if a U.S. federal holiday or the known 2018-12-05 "
-            "national day of mourning occurs in its release week or the following report-release week, "
-            "or if any target session is a NYMEX settlement holiday. Require all five target sessions "
-            "and the prior Wednesday close."
+            "Conservatively exclude a forecast if a U.S. federal holiday, the known 2018-12-05 "
+            "national day of mourning, or the 2023-11-09/2023-11-16 WNGSR systems-upgrade schedule "
+            "exception occurs in its release week or the following report-release week; also exclude "
+            "the two co-released 2023 week-ending rows and any NYMEX settlement-holiday target session. "
+            "Require all five target sessions and the prior Wednesday close."
         ),
         "sample_rows": eligible[:3] + eligible[-3:] if len(eligible) > 6 else eligible,
     }
@@ -1001,12 +1024,14 @@ def build_spot_forecast_window_audit(first_release_records, spot_observations):
     duplicate_weeks = 0
     missing_region_rows = 0
     holiday_exclusions = 0
+    special_schedule_exclusions = 0
+    co_released_week_rows = 0
     missing_target_windows = 0
     outside_target_history = 0
     eligible = []
     regime_counts = Counter()
     start = date.fromisoformat(FIRST_REGULAR_FIVE_REGION_WEEK_ENDING)
-    special_dates = set(SPECIAL_EIA_CLOSURES)
+    special_dates = set(SPECIAL_EIA_SCHEDULE_DATES)
 
     for week_text in sorted(records_by_date):
         week_ending = date.fromisoformat(week_text)
@@ -1023,6 +1048,9 @@ def build_spot_forecast_window_audit(first_release_records, spot_observations):
         ):
             missing_region_rows += 1
             continue
+        if week_ending in CO_RELEASED_WEEK_ENDINGS:
+            co_released_week_rows += 1
+            continue
         if week_ending.weekday() != 4:
             missing_target_windows += 1
             continue
@@ -1037,8 +1065,12 @@ def build_spot_forecast_window_audit(first_release_records, spot_observations):
         holiday_dates = set()
         for year in {release_date.year, next_release_date.year}:
             holiday_dates.update(us_federal_holidays(year))
-        if any(day in holiday_dates or day in special_dates for day in current_release_week + next_release_week):
+        schedule_window = current_release_week + next_release_week
+        special_hits = [day for day in schedule_window if day in special_dates]
+        if any(day in holiday_dates for day in schedule_window) or special_hits:
             holiday_exclusions += 1
+            if special_hits:
+                special_schedule_exclusions += 1
             continue
 
         # Use the release-date daily spot observation as a baseline; its exact assessment clock is unverified.
@@ -1097,10 +1129,10 @@ def build_spot_forecast_window_audit(first_release_records, spot_observations):
         "target_definition": (
             "Sum of five squared log changes in the EIA Henry Hub daily spot-price series. "
             "Use the Thursday release-date observation as a baseline, then the next five weekday "
-            "spot observations (Friday through the following Thursday). EIA defines spot as a "
-            "one-time transaction for immediate delivery, but the exact Refinitiv daily assessment "
-            "cutoff is not pinned; this alignment is a conservative outcome-only hypothesis and "
-            "must be independently confirmed before admission."
+            "spot observations (Friday through the following Thursday). EIA Natural Gas Monthly "
+            "Appendix A identifies the series as an average of daily closing spot prices from Refinitiv. "
+            "The exact Refinitiv assessment cutoff, date-label convention and historical revision policy "
+            "remain unverified; this remains a conservative outcome-only target requiring further confirmation."
         ),
         "target_price_first_date": first_price_date,
         "target_price_last_date": last_price_date,
@@ -1109,15 +1141,19 @@ def build_spot_forecast_window_audit(first_release_records, spot_observations):
         "target_is_executable": False,
         "target_assessment_time_verified": False,
         "holiday_or_special_schedule_weeks_excluded": holiday_exclusions,
+        "special_schedule_weeks_excluded": special_schedule_exclusions,
+        "co_released_week_rows_excluded": co_released_week_rows,
         "missing_or_incomplete_spot_target_windows_excluded": missing_target_windows,
         "outside_target_history_rows_excluded": outside_target_history,
         "duplicate_week_rows_excluded": duplicate_weeks,
         "missing_regional_value_rows_excluded": missing_region_rows,
         "forecast_window_sha256": hashlib.sha256(canonical).hexdigest(),
         "holiday_policy": (
-            "Exclude U.S. federal holidays and the known 2018-12-05 national day of mourning in "
-            "the release week or following release week. Require the release-date baseline and all "
-            "five subsequent weekday delivery observations through the next standard Thursday."
+            "Exclude U.S. federal holidays, the known 2018-12-05 national day of mourning, and "
+            "the 2023-11-09/2023-11-16 EIA systems-upgrade exception in the release week or following "
+            "release week. Exclude the co-released 2023-11-03 and 2023-11-10 week-ending rows. Require "
+            "the release-date baseline and all five subsequent weekday spot observations through the "
+            "next standard Thursday."
         ),
         "sample_rows": eligible[:3] + eligible[-3:] if len(eligible) > 6 else eligible,
     }
@@ -1149,9 +1185,9 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
             "The original-estimate archive is continuous and unique through 2026-04-10 but does not expose every sub-threshold respondent resubmission; later current-history weeks without original-estimate vintages are excluded.",
             "The first regular five-region feature panel begins with week ending 2015-11-13; historical backfill and the 2015-11-06 special replacement week are excluded.",
             "The 2018 and 2024 eight-week sample transitions are explicitly labeled by their first-release sample; frozen transition-exclusion sensitivities are required.",
-            "The primary Henry Hub spot target is a current-vintage Refinitiv-sourced outcome only. Its exact assessment clock and historical target revision policy are not pinned, and it is not an executable futures price.",
+            "The primary Henry Hub spot target is a current-vintage, Refinitiv-sourced daily closing spot series used only as an outcome. EIA Natural Gas Monthly Appendix A documents the daily-close basis, but the exact Refinitiv assessment cutoff, date-label convention and historical target revision policy remain unverified; it is not an executable futures price.",
             "The NYMEX constant-maturity series is retained only as a shorter diagnostic cross-check; it is synthetic, non-executable and ends after 2024-04-05.",
-            "Historical release exceptions are not fully reconstructed. The source screen conservatively excludes weeks with federal holidays or the known 2018-12-05 national day of mourning in the release week or following report week, and requires all five target sessions.",
+            "Historical release exceptions are not fully reconstructed. The source screen now documents and excludes the 2023-11-09 WNGSR delay and 2023-11-16 two-week co-release, plus the known 2018-12-05 national day of mourning; other historical weather or preapproved schedule exceptions remain unresolved.",
             "Prior literature already studies aggregate storage levels, seasonal inventory deviations and storage-announcement volatility. Regional shock dispersion is a distinct candidate mechanism, not a proven novelty claim.",
             "This is a metadata/source-feasibility screen only. It does not admit a hypothesis, implement a model, inspect an empirical forecast result or establish a trading edge.",
         ],
@@ -1182,7 +1218,21 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
     spot_prices = parse_daily_price_html(bodies["spot_prices_html"], label="Henry Hub spot price")
     result["spot_price_reference"] = {key: value for key, value in spot_prices.items() if key != "observations"}
     result["spot_price_reference"]["source"] = "Refinitiv, per EIA definitions"
+    result["spot_price_reference"]["price_basis"] = "Daily closing spot prices per EIA Natural Gas Monthly Appendix A, Explanatory Note 9"
+    result["spot_price_reference"]["methodology_source_url"] = URLS["spot_price_methodology_pdf"]
+    result["spot_price_reference"]["methodology_pdf_sha256"] = result["http"]["spot_price_methodology_pdf"]["sha256"]
+    result["spot_price_reference"]["assessment_cutoff_verified"] = False
+    result["spot_price_reference"]["historical_revision_policy_verified"] = False
     result["spot_price_reference"]["role"] = "outcome_only; current-vintage; non-executable"
+    delay_notice = html_text(bodies["eia_2023_release_delay_html"]).lower().replace("–", "-").replace("—", "-")
+    result["release_schedule_audit"] = {
+        "standard_schedule": "Thursday 10:30 a.m. Eastern Time except federal holidays or preapproved exceptions",
+        "known_special_release_events": EIA_SPECIAL_RELEASE_EVENTS,
+        "known_special_schedule_dates": sorted(day.isoformat() for day in SPECIAL_EIA_SCHEDULE_DATES),
+        "co_released_week_endings_excluded": sorted(day.isoformat() for day in CO_RELEASED_WEEK_ENDINGS),
+        "2023_delay_notice_sha256": result["http"]["eia_2023_release_delay_html"]["sha256"],
+        "historical_calendar_fully_reconstructed": False,
+    }
     result["spot_target"] = build_spot_forecast_window_audit(first_release["records"], spot_prices["observations"])
     contract_pages = {}
     contract_observations = {}
@@ -1228,6 +1278,8 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
         "spot_price_series_present": "henry hub" in spot_series and "spot price" in spot_series,
         "spot_price_source_documented": "spot price: refinitiv" in futures_definitions,
         "spot_price_definition_documented": "one-time open market transaction for immediate delivery" in futures_definitions,
+        "spot_price_methodology_pdf_retrieved": bodies["spot_price_methodology_pdf"].startswith(b"%PDF") and len(bodies["spot_price_methodology_pdf"]) > 10000,
+        "2023_system_upgrade_delay_documented": "november 8-10, 2023" in delay_notice and "november 9" in delay_notice and "november 16" in delay_notice and "two weeks of official statistics" in delay_notice,
         "futures_close_time_documented": "2:30 p.m." in futures_definitions,
         "contract1_expiry_rule_documented": "contract 1" in futures_definitions and "three business days prior" in futures_definitions,
         "successive_contract_months_documented": "contract 2-4" in futures_definitions and "successive delivery months" in futures_definitions,
@@ -1246,6 +1298,8 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
         "five_session_spot_target_windows_available": result["spot_target"].get("complete_forecast_window_count", 0) >= 200,
         "spot_target_source_documented": result["documentation_checks"]["spot_price_source_documented"],
         "spot_target_definition_documented": result["documentation_checks"]["spot_price_definition_documented"],
+        "spot_daily_close_methodology_source_retrieved": result["documentation_checks"]["spot_price_methodology_pdf_retrieved"],
+        "2023_system_upgrade_release_exception_documented": result["documentation_checks"]["2023_system_upgrade_delay_documented"],
         "daily_futures_target_constructed": result["futures_target"]["constant_maturity"].get("observation_count", 0) >= 100,
         "five_session_forecast_windows_available": result["futures_target"]["forecast_window_audit"].get("complete_forecast_window_count", 0) >= 200,
         "release_schedule_documented": result["documentation_checks"]["schedule_mentions_thursday_1030_et"],
@@ -1261,8 +1315,8 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
     result["source_acceptance_reasons"] = [
         "The revision workbook is a continuous, unique weekly archive of original estimates before published revisions from 2015-06-19 through 2026-04-10. The first-release panel now uses those original values, not current-history values. The 32 later current-history weeks have no corresponding original-estimate archive and are excluded; unpublished sub-threshold respondent resubmissions are not exposed.",
         "The 2018 transition weeks ending 2018-07-13 through 2018-08-31 were first published on the old 2015 sample and later revised to blended estimates. The 2024 transition weeks ending 2024-09-20 through 2024-11-08 were first published on the old 2018 sample and later revised to blended estimates. Both are explicitly labeled; a frozen transition-exclusion sensitivity is required.",
-        "The primary target candidate is the EIA daily Henry Hub spot series, sourced from Refinitiv. Its provisional target uses the release-date observation as a baseline and the next five weekday spot observations (Friday through the following Thursday). EIA defines spot as a one-time transaction for immediate delivery, but the exact Refinitiv daily assessment cutoff and historical target revision policy are not pinned, so the series remains a current-vintage, outcome-only, non-executable target.",
-        "Historical WNGSR release dates are still approximated from the regular Thursday schedule. The federal-holiday and known-special-closure filter is conservative but does not reconstruct every historical weather or special-schedule exception; actual report publication dates must be reconciled before admission.",
+        "The primary target candidate is the EIA daily Henry Hub spot series, sourced from Refinitiv. EIA Natural Gas Monthly Appendix A identifies it as an average of daily closing spot prices, but the exact Refinitiv assessment cutoff, date-label convention and historical target revision policy remain unpinned; the series remains a current-vintage, outcome-only, non-executable target.",
+        "Historical WNGSR release dates are still approximated from the regular Thursday schedule. The October 19, 2023 EIA notice documents a delay from November 9 to November 16 and two weeks of statistics published together; the inferred week-ending November 3 and November 10 rows are excluded, along with adjacent windows. The federal-holiday and known-special-date filter remains conservative and does not reconstruct every historical weather or preapproved exception.",
         "The official NYMEX comparison target is a synthetic 45-calendar-day constant-maturity interpolation, is not directly executable, and ends 2024-04-05. It produces only a shorter historical cross-check and is not the primary target.",
         "The economic novelty screen remains preliminary and must establish incremental information beyond national storage surprise, seasonality and recent Henry Hub spot volatility.",
     ]

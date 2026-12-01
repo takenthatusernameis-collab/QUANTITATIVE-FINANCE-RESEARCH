@@ -1,5 +1,5 @@
 import unittest
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
@@ -266,6 +266,38 @@ class EIANaturalGasSourcePreflightTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "no complete five-session"):
             eia.build_spot_forecast_window_audit(records, incomplete)
 
+
+    def test_eia_2023_release_delay_sources_and_calendar_overrides_are_explicit(self):
+        self.assertIn("spot_price_methodology_pdf", eia.URLS)
+        self.assertIn("eia_2023_release_delay_html", eia.URLS)
+        self.assertIn(date(2023, 11, 9), eia.SPECIAL_EIA_SCHEDULE_DATES)
+        self.assertIn(date(2023, 11, 16), eia.SPECIAL_EIA_SCHEDULE_DATES)
+        self.assertEqual(eia.CO_RELEASED_WEEK_ENDINGS, {date(2023, 11, 3), date(2023, 11, 10)})
+        self.assertEqual(eia.EIA_SPECIAL_RELEASE_EVENTS[0]["actual_release_date"], "2023-11-16")
+        self.assertEqual(eia.EIA_SPECIAL_RELEASE_EVENTS[0]["source_url"], eia.URLS["eia_2023_release_delay_html"])
+
+    def test_spot_window_audit_excludes_2023_delayed_co_release_and_adjacent_windows(self):
+        regional = {
+            "east": 100.0, "midwest": 200.0, "mountain": 50.0,
+            "pacific": 40.0, "south_central": 150.0,
+        }
+        weeks = ["2023-10-20", "2023-10-27", "2023-11-03", "2023-11-10", "2023-11-17", "2023-11-24"]
+        records = [{"date": week, "values": regional} for week in weeks]
+        prices = []
+        cursor = date(2023, 10, 26)
+        last = date(2023, 12, 7)
+        value = 3.0
+        while cursor <= last:
+            if cursor.weekday() < 5:
+                prices.append({"date": cursor.isoformat(), "value": value})
+                value += 0.01
+            cursor += timedelta(days=1)
+        result = eia.build_spot_forecast_window_audit(records, prices)
+        self.assertEqual(result["complete_forecast_window_count"], 2)
+        self.assertEqual(result["first_week_ending"], "2023-10-20")
+        self.assertEqual(result["last_week_ending"], "2023-11-24")
+        self.assertEqual(result["co_released_week_rows_excluded"], 2)
+        self.assertEqual(result["special_schedule_weeks_excluded"], 1)
 
     def test_parse_date_text_accepts_iso_and_month_name_forms(self):
         self.assertEqual(eia.parse_date_text("2026-11-25"), "2026-11-25")
