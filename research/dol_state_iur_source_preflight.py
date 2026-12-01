@@ -126,6 +126,8 @@ def inspect_release_pages(pages: list[str], sample: dict) -> dict:
 
     states_found = extract_state_names(table)
     missing_states = sorted(set(STATE_NAMES) - set(states_found))
+    initial_claims_age_days = (release - date.fromisoformat(sample["initial_claims_week_ending"])).days
+    state_iur_age_days = (release - date.fromisoformat(sample["state_iur_week_ending"])).days
     rate_not_seasonally_adjusted = "rate is not seasonally adjusted" in all_text
     prior_week_revision_note = (
         "figures appearing in columns showing over-the-week changes reflect all revisions"
@@ -144,6 +146,8 @@ def inspect_release_pages(pages: list[str], sample: dict) -> dict:
         "initial_claims_week_ending_verified": initial_week_verified,
         "state_iur_week_ending": sample["state_iur_week_ending"],
         "state_iur_week_ending_verified": iur_week_verified,
+        "initial_claims_observation_age_days_at_release": initial_claims_age_days,
+        "state_iur_observation_age_days_at_release": state_iur_age_days,
         "eta539_state_of_residence_semantics_verified": eta539_semantics_verified,
         "state_iur_is_not_seasonally_adjusted": rate_not_seasonally_adjusted,
         "prior_week_revision_note_present": prior_week_revision_note,
