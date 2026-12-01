@@ -1936,6 +1936,16 @@ def run_dhhngsp_alfred_preflight(*, first_release_records, current_spot_observat
         rows, cross_batch_duplicates = merge_dhhngsp_initial_release_batches(batch_rows)
         if not rows:
             raise ValueError("ALFRED DHHNGSP initial-release batches produced no observations")
+        stage = "new_revised_first_vintage_missing_value_crosscheck"
+        new_revised_crosscheck = crosscheck_missing_initial_release_rows_with_new_revised(
+            rows=rows,
+            current_spot_observations=current_spot_observations,
+            form_response=form_response,
+            form=form,
+            base_params=base_params,
+            output_base=output_base,
+            fetcher=fetcher,
+        )
         reconciliation = reconcile_dhhngsp_initial_release(rows,current_spot_observations)
         availability = {row["observation_date"]:row["realtime_start_date"] for row in rows}
         target_prices = [
@@ -1976,6 +1986,7 @@ def run_dhhngsp_alfred_preflight(*, first_release_records, current_spot_observat
                 "cross_batch_duplicate_observation_row_count":cross_batch_duplicates,
             },
             "reconciliation":reconciliation,"target_window_audit":target,
+            "new_revised_first_vintage_crosscheck":new_revised_crosscheck,
             "target_vintage_status":"PROVISIONAL_DATE_LEVEL" if provisional else "NOT_ACCEPTED",
             "acceptance_checks":{
                 "series_and_release_metadata_verified":all(metadata.values()),
@@ -1986,6 +1997,8 @@ def run_dhhngsp_alfred_preflight(*, first_release_records, current_spot_observat
                 "at_least_200_strict_post_event_five_return_windows":target["complete_forecast_window_count"] >= 200,
                 "no_missing_vintage_dates_in_accepted_target_windows":target["missing_target_vintage_windows_excluded"] == 0,
                 "no_conflicting_cross_batch_duplicates":True,
+                "new_revised_first_vintage_crosscheck_completed":new_revised_crosscheck["status"] in {"COMPLETED","SKIPPED_NO_MISSING_CURRENT_VALUES"},
+                "all_missing_current_values_recovered_from_first_vintage":reconciliation["missing_value_count"] == 0,
             },
         })
     except Exception as exc:
