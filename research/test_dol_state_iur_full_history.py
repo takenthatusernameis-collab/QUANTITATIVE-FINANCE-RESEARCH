@@ -10,6 +10,8 @@ from research.dol_state_iur_full_history import (
     extract_week_ending,
     infer_week_ending,
     parse_state_iur_rows,
+    summarize_archive_year_coverage,
+    has_full_scope_boundaries,
 )
 
 
@@ -110,6 +112,48 @@ class DOLStateIURFullHistoryTests(unittest.TestCase):
         self.assertIn("2019-10-17", dates)
         self.assertEqual(len(result["fallbacks_added"]), 1)
         self.assertEqual(result["duplicate_release_dates"], {})
+
+    def test_archive_year_coverage_requires_every_year_in_frozen_scope(self):
+        archive = {
+            "year_listing_inventory": [
+                {"requested_year": year, "http_status": 200, "pdf_links": []}
+                for year in range(2015, 2027)
+            ]
+        }
+        result = summarize_archive_year_coverage(archive)
+        self.assertEqual(result["missing_years"], [])
+        self.assertEqual(result["errors"], [])
+
+    def test_archive_year_selector_omission_is_not_treated_as_success(self):
+        inventory = [
+            {"requested_year": year, "http_status": 200, "pdf_links": []}
+            for year in range(2015, 2027)
+        ]
+        inventory[0] = {"requested_year": 2015, "probe_status": "YEAR_NOT_IN_SELECTOR"}
+        result = summarize_archive_year_coverage({"year_listing_inventory": inventory})
+        self.assertEqual(result["missing_years"], [2015])
+
+    def test_archive_year_listing_error_is_explicit(self):
+        inventory = [
+            {"requested_year": year, "http_status": 200, "pdf_links": []}
+            for year in range(2015, 2027)
+        ]
+        inventory[3] = {
+            "requested_year": 2018,
+            "probe_status": "ERROR",
+            "error": "HTTP timeout",
+        }
+        result = summarize_archive_year_coverage({"year_listing_inventory": inventory})
+        self.assertIn(2018, result["missing_years"])
+        self.assertEqual(result["errors"], [
+            {"requested_year": 2018, "error": "HTTP timeout"}
+        ])
+
+    def test_full_scope_requires_both_frozen_release_date_endpoints(self):
+        self.assertTrue(has_full_scope_boundaries(["2015-07-02", "2026-11-25"]))
+        self.assertFalse(has_full_scope_boundaries(["2015-07-09", "2026-11-25"]))
+        self.assertFalse(has_full_scope_boundaries(["2015-07-02", "2026-11-20"]))
+        self.assertFalse(has_full_scope_boundaries([]))
 
     def test_shutdown_weeks_are_documented_separately_from_missing_documents(self):
         result = classify_release_gaps([
