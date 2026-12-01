@@ -2,7 +2,7 @@
 
 - **Session UTC:** 2026-12-01T17:25:47Z
 - **Main at initial inspection:** `568453ea507ea95e6154ddfc5ab4ab767af8f74b`
-- **Current main after this session's changes:** `69a7705a98415dc651abebe50e8c2643ef581e5a`
+- **Current main after this session's changes:** `3e72f3f9b9e8c25d6bea9ad86c34604d69e27941`
 - **Objective:** follow the README wake-up contract, reconcile the active DOL state-IUR source-preflight, materially diagnose the remaining 2019 archive gap, independently screen target-data feasibility, and preserve a safe handoff.
 - **Research status:** source feasibility only. No hypothesis admitted, no model fitted, no empirical target inspected, no backtest run.
 
@@ -31,7 +31,7 @@ The request construction was factored into a deterministic helper. Regression te
 
 The repository admission guard passed on the code/test commits, including [run #46701989137](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46701989137) and [run #46701996583](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46701996583).
 
-The exact-SHA full-history execution [#46702110691](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46702110691) was successfully dispatched through the authenticated control-PR bridge, passed provenance validation and all deterministic source-preflight tests, and was **still running** at the end of this session. Its final 2019 PDF response and archive-panel gate are therefore **UNVERIFIED**. Do not infer success or acceptance from the in-progress status.
+The exact-SHA full-history execution [#46702110691](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46702110691) completed with failure. It passed provenance validation and deterministic tests but ended `execution_status=ERROR`, `archive_panel_status=NOT_ACCEPTED`, and `source_acceptance=NOT_ACCEPTED`. The 2019-10-17 direct PDF returned HTTP 403 under both generic and browser-style user-agent/Referer requests. The metadata artifact is [dol-state-iur-full-history-46702110691](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46702110691), artifact ID `15516093007`, SHA-256 `b6973576bf3ec8abee3ae11801c3234546cfe058e0760be66d35d9117fbf4640`.
 
 ## Independent market-target feasibility screen
 
@@ -44,6 +44,14 @@ The target remains **NOT ACCEPTED**. Public-source inspection identified these c
 The ten-year S&P price history is numerically long enough for 200 weekly origins, but the available long-history Treasury series is a yield, not a total return; the official observation times also differ by 30 minutes. A negative-yield-change proxy may be considered only under an explicitly relabelled, separately specified target with its own acceptance tests, vintage/revision treatment and methodology-break handling. Do not silently call it a realized Treasury return or substitute it into the frozen target.
 
 No target values were downloaded or backtested in this screen. The candidate remains IDEA — NOT ADMITTED.
+
+## Final source-route disposition
+
+The audit parsed 588/589 candidate PDFs. The 588 parsed releases contained 31,164 jurisdiction rows, zero missing jurisdiction rows, **54 missing IUR values**, nine estimated rows and nine distinct header signatures. One Virgin Islands value is missing in the 2018-01-11 release; the 2026-03-19 release yielded 53 jurisdiction labels but all 53 rates were unmapped under a different table-header signature. The release calendar has eight weekly gaps: seven documented 2025 shutdown non-publication weeks and the unexplained 2019-10-14 week tied to the inaccessible 2019-10-17 PDF.
+
+The target gate also remains NOT ACCEPTED. The FRED S&P series is a ten-year price index without dividends and with copyright/revision caveats; DGS10 is a 3:30 p.m. yield, not a total-return series, versus the 4:00 p.m. equity close; the available Nasdaq 10-year Treasury total-return index begins 2025-07-16 and cannot provide 200 weekly origins. The 18–19 day IUR observation lag further weakens the five-session mechanism.
+
+The exact DOL route is now **CLOSED — INCONCLUSIVE/INFEASIBLE** after its two-cycle cap. The task and registry were updated; no more URL/header variants are authorized. This is not a performance NO-GO. The candidate remains IDEA — NOT ADMITTED, with no model or backtest.
 
 ## Daily KPI and scope
 
@@ -60,7 +68,7 @@ No live orders, capital deployment, model promotion, data commits or new recurri
 - `tasks/DOL-STATE-IUR-ARCHIVE-PREFLIGHT.md` — preliminary target-market data limitations and explicit NOT ACCEPTED decision.
 
 Code commits: `19b8ebfb`, `1162a8f3`, `249c7d1`, `e64935c`, `7eb5674`, `d4e5197`, `06f4f61`, `0ce51b2`.
-Target-screen documentation commit: `20c7240`; session report commit: `b9f0dd3`; README status update: `69a7705`.
+Target-screen documentation commit: `20c7240`; initial session report: `b9f0dd3`; README status update: `69a7705`; task closure: `192bbbb`; registry closure: `3e72f3f`.
 
 ## Next action
 
