@@ -247,6 +247,8 @@ class EIANaturalGasSourcePreflightTests(unittest.TestCase):
         self.assertEqual(result["target_return_count"], 5)
         self.assertFalse(result["target_assessment_time_verified"])
         self.assertEqual(result["target_vintage"], "CURRENT_VINTAGE_OUTCOME_ONLY")
+        self.assertIn("daily spot observations", result["target_definition"])
+        self.assertNotIn("delivery-day", result["target_definition"])
 
     def test_spot_target_rejects_missing_release_baseline_or_incomplete_five_session_window(self):
         regional = {

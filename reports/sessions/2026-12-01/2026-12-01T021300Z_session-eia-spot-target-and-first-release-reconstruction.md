@@ -54,7 +54,7 @@ The provisional target uses the release-date price as a baseline, followed by th
 - Transition windows retained and explicitly labeled: **10**
 - Canonical target-window SHA-256: `311abf36f64af5e72083fa54fc900865deaa23291a2f504d0c76b8d1a4c5da8f`
 
-The target is current-vintage, non-executable and outcome-only. The exact Refinitiv assessment clock, delivery-date convention and historical revision policy are not pinned. A third-party series note reports that EIA's daily spot series is published with a lag of a few days and may revise recent observations, but this is not an authoritative Refinitiv methodology statement. Platts documents a next-day gas trading deadline, but Platts is not the EIA/Refinitiv source and its assessment timing must not be transferred to this series.
+The target is current-vintage, non-executable and outcome-only. The exact Refinitiv assessment clock, daily observation's transaction/assessment cutoff and historical revision policy are not pinned. A third-party series note reports that EIA's daily spot series is published with a lag of a few days and may revise recent observations, but this is not an authoritative Refinitiv methodology statement. Platts documents a next-day gas trading deadline, but Platts is not the EIA/Refinitiv source and its assessment timing must not be transferred to this series.
 
 Sources: [EIA Henry Hub daily series](https://www.eia.gov/dnav/ng/hist/rngwhhdD.htm), [EIA definitions/source note](https://www.eia.gov/dnav/ng/TblDefs/ng_pri_fut_tbldef2.asp), [CK Economics series note](https://www.ckeconomics.com/series/ds/henry-hub-natural-gas-price), [Platts Henry Hub methodology](https://www.spglobal.com/energy/en/pricing-benchmarks/assessments/natural-gas/henry-hub-natural-gas-price-explained).
 

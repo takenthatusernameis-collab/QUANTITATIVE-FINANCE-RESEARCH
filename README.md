@@ -243,7 +243,7 @@ Report RESEARCH OUTPUT; HYPOTHESES/RANKING; DAILY KPI; CHANGED (files and commit
 
 ## Latest source-screen lead — 2026-12-01
 
-**IDEA — NOT ADMITTED:** regional dispersion in first-release weekly natural-gas storage shocks may add information about next-five-delivery-session Henry Hub spot-price realized variance beyond national storage surprise and recent realized variance. The candidate remains source-only; no preregistration, timebox, model or backtest has been admitted.
+**IDEA — NOT ADMITTED:** regional dispersion in first-release weekly natural-gas storage shocks may add information about next-five-daily-observation Henry Hub spot-price realized variance beyond national storage surprise and recent realized variance. The candidate remains source-only; no preregistration, timebox, model or backtest has been admitted.
 
 The final exact-SHA preflight [#46560776323](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46560776323) completed successfully and persisted [its manifest](reports/generated/eia-ngs-regional-storage-source-preflight/46560776323/preflight.json). The revision workbook yields 544 unique, contiguous original-estimate rows from 2015-11-13 through 2026-04-10. Of 4,520 numeric cells compared with current history, 233 differ (5.1549%); the implementation therefore uses original-estimate values only and excludes 32 later weeks with no matching original-estimate vintage. The five-region panel hash is `1fa5280aa9806cf2831f108c9a88b38243ac8f6da251698e94877c8ca81e4aeb`.
 

@@ -1041,8 +1041,8 @@ def build_spot_forecast_window_audit(first_release_records, spot_observations):
             holiday_exclusions += 1
             continue
 
-        # The release-date spot observation is the pre-release baseline for delivery that day.
-        # The five subsequent delivery-day observations run Friday through the following Thursday.
+        # Use the release-date daily spot observation as a baseline; its exact assessment clock is unverified.
+        # The five subsequent weekday spot observations run Friday through the following Thursday.
         baseline_key = release_date.isoformat()
         if baseline_key not in price_map:
             missing_target_windows += 1
@@ -1096,10 +1096,11 @@ def build_spot_forecast_window_audit(first_release_records, spot_observations):
         "target_return_count": 5,
         "target_definition": (
             "Sum of five squared log changes in the EIA Henry Hub daily spot-price series. "
-            "Use the Thursday release-date price as the pre-release baseline, then the next five "
-            "weekday delivery observations (Friday through the following Thursday). The exact "
-            "Refinitiv assessment clock is not pinned; this alignment is a conservative hypothesis "
-            "for an outcome-only target and must be independently confirmed before admission."
+            "Use the Thursday release-date observation as a baseline, then the next five weekday "
+            "spot observations (Friday through the following Thursday). EIA defines spot as a "
+            "one-time transaction for immediate delivery, but the exact Refinitiv daily assessment "
+            "cutoff is not pinned; this alignment is a conservative outcome-only hypothesis and "
+            "must be independently confirmed before admission."
         ),
         "target_price_first_date": first_price_date,
         "target_price_last_date": last_price_date,
@@ -1225,7 +1226,8 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
         "2015_first_regular_five_region_release_mapped": "november 19, 2015" in region_transition_2015 and "week ending november 13, 2015" in region_transition_2015 and "november 16, 2015" in region_transition_2015,
         "2018_sample_transition_documented": "september 13, 2018" in sample_change_2018 and "july 13, 2018" in sample_change_2018 and "august 31, 2018" in sample_change_2018,
         "spot_price_series_present": "henry hub" in spot_series and "spot price" in spot_series,
-        "spot_price_source_documented": "spot price: refinitiv" in html_text(bodies["futures_definitions_html"]).lower(),
+        "spot_price_source_documented": "spot price: refinitiv" in futures_definitions,
+        "spot_price_definition_documented": "one-time open market transaction for immediate delivery" in futures_definitions,
         "futures_close_time_documented": "2:30 p.m." in futures_definitions,
         "contract1_expiry_rule_documented": "contract 1" in futures_definitions and "three business days prior" in futures_definitions,
         "successive_contract_months_documented": "contract 2-4" in futures_definitions and "successive delivery months" in futures_definitions,
@@ -1243,6 +1245,7 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
         "first_release_panel_reconstructed": result["first_release_panel"].get("eligible_first_release_row_count", 0) >= 500 and result["first_release_panel"].get("eligible_duplicate_date_count") == 0 and result["first_release_panel"].get("eligible_dates_contiguous_weekly") is True,
         "five_session_spot_target_windows_available": result["spot_target"].get("complete_forecast_window_count", 0) >= 200,
         "spot_target_source_documented": result["documentation_checks"]["spot_price_source_documented"],
+        "spot_target_definition_documented": result["documentation_checks"]["spot_price_definition_documented"],
         "daily_futures_target_constructed": result["futures_target"]["constant_maturity"].get("observation_count", 0) >= 100,
         "five_session_forecast_windows_available": result["futures_target"]["forecast_window_audit"].get("complete_forecast_window_count", 0) >= 200,
         "release_schedule_documented": result["documentation_checks"]["schedule_mentions_thursday_1030_et"],
@@ -1258,7 +1261,7 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
     result["source_acceptance_reasons"] = [
         "The revision workbook is a continuous, unique weekly archive of original estimates before published revisions from 2015-06-19 through 2026-04-10. The first-release panel now uses those original values, not current-history values. The 32 later current-history weeks have no corresponding original-estimate archive and are excluded; unpublished sub-threshold respondent resubmissions are not exposed.",
         "The 2018 transition weeks ending 2018-07-13 through 2018-08-31 were first published on the old 2015 sample and later revised to blended estimates. The 2024 transition weeks ending 2024-09-20 through 2024-11-08 were first published on the old 2018 sample and later revised to blended estimates. Both are explicitly labeled; a frozen transition-exclusion sensitivity is required.",
-        "The primary target candidate is the EIA daily Henry Hub spot series, sourced from Refinitiv. Its provisional target uses the release-date price as a pre-release baseline and the next five weekday delivery observations (Friday through the following Thursday). The exact Refinitiv assessment clock and historical target revision policy are not pinned, so the series remains a current-vintage, outcome-only, non-executable target.",
+        "The primary target candidate is the EIA daily Henry Hub spot series, sourced from Refinitiv. Its provisional target uses the release-date observation as a baseline and the next five weekday spot observations (Friday through the following Thursday). EIA defines spot as a one-time transaction for immediate delivery, but the exact Refinitiv daily assessment cutoff and historical target revision policy are not pinned, so the series remains a current-vintage, outcome-only, non-executable target.",
         "Historical WNGSR release dates are still approximated from the regular Thursday schedule. The federal-holiday and known-special-closure filter is conservative but does not reconstruct every historical weather or special-schedule exception; actual report publication dates must be reconciled before admission.",
         "The official NYMEX comparison target is a synthetic 45-calendar-day constant-maturity interpolation, is not directly executable, and ends 2024-04-05. It produces only a shorter historical cross-check and is not the primary target.",
         "The economic novelty screen remains preliminary and must establish incremental information beyond national storage surprise, seasonality and recent Henry Hub spot volatility.",
