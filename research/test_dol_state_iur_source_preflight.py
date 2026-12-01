@@ -7,6 +7,8 @@ from research.dol_state_iur_source_preflight import (
     execution_exit_code,
     inspect_release_pages,
     inspect_archive_application_html,
+    extract_archive_year_tokens,
+    release_date_from_pdf_url,
 )
 
 
@@ -139,6 +141,24 @@ class DOLStateIURSourcePreflightTests(unittest.TestCase):
         self.assertTrue(selects[1]["options"][1]["selected"])
         self.assertEqual(result["script_sources"], ["/scripts/archive.js"])
         self.assertEqual(result["pdf_links"][0]["text"], "Weekly Claims PDF")
+
+    def test_archive_year_tokens_are_sorted_and_deduplicated(self):
+        self.assertEqual(
+            extract_archive_year_tokens("var first = 2015; var last = 2026; var again = 2015;"),
+            [2015, 2026],
+        )
+
+    def test_release_date_is_parsed_only_from_consistent_pdf_paths(self):
+        self.assertEqual(
+            release_date_from_pdf_url("https://oui.doleta.gov/press/2026/112526.pdf"),
+            "2026-11-25",
+        )
+        self.assertIsNone(
+            release_date_from_pdf_url("https://oui.doleta.gov/press/2025/010226.pdf")
+        )
+        self.assertIsNone(
+            release_date_from_pdf_url("https://oui.doleta.gov/press/2026/not-a-date.pdf")
+        )
 
     def test_archive_application_parser_handles_pages_without_forms(self):
         result = inspect_archive_application_html("<html><body>Archive unavailable</body></html>")

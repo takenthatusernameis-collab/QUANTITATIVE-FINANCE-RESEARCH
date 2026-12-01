@@ -11,6 +11,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
 from html.parser import HTMLParser
+from urllib.parse import urlencode, urljoin, urlsplit
 
 SOURCE_SCREEN_ID = "QFR-2026-12-01-DOL-STATE-IUR-SOURCE-PREFLIGHT"
 TIMEOUT_SECONDS = 30
@@ -290,6 +291,83 @@ def inspect_archive_application_html(html: str) -> dict:
     }
 
 
+def extract_archive_year_tokens(script_text: str) -> list[int]:
+    return sorted({
+        int(token)
+        for token in re.findall(r"(?<!\d)(?:19|20)\d{2}(?!\d)", script_text)
+    })
+
+
+def release_date_from_pdf_url(url: str) -> str | None:
+    path = urlsplit(url).path
+    match = re.search(r"/press/(20\d{2})/(\d{2})(\d{2})(\d{2})\.pdf$", path, re.IGNORECASE)
+    if not match:
+        return None
+    year, month, day, short_year = match.groups()
+    if short_year != year[-2:]:
+        return None
+    try:
+        return date(int(year), int(month), int(day)).isoformat()
+    except ValueError:
+        return None
+
+
+def fetch_archive_year_listing(year: int) -> dict:
+    form_url = urljoin(ARCHIVE_URL, "archive.asp")
+    payload = urlencode({
+        "report": "press",
+        "year": str(year),
+        "submit": "Submit",
+    }).encode("ascii")
+    request = Request(
+        form_url,
+        data=payload,
+        headers={
+            "User-Agent": USER_AGENT,
+            "Accept": "text/html,application/xhtml+xml",
+            "Content-Type": "application/x-www-form-urlencoded",
+        },
+        method="POST",
+    )
+    with urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+        body = response.read(5_000_001)
+        status = getattr(response, "status", 200)
+        headers = dict(response.headers.items())
+        final_url = response.geturl()
+    if status != 200:
+        raise RuntimeError(f"HTTP {status} for DOL archive year {year}")
+    if len(body) > 5_000_000:
+        raise RuntimeError(f"DOL archive year {year} response exceeded 5 MB cap")
+    content_type = headers.get("Content-Type", "")
+    if "html" not in content_type.casefold() and b"<html" not in body[:4096].lower():
+        raise RuntimeError(f"DOL archive year {year} did not return HTML")
+    html = body.decode("utf-8", "replace")
+    structure = inspect_archive_application_html(html)
+    links = []
+    for item in structure["pdf_links"]:
+        absolute = urljoin(final_url, item["href"])
+        if "/press/" not in urlsplit(absolute).path.casefold():
+            continue
+        links.append({
+            "url": absolute,
+            "text": item["text"],
+            "release_date_from_url": release_date_from_pdf_url(absolute),
+        })
+    links.sort(key=lambda item: (item["release_date_from_url"] or "", item["url"]))
+    return {
+        "requested_year": year,
+        "http_status": status,
+        "final_url": final_url,
+        "bytes": len(body),
+        "sha256": hashlib.sha256(body).hexdigest(),
+        "content_type": content_type,
+        "pdf_link_count": len(links),
+        "unparsed_pdf_link_count": sum(item["release_date_from_url"] is None for item in links),
+        "release_dates": [item["release_date_from_url"] for item in links],
+        "pdf_links": links,
+    }
+
+
 def fetch_archive_application() -> dict:
     request = Request(
         ARCHIVE_URL,
@@ -310,6 +388,62 @@ def fetch_archive_application() -> dict:
     if b"<html" not in body[:4096].lower():
         raise RuntimeError("DOL archive application did not return recognizable HTML")
     html = body.decode("utf-8", "replace")
+    structure = inspect_archive_application_html(html)
+    script_assets = []
+    for source in structure["script_sources"]:
+        if "selectyear.js" not in source.casefold():
+            continue
+        asset_url = urljoin(final_url, source)
+        asset_request = Request(
+            asset_url,
+            headers={"User-Agent": USER_AGENT, "Accept": "text/javascript,*/*"},
+        )
+        try:
+            with urlopen(asset_request, timeout=TIMEOUT_SECONDS) as asset_response:
+                asset_body = asset_response.read(1_000_001)
+                asset_status = getattr(asset_response, "status", 200)
+                asset_headers = dict(asset_response.headers.items())
+                asset_final_url = asset_response.geturl()
+            if len(asset_body) > 1_000_000:
+                raise RuntimeError("selectyear.js exceeded 1 MB cap")
+            asset_text = asset_body.decode("utf-8", "replace")
+            years = extract_archive_year_tokens(asset_text)
+            script_assets.append({
+                "url": asset_url,
+                "final_url": asset_final_url,
+                "http_status": asset_status,
+                "bytes": len(asset_body),
+                "sha256": hashlib.sha256(asset_body).hexdigest(),
+                "content_type": asset_headers.get("Content-Type"),
+                "year_tokens": years,
+            })
+            print("DOL_ARCHIVE_SELECTYEAR_JS_BEGIN")
+            print(asset_text[:5000])
+            print("DOL_ARCHIVE_SELECTYEAR_JS_END")
+        except Exception as exc:
+            script_assets.append({
+                "url": asset_url,
+                "probe_status": "ERROR",
+                "error": f"{type(exc).__name__}: {exc}",
+            })
+
+    year_listing_samples = []
+    for year in (2015, 2020, 2025, 2026):
+        try:
+            year_listing_samples.append(fetch_archive_year_listing(year))
+        except Exception as exc:
+            year_listing_samples.append({
+                "requested_year": year,
+                "probe_status": "ERROR",
+                "error": f"{type(exc).__name__}: {exc}",
+            })
+
+    expected_sample_urls = {item["url"] for item in SAMPLES}
+    observed_urls = {
+        link["url"]
+        for listing in year_listing_samples
+        for link in listing.get("pdf_links", [])
+    }
     return {
         "http_status": status,
         "final_url": final_url,
@@ -317,7 +451,11 @@ def fetch_archive_application() -> dict:
         "sha256": hashlib.sha256(body).hexdigest(),
         "content_type": headers.get("Content-Type"),
         "last_modified": headers.get("Last-Modified"),
-        "structure": inspect_archive_application_html(html),
+        "structure": structure,
+        "script_assets": script_assets,
+        "year_listing_samples": year_listing_samples,
+        "expected_sample_pdfs_found_in_archive_listings": sorted(expected_sample_urls & observed_urls),
+        "expected_sample_pdfs_missing_from_archive_listings": sorted(expected_sample_urls - observed_urls),
     }
 
 
@@ -418,7 +556,7 @@ def run_preflight(provenance: dict) -> dict:
     result["execution_status"] = "COMPLETED"
     result["decision"] = (
         "The four cross-era official PDF samples were retrieved and structurally inspected. "
-        "The DOL archive application page was also screened for its form, selector and link structure. "
+        "The DOL archive application page, its year-selector script and four historical year listings were screened. "
         "These checks support a bounded full-archive preflight of first-release ETA-539 state IUR data, "
         "but do not establish complete archive coverage or accept a market target. "
         "The candidate remains IDEA — NOT ADMITTED."
