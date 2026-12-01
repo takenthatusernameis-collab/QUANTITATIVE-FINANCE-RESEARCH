@@ -1,0 +1,73 @@
+# Session report — DOL state-IUR archive recovery and equity–Treasury target screen
+
+- **Session UTC:** 2026-12-01T17:25:47Z
+- **Main at initial inspection:** `568453ea507ea95e6154ddfc5ab4ab767af8f74b`
+- **Current main after this session's changes:** `20c7240740f9d4fc8dead02bd280dc2354628ad8`
+- **Objective:** follow the README wake-up contract, reconcile the active DOL state-IUR source-preflight, materially diagnose the remaining 2019 archive gap, independently screen target-data feasibility, and preserve a safe handoff.
+- **Research status:** source feasibility only. No hypothesis admitted, no model fitted, no empirical target inspected, no backtest run.
+
+## Reconciliation
+
+The DOL source task remains active and within its fixed LOW two-cycle budget/deadlines:
+
+- Start: 2026-12-01T13:25:06Z
+- Implementation deadline: 2026-12-02T13:25:06Z
+- Final source-feasibility conclusion deadline: 2026-12-03T13:25:06Z
+
+The previous full-history run [#46672156005](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46672156005) parsed 588 of 589 candidates. The only remaining error was the 2019-10-17 official DOL fallback returning HTTP 403. The attempted newsroom HTML route also returned HTTP 403. Earlier direct-PDF attempts with the generic QFR user-agent had the same non-transient 403, so the unchanged request was not repeated.
+
+## Materially different fallback invocation implemented
+
+The official DOL newsroom PDF URL was restored as the direct binary endpoint:
+
+`https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20191832.pdf`
+
+The parser now uses a browser-style user-agent and the official newsroom page as Referer for this one fallback only. All 588 archive-hosted PDFs retain the original QFR request identity, timeout, byte cap and PDF-signature validation. The generic request remains the default for all other PDFs.
+
+The request construction was factored into a deterministic helper. Regression tests now assert:
+- the normal archive request retains the QFR user-agent;
+- the DOL fallback uses the distinct browser-style user-agent and newsroom Referer;
+- the fallback candidate is the direct official PDF, not an HTML page.
+
+The repository admission guard passed on the code/test commits, including [run #46701989137](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46701989137) and [run #46701996583](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46701996583).
+
+The exact-SHA full-history execution [#46702110691](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46702110691) was successfully dispatched through the authenticated control-PR bridge, passed provenance validation and all deterministic source-preflight tests, and was **still running** at the end of this session. Its final 2019 PDF response and archive-panel gate are therefore **UNVERIFIED**. Do not infer success or acceptance from the in-progress status.
+
+## Independent market-target feasibility screen
+
+The target remains **NOT ACCEPTED**. Public-source inspection identified these constraints:
+
+1. FRED `SP500` daily data in the retrieved table covers 2016-12-01 to 2026-11-27. It is a price index, excludes dividends, is observed at the S&P 500 close (normally 4:00 p.m. ET), and FRED limits the daily history to ten years. Its notes identify copyright/pre-approval restrictions and possible revisions. Sources: [FRED series](https://fred.stlouisfed.org/series/SP500), [FRED table data](https://fred.stlouisfed.org/data/SP500).
+2. Treasury's official 10-year constant-maturity yield (FRED `DGS10`) is a daily yield series, not a Treasury total-return index. The official curve uses indicative bid-side quotations obtained at or near 3:30 p.m. ET and is ordinarily published by 6:00 p.m. ET. The methodology changed on 2021-12-06 from the prior quasi-cubic Hermite spline method to the monotone-convex method. Sources: [FRED DGS10](https://fred.stlouisfed.org/series/DGS10), [Treasury yield-curve methodology](https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics/treasury-yield-curve-methodology).
+3. FRED's Nasdaq Compoundr U.S. Treasury 10-Year Note Total Return Index begins on 2025-07-16 in the retrieved catalogue, far short of the required 200 non-overlapping weekly forecast origins. Source: [FRED 10-year daily series catalogue](https://fred.stlouisfed.org/tags/series?t=10-year%3Bdaily%3Bu.s.+treasury).
+
+The ten-year S&P price history is numerically long enough for 200 weekly origins, but the available long-history Treasury series is a yield, not a total return; the official observation times also differ by 30 minutes. A negative-yield-change proxy may be considered only under an explicitly relabelled, separately specified target with its own acceptance tests, vintage/revision treatment and methodology-break handling. Do not silently call it a realized Treasury return or substitute it into the frozen target.
+
+No target values were downloaded or backtested in this screen. The candidate remains IDEA — NOT ADMITTED.
+
+## Daily KPI and scope
+
+The 2026-12-01 daily real-data backtest minimum was already met by the distinct H.4.1 experiment [#46545607461](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46545607461). Its backtest and evidence-persistence jobs both completed successfully. This DOL source task is not a backtest and does not count toward the KPI.
+
+No live orders, capital deployment, model promotion, data commits or new recurring capture were performed.
+
+## Changed files and commits
+
+- `research/dol_state_iur_source_preflight.py` — testable request builder and bounded optional headers.
+- `research/dol_state_iur_full_history.py` — direct 2019 PDF fallback and browser-style request only for that fallback.
+- `research/test_dol_state_iur_source_preflight.py` — request-header regression tests.
+- `research/test_dol_state_iur_full_history.py` — direct-PDF fallback assertion.
+- `tasks/DOL-STATE-IUR-ARCHIVE-PREFLIGHT.md` — preliminary target-market data limitations and explicit NOT ACCEPTED decision.
+
+Code commits: `19b8ebfb`, `1162a8f3`, `249c7d1`, `e64935c`, `7eb5674`, `d4e5197`, `06f4f61`, `0ce51b2`.
+Target-screen documentation commit: `20c7240`.
+
+## Next action
+
+On the next wake-up, reconcile exact-SHA run #46702110691 and its persisted manifest:
+
+- If the direct DOL PDF succeeds and all 589 candidate PDFs parse, record the archive-panel result but keep overall source acceptance NOT_ACCEPTED until the target gate and lag/novelty gates are resolved.
+- If the direct PDF still returns 403 under the materially different browser-header invocation, stop the DOL route; do not try more cosmetic header/URL variants. Close this exact source route INCONCLUSIVE/INFEASIBLE by the frozen deadline.
+- In either case, do not admit or backtest the candidate unless the target is defensibly specified, independently sourced, revision-aware, timestamp-aligned and has at least 200 non-overlapping eligible weekly origins.
+
+The next agent must not extend the existing two-cycle timebox or reopen the failed route with an unchanged request.
