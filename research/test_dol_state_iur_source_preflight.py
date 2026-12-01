@@ -118,6 +118,10 @@ class DOLStateIURSourcePreflightTests(unittest.TestCase):
         self.assertIn('test "$SOURCE_ACTOR" = "takenthatusernameis-collab"', workflow)
         self.assertIn('test "$SOURCE_SHA" = "$GITHUB_SHA"', workflow)
         self.assertIn("source_acceptance", workflow)
+        self.assertNotIn(r"\${{", workflow)
+        self.assertIn("${{ inputs.source_comment_id }}", workflow)
+        self.assertIn("${{ inputs.source_sha }}", workflow)
+        self.assertIn("${{ github.run_id }}", workflow)
 
 
 if __name__ == "__main__":
