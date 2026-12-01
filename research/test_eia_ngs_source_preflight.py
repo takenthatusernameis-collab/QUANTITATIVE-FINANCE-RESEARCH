@@ -60,14 +60,14 @@ class EIANaturalGasSourcePreflightTests(unittest.TestCase):
             "2018-01-15,,2018-01-24\n"
         ).encode()
         rows,_=eia.parse_dhhngsp_initial_release_rows(payload)
-        self.assertEqual(rows[0]["value"],None)
-        self.assertEqual(rows[0]["value_status"],"invalid_zero_sentinel")
+        self.assertEqual(rows[0]["value"],Decimal("0.00"))
+        self.assertEqual(rows[0]["value_status"],"zero_first_release_unusable_for_log")
         self.assertEqual(rows[1]["value"],None)
         self.assertEqual(rows[1]["value_status"],"missing_blank")
 
     def test_dhhngsp_reconciliation_distinguishes_noncurrent_missing_rows_from_invalid_current_values(self):
         rows=[
-            {"observation_date":"2015-12-10","realtime_start_date":"2015-12-11","value":None,"value_status":"invalid_zero_sentinel"},
+            {"observation_date":"2015-12-10","realtime_start_date":"2015-12-11","value":Decimal("0.00"),"value_status":"zero_first_release_unusable_for_log"},
             {"observation_date":"2015-12-11","realtime_start_date":"2015-12-14","value":None,"value_status":"missing_blank"},
             {"observation_date":"2015-12-12","realtime_start_date":"2015-12-14","value":None,"value_status":"missing_blank"},
             {"observation_date":"2015-12-13","realtime_start_date":"2015-12-14","value":Decimal("3.20"),"value_status":"valid"},
@@ -78,8 +78,9 @@ class EIANaturalGasSourcePreflightTests(unittest.TestCase):
             {"date":"2015-12-13","value":3.30},
         ]
         result=eia.reconcile_dhhngsp_initial_release(rows,current)
-        self.assertEqual(result["missing_value_count"],2)
-        self.assertEqual(result["missing_value_dates"],["2015-12-10","2015-12-12"])
+        self.assertEqual(result["missing_value_count"],1)
+        self.assertEqual(result["missing_value_dates"],["2015-12-12"])
+        self.assertEqual(result["invalid_target_value_count"],1)
         self.assertEqual(result["blank_missing_value_count"],2)
         self.assertEqual(result["zero_sentinel_value_count"],1)
         self.assertEqual(result["zero_sentinel_current_snapshot_comparison_count"],1)
@@ -333,13 +334,13 @@ class EIANaturalGasSourcePreflightTests(unittest.TestCase):
             html,"form[file_type]","Observations by Vintage Date, New and Revised Observations Only")
         self.assertEqual(value,"2")
         payload=(
-            "observation_date,2018-01-10,2020-03-11\n"
+            "observation_date,DHHNGSP_20180110,DHHNGSP_20200311\n"
             "2018-01-05,0.00,\n"
             "2020-02-26,,1.96\n"
         ).encode()
         headers,values,row_count=eia.parse_alfred_new_revised_vintage_values(
             payload,["2018-01-05","2020-02-26"],["2018-01-10","2020-03-11"])
-        self.assertEqual(headers,["observation_date","2018-01-10","2020-03-11"])
+        self.assertEqual(headers,["observation_date","DHHNGSP_20180110","DHHNGSP_20200311"])
         self.assertEqual(row_count,2)
         self.assertEqual(values["2018-01-05"]["2018-01-10"],"0.00")
         self.assertEqual(values["2020-02-26"]["2020-03-11"],"1.96")
