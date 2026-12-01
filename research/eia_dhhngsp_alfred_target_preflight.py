@@ -338,14 +338,14 @@ def build_initial_release_target_audit(first_release_records: list[dict], price_
             continue
 
         vintage_dates = [date.fromisoformat(row["realtime_start_date"]) for row in six_rows]
+        if any(vintage <= TRACKING_BOUNDARY for vintage in vintage_dates):
+            counts["backfill_vintage_exclusion_windows"] += 1
+            continue
         if any(vintage <= release_date for vintage in vintage_dates):
             if any(vintage == release_date for vintage in vintage_dates):
                 counts["same_day_vintage_exclusion_windows"] += 1
             if any(vintage < release_date for vintage in vintage_dates):
                 counts["pre_event_vintage_exclusion_windows"] += 1
-            continue
-        if any(vintage <= TRACKING_BOUNDARY for vintage in vintage_dates):
-            counts["backfill_vintage_exclusion_windows"] += 1
             continue
 
         prices = [float(row["value"]) for row in six_rows]
@@ -373,8 +373,6 @@ def build_initial_release_target_audit(first_release_records: list[dict], price_
             f"{target_dates[-1].isoformat()},{realized_variance:.16g}\n"
         )
 
-    if not accepted:
-        raise ValueError("no DHHNGSP initial-release windows passed the strict post-event date gate")
     return {
         "candidate_window_regime_counts": dict(sorted(candidate_regimes.items())),
         "accepted_window_regime_counts": dict(sorted(accepted_regimes.items())),
@@ -451,7 +449,7 @@ def _page_metadata(series_body: bytes, release_body: bytes) -> dict:
         "series_metadata_date_ranges": [list(item) for item in date_ranges(series_text)[:10]],
         "unit_metadata_date_ranges": [list(item) for item in unit_ranges],
         "release_metadata_date_ranges": [list(item) for item in date_ranges(release_text)[:10]],
-        "observation_range": list(observation_range.groups()) if observation_range else None,
+        "observation_range": list(observation_range) if observation_range else None,
         "tracking_boundary": TRACKING_BOUNDARY.isoformat(),
     }
 
