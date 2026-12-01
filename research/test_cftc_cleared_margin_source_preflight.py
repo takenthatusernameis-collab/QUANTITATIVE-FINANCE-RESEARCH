@@ -76,6 +76,35 @@ class CFTCClearedMarginPreflightTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             inspect_workbook(b"not-xlsx")
 
+    @unittest.skipIf(Workbook is None, "openpyxl is optional in the repository-wide unit-test environment")
+    def test_workbook_reports_month_coverage_and_non_attributable_composition_anchors(self):
+        workbook = Workbook()
+        sheet = workbook.active
+        sheet.title = "CFTC ClearedMargin Data"
+        sheet.append(["Business Date", "Total", "Futures", "CDS", "IRS"])
+        rows = [
+            ("2018-02-28", 100.0, 60.0, 20.0, 20.0),
+            ("2018-03-30", 105.0, 61.0, 19.0, 25.0),
+            ("2019-12-31", 120.0, 70.0, 25.0, 25.0),
+            ("2020-01-31", 130.0, 72.0, 25.0, 33.0),
+            ("2023-09-29", 150.0, 80.0, 30.0, 40.0),
+            ("2023-10-31", 145.0, 79.0, 27.0, 39.0),
+        ]
+        for day, total, futures, cds, irs in rows:
+            sheet.append([datetime.strptime(day, "%Y-%m-%d"), total, futures, cds, irs])
+        buffer = io.BytesIO()
+        workbook.save(buffer)
+        result = inspect_workbook(buffer.getvalue())
+        anchors = result["composition_transition_anchors"]
+        self.assertEqual(len(anchors), 3)
+        self.assertEqual(anchors[0]["before_report_date"], "2018-02-28")
+        self.assertEqual(anchors[0]["after_report_date"], "2018-03-30")
+        self.assertEqual(anchors[0]["dco_effect_attribution"], "NOT_IDENTIFIABLE_FROM_AGGREGATE_PANEL")
+        cds_change = next(item for item in anchors[0]["component_changes"] if item["field"] == "CDS")
+        self.assertEqual(cds_change["absolute_change"], -1.0)
+        self.assertFalse(result["dco_level_breakdown_present"])
+        self.assertFalse(result["unit_label_explicit_in_workbook"])
+
     def test_parses_vix_daily_closes_and_duplicate_dates(self):
         source = (
             "DATE,OPEN,HIGH,LOW,CLOSE\n"
