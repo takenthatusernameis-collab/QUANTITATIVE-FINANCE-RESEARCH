@@ -17,10 +17,10 @@ class EIANaturalGasSourcePreflightTests(unittest.TestCase):
 
     def _alfred_target_fixture(self):
         regional={"east":100.0,"midwest":200.0,"mountain":50.0,"pacific":40.0,"south_central":150.0}
-        weeks=[{"date":"2015-11-27","values":regional}]
-        dates=["2015-12-03","2015-12-04","2015-12-07","2015-12-08","2015-12-09","2015-12-10"]
+        weeks=[{"date":"2015-12-04","values":regional}]
+        dates=["2015-12-10","2015-12-11","2015-12-14","2015-12-15","2015-12-16","2015-12-17"]
         prices=[{"date":d,"value":3.0+i*0.1} for i,d in enumerate(dates)]
-        availability=dict(zip(dates,["2015-12-04","2015-12-07","2015-12-08","2015-12-09","2015-12-10","2015-12-11"]))
+        availability=dict(zip(dates,["2015-12-11","2015-12-14","2015-12-15","2015-12-16","2015-12-17","2015-12-18"]))
         return weeks,dates,prices,availability
 
     def test_dhhngsp_parser_accepts_both_date_and_value_aliases(self):
@@ -94,7 +94,7 @@ class EIANaturalGasSourcePreflightTests(unittest.TestCase):
 
     def test_initial_release_target_excludes_same_day_vintage(self):
         weeks,dates,prices,availability=self._alfred_target_fixture()
-        availability[dates[0]]="2015-12-03"
+        availability[dates[0]]="2015-12-10"
         result=eia.build_spot_forecast_window_audit(
             weeks,prices,availability_by_date=availability,tracking_boundary=eia.ALFRED_TRACKING_BOUNDARY,
             target_vintage="ALFRED_INITIAL_RELEASE_ONLY_DATE_LEVEL",allow_empty=True)
@@ -159,14 +159,14 @@ class EIANaturalGasSourcePreflightTests(unittest.TestCase):
             with patch.object(module,"parse_dhhngsp_initial_release_rows",side_effect=check_saved):
                 result=module.run_dhhngsp_alfred_preflight(
                     first_release_records=weeks,current_spot_observations=prices,
-                    download_output_path=path,as_of_date=date(2015,12,11),fetcher=fake)
-            self.assertEqual(result["execution_status"],"COMPLETED")
+                    download_output_path=path,as_of_date=date(2015,12,18),fetcher=fake)
+            self.assertEqual(result["execution_status"],"COMPLETED",result)
             self.assertEqual(result["csv"]["row_count"],6)
             self.assertEqual(result["target_window_audit"]["complete_forecast_window_count"],1)
             self.assertEqual(result["target_vintage_status"],"NOT_ACCEPTED")
             submitted=parse_qs(next(data for _,data in calls if data is not None).decode())
             self.assertEqual(submitted["form[obs_start_date]"],[eia.ALFRED_SERIES_FIRST_DATE])
-            self.assertEqual(submitted["form[obs_end_date]"],["2015-12-11"])
+            self.assertEqual(submitted["form[obs_end_date]"],["2015-12-18"])
             self.assertEqual(submitted["form[selected_vintage_dates][]"],sorted(set(availability.values())))
 
     def test_wngsr_csv_extracts_release_timestamp_week_end_and_regions(self):

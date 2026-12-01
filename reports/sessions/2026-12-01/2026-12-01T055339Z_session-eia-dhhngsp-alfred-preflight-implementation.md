@@ -44,3 +44,17 @@ The 1 December daily real-data backtest minimum was already met by H.4.1 run [#4
 ## NEXT
 
 Dispatch the existing `/qfr-preflight-eia-ngs-regional-storage-source` command through draft control PR #15. Inspect the exact-SHA workflow and admission guard. If the run completes, review its metadata manifest and artifact, then update the task, queue, registry and README. Keep overall EIA source acceptance `NOT_ACCEPTED` and the hypothesis unadmitted.
+
+
+## REPAIR CHECKPOINT — 2026-12-01T06:10Z
+
+The first push-triggered admission guard [#46588371192](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46588371192) and exact-SHA source-preflight attempt [#46588437301](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46588437301) both reached the deterministic test gate and failed before any live ALFRED request.
+
+The failures exposed:
+1. A string/date comparison in the missing-next-session counter (date object compared with string map keys), now corrected.
+2. A synthetic fixture placed on a holiday-adjacent week; the fixture now uses a clean December 2015 release window.
+3. The current-vintage target-definition regression test expects the exact phrase "weekday spot observations"; the wording is restored.
+4. The integration assertion now includes the returned stage/error details if the ALFRED form/archive fixture fails again.
+5. The workflow's GITHUB_OUTPUT writer had an over-escaped newline; it now writes distinct job outputs so an error manifest can be persisted without copying the ZIP into Git.
+
+The failed source-preflight job did not reach its retrieval step, produced no manifest or ZIP artifact, and made no ALFRED requests. The task remains pending. The corrected revision must pass the admission guard before a new exact-SHA preflight is dispatched.

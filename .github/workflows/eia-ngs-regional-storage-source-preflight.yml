@@ -113,8 +113,8 @@ jobs:
               except Exception:
                   status = "ERROR"
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as handle:
-              handle.write(f"execution_status={status}\\n")
-              handle.write(f"manifest_present={'true' if present else 'false'}\\n")
+              handle.write(f"execution_status={status}\n")
+              handle.write(f"manifest_present={'true' if present else 'false'}\n")
           print(f"EIA_NGS_EXECUTION_STATUS={status} MANIFEST_PRESENT={present}")
           PY
       - name: Upload source-preflight manifest and ALFRED ZIP

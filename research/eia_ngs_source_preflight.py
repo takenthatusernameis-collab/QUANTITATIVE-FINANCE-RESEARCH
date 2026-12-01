@@ -1095,7 +1095,7 @@ def build_spot_forecast_window_audit(
             continue
         target_dates = [day for day in price_dates if day > release_date][:5]
         if len(target_dates) != 5:
-            if next_release_date in price_map:
+            if next_release_date.isoformat() in price_map:
                 missing_target_windows += 1
             else:
                 outside_target_history += 1
