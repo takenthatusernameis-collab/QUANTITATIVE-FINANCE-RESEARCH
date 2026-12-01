@@ -39,6 +39,14 @@ The release page states that weekly claims releases are normally published Thurs
 
 The state-IUR observation is **18–19 calendar days old at publication** in these four anchors; the initial-claims week in the same table is 11–12 days old. DOL technical notes describe continued claims as a lagging rather than leading labor-market indicator. This materially weakens the candidate's short-horizon economic rationale. Do not ignore or conceal the lag: assess whether a slow-moving cross-state stress-dispersion measure can plausibly add information about future equity–Treasury correlation, and close the candidate if it cannot.
 
+## Archive-inventory reconciliation discovered on 2026-12-01
+
+The first full archive-index screen found 588 in-scope release dates and 588/588 PDF URLs returning a PDF response. It initially showed eight weekly gaps. One is an archive-index omission, not a missing release: the official DOL newsroom retains the **2019-10-17** weekly release at [20191832.pdf](https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20191832.pdf). Its first page states 8:30 a.m. Eastern on Thursday, October 17, 2019; its ETA-539 table is present and includes the current STATE (%) values for the 53 jurisdictions. The full-history audit must add this as an official DOL newsroom fallback, verify it from the PDF itself and retain its SHA-256. See the [DOL newsroom release page](https://www.dol.gov/newsroom/releases/eta/eta20191017).
+
+The remaining seven weekly gaps are the Thursdays **2025-10-02 through 2025-11-13**. DOL told Bloomberg that weekly reports were not released during the federal shutdown and that the missed reports would not be published; Reuters separately reported DOL's clarification that weekly claims data would not be released during a shutdown. Treat these as documented non-publication weeks, not seven missing PDF files, while preserving the missing observation weeks in the panel. Sources: [Bloomberg, 2025-11-18](https://news.bloomberglaw.com/daily-labor-report/us-weekly-jobless-claims-data-to-be-released-thursday-dol-says) and [Reuters, 2025-09-30](https://www.reuters.com/world/us/us-weekly-jobless-claims-report-will-not-be-released-if-government-shuts-down-2025-09-30/).
+
+After this reconciliation, the expected source inventory is **589 official releases** (588 archive-index releases plus the 2019-10-17 newsroom fallback), with seven documented non-publication weeks. This is a candidate inventory, not yet an accepted full state panel: all 589 PDFs still require full retrieval, first-page date/time verification, ETA-539 parsing, 53-jurisdiction value extraction, estimated-row/missingness/schema accounting and hash preservation.
+
 ## Required acceptance gates
 
 1. Reconstruct the complete official release-date inventory from the first state-IUR PDF sample (2015-07-02) through the latest available release.
@@ -65,6 +73,6 @@ The state-IUR observation is **18–19 calendar days old at publication** in the
 - Workflow: .github/workflows/dol-state-iur-source-preflight.yml
 - Implementation: research/dol_state_iur_source_preflight.py
 - Deterministic tests: research/test_dol_state_iur_source_preflight.py
-- Persisted manifest: reports/generated/dol-state-iur-source-preflight/<run_id>/preflight.json
+- Persisted manifest: reports/generated/dol-state-iur-full-history/<run_id>/full-history.json
 
 The workflow downloads only four bounded PDF samples in memory. It persists a metadata-only manifest with response hashes; it does not persist the raw PDFs.
