@@ -5,6 +5,8 @@
 - **Empirical source commit:** `24af6cea7745d716476cbf849b4a53bf8a893094`
 - **Empirical run:** [#46604562016](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46604562016)
 - **Admission-guard run for the empirical commit:** [#46604562049](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46604562049)
+- **Post-closeout admission-guard run:** [#46607335399](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46607335399)
+- **Closeout commit:** `c75a66a27b6dea4732cbf3f59a42ff0e99eea1bd`
 
 ## Objective and reconciliation
 
@@ -57,7 +59,7 @@ The correct response is not to shift the target and reuse the inspected sample. 
 
 - Empirical run #46604562016: both jobs succeeded; persisted forecast audit reported PASS.
 - Empirical source-commit deterministic gate: 58 tests passed.
-- The closeout regression tests are included in this commit and will be verified by the mainline admission-guard workflow; its post-closeout run ID is recorded after completion.
+- Post-closeout admission-guard run #46607335399 completed successfully: `RESEARCH_ADMISSION_GUARD=PASS`; **291 repository tests passed**, including both new closed-hypothesis regression tests.
 - Feature source is VERIFIED for the public original-estimate archive; target source remains PROVISIONAL because historical correction policy is not established.
 - The 45-day target is synthetic and non-executable. No PnL, causal or strategy-ranking claim is made.
 - No active admitted hypothesis or bounded source/engineering task remains in the queue. No concurrent run was active at reconciliation.
