@@ -89,3 +89,17 @@ The first admission-guard run for the new source-preflight commit, [#46553560129
 3. The EIA bridge regression tests now assert both dedicated branches and both duplicate-suppression messages.
 
 The corrections are committed in ordinary, unmarked commits. No source-preflight dispatch occurred before deterministic CI was repaired. Final admission-guard revalidation is pending.
+
+
+## FIRST RUNNER SOURCE PREFLIGHT — 2026-12-01
+
+The fixed PR #15 command was posted as comment [7297576720](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/pull/15#issuecomment-7297576720). The bridge run [#46553858260](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46553858260) succeeded and added the rocket idempotency reaction. The target run [#46553870666](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46553870666) was a workflow_dispatch on main, with run-name/source SHA 60e319b79cace08cca9427d82b0db5ea5740984d; exact checkout and provenance checks passed. Both the preflight and persistence jobs passed, and the metadata-only manifest was committed at [preflight.json](../../generated/eia-ngs-regional-storage-source-preflight/46553870666/preflight.json).
+
+Observed source coverage:
+- Current WNGSR CSV: report week ending 2026-11-20, released 2026-11-25 at 12:00 p.m. America/New_York; eight rows (five regions, South Central salt/nonsalt, Lower 48 total).
+- Current history workbook: two sheets, 889 rows each, 2010-01-01 through 2026-11-20; EIA explicitly warns the workbook contains both data and derived estimates and says official five-region estimates began with week ending 2015-11-06.
+- Revisions/reclassifications workbook: one original_data sheet, 567 rows, 11 columns; 565 unique week-ending dates from 2015-06-19 through 2026-04-10; columns include Source, five regional stock fields, South Central salt/nonsalt, Lower 48 total and Explanation. Two duplicate week-ending dates require explicit row-order interpretation.
+- Sampling-variability workbook: two sheets, 614 rows each, 2015-04-10 through 2026-11-20.
+- Henry Hub daily spot-price history: 7,505 observations from 1997-01-07 through 2026-11-24, zero duplicate dates and zero nonpositive values. EIA's definitions page identifies Refinitiv as the spot-price source.
+
+All ten structural/documentation checks passed. This establishes that the official files and a long target history are retrievable and parseable; it does not establish first-release reconstruction. Source acceptance remains NOT_ACCEPTED. The revision workbook's 565 unique dates may form a continuous weekly panel, but actual gaps, duplicate-date rows, explanations and original-vs-current values are being inspected in a follow-up metadata-only audit. The target is a current-vintage spot-price archive, not an immutable target-vintage panel.

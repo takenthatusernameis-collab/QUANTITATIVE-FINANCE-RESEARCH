@@ -138,5 +138,63 @@ class EIANaturalGasSourcePreflightTests(unittest.TestCase):
         self.assertIn("source_actor", workflow)
 
 
+
+    def test_extract_weekly_records_finds_header_and_parses_dates(self):
+        class FakeSheet:
+            name = "original_data"
+            values = [
+                ["Revision archive note", "", "", ""],
+                ["Week ending", "Source", "East Region", "Explanation"],
+                ["2026-01-02", "EIA-912", 100.0, ""],
+                ["2026-01-09", "EIA-912", 110.0, "Reclassification note"],
+            ]
+            nrows = len(values)
+            ncols = len(values[0])
+            def cell_value(self, row, col):
+                return self.values[row][col]
+            def cell_type(self, row, col):
+                return 1 if isinstance(self.values[row][col], str) else 2
+
+        class FakeBook:
+            datemode = 0
+            def sheets(self):
+                return [FakeSheet()]
+            def release_resources(self):
+                pass
+
+        class FakeXlrd:
+            XL_CELL_DATE = 3
+            @staticmethod
+            def open_workbook(file_contents, on_demand):
+                return FakeBook()
+
+        with patch.object(eia, "xlrd", FakeXlrd):
+            records = eia.extract_weekly_records(b"mock", "revision")
+        self.assertEqual(len(records), 2)
+        self.assertEqual(records[0]["date"], "2026-01-02")
+        self.assertEqual(records[1]["values"]["east"], 110.0)
+        self.assertEqual(records[1]["explanation"], "Reclassification note")
+
+    def test_vintage_audit_discloses_duplicate_dates_gaps_and_changed_values(self):
+        history = [
+            {"date": "2026-01-02", "row_index": 1, "source": "Current", "explanation": "", "values": {"east": 105.0}},
+            {"date": "2026-01-09", "row_index": 2, "source": "Current", "explanation": "", "values": {"east": 115.0}},
+            {"date": "2026-01-16", "row_index": 3, "source": "Current", "explanation": "", "values": {"east": 120.0}},
+        ]
+        revisions = [
+            {"date": "2026-01-02", "row_index": 2, "source": "EIA-912", "explanation": "", "values": {"east": 100.0}},
+            {"date": "2026-01-09", "row_index": 3, "source": "EIA-912", "explanation": "First note", "values": {"east": 110.0}},
+            {"date": "2026-01-09", "row_index": 4, "source": "EIA-912", "explanation": "Second note", "values": {"east": 112.0}},
+        ]
+        audit = eia.audit_weekly_vintages(history, revisions)
+        self.assertEqual(audit["revision_archive"]["unique_date_count"], 2)
+        self.assertEqual(audit["revision_archive"]["duplicate_date_count"], 1)
+        self.assertTrue(audit["revision_archive"]["dates_contiguous_weekly"])
+        self.assertEqual(audit["history_dates_after_revision_archive_tail_count"], 1)
+        self.assertEqual(audit["value_comparison"]["numeric_comparisons"], 3)
+        self.assertEqual(audit["value_comparison"]["changed_values"], 3)
+        self.assertEqual(audit["revision_archive"]["rows_with_explanation"], 2)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -10,7 +10,7 @@ import json
 import math
 import re
 import time
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
@@ -283,6 +283,254 @@ def summarize_xls(raw: bytes, label: str):
     }
 
 
+
+
+REGION_FIELDS = ("east", "midwest", "mountain", "pacific", "south_central", "salt", "nonsalt", "total_lower48")
+
+
+def normalize_header(value):
+    clean = re.sub(r"[^a-z0-9]+", "", str(value).strip().lower())
+    if clean in {"weekending", "weekendingdate"}:
+        return "date"
+    if clean in {"east", "eastregion"}:
+        return "east"
+    if clean in {"midwest", "midwestregion"}:
+        return "midwest"
+    if clean in {"mountain", "mountainregion"}:
+        return "mountain"
+    if clean in {"pacific", "pacificregion"}:
+        return "pacific"
+    if clean in {"southcentral", "southcentralregion"}:
+        return "south_central"
+    if clean == "salt":
+        return "salt"
+    if clean in {"nonsalt", "nonsaltregion"}:
+        return "nonsalt"
+    if clean in {"totallower48", "lower48total"}:
+        return "total_lower48"
+    if clean == "source":
+        return "source"
+    if clean == "explanation":
+        return "explanation"
+    return clean
+
+
+def _numeric_cell(value):
+    if isinstance(value, (int, float)):
+        number = float(value)
+        return number if math.isfinite(number) else None
+    if isinstance(value, str):
+        try:
+            number = float(value.strip().replace(",", ""))
+            return number if math.isfinite(number) else None
+        except ValueError:
+            return None
+    return None
+
+
+def extract_weekly_records(raw: bytes, label: str, sheet_index: int = 0):
+    if xlrd is None:
+        raise RuntimeError("xlrd==2.0.2 is required for weekly vintage extraction")
+    book = xlrd.open_workbook(file_contents=raw, on_demand=True)
+    sheets = book.sheets()
+    if sheet_index >= len(sheets):
+        raise ValueError(f"{label} is missing sheet index {sheet_index}")
+    sheet = sheets[sheet_index]
+    header_row = None
+    headers = []
+    normalized = []
+    for row_index in range(min(sheet.nrows, 40)):
+        candidate = [str(sheet.cell_value(row_index, col)).strip() for col in range(sheet.ncols)]
+        lowered = [value.lower() for value in candidate]
+        if candidate and "week ending" in lowered[0] and any("east" in value for value in lowered):
+            header_row = row_index
+            headers = candidate
+            normalized = [normalize_header(value) for value in headers]
+            break
+    if header_row is None or "date" not in normalized:
+        raise ValueError(f"{label} has no identifiable weekly date/region header")
+    date_col = normalized.index("date")
+    source_col = normalized.index("source") if "source" in normalized else None
+    explanation_col = normalized.index("explanation") if "explanation" in normalized else None
+    field_cols = {field: normalized.index(field) for field in REGION_FIELDS if field in normalized}
+    records = []
+    for row_index in range(header_row + 1, sheet.nrows):
+        raw_date = sheet.cell_value(row_index, date_col)
+        if raw_date in ("", None):
+            continue
+        if sheet.cell_type(row_index, date_col) == xlrd.XL_CELL_DATE:
+            try:
+                date_text = xlrd.xldate_as_datetime(raw_date, book.datemode).date().isoformat()
+            except Exception:
+                continue
+        else:
+            date_text = parse_date_text(str(raw_date))
+        if not date_text:
+            continue
+        source = str(sheet.cell_value(row_index, source_col)).strip() if source_col is not None else ""
+        explanation = str(sheet.cell_value(row_index, explanation_col)).strip() if explanation_col is not None else ""
+        values = {
+            field: _numeric_cell(sheet.cell_value(row_index, col))
+            for field, col in field_cols.items()
+        }
+        records.append({
+            "date": date_text,
+            "row_index": row_index,
+            "source": source,
+            "explanation": explanation,
+            "values": values,
+        })
+    if hasattr(book, "release_resources"):
+        book.release_resources()
+    if not records:
+        raise ValueError(f"{label} weekly table contains no dated records")
+    return records
+
+
+def _weekly_record_summary(records):
+    grouped = defaultdict(list)
+    for record in records:
+        grouped[record["date"]].append(record)
+    dates = sorted(grouped)
+    gaps = []
+    missing_weeks = 0
+    irregular_intervals = 0
+    for previous, current in zip(dates, dates[1:]):
+        delta = (date.fromisoformat(current) - date.fromisoformat(previous)).days
+        if delta != 7:
+            gaps.append({"previous": previous, "current": current, "days": delta})
+            if delta > 7 and delta % 7 == 0:
+                missing_weeks += delta // 7 - 1
+            else:
+                irregular_intervals += 1
+    duplicate_dates = {
+        day: [
+            {
+                "row_index": item["row_index"],
+                "source": item["source"],
+                "explanation": item["explanation"][:300],
+                "values": item["values"],
+            }
+            for item in items
+        ]
+        for day, items in grouped.items() if len(items) > 1
+    }
+    source_counts = Counter(record["source"] for record in records if record["source"])
+    return {
+        "row_count": len(records),
+        "unique_date_count": len(dates),
+        "duplicate_date_count": len(duplicate_dates),
+        "duplicate_dates": duplicate_dates,
+        "first_date": dates[0],
+        "last_date": dates[-1],
+        "dates_contiguous_weekly": bool(dates) and not gaps,
+        "missing_week_count_between_observed_dates": missing_weeks,
+        "irregular_interval_count": irregular_intervals,
+        "gap_samples": gaps[:20],
+        "rows_with_explanation": sum(bool(record["explanation"]) for record in records),
+        "explanation_examples": [
+            {"date": record["date"], "text": record["explanation"][:500]}
+            for record in records if record["explanation"]
+        ][:12],
+        "source_counts": dict(sorted(source_counts.items())),
+        "records": records,
+    }
+
+
+def audit_weekly_vintages(history_records, revision_records):
+    history = _weekly_record_summary(history_records)
+    revision = _weekly_record_summary(revision_records)
+    history_by_date = defaultdict(list)
+    revision_by_date = defaultdict(list)
+    for record in history_records:
+        history_by_date[record["date"]].append(record)
+    for record in revision_records:
+        revision_by_date[record["date"]].append(record)
+    history_dates = set(history_by_date)
+    revision_dates = set(revision_by_date)
+    overlap_dates = history_dates & revision_dates
+    comparisons = 0
+    equal_values = 0
+    changed_values = 0
+    field_counts = Counter()
+    changed_examples = []
+    ambiguous_history_dates = []
+    for day in sorted(overlap_dates):
+        current_rows = history_by_date[day]
+        if len(current_rows) != 1:
+            ambiguous_history_dates.append(day)
+            continue
+        current = current_rows[0]
+        for original in revision_by_date[day]:
+            for field in REGION_FIELDS:
+                original_value = original["values"].get(field)
+                current_value = current["values"].get(field)
+                if original_value is None or current_value is None:
+                    continue
+                comparisons += 1
+                field_counts[field] += 1
+                if abs(original_value - current_value) <= 1e-9:
+                    equal_values += 1
+                else:
+                    changed_values += 1
+                    if len(changed_examples) < 20:
+                        changed_examples.append({
+                            "date": day,
+                            "revision_row_index": original["row_index"],
+                            "field": field,
+                            "original_archive_value": original_value,
+                            "current_history_value": current_value,
+                            "explanation": original["explanation"][:300],
+                        })
+    revision_first = date.fromisoformat(revision["first_date"])
+    revision_last = date.fromisoformat(revision["last_date"])
+    history_within_revision_range = {
+        day for day in history_dates
+        if revision_first <= date.fromisoformat(day) <= revision_last
+    }
+    history_after_revision_last = sorted(
+        day for day in history_dates if date.fromisoformat(day) > revision_last
+    )
+    history_before_revision_first = sorted(
+        day for day in history_dates if date.fromisoformat(day) < revision_first
+    )
+    official_five_region_cutoff = "2015-11-06"
+    return {
+        "history": {key: value for key, value in history.items() if key != "records"},
+        "revision_archive": {key: value for key, value in revision.items() if key != "records"},
+        "revision_dates_missing_from_current_history": sorted(revision_dates - history_dates)[:50],
+        "revision_dates_missing_from_current_history_count": len(revision_dates - history_dates),
+        "revision_date_coverage_fraction_within_its_observed_range": (
+            len(revision_dates & history_within_revision_range) / len(history_within_revision_range)
+            if history_within_revision_range else None
+        ),
+        "revision_dates_before_official_five_region_cutoff": sum(day < official_five_region_cutoff for day in revision_dates),
+        "revision_dates_on_or_after_official_five_region_cutoff": sum(day >= official_five_region_cutoff for day in revision_dates),
+        "history_dates_before_revision_archive_start_count": len(history_before_revision_first),
+        "history_dates_after_revision_archive_tail_count": len(history_after_revision_last),
+        "history_dates_after_revision_archive_tail_first": history_after_revision_last[0] if history_after_revision_last else None,
+        "history_dates_after_revision_archive_tail_last": history_after_revision_last[-1] if history_after_revision_last else None,
+        "overlap_unique_date_count": len(overlap_dates),
+        "ambiguous_current_history_dates": ambiguous_history_dates[:20],
+        "value_comparison": {
+            "numeric_comparisons": comparisons,
+            "equal_values": equal_values,
+            "changed_values": changed_values,
+            "changed_fraction": changed_values / comparisons if comparisons else None,
+            "compared_by_field": dict(sorted(field_counts.items())),
+            "changed_examples": changed_examples,
+        },
+        "interpretation": (
+            "The revision workbook has a continuous weekly date panel over its observed range; "
+            "this is consistent with, but does not prove, an original-estimate archive. "
+            "Duplicate dates, explanation rows and original-versus-current value differences "
+            "must be interpreted against EIA's revision policy before any first-release reconstruction."
+            if revision["dates_contiguous_weekly"] else
+            "The revision workbook is not a continuous weekly panel; gaps and duplicate dates require a sparse-revision interpretation."
+        ),
+    }
+
+
 def html_text(raw: bytes):
     text = raw.decode("utf-8", errors="replace")
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text)).strip()
@@ -333,6 +581,9 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
     result["current_release"] = parse_wngsr_csv(bodies["current_release_csv"])
     for key in ("history_xls", "revision_history_xls", "sampling_variability_xls"):
         result["workbooks"][key] = summarize_xls(bodies[key], key)
+    history_records = extract_weekly_records(bodies["history_xls"], "history_xls", sheet_index=0)
+    revision_records = extract_weekly_records(bodies["revision_history_xls"], "revision_history_xls", sheet_index=0)
+    result["vintage_reconstruction_audit"] = audit_weekly_vintages(history_records, revision_records)
     result["spot_price_target"] = parse_spot_prices_html(bodies["spot_prices_html"])
 
     schedule = html_text(bodies["schedule_html"]).lower()
@@ -363,6 +614,7 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
         "release_schedule_documented": result["documentation_checks"]["schedule_mentions_thursday_1030_et"],
         "original_revision_history_documented": result["documentation_checks"]["revision_file_original_estimate_note"] and result["documentation_checks"]["revision_file_begins_november_2015"],
         "structural_breaks_documented": result["documentation_checks"]["five_regions_and_2015_transition"] and result["documentation_checks"]["2018_sample_features"] and result["documentation_checks"]["2024_sample_reselection_documented"],
+        "vintage_reconstruction_audit_completed": result["vintage_reconstruction_audit"]["revision_archive"]["row_count"] > 0 and result["vintage_reconstruction_audit"]["history"]["row_count"] > 0,
     }
     result["acceptance_checks"] = checks
     result["source_acceptance"] = "NOT_ACCEPTED"
