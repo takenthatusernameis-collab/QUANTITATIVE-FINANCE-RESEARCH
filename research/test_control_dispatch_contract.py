@@ -115,6 +115,17 @@ class ControlDispatchContractTests(unittest.TestCase):
                 self.assertIn(f"| `{command}` |", readme)
 
 
+    def test_closed_dol_source_route_is_not_dispatchable(self):
+        command = "/qfr-preflight-dol-state-iur-source"
+        workflow_id = "dol-state-iur-source-preflight.yml"
+        self.assertNotIn(f"github.event.comment.body == '{command}'", self.text)
+        self.assertNotIn(f"{command})", self.text)
+        self.assertNotIn(f'workflow_id="{workflow_id}"', self.text)
+        self.assertNotIn(f'if [ "$workflow_id" = "{workflow_id}" ]', self.text)
+        self.assertFalse((ROOT / ".github" / "workflows" / workflow_id).exists())
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertNotIn(f"| `{command}` |", readme)
+
 
 if __name__ == "__main__":
     unittest.main()

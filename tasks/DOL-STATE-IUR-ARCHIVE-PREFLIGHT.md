@@ -109,8 +109,8 @@ Do not reopen this exact route, extend its two-cycle budget or rerun the same ar
 
 ## Execution
 
-- Exact control-PR command: /qfr-preflight-dol-state-iur-source
-- Workflow: .github/workflows/dol-state-iur-source-preflight.yml
+- Control-PR dispatch: RETIRED on 2026-12-01 after the task closed INCONCLUSIVE/INFEASIBLE at its two-cycle cap; no further dispatch is authorized.
+- Workflow: RETIRED and deleted from `main` on 2026-12-01; no manual or bridge dispatch route remains.
 - Archive discovery / bounded index screen: research/dol_state_iur_source_preflight.py
 - Full-history parser: research/dol_state_iur_full_history.py
 - Deterministic tests: research/test_dol_state_iur_source_preflight.py and research/test_dol_state_iur_full_history.py
