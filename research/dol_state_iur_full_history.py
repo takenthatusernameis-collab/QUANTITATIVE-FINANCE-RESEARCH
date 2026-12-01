@@ -48,7 +48,7 @@ MAX_WORKERS = 3
 OFFICIAL_FALLBACKS = (
     {
         "release_date": "2019-10-17",
-        "url": "https://www.dol.gov/newsroom/releases/eta/eta20191017",
+        "url": "https://www.dol.gov/sites/dolgov/files/OPA/newsreleases/ui-claims/20191832.pdf",
         "source_kind": "official_dol_newsroom_fallback",
     },
 )
