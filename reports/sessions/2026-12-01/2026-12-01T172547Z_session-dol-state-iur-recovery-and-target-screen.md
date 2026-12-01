@@ -68,9 +68,10 @@ No live orders, capital deployment, model promotion, data commits or new recurri
 - `tasks/DOL-STATE-IUR-ARCHIVE-PREFLIGHT.md` — preliminary target-market data limitations and final INCONCLUSIVE/INFEASIBLE closure.
 - `research/HYPOTHESIS-REGISTRY.md` — candidate marked IDEA — NOT ADMITTED / source route closed.
 - `README.md` — final source-route status and evidence summary.
+- `tasks/ACTIVE-QUEUE.md` — cleared the now-closed DOL task; no active bounded tasks or admitted hypotheses remain.
 
 Code commits: `19b8ebfb`, `1162a8f3`, `249c7d1`, `e64935c`, `7eb5674`, `d4e5197`, `06f4f61`, `0ce51b2`.
-Target-screen documentation commit: `20c7240`; initial session report: `b9f0dd3`; README pending-status update: `69a7705`; task closure: `192bbbb`; registry closure: `3e72f3f`; final session report: `cf7ff71`; final README closure update: `5216140`; final report-reference update: `1df2587`.
+Target-screen documentation commit: `20c7240`; initial session report: `b9f0dd3`; README pending-status update: `69a7705`; task closure: `192bbbb`; registry closure: `3e72f3f`; final session report: `cf7ff71`; final README closure update: `5216140`; final report-reference update: `1df2587`; active-queue closure: `f02a329`.
 
 ## Next action
 
