@@ -301,10 +301,12 @@ def download_h41_initial_release() -> tuple[list[dict], dict, dict]:
     data_payload, readme_payload, members = parse_download(response.body)
     data_digest = sha256(data_payload)
     readme_digest = sha256(readme_payload) if readme_payload is not None else None
-    if data_digest != H41_DATA_SHA256 or readme_digest != H41_README_SHA256:
+    if data_digest != H41_DATA_SHA256:
         raise SourceAcceptanceFailure(
-            f"ALFRED initial-release snapshot changed: data={data_digest}, README={readme_digest}"
+            f"ALFRED initial-release data snapshot changed: data={data_digest}"
         )
+    readme_hash_match = readme_digest == H41_README_SHA256
+    readme_text = readme_payload.decode("utf-8-sig", errors="replace") if readme_payload else ""
 
     rows, headers = parse_initial_release_rows(data_payload)
     counts = reconcile(rows, source_manifest, periods)
@@ -354,6 +356,8 @@ def download_h41_initial_release() -> tuple[list[dict], dict, dict]:
         "series_id": "WRESBAL",
         "data_file_sha256": data_digest,
         "readme_sha256": readme_digest,
+        "readme_hash_match": readme_hash_match,
+        "readme_preview": readme_text[:3000],
         "zip_sha256": sha256(response.body),
         "zip_bytes": len(response.body),
         "archive_members": members,
@@ -370,6 +374,9 @@ def download_h41_initial_release() -> tuple[list[dict], dict, dict]:
     return normalized, info, {
         "official_release_pages": source_manifest["release_pages"],
         "unit_periods": periods,
+        "alfred_zip": response.body,
+        "alfred_data": data_payload,
+        "alfred_readme": readme_payload or b"",
     }
 
 
@@ -805,8 +812,21 @@ def run(output_dir: Path, run_id: str, source_sha: str) -> tuple[dict, list, lis
     excluded: list[dict] = []
     forecast_rows: list[dict] = []
     try:
-        h41_rows, h41_info, _ = download_h41_initial_release()
+        h41_rows, h41_info, h41_artifacts = download_h41_initial_release()
         result["sources"]["h41"] = h41_info
+        for filename, key in (
+            ("alfred_initial_release.zip", "alfred_zip"),
+            ("alfred_initial_release_data.csv", "alfred_data"),
+            ("alfred_initial_release_readme.txt", "alfred_readme"),
+        ):
+            payload = h41_artifacts.get(key)
+            if payload is not None:
+                (output_dir / filename).write_bytes(payload)
+        if not h41_info.get("readme_hash_match"):
+            raise SourceAcceptanceFailure(
+                "ALFRED README hash changed; raw README and matching initial-release data "
+                "were preserved for semantic review before source acceptance."
+            )
 
         treasury_rows, treasury_info, treasury_gate = fetch_treasury_history()
         result["sources"]["treasury"] = treasury_info
