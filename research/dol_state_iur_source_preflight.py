@@ -826,14 +826,28 @@ def fetch_archive_application() -> dict:
     }
 
 
-def fetch_pdf(url: str) -> dict:
-    request = Request(
-        url,
-        headers={
-            "User-Agent": USER_AGENT,
-            "Accept": "application/pdf",
-        },
-    )
+def build_pdf_request(
+    url: str,
+    *,
+    user_agent: str = USER_AGENT,
+    referer: str | None = None,
+) -> Request:
+    headers = {
+        "User-Agent": user_agent,
+        "Accept": "application/pdf",
+    }
+    if referer:
+        headers["Referer"] = referer
+    return Request(url, headers=headers)
+
+
+def fetch_pdf(
+    url: str,
+    *,
+    user_agent: str = USER_AGENT,
+    referer: str | None = None,
+) -> dict:
+    request = build_pdf_request(url, user_agent=user_agent, referer=referer)
     with urlopen(request, timeout=TIMEOUT_SECONDS) as response:
         body = response.read(MAX_BYTES + 1)
         status = getattr(response, "status", 200)
