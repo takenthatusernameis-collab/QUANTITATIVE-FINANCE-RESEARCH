@@ -1,7 +1,8 @@
 # DOL state-IUR first-release archive preflight
 
 - **Task ID:** DOL-STATE-IUR-ARCHIVE-PREFLIGHT
-- **Status:** ACTIVE — source feasibility only
+- **Status:** CLOSED — INCONCLUSIVE/INFEASIBLE (exact source route exhausted after the two-cycle cap)
+- **Closed:** 2026-12-01T17:27:06Z
 - **Candidate hypothesis:** QFR-2026-12-01-DOL-STATE-IUR-DISPERSION-EQUITY-BOND-CORR-01
 - **Difficulty:** LOW
 - **Start:** 2026-12-01T13:25:06Z
@@ -71,6 +72,33 @@ The independent target screen has identified a material measurement constraint:
 
 The ten-year SP500 price history appears long enough for the numerical 200-week minimum, but its dividend exclusion, copyright restriction and revision/vintage treatment still require explicit handling. No target data were downloaded or backtested in this screen; no hypothesis or model is admitted.
 
+## Final disposition — 2026-12-01
+
+**CLOSED — INCONCLUSIVE/INFEASIBLE for this exact source/target route.** The LOW two-cycle budget is exhausted. This is not a performance NO-GO and does not prove that the DOL release or a suitable market target is unavailable from every possible source. It records that this authorized runner/source design did not meet the frozen acceptance gates within the permitted effort.
+
+### Full-history audit result
+
+Exact-SHA workflow [#46702110691](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46702110691) ran against `0ce51b200917ae1a6386cbad0ad0fe2e32bc6397`. Provenance validation and deterministic tests passed, but the full-history step failed and the overall run ended **`execution_status=ERROR`**, **`archive_panel_status=NOT_ACCEPTED`**, **`source_acceptance=NOT_ACCEPTED`**. The metadata artifact is [dol-state-iur-full-history-46702110691](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46702110691), artifact ID `15516093007`, SHA-256 `b6973576bf3ec8abee3ae11801c3234546cfe058e0760be66d35d9117fbf4640` (expires 2026-12-31).
+
+- 589 candidate PDFs; 588 successfully retrieved and parsed; one failed retrieval.
+- The missing candidate is the 2019-10-17 official DOL newsroom PDF. The direct PDF returned HTTP 403 with both the generic QFR user-agent and a materially different browser-style user-agent plus newsroom Referer. The newsroom HTML route also returned HTTP 403. Stop this DOL route; do not try cosmetic URL/header variants.
+- 588 unique release dates; eight weekly gaps: seven documented 2025 federal-shutdown non-publication weeks and one unexplained 2019-10-14 week corresponding to the inaccessible 2019-10-17 release.
+- The 588 parsed PDFs yielded 31,164 jurisdiction rows (588 × 53), zero missing jurisdiction rows, but **54 missing IUR values**, nine estimated rows and nine distinct table-header signatures.
+- The missing-rate audit identified one Virgin Islands value missing in the 2018-01-11 release and 53 missing rates in the 2026-03-19 release. The latter PDF yielded 53 jurisdiction labels but no mapped rates under a materially different header signature (`2 last week year ago ucfe 1 ucx 1`); this is an unresolved parser/schema-mapping failure, not evidence that the underlying rates were zero or absent.
+- ETA-539 state-of-residence semantics passed for the retrieved records, but the panel is not complete and must not be used for feature construction.
+
+### Target and economic-feasibility result
+
+The market target remains **NOT ACCEPTED**. The ten-year FRED S&P 500 series is a price index without dividends and has copyright/pre-approval and revision caveats. The long-history Treasury DGS10 series is a yield, not a total-return series; its underlying quote time is approximately 3:30 p.m. ET versus the equity close normally at 4:00 p.m. ET, and the Treasury curve methodology changed on 2021-12-06. The available Nasdaq 10-year Treasury total-return index begins only 2025-07-16 and cannot provide 200 non-overlapping weekly forecast origins. A yield-change proxy would be a different target and cannot be silently substituted.
+
+The 18–19 day age of state-IUR observations at publication further weakens the proposed five-session mechanism. The short-horizon economic rationale and novelty were not established.
+
+### Final research boundary
+
+The candidate remains **IDEA — NOT ADMITTED**. No hypothesis timebox, model, backtest, performance inspection, ranking or trading claim was created. The 2026-12-01 daily empirical-backtest KPI was already met by the distinct H.4.1 run [#46545607461](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46545607461); this source task does not count as a backtest.
+
+Do not reopen this exact route, extend its two-cycle budget or rerun the same archive with more header/URL variants. A future study would need a materially different, independently justified data architecture and a precisely defined target; it must receive a new hypothesis ID and fresh timebox before implementation or empirical work.
+
 ## Stop conditions
 
 - The four cross-era anchors are regression checks only; source acceptance requires the full-history panel and every remaining target gate.
@@ -88,4 +116,4 @@ The ten-year SP500 price history appears long enough for the numerical 200-week 
 - Deterministic tests: research/test_dol_state_iur_source_preflight.py and research/test_dol_state_iur_full_history.py
 - Persisted manifest: reports/generated/dol-state-iur-full-history/<run_id>/full-history.json
 
-The workflow performs a bounded full-history audit of all 588 archive-index PDFs plus the verified 2019-10-17 DOL newsroom fallback (589 candidates). It downloads and parses PDFs in memory with three concurrent workers, preserves every PDF SHA-256 and release metadata, and commits the extracted 53-jurisdiction first-release panel plus a metadata-only manifest. Raw PDFs are not persisted. Seven documented 2025 shutdown non-publication weeks remain explicit gaps.
+The final exact-SHA attempt was run [#46702110691](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46702110691). It preserved a metadata artifact but failed execution because the 2019-10-17 DOL PDF returned HTTP 403 and the parser left 54 IUR values unmapped. The source route is closed INCONCLUSIVE/INFEASIBLE; no further dispatch is authorized under this task.
