@@ -232,24 +232,14 @@ class DOLStateIURSourcePreflightTests(unittest.TestCase):
         self.assertEqual(result["forms"], [])
         self.assertFalse(result["visible_markers"]["choose_weekly_report"])
 
-    def test_control_bridge_and_workflow_have_fixed_provenance(self):
+    def test_closed_source_task_has_no_dispatch_path(self):
         from pathlib import Path
         bridge = Path(".github/workflows/chatgpt-control-pr-dispatch.yml").read_text(encoding="utf-8")
-        workflow = Path(".github/workflows/dol-state-iur-source-preflight.yml").read_text(encoding="utf-8")
-        self.assertIn("/qfr-preflight-dol-state-iur-source", bridge)
-        self.assertIn('workflow_id="dol-state-iur-source-preflight.yml"', bridge)
-        self.assertIn('test "$SOURCE_CONTROL_PR" = "15"', workflow)
-        self.assertIn('test "$SOURCE_ACTOR" = "takenthatusernameis-collab"', workflow)
-        self.assertIn('test "$SOURCE_SHA" = "$GITHUB_SHA"', workflow)
-        self.assertIn("source_acceptance", workflow)
-        self.assertNotIn(r"\${{", workflow)
-        self.assertIn("${{ inputs.source_comment_id }}", workflow)
-        self.assertIn("${{ inputs.source_sha }}", workflow)
-        self.assertIn("${{ github.run_id }}", workflow)
-        self.assertNotIn(r"\${{", workflow)
-        self.assertIn("${{ inputs.source_comment_id }}", workflow)
-        self.assertIn("${{ inputs.source_sha }}", workflow)
-        self.assertIn("${{ github.run_id }}", workflow)
+        workflow_path = Path(".github/workflows/dol-state-iur-source-preflight.yml")
+        self.assertNotIn("/qfr-preflight-dol-state-iur-source", bridge)
+        self.assertNotIn('workflow_id="dol-state-iur-source-preflight.yml"', bridge)
+        self.assertFalse(workflow_path.exists())
+
 
 
 if __name__ == "__main__":

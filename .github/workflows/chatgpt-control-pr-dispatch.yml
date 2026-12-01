@@ -33,7 +33,7 @@ jobs:
         github.event.comment.body == '/qfr-audit-h41-full-history' ||
         github.event.comment.body == '/qfr-probe-h41-alfred-initial-release' ||
         github.event.comment.body == '/qfr-preflight-cftc-weekly-swaps-source' ||
-        github.event.comment.body == '/qfr-preflight-eia-ngs-regional-storage-source' ||
+        github.event.comment.body == '/qfr-preflight-eia-ngs-regional-storage-source'
       )
     runs-on: ubuntu-22.04
     timeout-minutes: 5
