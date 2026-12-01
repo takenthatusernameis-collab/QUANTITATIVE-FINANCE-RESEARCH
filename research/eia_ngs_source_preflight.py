@@ -58,6 +58,7 @@ URLS = {
 MAX_BYTES = 30_000_000
 ALFRED_TRACKING_BOUNDARY = "2014-12-17"
 ALFRED_SERIES_FIRST_DATE = "2014-12-10"
+ALFRED_OBSERVATION_FIRST_DATE = "1997-01-07"
 ALFRED_MAX_DOWNLOAD_BYTES = 20_000_000
 ALFRED_URLS = {
     "download_form": "https://alfred.stlouisfed.org/series/downloaddata?seid=DHHNGSP",
@@ -1431,7 +1432,7 @@ def run_dhhngsp_alfred_preflight(*, first_release_records, current_spot_observat
 
         stage = "download_request"
         params = dict(form["params"])
-        starts, ends = _set_alfred_observation_range(params,ALFRED_SERIES_FIRST_DATE,as_of_date.isoformat())
+        starts, ends = _set_alfred_observation_range(params,ALFRED_OBSERVATION_FIRST_DATE,as_of_date.isoformat())
         vintages = eligible_alfred_vintage_dates(form["available_vintage_dates"],as_of_date)
         vintage_hash = hashlib.sha256("\n".join(vintages).encode()).hexdigest()
         params["form[selected_vintage_dates][]"]=vintages
