@@ -2,7 +2,7 @@
 
 - **Session UTC:** 2026-12-01T17:25:47Z
 - **Main at initial inspection:** `568453ea507ea95e6154ddfc5ab4ab767af8f74b`
-- **Current main after this session's changes:** `3e72f3f9b9e8c25d6bea9ad86c34604d69e27941`
+- **Current main after this session's changes:** `52161405f75ea4d0b89081c910667c0f94ad0d4e`
 - **Objective:** follow the README wake-up contract, reconcile the active DOL state-IUR source-preflight, materially diagnose the remaining 2019 archive gap, independently screen target-data feasibility, and preserve a safe handoff.
 - **Research status:** source feasibility only. No hypothesis admitted, no model fitted, no empirical target inspected, no backtest run.
 
@@ -68,7 +68,7 @@ No live orders, capital deployment, model promotion, data commits or new recurri
 - `tasks/DOL-STATE-IUR-ARCHIVE-PREFLIGHT.md` — preliminary target-market data limitations and explicit NOT ACCEPTED decision.
 
 Code commits: `19b8ebfb`, `1162a8f3`, `249c7d1`, `e64935c`, `7eb5674`, `d4e5197`, `06f4f61`, `0ce51b2`.
-Target-screen documentation commit: `20c7240`; initial session report: `b9f0dd3`; README status update: `69a7705`; task closure: `192bbbb`; registry closure: `3e72f3f`.
+Target-screen documentation commit: `20c7240`; initial session report: `b9f0dd3`; README pending-status update: `69a7705`; task closure: `192bbbb`; registry closure: `3e72f3f`; final session report: `cf7ff71`; final README closure update: `5216140`.
 
 ## Next action
 
