@@ -1482,6 +1482,243 @@ def merge_dhhngsp_initial_release_batches(batch_rows):
     return merged, duplicate_count
 
 
+def alfred_option_value_for_label(page_bytes, select_name, target_label):
+    class OptionParser(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.in_target_select = False
+            self.option_value = None
+            self.option_text = []
+            self.matches = []
+
+        def handle_starttag(self, tag, attrs):
+            attributes = dict(attrs)
+            if tag.lower() == "select":
+                self.in_target_select = attributes.get("name") == select_name
+            elif tag.lower() == "option" and self.in_target_select:
+                self.option_value = attributes.get("value")
+                self.option_text = []
+
+        def handle_data(self, data):
+            if self.in_target_select and self.option_value is not None:
+                self.option_text.append(data)
+
+        def handle_endtag(self, tag):
+            if tag.lower() == "option" and self.in_target_select and self.option_value is not None:
+                label = unescape("".join(self.option_text)).strip()
+                if label.casefold() == target_label.casefold():
+                    self.matches.append(self.option_value)
+                self.option_value = None
+                self.option_text = []
+            elif tag.lower() == "select":
+                self.in_target_select = False
+
+    parser = OptionParser()
+    parser.feed(page_bytes.decode("utf-8", errors="replace"))
+    if len(parser.matches) != 1:
+        raise ValueError(
+            f"ALFRED form must contain exactly one {target_label!r} option for {select_name}; "
+            f"found {parser.matches}"
+        )
+    return parser.matches[0]
+
+
+def parse_alfred_new_revised_vintage_values(payload, observation_dates, vintage_dates):
+    text = payload.decode("utf-8-sig", errors="strict")
+    first = next((line for line in text.splitlines() if line.strip()), "")
+    reader = csv.DictReader(io.StringIO(text), delimiter="\t" if "\t" in first else ",")
+    raw_headers = reader.fieldnames or []
+    normalized_headers = {header.strip(): header for header in raw_headers if header}
+    observation_column = next(
+        (normalized_headers[name] for name in ("period_start_date", "observation_date") if name in normalized_headers),
+        None,
+    )
+    if observation_column is None:
+        raise ValueError("ALFRED new/revised output lacks an observation-date column")
+    missing_vintage_columns = [vintage for vintage in vintage_dates if vintage not in normalized_headers]
+    if missing_vintage_columns:
+        raise ValueError(
+            f"ALFRED new/revised output lacks requested vintage columns: {missing_vintage_columns}"
+        )
+    requested_observations = set(observation_dates)
+    values_by_observation = {}
+    row_count = 0
+    for line, raw in enumerate(reader, start=2):
+        row_count += 1
+        raw_date = str(raw.get(observation_column, "")).strip()
+        if not raw_date:
+            continue
+        observation_date = parse_date(raw_date).isoformat()
+        if observation_date not in requested_observations:
+            continue
+        if observation_date in values_by_observation:
+            raise ValueError(
+                f"duplicate observation date in ALFRED new/revised output at CSV line {line}: {observation_date}"
+            )
+        values_by_observation[observation_date] = {
+            vintage: str(raw.get(normalized_headers[vintage], "")).strip()
+            for vintage in vintage_dates
+        }
+    return raw_headers, values_by_observation, row_count
+
+
+def crosscheck_missing_initial_release_rows_with_new_revised(
+    *, rows, current_spot_observations, form_response, form, base_params,
+    output_base, fetcher,
+):
+    boundary = date.fromisoformat(ALFRED_TRACKING_BOUNDARY)
+    current_dates = {
+        date.fromisoformat(item["date"]).isoformat()
+        for item in current_spot_observations
+        if date.fromisoformat(item["date"]) >= boundary
+    }
+    missing_rows = [
+        row for row in rows
+        if row["value"] is None and row["observation_date"] in current_dates
+    ]
+    if not missing_rows:
+        return {
+            "status":"SKIPPED_NO_MISSING_CURRENT_VALUES",
+            "selected_vintage_dates":[],
+            "recovered_value_count":0,
+            "observations":[],
+        }
+
+    result = {
+        "status":"ERROR",
+        "representation":"Observations by Vintage Date, New and Revised Observations Only",
+        "observation_count":len(missing_rows),
+        "observation_dates":sorted(row["observation_date"] for row in missing_rows),
+        "selected_vintage_dates":sorted({row["realtime_start_date"] for row in missing_rows}),
+        "recovered_value_count":0,
+        "observations":[],
+    }
+    try:
+        vintage_dates = result["selected_vintage_dates"]
+        option_value = alfred_option_value_for_label(
+            form_response.body,
+            "form[file_type]",
+            "Observations by Vintage Date, New and Revised Observations Only",
+        )
+        params = dict(base_params)
+        params["form[file_type]"] = option_value
+        params["form[selected_vintage_dates][]"] = vintage_dates
+        if form["method"] == "GET":
+            parts = urlsplit(form["action"])
+            query = list(parse_qsl(parts.query, keep_blank_values=True)) + list(params.items())
+            request_url = urlunsplit(
+                (parts.scheme, parts.netloc, parts.path, urlencode(query, doseq=True), parts.fragment)
+            )
+            response = fetcher(request_url, 90, None, {
+                "Referer":ALFRED_URLS["download_form"],
+                "Accept":"application/zip, application/octet-stream, */*",
+            })
+        elif form["method"] == "POST":
+            response = fetcher(form["action"], 90, urlencode(params, doseq=True).encode(), {
+                "Referer":ALFRED_URLS["download_form"],
+                "Origin":"https://alfred.stlouisfed.org",
+                "Accept":"application/zip, application/octet-stream, */*",
+                "Content-Type":"application/x-www-form-urlencoded",
+            })
+        else:
+            raise ValueError(f"unsupported ALFRED form method: {form['method']}")
+
+        response_summary = summarize_alfred_download_response(response)
+        result["response"] = response_summary
+        result["request"] = {
+            "method":form["method"],
+            "action_path":urlsplit(form["action"]).path,
+            "file_type_value":option_value,
+            "selected_vintage_date_count":len(vintage_dates),
+            "selected_vintage_dates":vintage_dates,
+            "parameter_names":sorted(params),
+        }
+        if response.status != 200 or not response.body:
+            raise RuntimeError(f"ALFRED new/revised cross-check HTTP {response.status}")
+        if len(response.body) > ALFRED_MAX_DOWNLOAD_BYTES:
+            raise ValueError("ALFRED new/revised cross-check ZIP exceeds the download byte bound")
+        if not response_summary.get("is_zip"):
+            excerpt = response_summary.get("html_diagnostic",{}).get("visible_text_excerpt","")
+            raise ValueError(f"ALFRED new/revised cross-check response is not a ZIP: {excerpt[:500]}")
+
+        suffix = output_base.suffix or ".zip"
+        archive_path = output_base.with_name(
+            f"{output_base.stem}-new-revised-first-vintage-crosscheck{suffix}"
+        )
+        archive_path.parent.mkdir(parents=True, exist_ok=True)
+        archive_path.write_bytes(response.body)
+        data_payload, readme_payload, members = parse_alfred_download(response.body)
+        headers, values_by_observation, row_count = parse_alfred_new_revised_vintage_values(
+            data_payload, result["observation_dates"], vintage_dates
+        )
+        updates = []
+        observations = []
+        for row in missing_rows:
+            observation_date = row["observation_date"]
+            realtime_date = row["realtime_start_date"]
+            row_values = values_by_observation.get(observation_date)
+            raw_value = None if row_values is None else row_values.get(realtime_date)
+            if raw_value is None:
+                status, parsed_value = "not_returned", None
+            elif raw_value in {"", ".", "NA", "N/A", "null", "NULL"}:
+                status, parsed_value = "blank", None
+            else:
+                try:
+                    parsed_value = Decimal(raw_value.replace(",", ""))
+                except InvalidOperation as exc:
+                    raise ValueError(
+                        f"invalid new/revised first-vintage value for {observation_date}: {raw_value!r}"
+                    ) from exc
+                if not parsed_value.is_finite() or parsed_value < 0:
+                    raise ValueError(
+                        f"non-finite or negative new/revised first-vintage value for {observation_date}: {raw_value!r}"
+                    )
+                status = "zero" if parsed_value == 0 else "positive"
+            observations.append({
+                "observation_date":observation_date,
+                "realtime_start_date":realtime_date,
+                "initial_release_only_status":row.get("value_status"),
+                "new_revised_first_vintage_value":raw_value,
+                "crosscheck_status":status,
+            })
+            updates.append((row, parsed_value, status))
+
+        for row, parsed_value, status in updates:
+            if status == "positive":
+                row["value"] = parsed_value
+                row["value_status"] = "recovered_from_new_revised_first_vintage"
+            elif status == "zero":
+                row["value"] = None
+                row["value_status"] = "invalid_zero_sentinel_confirmed"
+            elif status == "blank":
+                row["value"] = None
+                row["value_status"] = "missing_blank_confirmed"
+            else:
+                row["value"] = None
+                row["value_status"] = "missing_not_returned"
+
+        result.update({
+            "status":"COMPLETED",
+            "archive":{
+                "artifact_path":str(archive_path),
+                "bytes":len(response.body),
+                "sha256":hashlib.sha256(response.body).hexdigest(),
+                "archive_members":members,
+                "data_file_sha256":hashlib.sha256(data_payload).hexdigest(),
+                "readme_sha256":hashlib.sha256(readme_payload).hexdigest() if readme_payload else None,
+            },
+            "csv_headers":headers,
+            "csv_row_count":row_count,
+            "recovered_value_count":sum(status == "positive" for _,_,status in updates),
+            "confirmed_zero_count":sum(status == "zero" for _,_,status in updates),
+            "blank_or_not_returned_count":sum(status in {"blank","not_returned"} for _,_,status in updates),
+            "observations":observations,
+        })
+    except Exception as exc:
+        result["error"] = f"{type(exc).__name__}: {exc}"
+    return result
+
+
 def run_dhhngsp_alfred_preflight(*, first_release_records, current_spot_observations,
                                   download_output_path, as_of_date, fetcher=fetch_alfred_request):
     result = {
