@@ -214,7 +214,7 @@ def extract_fx_ticket_panel(sheet, reporting_period):
     header_candidates = []
     for row_index, row in enumerate(rows):
         parsed = [(column_index, parse_date_cell(value)) for column_index, value in enumerate(row)]
-        date_cells = [(column_index, value) for column_index, value in parsed if value]
+        date_cells = [(column_index, date.fromisoformat(value)) for column_index, value in parsed if value]
         if len(date_cells) >= 5:
             header_candidates.append((row_index, date_cells))
     if not header_candidates:
@@ -228,7 +228,8 @@ def extract_fx_ticket_panel(sheet, reporting_period):
         errors.append("ticket-panel dates must be Friday reporting-period ends")
     if any((dates[index] - dates[index - 1]).days != 7 for index in range(1, len(dates))):
         errors.append("ticket-panel dates must be consecutive seven-day periods")
-    reporting_period_date = parse_date_cell(reporting_period) if reporting_period else None
+    reporting_period_value = parse_date_cell(reporting_period) if reporting_period else None
+    reporting_period_date = date.fromisoformat(reporting_period_value) if reporting_period_value else None
     if reporting_period_date and dates and dates[-1] != reporting_period_date:
         errors.append("latest ticket-panel date does not match the workbook Reporting Period As Of field")
 
