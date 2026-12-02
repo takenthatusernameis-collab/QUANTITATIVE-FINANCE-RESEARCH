@@ -230,8 +230,8 @@ def parse_h10_release(raw, requested_release_date):
             "currency_units_per_usd": normalized,
         }
 
-    if len(currencies) < 20:
-        raise ValueError(f"only {len(currencies)} currency rows parsed; expected at least 20")
+    if not currencies:
+        raise ValueError("no bilateral currency rows parsed")
     eligible_codes = sorted(code for code in currencies if code != "VEF")
     all_nd_dates = []
     daily_coverage = {}

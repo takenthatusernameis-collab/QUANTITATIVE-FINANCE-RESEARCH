@@ -25,6 +25,7 @@ class FedH10FXTargetSourcePreflightTests(unittest.TestCase):
     def test_parser_normalizes_starred_quotes_and_preserves_nd(self):
         result = parse_h10_release(FIXTURE, "2019-03-11")
         self.assertEqual(result["release_date"], "2019-03-11")
+        self.assertEqual(result["currency_count"], 4)
         self.assertEqual(result["reporting_dates"], [
             "2019-03-04", "2019-03-05", "2019-03-06", "2019-03-07", "2019-03-08"
         ])
