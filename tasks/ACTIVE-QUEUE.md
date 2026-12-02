@@ -1,6 +1,6 @@
 # Active source and research task queue
 
-Last updated: 2026-12-02T00:37:01Z
+Last updated: 2026-12-02T01:53:11Z
 
 
 
@@ -8,6 +8,7 @@ Last updated: 2026-12-02T00:37:01Z
 
 | Task | Status | Timebox / next action |
 |---|---|---|
+| [CFTC Weekly Swaps post-2018 FX ticket-panel source preflight](CFTC-WEEKLY-SWAPS-POST2018-FX-TICKET-SOURCE-PREFLIGHT.md) | ACTIVE — SOURCE PREFLIGHT PENDING | LOW source-only task; start 2026-12-02T01:53:11Z; 2 substantive cycles; implementation and final-conclusion deadline 2026-12-04T01:53:11Z. Run exact-SHA post-2018 panel preflight through authorized control PR #15 command `/qfr-preflight-cftc-weekly-swaps-source`; independently review archive gaps, 2025 catch-up exclusions, panel reconciliation and first-vintage limitations. No model/backtest until source and FX target panel are separately accepted. |
 
 ## Recently closed
 
@@ -23,3 +24,5 @@ Last updated: 2026-12-02T00:37:01Z
 | Retire closed DOL state-IUR dispatch route | COMPLETED — removed the stale PR #15 command and deleted the manually dispatchable workflow; retained source code and evidence for audit; final admission guard passed 347 tests (5 skipped) | [session report](../reports/sessions/2026-12-01/2026-12-01T181852Z_session-retire-closed-dol-dispatch-route.md); [CI #46714323134](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46714323134) |
 
 A closed source-feasibility result is not a performance rejection. A rejected forecasting specification is not a strategy ranking. Preserve all evidence; do not silently reopen, extend, retune or repeat an unchanged route. Any materially changed target or information set requires a new hypothesis identity, preregistration and timebox, and must not reuse inspected confirmation data.
+
+The December 2 UTC daily empirical minimum is already satisfied by [CFTC TFF top-four breadth / VIX backtest #46780148747](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46780148747). The new CFTC Weekly Swaps task is source-only and does not count as another backtest. The four earlier generic archive preflight runs are preserved as historical evidence; the post-2018 FX ticket-panel parser is a materially different source design, not an unchanged retry.
