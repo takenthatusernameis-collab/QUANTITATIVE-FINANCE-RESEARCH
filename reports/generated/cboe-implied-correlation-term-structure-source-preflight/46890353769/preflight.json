@@ -1,0 +1,257 @@
+{
+  "acceptance_gates": {
+    "cboe_date_alignment": "PASS",
+    "cboe_live_launch_date_and_history_coverage": "FAIL",
+    "cboe_public_files_retrieved_and_parsed": "PASS",
+    "data_license_for_research_use": "REVIEW_REQUIRED",
+    "french_49_industry_schema_and_coverage": "PASS",
+    "historical_first_publication_time": "UNKNOWN",
+    "historical_revision_policy": "UNKNOWN",
+    "minimum_common_sample": "PASS",
+    "target_universe_alignment": "PROXY_MISMATCH_REQUIRES_REVIEW"
+  },
+  "backtest_status": "NOT_RUN",
+  "candidate_hypothesis_id": "QFR-2026-12-02-CBOE-IMPLIED-CORRELATION-TERM-STRUCTURE-INDUSTRY-RC-01",
+  "coverage": {
+    "cboe_age_days": 1,
+    "cboe_common_live_observations": 1171,
+    "cboe_cor1m_live_observations": 1177,
+    "cboe_cor1y_live_observations": 1174,
+    "cboe_date_alignment_fraction": 0.9923728813559322,
+    "cboe_latest_common_date": "2026-12-01",
+    "common_eligible_dates": 1128,
+    "first_common_date": "2022-03-18",
+    "french_age_days": 63,
+    "french_industry_columns": 49,
+    "french_industry_names": [
+      "Agric",
+      "Food",
+      "Soda",
+      "Beer",
+      "Smoke",
+      "Toys",
+      "Fun",
+      "Books",
+      "Hshld",
+      "Clths",
+      "Hlth",
+      "MedEq",
+      "Drugs",
+      "Chems",
+      "Rubbr",
+      "Txtls",
+      "BldMt",
+      "Cnstr",
+      "Steel",
+      "FabPr",
+      "Mach",
+      "ElcEq",
+      "Autos",
+      "Aero",
+      "Ships",
+      "Guns",
+      "Gold",
+      "Mines",
+      "Coal",
+      "Oil",
+      "Util",
+      "Telcm",
+      "PerSv",
+      "BusSv",
+      "Hardw",
+      "Softw",
+      "Chips",
+      "LabEq",
+      "Paper",
+      "Boxes",
+      "Trans",
+      "Whlsl",
+      "Rtail",
+      "Meals",
+      "Banks",
+      "Insur",
+      "RlEst",
+      "Fin",
+      "Other"
+    ],
+    "french_latest_date": "2026-09-30",
+    "french_post_launch_dates": 1138,
+    "french_valid_coverage_fraction": 1.0,
+    "french_valid_dates_at_minimum_portfolio_count": 1138,
+    "last_common_date": "2026-09-30"
+  },
+  "errors": [],
+  "execution_status": "COMPLETED",
+  "feature_source_status": "NOT_ACCEPTED",
+  "hypothesis_status": "NOT_ADMITTED",
+  "live_data_start": "2022-03-18",
+  "next_action": "Review official Cboe publication, revision and licensing terms and the top-50-versus-industry target mismatch; do not admit a model until both sources and the novelty case are accepted.",
+  "retrieved_at_utc": "2026-12-02T13:20:14.870564+00:00",
+  "retrieved_date_utc": "2026-12-02",
+  "run_id": "46890353769",
+  "screen_id": "QFR-CBOE-IMPLIED-CORRELATION-TERM-STRUCTURE-SOURCE-PREFLIGHT",
+  "source_acceptance": "NOT_ACCEPTED",
+  "source_actor": "takenthatusernameis-collab",
+  "source_comment_id": "7346707037",
+  "source_commit_sha": "a4082db6bc43016577be713844cefcfd650fa174",
+  "source_control_pr": "15",
+  "source_rejection_reasons": [
+    "Cboe public EOD history does not establish an archive-wide historical first-publication timestamp or revision/vintage policy.",
+    "Cboe CDN accessibility does not itself establish the applicable research-use licence; Cboe DataShop/feed terms require review before admission.",
+    "The Cboe implied-correlation basket is a dynamic top-50 constituent basket, while the proposed target is a 49-industry portfolio panel; the cross-universe proxy mismatch requires an explicit scientific justification.",
+    "The French industry archive is current-vintage; no immutable historical revision ledger was established in this source-only screen.",
+    "Cboe live-history coverage, freshness, schema quality or date alignment failed its frozen data checks."
+  ],
+  "sources": {
+    "COR1M": {
+      "bytes": 267441,
+      "content_type": "text/csv",
+      "etag": "W/\"cbc6811c0088c64be40dee67c191c63d\"",
+      "http_status": 200,
+      "last_modified": "Tue, 01 Dec 2026 22:31:02 GMT",
+      "requested_url": "https://cdn.cboe.com/api/global/us_indices/daily_prices/COR1M_History.csv",
+      "sha256": "db7fe49e3ca8eac5247fbc39580d6248a9bffaf06fc4c3751ae1062e1d084428",
+      "statistics": {
+        "age_days_at_retrieval": 1,
+        "duplicate_dates": 0,
+        "duplicate_live_dates": 0,
+        "first_date": "2006-01-03",
+        "first_live_date": "2022-03-18",
+        "headers": [
+          "DATE",
+          "OPEN",
+          "HIGH",
+          "LOW",
+          "CLOSE"
+        ],
+        "invalid_examples": [
+          {
+            "date": "2022-10-24",
+            "reason": "invalid OHLC",
+            "scope": "live"
+          },
+          {
+            "date": "2023-09-21",
+            "reason": "invalid OHLC",
+            "scope": "live"
+          },
+          {
+            "date": "2025-03-14",
+            "reason": "invalid OHLC",
+            "scope": "live"
+          },
+          {
+            "date": "2025-04-07",
+            "reason": "invalid OHLC",
+            "scope": "live"
+          }
+        ],
+        "invalid_live_rows": 4,
+        "invalid_pre_live_rows": 0,
+        "invalid_rows": 4,
+        "invalid_unclassified_rows": 0,
+        "last_date": "2026-12-01",
+        "last_live_date": "2026-12-01",
+        "live_max_close": 55.63,
+        "live_min_close": 2.93,
+        "live_observations": 1177,
+        "live_start_date": "2022-03-18",
+        "symbol": "COR1M",
+        "total_rows": 5261,
+        "valid_rows": 5257
+      },
+      "url": "https://cdn-api.cboe.com/api/global/us_indices/daily_prices/COR1M_History.csv"
+    },
+    "COR1Y": {
+      "bytes": 268315,
+      "content_type": "text/csv",
+      "etag": "W/\"93399b1e9458670d375a1f8402de016b\"",
+      "http_status": 200,
+      "last_modified": "Tue, 01 Dec 2026 22:31:02 GMT",
+      "requested_url": "https://cdn.cboe.com/api/global/us_indices/daily_prices/COR1Y_History.csv",
+      "sha256": "109a637b23e8e0a457f6cdb8daf84370d71c20c1ff7f23fc7fa19b6a60fa2dbf",
+      "statistics": {
+        "age_days_at_retrieval": 1,
+        "duplicate_dates": 0,
+        "duplicate_live_dates": 0,
+        "first_date": "2006-01-03",
+        "first_live_date": "2022-03-18",
+        "headers": [
+          "DATE",
+          "OPEN",
+          "HIGH",
+          "LOW",
+          "CLOSE"
+        ],
+        "invalid_examples": [
+          {
+            "date": "2022-06-02",
+            "reason": "invalid OHLC",
+            "scope": "live"
+          },
+          {
+            "date": "2022-10-24",
+            "reason": "invalid OHLC",
+            "scope": "live"
+          },
+          {
+            "date": "2022-11-11",
+            "reason": "invalid OHLC",
+            "scope": "live"
+          },
+          {
+            "date": "2022-12-09",
+            "reason": "invalid OHLC",
+            "scope": "live"
+          },
+          {
+            "date": "2022-12-14",
+            "reason": "invalid OHLC",
+            "scope": "live"
+          },
+          {
+            "date": "2023-06-05",
+            "reason": "invalid OHLC",
+            "scope": "live"
+          },
+          {
+            "date": "2023-06-28",
+            "reason": "invalid OHLC",
+            "scope": "live"
+          }
+        ],
+        "invalid_live_rows": 7,
+        "invalid_pre_live_rows": 0,
+        "invalid_rows": 7,
+        "invalid_unclassified_rows": 0,
+        "last_date": "2026-12-01",
+        "last_live_date": "2026-12-01",
+        "live_max_close": 53.63,
+        "live_min_close": 11.9,
+        "live_observations": 1174,
+        "live_start_date": "2022-03-18",
+        "symbol": "COR1Y",
+        "total_rows": 5261,
+        "valid_rows": 5254
+      },
+      "url": "https://cdn-api.cboe.com/api/global/us_indices/daily_prices/COR1Y_History.csv"
+    },
+    "FRENCH_49_INDUSTRIES": {
+      "bytes": 4177116,
+      "content_type": "application/x-zip-compressed",
+      "etag": "\"d9b247b2666dd1:0\"",
+      "http_status": 200,
+      "last_modified": "Tue, 27 Oct 2026 15:18:55 GMT",
+      "requested_url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/49_Industry_Portfolios_daily_CSV.zip",
+      "sha256": "b9d36d571e968d71f7b03207e7fed6398554f953719b8c1bf3ee3ad8d00e7520",
+      "statistics": {
+        "first_date": "1926-07-01",
+        "last_date": "2026-09-30",
+        "observation_dates": 26338,
+        "portfolio_count": 49
+      },
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/49_Industry_Portfolios_daily_CSV.zip"
+    }
+  },
+  "target_source_status": "PROVISIONAL_ACCEPTED"
+}
