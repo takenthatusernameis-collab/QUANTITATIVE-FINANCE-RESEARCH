@@ -198,6 +198,7 @@ def construct_forecast_origins(sofr: dict[date, dict], effr: dict[date, dict]) -
         "target_not_strictly_future": 0,
         "target_calendar_gap": 0,
         "insufficient_baseline_history": 0,
+        "baseline_calendar_gap": 0,
     }
     for i, feature_date in enumerate(sofr_dates):
         anomaly = _rolling_volume_anomaly(sofr_dates, sofr, i)
@@ -216,8 +217,19 @@ def construct_forecast_origins(sofr: dict[date, dict], effr: dict[date, dict]) -
         # is not yet available (it is published around 09:00 ET). The latest
         # fully paired basis observation is therefore feature_date.
         prior_basis_dates = [day for day in common_dates if day <= feature_date]
-        prior_changes = [basis_changes[day] for day in prior_basis_dates if day in basis_changes]
-        if len(prior_changes) < 22:
+        if len(prior_basis_dates) < 23 or prior_basis_dates[-1] != feature_date:
+            exclusions["insufficient_baseline_history"] += 1
+            continue
+        prior_basis_dates = prior_basis_dates[-23:]
+        prior_sofr_indices = [sofr_index.get(day) for day in prior_basis_dates]
+        if any(value is None for value in prior_sofr_indices) or any(
+            prior_sofr_indices[j] != prior_sofr_indices[j - 1] + 1
+            for j in range(1, len(prior_sofr_indices))
+        ):
+            exclusions["baseline_calendar_gap"] += 1
+            continue
+        prior_changes = [basis_changes[day] for day in prior_basis_dates[1:]]
+        if len(prior_changes) != 22:
             exclusions["insufficient_baseline_history"] += 1
             continue
         rv1 = prior_changes[-1] ** 2
