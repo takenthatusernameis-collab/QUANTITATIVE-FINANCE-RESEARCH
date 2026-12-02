@@ -367,76 +367,45 @@ def is_federal_holiday(day):
     return day in federal_holidays(day.year) or day in federal_holidays(day.year - 1)
 
 
-def _fetch_page(release_date, fetcher):
-    url = H10_BASE + release_date.strftime("%Y%m%d") + "/"
-    status, raw, final_url = fetcher(url)
-    return status, raw, final_url, url
-
-
-def fetch_week(monday, fetcher=fetch_bytes):
-    attempts = []
-    for offset in range(3):
-        candidate = monday + timedelta(days=offset)
-        url = H10_BASE + candidate.strftime("%Y%m%d") + "/"
-        for attempt in range(3):
-            status, raw, final_url = fetcher(url)
-            if status in {200, 404}:
-                break
-            if (status == 429 or status >= 500) and attempt < 2:
-                time.sleep(2 ** attempt)
-                continue
-            raise RuntimeError(f"H.10 HTTP {status} while probing {url}")
-        attempts.append({"date": candidate.isoformat(), "status": status, "url": url})
-        if status == 200:
-            parsed = parse_h10_release(raw, candidate.isoformat())
-            expected_reporting_dates = [
-                (monday - timedelta(days=7) + timedelta(days=offset)).isoformat()
-                for offset in range(5)
-            ]
-            if parsed["reporting_dates"] != expected_reporting_dates:
-                attempts[-1]["reason"] = "REPORTING_WEEK_MISMATCH"
-                attempts[-1]["observed_reporting_dates"] = parsed["reporting_dates"]
-                attempts[-1]["page_sha256"] = parsed["page_sha256"]
-                continue
-            return {
-                "scheduled_monday": monday.isoformat(),
-                "release_date": candidate.isoformat(),
-                "shift_days": offset,
-                "shift_reason": (
-                    "ON_SCHEDULE" if offset == 0 else
-                    "FEDERAL_HOLIDAY" if offset == 1 and is_federal_holiday(monday) else
-                    "ANNOUNCED_OR_UNVERIFIED_DELAY"
-                ),
-                "url": url,
-                "final_url": final_url,
-                "last_update": parse_last_update(raw),
-                "parsed": parsed,
-                "attempts": attempts,
-                "is_weekly": True,
-            }
-        if status != 404:
-            raise RuntimeError(f"H.10 HTTP {status} while probing {url}")
-    return {
-        "scheduled_monday": monday.isoformat(),
-        "release_date": None,
-        "shift_days": None,
-        "shift_reason": "MISSING",
-        "attempts": attempts,
-        "is_weekly": True,
-    }
-
-
-def _fetch_with_bounded_retry(release_date, fetcher):
+def _fetch_url_with_bounded_retry(url, fetcher):
     for attempt in range(3):
-        status, raw, final_url, url = _fetch_page(release_date, fetcher)
-        if status == 200 or status == 404:
-            return status, raw, final_url, url
+        status, raw, final_url = fetcher(url)
+        if status in {200, 404}:
+            return status, raw, final_url
         if status == 429 or status >= 500:
             if attempt < 2:
                 time.sleep(2 ** attempt)
                 continue
-        raise RuntimeError(f"H.10 HTTP {status} while retrieving correction candidate {url}")
-    raise RuntimeError(f"bounded retries exhausted for H.10 correction candidate {release_date}")
+        raise RuntimeError(f"HTTP {status} while retrieving {url}")
+    raise RuntimeError(f"bounded retries exhausted for {url}")
+
+
+def _fetch_with_bounded_retry(release_date, fetcher):
+    url = H10_BASE + release_date.strftime("%Y%m%d") + "/"
+    status, raw, final_url = _fetch_url_with_bounded_retry(url, fetcher)
+    return status, raw, final_url, url
+
+
+def fetch_release_page(release_date, fetcher=fetch_bytes):
+    status, raw, final_url, url = _fetch_with_bounded_retry(release_date, fetcher)
+    if status == 404:
+        return {
+            "release_date": release_date.isoformat(),
+            "found": False,
+            "url": url,
+            "final_url": final_url,
+            "reason": "OFFICIAL_CALENDAR_PAGE_NOT_FOUND",
+        }
+    parsed = parse_h10_release(raw, release_date.isoformat())
+    return {
+        "release_date": release_date.isoformat(),
+        "found": True,
+        "url": url,
+        "final_url": final_url,
+        "last_update": parse_last_update(raw),
+        "parsed": parsed,
+        "is_weekly": False,
+    }
 
 
 def _page_metadata(page):
