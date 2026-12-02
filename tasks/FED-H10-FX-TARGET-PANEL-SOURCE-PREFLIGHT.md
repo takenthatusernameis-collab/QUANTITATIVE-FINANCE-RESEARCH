@@ -2,7 +2,7 @@
 
 - **Task ID:** QFR-SOURCE-FED-H10-FX-TARGET-PANEL-2026-12-02
 - **Related hypothesis:** QFR-2026-12-02-CFTC-SWAPS-FX-TICKET-INTENSITY-FX-RV-01
-- **Status:** ACTIVE — TARGET-SOURCE PREFLIGHT ONLY; hypothesis IDEA / NOT ADMITTED.
+- **Status:** CLOSED — PROVISIONAL SOURCE FEASIBILITY / SOURCE NOT ACCEPTED FOR TARGET CONSTRUCTION; hypothesis IDEA / NOT ADMITTED.
 - **Difficulty:** LOW.
 - **Timebox start (UTC):** 2026-12-02T02:32:00Z.
 - **Maximum substantive cycles:** 2.
@@ -82,3 +82,20 @@ The H.10 table reports the euro in place of individual euro-area currencies. The
 - Correction-pair and source-timing evidence.
 - Final disposition: SAMPLE_ONLY / PROVISIONAL FEASIBILITY, ACCEPTED FOR TARGET CONSTRUCTION, or NOT ACCEPTED.
 - Canonical queue, registry and README handoff update.
+
+
+## Final disposition — 2026-12-02
+
+**CLOSED after 2/2 substantive cycles.** Final exact-SHA full-archive run [#46805748006](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46805748006) completed with `execution_status=COMPLETED`, but `source_acceptance=NOT_ACCEPTED` and `first_vintage_integrity=UNRESOLVED`.
+
+The corrected archive reconstruction found all **419/419** expected weekly pages and all **2,095/2,095** weekday observations, with **22** common eligible currencies and **46,090** long-panel rows. It resolved the 2019-02-25 and 2020-01-06/13/20 page-header overwrites by preserving the schedule-derived first-publication date only where the exact reporting week, Last Update and exclusively non-panel correction notice all agree. The January 20, 2020 scheduled release is recorded as January 21 because January 20 was a Federal holiday. Dollar-index-only and VEF-only notices remain in the audit but do not require separate correction pages for the bilateral target panel.
+
+The source is nevertheless **not accepted**:
+
+1. The archived 2019-02-11 page has Last Update 2019-03-21, while the official H.10 announcement feed says historical data for that release were corrected on 2019-03-25. The original pre-correction bilateral values are not recoverable from the current archive; the correction scope is unresolved.
+2. All eligible currencies are ND on 2020-11-27, and the official November 2020 calendar does not establish why the H.10 bilateral observations are absent on that date.
+3. The manifest's strict calendar checks still flag the 2018-12-26 shift and seven all-currency ND dates outside federal holidays. Official Board calendars explain the December 2018 closures, the 2019-01-14 and 2019-02-20 Board closures, the 2020-12-24 closure and the 2021-01-20 Board holiday; the preflight does not yet ingest all historical monthly calendars, and 2020-11-27 remains unresolved.
+
+The raw overlap audit records **23 changed currency values on 2026-08-03** for the preserved 2026-08-12 all-currency correction. The original manifest's summary list also included unchanged dates from the same weekly page; this was a reporting aggregation defect, not 23 changes across five dates. The post-run code fix now lists only overlap rows with nonzero changes. The delay-notice attribution was also narrowed to the scheduled Monday or its preceding day so a prior-week closure cannot explain a later release. These code-only fixes passed [admission guard #46806310590](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46806310590), with 413 tests passing and 10 skipped. The immutable manifest was not rewritten and the full archive was not rerun after these code-only hardenings.
+
+No model, backtest, PnL or trading decision is authorized. The CFTC feature source is independently still SAMPLE_ONLY / NOT ACCEPTED, so the joint hypothesis remains IDEA / NOT ADMITTED. No third cycle is authorized under this task. Any attempt to recover the 2019 first vintage or replace the H.10 target requires a new task identity, a materially different source route and a fresh timebox.
