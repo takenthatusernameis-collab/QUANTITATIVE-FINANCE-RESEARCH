@@ -100,6 +100,8 @@ class ControlDispatchContractTests(unittest.TestCase):
         command = "/qfr-preflight-fed-h10-fx-target-panel-source"
         workflow_id = "fed-h10-fx-target-panel-source-preflight.yml"
         self.assertIn(f"github.event.comment.body == '{command}'", self.text)
+        condition = self.text.split("    if: >-", 1)[1].split("    runs-on:", 1)[0]
+        self.assertNotRegex(condition, r"\|\|\s*\)")
         self.assertIn(f"{command})", self.text)
         self.assertIn(f'workflow_id="{workflow_id}"', self.text)
         self.assertIn("Equivalent Federal Reserve H.10 source preflight already exists", self.text)
