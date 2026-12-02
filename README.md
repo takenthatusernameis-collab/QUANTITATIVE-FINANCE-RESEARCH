@@ -384,3 +384,28 @@ The scoped literature screen found adjacent research, not proof of novelty: Wang
 A separate forecast-only hypothesis was admitted under a new ID: QFR-2026-12-02-CFTC-TFF-TOP4-BREADTH-VIX-RV-01. Its preregistration freezes a per-market prior-156-report 90th-percentile breadth feature, an eight-calendar-day availability lag, a five-session VIX realized-variance target, HAR-RV(1,5,22) baseline, train-only OLS standardization, chronological 60/20/20 splits with purges and a 2,000-replication moving-block bootstrap. The source task itself did not perform a backtest; the separate admitted workflow will do so on the exact main commit. No live trading, PnL or causal claim is authorized.
 
 The source-feasibility task is closed. Its manual dispatch workflow and exact control-PR command were retired; parser code, deterministic tests and manifests remain for audit. See [closed source task](tasks/CFTC-TFF-CONCENTRATION-VIX-SOURCE-PREFLIGHT.md), [new active hypothesis task](tasks/CFTC-TFF-TOP4-BREADTH-VIX-RV.md), [active queue](tasks/ACTIVE-QUEUE.md), [registry](research/HYPOTHESIS-REGISTRY.md) and [timestamped admission report](reports/sessions/2026-12-02/2026-12-02T002741Z_session-cftc-tff-source-acceptance-and-hypothesis-admission.md).
+
+
+## 2026-12-02 — CFTC TFF concentration breadth / VIX forecast hypothesis closed
+
+The separate admitted hypothesis QFR-2026-12-02-CFTC-TFF-TOP4-BREADTH-VIX-RV-01 completed its frozen real-data backtest in [Actions run #46780148747](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46780148747). The workflow and final repository admission guard both passed; the guard is [run #46780148782](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46780148782).
+
+**Final disposition: REJECTED under the frozen forecasting specification.** The 498 non-overlapping model origins produced 297 training, 99 validation and 100 test observations, with two purged boundary observations. The source screen remains PROVISIONAL_ACCEPTED and the model evidence tier remains PROVISIONAL.
+
+| Measure | Validation | Test |
+|---|---:|---:|
+| Baseline RMSE | 0.99995263 | 1.05415285 |
+| Augmented RMSE | 0.99300701 | 1.05404265 |
+| RMSE improvement | +0.6946% | +0.01045% |
+| Baseline MAE | 0.78086031 | 0.80095898 |
+| Augmented MAE | 0.77662376 | 0.80238433 |
+
+The standardized breadth coefficient was -0.03166878, opposite the preregistered direction. The paired test-loss 95% moving-block bootstrap interval was [-0.00779669, +0.01309577], crossing zero. Both validation and test RMSE improvements were below the required 1%. The minimum sample-count criterion passed; the other four support criteria failed.
+
+The initial admitted-code run [#46779620761](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46779620761) did not execute the model. It exposed a mismatch between 571 complete post-lag origins and the non-overlap rule. Preregistration amendment A1, frozen before any model output, clarified that 73 later origins overlapped a previously retained five-session target window and three more had incomplete forward windows, leaving 498 eligible non-overlapping origins. The amended run then completed without changing the feature, target, model or support thresholds.
+
+I independently recalculated RMSE and MAE from all 496 persisted forecast rows (the two purged observations are intentionally absent from the forecast file); the maximum absolute difference from the result manifest was below 7e-16. The paired test-loss mean and the 2,000-replication moving-block bootstrap interval were also independently reproduced with the preregistered four-observation block length and NumPy seed 20261202. The full audit is [independent_audit.json](reports/generated/cftc-tff-top4-breadth-vix-rv/46780148747/independent_audit.json); the original [result.json](reports/generated/cftc-tff-top4-breadth-vix-rv/46780148747/result.json) and [forecast_rows.csv](reports/generated/cftc-tff-top4-breadth-vix-rv/46780148747/forecast_rows.csv) remain unchanged.
+
+The 2 December daily research minimum is achieved by this one genuinely new real-data backtest. The earlier alignment diagnostic does not count. The hypothesis is closed; no parameter tuning, test-sample reuse or cosmetic variants are authorized. The result is not causal evidence or a trading edge. No live trading or capital deployment occurred.
+
+See the [closed task](tasks/CFTC-TFF-TOP4-BREADTH-VIX-RV.md), [closure record](research/CLOSED-QFR-2026-12-02-CFTC-TFF-TOP4-BREADTH-VIX-RV-01.md), [updated registry](research/HYPOTHESIS-REGISTRY.md), [active queue](tasks/ACTIVE-QUEUE.md) and [timestamped session report](reports/sessions/2026-12-02/2026-12-02T003701Z_session-cftc-tff-breadth-vix-rv-final-disposition.md).

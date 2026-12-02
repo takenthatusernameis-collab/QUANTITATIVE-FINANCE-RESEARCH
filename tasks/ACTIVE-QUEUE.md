@@ -1,6 +1,6 @@
 # Active source and research task queue
 
-Last updated: 2026-12-02T00:27:41Z
+Last updated: 2026-12-02T00:37:01Z
 
 
 
@@ -8,12 +8,12 @@ Last updated: 2026-12-02T00:27:41Z
 
 | Task | Status | Timebox / next action |
 |---|---|---|
-| [CFTC TFF concentration breadth -> VIX realized variance](CFTC-TFF-TOP4-BREADTH-VIX-RV.md) | ACTIVE — admitted forecast-only hypothesis | MEDIUM; 4 cycles; implementation deadline 2026-12-04T00:27:41Z; final conclusion deadline 2026-12-07T00:27:41Z. Execute the exact admitted commit once, independently reconcile persisted forecasts, then close. |
 
 ## Recently closed
 
 | Task | Status | Evidence |
 |---|---|---|
+| [CFTC TFF concentration breadth -> VIX realized variance](CFTC-TFF-TOP4-BREADTH-VIX-RV.md) | CLOSED — REJECTED under frozen forecasting specification; source PROVISIONAL_ACCEPTED | [Backtest #46780148747](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46780148747); [result](../reports/generated/cftc-tff-top4-breadth-vix-rv/46780148747/result.json); [independent audit](../reports/generated/cftc-tff-top4-breadth-vix-rv/46780148747/independent_audit.json); [closure record](../research/CLOSED-QFR-2026-12-02-CFTC-TFF-TOP4-BREADTH-VIX-RV-01.md); [session report](../reports/sessions/2026-12-02/2026-12-02T003701Z_session-cftc-tff-breadth-vix-rv-final-disposition.md) |
 | [CFTC TFF top-four concentration / VIX source preflight](CFTC-TFF-CONCENTRATION-VIX-SOURCE-PREFLIGHT.md) | CLOSED — PROVISIONAL_ACCEPTED; separate forecast hypothesis admitted | Final corrected exact-SHA run [#46777107042](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46777107042); [manifest](../reports/generated/cftc-tff-concentration-vix-source-preflight/46777107042/preflight.json); [admission report](../reports/sessions/2026-12-02/2026-12-02T002741Z_session-cftc-tff-source-acceptance-and-hypothesis-admission.md) |
 | [CFTC Cleared Margin Reports source preflight](CFTC-CLEARED-MARGIN-SOURCE-PREFLIGHT.md) | CLOSED — INCONCLUSIVE/INFEASIBLE after 2/2 cycles; source NOT_ACCEPTED; no performance conclusion | [Exact-SHA run #46744664725](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46744664725); [final manifest](../reports/generated/cftc-cleared-margin-source-preflight/46744664725/preflight.json); [final session report](../reports/sessions/2026-12-01/2026-12-01T210405Z_session-cftc-cleared-margin-final-disposition.md); [post-closure CI #46745438119](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46745438119) |
 | Restore deterministic research action selector and regression suite | COMPLETED — restored from the verified historical implementation; 19 selector tests included in the repository admission-guard suite | [commit](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/0cc998e503a776a8a0a8e4f5237dd3092a30cbea); [CI run #46647197050](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46647197050); [session report](../reports/sessions/2026-12-01/2026-12-01T123333Z_session-decision-hierarchy-restoration.md) |
