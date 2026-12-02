@@ -135,7 +135,7 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
                     "correction_pair": {},
                 },
             )
-            self.assertEqual(result["execution_status"], "COMPLETED")
+            self.assertEqual(result["execution_status"], "COMPLETED", msg=str(result["errors"]))
             self.assertEqual(result["found_week_count"], 2)
             self.assertTrue(result["panel_artifact"]["sha256"])
             self.assertTrue(result["corrections_artifact"]["sha256"])
