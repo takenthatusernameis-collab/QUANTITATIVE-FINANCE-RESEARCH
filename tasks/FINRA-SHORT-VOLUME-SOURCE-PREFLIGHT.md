@@ -1,75 +1,54 @@
 # FINRA Reg SHO Daily Short-Volume Source Preflight
 
 **Candidate ID:** `QFR-2026-12-02-FINRA-OFFEX-SHORT-VOLUME-DISPERSION-INDUSTRY-RV-01`  
-**Status:** ACTIVE — source-only feasibility; hypothesis remains IDEA / NOT ADMITTED  
+**Status:** CLOSED — INCONCLUSIVE / SOURCE NOT ACCEPTED  
 **Difficulty:** LOW  
-**Timebox start (UTC):** 2026-12-02T19:55:29Z
-**Maximum substantive cycles:** 2  
-**Implementation deadline (UTC):** 2026-12-04T19:55:29Z
-**Final research conclusion deadline (UTC):** 2026-12-04T19:55:29Z
-**Expiry rule:** Close unresolved source feasibility as INCONCLUSIVE/INFEASIBLE; do not infer a performance NO-GO.
+**Start:** 2026-12-02T19:55:29Z  
+**Close:** 2026-12-02T20:10:40Z  
+**Maximum substantive cycles:** 2 / 2 completed  
+**Timebox expiry:** 2026-12-04T19:55:29Z (closed early)  
+**Hypothesis stage:** IDEA — NOT ADMITTED  
+**Model / backtest:** NOT RUN
 
 ## Candidate question (not admitted)
 
-A candidate mechanism is whether cross-sectional dispersion in per-security FINRA off-exchange short-sale execution-volume shares contains incremental information about subsequent cross-industry realized return dispersion, beyond the target's own volatility history and the aggregate market-wide short-volume ratio.
+A candidate mechanism was whether cross-sectional dispersion in per-security FINRA off-exchange short-sale execution-volume shares contains incremental information about future cross-industry realized return dispersion beyond the target's own volatility history and the aggregate market-wide short-volume ratio.
 
-This is only an idea for novelty review. It is not a claim that short executions predict bearish returns. FINRA's field is execution volume reported to FINRA trade reporting facilities, not short interest, outstanding short positions, or all-exchange consolidated volume. The same execution volume can be associated with liquidity provision or liquidity demand. No model or target construction is authorized by this source screen.
+This was an idea for novelty review, not a directional claim. FINRA short-sale volume measures executions reported to FINRA trade reporting facilities. It is not short interest, an outstanding net short position, all-exchange consolidated volume, or proof of bearish pressure.
 
-## Distinction and novelty checks
+## Cycle 1 — representative historical-file reachability
 
-- Distinguish the execution-volume measure from SEC fails-to-deliver data (already rejected) and from Cboe market-center volume data (already screened with unresolved publication/vintage and participant taxonomy issues).
-- Do not use the documented FINRA Reg SHO API as a historical archive: FINRA documents that dataset as rolling 12-month data only.
-- The possible candidate is a cross-sectional dispersion aggregator, not a generic short-sale/return relation. Review research on short-sale flows, off-exchange executions, short-volume ratios, liquidity provision and market-wide commonality before any preregistration. Novelty is unverified.
-- Any future feature must include explicit denominators, treatment of short-exempt quantity, market-code scope, symbol eligibility, delisted securities, corporate actions and daily coverage. No CUSIP/SIC join is assumed or authorized in this source-only stage.
+[Run #46957848310](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46957848310) completed successfully and persisted a [metadata-only manifest](../reports/generated/finra-short-volume-source-preflight/46957848310/preflight.json). Exact-SHA checkout, parser tests and dispatch-contract tests passed.
 
-## Cycle 1 — representative historical-file reachability and schema
+Sampled 2009-08-03, 2013-01-02, 2018-01-02, 2020-03-16, 2023-08-01, 2025-01-02 and 2026-11-30. Four dates returned HTTP 200; the three earliest returned HTTP 403 with empty bodies. The evidence cannot distinguish an absent object from a policy/access response. The initial parser also incorrectly counted a documented end-of-file record-count trailer as a malformed row; this was corrected in the second cycle.
 
-Probe the public daily-file URL pattern on a GitHub-hosted runner at these representative regular-session dates:
+## Cycle 2 — historical boundary and trailer validation
 
-- 2009-08-03
-- 2013-01-02
-- 2018-01-02
-- 2020-03-16
-- 2023-08-01
-- 2025-01-02
-- 2026-11-30
+[Initial cycle-2 run #46959068325](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46959068325) sampled 2019-01-02, 2019-12-31, 2020-01-02, 2021-01-04, 2022-01-03, 2024-01-02 and 2026-11-30. All seven returned HTTP 200. It exposed a parser defect: the FINRA file's final row is a record-count trailer, not a security-level data row. The official file-layout guide specifies this trailer format. See the [FINRA file layout](https://www.finra.org/filing-reporting/trade-reporting/regulation-sho/short-sale-volume-data) and the [documented record-count trailer specification](https://www.finra.org/sites/default/files/2021-03/RegSHO_DailyFileLayout.pdf).
 
-The candidate route is `https://cdn.finra.org/equity/regsho/daily/CNMSshvolYYYYMMDD.txt`. A successful current sample does not prove historical coverage. Record HTTP status, returned URL, byte length, SHA-256, ETag/Last-Modified/content type, row count, distinct-symbol count, market-code counts, invalid rows, duplicates, volume hierarchy checks and parser disposition. Parse decimal quantities with Decimal precision; FINRA's user guide says NMS-stock quantities may include six-decimal fractional shares in files dated on or after 2026-02-23. Keep raw source rows in runner memory only; do not commit, publish or persist security-level data.
+The parser was corrected to normalize empty CSV fields, count data records separately and require exactly one trailer whose count equals the number of security rows. Regression tests cover both matching and mismatched trailers. The admission guard then passed **499 tests** (10 environment-dependent skips; zero failures) on [run #46960159107](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46960159107).
 
-## Cycle 1 disposition — 2026-12-02
+The corrective same-date revalidation [run #46960288042](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46960288042) passed both jobs and persisted the [final metadata-only manifest](../reports/generated/finra-short-volume-source-preflight/46960288042/preflight.json). All seven dates returned HTTP 200, with 7,862–12,376 distinct symbols per file. Every sample had the expected schema, at least 1,000 data records, exactly one valid record-count trailer matching the data-record count, zero invalid rows, zero duplicate date/symbol keys, zero volume-hierarchy violations and no unknown market codes. No raw file or security-level value was persisted.
 
-Runner preflight [#46957848310](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46957848310) completed successfully and persisted [metadata-only manifest](../reports/generated/finra-short-volume-source-preflight/46957848310/preflight.json). Exact-SHA checkout and all deterministic/dispatch-contract tests passed. Seven dates were tested: 4/7 HTTP 200; three older dates (2009-08-03, 2013-01-02 and 2018-01-02) returned HTTP 403 with zero response bytes. Treat these as unavailable objects/statuses only: the result does not distinguish absent objects from policy denial. The 2020-03-16, 2023-08-01, 2025-01-02 and 2026-11-30 objects each contained roughly 8,200–12,400 unique symbols and all had valid headers, no duplicate day/symbol keys, no volume-hierarchy violations and no unknown market codes. Each contained one row with a date-mismatch/nonconforming shape, not yet classified. No raw file or security-level value was persisted. Evidence remains NOT_ACCEPTED; historical completeness, first publication/revision and data-use terms are unverified.
+## Final source disposition
 
-## Cycle 2 — conditional historical coverage and policy review
+**Technical point-sample feasibility: PASS.** The daily-file URL returned valid, parseable files on seven regular-session dates spanning January 2019 to November 2026. This is point-sampled reachability only.
 
-The second and final source-only cycle tests 2019-01-02, 2019-12-31, 2020-01-02, 2021-01-04, 2022-01-03, 2024-01-02 and 2026-11-30 to locate the accessible-history boundary. It adds a value-free row-shape diagnostic, distinguishing date-only/non-security trailer rows from symbol-less rows carrying volume/market data. The diagnostic must not emit raw cells or security identifiers. Rows with substantive fields but no symbol or mismatching trade date remain invalid.
+**Historical completeness: NOT ESTABLISHED.** The seven dates are not a full daily archive inventory. The three older 2009/2013/2018 samples returned HTTP 403 with no body; the cause remains unresolved. No complete index/inventory proving all historical business dates and missing-file handling was established.
 
-This cycle also investigates:
-- whether a FINRA-controlled historical index or archive inventory exists;
-- whether the observed CDN URL scheme and retained files are documented as complete;
-- first-publication timestamps and correction/revision policy;
-- exact terms governing research use, storage, derived aggregate publication and redistribution;
-- full regular-session / trade-reporting-facility coverage, market-code history and any reporting regime changes;
-- whether this data can be used without paid access, API credentials or an organization-level entitlement.
+**First-publication / revision chronology: NOT ESTABLISHED.** HTTP Last-Modified, ETag and content hashes describe the observed objects, not the original public-availability time or correction history. Some older sampled files carry later Last-Modified dates, so the current objects cannot be treated as point-in-time first releases.
 
-Cycle 1 is complete; this is cycle 2 and the final allowed source screen. Do not access paid FINRA API endpoints or provision credentials. Do not persist raw files or security-level rows in GitHub artifacts. If this two-cycle source route cannot resolve the policy blockers, close it rather than add more wrappers or retries.
+**Data-use terms: NOT ESTABLISHED for this CDN route.** FINRA's Query API equity data terms do not by themselves establish that the same licence applies to these directly downloaded CDN files. No legal inference or redistribution permission is made. Do not retain or redistribute raw security-level FINRA data.
 
-## Cycle 2 — conditional historical coverage and policy review
+**Novelty: NOT REVIEWED TO ADMISSION STANDARD.** A complete short-sale flow / off-exchange literature review, target-universe match and incremental-feature justification were not completed.
 
-Only if representative samples across eras are available and parse cleanly, use the second cycle for a bounded set of additional years and an explicit investigation of:
-- whether a FINRA-controlled historical index or archive inventory exists;
-- whether the observed CDN URL scheme and retained files are documented as complete;
-- first-publication timestamps and correction/revision policy;
-- exact terms governing research use, storage, derived aggregate publication and redistribution;
-- full regular-session / trade-reporting-facility coverage, market-code history and any reporting regime changes;
-- whether this data can be used without paid access, API credentials or an organization-level entitlement.
+### Decision
 
-No more than two substantive cycles. Do not access paid FINRA API endpoints or provision credentials. Do not persist raw files or security-level rows in GitHub artifacts. If this two-cycle source route cannot resolve the policy blockers, close it rather than add more wrappers or retries.
+Close this exact candidate/source route as **INCONCLUSIVE — SOURCE NOT ACCEPTED**. This is not a performance NO-GO and not evidence against the economic hypothesis. Keep the candidate at IDEA — NOT ADMITTED. No preregistration, target construction, model fit, backtest, holdout inspection, PnL, ranking or trading decision was performed. Do not extend or retry this exact source screen under the same ID. Any materially new source route requires a new candidate ID and timebox.
 
-## Hard disposition gates
+## Safety and reproducibility
 
-- `execution_status` distinguishes a successfully completed negative source screen from network/runtime/parser errors.
-- `source_acceptance` remains `NOT_ACCEPTED` at this stage regardless of sample success because historical first-publication/revision policy, completeness and data-use terms remain to be established.
-- `hypothesis_status=IDEA_NOT_ADMITTED`, `model_status=NOT_RUN`, `backtest_status=NOT_RUN`.
-- Missing historical samples, incomplete coverage, unexplained schema/volume issues, or unverified rights mean INCONCLUSIVE/INFEASIBLE for this exact route.
-- No preregistration, model fit, target calculation, PnL, ranking, holdout access or trading claim is authorized.
+- Only metadata manifests and hashes/counts were persisted; raw source bodies and security-level records were not.
+- All actions used exact-SHA checkout and the existing PR #15 fixed-command bridge.
+- PR #15 remains open and in draft; it was not merged.
+- The app-level ChatGPT scheduled automation was not changed.
