@@ -31,6 +31,7 @@ The H.10 weekly release reports daily noon buying rates in New York for major cu
 The bounded sample/documentation preflight completed successfully in exact-SHA run [#46796809004](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46796809004), source commit \`5491268c7a08a65e20bfa365ae458a95fcd9c26f\`. All 20 bounded structural/source checks passed, including the seven representative release pages and the 2026-08-10 / 2026-08-12 correction pair. This satisfies the frozen trigger for considering the second cycle; it does not accept the full target source.
 
 The second cycle is authorized as a full archive reconstruction, not another unchanged sample probe:
+- Keep the target observation schedule bounded at 2018-11-26 through 2026-11-30, but retrieve official release pages through `min(end_monday + 7 calendar days, retrieval_as_of_date)` so corrections posted just after the final scheduled release are not missed. Record the as-of date and lookahead end; later-week observations outside the target window remain out of the panel.
 
 - Exact control-PR #15 command: \`/qfr-reconstruct-fed-h10-fx-target-panel-archive\`.
 - Weekly release schedule: 2018-11-26 through 2026-11-30, with bounded Monday/Tuesday/Wednesday retrieval for holiday or announced delays.
