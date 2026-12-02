@@ -1,14 +1,16 @@
 # Active Queue
 
-Last updated: 2026-12-02T20:41:00Z
+Last updated: 2026-12-02T21:02:00Z
 
 ## Active
 
 | Task | Scope / limit | Deadline (UTC) | State |
 |---|---|---|---|
-| — | No active hypothesis or source-preflight task. A new task requires the next authorized discovery wake-up. | — | Idle after completed two-cycle discovery |
+| [Fresh discovery — ECB BLS source screen](FRESH-HYPOTHESIS-DISCOVERY-2026-12-02.md) | LOW; 2 substantive cycles; Cycle 1 complete; one metadata-only ECB BLS country-panel + sovereign-yield source preflight in Cycle 2 | 2026-12-04T21:02:00Z | ACTIVE — candidate not admitted |
 
 ## Recently closed
+
+| Previous fresh discovery | CLOSED — INCONCLUSIVE after 2/2 cycles; H.8/Treasury candidate not admitted | [H.8 closeout](../reports/sessions/2026-12-02/20261202T204100Z_session-h8-bank-treasury-holdings-closeout.md). Do not reopen the retired route. |
 
 | Task | Final disposition | Evidence |
 |---|---|---|
