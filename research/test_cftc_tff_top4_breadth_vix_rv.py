@@ -117,6 +117,14 @@ class CFTCTFFTop4BreadthVIXTests(unittest.TestCase):
         self.assertEqual(len(split["validation"]), 79)
         self.assertEqual(len(split["test"]), 80)
 
+    def test_498_origin_split_matches_preregistered_counts(self):
+        samples = [{"report_date": (date(2018, 1, 2) + timedelta(days=7 * i)).isoformat()} for i in range(498)]
+        split = split_samples(samples)
+        self.assertEqual(len(split["train"]), 297)
+        self.assertEqual(len(split["validation"]), 99)
+        self.assertEqual(len(split["test"]), 100)
+        self.assertEqual(len(split["purged"]), 2)
+
     def test_ols_recovers_known_augmented_linear_relationship(self):
         rows = []
         for index in range(300):

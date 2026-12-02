@@ -43,6 +43,9 @@ EXPECTED_CFTC_ROWS = 32931
 EXPECTED_VIX_ROWS = 3657
 EXPECTED_MATURE_REPORT_DATES = 574
 EXPECTED_COMPLETE_ORIGINS = 571
+EXPECTED_MODEL_SAMPLES = 498
+EXPECTED_OVERLAP_EXCLUSIONS = 73
+EXPECTED_INCOMPLETE_FORWARD_WINDOWS = 3
 EXPECTED_MARKETS = 91
 
 WARMUP_REPORTS = 156
@@ -61,7 +64,11 @@ BOOTSTRAP_SEED = 20261202
 
 
 class SourceAcceptanceFailure(RuntimeError):
-    """The sources ran, but a frozen source or alignment gate failed."""
+    """The sources ran, but a frozen source acceptance gate failed."""
+
+
+class SampleAlignmentFailure(RuntimeError):
+    """Pinned source data were accepted, but frozen sample alignment did not reconcile."""
 
 
 def git_blob_sha(raw: bytes) -> str:
@@ -263,7 +270,7 @@ def build_breadth_features(panel: list[dict]) -> tuple[dict, list[dict], dict]:
         flags = flags_by_date.get(day, [])
         expected = expected_counts[day]
         if len(flags) != expected or len(flags) < MIN_MARKETS_PER_REPORT:
-            raise SourceAcceptanceFailure(
+            raise SampleAlignmentFailure(
                 f"mature market count mismatch on {day}: feature={len(flags)} expected={expected}"
             )
         extreme_count = sum(flags)
@@ -649,10 +656,12 @@ def run(
         "execution_status": "ERROR",
         "source_acceptance": "NOT_ACCEPTED",
         "backtest_status": "NOT_RUN",
+        "alignment_status": "NOT_CHECKED",
         "errors": [],
         "sources": {},
         "limitations": [],
     }
+    source_info: dict = {}
     market_rows: list[dict] = []
     feature_rows: list[dict] = []
     vix_panel: list[dict] = []
@@ -665,16 +674,28 @@ def run(
             raise SourceAcceptanceFailure("constructed breadth feature does not match the preflight date count")
         samples, feature_rows, excluded = build_samples(features, vix)
         vix_panel = build_vix_panel(vix)
-        if len(samples) != EXPECTED_COMPLETE_ORIGINS:
-            raise SourceAcceptanceFailure(
-                f"constructed sample count {len(samples)} differs from pinned "
-                f"post-lag origin count {EXPECTED_COMPLETE_ORIGINS}"
+        overlap_exclusions = sum(row["reason"] == "OVERLAPPING_TARGET_WINDOW" for row in excluded)
+        incomplete_forward_windows = sum(row["reason"] == "INCOMPLETE_FIVE_SESSION_TARGET" for row in excluded)
+        if (
+            len(samples) != EXPECTED_MODEL_SAMPLES
+            or overlap_exclusions != EXPECTED_OVERLAP_EXCLUSIONS
+            or incomplete_forward_windows != EXPECTED_INCOMPLETE_FORWARD_WINDOWS
+            or len(samples) + overlap_exclusions != EXPECTED_COMPLETE_ORIGINS
+        ):
+            raise SampleAlignmentFailure(
+                "non-overlapping model sample failed the frozen alignment reconciliation: "
+                f"eligible={len(samples)}, overlaps={overlap_exclusions}, "
+                f"incomplete={incomplete_forward_windows}, "
+                f"complete_pre_overlap={len(samples) + overlap_exclusions}"
             )
         if len(samples) < MIN_TRAIN_ROWS + MIN_VALIDATION_ROWS + MIN_TEST_ROWS:
-            raise SourceAcceptanceFailure("eligible forecast sample is below the frozen minimum")
+            raise SampleAlignmentFailure("eligible forecast sample is below the frozen minimum")
         source_info["constructed_feature_panel"] = feature_summary
         source_info["constructed_sample"] = {
+            "complete_post_lag_origins_before_overlap_filter": EXPECTED_COMPLETE_ORIGINS,
+            "overlap_exclusions": overlap_exclusions,
             "eligible_forecasts": len(samples),
+            "incomplete_forward_windows": incomplete_forward_windows,
             "excluded_forecasts": len(excluded),
             "target_windows_non_overlapping": True,
             "first_report_date": samples[0]["report_date"],
@@ -685,12 +706,24 @@ def run(
         result, forecast_rows = run_backtest(
             samples, source_info, run_id, source_sha, retrieved_at
         )
+        result["alignment_status"] = "ACCEPTED"
+        return result, market_rows, feature_rows, vix_panel, forecast_rows, excluded
+    except SampleAlignmentFailure as exc:
+        result.update({
+            "execution_status": "COMPLETED",
+            "source_acceptance": source_info.get("source_acceptance", "NOT_ACCEPTED"),
+            "backtest_status": "NOT_RUN",
+            "alignment_status": "NOT_ACCEPTED",
+            "alignment_rejection_reasons": [str(exc)],
+            "sources": source_info,
+        })
         return result, market_rows, feature_rows, vix_panel, forecast_rows, excluded
     except SourceAcceptanceFailure as exc:
         result.update({
             "execution_status": "COMPLETED",
             "source_acceptance": "NOT_ACCEPTED",
             "backtest_status": "NOT_RUN",
+            "alignment_status": "NOT_CHECKED",
             "source_rejection_reasons": [str(exc)],
         })
         return result, market_rows, feature_rows, vix_panel, forecast_rows, excluded
@@ -699,6 +732,7 @@ def run(
             "execution_status": "ERROR",
             "source_acceptance": "NOT_ACCEPTED",
             "backtest_status": "NOT_RUN",
+            "alignment_status": "ERROR",
             "errors": [{"type": type(exc).__name__, "message": str(exc)}],
         })
         return result, market_rows, feature_rows, vix_panel, forecast_rows, excluded

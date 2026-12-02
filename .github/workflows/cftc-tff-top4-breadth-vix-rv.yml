@@ -26,6 +26,7 @@ jobs:
       execution_status: ${{ steps.run.outputs.execution_status }}
       source_acceptance: ${{ steps.run.outputs.source_acceptance }}
       backtest_status: ${{ steps.run.outputs.backtest_status }}
+      alignment_status: ${{ steps.run.outputs.alignment_status }}
     steps:
       - name: Check out the exact admitted commit
         uses: actions/checkout@v4
@@ -71,9 +72,11 @@ jobs:
           status="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["execution_status"])' "$result")"
           acceptance="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["source_acceptance"])' "$result")"
           backtest="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["backtest_status"])' "$result")"
+          alignment="$(python -c 'import json,sys; print(json.load(open(sys.argv[1])).get("alignment_status","NOT_RECORDED"))' "$result")"
           echo "execution_status=$status" >> "$GITHUB_OUTPUT"
           echo "source_acceptance=$acceptance" >> "$GITHUB_OUTPUT"
           echo "backtest_status=$backtest" >> "$GITHUB_OUTPUT"
+          echo "alignment_status=$alignment" >> "$GITHUB_OUTPUT"
           if [ "$code" -ne 0 ]; then exit "$code"; fi
           test "$status" = "COMPLETED"
 

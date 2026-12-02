@@ -63,7 +63,7 @@ The scoped literature search did not surface an equivalent test of the **cross-m
 4. The target is the mean of the next five squared daily VIX close-to-close log returns. The target is the logarithm of that mean.
 5. Require five complete forward returns and 22 complete baseline returns. Reject missing values; do not fill, interpolate or silently substitute.
 6. Retained five-session target windows must not overlap. If a candidate window overlaps a previously retained window, exclude the later origin and record the reason.
-7. The frozen preflight expects 571 complete post-lag origins after the 156-report warm-up; the constructed model sample must reconcile exactly to this count.
+7. The frozen preflight expects 571 complete post-lag origins after the 156-report warm-up. On the pinned VIX calendar, 73 later origins overlap a previously retained five-session target window and are excluded; three other mature dates have incomplete forward windows. The final model sample is 498 non-overlapping origins. See pre-backtest amendment A1 below.
 
 ## Frozen model and evaluation
 
@@ -90,6 +90,18 @@ Frozen support criteria (all must pass):
 5. All minimum sample counts satisfied.
 
 If the pinned source snapshot is complete and the model runs but one or more criteria fail, disposition is REJECTED under this frozen forecasting specification. Do not retune, change thresholds/lookbacks, alter the target, add features, change the sample cutoff or reuse the test sample. A materially different question requires a new hypothesis ID and timebox.
+
+## Pre-backtest amendment A1 — non-overlapping target-window reconciliation
+
+**Amendment frozen (UTC):** 2026-12-02T00:32:57Z
+
+The first admitted-code execution, [run #46779620761](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46779620761), passed the deterministic hypothesis tests and reproduced all 574 mature feature dates, 571 complete post-lag five-session origins and the pinned source snapshots. It did **not** execute the model: no forecast predictions, validation/test metrics or bootstrap results were produced or inspected. Its completed result manifest recorded an alignment-gate failure because the implementation incorrectly required the post-overlap model sample to equal the 571 complete origins.
+
+The frozen non-overlap rule correctly excludes later forecast origins when the five-session VIX target window intersects a previously retained target window. On the pinned VIX trading calendar, this removes 73 of the 571 otherwise complete origins; three additional mature report dates have incomplete forward windows. The resulting final model sample is therefore **498 non-overlapping origins**, not 571. This is a calendar-alignment clarification required to preserve the already-preregistered non-overlap rule; it does not change the hypothesis, feature, target, forecast horizon, source snapshot, model, chronological split, support thresholds or bootstrap procedure. No model result was available when this amendment was made.
+
+The amended exact alignment gate is: 574 mature feature dates; 571 complete post-lag origins before overlap filtering; 73 later overlapping origins excluded; 3 incomplete forward windows; 498 retained non-overlapping model origins. With the frozen chronological 60/20/20 boundaries and one observation purged at each boundary, the expected train/validation/test counts are **297/99/100**, with two purged observations. All original minimum-count and five support criteria remain unchanged. A mismatch in these counts is an alignment failure, not a performance rejection.
+
+The source itself remains PROVISIONAL_ACCEPTED under the final source-preflight manifest. The diagnostic run's NOT_ACCEPTED field reflected the implementation's over-strict sample-count gate, not a changed CFTC or Cboe source snapshot. The implementation now reports source acceptance separately from sample-alignment acceptance.
 
 ## Interpretation and limitations
 
