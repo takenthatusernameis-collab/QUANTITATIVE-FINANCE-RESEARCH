@@ -51,7 +51,14 @@ class CFTCWeeklySwapsSourcePreflightTests(unittest.TestCase):
         ]
         links = {day: f"https://www.cftc.gov/{day}.xlsx" for day in dates}
         samples = select_sample_reports(links)
+        transition = select_sample_reports(
+            links,
+            targets=TRANSITION_SAMPLE_TARGETS,
+            include_latest=False,
+            include_earliest_post_2018=False,
+        )
         selected = {item["publication_date"] for item in samples}
+        selected.update(item["publication_date"] for item in transition)
         self.assertTrue(set(dates[4:]).issubset(selected))
         self.assertFalse(any(value < "2018-10-17" for value in selected))
 
