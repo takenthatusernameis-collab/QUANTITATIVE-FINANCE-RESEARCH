@@ -250,7 +250,7 @@ class ECBFXSourcePreflightTests(unittest.TestCase):
 
     def test_full_source_preflight_accepts_provisional_sources_with_explicit_revision_caveat(self):
         dates = weekdays(date(2018, 4, 2), 60)
-        currencies = [f"AA{chr(65 + i)}" for i in range(19)]
+        currencies = ["AUD", "CAD", "CHF", "CNY", "CZK", "DKK", "GBP", "HKD", "HUF", "IDR", "ILS", "INR", "ISK", "JPY", "KRW", "MXN", "NOK", "NZD", "PLN"]
         body = make_ecb_csv(dates, currencies)
         history_body = make_history_xml(dates, currencies)
         feature = {
@@ -282,19 +282,19 @@ class ECBFXSourcePreflightTests(unittest.TestCase):
                     now=datetime.combine(dates[-1], datetime.min.time(), tzinfo=timezone.utc),
                     artifact_dir=Path(directory),
                 )
-        self.assertEqual(result["execution_status"], "COMPLETED", result)
-        self.assertEqual(result["source_acceptance"], "ACCEPTED")
-        self.assertEqual(result["hypothesis_status"], "NOT_ADMITTED")
-        self.assertEqual(result["backtest_status"], "NOT_RUN")
-        self.assertEqual(result["evidence_tier"], "POINT_IN_TIME")
-        self.assertEqual(result["sources"]["ecb"]["revision_history_status"], "AVAILABLE_WITH_VALIDITY_INTERVALS")
-        self.assertEqual(result["sources"]["ecb"]["first_release_timing_probe"]["status"], "PASS")
-        self.assertTrue((Path(directory) / "ecb_reference_rates.csv").exists())
+                self.assertEqual(result["execution_status"], "COMPLETED", result)
+                self.assertEqual(result["source_acceptance"], "ACCEPTED")
+                self.assertEqual(result["hypothesis_status"], "NOT_ADMITTED")
+                self.assertEqual(result["backtest_status"], "NOT_RUN")
+                self.assertEqual(result["evidence_tier"], "POINT_IN_TIME")
+                self.assertEqual(result["sources"]["ecb"]["revision_history_status"], "AVAILABLE_WITH_VALIDITY_INTERVALS")
+                self.assertEqual(result["sources"]["ecb"]["first_release_timing_probe"]["status"], "PASS")
+                self.assertTrue((Path(directory) / "ecb_reference_rates.csv").exists())
 
 
     def test_backfilled_history_is_only_provisionally_accepted_when_recent_timing_passes(self):
         dates = weekdays(date(2018, 4, 2), 60)
-        currencies = [f"AA{chr(65 + i)}" for i in range(19)]
+        currencies = ["AUD", "CAD", "CHF", "CNY", "CZK", "DKK", "GBP", "HKD", "HUF", "IDR", "ILS", "INR", "ISK", "JPY", "KRW", "MXN", "NOK", "NZD", "PLN"]
         body = make_ecb_csv(dates, currencies)
         history_body = make_backfilled_history_xml(dates, currencies)
         feature = {
