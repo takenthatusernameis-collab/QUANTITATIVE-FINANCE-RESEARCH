@@ -33,6 +33,29 @@ class AdmissionGuardTests(unittest.TestCase):
             (research / "model.py").write_text('HYPOTHESIS_ID = "QFR-TEST-01"\n', encoding="utf-8")
         return root
 
+    def test_registry_duplicate_hypothesis_ids_fail(self):
+        root = self.make_repo(include_module=False)
+        registry = root / "research" / "HYPOTHESIS-REGISTRY.md"
+        registry.write_text(
+            "| ID | Hypothesis |\n|---|---|\n"
+            "| QFR-TEST-01 | first row |\n"
+            "| QFR-TEST-01 | duplicate row |\n",
+            encoding="utf-8",
+        )
+        errors = validate_repo(root)
+        self.assertTrue(any("duplicate hypothesis ID QFR-TEST-01" in error for error in errors))
+
+    def test_registry_unique_hypothesis_ids_pass(self):
+        root = self.make_repo(include_module=False)
+        registry = root / "research" / "HYPOTHESIS-REGISTRY.md"
+        registry.write_text(
+            "| ID | Hypothesis |\n|---|---|\n"
+            "| QFR-TEST-01 | first row |\n"
+            "| QFR-TEST-02 | second row |\n",
+            encoding="utf-8",
+        )
+        self.assertEqual(validate_repo(root), [])
+
     def test_valid_timebox_and_exact_module_match_pass(self):
         self.assertEqual(validate_repo(self.make_repo()), [])
 
