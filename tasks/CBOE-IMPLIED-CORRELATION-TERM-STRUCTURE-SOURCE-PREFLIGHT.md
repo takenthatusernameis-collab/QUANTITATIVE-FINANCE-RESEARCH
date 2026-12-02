@@ -57,9 +57,22 @@ This is a source-only task. No hypothesis preregistration, model implementation,
 
 ## Cycle log
 
-- Cycle 1: exact-SHA GitHub-hosted runner retrieval and parser validation — pending at task admission.
-- Cycle 2: only a materially different follow-up addressing a specific unresolved source or metadata issue; no unchanged retries.
+### Cycle 1 — completed 2026-12-02
+
+[Exact-SHA runner #46889516778](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46889516778) completed with zero network/parser errors and `source_acceptance=NOT_ACCEPTED`.
+
+- COR1M: 1,177 live observations; 4 invalid rows across the full 2006–2026 file; no duplicate dates; latest live value 2026-12-01.
+- COR1Y: 1,174 live observations; 7 invalid rows across the full 2006–2026 file; no duplicate dates; latest live value 2026-12-01.
+- Common Cboe live dates: 1,171; date alignment 99.237%.
+- French target: 49 industry columns; 1,138 post-launch dates; 100% had at least 45 valid industries; latest 2026-09-30.
+- Common eligible dates: 1,128 (2022-03-18 through 2026-09-30).
+- Feature source status was NOT_ACCEPTED because the first parser counted invalid rows across the entire historical file without distinguishing pre-launch from live dates. The manifest did not preserve the invalid-row dates, so no claim can yet be made that live observations are affected.
+- Target source status: PROVISIONAL_ACCEPTED. Overall source acceptance: NOT_ACCEPTED.
+
+### Cycle 2 — parser diagnostic in progress
+
+The parser now classifies invalid rows as pre-live, live or unclassified, and separately counts live duplicate dates. Only live or unclassified data defects fail the live feature gate; pre-launch observations are excluded by the frozen 2022-03-18 eligibility rule. The frozen live-quality threshold is unchanged. The second exact-SHA run must record invalid dates and determine whether any eligible live observations are defective.
 
 ## Current disposition
 
-ACTIVE — SOURCE PREFLIGHT ONLY; candidate remains IDEA — NOT ADMITTED.
+ACTIVE — SOURCE PREFLIGHT ONLY; candidate remains IDEA — NOT ADMITTED. No model or backtest is authorized.

@@ -41,3 +41,23 @@ The repository changes add a standard-library parser, deterministic fixtures, an
 ## Daily KPI
 
 The 2026-12-02 real-data backtest minimum was already met by [CFTC TFF concentration-breadth / VIX run #46780148747](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46780148747). No duplicate backtest was launched.
+
+
+## Cycle 1 result — exact-SHA runner
+
+[GitHub Actions #46889516778](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46889516778) completed successfully with zero execution errors. The exact dispatched source SHA was checked out and the metadata-only manifest was persisted at [preflight.json](../../../reports/generated/cboe-implied-correlation-term-structure-source-preflight/46889516778/preflight.json).
+
+- COR1M: 1,177 live observations, 4 invalid rows over the full 2006–2026 file, zero duplicates.
+- COR1Y: 1,174 live observations, 7 invalid rows over the full 2006–2026 file, zero duplicates.
+- Cboe date alignment: 99.237%; 1,171 common live observations.
+- French target: 49 industries, 1,138 post-launch dates, 100% coverage at the 45-industry minimum; latest date 2026-09-30.
+- Common eligible dates: 1,128, from 2022-03-18 through 2026-09-30.
+- Feature source was NOT_ACCEPTED because the first parser counted invalid rows across the full history without classifying their dates. The manifest did not preserve those dates, so it is not known whether any are live.
+- Target source was PROVISIONAL_ACCEPTED. Overall source acceptance remained NOT_ACCEPTED.
+
+## Cycle 2 parser correction
+
+Commit [2e3c948](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/2e3c94867125840ca0529517c28ee50da09783fa) adds date-scoped invalid-row diagnostics and separate live duplicate counts. It does not relax the frozen live-data threshold; it prevents excluded pre-launch backfilled history from incorrectly failing a live-only study. The next exact-SHA run must record invalid-row dates and determine whether eligible live observations contain any defects.
+
+The Cboe official vendor notice establishes COR1M and COR1Y's live effective date as 2022-03-18: https://cdn.cboe.com/resources/index_values/2022/03042022_CSMI_Index_Vendor_Notice_ImpliedCorr.pdf. Cboe's implied-correlation page describes the top-50 SPX basket: https://www.cboe.com/us/indices/implied. A related Cboe Main Channel EOD product page says its data are proprietary, prohibits external redistribution, and describes next-trading-day distribution shortly after 09:30 ET; exact applicability and internal-use terms for these specific CSMI files still require confirmation: https://datashop.cboe.com/main-channel-end-of-day-summary. The French target remains current-vintage. These are hard unresolved gates, independent of the mechanical download result.
+
