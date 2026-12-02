@@ -132,7 +132,8 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
             self.assertTrue(result["panel_artifact"]["sha256"])
             self.assertTrue(result["corrections_artifact"]["sha256"])
             self.assertEqual(result["overlap_events"][0]["changed_currency_codes"], ["AUD"])
-            self.assertEqual(result["source_acceptance"], "ACCEPTED_FOR_TARGET_CONSTRUCTION")
+            self.assertEqual(result["source_acceptance"], "NOT_ACCEPTED")
+            self.assertFalse(result["acceptance_checks"]["at_least_18_common_eligible_currencies"])
             with gzip.open(root / "panel.csv.gz", "rt", encoding="utf-8") as stream:
                 panel = stream.read()
             self.assertIn("2019-03-04,2019-03-11,AUD,1.411631", panel)
