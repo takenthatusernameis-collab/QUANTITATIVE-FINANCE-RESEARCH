@@ -1,0 +1,941 @@
+{
+  "alignment": {
+    "availability_rule": "SOFR value date t published next NY Fed business day about 08:00 ET; allow same-day revisions through about 14:30 ET; feature available one further business day later; target effective dates strictly after that availability date",
+    "basis_first_date": "2018-04-02",
+    "basis_last_date": "2026-12-01",
+    "calendar_review": {
+      "documented_examples": {
+        "2018-12-05": "https://www.newyorkfed.org/markets/opolicy/operating_policy_181204",
+        "2026-04-03": "https://www.newyorkfed.org/markets/opolicy/operating_policy_260312a",
+        "2026-07-03": "https://www.newyorkfed.org/markets/opolicy/operating_policy_260618a"
+      },
+      "effr_gaps_over_three_calendar_days": [
+        {
+          "calendar_days": 4,
+          "from": "2018-05-25",
+          "to": "2018-05-29"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2018-08-31",
+          "to": "2018-09-04"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2018-10-05",
+          "to": "2018-10-09"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2018-11-09",
+          "to": "2018-11-13"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2019-01-18",
+          "to": "2019-01-22"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2019-02-15",
+          "to": "2019-02-19"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2019-05-24",
+          "to": "2019-05-28"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2019-08-30",
+          "to": "2019-09-03"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2019-10-11",
+          "to": "2019-10-15"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2019-11-08",
+          "to": "2019-11-12"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2020-01-17",
+          "to": "2020-01-21"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2020-02-14",
+          "to": "2020-02-18"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2020-05-22",
+          "to": "2020-05-26"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2020-09-04",
+          "to": "2020-09-08"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2020-10-09",
+          "to": "2020-10-13"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2020-12-24",
+          "to": "2020-12-28"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2020-12-31",
+          "to": "2021-01-04"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2021-01-15",
+          "to": "2021-01-19"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2021-02-12",
+          "to": "2021-02-16"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2021-05-28",
+          "to": "2021-06-01"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2021-07-02",
+          "to": "2021-07-06"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2021-09-03",
+          "to": "2021-09-07"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2021-10-08",
+          "to": "2021-10-12"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2022-01-14",
+          "to": "2022-01-18"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2022-02-18",
+          "to": "2022-02-22"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2022-05-27",
+          "to": "2022-05-31"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2022-06-17",
+          "to": "2022-06-21"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2022-07-01",
+          "to": "2022-07-05"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2022-09-02",
+          "to": "2022-09-06"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2022-10-07",
+          "to": "2022-10-11"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2022-11-10",
+          "to": "2022-11-14"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2022-12-23",
+          "to": "2022-12-27"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2022-12-30",
+          "to": "2023-01-03"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2023-01-13",
+          "to": "2023-01-17"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2023-02-17",
+          "to": "2023-02-21"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2023-05-26",
+          "to": "2023-05-30"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2023-06-16",
+          "to": "2023-06-20"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2023-09-01",
+          "to": "2023-09-05"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2023-10-06",
+          "to": "2023-10-10"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2023-12-22",
+          "to": "2023-12-26"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2023-12-29",
+          "to": "2024-01-02"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2024-01-12",
+          "to": "2024-01-16"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2024-02-16",
+          "to": "2024-02-20"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2024-05-24",
+          "to": "2024-05-28"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2024-08-30",
+          "to": "2024-09-03"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2024-10-11",
+          "to": "2024-10-15"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2024-11-08",
+          "to": "2024-11-12"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2025-01-17",
+          "to": "2025-01-21"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2025-02-14",
+          "to": "2025-02-18"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2025-05-23",
+          "to": "2025-05-27"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2025-07-03",
+          "to": "2025-07-07"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2025-08-29",
+          "to": "2025-09-02"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2025-10-10",
+          "to": "2025-10-14"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2026-01-16",
+          "to": "2026-01-20"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2026-02-13",
+          "to": "2026-02-17"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2026-05-22",
+          "to": "2026-05-26"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2026-06-18",
+          "to": "2026-06-22"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2026-09-04",
+          "to": "2026-09-08"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2026-10-09",
+          "to": "2026-10-13"
+        }
+      ],
+      "effr_max_gap_calendar_days": 4,
+      "effr_only_dates": [
+        "2018-12-05",
+        "2019-04-19",
+        "2020-04-10",
+        "2020-07-03",
+        "2021-04-02",
+        "2021-12-24",
+        "2022-04-15",
+        "2023-04-07",
+        "2024-03-29",
+        "2025-04-18",
+        "2026-04-03",
+        "2026-07-03"
+      ],
+      "interpretation": "EFFR and Treasury repo reference rates follow different publication calendars. EFFR-only dates are retained in the audit and excluded from paired basis construction; no SOFR-only dates are accepted for this candidate.",
+      "no_gap_over_four_calendar_days": true,
+      "sofr_gaps_over_three_calendar_days": [
+        {
+          "calendar_days": 4,
+          "from": "2018-05-25",
+          "to": "2018-05-29"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2018-08-31",
+          "to": "2018-09-04"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2018-10-05",
+          "to": "2018-10-09"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2018-11-09",
+          "to": "2018-11-13"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2019-01-18",
+          "to": "2019-01-22"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2019-02-15",
+          "to": "2019-02-19"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2019-04-18",
+          "to": "2019-04-22"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2019-05-24",
+          "to": "2019-05-28"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2019-08-30",
+          "to": "2019-09-03"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2019-10-11",
+          "to": "2019-10-15"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2019-11-08",
+          "to": "2019-11-12"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2020-01-17",
+          "to": "2020-01-21"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2020-02-14",
+          "to": "2020-02-18"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2020-04-09",
+          "to": "2020-04-13"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2020-05-22",
+          "to": "2020-05-26"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2020-07-02",
+          "to": "2020-07-06"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2020-09-04",
+          "to": "2020-09-08"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2020-10-09",
+          "to": "2020-10-13"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2020-12-24",
+          "to": "2020-12-28"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2020-12-31",
+          "to": "2021-01-04"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2021-01-15",
+          "to": "2021-01-19"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2021-02-12",
+          "to": "2021-02-16"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2021-04-01",
+          "to": "2021-04-05"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2021-05-28",
+          "to": "2021-06-01"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2021-07-02",
+          "to": "2021-07-06"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2021-09-03",
+          "to": "2021-09-07"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2021-10-08",
+          "to": "2021-10-12"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2021-12-23",
+          "to": "2021-12-27"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2022-01-14",
+          "to": "2022-01-18"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2022-02-18",
+          "to": "2022-02-22"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2022-04-14",
+          "to": "2022-04-18"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2022-05-27",
+          "to": "2022-05-31"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2022-06-17",
+          "to": "2022-06-21"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2022-07-01",
+          "to": "2022-07-05"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2022-09-02",
+          "to": "2022-09-06"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2022-10-07",
+          "to": "2022-10-11"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2022-11-10",
+          "to": "2022-11-14"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2022-12-23",
+          "to": "2022-12-27"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2022-12-30",
+          "to": "2023-01-03"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2023-01-13",
+          "to": "2023-01-17"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2023-02-17",
+          "to": "2023-02-21"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2023-04-06",
+          "to": "2023-04-10"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2023-05-26",
+          "to": "2023-05-30"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2023-06-16",
+          "to": "2023-06-20"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2023-09-01",
+          "to": "2023-09-05"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2023-10-06",
+          "to": "2023-10-10"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2023-12-22",
+          "to": "2023-12-26"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2023-12-29",
+          "to": "2024-01-02"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2024-01-12",
+          "to": "2024-01-16"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2024-02-16",
+          "to": "2024-02-20"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2024-03-28",
+          "to": "2024-04-01"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2024-05-24",
+          "to": "2024-05-28"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2024-08-30",
+          "to": "2024-09-03"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2024-10-11",
+          "to": "2024-10-15"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2024-11-08",
+          "to": "2024-11-12"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2025-01-17",
+          "to": "2025-01-21"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2025-02-14",
+          "to": "2025-02-18"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2025-04-17",
+          "to": "2025-04-21"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2025-05-23",
+          "to": "2025-05-27"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2025-07-03",
+          "to": "2025-07-07"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2025-08-29",
+          "to": "2025-09-02"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2025-10-10",
+          "to": "2025-10-14"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2026-01-16",
+          "to": "2026-01-20"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2026-02-13",
+          "to": "2026-02-17"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2026-04-02",
+          "to": "2026-04-06"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2026-05-22",
+          "to": "2026-05-26"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2026-06-18",
+          "to": "2026-06-22"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2026-07-02",
+          "to": "2026-07-06"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2026-09-04",
+          "to": "2026-09-08"
+        },
+        {
+          "calendar_days": 4,
+          "from": "2026-10-09",
+          "to": "2026-10-13"
+        }
+      ],
+      "sofr_max_gap_calendar_days": 4,
+      "sofr_only_dates": []
+    },
+    "candidate_origins_before_nonoverlap": 2026,
+    "date_union_rows": 2176,
+    "effr_rows": 2176,
+    "exclusions": {
+      "baseline_calendar_gap": 0,
+      "insufficient_baseline_history": 0,
+      "insufficient_publication_lag_calendar": 2,
+      "insufficient_same_weekday_volume_history": 130,
+      "insufficient_target_horizon": 6,
+      "missing_or_invalid_volume": 0,
+      "target_calendar_gap": 0,
+      "target_not_strictly_future": 0
+    },
+    "feature_definition": "absolute log SOFR volume deviation from median of prior 26 same-weekday SOFR observations",
+    "first_origin": "2018-10-02",
+    "first_target_date": "2018-10-05",
+    "last_origin": "2026-11-16",
+    "last_target_date": "2026-11-27",
+    "nonoverlapping_origins": 406,
+    "paired_basis_rows": 2164,
+    "paired_coverage": 0.9944852941176471,
+    "sofr_rows": 2164,
+    "target_definition": "sum of five squared daily changes in (SOFR-EFFR), basis-point units, over six consecutive paired effective dates"
+  },
+  "empirical_disposition": "INCONCLUSIVE",
+  "evaluation": {
+    "augmented_model": {
+      "rank": 5,
+      "training_means": [
+        0.8545297232237189,
+        1.087958034919136,
+        1.4538097000881134,
+        0.07834894128410719
+      ],
+      "training_scales": [
+        1.325301532135268,
+        1.43143748609844,
+        1.7254965678282967,
+        0.06528466270703397
+      ],
+      "training_standardized_coefficients": [
+        1.9609365827415448,
+        -0.10496709163069567,
+        0.4148851659224535,
+        0.7192119122601635,
+        0.08113329598609427
+      ],
+      "volume_anomaly_standardized_coefficient": 0.08113329598609427
+    },
+    "baseline_model": {
+      "rank": 4,
+      "training_means": [
+        0.8545297232237189,
+        1.087958034919136,
+        1.4538097000881134
+      ],
+      "training_scales": [
+        1.325301532135268,
+        1.43143748609844,
+        1.7254965678282967
+      ],
+      "training_standardized_coefficients": [
+        1.9609365827415448,
+        -0.10569586793056596,
+        0.43872506593816585,
+        0.7128874701477004
+      ]
+    },
+    "bootstrap": {
+      "block_length_origins": 5,
+      "ci_95_lower": -0.08006304444467632,
+      "ci_95_median": -0.052604552119907715,
+      "ci_95_upper": -0.027242733328010634,
+      "mean_mse_improvement": -0.052912381832255176,
+      "positive_draw_fraction": 0.0,
+      "replications": 2000,
+      "seed": 20261202
+    },
+    "empirical_disposition": "INCONCLUSIVE",
+    "limitations": [
+      "The historical SOFR volume summary statistic is a current-vintage snapshot and may be revised on a lagged quarterly basis.",
+      "The historical data therefore do not establish true point-in-time feature availability; this is a retrospective provisional forecast experiment.",
+      "A positive result is not a causal claim, trading edge, PnL result, live strategy or deployment approval.",
+      "The candidate is related to the prior OFR collateral-wedge / SOFR tail-dispersion study; results are not independent discoveries."
+    ],
+    "metrics": {
+      "test": {
+        "augmented": {
+          "mae": 1.0587299510607855,
+          "mse": 1.6965078032150058,
+          "n": 81,
+          "rmse": 1.3025005962436278
+        },
+        "baseline": {
+          "mae": 1.0359819009939069,
+          "mse": 1.6435954213827504,
+          "n": 81,
+          "rmse": 1.282027855150874
+        },
+        "rmse_improvement": -0.01596902985414819
+      },
+      "train": {
+        "augmented": {
+          "mae": 1.0614268957843507,
+          "mse": 2.3816952803453013,
+          "n": 243,
+          "rmse": 1.5432742077626067
+        },
+        "baseline": {
+          "mae": 1.0628523649014143,
+          "mse": 2.3879134695910644,
+          "n": 243,
+          "rmse": 1.545287503861681
+        },
+        "rmse_improvement": 0.0013028618260634054
+      },
+      "validation": {
+        "augmented": {
+          "mae": 1.109313642213443,
+          "mse": 1.8974532234695065,
+          "n": 80,
+          "rmse": 1.3774807524860397
+        },
+        "baseline": {
+          "mae": 1.093466343827219,
+          "mse": 1.8597537485836662,
+          "n": 80,
+          "rmse": 1.3637278865608293
+        },
+        "rmse_improvement": -0.010084758155011126
+      }
+    },
+    "promotion_criteria": {
+      "all_target_dates_strictly_future": true,
+      "all_targets_have_six_consecutive_paired_dates": true,
+      "bootstrap_lower_95pct_mse_improvement_positive": false,
+      "minimum_test_sample": true,
+      "minimum_train_sample": true,
+      "minimum_validation_sample": true,
+      "positive_training_volume_coefficient": true,
+      "target_intervals_nonoverlapping_across_partitions": true,
+      "test_rmse_improvement_at_least_1pct": false,
+      "validation_rmse_improvement_at_least_1pct": false
+    },
+    "promotion_criteria_all_pass": false,
+    "sample": {
+      "date_ranges": {
+        "test": {
+          "first_feature_date": "2025-04-08",
+          "first_target_date": "2025-04-11",
+          "last_feature_date": "2026-11-16",
+          "last_target_date": "2026-11-27",
+          "n": 81
+        },
+        "train": {
+          "first_feature_date": "2018-10-02",
+          "first_target_date": "2018-10-05",
+          "last_feature_date": "2023-08-09",
+          "last_target_date": "2023-08-21",
+          "n": 243
+        },
+        "validation": {
+          "first_feature_date": "2023-08-23",
+          "first_target_date": "2023-08-28",
+          "last_feature_date": "2025-03-25",
+          "last_target_date": "2025-04-04",
+          "n": 80
+        }
+      },
+      "purged_origin_indices": [
+        243,
+        324
+      ],
+      "target_interval_overlap_counts": {
+        "train_test": 0,
+        "train_validation": 0,
+        "validation_test": 0
+      },
+      "test": 81,
+      "total_nonoverlapping_origins": 406,
+      "train": 243,
+      "validation": 80
+    },
+    "source_evidence_tier": "PROVISIONAL"
+  },
+  "execution_status": "COMPLETED",
+  "finished_at_utc": "2026-12-02T15:00:01.253049Z",
+  "frozen_specification": {
+    "augmented": "baseline plus one volume-anomaly feature",
+    "baseline": "OLS HAR-RV(1,5,22) on log1p trailing realized variance",
+    "bootstrap": {
+      "block_length": 5,
+      "replications": 2000,
+      "seed": 20261202
+    },
+    "feature": "absolute log SOFR volume deviation from median of previous 26 same-weekday SOFR observations",
+    "split": "chronological 60/20/20 with one-origin purge between partitions",
+    "target": "log1p(sum of five squared daily changes in SOFR-EFFR basis, basis points, over six future consecutive paired effective dates)"
+  },
+  "hypothesis_id": "QFR-2026-12-02-NYFED-SOFR-VOLUME-ANOMALY-EFFR-SOFR-BASIS-RV-01",
+  "implementation_acceptance": "PASSED",
+  "limitations": [
+    "The historical SOFR volume summary statistic is a current-vintage snapshot and may be revised on a lagged quarterly basis.",
+    "The historical data therefore do not establish true point-in-time feature availability; this is a retrospective provisional forecast experiment.",
+    "A positive result is not a causal claim, trading edge, PnL result, live strategy or deployment approval.",
+    "The candidate is related to the prior OFR collateral-wedge / SOFR tail-dispersion study; results are not independent discoveries."
+  ],
+  "raw_body_sha256": {
+    "effr": "b46eaacaeb7d858a8932e8f27ccffcc07f40dcb22916f0b327326cb9a6c6bec2",
+    "sofr": "94ea759ae1a1f99f16433cbe7cf07ecd06d21a6f9ce51f38660387d2f2407b72"
+  },
+  "run_id": "46909164953",
+  "source_actor": "takenthatusernameis-collab",
+  "source_comment_id": "7349507365",
+  "source_control_pr": "15",
+  "source_evidence_tier": "PROVISIONAL",
+  "source_hash_validation": {
+    "effr_sha256": "b46eaacaeb7d858a8932e8f27ccffcc07f40dcb22916f0b327326cb9a6c6bec2",
+    "matched": true,
+    "sofr_sha256": "94ea759ae1a1f99f16433cbe7cf07ecd06d21a6f9ce51f38660387d2f2407b72"
+  },
+  "source_preflight_manifest": "reports/generated/nyfed-sofr-volume-basis-source-preflight/46906956934/preflight.json",
+  "source_sha": "372844472196dee15731e225d361e40a0d595873",
+  "source_snapshot": {
+    "effr": {
+      "bytes": 614260,
+      "content_type": "application/json;charset=utf-8",
+      "etag": null,
+      "first_date": "2018-04-02",
+      "http_status": 200,
+      "invalid_rows": 0,
+      "last_date": "2026-12-01",
+      "last_modified": null,
+      "revision_field_present_rows": 2176,
+      "revision_flagged_rows": 0,
+      "rows": 2176,
+      "sha256": "b46eaacaeb7d858a8932e8f27ccffcc07f40dcb22916f0b327326cb9a6c6bec2",
+      "url": "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate=2018-04-02&endDate=2026-12-01"
+    },
+    "raw_body_retention": "30-day Actions artifact; raw bodies are not committed to Git",
+    "sofr": {
+      "bytes": 514405,
+      "content_type": "application/json;charset=utf-8",
+      "etag": null,
+      "first_date": "2018-04-02",
+      "http_status": 200,
+      "invalid_rows": 0,
+      "last_date": "2026-12-01",
+      "last_modified": null,
+      "revision_field_present_rows": 2164,
+      "revision_flagged_rows": 0,
+      "rows": 2164,
+      "sha256": "94ea759ae1a1f99f16433cbe7cf07ecd06d21a6f9ce51f38660387d2f2407b72",
+      "url": "https://markets.newyorkfed.org/api/rates/secured/sofr/search.json?startDate=2018-04-02&endDate=2026-12-01",
+      "volume_coverage": 1.0,
+      "volume_missing_rows": 0,
+      "volume_units": "USD billions, rounded as published by the NY Fed"
+    }
+  },
+  "started_at_utc": "2026-12-02T14:59:59.533249Z"
+}
