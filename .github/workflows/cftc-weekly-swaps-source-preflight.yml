@@ -1,5 +1,5 @@
-name: CFTC Weekly Swaps source preflight
-run-name: CFTC Weekly Swaps source preflight / ${{ inputs.source_sha }}
+name: CFTC Weekly Swaps post-2018 FX ticket-panel source preflight
+run-name: CFTC Weekly Swaps post-2018 FX ticket-panel source preflight / ${{ inputs.source_sha }}
 
 on:
   workflow_dispatch:
@@ -70,7 +70,7 @@ jobs:
         run: |
           set -euo pipefail
           python -m unittest research.test_cftc_weekly_swaps_source_preflight -v
-      - name: Execute bounded metadata-only source preflight
+      - name: Execute bounded post-2018 FX ticket-panel source preflight
         env:
           SOURCE_SHA: ${{ inputs.source_sha }}
           SOURCE_COMMENT_ID: ${{ inputs.source_comment_id }}
