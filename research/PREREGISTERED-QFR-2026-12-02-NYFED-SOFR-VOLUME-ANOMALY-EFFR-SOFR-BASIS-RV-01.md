@@ -52,11 +52,11 @@ Therefore:
 For each SOFR effective date (t), let (V_t) be the NY Fed `volumeInBillions` value. Define:
 
 [
-A_t = left|log(V_t) -
-operatorname{median}left(log(V_{t-5}),ldots,log(V_{t-130})ight)_{	ext{same weekday}}ight|
-]
+```text
+A_t = abs(log(V_t) - median(log(V_t1), ..., log(V_t26)))
+```
 
-The reference set is the previous 26 SOFR observations with the same weekday as (t); it excludes (t) and all future observations. All 26 values must be finite and positive. No alternative lookback, normalization, clipping or winsorization is permitted.
+Here V_t1 through V_t26 are the previous 26 SOFR observations with the same weekday as t, ordered from most recent to oldest; the reference set excludes t and all future observations. All 26 values must be finite and positive. No alternative lookback, normalization, clipping or winsorization is permitted.
 
 ### Publication and availability
 
