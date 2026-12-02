@@ -8,22 +8,14 @@ from pathlib import Path
 
 from research.fed_h10_fx_target_archive_reconstruction import (
     ANNOUNCEMENTS_URL,
-    MONTHLY_CALENDAR_BASE,
-    CALENDAR_ARCHIVE_INDEX_URL,
-    calendar_url_candidates,
-    parse_calendar_archive_index,
-    CALENDAR_ARCHIVE_INDEX_URL,
-    calendar_url_candidates,
-    parse_calendar_archive_index,
     classify_h10_notices,
+    fetch_week_release_window,
     federal_holidays,
     iter_mondays,
     is_federal_holiday,
     _last_update_has_only_excluded_scope_notices,
     parse_announcement_entries,
     parse_last_update,
-    parse_monthly_h10_calendar,
-    iter_calendar_months,
     run_full_archive_preflight,
 )
 
@@ -109,74 +101,35 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
         self.assertFalse(_last_update_has_only_excluded_scope_notices("2019-03-25", [excluded, primary]))
         self.assertFalse(_last_update_has_only_excluded_scope_notices("2019-03-25", []))
 
-    def test_calendar_archive_index_resolves_nonstandard_month_href(self):
-        raw = b"""<html><body>
-        <a href="2019-September.htm">August 2019</a>
-        <a href="/newsevents/2018-november.htm">November 2018</a>
-        </body></html>"""
-        mapping = parse_calendar_archive_index(raw)
-        self.assertEqual(
-            mapping[(2019, 8)],
-            "https://www.federalreserve.gov/newsevents/2019-September.htm",
-        )
-        self.assertEqual(
-            mapping[(2018, 11)],
-            "https://www.federalreserve.gov/newsevents/2018-november.htm",
+    def test_week_probe_falls_forward_to_tuesday_on_federal_holiday(self):
+        tuesday_page = FIXTURE.replace(
+            b"Release Date: March 11, 2019", b"Release Date: November 12, 2019"
+        ).replace(
+            b"Mar. 4", b"Nov. 4"
+        ).replace(b"Mar. 5", b"Nov. 5").replace(
+            b"Mar. 6", b"Nov. 6"
+        ).replace(b"Mar. 7", b"Nov. 7").replace(
+            b"Mar. 8", b"Nov. 8"
+        ).replace(
+            b"Last Update: March 11, 2019", b"Last Update: November 12, 2019"
         )
 
-    def test_calendar_url_candidates_include_next_month_fallback(self):
-        candidates = calendar_url_candidates(2019, 8)
-        self.assertIn("https://www.federalreserve.gov/newsevents/2019-September.htm", candidates)
-        self.assertIn("https://www.federalreserve.gov/newsevents/2019-august.htm", candidates)
+        def fake_fetch(url):
+            if url.endswith("/20191111/"):
+                return 404, b"", url
+            if url.endswith("/20191112/"):
+                return 200, tuesday_page, url
+            return 404, b"", url
 
-    def test_monthly_calendar_parser_extracts_h10_dates_and_ignores_duplicate_announcement(self):
-        raw = b"""<html><body>
-        <h3>November 2018</h3>
-        <h4>Announcements</h4>
-        <p>The H.10 release was on today's calendar as a duplicate entry. The correct date is Monday, November 5.</p>
-        <h4>Statistical Releases</h4>
-        <p>4:15 p.m.</p>
-        <p>H.10 - Foreign Exchange Rates</p>
-        <p>5, 13, 19, 26</p>
-        <p>H.8 - Assets and Liabilities of Commercial Banks</p>
-        <p>2, 9, 16, 23, 30</p>
-        <h4>Other</h4>
-        <p>Holiday - Veterans Day</p>
-        </body></html>"""
-        dates = parse_monthly_h10_calendar(raw, 2018, 11)
-        self.assertEqual(dates, [
-            date(2018, 11, 5), date(2018, 11, 13),
-            date(2018, 11, 19), date(2018, 11, 26),
-        ])
-
-    def test_monthly_calendar_parser_handles_december_2018_release_schedule(self):
-        raw = b"""<html><body>
-        <h3>December 2018</h3>
-        <h4>Announcements</h4>
-        <p>All other previously scheduled releases for Wednesday, December 5, 2018 will be postponed until Thursday December 6, 2018.</p>
-        <h4>Statistical Releases</h4>
-        <p>4:15 p.m.</p><p>H.10 - Foreign Exchange Rates</p><p>3, 10, 17, 26, 31</p>
-        </body></html>"""
-        self.assertEqual(parse_monthly_h10_calendar(raw, 2018, 12), [
-            date(2018, 12, 3), date(2018, 12, 10), date(2018, 12, 17),
-            date(2018, 12, 26), date(2018, 12, 31),
-        ])
-
-    def test_monthly_calendar_parser_rejects_missing_h10_schedule(self):
-        raw = b"<html><body><h3>December 2026</h3><h4>Statistical Releases</h4><p>H.8 - Banking</p><p>4, 11, 18</p></body></html>"
-        with self.assertRaisesRegex(ValueError, "no H.10 release dates"):
-            parse_monthly_h10_calendar(raw, 2026, 12)
-
-    def test_monthly_calendar_parser_rejects_invalid_release_day(self):
-        raw = b"<html><body><h3>February 2026</h3><h4>Statistical Releases</h4><p>H.10 - Foreign Exchange Rates</p><p>2, 30</p></body></html>"
-        with self.assertRaisesRegex(ValueError, "invalid H.10 release day"):
-            parse_monthly_h10_calendar(raw, 2026, 2)
-
-    def test_calendar_month_iterator_is_inclusive_across_year_boundary(self):
-        self.assertEqual(
-            list(iter_calendar_months(date(2018, 11, 26), date(2019, 2, 1))),
-            [(2018, 11), (2018, 12), (2019, 1), (2019, 2)],
+        primary, nonmatching, attempts = fetch_week_release_window(
+            date(2019, 11, 11), fetcher=fake_fetch
         )
+        self.assertIsNotNone(primary)
+        self.assertEqual(primary["release_date"], "2019-11-12")
+        self.assertEqual(primary["shift_days"], 1)
+        self.assertEqual(primary["shift_reason"], "FEDERAL_HOLIDAY")
+        self.assertEqual(len(attempts), 2)
+        self.assertEqual(nonmatching, [])
 
     def test_full_archive_preserves_first_values_and_separate_correction(self):
         correction = b"""<!doctype html><html><body>
@@ -190,15 +143,9 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
         </table><p>Last Update: March 12, 2019</p></body></html>"""
         correction2 = correction.replace(b"0.7000", b"0.6900").replace(b"Release Date: March 12, 2019", b"Release Date: March 19, 2019").replace(b"Last Update: March 12, 2019", b"Last Update: March 19, 2019")
         feed = b"""<html><body><h3>March 12, 2019</h3><p>Foreign Exchange Rates - Correction to H.10</p><p>Data for all currencies on March 4 were corrected on March 12, 2019.</p><hr><h3>March 19, 2019</h3><p>Foreign Exchange Rates - Correction to H.10</p><p>Data for all currencies on March 4 were corrected on March 19, 2019.</p><hr></body></html>"""
-        calendar_index = b"""<html><body><a href="2019-March.htm">March 2019</a></body></html>"""
-        calendar = b"""<html><body><h3>March 2019</h3><h4>Statistical Releases</h4><p>4:15 p.m.</p><p>H.10 - Foreign Exchange Rates</p><p>11, 12, 18, 19</p><h4>Other</h4></body></html>"""
         def fake_fetch(url):
             if url == ANNOUNCEMENTS_URL:
                 return 200, feed, url
-            if url == CALENDAR_ARCHIVE_INDEX_URL:
-                return 200, calendar_index, url
-            if url == MONTHLY_CALENDAR_BASE + "2019-March.htm":
-                return 200, calendar, url
             if url.endswith("/20190311/"):
                 return 200, FIXTURE, url
             if url.endswith("/20190318/"):
