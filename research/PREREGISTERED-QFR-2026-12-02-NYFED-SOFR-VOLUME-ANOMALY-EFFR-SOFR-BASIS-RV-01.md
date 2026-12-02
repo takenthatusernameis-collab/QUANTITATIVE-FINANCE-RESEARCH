@@ -49,13 +49,13 @@ Therefore:
 
 ### Feature
 
-For each SOFR effective date (t), let (V_t) be the NY Fed `volumeInBillions` value. Define:
+For each SOFR effective date `t`, let `V_t` be the NY Fed `volumeInBillions` value. Define:
 
 ```text
-A_t = abs(log(V_t) - median(log(V_t1), ..., log(V_t26)))
+A_t = abs(log(V_t) - median(log(V_t,k) for k = 1..26))
 ```
 
-Here V_t1 through V_t26 are the previous 26 SOFR observations with the same weekday as t, ordered from most recent to oldest; the reference set excludes t and all future observations. All 26 values must be finite and positive. No alternative lookback, normalization, clipping or winsorization is permitted.
+Here `V_t,k` is the k-th previous SOFR observation with the same weekday as `t`, ordered from most recent to oldest. The reference set excludes `t` and all future observations. All 26 values must be finite and positive. No alternative lookback, normalization, clipping or winsorization is permitted.
 
 ### Publication and availability
 
@@ -68,22 +68,22 @@ Here V_t1 through V_t26 are the previous 26 SOFR observations with the same week
 
 ### Target
 
-Let (B_d = 100 	imes (SOFR_d - EFFR_d)), in basis points, for dates where both reference rates exist. For six consecutive paired effective dates (d_0,ldots,d_5), define:
+Let `B_d = 100 * (SOFR_d - EFFR_d)` in basis points for dates where both reference rates exist. For six consecutive paired effective dates `d_0,...,d_5`, define:
 
-[
-RV^{(5)}_{t} = sum_{j=1}^{5}(B_{d_j}-B_{d_{j-1}})^2
-]
+```text
+RV5_t = sum((B[d_j] - B[d_(j-1)])^2 for j = 1..5)
+```
 
-The model target is (y_t = log(1 + RV^{(5)}_t)). The five daily basis changes must be consecutive in the SOFR publication calendar and strictly future relative to feature availability. No missing date may be bridged.
+The model target is `y_t = log(1 + RV5_t)`. The five daily basis changes must be consecutive in the SOFR publication calendar and strictly future relative to feature availability. No missing date may be bridged.
 
 ### Baseline predictors
 
-Using only fully available basis changes through SOFR feature date (t):
-- (X_1 = log(1 + RV^{(1)}_t))
-- (X_5 = log(1 + RV^{(5)}_{	ext{trailing},t}/5))
-- (X_{22} = log(1 + RV^{(22)}_{	ext{trailing},t}/22))
+Using only fully available basis changes through SOFR feature date `t`:
+- `X1 = log(1 + RV1_t)`
+- `X5 = log(1 + trailing_RV5_t / 5)`
+- `X22 = log(1 + trailing_RV22_t / 22)`
 
-Each trailing RV is the sum of squared daily changes in (B_d) over the stated number of consecutive paired observations. The augmented model adds only (A_t).
+Each trailing RV is the sum of squared daily changes in `B_d` over the stated number of consecutive paired observations. The augmented model adds only `A_t`.
 
 ## 5. Frozen model and evaluation
 
