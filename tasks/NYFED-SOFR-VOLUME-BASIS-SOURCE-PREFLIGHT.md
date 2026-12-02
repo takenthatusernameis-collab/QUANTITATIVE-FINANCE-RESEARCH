@@ -28,7 +28,7 @@ The literature screen found adjacent, not identical, work:
 - Krishnamurthy, Nagel and Orlov (2014), *Sizing Up Repo*, studies repo-volume contractions and repo-market runs using crisis-era repo data. DOI: https://doi.org/10.1111/jofi.12168.
 - The New York Fed publishes SOFR transaction volume and distribution percentiles as part of the official reference-rate output.
 
-The narrow candidate distinction is the point-in-time-safe incremental forecasting content of an abnormal SOFR volume measure for future EFFR-SOFR basis variance. Do not claim the broader economic mechanism is novel.
+The narrow candidate distinction is the incremental forecasting content using a conservative publication-aligned historical construction of an abnormal SOFR volume measure for future EFFR-SOFR basis variance. Do not claim the broader economic mechanism is novel.
 
 ## Authoritative sources
 
