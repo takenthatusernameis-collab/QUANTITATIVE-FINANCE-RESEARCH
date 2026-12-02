@@ -123,6 +123,19 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
             date(2018, 11, 19), date(2018, 11, 26),
         ])
 
+    def test_monthly_calendar_parser_handles_december_2018_release_schedule(self):
+        raw = b"""<html><body>
+        <h3>December 2018</h3>
+        <h4>Announcements</h4>
+        <p>All other previously scheduled releases for Wednesday, December 5, 2018 will be postponed until Thursday December 6, 2018.</p>
+        <h4>Statistical Releases</h4>
+        <p>4:15 p.m.</p><p>H.10 - Foreign Exchange Rates</p><p>3, 10, 17, 26, 31</p>
+        </body></html>"""
+        self.assertEqual(parse_monthly_h10_calendar(raw, 2018, 12), [
+            date(2018, 12, 3), date(2018, 12, 10), date(2018, 12, 17),
+            date(2018, 12, 26), date(2018, 12, 31),
+        ])
+
     def test_monthly_calendar_parser_rejects_missing_h10_schedule(self):
         raw = b"<html><body><h3>December 2026</h3><h4>Statistical Releases</h4><p>H.8 - Banking</p><p>4, 11, 18</p></body></html>"
         with self.assertRaisesRegex(ValueError, "no H.10 release dates"):
