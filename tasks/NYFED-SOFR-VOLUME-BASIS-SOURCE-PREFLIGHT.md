@@ -41,6 +41,26 @@ The narrow candidate distinction is the point-in-time-safe incremental forecasti
 
 The NY Fed says SOFR is published at approximately 08:00 ET for the prior business-day value date and EFFR at approximately 09:00 ET for the prior business day. The NY Fed may republish affected rates and summary statistics around 14:30 ET on the same day. SOFR summary statistics may also be updated on a lagged quarterly basis and may differ from the original publication. The historical API is therefore not presumed to be a complete immutable first-publication archive.
 
+
+## Cycle 1 completed — 2026-12-02T14:43:50Z
+
+Exact-SHA source run [#46906000381](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46906000381) completed with `execution_status=COMPLETED` and `source_acceptance=PROVISIONAL_ACCEPTED`. The [metadata manifest](../reports/generated/nyfed-sofr-volume-basis-source-preflight/46906000381/preflight.json) is committed to main. The 30-day [raw-response artifact](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46906000381/artifacts/15618307183) contains the two exact JSON bodies; neither body was committed to Git.
+
+Cycle-1 observations:
+- SOFR: 2,164 unique rows, 2018-04-02 through 2026-12-01; 2,164/2,164 positive volume observations (100% coverage), $702bn–$3,508bn; zero invalid rows.
+- EFFR: 2,176 unique rows over the same date endpoints; zero invalid rows.
+- Paired basis: 2,164 observations over a 2,176-date union (99.4485% coverage).
+- 406 non-overlapping five-change target windows survived the 26-same-weekday warm-up and conservative publication/revision lag. First origin 2018-10-02 / first target date 2018-10-05; last origin 2026-11-16 / last target date 2026-11-27.
+- Zero missing/invalid SOFR volume rows, zero baseline calendar gaps, zero target calendar gaps and zero target dates on/before feature availability.
+- The current API snapshot had no non-empty revision-indicator flags. This does **not** establish that no historical revisions occurred.
+
+An independent reconstruction from the preserved raw JSON reproduced 2,026 eligible origins before target de-overlap and exactly 406 non-overlapping origins. It also identified 12 EFFR-only dates and no SOFR-only dates; the calendar reconciliation is being added to cycle 2. Official NY Fed policy explains the different calendars: SOFR is not published on SIFMA full-closure/repo-holiday dates, while EFFR follows the NY Fed holiday schedule. The special 2018-12-05 closure and 2026-04-03 / 2026-07-03 closures have explicit NY Fed notices:
+- https://www.newyorkfed.org/markets/opolicy/operating_policy_181204
+- https://www.newyorkfed.org/markets/opolicy/operating_policy_260312a
+- https://www.newyorkfed.org/markets/opolicy/operating_policy_260618a
+
+The source tier remains PROVISIONAL because SOFR summary statistics may be updated quarterly and the historical API is not an immutable first-publication archive. Cycle 2 must persist the exact EFFR-only/SOFR-only date lists, reconcile all multi-day gaps, and independently rerun the updated calendar checks. No model or backtest is authorized in this source-only task.
+
 ## Cycle 1 — exact-SHA technical source preflight
 
 - Retrieve full available SOFR and EFFR histories from 2018-04-02 through the latest complete observation.
