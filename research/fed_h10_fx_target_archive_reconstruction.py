@@ -126,14 +126,19 @@ def classify_h10_notices(entries):
         mentions_h10 = bool(re.search(r"\bh\s*[.]?\s*10\b|\bh10\b", low)) or (
             "foreign exchange rates" in low and ("h.10" in low or "h10" in low)
         )
-        is_correction = any(word in low for word in (
+        is_data_correction = any(word in low for word in (
             "correct", "revision", "revised", "incorrect", "missing data",
-            "publishing delay", "delayed",
         ))
-        if not mentions_h10 or not is_correction:
+        is_delay = any(word in low for word in (
+            "publishing delay", "delayed", "temporarily unavailable",
+        ))
+        if not mentions_h10 or not (is_data_correction or is_delay):
             continue
 
-        if "all currencies" in low:
+        if is_delay and not is_data_correction:
+            scope = "PUBLISHING_DELAY"
+            relevance = "SCHEDULE_ONLY"
+        elif "all currencies" in low or "all currency series" in low:
             scope = "ALL_CURRENCIES"
             relevance = "PRIMARY_PANEL_RELEVANT"
         elif "venezuela" in low or "bolivar" in low:
@@ -499,8 +504,11 @@ def run_full_archive_preflight(
             if item["shift_days"]:
                 monday = date.fromisoformat(item["scheduled_monday"])
                 delay_notice = any(
-                    "publishing delay" in (notice["title"] + " " + notice["body"]).lower()
-                    and item["scheduled_monday"] in (notice["title"] + " " + notice["body"])
+                    notice["scope"] == "PUBLISHING_DELAY"
+                    and (
+                        notice["announcement_date"] == item["scheduled_monday"]
+                        or item["scheduled_monday"] in (notice["title"] + " " + notice["body"])
+                    )
                     for notice in notices
                 )
                 item["shift_reason"] = (
