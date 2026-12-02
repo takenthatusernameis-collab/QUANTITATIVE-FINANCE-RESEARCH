@@ -1,0 +1,283 @@
+{
+  "alignment_status": "ACCEPTED",
+  "backtest_status": "COMPLETED",
+  "coefficients": {
+    "augmented_standardized": [
+      -5.692350111735898,
+      -0.08164187237243659,
+      0.31536360552471704,
+      0.0701359276970961,
+      -0.03166878035397362
+    ],
+    "baseline_standardized": [
+      -5.692350111735898,
+      -0.08204945529573457,
+      0.3147388805718918,
+      0.06824644496448476
+    ],
+    "standardized_breadth_coefficient": -0.03166878035397362
+  },
+  "decision_criteria": {
+    "minimum_sample_counts_satisfied": true,
+    "standardized_breadth_coefficient_positive": false,
+    "test_paired_loss_bootstrap_ci_lower_strictly_positive": false,
+    "test_rmse_improvement_at_least_1_percent": false,
+    "validation_rmse_improvement_at_least_1_percent": false
+  },
+  "disposition": "REJECTED \u2014 frozen forecasting specification",
+  "evidence_tier": "PROVISIONAL",
+  "execution_status": "COMPLETED",
+  "hypothesis_id": "QFR-2026-12-02-CFTC-TFF-TOP4-BREADTH-VIX-RV-01",
+  "inference": {
+    "block_length_weekly_observations": 4,
+    "bootstrap_mean": 0.0023092066388934055,
+    "ci95_high": 0.013095768489817632,
+    "ci95_low": -0.007796693129412972,
+    "paired_test_squared_error_improvement_mean": 0.00023231453592482965,
+    "replications": 2000,
+    "seed": 20261202
+  },
+  "limitations": [
+    "CFTC historical data are a current public snapshot, not an immutable first-release-vintage archive.",
+    "CFTC does not publish an exhaustive historical release-date list; the eight-calendar-day lag is conservative but inferred.",
+    "Known CFTC reporting interruptions and documented corrected report dates are excluded, but public notices may not enumerate every historical delay or correction.",
+    "Cboe VIX daily history has no immutable revision log and its CSV does not encode an exact historical close timestamp/time zone.",
+    "The VIX target is realized variance of changes in the VIX index (a volatility-of-volatility proxy), not S&P 500 realized variance or a trading return.",
+    "Top-four concentration ratios are aggregate shares; they do not identify traders, common funds, coordinated activity or causal influence.",
+    "The literature screen found adjacent COT/position-volatility, VIX risk-flow and concentration/microstructure research; novelty is the specific cross-market breadth increment over HAR-RV, not a claim that the broader mechanism is new.",
+    "The result is forecast-only and provisional; it is not causal evidence, executable PnL, an execution-cost-adjusted trading edge or permission for live use."
+  ],
+  "mechanism": "The weekly cross-market breadth of unusually high CFTC TFF top-four gross long or short concentration predicts next-five-session VIX log-return realized variance beyond a HAR-RV(1,5,22) baseline.",
+  "metrics": {
+    "test": {
+      "augmented": {
+        "mae": 0.8023843254924367,
+        "observations": 100,
+        "rmse": 1.0540426515337569
+      },
+      "baseline": {
+        "mae": 0.800958975998041,
+        "observations": 100,
+        "rmse": 1.054152847450614
+      },
+      "rmse_improvement_fraction": 0.00010453504643442986
+    },
+    "train": {
+      "augmented": {
+        "mae": 0.8308916768841937,
+        "observations": 297,
+        "rmse": 1.0801570281791997
+      },
+      "baseline": {
+        "mae": 0.8306496131503166,
+        "observations": 297,
+        "rmse": 1.0806184229749576
+      },
+      "rmse_improvement_fraction": 0.0004269729128693564
+    },
+    "validation": {
+      "augmented": {
+        "mae": 0.7766237554150055,
+        "observations": 99,
+        "rmse": 0.9930070106359161
+      },
+      "baseline": {
+        "mae": 0.7808603109620819,
+        "observations": 99,
+        "rmse": 0.9999526286478061
+      },
+      "rmse_improvement_fraction": 0.006945947050794039
+    }
+  },
+  "model_specification": {
+    "augmented": "baseline plus cross-market concentration-breadth fraction",
+    "availability_lag_calendar_days": 8,
+    "baseline": "OLS HAR-RV(1,5,22): log lag-1, lag-5 mean and lag-22 mean squared VIX log returns",
+    "chronological_split": "60% train / 20% validation / 20% test, one weekly observation purged at each boundary",
+    "estimation": "OLS; predictor means and population standard deviations fitted on train only; no validation/test refit",
+    "feature": "fraction of mature contract markets where current top-four gross long or short concentration exceeds its own prior-156-valid-report 90th percentile",
+    "forecast_horizon_sessions": 5,
+    "quantile_method": "NumPy linear interpolation; current report excluded from threshold window",
+    "target": "log mean squared daily VIX close-to-close log return over next five sessions"
+  },
+  "retrieved_at_utc": "2026-12-02T00:35:23.376828Z",
+  "run_id": "46780148747",
+  "sample_counts": {
+    "eligible_total": 498,
+    "purged": 2,
+    "test": 100,
+    "train": 297,
+    "validation": 99
+  },
+  "sample_dates": {
+    "test": {
+      "first_report_date": "2022-10-25",
+      "first_target_date": "2022-11-03",
+      "last_report_date": "2024-12-10",
+      "last_target_date": "2024-12-26"
+    },
+    "train": {
+      "first_report_date": "2013-07-30",
+      "first_target_date": "2013-08-08",
+      "last_report_date": "2020-08-04",
+      "last_target_date": "2020-08-19"
+    },
+    "validation": {
+      "first_report_date": "2020-08-18",
+      "first_target_date": "2020-08-27",
+      "last_report_date": "2022-10-11",
+      "last_target_date": "2022-10-26"
+    }
+  },
+  "source_acceptance": "PROVISIONAL_ACCEPTED",
+  "source_commit_sha": "cc60e283b00a4b18617c6f42529f68406e530434",
+  "sources": {
+    "archive_annual_text_archive_count": 17,
+    "archive_sample_years": [
+      2010,
+      2015,
+      2018,
+      2019,
+      2023,
+      2024
+    ],
+    "cftc_contract_universe": {
+      "consolidated_groups": {
+        "12460+": [
+          "124601",
+          "124603"
+        ],
+        "13874+": [
+          "138741",
+          "13874A"
+        ],
+        "20974+": [
+          "209741",
+          "209742"
+        ]
+      },
+      "constituent_rows_dropped": 2988,
+      "shared_commodity_code_groups_audited_not_deduplicated": 6084,
+      "unique_contract_markets_after_cleaning": 91,
+      "vix_linked_rows_excluded": 755
+    },
+    "cftc_tff": {
+      "concentration_max": 100.0,
+      "concentration_min": 3.9,
+      "content_type": "application/json;charset=utf-8",
+      "duplicate_keys": 0,
+      "etag": "W/\"aG90ZWwuNDkzNTZfM18zNjBGT0FvVTBvOFdkNUZWWmU4Y3BHMkJ4eWJRck0---gzipukPqzRN5JdYERrmVQQ9MazCNdyQ--gzip--gzip\"",
+      "final_url": "https://publicreporting.cftc.gov/resource/gpe5-46if.json?%24select=report_date_as_yyyy_mm_dd%2Cmarket_and_exchange_names%2Ccftc_contract_market_code%2Ccftc_market_code%2Ccftc_commodity_code%2Copen_interest_all%2Ctraders_tot_all%2Cconc_gross_le_4_tdr_long%2Cconc_gross_le_4_tdr_short&%24where=report_date_as_yyyy_mm_dd+between+%272010-07-20T00%3A00%3A00%27+and+%272024-12-31T23%3A59%3A59%27&%24order=report_date_as_yyyy_mm_dd+asc&%24limit=50000",
+      "http_status": 200,
+      "last_modified": "Mon, 30 Nov 2026 20:30:29 GMT",
+      "report_dates": 755,
+      "response_bytes": 11429183,
+      "rows_returned": 32931,
+      "sha256": "d8630a18361c7a009f090e9f3bb5f01ba6d6d98f7ccc316676ae52968d721077",
+      "unique_contract_codes_before_cleaning": 98,
+      "valid_rows": 32931
+    },
+    "constructed_feature_panel": {
+      "feature_max": 0.4666666666666667,
+      "feature_min": 0.02702702702702703,
+      "first_report_date": "2013-07-30",
+      "last_report_date": "2024-12-31",
+      "mature_report_dates": 574,
+      "maximum_mature_markets": 44,
+      "median_mature_markets": 30,
+      "minimum_mature_markets": 23,
+      "unique_contract_markets": 91
+    },
+    "constructed_sample": {
+      "complete_post_lag_origins_before_overlap_filter": 571,
+      "eligible_forecasts": 498,
+      "excluded_forecasts": 76,
+      "first_report_date": "2013-07-30",
+      "first_target_date": "2013-08-08",
+      "incomplete_forward_windows": 3,
+      "last_report_date": "2024-12-10",
+      "last_target_date": "2024-12-26",
+      "overlap_exclusions": 73,
+      "target_windows_non_overlapping": true
+    },
+    "evidence_tier": "PROVISIONAL",
+    "limitations": [
+      "CFTC does not publish an exhaustive historical COT release-date list.",
+      "Current public CFTC history is not a complete immutable first-release-vintage archive.",
+      "Known 2013, 2018-2019 and 2023 interruptions are excluded; 2025 shutdown and announced 2026 semiweekly transition are outside the sample.",
+      "Top-four concentration ratios are aggregate shares, not trader identities or evidence of common-fund flows.",
+      "Cboe VIX historical CSV has no immutable revision log."
+    ],
+    "mature_feature_panel": {
+      "first_report_date": "2013-07-30",
+      "last_report_date": "2024-12-31",
+      "maximum_mature_markets": 44,
+      "median_mature_markets": 30,
+      "minimum_markets_per_report": 10,
+      "minimum_mature_markets": 23,
+      "report_dates": 574,
+      "warmup_valid_reports_excluding_current": 156
+    },
+    "preflight_manifest_git_blob_sha": "8071c0424ec120ecb5bff2c0a2ff561ce0385ea3",
+    "preflight_manifest_path": "reports/generated/cftc-tff-concentration-vix-source-preflight/46777107042/preflight.json",
+    "preflight_module_git_blob_sha": "ab3522a4899938b3e59fbfc58a4acca8da0706ab",
+    "preflight_source_commit_sha": "d591c3b1e6c06e6f3c2770e162e8c6c5f33cd83f",
+    "source_acceptance": "PROVISIONAL_ACCEPTED",
+    "special_announcements_sha256": "4ec3279671485eec5eed6f98f0ee3761634360bb3bbcac862270bcccfc68fef8",
+    "target_alignment": {
+      "availability_lag_days": 8,
+      "eligible_origins": 571,
+      "examples": [
+        {
+          "assumed_available_after": "2013-08-07",
+          "fifth_target_return_end_date": "2013-08-14",
+          "first_target_price_date": "2013-08-08",
+          "report_date": "2013-07-30"
+        },
+        {
+          "assumed_available_after": "2013-08-14",
+          "fifth_target_return_end_date": "2013-08-21",
+          "first_target_price_date": "2013-08-15",
+          "report_date": "2013-08-06"
+        },
+        {
+          "assumed_available_after": "2013-08-21",
+          "fifth_target_return_end_date": "2013-08-28",
+          "first_target_price_date": "2013-08-22",
+          "report_date": "2013-08-13"
+        },
+        {
+          "assumed_available_after": "2013-08-28",
+          "fifth_target_return_end_date": "2013-09-05",
+          "first_target_price_date": "2013-08-29",
+          "report_date": "2013-08-20"
+        },
+        {
+          "assumed_available_after": "2013-09-04",
+          "fifth_target_return_end_date": "2013-09-11",
+          "first_target_price_date": "2013-09-05",
+          "report_date": "2013-08-27"
+        }
+      ],
+      "excluded_origins": 0,
+      "feature_available_after_report_date_plus_calendar_days": 8,
+      "forecast_horizon_sessions": 5,
+      "incomplete_forward_windows": 3,
+      "warning": "Eight-day lag is conservative but inferred; no exhaustive historical release-date list exists."
+    },
+    "vix_target": {
+      "content_type": "text/csv",
+      "duplicate_dates": 0,
+      "etag": "W/\"4f6c555abf1c494360ae5d352e5b769a\"",
+      "final_url": "https://cdn-api.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv",
+      "first_date": "2010-07-20",
+      "http_status": 200,
+      "invalid_rows": 0,
+      "last_date": "2024-12-31",
+      "last_modified": "Tue, 01 Dec 2026 02:31:03 GMT",
+      "response_bytes": 475420,
+      "rows": 3657,
+      "sha256": "acccc015bd21c0e497543fa9c0707a65a08fbc1165463ea63fdb9c9d50cd699e"
+    }
+  }
+}
