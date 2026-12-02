@@ -1,0 +1,15 @@
+{
+  "backtest_status": "NOT_RUN",
+  "errors": [],
+  "execution_status": "COMPLETED",
+  "hypothesis_id": "QFR-2026-12-02-CFTC-TFF-TOP4-BREADTH-VIX-RV-01",
+  "limitations": [],
+  "retrieved_at_utc": "2026-12-02T00:31:44.857545Z",
+  "run_id": "46779620761",
+  "source_acceptance": "NOT_ACCEPTED",
+  "source_commit_sha": "b33e55d4cb9cffdb7a4dc825bdd4958a9cb82b5d",
+  "source_rejection_reasons": [
+    "constructed sample count 498 differs from pinned post-lag origin count 571"
+  ],
+  "sources": {}
+}
