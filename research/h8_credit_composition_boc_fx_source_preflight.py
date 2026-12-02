@@ -27,6 +27,7 @@ CANDIDATE_ID = "QFR-2026-12-02-H8-CREDIT-COMPOSITION-BOC-USD-FX-RV-01"
 EXPECTED_CONTROL_PR = "15"
 EXPECTED_ACTOR = "takenthatusernameis-collab"
 H8_INDEX_URL = "https://www.federalreserve.gov/releases/h8/"
+H8_RELEASE_DATES_URL = urljoin(H8_INDEX_URL, "releaseDates.json")
 ALFRED_BASE = "https://alfred.stlouisfed.org/series"
 FRED_GRAPH_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv"
 BOC_GROUP_URL = "https://www.bankofcanada.ca/valet/groups/FX_RATES_DAILY/json"
@@ -41,18 +42,6 @@ USER_AGENT = "QFR-H8-BOC-FX-source-preflight/1.0 (https://github.com/takenthatus
 
 class SourceSchemaError(ValueError):
     """Raised when a source response cannot be interpreted without guessing."""
-
-
-class LinkParser(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.hrefs: list[str] = []
-
-    def handle_starttag(self, tag, attrs):
-        if tag.lower() == "a":
-            href = dict(attrs).get("href")
-            if href:
-                self.hrefs.append(href)
 
 
 class TableRowsParser(HTMLParser):
@@ -119,37 +108,97 @@ def fetch_bounded(url: str, timeout: int = 35, data: bytes | None = None,
     raise RuntimeError(f"source request failed after bounded attempts: HTTP {getattr(last, 'status', 0)} {url}")
 
 
-def parse_h8_release_index(payload: bytes) -> dict:
-    parser = LinkParser()
-    parser.feed(payload.decode("utf-8", errors="replace"))
+def parse_h8_release_dates(payload: bytes) -> dict:
+    """Parse the official JSON calendar loaded by the H.8 release-date page."""
+    try:
+        data = json.loads(payload.decode("utf-8-sig"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise SourceSchemaError("H.8 release-date JSON is not valid UTF-8 JSON") from exc
+    if not isinstance(data, list) or not data:
+        raise SourceSchemaError("H.8 release-date JSON must be a non-empty year array")
+
     dates = []
-    for href in parser.hrefs:
-        resolved = urljoin(H8_INDEX_URL, href)
-        parts = urlsplit(resolved)
-        if parts.netloc.lower() not in {"www.federalreserve.gov", "federalreserve.gov"}:
-            continue
-        match = re.search(r"/releases/h8/(\d{8})(?:/|$)", parts.path, re.I)
-        if match:
-            dates.append(datetime.strptime(match.group(1), "%Y%m%d").date())
+    seen_years = set()
+    for year_entry in data:
+        if not isinstance(year_entry, dict):
+            raise SourceSchemaError("H.8 release-date year entry is not an object")
+        year_text = str(year_entry.get("yearValue", "")).strip()
+        if not re.fullmatch(r"\\d{4}", year_text):
+            raise SourceSchemaError("H.8 release-date yearValue must be a four-digit year")
+        year = int(year_text)
+        if year in seen_years:
+            raise SourceSchemaError(f"duplicate H.8 release-date year section: {year}")
+        seen_years.add(year)
+        months = year_entry.get("Months")
+        if not isinstance(months, list) or not months:
+            raise SourceSchemaError(f"H.8 release-date year {year} has no Months array")
+        seen_months = set()
+        for month_entry in months:
+            if not isinstance(month_entry, dict):
+                raise SourceSchemaError(f"H.8 release-date month entry in {year} is not an object")
+            month_name = str(month_entry.get("MonthName", "")).strip()
+            month_number = None
+            for fmt in ("%B", "%b"):
+                try:
+                    month_number = datetime.strptime(month_name, fmt).month
+                    break
+                except ValueError:
+                    pass
+            if month_number is None:
+                raise SourceSchemaError(f"unrecognized H.8 month name: {month_name!r}")
+            if month_number in seen_months:
+                raise SourceSchemaError(f"duplicate H.8 month section: {year}-{month_number:02d}")
+            seen_months.add(month_number)
+            month_dates = month_entry.get("Dates")
+            if not isinstance(month_dates, list):
+                raise SourceSchemaError(f"H.8 {year}-{month_number:02d} Dates must be an array")
+            for raw_date in month_dates:
+                if not isinstance(raw_date, str) or not re.fullmatch(r"\\d{8}", raw_date.strip()):
+                    raise SourceSchemaError(f"invalid H.8 release date value: {raw_date!r}")
+                try:
+                    release_date = datetime.strptime(raw_date.strip(), "%Y%m%d").date()
+                except ValueError as exc:
+                    raise SourceSchemaError(f"invalid H.8 calendar date: {raw_date!r}") from exc
+                if release_date.year != year or release_date.month != month_number:
+                    raise SourceSchemaError(
+                        f"H.8 date {raw_date!r} does not match its {year} {month_name} section"
+                    )
+                dates.append(release_date)
+
+    if not dates:
+        raise SourceSchemaError("H.8 release-date JSON contains no dated releases")
     unique = sorted(set(dates))
+    return {
+        "release_dates": [item.isoformat() for item in unique],
+        "release_date_count": len(unique),
+        "duplicate_release_date_count": len(dates) - len(unique),
+        "first_release_date": unique[0].isoformat(),
+        "latest_release_date": unique[-1].isoformat(),
+        "release_dates_json_sha256": sha256(payload),
+        "release_dates_json_url": H8_RELEASE_DATES_URL,
+    }
+
+
+def parse_h8_release_index(payload: bytes, release_dates_payload: bytes) -> dict:
+    """Reconcile the HTML release-page Last Update with its official JSON calendar.
+
+    The Federal Reserve page populates its dated release links asynchronously from
+    releaseDates.json; the HTML response itself intentionally contains no dated anchors.
+    """
     text = html_to_text(payload)
-    match = re.search(r"Last Update:\s*([A-Za-z]+\s+\d{1,2},\s+\d{4})", text, re.I)
+    match = re.search(r"Last Update:\\s*([A-Za-z]+\\s+\\d{1,2},\\s+\\d{4})", text, re.I)
     if not match:
         raise SourceSchemaError("H.8 release index Last Update date is missing")
     last_update = datetime.strptime(match.group(1), "%B %d, %Y").date()
-    if not unique:
-        raise SourceSchemaError("H.8 release index contains no dated release links")
-    if unique[-1] > last_update:
-        raise SourceSchemaError("H.8 release link is later than the index Last Update")
+    calendar = parse_h8_release_dates(release_dates_payload)
+    latest = date.fromisoformat(calendar["latest_release_date"])
+    if latest > last_update:
+        raise SourceSchemaError("H.8 release-date JSON contains a release later than Last Update")
     return {
-        "release_dates": [d.isoformat() for d in unique],
-        "release_date_count": len(unique),
-        "duplicate_link_count": len(dates) - len(unique),
-        "first_release_date": unique[0].isoformat(),
-        "latest_release_date": unique[-1].isoformat(),
+        **calendar,
         "last_update": last_update.isoformat(),
-        "latest_link_matches_last_update": unique[-1] == last_update,
-        "sha256": sha256(payload),
+        "latest_link_matches_last_update": latest == last_update,
+        "index_html_sha256": sha256(payload),
         "url": H8_INDEX_URL,
     }
 
@@ -624,6 +673,7 @@ def run_preflight(*, output_path, raw_dir, run_id, source_sha, source_comment_id
         ],
         "source_urls": {
             "h8_release_index": H8_INDEX_URL,
+            "h8_release_dates_json": H8_RELEASE_DATES_URL,
             "alfred_series": {sid: f"{ALFRED_BASE}?seid={sid}" for sid in ("TOTCI", "TOTLL")},
             "fred_current_history": {sid: f"{FRED_GRAPH_URL}?id={sid}" for sid in ("TOTCI", "TOTLL")},
             "bank_of_canada_group": BOC_GROUP_URL, "bank_of_canada_observations": BOC_OBSERVATIONS_URL,
@@ -635,7 +685,11 @@ def run_preflight(*, output_path, raw_dir, run_id, source_sha, source_comment_id
         validate_provenance(source_comment_id, source_control_pr, source_actor, source_sha, github_sha)
         h8_response = fetch_bounded(H8_INDEX_URL, 35, None, {"Accept": "text/html"}, fetcher)
         (raw / "h8-release-index.html").write_bytes(h8_response.body)
-        h8 = parse_h8_release_index(h8_response.body)
+        release_dates_response = fetch_bounded(
+            H8_RELEASE_DATES_URL, 35, None, {"Accept": "application/json"}, fetcher
+        )
+        (raw / "h8-release-dates.json").write_bytes(release_dates_response.body)
+        h8 = parse_h8_release_index(h8_response.body, release_dates_response.body)
         official_dates = set(h8["release_dates"])
         if not h8["latest_link_matches_last_update"]:
             raise SourceSchemaError("H.8 latest release link does not match Last Update")

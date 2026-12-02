@@ -7,29 +7,56 @@ from decimal import Decimal
 
 from research.h8_credit_composition_boc_fx_source_preflight import (
     assess_boc_revision_policy, build_aligned_windows, build_usd_crosses,
-    parse_boc_group, parse_boc_observations, parse_h8_release_index,
-    parse_initial_release_rows, parse_series_metadata, reconcile_feature_series,
+    parse_boc_group, parse_boc_observations, parse_h8_release_dates,
+    parse_h8_release_index, parse_initial_release_rows, parse_series_metadata,
+    reconcile_feature_series,
 )
 
 
 class H8BocSourcePreflightTests(unittest.TestCase):
-    def test_h8_release_index_parses_dated_links_and_last_update(self):
+    def test_h8_release_index_parses_official_json_calendar_and_last_update(self):
         html = b"""
         <html><body>
-          <a href="/releases/h8/20261120/">November 20</a>
-          <a href="/releases/h8/20261127/">November 27</a>
-          <a href="/releases/h8/20261127/">duplicate</a>
+          <div id="releaseData"></div>
+          <script>$.getJSON("releaseDates.json", function (data) {});</script>
           <p>Last Update: November 27, 2026</p>
         </body></html>
         """
-        result = parse_h8_release_index(html)
-        self.assertEqual(result["release_dates"], ["2026-11-20", "2026-11-27"])
-        self.assertEqual(result["duplicate_link_count"], 1)
+        calendar = json.dumps([
+            {"yearValue": "2026", "Months": [
+                {"MonthName": "November", "Dates": ["20261120", "20261127", "20261127"]}
+            ]},
+            {"yearValue": 2025, "Months": [
+                {"MonthName": "December", "Dates": ["20251205", "20251212"]}
+            ]},
+        ]).encode()
+        result = parse_h8_release_index(html, calendar)
+        self.assertEqual(
+            result["release_dates"],
+            ["2025-12-05", "2025-12-12", "2026-11-20", "2026-11-27"],
+        )
+        self.assertEqual(result["duplicate_release_date_count"], 1)
         self.assertTrue(result["latest_link_matches_last_update"])
+        self.assertEqual(result["release_dates_json_url"], "https://www.federalreserve.gov/releases/h8/releaseDates.json")
+
+    def test_h8_release_dates_reject_invalid_calendar_date_and_wrong_month(self):
+        invalid_date = json.dumps([
+            {"yearValue": "2026", "Months": [{"MonthName": "November", "Dates": ["20261131"]}]}
+        ]).encode()
+        wrong_month = json.dumps([
+            {"yearValue": "2026", "Months": [{"MonthName": "November", "Dates": ["20261030"]}]}
+        ]).encode()
+        with self.assertRaises(ValueError):
+            parse_h8_release_dates(invalid_date)
+        with self.assertRaises(ValueError):
+            parse_h8_release_dates(wrong_month)
 
     def test_h8_release_index_rejects_missing_last_update(self):
+        calendar = json.dumps([
+            {"yearValue": "2026", "Months": [{"MonthName": "November", "Dates": ["20261127"]}]}
+        ]).encode()
         with self.assertRaises(ValueError):
-            parse_h8_release_index(b'<a href="/releases/h8/20261127/">x</a>')
+            parse_h8_release_index(b"<html><body>No last update</body></html>", calendar)
 
     def test_series_metadata_preserves_totll_title_intervals_and_stable_units(self):
         html = b"""
