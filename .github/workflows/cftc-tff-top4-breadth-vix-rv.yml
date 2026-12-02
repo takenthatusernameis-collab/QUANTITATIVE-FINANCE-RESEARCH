@@ -87,7 +87,7 @@ jobs:
               echo "# CFTC TFF top-four concentration breadth -> VIX realized variance"
               echo
               cat "$result"
-            }} >> "$GITHUB_STEP_SUMMARY"
+            } >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Preserve source evidence and derived datasets

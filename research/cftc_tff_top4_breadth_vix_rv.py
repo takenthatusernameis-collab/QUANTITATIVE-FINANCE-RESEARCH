@@ -272,18 +272,18 @@ def build_breadth_features(panel: list[dict]) -> tuple[dict, list[dict], dict]:
             "extreme_market_count": extreme_count,
             "breadth_fraction": extreme_count / len(flags),
         }
-    if len(features) != EXPECTED_MATURE_REPORT_DATES:
-        raise SourceAcceptanceFailure("constructed breadth feature does not match the preflight date count")
+    mature_counts_for_summary = [v["mature_market_count"] for v in features.values()]
+    breadth_values = [v["breadth_fraction"] for v in features.values()]
     market_summary = {
         "unique_contract_markets": len(by_market),
         "mature_report_dates": len(features),
-        "first_report_date": min(features),
-        "last_report_date": max(features),
-        "median_mature_markets": int(np.median([v["mature_market_count"] for v in features.values()])),
-        "minimum_mature_markets": min(v["mature_market_count"] for v in features.values()),
-        "maximum_mature_markets": max(v["mature_market_count"] for v in features.values()),
-        "feature_min": min(v["breadth_fraction"] for v in features.values()),
-        "feature_max": max(v["breadth_fraction"] for v in features.values()),
+        "first_report_date": min(features) if features else None,
+        "last_report_date": max(features) if features else None,
+        "median_mature_markets": int(np.median(mature_counts_for_summary)) if features else None,
+        "minimum_mature_markets": min(mature_counts_for_summary) if features else None,
+        "maximum_mature_markets": max(mature_counts_for_summary) if features else None,
+        "feature_min": min(breadth_values) if features else None,
+        "feature_max": max(breadth_values) if features else None,
     }
     return features, market_rows, market_summary
 
@@ -661,6 +661,8 @@ def run(
     try:
         panel, vix, source_info, mature_dates, mature_counts = load_sources()
         features, market_rows, feature_summary = build_breadth_features(panel)
+        if len(features) != EXPECTED_MATURE_REPORT_DATES:
+            raise SourceAcceptanceFailure("constructed breadth feature does not match the preflight date count")
         samples, feature_rows, excluded = build_samples(features, vix)
         vix_panel = build_vix_panel(vix)
         if len(samples) != EXPECTED_COMPLETE_ORIGINS:
