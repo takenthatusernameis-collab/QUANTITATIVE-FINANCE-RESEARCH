@@ -250,7 +250,7 @@ class ECBFXSourcePreflightTests(unittest.TestCase):
 
     def test_full_source_preflight_accepts_provisional_sources_with_explicit_revision_caveat(self):
         dates = weekdays(date(2018, 4, 2), 60)
-        currencies = [f"C{i:02d}" for i in range(1, 20)]
+        currencies = [f"AA{chr(65 + i)}" for i in range(19)]
         body = make_ecb_csv(dates, currencies)
         history_body = make_history_xml(dates, currencies)
         feature = {
@@ -294,7 +294,7 @@ class ECBFXSourcePreflightTests(unittest.TestCase):
 
     def test_backfilled_history_is_only_provisionally_accepted_when_recent_timing_passes(self):
         dates = weekdays(date(2018, 4, 2), 60)
-        currencies = [f"C{i:02d}" for i in range(1, 20)]
+        currencies = [f"AA{chr(65 + i)}" for i in range(19)]
         body = make_ecb_csv(dates, currencies)
         history_body = make_backfilled_history_xml(dates, currencies)
         feature = {
