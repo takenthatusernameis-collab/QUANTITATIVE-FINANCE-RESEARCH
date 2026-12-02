@@ -85,6 +85,35 @@ class CFTCWeeklySwapsSourcePreflightTests(unittest.TestCase):
         self.assertEqual([item["publication_date"] for item in transition], ["2018-10-17", "2018-10-24"])
         self.assertIn("2018-11-07", SAMPLE_TARGETS)
         self.assertIn("2019-02-06", TRANSITION_SAMPLE_TARGETS)
+        self.assertIn("2025-12-01", SAMPLE_TARGETS)
+        self.assertIn("2025-11-17", TRANSITION_SAMPLE_TARGETS)
+        self.assertIn("2025-11-24", TRANSITION_SAMPLE_TARGETS)
+        self.assertNotIn("2025-11-17", SAMPLE_TARGETS)
+        self.assertNotIn("2025-11-24", SAMPLE_TARGETS)
+
+    def test_2025_catchup_publications_are_diagnostic_not_acceptance_samples(self):
+        links = {
+            "2025-11-17": "https://www.cftc.gov/2025-11-17.xlsx",
+            "2025-11-24": "https://www.cftc.gov/2025-11-24.xlsx",
+            "2025-12-01": "https://www.cftc.gov/2025-12-01.xlsx",
+        }
+        standard = select_sample_reports(
+            links,
+            targets=("2025-12-01",),
+            include_latest=False,
+            include_earliest_post_2018=False,
+        )
+        transition = select_sample_reports(
+            links,
+            targets=("2025-11-17", "2025-11-24"),
+            include_latest=False,
+            include_earliest_post_2018=False,
+        )
+        self.assertEqual([item["publication_date"] for item in standard], ["2025-12-01"])
+        self.assertEqual(
+            [item["publication_date"] for item in transition],
+            ["2025-11-17", "2025-11-24"],
+        )
 
     def test_documented_reporting_period_covers_historical_and_current_schedules(self):
         self.assertEqual(expected_reporting_period_end("2012-12-05").isoformat(), "2012-11-23")

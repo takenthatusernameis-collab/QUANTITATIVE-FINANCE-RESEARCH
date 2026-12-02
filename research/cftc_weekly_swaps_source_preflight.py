@@ -23,8 +23,8 @@ USER_AGENT = "QFR-public-research/1.0 (https://github.com/takenthatusernameis-co
 MAX_ARCHIVE_BYTES = 8_000_000
 MAX_WORKBOOK_BYTES = 25_000_000
 TIMEOUT_SECONDS = 40
-SAMPLE_TARGETS = ("2018-11-07", "2020-12-14", "2022-12-12", "2024-01-08", "2025-09-29", "2025-11-17", "2026-11-30")
-TRANSITION_SAMPLE_TARGETS = ("2018-10-17", "2018-10-24", "2018-10-31", "2019-02-06", "2019-02-13", "2019-02-20", "2019-02-27", "2019-03-06")
+SAMPLE_TARGETS = ("2018-11-07", "2020-12-14", "2022-12-12", "2024-01-08", "2025-09-29", "2025-12-01", "2026-11-30")
+TRANSITION_SAMPLE_TARGETS = ("2018-10-17", "2018-10-24", "2018-10-31", "2019-02-06", "2019-02-13", "2019-02-20", "2019-02-27", "2019-03-06", "2025-11-17", "2025-11-24")
 EXPECTED_TERMS = ("gross notional", "dollar volume", "ticket volume", "cleared", "uncleared", "interest rate", "credit", "fx")
 
 
@@ -621,6 +621,8 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
                 summary["diagnostic_reason"] = "CFTC-announced FX inclusion date; verify whether the All Swaps ticket-volume panel itself contains FX."
             elif sample["publication_date"] <= "2018-10-31":
                 summary["diagnostic_reason"] = "Early post-inclusion transition; establish the first usable All Swaps FX ticket-panel vintage."
+            elif "2025-10-01" <= sample["publication_date"] <= "2025-11-24":
+                summary["diagnostic_reason"] = "2025 appropriations catch-up label; archive label alone does not establish first-publication timing."
             else:
                 summary["diagnostic_reason"] = "Post-appropriations-interruption recovery; establish when five consecutive FX ticket-count weeks resume."
             result["transition_sample_reports"].append(summary)
@@ -640,6 +642,10 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
         result["acceptance_checks"].update({
             "at_least_five_post_2018_archived_workbooks_parsed": len(result["sample_reports"]) >= 5,
             "all_sample_publications_post_2018_fx_inclusion": all(item["publication_date"] >= "2018-10-17" for item in result["sample_reports"]),
+            "all_sample_publications_outside_2025_catch_up": all(
+                not ("2025-10-01" <= item["publication_date"] <= "2025-11-24")
+                for item in result["sample_reports"]
+            ),
             "all_sample_workbooks_have_sheets": all(item["sheet_count"] > 0 for item in result["sample_reports"]),
             "all_sample_workbooks_have_expected_terms": all(len(item["expected_terms_found"]) >= 7 for item in result["sample_reports"]),
             "all_sample_release_dates_match_archive_labels": all(item["release_date_matches_archive_label"] for item in result["sample_reports"]),
@@ -666,6 +672,7 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
         sample_keys = (
             "at_least_five_post_2018_archived_workbooks_parsed",
             "all_sample_publications_post_2018_fx_inclusion",
+            "all_sample_publications_outside_2025_catch_up",
             "all_sample_release_dates_match_archive_labels",
             "all_sample_reporting_periods_match_documented_rule",
             "all_sample_fx_ticket_panels_valid",
