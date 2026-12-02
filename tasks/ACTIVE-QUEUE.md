@@ -1,12 +1,14 @@
 # Active source and research task queue
 
-Last updated: 2026-12-01T21:04:05Z
+Last updated: 2026-12-01T23:49:35Z
 
-**No bounded source/engineering tasks or admitted quantitative hypotheses are currently active.**
+
 
 ## Active
 
-None.
+| Task | Status | Timebox / next action |
+|---|---|---|
+| [CFTC TFF top-four concentration / VIX source preflight](CFTC-TFF-CONCENTRATION-VIX-SOURCE-PREFLIGHT.md) | ACTIVE — source feasibility only; no hypothesis admitted | LOW; 2 cycles; implementation deadline 2026-12-02T23:49:35Z; final conclusion deadline 2026-12-03T23:49:35Z. Execute the exact-SHA read-only preflight, then independently reconcile acceptance or close the route. |
 
 ## Recently closed
 

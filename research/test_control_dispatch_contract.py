@@ -95,6 +95,33 @@ class ControlDispatchContractTests(unittest.TestCase):
         self.assertNotIn("push:", workflow)
         self.assertNotIn("schedule:", workflow)
 
+
+    def test_cftc_tff_command_is_exactly_allowlisted_to_its_target(self):
+        command = "/qfr-preflight-cftc-tff-concentration-vix-source"
+        workflow_id = "cftc-tff-concentration-vix-source-preflight.yml"
+        self.assertIn(f"github.event.comment.body == '{command}'", self.text)
+        self.assertIn(f"{command})", self.text)
+        self.assertIn(f'workflow_id="{workflow_id}"', self.text)
+        self.assertIn(f'if [ "$workflow_id" = "{workflow_id}" ]', self.text)
+        self.assertIn("Equivalent CFTC TFF concentration / VIX source preflight already exists", self.text)
+
+    def test_cftc_tff_target_receives_only_declared_provenance_inputs(self):
+        branch = workflow_branch(self.text, "cftc-tff-concentration-vix-source-preflight.yml")
+        self.assertIn("source_comment_id:$comment_id", branch)
+        self.assertIn("source_control_pr:$control_pr", branch)
+        self.assertIn("source_actor:$actor", branch)
+        self.assertIn("source_sha:$source_sha", branch)
+        self.assertNotIn("full_history", branch)
+
+    def test_cftc_tff_target_checks_out_exact_dispatched_commit_and_is_manual_only(self):
+        workflow = (ROOT / ".github" / "workflows" / "cftc-tff-concentration-vix-source-preflight.yml").read_text(encoding="utf-8")
+        self.assertEqual(workflow.count("ref: ${{ inputs.source_sha }}"), 2)
+        self.assertIn('CHECKED_OUT_SHA="$(git rev-parse HEAD)"', workflow)
+        self.assertIn('test "$CHECKED_OUT_SHA" = "$SOURCE_SHA"', workflow)
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertNotIn("push:", workflow)
+        self.assertNotIn("schedule:", workflow)
+
     def test_admission_guard_uses_pinned_runner(self):
         workflow = (ROOT / ".github" / "workflows" / "research-admission-guard.yml").read_text(encoding="utf-8")
         self.assertIn("runs-on: ubuntu-22.04", workflow)

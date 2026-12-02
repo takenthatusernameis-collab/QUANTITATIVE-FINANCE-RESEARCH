@@ -1,5 +1,3 @@
-COMMIT TO REPOSITORY THE PENDING TASK
-
 # Quantitative Finance Research Factory — Wake-up Contract
 
 > This README is the single, self-contained bootstrap and operating contract for every scheduled agent wake-up. Do not make useful work depend on missing architecture documents.
@@ -154,6 +152,7 @@ The active implementation is `research/admission_guard.py`, invoked by `.github/
 | `/qfr-audit-h41-full-history` | `h41-reserve-source-preflight.yml` | Uses the official release index when machine-readable links exist; otherwise paginates the FRED H.4.1 calendar as a secondary date index, verifies every event against the Federal Reserve dated page, and PDF-crosschecks first/last releases per year plus structural anchors; metadata-only |
 | `/qfr-probe-h41-alfred-initial-release` | `h41-alfred-initial-release-preflight.yml` | Selects every available ALFRED vintage date, parses the live `period_start_date` schema, normalizes units by ALFRED Release Date, and records conservative later-of-official/ALFRED availability against all 465 pinned H.4.1 observations; metadata-only, no model or backtest |
 | `/qfr-preflight-cftc-weekly-swaps-source` | `cftc-weekly-swaps-source-preflight.yml` | Bounded read-only CFTC Weekly Swaps archive/XLSX schedule, release-date, reporting-period and schema screen; metadata-only; no model or backtest |
+| `/qfr-preflight-cftc-tff-concentration-vix-source` | `cftc-tff-concentration-vix-source-preflight.yml` | Bounded official CFTC TFF futures-only top-four concentration and Cboe VIX history source screen; audits report-date/contract keys, market breadth, known CFTC interruptions, conservative publication lag and forward VIX windows; metadata-only, no model or backtest |
 | `/qfr-preflight-eia-ngs-regional-storage-source` | `eia-ngs-regional-storage-source-preflight.yml` | Extends the bounded EIA weekly-storage source audit with an ALFRED DHHNGSP Initial Release Only target-vintage download, strict post-event five-return window reconstruction and date-level reconciliation; ZIP stays in the workflow artifact, metadata-only manifest is persisted, no model or backtest |
 
 The DOL state-IUR source route closed INCONCLUSIVE/INFEASIBLE after its fixed two-cycle cap on 2026-12-01. Its bridge command and manually dispatchable workflow were retired; the parser, source modules, deterministic tests, manifests and reports remain for audit. Do not retry the closed route.
@@ -358,3 +357,14 @@ The retired-route regression and final post-closure admission guard [#4674543811
 
 
 **Latest wake-up record (2026-12-01T22:33:44Z):** [CFTC candidate closure reconciled in the hypothesis registry](reports/sessions/2026-12-01/2026-12-01T223344Z_session-cftc-registry-closure-reconciliation.md).
+
+
+## 2026-12-01 — CFTC TFF concentration / VIX candidate source screen
+
+The active queue was empty after the CFTC cleared-margin route closed. A new candidate has been identified but **not admitted**: whether cross-market breadth of elevated top-four gross position concentration in the CFTC TFF futures-only contract panel adds information about next-five-session VIX index realized variance beyond a HAR-RV baseline.
+
+The source task is timeboxed LOW (two substantive cycles) and is source feasibility only. The frozen candidate uses the official CFTC TFF Futures Only dataset, the official CFTC historical compressed index and special-announcements page, and the Cboe VIX daily-close history. The proposed sample ends 2024-12-31 to avoid the 2025 shutdown and announced 2026 semiweekly COT publication transition. An eight-calendar-day post-report lag is deliberately conservative, not a claim that exact historical publication timestamps are known. Known 2013, 2018–2019 and 2023 publication interruptions plus isolated corrected report dates are excluded.
+
+The maximum possible source tier is PROVISIONAL because CFTC does not publish an exhaustive historical release-date list or immutable first-release archive, and the Cboe VIX CSV has no immutable revision log. The universe also requires explicit audit of consolidated and constituent contract overlap before admission. No model or backtest is authorized by this task.
+
+See [source task](tasks/CFTC-TFF-CONCENTRATION-VIX-SOURCE-PREFLIGHT.md), [active queue](tasks/ACTIVE-QUEUE.md), and [candidate registry row](research/HYPOTHESIS-REGISTRY.md). The exact control command is /qfr-preflight-cftc-tff-concentration-vix-source. The [timestamped session report](reports/sessions/2026-12-01/2026-12-01T234935Z_session-cftc-tff-concentration-vix-source-screen-admission.md) records the first cycle.
