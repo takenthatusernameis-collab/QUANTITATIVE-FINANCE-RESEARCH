@@ -522,10 +522,7 @@ def run_full_archive_preflight(
         announced_or_known_correction_dates = {
             notice["correction_date"]
             for notice in notices
-            if notice["target_panel_relevance"] in {
-                "PRIMARY_PANEL_RELEVANT", "EXCLUDED_VEF_DIAGNOSTIC",
-                "UNRESOLVED_PRIMARY_PANEL",
-            }
+            if notice["scope"] != "PUBLISHING_DELAY"
         } | set(SPECIAL_CORRECTION_CANDIDATES)
         unclassified_off_schedule_pages = [
             {
