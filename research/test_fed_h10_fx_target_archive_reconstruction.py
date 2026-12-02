@@ -13,6 +13,7 @@ from research.fed_h10_fx_target_archive_reconstruction import (
     federal_holidays,
     iter_mondays,
     is_federal_holiday,
+    _last_update_has_only_excluded_scope_notices,
     parse_announcement_entries,
     parse_last_update,
     parse_release_calendar,
@@ -93,6 +94,14 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
         self.assertEqual(parse_last_update(FIXTURE), "2019-03-11")
         self.assertIsNone(parse_last_update(b"<p>No update field</p>"))
 
+
+    def test_last_update_scope_requires_every_same_day_notice_to_be_non_panel(self):
+        excluded = {"correction_date": "2019-03-25", "scope": "DDP_ONLY"}
+        primary = {"correction_date": "2019-03-25", "scope": "ALL_CURRENCIES"}
+        self.assertTrue(_last_update_has_only_excluded_scope_notices("2019-03-25", [excluded]))
+        self.assertFalse(_last_update_has_only_excluded_scope_notices("2019-03-25", [excluded, primary]))
+        self.assertFalse(_last_update_has_only_excluded_scope_notices("2019-03-25", []))
+
     def test_release_calendar_parser_extracts_actual_dates_and_current_marker(self):
         raw = b"""<html><body>
         <h2>Release Dates</h2>
@@ -125,8 +134,9 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
         <tr><td>*EMU MEMBERS</td><td>EURO</td><td>1.1328</td><td>1.1300</td><td>1.1320</td><td>1.1214</td><td>1.1243</td></tr>
         <tr><td>VENEZUELA</td><td>BOLIVAR</td><td>3292.82</td><td>3292.82</td><td>3292.82</td><td>3290.66</td><td>3290.66</td></tr>
         </table><p>Last Update: March 12, 2019</p></body></html>"""
-        feed = b"""<html><body><h3>March 12, 2019</h3><p>Foreign Exchange Rates - Correction to H.10</p><p>Data for all currencies on March 4 were corrected on March 12, 2019.</p><hr></body></html>"""
-        calendar = b"""<html><body><h2>Release Dates</h2><h3>2019</h3><table><tr><td>March</td><td>11</td><td>12</td><td>18</td></tr></table></body></html>"""
+        correction2 = correction.replace(b"0.7000", b"0.6900").replace(b"Last Update: March 12, 2019", b"Last Update: March 19, 2019")
+        feed = b"""<html><body><h3>March 12, 2019</h3><p>Foreign Exchange Rates - Correction to H.10</p><p>Data for all currencies on March 4 were corrected on March 12, 2019.</p><hr><h3>March 19, 2019</h3><p>Foreign Exchange Rates - Correction to H.10</p><p>Data for all currencies on March 4 were corrected on March 19, 2019.</p><hr></body></html>"""
+        calendar = b"""<html><body><h2>Release Dates</h2><h3>2019</h3><table><tr><td>March</td><td>11</td><td>12</td><td>18</td><td>19</td></tr></table></body></html>"""
         def fake_fetch(url):
             if url == ANNOUNCEMENTS_URL:
                 return 200, feed, url
@@ -148,6 +158,8 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
                 ), url
             if url.endswith("/20190312/"):
                 return 200, correction, url
+            if url.endswith("/20190319/"):
+                return 200, correction2, url
             return 404, b"", url
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -158,6 +170,7 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
                 fetcher=fake_fetch,
                 start_monday=date(2019, 3, 11),
                 end_monday=date(2019, 3, 18),
+                as_of_date=date(2019, 3, 20),
                 max_workers=1,
                 base_preflight={
                     "execution_status": "COMPLETED",
@@ -186,8 +199,12 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
             self.assertEqual(correction_rows[0]["currency_code"], "AUD")
             self.assertAlmostEqual(float(correction_rows[0]["first_release_value"]), 1 / 0.7084, places=12)
             self.assertAlmostEqual(float(correction_rows[0]["corrected_value"]), 1 / 0.7000, places=12)
-            self.assertEqual(result["correction_reconciliation"]["changed_observation_count"], 1)
-            self.assertEqual(result["correction_reconciliation"]["changed_currency_value_count"], 1)
+            self.assertEqual(correction_rows[1]["correction_release_date"], "2019-03-19")
+            self.assertAlmostEqual(float(correction_rows[1]["corrected_value"]), 1 / 0.6900, places=12)
+            self.assertEqual(result["correction_reconciliation"]["correction_page_count"], 2)
+            self.assertEqual(result["correction_reconciliation"]["changed_observation_count"], 2)
+            self.assertEqual(result["correction_reconciliation"]["changed_currency_value_count"], 2)
+            self.assertIn("2019-03-19", [item["release_date"] for item in result["special_correction_pages"]])
 
 
 if __name__ == "__main__":

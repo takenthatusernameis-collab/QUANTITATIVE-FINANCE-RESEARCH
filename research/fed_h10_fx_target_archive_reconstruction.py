@@ -304,6 +304,16 @@ def classify_h10_notices(entries):
     return notices
 
 
+def _last_update_has_only_excluded_scope_notices(last_update, notices):
+    """A later page update is explained only when every same-date notice is non-panel."""
+    allowed_scopes = {"DDP_ONLY", "VEF_ONLY", "DOLLAR_INDEX_ONLY"}
+    matching = [
+        notice for notice in notices
+        if notice["correction_date"] == last_update
+    ]
+    return bool(matching) and all(notice["scope"] in allowed_scopes for notice in matching)
+
+
 def parse_last_update(raw):
     text = page_text(raw)
     match = re.search(r"Last Update:\s*(" + MONTH_PATTERN + r")", text, flags=re.IGNORECASE)
@@ -516,6 +526,7 @@ def run_full_archive_preflight(
     base_preflight=None,
     start_monday=START_MONDAY,
     end_monday=END_MONDAY,
+    as_of_date=None,
     max_workers=MAX_WORKERS,
 ):
     result = {
@@ -558,6 +569,13 @@ def run_full_archive_preflight(
             ],
         }
 
+        as_of_date = as_of_date or date.today()
+        if as_of_date < end_monday:
+            raise ValueError("archive end date is later than the declared retrieval as-of date")
+        release_date_lookahead_end = min(end_monday + timedelta(days=7), as_of_date)
+        result["archive_range"]["release_date_lookahead_end"] = release_date_lookahead_end.isoformat()
+        result["retrieval_as_of_date"] = as_of_date.isoformat()
+
         calendar_status, calendar_raw, calendar_final = _fetch_url_with_bounded_retry(
             RELEASE_DATES_URL, fetcher
         )
@@ -566,7 +584,7 @@ def run_full_archive_preflight(
         calendar_dates = parse_release_calendar(calendar_raw)
         archive_release_dates = [
             item for item in calendar_dates
-            if start_monday <= item <= end_monday
+            if start_monday <= item <= release_date_lookahead_end
         ]
         if not archive_release_dates:
             raise RuntimeError("official H.10 release-date calendar contains no dates in the requested archive range")
@@ -578,7 +596,8 @@ def run_full_archive_preflight(
             "archive_release_date_count": len(archive_release_dates),
             "archive_release_dates": [item.isoformat() for item in archive_release_dates],
             "range_start": start_monday.isoformat(),
-            "range_end": end_monday.isoformat(),
+            "target_schedule_end": end_monday.isoformat(),
+            "range_end": release_date_lookahead_end.isoformat(),
         }
 
         monday_dates = list(iter_mondays(start_monday, end_monday))
@@ -639,7 +658,7 @@ def run_full_archive_preflight(
         entries = parse_announcement_entries(feed_raw)
         notices = classify_h10_notices(entries)
         scope_start = start_monday
-        scope_end = end_monday + timedelta(days=7)
+        scope_end = release_date_lookahead_end
         for notice in notices:
             correction_day = date.fromisoformat(notice["correction_date"])
             notice["in_archive_scope"] = scope_start <= correction_day <= scope_end
@@ -858,25 +877,26 @@ def run_full_archive_preflight(
         ]
         unresolved_last_updates = [
             item for item in weekly_metadata
-            if not item["last_update"] or (item["last_update_after_release"]
-            and not any(
-                notice["correction_date"] == item["last_update"]
-                and notice["scope"] in {"DOLLAR_INDEX_ONLY", "VEF_ONLY", "DDP_ONLY"}
-                for notice in in_scope_notices
-            ))
+            if not item["last_update"] or (
+                item["last_update_after_release"]
+                and not _last_update_has_only_excluded_scope_notices(
+                    item["last_update"], in_scope_notices
+                )
+            )
         ]
         unresolved_correction_page_updates = [
             page["release_date"] for page in correction_metadata
             if not page["last_update"] or page["last_update_after_release"]
         ]
+        in_scope_pages = weekly_pages + correction_pages + unmatched_release_pages
         unknown_rows = sorted({
             country
-            for page in found_pages
+            for page in in_scope_pages
             for country in page["parsed"]["unknown_country_rows"]
         })
         non_currency_rows = sorted({
             row
-            for page in found_pages
+            for page in in_scope_pages
             for row in page["parsed"].get("non_currency_rows", [])
         })
         result["unknown_country_rows"] = unknown_rows
