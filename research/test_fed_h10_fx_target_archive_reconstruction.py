@@ -51,14 +51,26 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
         <p>Foreign Exchange Rates - H.10</p>
         <p>Data for the Venezuela Bolivar March 29 to April 2 in the H.10 table were incorrect. The values have been corrected on April 6, 2021.</p>
         <hr>
+        <h3>September 21, 2020</h3>
+        <p>Foreign Exchange Rates - H.10 Data Download Program</p>
+        <p>Data for August 28, 2020 for all currency series were missing in the Data Download Program. The issue has been corrected on September 21, 2020.</p>
+        <hr>
+        <h3>February 04, 2019</h3>
+        <p>Publishing delay for H.10 release</p>
+        <p>Due to technical issues, the February 4 H.10 release will be published on the next business day.</p>
+        <hr>
         </body></html>"""
         entries = parse_announcement_entries(raw)
-        self.assertEqual(len(entries), 2)
+        self.assertEqual(len(entries), 4)
         notices = classify_h10_notices(entries)
-        self.assertEqual(len(notices), 2)
+        self.assertEqual(len(notices), 4)
         self.assertEqual(notices[0]["scope"], "ALL_CURRENCIES")
         self.assertEqual(notices[0]["correction_date"], "2026-08-12")
         self.assertEqual(notices[1]["scope"], "VEF_ONLY")
+        self.assertEqual(notices[2]["scope"], "DDP_ONLY")
+        self.assertEqual(notices[2]["target_panel_relevance"], "NOT_ARCHIVED_H10_PAGE")
+        self.assertEqual(notices[3]["scope"], "PUBLISHING_DELAY")
+        self.assertEqual(notices[3]["target_panel_relevance"], "SCHEDULE_ONLY")
 
     def test_last_update_is_parsed(self):
         self.assertEqual(parse_last_update(FIXTURE), "2019-03-11")
