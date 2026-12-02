@@ -74,15 +74,22 @@ def parse_cboe_history(raw: bytes, symbol: str, live_start: date = LIVE_START) -
         raise ValueError(f"{symbol}: missing required columns {missing}")
 
     values: dict[date, float] = {}
-    invalid_rows = 0
-    duplicate_dates = 0
-    total_rows = 0
+    invalid_rows = invalid_live_rows = invalid_pre_live_rows = invalid_unclassified_rows = 0
+    duplicate_dates = duplicate_live_dates = total_rows = 0
+    invalid_examples = []
     for row in reader:
         if not row or not any((value or "").strip() for value in row.values()):
             continue
         total_rows += 1
         try:
             day = parse_date(row.get(normalized["DATE"], "") or "")
+        except (ValueError, TypeError):
+            invalid_rows += 1
+            invalid_unclassified_rows += 1
+            if len(invalid_examples) < 20:
+                invalid_examples.append({"date": None, "scope": "unclassified", "reason": "unparseable date"})
+            continue
+        try:
             ohlc = [
                 float((row.get(normalized[key], "") or "").strip())
                 for key in ("OPEN", "HIGH", "LOW", "CLOSE")
@@ -91,9 +98,18 @@ def parse_cboe_history(raw: bytes, symbol: str, live_start: date = LIVE_START) -
                 raise ValueError("non-finite or out-of-range index value")
         except (ValueError, TypeError):
             invalid_rows += 1
+            scope = "live" if day >= live_start else "pre_live"
+            if scope == "live":
+                invalid_live_rows += 1
+            else:
+                invalid_pre_live_rows += 1
+            if len(invalid_examples) < 20:
+                invalid_examples.append({"date": day.isoformat(), "scope": scope, "reason": "invalid OHLC"})
             continue
         if day in values:
             duplicate_dates += 1
+            if day >= live_start:
+                duplicate_live_dates += 1
             continue
         values[day] = ohlc[3]
 
@@ -105,7 +121,12 @@ def parse_cboe_history(raw: bytes, symbol: str, live_start: date = LIVE_START) -
         "total_rows": total_rows,
         "valid_rows": len(ordered),
         "invalid_rows": invalid_rows,
+        "invalid_live_rows": invalid_live_rows,
+        "invalid_pre_live_rows": invalid_pre_live_rows,
+        "invalid_unclassified_rows": invalid_unclassified_rows,
+        "invalid_examples": invalid_examples,
         "duplicate_dates": duplicate_dates,
+        "duplicate_live_dates": duplicate_live_dates,
         "first_date": min(ordered).isoformat() if ordered else None,
         "last_date": max(ordered).isoformat() if ordered else None,
         "live_start_date": live_start.isoformat(),
@@ -355,8 +376,9 @@ def run_preflight(
         )
 
     feature_data_ok = all(
-        files[symbol]["statistics"]["invalid_rows"] == 0
-        and files[symbol]["statistics"]["duplicate_dates"] == 0
+        files[symbol]["statistics"]["invalid_live_rows"] == 0
+        and files[symbol]["statistics"]["invalid_unclassified_rows"] == 0
+        and files[symbol]["statistics"]["duplicate_live_dates"] == 0
         and files[symbol]["statistics"]["first_live_date"] == LIVE_START.isoformat()
         and files[symbol]["statistics"]["live_observations"] >= MIN_LIVE_OBSERVATIONS
         and files[symbol]["statistics"]["age_days_at_retrieval"] is not None

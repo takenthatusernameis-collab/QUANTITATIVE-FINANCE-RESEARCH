@@ -150,5 +150,43 @@ class CboeImpliedCorrelationSourcePreflightTests(unittest.TestCase):
             run_preflight("a" * 40, "123456", "14", "someone-else", "999")
 
 
+
+    def test_prelaunch_invalid_rows_are_separated_from_live_data(self):
+        raw = cboe_csv([
+            ("01/03/2006", "", "", "", ""),
+            ("03/18/2022", 21, 22, 20, 21),
+        ])
+        summary, values = parse_cboe_history(raw, "COR1M")
+        self.assertEqual(summary["invalid_pre_live_rows"], 1)
+        self.assertEqual(summary["invalid_live_rows"], 0)
+        self.assertEqual(summary["invalid_unclassified_rows"], 0)
+        self.assertIn(date(2022, 3, 18), values)
+
+    def test_invalid_live_rows_are_not_hidden_by_prelaunch_history(self):
+        raw = cboe_csv([
+            ("01/03/2006", 20, 21, 19, 20),
+            ("03/18/2022", "", "", "", ""),
+        ])
+        summary, values = parse_cboe_history(raw, "COR1M")
+        self.assertEqual(summary["invalid_live_rows"], 1)
+        self.assertEqual(summary["invalid_pre_live_rows"], 0)
+        self.assertFalse(values)
+
+    def test_unparseable_date_is_separately_classified(self):
+        raw = cboe_csv([
+            ("not-a-date", "", "", "", ""),
+            ("03/18/2022", 21, 22, 20, 21),
+        ])
+        summary, _ = parse_cboe_history(raw, "COR1M")
+        self.assertEqual(summary["invalid_unclassified_rows"], 1)
+
+    def test_live_duplicate_dates_have_a_separate_gate(self):
+        raw = cboe_csv([
+            ("03/18/2022", 21, 22, 20, 21),
+            ("03/18/2022", 21, 22, 20, 21),
+        ])
+        summary, _ = parse_cboe_history(raw, "COR1M")
+        self.assertEqual(summary["duplicate_live_dates"], 1)
+
 if __name__ == "__main__":
     unittest.main()
