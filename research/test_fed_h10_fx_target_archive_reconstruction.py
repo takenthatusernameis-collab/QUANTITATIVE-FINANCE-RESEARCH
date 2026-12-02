@@ -10,6 +10,8 @@ from research.fed_h10_fx_target_archive_reconstruction import (
     ANNOUNCEMENTS_URL,
     classify_h10_notices,
     fetch_week_release_window,
+    fetch_release_page,
+    classify_board_closure_notices,
     federal_holidays,
     iter_mondays,
     is_federal_holiday,
@@ -130,6 +132,38 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
         self.assertEqual(primary["shift_reason"], "FEDERAL_HOLIDAY")
         self.assertEqual(len(attempts), 2)
         self.assertEqual(nonmatching, [])
+
+    def test_scheduled_monday_url_can_resolve_wednesday_release_date(self):
+        wednesday_page = FIXTURE.replace(
+            b"Release Date: March 11, 2019", b"Release Date: February 27, 2019"
+        ).replace(
+            b"Mar. 4", b"Feb. 18"
+        ).replace(b"Mar. 5", b"Feb. 19").replace(
+            b"Mar. 6", b"Feb. 20"
+        ).replace(b"Mar. 7", b"Feb. 21").replace(
+            b"Mar. 8", b"Feb. 22"
+        ).replace(
+            b"Last Update: March 11, 2019", b"Last Update: February 27, 2019"
+        )
+        def fake_fetch(url):
+            if url.endswith("/20190225/"):
+                return 200, wednesday_page, url
+            return 404, b"", url
+
+        page = fetch_release_page(date(2019, 2, 25), fake_fetch)
+        self.assertEqual(page["requested_url_date"], "2019-02-25")
+        self.assertEqual(page["release_date"], "2019-02-27")
+
+    def test_board_closure_notice_explains_delayed_weekly_release(self):
+        entries = [{
+            "announcement_date": "2019-02-20",
+            "title": "Federal Reserve Board offices in Washington, D.C. are closed due to inclement weather",
+            "body": "The daily and weekly releases will be published on the first business day that Federal Reserve Board offices in the Washington, D.C. area reopen.",
+        }]
+        notices = classify_board_closure_notices(entries)
+        self.assertEqual(len(notices), 1)
+        self.assertEqual(notices[0]["scope"], "PUBLISHING_DELAY")
+        self.assertEqual(notices[0]["announcement_date"], "2019-02-20")
 
     def test_full_archive_preserves_first_values_and_separate_correction(self):
         correction = b"""<!doctype html><html><body>
