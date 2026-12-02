@@ -336,6 +336,7 @@ class ECBFXSourcePreflightTests(unittest.TestCase):
         self.assertIn("contents: read", workflow)
         self.assertIn("contents: write", workflow)
         self.assertIn("run-name: OFR collateral wedge / ECB USD FX source preflight / ${{ inputs.source_sha }}", workflow)
+        self.assertIn("python -m pip install --disable-pip-version-check numpy==2.1.3", workflow)
         self.assertNotIn("push:", workflow)
         self.assertNotIn("schedule:", workflow)
 
