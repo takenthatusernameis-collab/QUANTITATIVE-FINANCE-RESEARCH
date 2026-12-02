@@ -645,6 +645,7 @@ def run_full_archive_preflight(
                         "correction_page_sha256": parsed["page_sha256"],
                     })
         result["overlap_events"] = overlaps
+        result["weekly_overlap_events"] = weekly_overlap_events
 
         weekly_metadata = [_page_metadata(page) for page in found]
         special_metadata = []
@@ -729,6 +730,9 @@ def run_full_archive_preflight(
                     "changed_value_count": sum(item["changed_currency_count"] for item in related),
                 })
 
+        weekly_overlap_events = [
+            item for item in overlaps if item["later_page_is_weekly"]
+        ]
         unexplained_overlaps = [
             item for item in overlaps
             if any(code != "VEF" for code in item["changed_currency_codes"])
@@ -820,6 +824,8 @@ def run_full_archive_preflight(
                 and all(base_preflight["acceptance_checks"].values())
             ),
             "all_expected_weekly_release_pages_found": len(found) == len(monday_dates) and not missing,
+            "weekly_release_dates_unique": len({item["release_date"] for item in found}) == len(found),
+            "weekly_release_pages_do_not_overlap": not weekly_overlap_events,
             "no_unclassified_off_schedule_pages": not unclassified_off_schedule_pages,
             "all_shifted_releases_explained": not unexplained_shifts,
             "weekday_observation_coverage_complete": not missing_observation_dates,
