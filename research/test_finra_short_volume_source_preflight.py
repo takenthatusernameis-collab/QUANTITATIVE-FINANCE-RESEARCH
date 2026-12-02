@@ -20,7 +20,10 @@ class FinraShortVolumeSourcePreflightTests(unittest.TestCase):
     def test_pipe_schema_and_fractional_share_quantities_parse(self):
         result = parse_file(fixture(), "2026-11-30")
         self.assertTrue(result["schema_valid"])
-        self.assertEqual(result["row_count"], 2)
+        self.assertEqual(result["row_count"], 3)
+        self.assertEqual(result["data_record_count"], 2)
+        self.assertEqual(result["trailer_count"], 2)
+        self.assertTrue(result["trailer_count_matches_data_rows"])
         self.assertEqual(result["distinct_symbols"], 2)
         self.assertEqual(result["invalid_rows"], 0)
         self.assertEqual(result["volume_hierarchy_violations"], 0)

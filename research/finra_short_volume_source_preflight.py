@@ -89,12 +89,12 @@ def parse_file(body: bytes, expected_date: str) -> dict:
             continue
         row_count += 1
         values = {key: row.get(column, "") for key, column in normalized.items()}
-        day = str(values.get("date", "")).strip()
-        symbol = str(values.get("symbol", "")).strip()
-        short_raw = str(values.get("shortvolume", "")).strip()
-        exempt_raw = str(values.get("shortexemptvolume", "")).strip()
-        total_raw = str(values.get("totalvolume", "")).strip()
-        market_raw = str(values.get("market", "")).strip()
+        day = str(values.get("date") or "").strip()
+        symbol = str(values.get("symbol") or "").strip()
+        short_raw = str(values.get("shortvolume") or "").strip()
+        exempt_raw = str(values.get("shortexemptvolume") or "").strip()
+        total_raw = str(values.get("totalvolume") or "").strip()
+        market_raw = str(values.get("market") or "").strip()
         has_trade_fields = any((short_raw, exempt_raw, total_raw, market_raw))
         if not symbol and not has_trade_fields:
             blank_symbol_rows += 1
