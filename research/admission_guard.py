@@ -67,10 +67,32 @@ def _validate_research_workflow_gates(root: Path) -> list[str]:
     return errors
 
 
+def _validate_registry_unique_ids(root: Path) -> list[str]:
+    """Reject duplicate hypothesis IDs in the canonical registry table."""
+    path = root / "research" / "HYPOTHESIS-REGISTRY.md"
+    if not path.is_file():
+        return []
+    seen: dict[str, int] = {}
+    duplicates: dict[str, list[int]] = {}
+    for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        match = re.match(r"^\|\s*(QFR-[A-Z0-9-]+)\s*\|", line)
+        if not match:
+            continue
+        hypothesis_id = match.group(1)
+        if hypothesis_id in seen:
+            duplicates.setdefault(hypothesis_id, [seen[hypothesis_id]]).append(line_number)
+        else:
+            seen[hypothesis_id] = line_number
+    return [
+        f"{path}: duplicate hypothesis ID {hypothesis_id} appears on registry lines {line_numbers}"
+        for hypothesis_id, line_numbers in sorted(duplicates.items())
+    ]
+
+
 def validate_repo(root: str | Path) -> list[str]:
     root = Path(root)
     research = root / "research"
-    errors: list[str] = _validate_bootstrap_directive(root) + _validate_research_workflow_gates(root)
+    errors: list[str] = _validate_bootstrap_directive(root) + _validate_research_workflow_gates(root) + _validate_registry_unique_ids(root)
     if not research.exists():
         return errors
 
