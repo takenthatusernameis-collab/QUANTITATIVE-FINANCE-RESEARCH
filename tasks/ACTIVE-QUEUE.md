@@ -2,10 +2,19 @@
 
 Last updated: 2026-12-02
 
+# Active Queue
+
+Last updated: 2026-12-02
+
 ## Active
 
-No admitted quantitative hypotheses or bounded source/engineering tasks remain active.
-
+- **Cboe implied-correlation term-structure source preflight** — candidate `QFR-2026-12-02-CBOE-IMPLIED-CORRELATION-TERM-STRUCTURE-INDUSTRY-RC-01`; LOW source-only task; cycle 1 pending; candidate remains IDEA — NOT ADMITTED.
+  - Frozen: 2026-12-02T12:58:01Z; maximum 2 substantive cycles.
+  - Implementation deadline: 2026-12-03T12:58:01Z.
+  - Final conclusion deadline: 2026-12-04T12:58:01Z.
+  - Exact-SHA runner task: [source task](CBOE-IMPLIED-CORRELATION-TERM-STRUCTURE-SOURCE-PREFLIGHT.md).
+  - Next action: retrieve COR1M, COR1Y and French 49-industry daily data; validate schema, live launch, hashes, freshness, alignment and coverage. Then review first-publication timing, revisions, licensing and target-universe mismatch before any model admission.
+  - No model, backtest, PnL, strategy ranking or trading action is authorized.
 
 ## Recently closed
 
