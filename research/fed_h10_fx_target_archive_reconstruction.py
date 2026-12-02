@@ -134,6 +134,7 @@ def classify_board_closure_notices(entries):
                 "title": entry["title"],
                 "body": entry["body"],
                 "scope": "PUBLISHING_DELAY",
+                "target_panel_relevance": "SCHEDULE_ONLY",
                 "notice_type": "BOARD_WIDE_CLOSURE",
                 "affected_series": ["H.10"],
             })
