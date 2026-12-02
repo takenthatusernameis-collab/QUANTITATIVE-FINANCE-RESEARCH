@@ -186,7 +186,7 @@ def clean_panel(rows):
     for r in rows:
         bydate.setdefault(r["date"], []).append(r)
     kept, dropped_constituents, excluded_vix = [], 0, 0
-    unresolved, missing_commodity = [], 0
+    shared_commodity_groups = []
     for day, group in bydate.items():
         codes = {r["code"] for r in group}
         drop = set()
@@ -201,36 +201,29 @@ def clean_panel(rows):
                 dropped_constituents += 1
             else:
                 stage.append(r)
+                kept.append(r)
         by_commodity = {}
         for r in stage:
             commodity = r["commodity_code"]
             if commodity:
                 by_commodity.setdefault(commodity, []).append(r)
-            else:
-                missing_commodity += 1
-                kept.append(r)
         for commodity, members in by_commodity.items():
-            codes_in_group = {r["code"] for r in members}
-            if len(codes_in_group) == 1:
-                kept.extend(members)
-                continue
-            consolidated = [r for r in members if "CONSOLIDATED" in r["name"].upper() or r["code"].endswith("+")]
-            if len(consolidated) == 1:
-                kept.append(consolidated[0])
-                dropped_constituents += len(members) - 1
-            else:
-                unresolved.append({"date": day, "commodity_code": commodity,
-                                   "contract_codes": sorted(codes_in_group),
-                                   "market_names": sorted(r["name"] for r in members)})
+            codes_in_group = sorted({r["code"] for r in members})
+            if len(codes_in_group) > 1:
+                shared_commodity_groups.append({
+                    "date": day, "commodity_code": commodity, "contract_codes": codes_in_group,
+                    "market_names": sorted(r["name"] for r in members),
+                })
     return kept, {
         "vix_target_linked_rows_excluded": excluded_vix,
         "constituent_rows_dropped_when_consolidated_present": dropped_constituents,
-        "unresolved_overlapping_commodity_groups": unresolved,
-        "unresolved_overlapping_commodity_group_count": len(unresolved),
-        "rows_missing_commodity_code": missing_commodity,
+        "shared_commodity_code_group_count": len(shared_commodity_groups),
+        "shared_commodity_code_group_examples": shared_commodity_groups[:20],
         "consolidated_groups": {k: sorted(v) for k, v in CONSOLIDATED.items()},
-        "unit": "contract market after explicit consolidated/constituent and commodity-code overlap audit",
+        "unit": "CFTC contract market code; CFTC commodity code is a broad classification, not a unique underlying identifier",
+        "deduplication_rule": "Drop only explicitly mapped constituent contracts when their official consolidated contract is present; do not deduplicate by commodity code alone.",
     }
+}
 
 def parse_vix(body):
     reader = csv.DictReader(io.StringIO(body.decode("utf-8-sig")))
@@ -274,14 +267,14 @@ def count_targets(report_dates, vix):
             continue
         available = d + timedelta(days=8)
         i = bisect.bisect_right(vd, available)
-        if i + 5 >= len(vd):
+        if i + 4 >= len(vd):
             incomplete += 1
             continue
         eligible += 1
         if len(examples) < 5:
             examples.append({"report_date": s, "assumed_available_after": available.isoformat(),
                              "first_target_price_date": vd[i].isoformat(),
-                             "fifth_target_return_end_date": vd[i + 5].isoformat()})
+                             "fifth_target_return_end_date": vd[i + 4].isoformat()})
     return {"eligible_origins": eligible, "excluded_origins": excluded,
             "incomplete_forward_windows": incomplete, "availability_lag_days": 8,
             "examples": examples,
@@ -369,8 +362,6 @@ def run_preflight(fetcher=get, provenance=None):
         blockers.append("CFTC API reached 50,000-row cap; pagination required")
     if summary["duplicate_report_date_contract_keys"]:
         blockers.append("duplicate report-date/contract keys detected")
-    if overlap["unresolved_overlapping_commodity_group_count"]:
-        blockers.append("unresolved overlapping CFTC commodity-code groups remain after consolidated-series rules")
     if summary["concentration_min"] is None or summary["concentration_min"] < 0:
         blockers.append("invalid or absent top-four concentration values")
     if summary["concentration_max"] is None or summary["concentration_max"] > 100.5:

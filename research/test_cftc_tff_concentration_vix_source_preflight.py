@@ -57,22 +57,23 @@ class SourcePreflightTests(unittest.TestCase):
             self.assertIsNotNone(exclusion(date.fromisoformat(d)))
 
 
-    def test_unresolved_duplicate_commodity_groups_are_not_silently_kept(self):
+    def test_shared_commodity_code_does_not_imply_duplicate_contracts(self):
         rows = [
-            {"date":"2020-01-07","code":"AAA","name":"Market A","commodity_code":"X1","long":40,"short":30},
-            {"date":"2020-01-07","code":"AAB","name":"Market A Mini","commodity_code":"X1","long":45,"short":35},
+            {"date":"2020-01-07","code":"020601","name":"LONG-TERM U.S. TREASURY BONDS","commodity_code":"020","long":40,"short":30},
+            {"date":"2020-01-07","code":"020604","name":"U.S. TREASURY BONDS","commodity_code":"020","long":45,"short":35},
         ]
         kept, audit = clean_panel(rows)
-        self.assertEqual(kept, [])
-        self.assertEqual(audit["unresolved_overlapping_commodity_group_count"], 1)
+        self.assertEqual({row["code"] for row in kept}, {"020601","020604"})
+        self.assertEqual(audit["shared_commodity_code_group_count"], 1)
 
     def test_vix_parser_and_strict_lagged_target_alignment(self):
-        body = b"DATE,OPEN,HIGH,LOW,CLOSE\n01/07/2020,20,21,19,20\n01/08/2020,20,21,19,20\n01/09/2020,20,21,19,20\n01/10/2020,20,21,19,20\n01/13/2020,20,21,19,20\n01/14/2020,20,21,19,20\n01/15/2020,20,21,19,20\n01/16/2020,20,21,19,20\n01/17/2020,20,21,19,20\n01/21/2020,20,21,19,20\n01/22/2020,20,21,19,20\n01/23/2020,20,21,19,20\n01/24/2020,20,21,19,20\n"
+        body = b"DATE,OPEN,HIGH,LOW,CLOSE\n01/07/2020,20,21,19,20\n01/08/2020,20,21,19,20\n01/09/2020,20,21,19,20\n01/10/2020,20,21,19,20\n01/13/2020,20,21,19,20\n01/14/2020,20,21,19,20\n01/15/2020,20,21,19,20\n01/16/2020,20,21,19,20\n01/17/2020,20,21,19,20\n01/21/2020,20,21,19,20\n01/22/2020,20,21,19,20\n01/23/2020,20,21,19,20\n"
         vix, summary = parse_vix(body)
-        self.assertEqual(summary["rows"], 13)
+        self.assertEqual(summary["rows"], 12)
         aligned = count_targets(["2020-01-07"], vix)
         self.assertEqual(aligned["availability_lag_days"], 8)
         self.assertEqual(aligned["examples"][0]["first_target_price_date"], "2020-01-16")
+        self.assertEqual(aligned["examples"][0]["fifth_target_return_end_date"], "2020-01-23")
 
     def test_target_alignment_excludes_disruption_dates(self):
         vix = [(f"2020-01-{d:02d}", 20.0) for d in range(1,24) if date(2020,1,d).weekday() < 5]

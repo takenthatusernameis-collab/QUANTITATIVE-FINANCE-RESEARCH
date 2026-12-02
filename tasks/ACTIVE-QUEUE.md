@@ -1,6 +1,6 @@
 # Active source and research task queue
 
-Last updated: 2026-12-02T00:08:00Z
+Last updated: 2026-12-02T00:20:00Z
 
 
 
@@ -8,7 +8,7 @@ Last updated: 2026-12-02T00:08:00Z
 
 | Task | Status | Timebox / next action |
 |---|---|---|
-| [CFTC TFF top-four concentration / VIX source preflight](CFTC-TFF-CONCENTRATION-VIX-SOURCE-PREFLIGHT.md) | ACTIVE — source feasibility only; no hypothesis admitted | LOW; 2 cycles; implementation deadline 2026-12-02T23:49:35Z; final conclusion deadline 2026-12-03T23:49:35Z. Cycle 1 #46775975366 found an API field alias defect after archive/special-page checks; cycle 2 corrects the observed schema and reruns the exact-SHA preflight before source disposition. |
+| [CFTC TFF top-four concentration / VIX source preflight](CFTC-TFF-CONCENTRATION-VIX-SOURCE-PREFLIGHT.md) | ACTIVE — source feasibility only; no hypothesis admitted | LOW; 2 cycles; implementation deadline 2026-12-02T23:49:35Z; final conclusion deadline 2026-12-03T23:49:35Z. Cycle 1 #46775975366 found an API field alias defect. Cycle 2 run #46776373890 exposed an overly broad commodity-code dedup rule and a one-return target-window overcount; both are corrected. Final exact-SHA rerun and source disposition remain. |
 
 ## Recently closed
 
