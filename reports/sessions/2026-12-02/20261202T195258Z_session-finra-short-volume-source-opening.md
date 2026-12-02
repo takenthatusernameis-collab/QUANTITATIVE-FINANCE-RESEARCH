@@ -1,12 +1,12 @@
 # FINRA Reg SHO daily short-volume source-screen opening
 
-**Session timestamp (UTC):** 2026-12-02T19:52:58Z  
-**Starting mainline:** `3dac04900b496707dd797b96259095e141037fa8`  
+**Session timestamp (UTC):** 2026-12-02T19:55:29Z
+**Starting mainline:** `5e25ed7600f05370e29b71924c37cb212c512205`  
 **Control surface:** [draft PR #15](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/pull/15), retained open and in draft.
 
 ## Objective and current state
 
-The current research queue was empty. No Actions run was in progress at inspection. The December 2 daily empirical backtest minimum had already been met by the CFTC TFF top-four breadth / VIX experiment [run #46780148747](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46780148747), so no duplicate backtest was started.
+The current research queue was empty. No Actions run was in progress at inspection. This workstream's formal two-day timebox starts when the opening commit reached mainline at 2026-12-02T19:55:29Z; earlier prompt refinement and draft preparation do not consume a substantive research cycle. The December 2 daily empirical backtest minimum had already been met by the CFTC TFF top-four breadth / VIX experiment [run #46780148747](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46780148747), so no duplicate backtest was started.
 
 A distinct source candidate was selected for a LOW, two-cycle, source-only feasibility test. The candidate remains IDEA / NOT ADMITTED. No model, target construction, PnL, ranking or holdout analysis is authorized.
 
@@ -27,12 +27,12 @@ Data-use terms, historical first-publication timing, correction/revision policy 
 
 ## Verified / unverified at opening
 
-**VERIFIED:** latest repository mainline was `3dac04900b496707dd797b96259095e141037fa8`; the current admission-guard run #439 passed; no concurrent Actions runs; PR #15 open/draft; daily KPI already met by run #46780148747. FINRA guide field semantics and fractional-share change were reviewed.
+**VERIFIED:** the source-task opening commit is `5e25ed7600f05370e29b71924c37cb212c512205`; the current admission-guard run #439 passed; no concurrent Actions runs; PR #15 open/draft; daily KPI already met by run #46780148747. FINRA guide field semantics and fractional-share change were reviewed.
 
 **UNVERIFIED:** historical CDN file availability across years; completeness/retention; first-publication timestamps; file corrections/revisions; FINRA research-use and derived-data terms; literature novelty; any incremental predictive content.
 
 ## Next action
 
-After this commit passes the admission guard and deterministic tests, dispatch the exact command `/qfr-preflight-finra-short-volume-source` via PR #15. Verify bridge and target run SHA provenance, inspect all seven sample outcomes and persist the metadata-only manifest. If source issues remain, use at most one materially different second cycle; otherwise close INCONCLUSIVE/INFEASIBLE. No model/backtest until separate source and novelty gates are met.
+After the opening commit passed admission-guard run #440 and deterministic tests, dispatch the exact command `/qfr-preflight-finra-short-volume-source` via PR #15. Verify bridge and target run SHA provenance, inspect all seven sample outcomes and persist the metadata-only manifest. If source issues remain, use at most one materially different second cycle; otherwise close INCONCLUSIVE/INFEASIBLE. No model/backtest until separate source and novelty gates are met.
 
 **Research versus operations:** this commit creates a timeboxed source-only screen for a fresh research candidate; it is not an empirical hypothesis result. The app-level ChatGPT scheduled automation was not inspected or changed.

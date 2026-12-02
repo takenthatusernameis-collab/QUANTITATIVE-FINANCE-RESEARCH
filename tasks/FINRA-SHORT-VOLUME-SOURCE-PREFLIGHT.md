@@ -3,10 +3,10 @@
 **Candidate ID:** `QFR-2026-12-02-FINRA-OFFEX-SHORT-VOLUME-DISPERSION-INDUSTRY-RV-01`  
 **Status:** ACTIVE — source-only feasibility; hypothesis remains IDEA / NOT ADMITTED  
 **Difficulty:** LOW  
-**Timebox start (UTC):** 2026-12-02T19:52:51.944Z  
+**Timebox start (UTC):** 2026-12-02T19:55:29Z
 **Maximum substantive cycles:** 2  
-**Implementation deadline (UTC):** 2026-12-04T19:52:51.944Z  
-**Final research conclusion deadline (UTC):** 2026-12-04T19:52:51.944Z  
+**Implementation deadline (UTC):** 2026-12-04T19:55:29Z
+**Final research conclusion deadline (UTC):** 2026-12-04T19:55:29Z
 **Expiry rule:** Close unresolved source feasibility as INCONCLUSIVE/INFEASIBLE; do not infer a performance NO-GO.
 
 ## Candidate question (not admitted)
