@@ -2,10 +2,8 @@
 """Full historical reconstruction and correction audit for the Federal Reserve H.10 FX archive."""
 from __future__ import annotations
 
-import calendar
 import csv
 import gzip
-import html
 import hashlib
 import io
 import json
@@ -16,7 +14,6 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timedelta
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urljoin
 
 from research.fed_h10_fx_target_source_preflight import (
     ANNOUNCEMENTS_URL,
@@ -28,8 +25,6 @@ from research.fed_h10_fx_target_source_preflight import (
 )
 
 SOURCE_SCREEN_ID = "QFR-SOURCE-FED-H10-FX-TARGET-PANEL-2026-12-02"
-MONTHLY_CALENDAR_BASE = "https://www.federalreserve.gov/newsevents/"
-CALENDAR_ARCHIVE_INDEX_URL = MONTHLY_CALENDAR_BASE + "calendar-archive.htm"
 START_MONDAY = date(2018, 11, 26)
 END_MONDAY = date(2026, 11, 30)
 MAX_WEEKS = 500
@@ -64,194 +59,6 @@ class AnnouncementTextParser(HTMLParser):
 
     def handle_data(self, data):
         self.parts.append(data)
-
-
-class ReleaseCalendarParser(HTMLParser):
-    """Extract actual release dates from the official H.10 release-date index."""
-
-    HEADING_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
-
-    def __init__(self):
-        super().__init__(convert_charrefs=True)
-        self.current_year = None
-        self.heading_parts = None
-        self.row_cells = None
-        self.cell_parts = None
-        self.dates = set()
-
-    def handle_starttag(self, tag, attrs):
-        tag = tag.lower()
-        if tag in self.HEADING_TAGS:
-            self.heading_parts = []
-        elif tag == "tr":
-            self.row_cells = []
-        elif tag in {"td", "th"} and self.row_cells is not None:
-            self.cell_parts = []
-
-    def handle_data(self, data):
-        if self.heading_parts is not None:
-            self.heading_parts.append(data)
-        if self.cell_parts is not None:
-            self.cell_parts.append(data)
-
-    def handle_endtag(self, tag):
-        tag = tag.lower()
-        if tag in {"td", "th"} and self.cell_parts is not None:
-            self.row_cells.append(" ".join("".join(self.cell_parts).split()))
-            self.cell_parts = None
-        elif tag == "tr" and self.row_cells is not None:
-            self._consume_row(self.row_cells)
-            self.row_cells = None
-        elif tag in self.HEADING_TAGS and self.heading_parts is not None:
-            heading = " ".join("".join(self.heading_parts).split())
-            if re.fullmatch(r"20\d{2}", heading):
-                self.current_year = int(heading)
-            self.heading_parts = None
-
-    def _consume_row(self, cells):
-        if not cells:
-            return
-        if len(cells) == 1 and re.fullmatch(r"20\d{2}", cells[0]):
-            self.current_year = int(cells[0])
-            return
-        month_name = cells[0].strip().capitalize()
-        month = next(
-            (index for index, name in enumerate(calendar.month_name) if name == month_name),
-            None,
-        )
-        if month is None or self.current_year is None:
-            return
-        for cell in cells[1:]:
-            match = re.match(r"^\s*(\d{1,2})\s*\*?\s*$", cell)
-            if not match:
-                continue
-            day = int(match.group(1))
-            try:
-                self.dates.add(date(self.current_year, month, day))
-            except ValueError:
-                continue
-
-
-def _parse_release_calendar_fallback(raw):
-    text = page_text(raw)
-    marker = text.find("On Mondays at 4:15 p.m.")
-    if marker < 0:
-        marker = text.find("Release Dates")
-    if marker >= 0:
-        text = text[marker:]
-    tokens = re.findall(r"[A-Za-z]+|\d{1,4}\*?", text)
-    dates = set()
-    current_year = None
-    current_month = None
-    started = False
-    month_map = {
-        name: index for index, name in enumerate(calendar.month_name) if name
-    }
-    for token in tokens:
-        if re.fullmatch(r"20\d{2}", token):
-            current_year = int(token)
-            started = True
-            current_month = None
-            continue
-        if not started:
-            continue
-        if token in month_map:
-            current_month = month_map[token]
-            continue
-        if current_year is None or current_month is None:
-            continue
-        match = re.fullmatch(r"(\d{1,2})\*?", token)
-        if not match:
-            continue
-        try:
-            dates.add(date(current_year, current_month, int(match.group(1))))
-        except ValueError:
-            continue
-    return dates
-
-
-def iter_calendar_months(start, end):
-    """Yield every calendar month intersecting the inclusive date range."""
-    current = date(start.year, start.month, 1)
-    final = date(end.year, end.month, 1)
-    while current <= final:
-        yield current.year, current.month
-        if current.month == 12:
-            current = date(current.year + 1, 1, 1)
-        else:
-            current = date(current.year, current.month + 1, 1)
-
-
-def parse_calendar_archive_index(raw):
-    """Map archived month labels to the exact official Federal Reserve calendar URLs."""
-    html_text = raw.decode("utf-8", errors="replace")
-    mapping = {}
-    anchor_pattern = re.compile(
-        r"<a\b[^>]*href\s*=\s*['\"]([^'\"]+)['\"][^>]*>(.*?)</a>",
-        flags=re.IGNORECASE | re.DOTALL,
-    )
-    for href, label_html in anchor_pattern.findall(html_text):
-        label = page_text(label_html.encode("utf-8"))
-        match = re.fullmatch(
-            r"(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})",
-            label,
-            flags=re.IGNORECASE,
-        )
-        if not match:
-            continue
-        month_name, year_text = match.groups()
-        month = list(calendar.month_name).index(month_name.title())
-        key = (int(year_text), month)
-        resolved_url = urljoin(CALENDAR_ARCHIVE_INDEX_URL, html.unescape(href))
-        if key in mapping and mapping[key] != resolved_url:
-            raise ValueError(f"Federal Reserve calendar archive has conflicting URLs for {key[0]}-{key[1]:02d}")
-        mapping[key] = resolved_url
-    if not mapping:
-        raise ValueError("official Federal Reserve calendar archive index yielded no month links")
-    return mapping
-
-
-def calendar_url_candidates(year, month):
-    """Return bounded direct-name fallbacks after consulting the official archive index."""
-    current = date(year, month, 1)
-    following = date(year + 1, 1, 1) if month == 12 else date(year, month + 1, 1)
-    candidates = []
-    for item in (current, following):
-        name = calendar.month_name[item.month]
-        for spelling in (name.lower(), name):
-            url = f"{MONTHLY_CALENDAR_BASE}{item.year}-{spelling}.htm"
-            if url not in candidates:
-                candidates.append(url)
-    return candidates
-
-
-def parse_monthly_h10_calendar(raw, year, month):
-    """Read H.10 release dates from the Board's dated monthly event calendar."""
-    text = page_text(raw)
-    expected_heading = f"{calendar.month_name[month]} {year}".lower()
-    if expected_heading not in text.lower():
-        raise ValueError(f"Federal Reserve monthly calendar does not identify {expected_heading}")
-
-    match = re.search(
-        r"H\.10\s*[-–]\s*Foreign Exchange Rates\s+((?:\d{1,2}\s*,\s*)*\d{1,2})\b",
-        text,
-        flags=re.IGNORECASE,
-    )
-    if not match:
-        raise ValueError(f"monthly Federal Reserve calendar has no H.10 release dates for {expected_heading}")
-    days = [int(token) for token in re.findall(r"\d{1,2}", match.group(1))]
-    if not days or len(days) != len(set(days)):
-        raise ValueError("H.10 monthly release dates are empty or duplicated")
-    dates = []
-    for day in days:
-        try:
-            release_date = date(year, month, day)
-        except ValueError as exc:
-            raise ValueError(f"invalid H.10 release day {day} for {expected_heading}") from exc
-        if release_date.weekday() >= 5:
-            raise ValueError(f"H.10 calendar lists a weekend release date: {release_date.isoformat()}")
-        dates.append(release_date)
-    return sorted(dates)
 
 
 def _parse_month_day_year(value):
@@ -481,7 +288,7 @@ def fetch_release_page(release_date, fetcher=fetch_bytes):
             "found": False,
             "url": url,
             "final_url": final_url,
-            "reason": "OFFICIAL_CALENDAR_PAGE_NOT_FOUND",
+            "reason": "OFFICIAL_H10_RELEASE_PAGE_NOT_FOUND",
         }
     parsed = parse_h10_release(raw, release_date.isoformat())
     return {
@@ -489,10 +296,62 @@ def fetch_release_page(release_date, fetcher=fetch_bytes):
         "found": True,
         "url": url,
         "final_url": final_url,
+        "page_sha256": hashlib.sha256(raw).hexdigest(),
         "last_update": parse_last_update(raw),
         "parsed": parsed,
         "is_weekly": False,
     }
+
+
+def fetch_week_release_window(scheduled_monday, *, fetcher=fetch_bytes, in_scope_notices=()):
+    """Probe Monday, Tuesday and Wednesday, accepting only the exact prior-business-week page."""
+    expected_reporting_dates = tuple(
+        (scheduled_monday - timedelta(days=7) + timedelta(days=offset)).isoformat()
+        for offset in range(5)
+    )
+    attempts = []
+    nonmatching_pages = []
+    primary_page = None
+    for shift_days in range(3):
+        release_date = scheduled_monday + timedelta(days=shift_days)
+        page = fetch_release_page(release_date, fetcher)
+        attempt = {
+            "release_date": release_date.isoformat(),
+            "found": bool(page["found"]),
+            "url": page["url"],
+            "reason": page.get("reason"),
+        }
+        if not page["found"]:
+            attempts.append(attempt)
+            continue
+        reporting_dates = tuple(page["parsed"]["reporting_dates"])
+        attempt["reporting_dates"] = list(reporting_dates)
+        if reporting_dates == expected_reporting_dates:
+            page["is_weekly"] = True
+            page["scheduled_monday"] = scheduled_monday.isoformat()
+            page["shift_days"] = shift_days
+            delay_notice = any(
+                notice["scope"] == "PUBLISHING_DELAY"
+                and notice["announcement_date"] == scheduled_monday.isoformat()
+                for notice in in_scope_notices
+            )
+            if shift_days == 0:
+                page["shift_reason"] = "ON_SCHEDULE"
+            elif is_federal_holiday(scheduled_monday):
+                page["shift_reason"] = "FEDERAL_HOLIDAY"
+            elif delay_notice:
+                page["shift_reason"] = "ANNOUNCED_DELAY"
+            else:
+                page["shift_reason"] = "UNEXPLAINED_SHIFT"
+            page["attempts"] = attempts + [attempt]
+            primary_page = page
+            attempts.append(attempt)
+            break
+        page["is_weekly"] = False
+        page["candidate_for_scheduled_monday"] = scheduled_monday.isoformat()
+        nonmatching_pages.append(page)
+        attempts.append(attempt)
+    return primary_page, nonmatching_pages, attempts
 
 
 def _page_metadata(page):
@@ -669,119 +528,6 @@ def run_full_archive_preflight(
         first_observation_date = min(expected_observation_dates)
         last_observation_date = max(expected_observation_dates)
 
-        index_status, index_raw, index_final = _fetch_url_with_bounded_retry(
-            CALENDAR_ARCHIVE_INDEX_URL, fetcher
-        )
-        if index_status != 200:
-            raise RuntimeError(f"official Federal Reserve calendar archive index returned HTTP {index_status}")
-        archive_url_map = parse_calendar_archive_index(index_raw)
-        result["release_calendar_index"] = {
-            "url": CALENDAR_ARCHIVE_INDEX_URL,
-            "final_url": index_final,
-            "page_sha256": hashlib.sha256(index_raw).hexdigest(),
-            "mapped_month_count": len(archive_url_map),
-            "mapped_months": [f"{year}-{month:02d}" for year, month in sorted(archive_url_map)],
-        }
-
-        calendar_months = list(iter_calendar_months(start_monday, release_date_lookahead_end))
-
-        def fetch_calendar_month(item):
-            year, month = item
-            candidate_urls = []
-            indexed_url = archive_url_map.get((year, month))
-            if indexed_url:
-                candidate_urls.append(indexed_url)
-            candidate_urls.extend(calendar_url_candidates(year, month))
-            errors = []
-            for url in dict.fromkeys(candidate_urls):
-                status, raw, final_url = _fetch_url_with_bounded_retry(url, fetcher)
-                if status != 200:
-                    errors.append(f"{url}: HTTP {status}")
-                    continue
-                try:
-                    release_dates = parse_monthly_h10_calendar(raw, year, month)
-                except ValueError as exc:
-                    errors.append(f"{url}: {exc}")
-                    continue
-                return {
-                    "year": year,
-                    "month": month,
-                    "url": url,
-                    "final_url": final_url,
-                    "resolved_from_archive_index": bool(indexed_url and url == indexed_url),
-                    "page_sha256": hashlib.sha256(raw).hexdigest(),
-                    "h10_release_dates": [item.isoformat() for item in release_dates],
-                }
-            raise RuntimeError(
-                f"could not resolve official Federal Reserve calendar for {year}-{month:02d}: "
-                + "; ".join(errors)
-            )
-
-        calendar_pages = []
-        with ThreadPoolExecutor(max_workers=max_workers) as pool:
-            futures = {
-                pool.submit(fetch_calendar_month, item): item
-                for item in calendar_months
-            }
-            for future in as_completed(futures):
-                calendar_pages.append(future.result())
-        calendar_pages.sort(key=lambda item: (item["year"], item["month"]))
-        archive_release_dates = sorted({
-            date.fromisoformat(release_day)
-            for item in calendar_pages
-            for release_day in item["h10_release_dates"]
-            if start_monday <= date.fromisoformat(release_day) <= release_date_lookahead_end
-        })
-        if not archive_release_dates:
-            raise RuntimeError("official monthly Federal Reserve calendars contain no H.10 release dates in the requested archive range")
-        calendar_digest_payload = json.dumps({"index_sha256": result["release_calendar_index"]["page_sha256"], "pages": calendar_pages}, sort_keys=True, separators=(",", ":")).encode("utf-8")
-        result["release_calendar"] = {
-            "source": "FEDERAL_RESERVE_BOARD_MONTHLY_NEWEVENTS_CALENDARS",
-            "url_base": MONTHLY_CALENDAR_BASE,
-            "archive_index": result["release_calendar_index"],
-            "page_count": len(calendar_pages),
-            "expected_page_count": len(calendar_months),
-            "pages": calendar_pages,
-            "page_sha256": hashlib.sha256(calendar_digest_payload).hexdigest(),
-            "archive_release_date_count": len(archive_release_dates),
-            "archive_release_dates": [item.isoformat() for item in archive_release_dates],
-            "range_start": start_monday.isoformat(),
-            "target_schedule_end": end_monday.isoformat(),
-            "range_end": release_date_lookahead_end.isoformat(),
-        }
-        pages = []
-        with ThreadPoolExecutor(max_workers=max_workers) as pool:
-            futures = {
-                pool.submit(fetch_release_page, release_date, fetcher): release_date
-                for release_date in archive_release_dates
-            }
-            for future in as_completed(futures):
-                release_date = futures[future]
-                try:
-                    pages.append(future.result())
-                except Exception as exc:
-                    pages.append({
-                        "release_date": release_date.isoformat(),
-                        "found": False,
-                        "url": H10_BASE + release_date.strftime("%Y%m%d") + "/",
-                        "reason": "PAGE_FETCH_OR_PARSE_ERROR",
-                        "error": str(exc),
-                    })
-        pages.sort(key=lambda item: item["release_date"])
-        missing_calendar_pages = [
-            item for item in pages
-            if not item["found"] and item.get("reason") == "OFFICIAL_CALENDAR_PAGE_NOT_FOUND"
-        ]
-        page_parse_errors = [
-            item for item in pages
-            if not item["found"] and item.get("reason") == "PAGE_FETCH_OR_PARSE_ERROR"
-        ]
-        found_pages = [item for item in pages if item["found"]]
-        result["missing_release_calendar_pages"] = missing_calendar_pages
-        result["page_parse_errors"] = page_parse_errors
-        result["release_calendar_page_count"] = len(archive_release_dates)
-        result["release_pages_fetched"] = len(found_pages)
-
         feed_status, feed_raw, feed_final = _fetch_url_with_bounded_retry(
             ANNOUNCEMENTS_URL, fetcher
         )
@@ -803,6 +549,95 @@ def run_full_archive_preflight(
             "parsed_entry_count": len(entries),
             "h10_correction_or_delay_notice_count": len(notices),
             "in_archive_scope_notice_count": len(in_scope_notices),
+        }
+
+        def probe_week(monday):
+            primary, nonmatching, attempts = fetch_week_release_window(
+                monday,
+                fetcher=fetcher,
+                in_scope_notices=in_scope_notices,
+            )
+            reporting_dates = tuple(
+                (monday - timedelta(days=7) + timedelta(days=offset)).isoformat()
+                for offset in range(5)
+            )
+            return {
+                "scheduled_monday": monday.isoformat(),
+                "expected_reporting_dates": list(reporting_dates),
+                "primary_release_date": primary["release_date"] if primary else None,
+                "shift_days": primary.get("shift_days") if primary else None,
+                "shift_reason": primary.get("shift_reason") if primary else None,
+                "attempts": attempts,
+                "primary_page": primary,
+                "nonmatching_pages": nonmatching,
+            }
+
+        probe_results = []
+        with ThreadPoolExecutor(max_workers=max_workers) as pool:
+            futures = {pool.submit(probe_week, monday): monday for monday in monday_dates}
+            for future in as_completed(futures):
+                probe_results.append(future.result())
+        probe_results.sort(key=lambda item: item["scheduled_monday"])
+
+        pages_by_release_date = {}
+        for probe in probe_results:
+            for page in probe["nonmatching_pages"]:
+                pages_by_release_date[page["release_date"]] = page
+            if probe["primary_page"]:
+                pages_by_release_date[probe["primary_page"]["release_date"]] = probe["primary_page"]
+
+        correction_dates = sorted({
+            notice["correction_date"]
+            for notice in in_scope_notices
+            if notice["scope"] not in {"PUBLISHING_DELAY", "DDP_ONLY"}
+        })
+        missing_announced_correction_pages = []
+        for correction_date_text in correction_dates:
+            if correction_date_text in pages_by_release_date:
+                continue
+            correction_date = date.fromisoformat(correction_date_text)
+            correction_page = fetch_release_page(correction_date, fetcher)
+            if correction_page["found"]:
+                correction_page["is_weekly"] = False
+                correction_page["is_announced_correction"] = True
+                pages_by_release_date[correction_date_text] = correction_page
+            else:
+                missing_announced_correction_pages.append({
+                    "release_date": correction_date_text,
+                    "url": correction_page["url"],
+                    "reason": correction_page["reason"],
+                })
+
+        pages = sorted(pages_by_release_date.values(), key=lambda item: item["release_date"])
+        found_pages = pages
+        result["missing_announced_correction_pages"] = missing_announced_correction_pages
+        result["release_pages_fetched"] = len(found_pages)
+        probe_digest_payload = json.dumps({
+            "announcements_sha256": hashlib.sha256(feed_raw).hexdigest(),
+            "weekly_probes": [
+                {
+                    "scheduled_monday": item["scheduled_monday"],
+                    "attempts": item["attempts"],
+                    "primary_release_date": item["primary_release_date"],
+                }
+                for item in probe_results
+            ],
+            "release_pages": [
+                {"release_date": page["release_date"], "page_sha256": page["page_sha256"]}
+                for page in pages
+            ],
+        }, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        result["release_page_probe"] = {
+            "source": "OFFICIAL_FEDERAL_RESERVE_H10_RELEASE_PAGES_AND_ANNOUNCEMENTS",
+            "candidate_window": ["scheduled_monday", "tuesday", "wednesday"],
+            "scheduled_week_count": len(monday_dates),
+            "weekly_probe_count": len(probe_results),
+            "candidate_attempt_count": sum(len(item["attempts"]) for item in probe_results),
+            "found_release_page_count": len(found_pages),
+            "found_release_dates": [page["release_date"] for page in pages],
+            "announced_correction_dates": correction_dates,
+            "missing_announced_correction_pages": missing_announced_correction_pages,
+            "page_sha256": hashlib.sha256(probe_digest_payload).hexdigest(),
         }
 
         pages_by_reporting_week = defaultdict(list)
@@ -916,7 +751,7 @@ def run_full_archive_preflight(
                 else:
                     first_release_map[observation_date] = {
                         "release_date": release_date,
-                        "page_sha256": parsed["page_sha256"],
+                        "page_sha256": page.get("page_sha256", parsed["page_sha256"]),
                         "values": values,
                     }
         weekly_overlap_events = [
