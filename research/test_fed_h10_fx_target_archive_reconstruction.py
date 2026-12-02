@@ -150,11 +150,11 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
         </table><p>Last Update: March 12, 2019</p></body></html>"""
         correction2 = correction.replace(b"0.7000", b"0.6900").replace(b"Release Date: March 12, 2019", b"Release Date: March 19, 2019").replace(b"Last Update: March 12, 2019", b"Last Update: March 19, 2019")
         feed = b"""<html><body><h3>March 12, 2019</h3><p>Foreign Exchange Rates - Correction to H.10</p><p>Data for all currencies on March 4 were corrected on March 12, 2019.</p><hr><h3>March 19, 2019</h3><p>Foreign Exchange Rates - Correction to H.10</p><p>Data for all currencies on March 4 were corrected on March 19, 2019.</p><hr></body></html>"""
-        calendar = b"""<html><body><h2>Release Dates</h2><h3>2019</h3><table><tr><td>March</td><td>11</td><td>12</td><td>18</td><td>19</td></tr></table></body></html>"""
+        calendar = b"""<html><body><h3>March 2019</h3><h4>Statistical Releases</h4><p>4:15 p.m.</p><p>H.10 - Foreign Exchange Rates</p><p>11, 12, 18, 19</p><h4>Other</h4></body></html>"""
         def fake_fetch(url):
             if url == ANNOUNCEMENTS_URL:
                 return 200, feed, url
-            if url == RELEASE_DATES_URL:
+            if url == MONTHLY_CALENDAR_BASE + "2019-march.htm":
                 return 200, calendar, url
             if url.endswith("/20190311/"):
                 return 200, FIXTURE, url
