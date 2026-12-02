@@ -24,7 +24,7 @@ class H8ControlBridgeTests(unittest.TestCase):
     def test_exact_sha_workflow_is_dispatch_only_and_metadata_persistence_is_guarded(self):
         workflow = Path(".github/workflows/h8-credit-boc-fx-source-preflight.yml").read_text(encoding="utf-8")
         self.assertIn("workflow_dispatch:", workflow)
-        self.assertIn("ref: ${ inputs.source_sha }", workflow)
+        self.assertIn("ref: ${{ inputs.source_sha }}", workflow)
         self.assertIn('test "$CHECKED_OUT_SHA" = "$SOURCE_SHA"', workflow)
         self.assertIn("if: always() && needs.preflight.outputs.execution_status == 'COMPLETED'", workflow)
         self.assertIn('if [ "$CURRENT_MAIN" != "$SOURCE_SHA" ]', workflow)
