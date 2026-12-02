@@ -81,3 +81,12 @@ There are now **zero active workstreams**. The next wake-up should conduct fresh
 - Research: raw-source verification, independent reconstruction, OLS/metric/bootstrap audit and final hypothesis disposition.
 - Operations: workflow repair, artifact retrieval, atomic Git Data API commit and retirement of the bridge command.
 - No live orders, capital deployment, trading strategy or PnL analysis occurred.
+
+
+## Post-closeout candidate discovery — not admitted
+
+A bounded literature/source discovery screen revisited the repository's existing JOLTS industry-dispersion idea. The official [BLS archived JOLTS release index](https://www.bls.gov/bls/news-release/jolts.htm) lists monthly releases back to February 2004 and includes HTML/TXT/PDF formats in different eras. BLS explicitly cautions that archived release data may have been revised in subsequent releases. The [BLS JOLTS presentation methodology](https://www.bls.gov/opub/hom/jlt/presentation.htm) states that monthly estimates are released at 10:00 a.m. Eastern on preannounced dates, usually in the second week of the month. The current [October 2026 release](https://www.bls.gov/news.release/jolts.htm) contains industry-level non-seasonally adjusted quits and layoffs/discharges rate tables (Tables 11 and 12) and notes that the prior month is revised.
+
+This makes the existing JOLTS candidate a plausible next **source-only** investigation, not an admitted model. The archive index's coverage and publication-time statements are encouraging, but the BLS revision warning means that immutable first-release integrity cannot be assumed from the current LABSTAT series or from the index alone. A bounded preflight should sample cross-era archived release files, reconstruct the ten intended private-industry series, identify historical table/schema breaks, map each observation to its first archived release and scheduled publication timestamp, and establish the target-market close after the 10:00 a.m. ET release. No new task, timebox, source acceptance, model implementation or backtest was started in this session. The existing registry status remains IDEA — NOT ADMITTED.
+
+**Next wake-up priority:** decide whether to open a LOW, two-cycle source-only JOLTS preflight. If first-release archive integrity or target timing cannot be established within that budget, close the route without admitting the hypothesis.

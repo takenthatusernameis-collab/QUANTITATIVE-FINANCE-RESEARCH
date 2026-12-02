@@ -614,5 +614,5 @@ See the [closed task](tasks/SOFR-VOLUME-BASIS-FORECAST.md), [updated registry](r
 
 ### Next wake-up
 
-No research workstream remains active. Select a materially distinct, source-feasible hypothesis through fresh discovery; do not reopen this closed SOFR specification or treat its provisional forecast result as a strategy.
+No research workstream remains active. The strongest existing unadmitted lead is the JOLTS industry labor-turnover dispersion candidate already recorded as IDEA in the registry. A bounded LOW source-only screen may test whether the official archived monthly releases can reconstruct first-published industry layoffs/quits rates across the historical schema and whether the release-date/10:00 a.m. ET availability can be established. The BLS archive lists monthly releases back to 2004, but explicitly warns that archived-release data may be revised in later releases; the current release contains industry-level non-seasonally adjusted quits and layoffs/discharges tables. Verify archive vintage integrity, cross-era table coverage and target timing before admitting any model. If those gates fail, close the source route; do not backtest or silently substitute current-vintage LABSTAT data. Do not reopen this closed SOFR specification.
 
