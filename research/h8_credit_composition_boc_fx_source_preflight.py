@@ -123,7 +123,7 @@ def parse_h8_release_dates(payload: bytes) -> dict:
         if not isinstance(year_entry, dict):
             raise SourceSchemaError("H.8 release-date year entry is not an object")
         year_text = str(year_entry.get("yearValue", "")).strip()
-        if not re.fullmatch(r"\\d{4}", year_text):
+        if not re.fullmatch(r"\d{4}", year_text):
             raise SourceSchemaError("H.8 release-date yearValue must be a four-digit year")
         year = int(year_text)
         if year in seen_years:
@@ -153,7 +153,7 @@ def parse_h8_release_dates(payload: bytes) -> dict:
             if not isinstance(month_dates, list):
                 raise SourceSchemaError(f"H.8 {year}-{month_number:02d} Dates must be an array")
             for raw_date in month_dates:
-                if not isinstance(raw_date, str) or not re.fullmatch(r"\\d{8}", raw_date.strip()):
+                if not isinstance(raw_date, str) or not re.fullmatch(r"\d{8}", raw_date.strip()):
                     raise SourceSchemaError(f"invalid H.8 release date value: {raw_date!r}")
                 try:
                     release_date = datetime.strptime(raw_date.strip(), "%Y%m%d").date()
@@ -186,7 +186,7 @@ def parse_h8_release_index(payload: bytes, release_dates_payload: bytes) -> dict
     releaseDates.json; the HTML response itself intentionally contains no dated anchors.
     """
     text = html_to_text(payload)
-    match = re.search(r"Last Update:\\s*([A-Za-z]+\\s+\\d{1,2},\\s+\\d{4})", text, re.I)
+    match = re.search(r"Last Update:\s*([A-Za-z]+\s+\d{1,2},\s+\d{4})", text, re.I)
     if not match:
         raise SourceSchemaError("H.8 release index Last Update date is missing")
     last_update = datetime.strptime(match.group(1), "%B %d, %Y").date()
