@@ -26,6 +26,22 @@ The H.10 weekly release reports daily noon buying rates in New York for major cu
 6. Establish the target timing rule: for a CFTC report published Monday at 15:30 ET, exclude the same-day H.10 noon rate; begin with the first H.10 observation date strictly after the actual CFTC publication date. A five-observation target may span Tuesday–Friday plus the following Monday and be assembled from two later H.10 releases.
 7. Do not run a model or backtest. The current task is source feasibility only; full 2018–2026 archive reconstruction and correction-history reconciliation are a separate second-cycle decision if the bounded samples pass.
 
+## Second-cycle authorization — 2026-12-02
+
+The bounded sample/documentation preflight completed successfully in exact-SHA run [#46796809004](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46796809004), source commit \`5491268c7a08a65e20bfa365ae458a95fcd9c26f\`. All 20 bounded structural/source checks passed, including the seven representative release pages and the 2026-08-10 / 2026-08-12 correction pair. This satisfies the frozen trigger for considering the second cycle; it does not accept the full target source.
+
+The second cycle is authorized as a full archive reconstruction, not another unchanged sample probe:
+
+- Exact control-PR #15 command: \`/qfr-reconstruct-fed-h10-fx-target-panel-archive\`.
+- Weekly release schedule: 2018-11-26 through 2026-11-30, with bounded Monday/Tuesday/Wednesday retrieval for holiday or announced delays.
+- Parse the official H.10 correction/delay feed; classify DDP-only, dollar-index-only, VEF-only, all-currency and unresolved corrections separately.
+- Preserve the earliest archived page for each observation date, compare overlapping correction releases, and record every page SHA-256 and Last Update date.
+- Emit a compressed normalized first-release panel and a separate compressed correction-difference table as workflow artifacts; persist only the auditable metadata manifest in the repository.
+- Acceptance requires complete weekly and weekday coverage, at least 18 common eligible currencies, explained release shifts, no unmapped country rows, and reconciled first-vintage corrections. Any later-updated archived page with unresolved correction scope remains fail-closed.
+- No forecasting model, backtest, PnL or trading decision is authorized by this source-only cycle.
+
+The CFTC feature source remains NOT ACCEPTED, so even an accepted H.10 target panel would not by itself admit the related hypothesis.
+
 ## Acceptance gates
 
 - Official documentation and release policy text verified.
