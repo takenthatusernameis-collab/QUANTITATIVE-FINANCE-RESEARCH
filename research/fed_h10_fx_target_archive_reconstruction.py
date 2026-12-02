@@ -138,7 +138,10 @@ def classify_h10_notices(entries):
         if is_delay and not is_data_correction:
             scope = "PUBLISHING_DELAY"
             relevance = "SCHEDULE_ONLY"
-        elif "all currencies" in low or "all currency series" in low:
+        elif ("all currencies" in low or "all currency series" in low) and not any(term in low for term in (
+            "were missing in the data download program", "were missing in the ddp",
+            "corrected in the data download program", "corrected in the ddp",
+        )):
             scope = "ALL_CURRENCIES"
             relevance = "PRIMARY_PANEL_RELEVANT"
         elif "venezuela" in low or "bolivar" in low:
@@ -156,6 +159,7 @@ def classify_h10_notices(entries):
             or "were missing in the data download program" in low
             or "were missing in the ddp" in low
             or "in the data download program to include" in low
+            or "h.10 data download program" in low
         ):
             scope = "DDP_ONLY"
             relevance = "NOT_ARCHIVED_H10_PAGE"
