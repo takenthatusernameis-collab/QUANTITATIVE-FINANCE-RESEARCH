@@ -17,6 +17,7 @@ from pathlib import Path
 
 from research.fed_h10_fx_target_source_preflight import (
     ANNOUNCEMENTS_URL,
+    parse_release_date,
     H10_BASE,
     fetch_bytes,
     parse_h10_release,
@@ -30,6 +31,7 @@ END_MONDAY = date(2026, 11, 30)
 MAX_WEEKS = 500
 MAX_WORKERS = 4
 PRIMARY_MIN_CURRENCIES = 18
+BOARD_CLOSURE_FEED_URL = "https://www.federalreserve.gov/feeds/datadownload.html"
 MONTH_PATTERN = (
     r"(?:January|February|March|April|May|June|July|August|September|October|November|December)"
     r"\s+\d{1,2},\s+\d{4}"
@@ -111,6 +113,31 @@ def _correction_date(text, fallback):
             if parsed:
                 return parsed.isoformat()
     return fallback
+
+
+def classify_board_closure_notices(entries):
+    """Classify official Board-wide closure notices that delay daily/weekly releases."""
+    notices = []
+    for entry in entries:
+        combined = (entry["title"] + " " + entry["body"]).strip()
+        low = combined.lower()
+        first_reopen = "first business day" in low and "reopen" in low
+        covers_weekly = (
+            "daily and weekly releases" in low
+            or "daily and weekly statistical releases" in low
+            or "weekly releases" in low
+        )
+        if first_reopen and covers_weekly:
+            notices.append({
+                "announcement_date": entry["announcement_date"],
+                "correction_date": entry["announcement_date"],
+                "title": entry["title"],
+                "body": entry["body"],
+                "scope": "PUBLISHING_DELAY",
+                "notice_type": "BOARD_WIDE_CLOSURE",
+                "affected_series": ["H.10"],
+            })
+    return notices
 
 
 def classify_h10_notices(entries):
@@ -280,19 +307,22 @@ def _fetch_with_bounded_retry(release_date, fetcher):
     return status, raw, final_url, url
 
 
-def fetch_release_page(release_date, fetcher=fetch_bytes):
-    status, raw, final_url, url = _fetch_with_bounded_retry(release_date, fetcher)
+def fetch_release_page(requested_url_date, fetcher=fetch_bytes):
+    status, raw, final_url, url = _fetch_with_bounded_retry(requested_url_date, fetcher)
     if status == 404:
         return {
-            "release_date": release_date.isoformat(),
+            "requested_url_date": requested_url_date.isoformat(),
+            "release_date": None,
             "found": False,
             "url": url,
             "final_url": final_url,
             "reason": "OFFICIAL_H10_RELEASE_PAGE_NOT_FOUND",
         }
-    parsed = parse_h10_release(raw, release_date.isoformat())
+    actual_release_date = parse_release_date(page_text(raw))
+    parsed = parse_h10_release(raw, actual_release_date.isoformat())
     return {
-        "release_date": release_date.isoformat(),
+        "requested_url_date": requested_url_date.isoformat(),
+        "release_date": actual_release_date.isoformat(),
         "found": True,
         "url": url,
         "final_url": final_url,
@@ -316,7 +346,8 @@ def fetch_week_release_window(scheduled_monday, *, fetcher=fetch_bytes, in_scope
         release_date = scheduled_monday + timedelta(days=shift_days)
         page = fetch_release_page(release_date, fetcher)
         attempt = {
-            "release_date": release_date.isoformat(),
+            "requested_url_date": release_date.isoformat(),
+            "release_date": page.get("release_date"),
             "found": bool(page["found"]),
             "url": page["url"],
             "reason": page.get("reason"),
@@ -325,14 +356,21 @@ def fetch_week_release_window(scheduled_monday, *, fetcher=fetch_bytes, in_scope
             attempts.append(attempt)
             continue
         reporting_dates = tuple(page["parsed"]["reporting_dates"])
+        actual_release_date = date.fromisoformat(page["release_date"])
+        actual_shift_days = (actual_release_date - scheduled_monday).days
         attempt["reporting_dates"] = list(reporting_dates)
-        if reporting_dates == expected_reporting_dates:
+        attempt["actual_shift_days"] = actual_shift_days
+        if reporting_dates == expected_reporting_dates and 0 <= actual_shift_days <= 2:
             page["is_weekly"] = True
             page["scheduled_monday"] = scheduled_monday.isoformat()
-            page["shift_days"] = shift_days
+            page["shift_days"] = actual_shift_days
             delay_notice = any(
                 notice["scope"] == "PUBLISHING_DELAY"
-                and notice["announcement_date"] == scheduled_monday.isoformat()
+                and (
+                    scheduled_monday - timedelta(days=7)
+                    <= date.fromisoformat(notice["announcement_date"])
+                    <= scheduled_monday
+                )
                 for notice in in_scope_notices
             )
             if shift_days == 0:
@@ -533,8 +571,14 @@ def run_full_archive_preflight(
         )
         if feed_status != 200:
             raise RuntimeError(f"H.10 announcements feed returned HTTP {feed_status}")
-        entries = parse_announcement_entries(feed_raw)
-        notices = classify_h10_notices(entries)
+        board_status, board_raw, board_final = _fetch_url_with_bounded_retry(
+            BOARD_CLOSURE_FEED_URL, fetcher
+        )
+        if board_status != 200:
+            raise RuntimeError(f"Federal Reserve Board-wide announcements feed returned HTTP {board_status}")
+        h10_entries = parse_announcement_entries(feed_raw)
+        board_entries = parse_announcement_entries(board_raw)
+        notices = classify_h10_notices(h10_entries) + classify_board_closure_notices(board_entries)
         scope_start = start_monday
         scope_end = release_date_lookahead_end
         for notice in notices:
@@ -543,11 +587,20 @@ def run_full_archive_preflight(
         in_scope_notices = [notice for notice in notices if notice["in_archive_scope"]]
         result["correction_notices"] = notices
         result["announcements_feed"] = {
-            "url": ANNOUNCEMENTS_URL,
-            "final_url": feed_final,
-            "page_sha256": hashlib.sha256(feed_raw).hexdigest(),
-            "parsed_entry_count": len(entries),
-            "h10_correction_or_delay_notice_count": len(notices),
+            "h10": {
+                "url": ANNOUNCEMENTS_URL,
+                "final_url": feed_final,
+                "page_sha256": hashlib.sha256(feed_raw).hexdigest(),
+                "parsed_entry_count": len(h10_entries),
+                "h10_correction_or_delay_notice_count": len(classify_h10_notices(h10_entries)),
+            },
+            "board_wide": {
+                "url": BOARD_CLOSURE_FEED_URL,
+                "final_url": board_final,
+                "page_sha256": hashlib.sha256(board_raw).hexdigest(),
+                "parsed_entry_count": len(board_entries),
+                "closure_notice_count": len(classify_board_closure_notices(board_entries)),
+            },
             "in_archive_scope_notice_count": len(in_scope_notices),
         }
 
@@ -613,7 +666,8 @@ def run_full_archive_preflight(
         result["missing_announced_correction_pages"] = missing_announced_correction_pages
         result["release_pages_fetched"] = len(found_pages)
         probe_digest_payload = json.dumps({
-            "announcements_sha256": hashlib.sha256(feed_raw).hexdigest(),
+            "h10_announcements_sha256": hashlib.sha256(feed_raw).hexdigest(),
+            "board_announcements_sha256": hashlib.sha256(board_raw).hexdigest(),
             "weekly_probes": [
                 {
                     "scheduled_monday": item["scheduled_monday"],
@@ -629,7 +683,7 @@ def run_full_archive_preflight(
         }, sort_keys=True, separators=(",", ":")).encode("utf-8")
         result["release_page_probe"] = {
             "source": "OFFICIAL_FEDERAL_RESERVE_H10_RELEASE_PAGES_AND_ANNOUNCEMENTS",
-            "candidate_window": ["scheduled_monday", "tuesday", "wednesday"],
+            "candidate_window": ["scheduled_monday_url", "tuesday_url", "wednesday_url"],
             "scheduled_week_count": len(monday_dates),
             "weekly_probe_count": len(probe_results),
             "candidate_attempt_count": sum(len(item["attempts"]) for item in probe_results),
