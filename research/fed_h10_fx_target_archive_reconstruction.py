@@ -589,7 +589,7 @@ def run_full_archive_preflight(
             expected_week_map[reporting_week] = monday
         expected_observation_dates = {
             (start_monday - timedelta(days=7) + timedelta(days=offset)).isoformat()
-            for offset in range(((end_monday - start_monday).days + 5) * 5 // 7 + 5)
+            for offset in range((end_monday - start_monday).days + 5)
             if (start_monday - timedelta(days=7) + timedelta(days=offset)).weekday() < 5
             and (start_monday - timedelta(days=7) + timedelta(days=offset)) <= (end_monday - timedelta(days=3))
         }
@@ -720,7 +720,7 @@ def run_full_archive_preflight(
                 correction_pages.append(correction_page)
 
         all_pages = sorted(
-            weekly_pages + correction_pages + unmatched_release_pages,
+            weekly_pages + correction_pages,
             key=lambda item: item["release_date"],
         )
         weekly_metadata = [_page_metadata(page) for page in weekly_pages]
@@ -961,6 +961,7 @@ def run_full_archive_preflight(
             "official_release_calendar_parsed": (
                 result["release_calendar"]["archive_release_date_count"] > 0
                 and start_monday.isoformat() in result["release_calendar"]["archive_release_dates"]
+                and end_monday.isoformat() in result["release_calendar"]["archive_release_dates"]
             ),
             "all_calendar_listed_pages_retrieved": not missing_calendar_pages and not page_parse_errors,
             "all_expected_weekly_release_pages_found": (
@@ -995,7 +996,7 @@ def run_full_archive_preflight(
         )
         result["first_vintage_integrity"] = (
             "PRESERVED_WITH_SEPARATE_CORRECTION_PAGES"
-            if not unresolved_last_updates and not unresolved_notices and not unexplained_overlaps
+            if not unresolved_last_updates and not unresolved_correction_page_updates and not unresolved_notices and not unexplained_overlaps
             else "UNRESOLVED"
         )
         result["execution_status"] = "COMPLETED"
