@@ -157,7 +157,6 @@ The active implementation is `research/admission_guard.py`, invoked by `.github/
 | `/qfr-preflight-fed-h10-fx-target-panel-source` | `fed-h10-fx-target-panel-source-preflight.yml` | Official Federal Reserve H.10 archived weekly FX reference-rate source screen, quote-direction normalization and correction-pair reconciliation; metadata-only; no model or backtest |
 | `/qfr-reconstruct-fed-h10-fx-target-panel-archive` | `fed-h10-fx-target-panel-source-preflight.yml` | One-time full 2018–2026 weekly H.10 archive reconstruction, first-release panel, correction-vintage reconciliation and coverage audit; compressed panel/correction files remain in the workflow artifact; no model or backtest |
 | `/qfr-preflight-eia-ngs-regional-storage-source` | `eia-ngs-regional-storage-source-preflight.yml` | Extends the bounded EIA weekly-storage source audit with an ALFRED DHHNGSP Initial Release Only target-vintage download, strict post-event five-return window reconstruction and date-level reconciliation; ZIP stays in the workflow artifact, metadata-only manifest is persisted, no model or backtest |
-| `/qfr-preflight-h8-credit-boc-fx-source` | `h8-credit-boc-fx-source-preflight.yml` | Exact-SHA read-only ALFRED TOTCI/TOTLL initial-release reconciliation plus Bank of Canada FX_RATES_DAILY currency-panel, post-release alignment and revision-policy screen; metadata-only, no model or backtest |
 
 The DOL state-IUR source route closed INCONCLUSIVE/INFEASIBLE after its fixed two-cycle cap on 2026-12-01. Its bridge command and manually dispatchable workflow were retired; the parser, source modules, deterministic tests, manifests and reports remain for audit. Do not retry the closed route.
 
@@ -334,7 +333,7 @@ No source requests, model fitting, backtests or market-data downloads were perfo
 The corrected main commit [`4163964`](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/416396468732f0cbef38052a2c715a63815f16f6) passed the admission guard [run #46714323134](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46714323134): **347 tests passed, 5 optional-dependency tests skipped**. Both closed-route regression tests passed.
 
 
-**Latest session record (2026-12-02T05:14:06Z):** [OFR/ECB source-screen disposition](reports/sessions/2026-12-02/2026-12-02T051406Z_session-ofr-ecb-usd-fx-source-screen-disposition.md).
+**Previous session record (2026-12-02T05:14:06Z):** [OFR/ECB source-screen disposition](reports/sessions/2026-12-02/2026-12-02T051406Z_session-ofr-ecb-usd-fx-source-screen-disposition.md).
 
 ## 2026-12-01 — CFTC cleared-margin candidate closed
 
@@ -360,7 +359,7 @@ The 155 monthly rows exceed the 120-origin minimum in raw count, but no usable p
 The retired-route regression and final post-closure admission guard [#46745438119](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46745438119) passed **359 tests**, with seven optional-dependency skips. No paid data, new credentials, live trading, capital deployment or strategy promotion was used.
 
 
-**Latest wake-up record (2026-12-02T05:14:06Z):** [OFR/ECB source-screen disposition](reports/sessions/2026-12-02/2026-12-02T051406Z_session-ofr-ecb-usd-fx-source-screen-disposition.md).
+**Previous wake-up record (2026-12-02T05:14:06Z):** [OFR/ECB source-screen disposition](reports/sessions/2026-12-02/2026-12-02T051406Z_session-ofr-ecb-usd-fx-source-screen-disposition.md).
 
 
 ## 2026-12-01 — CFTC TFF concentration / VIX candidate source screen
@@ -489,18 +488,24 @@ The ECB source-preflight workflow and its bridge command have been retired. The 
 
 See the [closed source task](tasks/OFR-COLLATERAL-WEDGE-ECB-USD-FX-SOURCE-PREFLIGHT.md), [active queue](tasks/ACTIVE-QUEUE.md), [hypothesis registry](research/HYPOTHESIS-REGISTRY.md), [first error manifest](reports/generated/ofr-ecb-usd-fx-source-preflight/46815313608/preflight.json), [second error manifest](reports/generated/ofr-ecb-usd-fx-source-preflight/46815553738/preflight.json) and [timestamped session report](reports/sessions/2026-12-02/2026-12-02T051406Z_session-ofr-ecb-usd-fx-source-screen-disposition.md).
 
-## 2026-12-02 — H.8 C&I share / Bank of Canada FX-volatility source candidate
+## 2026-12-02 — H.8 / Bank of Canada FX source screen closed
 
-A new candidate, `QFR-2026-12-02-H8-CREDIT-COMPOSITION-BOC-USD-FX-RV-01`, is recorded as **IDEA — NOT ADMITTED**. Its LOW source-only task is open with cycle 1 complete and cycle 2 pending.
+The candidate `QFR-2026-12-02-H8-CREDIT-COMPOSITION-BOC-USD-FX-RV-01` remains **IDEA — NOT ADMITTED**. Its LOW source-only task is **CLOSED — INCONCLUSIVE/INFEASIBLE after 2/2 substantive cycles**. This is a source-vintage and metadata-feasibility disposition, not a predictive-performance rejection. No model, backtest, PnL or trading decision was run for this candidate.
 
-The candidate tests whether a four-week contraction in the first-release C&I-loan share of total commercial-bank loans/leases (ALFRED `TOTCI` / `TOTLL`) adds predictive information about next-five-complete-interval broad USD FX realized variance. The proposed target uses Bank of Canada `FX_RATES_DAILY` daily averages, converted to USD crosses. It is a forecast proxy, not an executable price or PnL series.
+The final exact-SHA runner preflight [#46832056940](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46832056940) completed with `execution_status=COMPLETED`, zero execution errors and `source_acceptance=NOT_ACCEPTED`. Its metadata-only [manifest](reports/generated/h8-credit-boc-fx-source-preflight/46832056940/preflight.json) is committed from source SHA `bacd9b1d33c350b0dc4aaf0c15de227c9f33cde7`. The workflow ran 15 dedicated deterministic tests; the preflight's exact-SHA checkout and metadata persistence both succeeded. The preceding [admission guard #46831976777](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46831976777) passed 447 repository tests with 10 existing optional-dependency skips.
 
-The official H.8 release calendar places the release generally at Friday 4:15 p.m. Eastern, moving to Thursday for a Friday federal holiday. The Bank of Canada publishes daily-average FX rates by 16:30 ET, but those averages contain pre-release quotes and are indicative only. The source task therefore excludes the same-day average and requires a strictly post-signal target interval. A complete Bank of Canada historical first-release/revision policy is not established; target acceptance remains blocked until verified.
+**H.8 feature source: NOT ACCEPTED.** Both ALFRED initial-release panels contain 1,564 paired weekly observations (1996-12-04 through 2026-11-18), with identical date sets and no duplicate dates, missing initial values, invalid observations or weekly gaps. However, only 1,554 of 1,564 ALFRED first-release dates matched the official H.8 release-date index; ten unmatched dates remain unresolved. The manifest also records a parser false positive: a page-footer “data source” row was captured as an extra seasonal-adjustment interval, causing the metadata-label and interval-contiguity checks to fail. This is a parser limitation, not evidence of an actual seasonal-adjustment change. The three historical TOTLL title intervals and 1,563 differences between first-release and current-history values were preserved; no current-vintage substitution was made. These unresolved date and metadata issues prevent source acceptance.
 
-The source task is timeboxed to two substantive cycles, with implementation deadline 2026-12-03T06:05:19Z and final conclusion deadline 2026-12-04T06:05:19Z. Cycle 2 must implement deterministic tests and a fixed exact-SHA source-preflight workflow, then execute once. No model/backtest is authorized. The closed OFR/ECB route remains closed; this candidate uses the Bank of Canada source and does not query ECB data.
+**Bank of Canada target source: NOT ACCEPTED.** The Valet screen retrieved 2,473 daily observations from 2017-01-03 through 2026-12-01 across 26 currency series. Since the stable-method start, daily coverage with at least 20 eligible currencies was 95.525%; 406 complete non-overlapping forecast windows passed, with at least 21 currencies in each target interval, zero duplicate dates and zero invalid rates. The frozen hard gate nevertheless failed: the documented API schema exposes current dated values without a per-observation version/vintage field or an authoritative revision-history endpoint. The rates are indicative daily averages, not executable closing prices.
 
-See the [source task](tasks/H8-CREDIT-COMPOSITION-BOC-FX-SOURCE-PREFLIGHT.md), [active queue](tasks/ACTIVE-QUEUE.md), [hypothesis registry](research/HYPOTHESIS-REGISTRY.md) and [session report](reports/sessions/2026-12-02/2026-12-02T060519Z_session-wakeup-h8-credit-boc-fx-source-preflight.md).
+Both source acceptances therefore remain `NOT_ACCEPTED`; the overall evidence tier is `SAMPLE_ONLY`. The exact owner-comment command and manually dispatchable workflow have been retired. The source module, 15 deterministic source tests, metadata manifest and short-retention raw artifact remain available for audit. Do not retry this route, infer performance from source failure, or admit the candidate without a materially different source design and a new timeboxed task.
+
+The **2026-12-02 daily real-data backtest minimum was already met** by the distinct CFTC TFF concentration-breadth / VIX experiment [#46780148747](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46780148747). This source-only preflight does not count as a backtest; no duplicate backtest was launched.
+
+See the [closed task](tasks/H8-CREDIT-COMPOSITION-BOC-FX-SOURCE-PREFLIGHT.md), [closure record](research/CLOSED-QFR-2026-12-02-H8-CREDIT-COMPOSITION-BOC-USD-FX-RV-01.md), [updated active queue](tasks/ACTIVE-QUEUE.md), [hypothesis registry](research/HYPOTHESIS-REGISTRY.md), and [timestamped session report](reports/sessions/2026-12-02/2026-12-02T073322Z_session-h8-credit-boc-fx-source-closeout.md).
 
 ### Next wake-up
 
-Continue the H.8 / Bank of Canada source-only task at cycle 2: implement deterministic parsers/tests and a fixed exact-SHA workflow, add the exact owner-comment bridge command only after the guard passes, then run the source preflight once. Do not admit the hypothesis or run a model/backtest unless both sources pass their frozen gates. Leave the empty JOLTS branch untouched until its owner is known. Keep the OFR/ECB route closed and do not query ECB under this task.
+The H.8 / Bank of Canada route is closed and is no longer dispatchable. The active queue is empty: no admitted quantitative hypothesis or bounded source/engineering task remains. Start with current main and discover a materially distinct, falsifiable candidate; review prior experiments and literature, establish both feature and target source feasibility and event-time alignment before preregistration, then apply a new difficulty-adjusted timebox. Do not reopen the closed H.8/Bank of Canada, OFR/ECB, H.10, DOL, or CFTC source routes without a materially different source architecture and a new task identity. The December 2 daily empirical minimum is already satisfied; do not manufacture another backtest.
+
+**Latest session record (2026-12-02T073322Z):** [H.8 / Bank of Canada source-screen closeout](reports/sessions/2026-12-02/2026-12-02T073322Z_session-h8-credit-boc-fx-source-closeout.md).
