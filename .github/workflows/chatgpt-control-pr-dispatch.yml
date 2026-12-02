@@ -37,7 +37,6 @@ jobs:
         github.event.comment.body == '/qfr-reconstruct-fed-h10-fx-target-panel-archive' ||
         github.event.comment.body == '/qfr-preflight-eia-ngs-regional-storage-source' ||
         github.event.comment.body == '/qfr-preflight-nyfed-sofr-volume-basis-source' ||
-        github.event.comment.body == '/qfr-run-sofr-volume-basis-forecast'
       )
     runs-on: ubuntu-22.04
     timeout-minutes: 5
@@ -117,9 +116,6 @@ jobs:
             /qfr-preflight-nyfed-sofr-volume-basis-source)
               workflow_id="nyfed-sofr-volume-basis-source-preflight.yml"
               ;;
-            /qfr-run-sofr-volume-basis-forecast)
-              workflow_id="sofr-volume-basis-forecast.yml"
-              ;;
             *)
               echo "Rejected: command is not allowlisted."
               exit 1
@@ -172,14 +168,6 @@ jobs:
             fi
           fi
 
-          if [ "$workflow_id" = "sofr-volume-basis-forecast.yml" ]; then
-            existing_runs="$(curl --fail-with-body --silent --show-error --header "Accept: application/vnd.github+json" --header "Authorization: Bearer $GH_TOKEN" --header "X-GitHub-Api-Version: 2022-11-28" "https://api.github.com/repos/$REPOSITORY/actions/workflows/$workflow_id/runs?event=workflow_dispatch&per_page=100")"
-            if printf '%s' "$existing_runs" | jq -e --arg source_sha "$SOURCE_SHA" 'any(.workflow_runs[]?; (.head_sha == $source_sha) or (((.display_title // "") + " " + (.name // "")) | contains($source_sha)))' >/dev/null; then
-              echo "Equivalent SOFR volume basis forecast already exists for source SHA $SOURCE_SHA; suppressing cross-comment duplicate."
-              exit 0
-            fi
-          fi
-
 
 
           if [ "$workflow_id" = "treasury-tga-pdf-vintage-pilot.yml" ]; then
@@ -193,8 +181,6 @@ jobs:
           elif [ "$workflow_id" = "eia-ngs-regional-storage-source-preflight.yml" ]; then
             payload="$(jq -cn --arg comment_id "$COMMENT_ID" --arg control_pr "$CONTROL_PR" --arg actor "$COMMENT_AUTHOR" --arg source_sha "$SOURCE_SHA" '{ref:"main",inputs:{source_comment_id:$comment_id,source_control_pr:$control_pr,source_actor:$actor,source_sha:$source_sha}}')"
           elif [ "$workflow_id" = "nyfed-sofr-volume-basis-source-preflight.yml" ]; then
-            payload="$(jq -cn --arg comment_id "$COMMENT_ID" --arg control_pr "$CONTROL_PR" --arg actor "$COMMENT_AUTHOR" --arg source_sha "$SOURCE_SHA" '{ref:"main",inputs:{source_comment_id:$comment_id,source_control_pr:$control_pr,source_actor:$actor,source_sha:$source_sha}}')"
-          elif [ "$workflow_id" = "sofr-volume-basis-forecast.yml" ]; then
             payload="$(jq -cn --arg comment_id "$COMMENT_ID" --arg control_pr "$CONTROL_PR" --arg actor "$COMMENT_AUTHOR" --arg source_sha "$SOURCE_SHA" '{ref:"main",inputs:{source_comment_id:$comment_id,source_control_pr:$control_pr,source_actor:$actor,source_sha:$source_sha}}')"
           elif [ "$workflow_id" = "h41-reserve-source-preflight.yml" ]; then
             payload="$(jq -cn --arg comment_id "$COMMENT_ID" --arg control_pr "$CONTROL_PR" --arg actor "$COMMENT_AUTHOR" --arg source_sha "$SOURCE_SHA" --argjson full_history "$full_history" '{ref:"main",inputs:{source_comment_id:$comment_id,source_control_pr:$control_pr,source_actor:$actor,source_sha:$source_sha,full_history:$full_history}}')"

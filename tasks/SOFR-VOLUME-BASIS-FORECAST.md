@@ -1,13 +1,13 @@
 # MEDIUM implementation and empirical-evaluation task — SOFR volume / EFFR-SOFR basis variance
 
 **Hypothesis ID:** `QFR-2026-12-02-NYFED-SOFR-VOLUME-ANOMALY-EFFR-SOFR-BASIS-RV-01`  
-**Status:** ADMITTED — implementation in progress, cycle 0/4  
+**Status:** CLOSED — INCONCLUSIVE under frozen criteria; 4/4 substantive cycles completed on 2026-12-02  
 **Difficulty:** MEDIUM  
 **Timebox start (UTC):** 2026-12-02T14:49:01Z  
 **Maximum substantive cycles:** 4  
 **Hard implementation deadline (UTC):** 2026-12-05T14:49:01Z  
 **Hard final conclusion deadline (UTC):** 2026-12-07T14:49:01Z  
-**Preregsitration:** [frozen hypothesis specification](../research/PREREGISTERED-QFR-2026-12-02-NYFED-SOFR-VOLUME-ANOMALY-EFFR-SOFR-BASIS-RV-01.md)
+**Preregistration:** [frozen hypothesis specification](../research/PREREGISTERED-QFR-2026-12-02-NYFED-SOFR-VOLUME-ANOMALY-EFFR-SOFR-BASIS-RV-01.md)
 
 ## Admission basis
 
@@ -35,3 +35,17 @@ The source is accepted provisionally only. Historical SOFR volume summary statis
 - The result is a forecast-only experiment. No trading strategy, PnL, execution-cost or live deployment claim is authorized.
 - Evidence tier cannot exceed PROVISIONAL because the historical volume feature is current-vintage.
 - The earlier of the four-cycle cap or hard deadline governs. If unresolved at expiry, close as INCONCLUSIVE/INFEASIBLE; do not extend or reset silently.
+
+
+## Final disposition — 2026-12-02
+
+**CLOSED — INCONCLUSIVE; evidence tier PROVISIONAL.** The four planned substantive outputs are complete:
+
+1. **Implementation acceptance:** final run [#46909164953](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46909164953) passed the source/model deterministic suites and network-free synthetic end-to-end acceptance.
+2. **Empirical execution:** the same exact-SHA run fetched the accepted SOFR/EFFR sources, matched both raw-body hashes to the cycle-2 source manifest, evaluated the frozen 406-origin sample, and preserved raw responses in [30-day artifact #15619144769](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46909164953/artifacts/15619144769). The metadata-only result is [forecast.json](../reports/generated/sofr-volume-basis-forecast/46909164953/forecast.json).
+3. **Independent audit:** raw-body hashes, 406 origins, strict future alignment, split/purge counts, zero cross-partition target-return overlap, OLS predictions/metrics and the seeded 2,000-draw bootstrap were independently recalculated from the downloaded raw artifact. All reported metrics matched to floating-point precision.
+4. **Disposition:** the validation and test RMSEs are respectively 1.0085% and 1.5969% worse for the augmented model. The test paired MSE-improvement bootstrap 95% interval is [-0.080063, -0.027243]. The standardized training volume coefficient is +0.081133. Promotion criteria fail; the preregistered NO-GO conjunction does not trigger because the coefficient is positive. The frozen disposition is therefore INCONCLUSIVE, not NO-GO.
+
+The current-vintage NY Fed API limitation remains binding: quarterly historical SOFR volume revisions prevent a genuine point-in-time claim. The result is retrospective, provisional and forecast-only. It is related to the prior OFR collateral-wedge/SOFR tail-dispersion study; the results are not independent discoveries. No tuning, strategy ranking, PnL, live use or deployment is authorized.
+
+The initial exact-source attempt [#46908917212](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46908917212) failed during direct module import. The repair in [commit 3728444](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/372844472196dee15731e225d361e40a0d595873) passed admission guard [#46909029087](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46909029087). Final execution and evidence persistence both passed in run #46909164953. No automatic extension or timebox reset occurred.

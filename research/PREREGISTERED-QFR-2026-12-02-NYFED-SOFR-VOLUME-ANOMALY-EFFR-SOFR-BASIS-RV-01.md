@@ -1,7 +1,7 @@
 # Preregistered hypothesis — SOFR volume anomaly and EFFR-SOFR basis volatility
 
 **Hypothesis ID:** `QFR-2026-12-02-NYFED-SOFR-VOLUME-ANOMALY-EFFR-SOFR-BASIS-RV-01`  
-**Status:** ADMITTED — MEDIUM implementation and empirical evaluation active  
+**Status:** CLOSED — INCONCLUSIVE under the frozen forecasting criteria; evidence tier PROVISIONAL  
 **Evidence tier ceiling:** PROVISIONAL  
 **Source preflight:** [cycle 1 #46906000381](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46906000381); [cycle 2 #46906956934](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46906956934)  
 **Accepted source manifest:** `reports/generated/nyfed-sofr-volume-basis-source-preflight/46906956934/preflight.json`
@@ -147,3 +147,16 @@ Cycle plan:
 - Any target date on/before feature availability, non-consecutive target interval, missing value imputation, overlapping target return, or split leakage blocks promotion.
 - Do not change the feature, target, lag, split, model or acceptance criteria after observing validation/test results. A material change requires a new hypothesis ID and timebox.
 - No trading costs or PnL are applicable because this is a forecast-only experiment. Do not manufacture a strategy to convert a forecast result into a daily KPI.
+
+
+## 10. Final disposition — 2026-12-02
+
+**CLOSED — INCONCLUSIVE; evidence tier PROVISIONAL.** The exact-source run [#46909164953](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46909164953) passed deterministic tests and network-free synthetic implementation acceptance, matched both raw-source hashes to the accepted cycle-2 manifest, completed the frozen empirical forecast and persisted the metadata-only result plus 30-day raw artifact [#15619144769](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46909164953/artifacts/15619144769).
+
+Independent recalculation from the raw artifact reproduced 2,164 SOFR rows, 2,176 EFFR rows, 2,164 paired dates, 406 non-overlapping forecast origins, the 243/80/81 chronological split, both purges, zero cross-partition target-return overlap, all OLS predictions/metrics and the seeded 2,000-replication circular block bootstrap.
+
+Validation RMSE improvement was -1.0085%; test RMSE improvement was -1.5969%. The standardized training volume coefficient was +0.081133. The paired test MSE-improvement 95% bootstrap interval was [-0.080063, -0.027243]. The augmented model therefore underperformed on validation and test, but the frozen NO-GO conjunction requires a non-positive training coefficient as well as at least 1% worse test RMSE. Because the coefficient is positive, the correct frozen outcome is INCONCLUSIVE. No criterion was altered after observing results.
+
+The NY Fed current-vintage API does not provide immutable historical first-release volume observations; quarterly revisions keep the evidence tier PROVISIONAL. This is a retrospective forecast-only result, not a causal finding, trading edge, PnL result or deployment approval. The hypothesis is related to the OFR collateral-wedge → SOFR tail-dispersion study and must not be represented as an independent discovery. No retuning or rerun under this identity is permitted.
+
+See [the final session audit](../reports/sessions/2026-12-02/2026-12-02T150248Z_session-sofr-volume-basis-final-disposition.md) and [persisted forecast result](../reports/generated/sofr-volume-basis-forecast/46909164953/forecast.json).

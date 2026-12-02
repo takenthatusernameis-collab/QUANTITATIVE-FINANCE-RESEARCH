@@ -158,7 +158,6 @@ The active implementation is `research/admission_guard.py`, invoked by `.github/
 | `/qfr-reconstruct-fed-h10-fx-target-panel-archive` | `fed-h10-fx-target-panel-source-preflight.yml` | One-time full 2018–2026 weekly H.10 archive reconstruction, first-release panel, correction-vintage reconciliation and coverage audit; compressed panel/correction files remain in the workflow artifact; no model or backtest |
 | `/qfr-preflight-eia-ngs-regional-storage-source` | `eia-ngs-regional-storage-source-preflight.yml` | Extends the bounded EIA weekly-storage source audit with an ALFRED DHHNGSP Initial Release Only target-vintage download, strict post-event five-return window reconstruction and date-level reconciliation; ZIP stays in the workflow artifact, metadata-only manifest is persisted, no model or backtest |
 | `/qfr-preflight-nyfed-sofr-volume-basis-source` | `nyfed-sofr-volume-basis-source-preflight.yml` | Exact-SHA, read-only full-history NY Fed SOFR volume and EFFR source screen; validates API schemas, volume/rate coverage, publication/revision timing, strict future-only paired basis windows and non-overlapping origin count; raw bodies stay in a 30-day artifact, metadata-only manifest is persisted, no model or backtest |
-| `/qfr-run-sofr-volume-basis-forecast` | `sofr-volume-basis-forecast.yml` | Runs deterministic tests and network-free synthetic implementation acceptance, then validates exact source hashes against the accepted cycle-2 manifest before the preregistered OLS forecast; raw responses stay in a 30-day artifact, metadata-only result is persisted |
 
 The DOL state-IUR source route closed INCONCLUSIVE/INFEASIBLE after its fixed two-cycle cap on 2026-12-01. Its bridge command and manually dispatchable workflow were retired; the parser, source modules, deterministic tests, manifests and reports remain for audit. Do not retry the closed route.
 
@@ -581,13 +580,39 @@ A **new, separate MEDIUM hypothesis timebox** is active:
 
 The frozen [preregistration](research/PREREGISTERED-QFR-2026-12-02-NYFED-SOFR-VOLUME-ANOMALY-EFFR-SOFR-BASIS-RV-01.md) tests whether the absolute same-weekday-normalized SOFR volume anomaly adds forecast information for the next-five-change EFFR-SOFR basis variance beyond HAR-RV(1,5,22). It is explicitly related to, but distinct from, the OFR collateral-rate-wedge → SOFR tail-dispersion study. The two results must not be presented as independent discoveries.
 
-The implementation and tests are in [forecast module](research/sofr_volume_basis_forecast.py) and [model tests](research/test_sofr_volume_basis_forecast.py). The exact-source workflow is [.github/workflows/sofr-volume-basis-forecast.yml](.github/workflows/sofr-volume-basis-forecast.yml), dispatchable only through the authenticated owner command `/qfr-run-sofr-volume-basis-forecast` on [control PR #15](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/pull/15). It must pass all tests and network-free synthetic acceptance before it fetches empirical data, and it aborts if the raw source hashes differ from the accepted source manifest.
+The implementation and tests remain in [forecast module](research/sofr_volume_basis_forecast.py) and [model tests](research/test_sofr_volume_basis_forecast.py) for audit. The exact-source workflow [.github/workflows/sofr-volume-basis-forecast.yml](.github/workflows/sofr-volume-basis-forecast.yml) completed its one authorized empirical execution and is now closed to normal agent dispatch. The `/qfr-run-sofr-volume-basis-forecast` bridge command has been removed; do not rerun this frozen specification. Any independent replication or materially changed source/feature/target requires a new hypothesis identity, novelty review and difficulty-adjusted timebox.
 
 The 2026-12-02 daily real-data backtest minimum was already satisfied by CFTC TFF run [#46780148747](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46780148747). This new model is an additional independent forecast question, not a duplicate KPI run.
 
 See the [closed source task](tasks/NYFED-SOFR-VOLUME-BASIS-SOURCE-PREFLIGHT.md), [active forecast task](tasks/SOFR-VOLUME-BASIS-FORECAST.md), [active queue](tasks/ACTIVE-QUEUE.md), [hypothesis registry](research/HYPOTHESIS-REGISTRY.md), and [source closeout report](reports/sessions/2026-12-02/2026-12-02T144838Z_session-nyfed-sofr-volume-basis-source-closeout.md).
 
+### Final disposition — 2026-12-02
+
+**CLOSED — INCONCLUSIVE under the frozen forecasting criteria; evidence tier PROVISIONAL.** The admitted hypothesis consumed its four substantive cycles and closed early on 2026-12-02. The source-vintage limitation remains binding; this result is retrospective forecast evidence, not a point-in-time, causal, trading or deployment claim.
+
+The first forecast attempt [#46908917212](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46908917212) failed during direct module import. The import path was repaired in [commit 3728444](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/372844472196dee15731e225d361e40a0d595873); admission guard [#46909029087](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46909029087) passed. The final exact-SHA empirical run [#46909164953](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46909164953) completed both forecast and evidence-persistence jobs successfully. Its 30-day [raw-source and implementation artifact](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46909164953/artifacts/15619144769) contains the exact SOFR/EFFR bodies, implementation-acceptance record and forecast result. The persisted [metadata-only forecast](reports/generated/sofr-volume-basis-forecast/46909164953/forecast.json) records both accepted raw-source hashes as matching.
+
+Independent audit of the downloaded artifact recomputed the raw-body SHA-256 values, parsed both source bodies, rebuilt the feature/target origins, and independently refit both OLS models and the seeded paired block bootstrap. The recalculated metrics match the persisted result to floating-point precision:
+
+| Partition | Baseline RMSE | Augmented RMSE | Relative improvement |
+|---|---:|---:|---:|
+| Train (243) | 1.545288 | 1.543274 | +0.1303% |
+| Validation (80) | 1.363728 | 1.377481 | -1.0085% |
+| Test (81) | 1.282028 | 1.302501 | -1.5969% |
+
+The standardized training coefficient on the volume anomaly is **+0.081133**. The test paired MSE improvement (baseline minus augmented) is **-0.052912**; its 2,000-replication, five-origin circular block-bootstrap 95% interval is **[-0.080063, -0.027243]**, entirely below zero. Thus the augmented model is worse on both validation and test, and the bootstrap supports negative incremental test-loss improvement.
+
+The frozen promotion rule fails: validation/test RMSE improvement do not reach +1%, and the bootstrap lower bound is not positive. The frozen NO-GO rule also does not trigger because, despite test RMSE being more than 1% worse, the standardized training volume coefficient is positive rather than non-positive. The correct preregistered disposition is therefore **INCONCLUSIVE**, not a performance NO-GO. No retuning, test reuse or alternative specification is authorized.
+
+Independent integrity checks reproduced 2,164 SOFR rows, 2,176 EFFR rows, 2,164 paired dates, 12 EFFR-only dates, zero SOFR-only dates, 99.4485% paired coverage and 406 non-overlapping origins. All target dates are strictly after the conservative feature-availability date; all six target dates are consecutive in the SOFR effective-date calendar; train/validation/test target-return intervals have zero overlap after the two frozen purges. Feature origins run from 2018-10-02 to 2026-11-16, with target observations extending through 2026-11-27.
+
+The NY Fed historical API remains a current-vintage snapshot; quarterly SOFR summary-statistic revisions prevent a genuine first-release point-in-time claim. The study is related to the prior OFR collateral-wedge → SOFR tail-dispersion study and must not be presented as an independent discovery. No strategy ranking, PnL or trading claim follows.
+
+The four planned substantive outputs are complete: (1) implementation acceptance, (2) exact-source empirical execution, (3) independent artifact/metric/timing audit, and (4) frozen final disposition and durable handoff. The 2026-12-02 daily real-data backtest minimum had already been met by [CFTC TFF run #46780148747](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46780148747); this SOFR experiment was additional research.
+
+See the [closed task](tasks/SOFR-VOLUME-BASIS-FORECAST.md), [updated registry](research/HYPOTHESIS-REGISTRY.md), [active queue](tasks/ACTIVE-QUEUE.md), [preregistration](research/PREREGISTERED-QFR-2026-12-02-NYFED-SOFR-VOLUME-ANOMALY-EFFR-SOFR-BASIS-RV-01.md), [persisted forecast](reports/generated/sofr-volume-basis-forecast/46909164953/forecast.json) and [timestamped independent-audit session report](reports/sessions/2026-12-02/2026-12-02T150248Z_session-sofr-volume-basis-final-disposition.md).
+
 ### Next wake-up
 
-Complete implementation acceptance first. If tests and synthetic end-to-end checks pass, run one exact-source empirical forecast. Then independently audit the result, including the provisional source-vintage ceiling. Do not tune, alter the frozen specification, or turn a forecast-only result into a trading strategy.
+No research workstream remains active. Select a materially distinct, source-feasible hypothesis through fresh discovery; do not reopen this closed SOFR specification or treat its provisional forecast result as a strategy.
 
