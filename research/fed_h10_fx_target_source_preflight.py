@@ -506,13 +506,12 @@ def main():
     args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({
         "execution_status": result["execution_status"],
-        "source_acceptance": result["source_acceptance"],
+        "source_acceptance": result.get("source_acceptance"),
         "source_evidence_tier": result["source_evidence_tier"],
-        "sample_count": len(result.get("sample_releases", [])),
+        "sample_count": len(result.get("sample_releases", result.get("sample_release_dates", []))),
         "archive_reconstruction_status": result.get("archive_reconstruction_status"),
         "expected_week_count": result.get("expected_week_count"),
         "found_week_count": result.get("found_week_count"),
-        "source_acceptance": result.get("source_acceptance"),
         "correction_changed_currency_count": result.get("correction_pair", {}).get("changed_currency_count_on_corrected_observation"),
         "errors": result["errors"],
     }, sort_keys=True))
