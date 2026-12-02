@@ -1,0 +1,4124 @@
+{
+  "acceptance_checks": {
+    "all_sample_pages_have_broad_currency_rows": true,
+    "all_sample_pages_preserve_nd_as_missing": true,
+    "all_seven_historical_sample_pages_parse": true,
+    "august_2026_correction_pair_reconciled": true,
+    "correction_notice_matches_archive_pair": true,
+    "official_release_policy_verified": true,
+    "starred_quotes_normalized_to_currency_units_per_usd": true
+  },
+  "archive_reconstruction_status": "NOT_RUN",
+  "correction_notices": {
+    "contains_august_2026_all_currency_notice": true,
+    "relevant_line_count": 1,
+    "sample_lines": [
+      "\ufeff The Fed: DDP: Foreign Exchange Rates (G.5 / H.10) An official website of the United States Government Here's how you know Official websites use .gov A .gov website belongs to an official government organization in the United States. Secure .gov websites use HTTPS A lock ( Lock Locked padlock icon ) or https:// means you've safely connected to the .gov website. Share sensitive information only on official, secure websites. Back to Home Board of Governors of the Federal Reserve System Stay Conne"
+    ]
+  },
+  "correction_pair": {
+    "changed_currency_codes_by_date": {
+      "2026-08-03": [
+        "AUD",
+        "BRL",
+        "CAD",
+        "CHF",
+        "CNY",
+        "DKK",
+        "EUR",
+        "GBP",
+        "HKD",
+        "INR",
+        "JPY",
+        "KRW",
+        "LKR",
+        "MXN",
+        "MYR",
+        "NOK",
+        "NZD",
+        "SEK",
+        "SGD",
+        "THB",
+        "TWD",
+        "VEF",
+        "ZAR"
+      ],
+      "2026-08-04": [],
+      "2026-08-05": [],
+      "2026-08-06": [],
+      "2026-08-07": []
+    },
+    "changed_currency_count_by_date": {
+      "2026-08-03": 23,
+      "2026-08-04": 0,
+      "2026-08-05": 0,
+      "2026-08-06": 0,
+      "2026-08-07": 0
+    },
+    "changed_currency_count_on_corrected_observation": 23,
+    "common_currency_count": 23,
+    "common_reporting_dates": [
+      "2026-08-03",
+      "2026-08-04",
+      "2026-08-05",
+      "2026-08-06",
+      "2026-08-07"
+    ],
+    "corrected_observation_date": "2026-08-03",
+    "corrected_page_sha256": "d18cb8766335e6d8c1cd8fbe3d9aa1dd3b4cb4803b8c5ed36b3825a1d985b7ee",
+    "correction_release_date": "2026-08-12",
+    "original_and_corrected_pages_distinct": true,
+    "original_page_sha256": "3b790fa56740e929badd4642d8e9ef810cbfa5ce2b1c756f51fcd8f9c9390ac6",
+    "original_release_date": "2026-08-10",
+    "other_reporting_date_change_counts": {}
+  },
+  "errors": [],
+  "execution_status": "COMPLETED",
+  "hypothesis_id": "QFR-2026-12-02-CFTC-SWAPS-FX-TICKET-INTENSITY-FX-RV-01",
+  "limitations": [
+    "H.10 rates are noon buying reference rates in New York, not executable interbank quotes or market closes.",
+    "The release reports the previous business week's daily rates; first publication of each daily target observation is delayed until the following weekly release.",
+    "The H.10 announcement feed documents corrections. Preserve both the original release and any later correction; do not silently overwrite first-release values.",
+    "Venezuelan bolivar is retained as a diagnostic series but excluded from the primary eligible panel pending unit/regime review.",
+    "This is a bounded sample preflight, not a full 2018-2026 archive reconstruction or target acceptance."
+  ],
+  "provenance": {
+    "source_actor": "takenthatusernameis-collab",
+    "source_comment_id": "7333074767",
+    "source_control_pr": "15",
+    "source_sha": "5491268c7a08a65e20bfa365ae458a95fcd9c26f"
+  },
+  "release_policy": {
+    "about_sha256": "f96aa8ab9563f801d73cbb5184947e35d2653e0eda085aac9bb587c59f152e28",
+    "about_url": "https://www.federalreserve.gov/releases/h10/about.htm",
+    "announcements_sha256": "beeebe0d41a196d52833b40c70f652a0910b69e76c470adf904cc6c988d48af4",
+    "announcements_url": "https://www.federalreserve.gov/feeds/H10.html",
+    "checks": {
+      "holiday_release_shift": true,
+      "noon_buying_rates_in_new_york": true,
+      "past_releases_not_revised_statement": true,
+      "previous_business_week": true,
+      "weekly_monday_1615_et": true
+    },
+    "documentation_final_urls": {
+      "about": "https://www.federalreserve.gov/releases/h10/about.htm",
+      "announcements": "https://www.federalreserve.gov/feeds/H10.html",
+      "release_dates": "https://www.federalreserve.gov/releases/h10/default.htm"
+    },
+    "release_dates_sha256": "c679f9bc1aa505e0f6c790ca49a827615e09bb77dca93faacda550fdf0cac3d1",
+    "release_dates_url": "https://www.federalreserve.gov/releases/h10/default.htm"
+  },
+  "sample_release_dates": [
+    "2018-12-17",
+    "2019-03-11",
+    "2020-12-14",
+    "2022-12-12",
+    "2024-01-08",
+    "2025-12-01",
+    "2026-11-30"
+  ],
+  "sample_releases": [
+    {
+      "all_currency_missing_dates": [],
+      "complete_eligible_currency_codes_on_non_all_nd_days": [
+        "AUD",
+        "BRL",
+        "CAD",
+        "CHF",
+        "CNY",
+        "DKK",
+        "EUR",
+        "GBP",
+        "HKD",
+        "INR",
+        "JPY",
+        "KRW",
+        "LKR",
+        "MXN",
+        "MYR",
+        "NOK",
+        "NZD",
+        "SEK",
+        "SGD",
+        "THB",
+        "TWD",
+        "ZAR"
+      ],
+      "complete_eligible_currency_count": 22,
+      "currencies": {
+        "AUD": {
+          "country": "AUSTRALIA",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            1.3908205841446455,
+            1.3881177123820099,
+            1.3844662882458811,
+            1.3835085777531821,
+            1.3935340022296543
+          ],
+          "inverse_quote_in_source": true,
+          "raw_values": [
+            0.719,
+            0.7204,
+            0.7223,
+            0.7228,
+            0.7176
+          ]
+        },
+        "BRL": {
+          "country": "BRAZIL",
+          "currency_label": "REAL",
+          "currency_units_per_usd": [
+            3.9298,
+            3.9165,
+            3.849,
+            3.8856,
+            3.897
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            3.9298,
+            3.9165,
+            3.849,
+            3.8856,
+            3.897
+          ]
+        },
+        "CAD": {
+          "country": "CANADA",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            1.3385,
+            1.3408,
+            1.3336,
+            1.3349,
+            1.3387
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            1.3385,
+            1.3408,
+            1.3336,
+            1.3349,
+            1.3387
+          ]
+        },
+        "CHF": {
+          "country": "SWITZERLAND",
+          "currency_label": "FRANC",
+          "currency_units_per_usd": [
+            0.9896,
+            0.9931,
+            0.992,
+            0.9938,
+            0.997
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            0.9896,
+            0.9931,
+            0.992,
+            0.9938,
+            0.997
+          ]
+        },
+        "CNY": {
+          "country": "CHINA, P.R.",
+          "currency_label": "YUAN",
+          "currency_units_per_usd": [
+            6.9077,
+            6.8968,
+            6.8778,
+            6.8798,
+            6.905
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            6.9077,
+            6.8968,
+            6.8778,
+            6.8798,
+            6.905
+          ]
+        },
+        "DKK": {
+          "country": "DENMARK",
+          "currency_label": "KRONE",
+          "currency_units_per_usd": [
+            6.5657,
+            6.5667,
+            6.569,
+            6.5712,
+            6.6066
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            6.5657,
+            6.5667,
+            6.569,
+            6.5712,
+            6.6066
+          ]
+        },
+        "EUR": {
+          "country": "EMU MEMBERS",
+          "currency_label": "EURO",
+          "currency_units_per_usd": [
+            0.8796622097114708,
+            0.8838607035531201,
+            0.880126738250308,
+            0.8804366966015145,
+            0.8849557522123894
+          ],
+          "inverse_quote_in_source": true,
+          "raw_values": [
+            1.1368,
+            1.1314,
+            1.1362,
+            1.1358,
+            1.13
+          ]
+        },
+        "GBP": {
+          "country": "UNITED KINGDOM",
+          "currency_label": "POUND",
+          "currency_units_per_usd": [
+            0.7963051441312311,
+            0.7984669434685404,
+            0.7900142202559646,
+            0.7914523149980214,
+            0.7955449482895784
+          ],
+          "inverse_quote_in_source": true,
+          "raw_values": [
+            1.2558,
+            1.2524,
+            1.2658,
+            1.2635,
+            1.257
+          ]
+        },
+        "HKD": {
+          "country": "HONG KONG",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            7.8136,
+            7.8156,
+            7.8139,
+            7.8125,
+            7.8103
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            7.8136,
+            7.8156,
+            7.8139,
+            7.8125,
+            7.8103
+          ]
+        },
+        "INR": {
+          "country": "INDIA",
+          "currency_label": "RUPEE",
+          "currency_units_per_usd": [
+            72.436,
+            72.27,
+            71.79,
+            71.52,
+            71.94
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            72.436,
+            72.27,
+            71.79,
+            71.52,
+            71.94
+          ]
+        },
+        "JPY": {
+          "country": "JAPAN",
+          "currency_label": "YEN",
+          "currency_units_per_usd": [
+            112.96,
+            113.41,
+            113.28,
+            113.66,
+            113.35
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            112.96,
+            113.41,
+            113.28,
+            113.66,
+            113.35
+          ]
+        },
+        "KRW": {
+          "country": "SOUTH KOREA",
+          "currency_label": "WON",
+          "currency_units_per_usd": [
+            1128.3,
+            1128.6,
+            1124.51,
+            1124.73,
+            1133.2
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            1128.3,
+            1128.6,
+            1124.51,
+            1124.73,
+            1133.2
+          ]
+        },
+        "LKR": {
+          "country": "SRI LANKA",
+          "currency_label": "RUPEE",
+          "currency_units_per_usd": [
+            178.7,
+            179.1,
+            179.25,
+            179.5,
+            179.6
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            178.7,
+            179.1,
+            179.25,
+            179.5,
+            179.6
+          ]
+        },
+        "MXN": {
+          "country": "MEXICO",
+          "currency_label": "PESO",
+          "currency_units_per_usd": [
+            20.3783,
+            20.2885,
+            20.1345,
+            20.2545,
+            20.2955
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            20.3783,
+            20.2885,
+            20.1345,
+            20.2545,
+            20.2955
+          ]
+        },
+        "MYR": {
+          "country": "MALAYSIA",
+          "currency_label": "RINGGIT",
+          "currency_units_per_usd": [
+            4.17,
+            4.183,
+            4.183,
+            4.178,
+            4.183
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            4.17,
+            4.183,
+            4.183,
+            4.178,
+            4.183
+          ]
+        },
+        "NOK": {
+          "country": "NORWAY",
+          "currency_label": "KRONE",
+          "currency_units_per_usd": [
+            8.5442,
+            8.5471,
+            8.5649,
+            8.5648,
+            8.6256
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            8.5442,
+            8.5471,
+            8.5649,
+            8.5648,
+            8.6256
+          ]
+        },
+        "NZD": {
+          "country": "NEW ZEALAND",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            1.4539110206455366,
+            1.4532771399505884,
+            1.4585764294049008,
+            1.4577259475218658,
+            1.4692918013517484
+          ],
+          "inverse_quote_in_source": true,
+          "raw_values": [
+            0.6878,
+            0.6881,
+            0.6856,
+            0.686,
+            0.6806
+          ]
+        },
+        "SEK": {
+          "country": "SWEDEN",
+          "currency_label": "KRONA",
+          "currency_units_per_usd": [
+            9.0804,
+            9.0819,
+            9.0916,
+            9.054,
+            9.0758
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            9.0804,
+            9.0819,
+            9.0916,
+            9.054,
+            9.0758
+          ]
+        },
+        "SGD": {
+          "country": "SINGAPORE",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            1.3738,
+            1.3745,
+            1.3718,
+            1.3713,
+            1.3767
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            1.3738,
+            1.3745,
+            1.3718,
+            1.3713,
+            1.3767
+          ]
+        },
+        "THB": {
+          "country": "THAILAND",
+          "currency_label": "BAHT",
+          "currency_units_per_usd": [
+            32.88,
+            32.82,
+            32.74,
+            32.74,
+            32.82
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            32.88,
+            32.82,
+            32.74,
+            32.74,
+            32.82
+          ]
+        },
+        "TWD": {
+          "country": "TAIWAN",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            30.9,
+            30.86,
+            30.79,
+            30.84,
+            30.86
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            30.9,
+            30.86,
+            30.79,
+            30.84,
+            30.86
+          ]
+        },
+        "VEF": {
+          "country": "VENEZUELA",
+          "currency_label": "BOLIVAR",
+          "currency_units_per_usd": [
+            212.1583,
+            253.0957,
+            253.0957,
+            300.6166,
+            300.6166
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            212.1583,
+            253.0957,
+            253.0957,
+            300.6166,
+            300.6166
+          ]
+        },
+        "ZAR": {
+          "country": "SOUTH AFRICA",
+          "currency_label": "RAND",
+          "currency_units_per_usd": [
+            14.4358,
+            14.3525,
+            14.1875,
+            14.185,
+            14.38
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            14.4358,
+            14.3525,
+            14.1875,
+            14.185,
+            14.38
+          ]
+        }
+      },
+      "currency_codes": [
+        "AUD",
+        "BRL",
+        "CAD",
+        "CHF",
+        "CNY",
+        "DKK",
+        "EUR",
+        "GBP",
+        "HKD",
+        "INR",
+        "JPY",
+        "KRW",
+        "LKR",
+        "MXN",
+        "MYR",
+        "NOK",
+        "NZD",
+        "SEK",
+        "SGD",
+        "THB",
+        "TWD",
+        "VEF",
+        "ZAR"
+      ],
+      "currency_count": 23,
+      "daily_currency_coverage": {
+        "2018-12-10": {
+          "all_currency_available": 23,
+          "all_currency_count": 23,
+          "eligible_currency_available": 22,
+          "eligible_currency_count": 22
+        },
+        "2018-12-11": {
+          "all_currency_available": 23,
+          "all_currency_count": 23,
+          "eligible_currency_available": 22,
+          "eligible_currency_count": 22
+        },
+        "2018-12-12": {
+          "all_currency_available": 23,
+          "all_currency_count": 23,
+          "eligible_currency_available": 22,
+          "eligible_currency_count": 22
+        },
+        "2018-12-13": {
+          "all_currency_available": 23,
+          "all_currency_count": 23,
+          "eligible_currency_available": 22,
+          "eligible_currency_count": 22
+        },
+        "2018-12-14": {
+          "all_currency_available": 23,
+          "all_currency_count": 23,
+          "eligible_currency_available": 22,
+          "eligible_currency_count": 22
+        }
+      },
+      "eligible_currency_codes": [
+        "AUD",
+        "BRL",
+        "CAD",
+        "CHF",
+        "CNY",
+        "DKK",
+        "EUR",
+        "GBP",
+        "HKD",
+        "INR",
+        "JPY",
+        "KRW",
+        "LKR",
+        "MXN",
+        "MYR",
+        "NOK",
+        "NZD",
+        "SEK",
+        "SGD",
+        "THB",
+        "TWD",
+        "ZAR"
+      ],
+      "eligible_currency_count_excluding_vef": 22,
+      "final_url": "https://www.federalreserve.gov/releases/h10/20181217/",
+      "page_sha256": "20bb1b918263e2b3ee992ed7142c643f5f1db6af40fa745e8d04b3817d36635c",
+      "release_date": "2018-12-17",
+      "release_date_matches_requested": true,
+      "reporting_dates": [
+        "2018-12-10",
+        "2018-12-11",
+        "2018-12-12",
+        "2018-12-13",
+        "2018-12-14"
+      ],
+      "requested_release_date": "2018-12-17",
+      "unknown_country_rows": [
+        "1) BROAD",
+        "2) MAJOR CURRENCY",
+        "3) OITP"
+      ],
+      "url": "https://www.federalreserve.gov/releases/h10/20181217/"
+    },
+    {
+      "all_currency_missing_dates": [],
+      "complete_eligible_currency_codes_on_non_all_nd_days": [
+        "AUD",
+        "BRL",
+        "CAD",
+        "CHF",
+        "CNY",
+        "DKK",
+        "EUR",
+        "GBP",
+        "HKD",
+        "INR",
+        "JPY",
+        "KRW",
+        "LKR",
+        "MXN",
+        "MYR",
+        "NOK",
+        "NZD",
+        "SEK",
+        "SGD",
+        "THB",
+        "TWD",
+        "ZAR"
+      ],
+      "complete_eligible_currency_count": 22,
+      "currencies": {
+        "AUD": {
+          "country": "AUSTRALIA",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            1.411631846414455,
+            1.4138272303124557,
+            1.4238929232521713,
+            1.422070534698521,
+            1.4188422247446084
+          ],
+          "inverse_quote_in_source": true,
+          "raw_values": [
+            0.7084,
+            0.7073,
+            0.7023,
+            0.7032,
+            0.7048
+          ]
+        },
+        "BRL": {
+          "country": "BRAZIL",
+          "currency_label": "REAL",
+          "currency_units_per_usd": [
+            3.775,
+            3.775,
+            3.8152,
+            3.8836,
+            3.8639
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            3.775,
+            3.775,
+            3.8152,
+            3.8836,
+            3.8639
+          ]
+        },
+        "CAD": {
+          "country": "CANADA",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            1.3329,
+            1.3352,
+            1.3445,
+            1.342,
+            1.3426
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            1.3329,
+            1.3352,
+            1.3445,
+            1.342,
+            1.3426
+          ]
+        },
+        "CHF": {
+          "country": "SWITZERLAND",
+          "currency_label": "FRANC",
+          "currency_units_per_usd": [
+            0.9994,
+            1.0045,
+            1.0038,
+            1.0106,
+            1.0074
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            0.9994,
+            1.0045,
+            1.0038,
+            1.0106,
+            1.0074
+          ]
+        },
+        "CNY": {
+          "country": "CHINA, P.R.",
+          "currency_label": "YUAN",
+          "currency_units_per_usd": [
+            6.7045,
+            6.706,
+            6.7099,
+            6.7132,
+            6.7201
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            6.7045,
+            6.706,
+            6.7099,
+            6.7132,
+            6.7201
+          ]
+        },
+        "DKK": {
+          "country": "DENMARK",
+          "currency_label": "KRONE",
+          "currency_units_per_usd": [
+            6.586,
+            6.603,
+            6.5912,
+            6.6523,
+            6.635
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            6.586,
+            6.603,
+            6.5912,
+            6.6523,
+            6.635
+          ]
+        },
+        "EUR": {
+          "country": "EMU MEMBERS",
+          "currency_label": "EURO",
+          "currency_units_per_usd": [
+            0.8827683615819208,
+            0.8849557522123894,
+            0.88339222614841,
+            0.8917424647761727,
+            0.8894423196655696
+          ],
+          "inverse_quote_in_source": true,
+          "raw_values": [
+            1.1328,
+            1.13,
+            1.132,
+            1.1214,
+            1.1243
+          ]
+        },
+        "GBP": {
+          "country": "UNITED KINGDOM",
+          "currency_label": "POUND",
+          "currency_units_per_usd": [
+            0.7583801001061732,
+            0.7609770945894528,
+            0.76057195010648,
+            0.7629510948348212,
+            0.7686395080707149
+          ],
+          "inverse_quote_in_source": true,
+          "raw_values": [
+            1.3186,
+            1.3141,
+            1.3148,
+            1.3107,
+            1.301
+          ]
+        },
+        "HKD": {
+          "country": "HONG KONG",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            7.849,
+            7.8497,
+            7.8497,
+            7.8498,
+            7.8497
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            7.849,
+            7.8497,
+            7.8497,
+            7.8498,
+            7.8497
+          ]
+        },
+        "INR": {
+          "country": "INDIA",
+          "currency_label": "RUPEE",
+          "currency_units_per_usd": [
+            70.91,
+            70.55,
+            70.02,
+            70.09,
+            70.0
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            70.91,
+            70.55,
+            70.02,
+            70.09,
+            70.0
+          ]
+        },
+        "JPY": {
+          "country": "JAPAN",
+          "currency_label": "YEN",
+          "currency_units_per_usd": [
+            111.68,
+            111.98,
+            111.66,
+            111.6,
+            111.11
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            111.68,
+            111.98,
+            111.66,
+            111.6,
+            111.11
+          ]
+        },
+        "KRW": {
+          "country": "SOUTH KOREA",
+          "currency_label": "WON",
+          "currency_units_per_usd": [
+            1126.73,
+            1126.46,
+            1127.18,
+            1133.18,
+            1131.74
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            1126.73,
+            1126.46,
+            1127.18,
+            1133.18,
+            1131.74
+          ]
+        },
+        "LKR": {
+          "country": "SRI LANKA",
+          "currency_label": "RUPEE",
+          "currency_units_per_usd": [
+            179.6,
+            178.85,
+            178.3,
+            178.5,
+            178.4
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            179.6,
+            178.85,
+            178.3,
+            178.5,
+            178.4
+          ]
+        },
+        "MXN": {
+          "country": "MEXICO",
+          "currency_label": "PESO",
+          "currency_units_per_usd": [
+            19.3,
+            19.275,
+            19.3815,
+            19.5795,
+            19.4835
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            19.3,
+            19.275,
+            19.3815,
+            19.5795,
+            19.4835
+          ]
+        },
+        "MYR": {
+          "country": "MALAYSIA",
+          "currency_label": "RINGGIT",
+          "currency_units_per_usd": [
+            4.074,
+            4.074,
+            4.087,
+            4.086,
+            4.089
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            4.074,
+            4.074,
+            4.087,
+            4.086,
+            4.089
+          ]
+        },
+        "NOK": {
+          "country": "NORWAY",
+          "currency_label": "KRONE",
+          "currency_units_per_usd": [
+            8.6555,
+            8.6739,
+            8.664,
+            8.7499,
+            8.7639
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            8.6555,
+            8.6739,
+            8.664,
+            8.7499,
+            8.7639
+          ]
+        },
+        "NZD": {
+          "country": "NEW ZEALAND",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            1.4692918013517484,
+            1.4734050390452336,
+            1.4760147601476015,
+            1.476886722788362,
+            1.4690759512266784
+          ],
+          "inverse_quote_in_source": true,
+          "raw_values": [
+            0.6806,
+            0.6787,
+            0.6775,
+            0.6771,
+            0.6807
+          ]
+        },
+        "SEK": {
+          "country": "SWEDEN",
+          "currency_label": "KRONA",
+          "currency_units_per_usd": [
+            9.3444,
+            9.3244,
+            9.288,
+            9.4392,
+            9.4369
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            9.3444,
+            9.3244,
+            9.288,
+            9.4392,
+            9.4369
+          ]
+        },
+        "SGD": {
+          "country": "SINGAPORE",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            1.3546,
+            1.3566,
+            1.3574,
+            1.3596,
+            1.3586
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            1.3546,
+            1.3566,
+            1.3574,
+            1.3596,
+            1.3586
+          ]
+        },
+        "THB": {
+          "country": "THAILAND",
+          "currency_label": "BAHT",
+          "currency_units_per_usd": [
+            31.86,
+            31.77,
+            31.85,
+            31.86,
+            31.73
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            31.86,
+            31.77,
+            31.85,
+            31.86,
+            31.73
+          ]
+        },
+        "TWD": {
+          "country": "TAIWAN",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            30.83,
+            30.84,
+            30.84,
+            30.91,
+            30.88
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            30.83,
+            30.84,
+            30.84,
+            30.91,
+            30.88
+          ]
+        },
+        "VEF": {
+          "country": "VENEZUELA",
+          "currency_label": "BOLIVAR",
+          "currency_units_per_usd": [
+            3292.82,
+            3292.82,
+            3292.82,
+            3290.66,
+            3290.66
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            3292.82,
+            3292.82,
+            3292.82,
+            3290.66,
+            3290.66
+          ]
+        },
+        "ZAR": {
+          "country": "SOUTH AFRICA",
+          "currency_label": "RAND",
+          "currency_units_per_usd": [
+            14.2425,
+            14.1775,
+            14.235,
+            14.5,
+            14.405
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            14.2425,
+            14.1775,
+            14.235,
+            14.5,
+            14.405
+          ]
+        }
+      },
+      "currency_codes": [
+        "AUD",
+        "BRL",
+        "CAD",
+        "CHF",
+        "CNY",
+        "DKK",
+        "EUR",
+        "GBP",
+        "HKD",
+        "INR",
+        "JPY",
+        "KRW",
+        "LKR",
+        "MXN",
+        "MYR",
+        "NOK",
+        "NZD",
+        "SEK",
+        "SGD",
+        "THB",
+        "TWD",
+        "VEF",
+        "ZAR"
+      ],
+      "currency_count": 23,
+      "daily_currency_coverage": {
+        "2019-03-04": {
+          "all_currency_available": 23,
+          "all_currency_count": 23,
+          "eligible_currency_available": 22,
+          "eligible_currency_count": 22
+        },
+        "2019-03-05": {
+          "all_currency_available": 23,
+          "all_currency_count": 23,
+          "eligible_currency_available": 22,
+          "eligible_currency_count": 22
+        },
+        "2019-03-06": {
+          "all_currency_available": 23,
+          "all_currency_count": 23,
+          "eligible_currency_available": 22,
+          "eligible_currency_count": 22
+        },
+        "2019-03-07": {
+          "all_currency_available": 23,
+          "all_currency_count": 23,
+          "eligible_currency_available": 22,
+          "eligible_currency_count": 22
+        },
+        "2019-03-08": {
+          "all_currency_available": 23,
+          "all_currency_count": 23,
+          "eligible_currency_available": 22,
+          "eligible_currency_count": 22
+        }
+      },
+      "eligible_currency_codes": [
+        "AUD",
+        "BRL",
+        "CAD",
+        "CHF",
+        "CNY",
+        "DKK",
+        "EUR",
+        "GBP",
+        "HKD",
+        "INR",
+        "JPY",
+        "KRW",
+        "LKR",
+        "MXN",
+        "MYR",
+        "NOK",
+        "NZD",
+        "SEK",
+        "SGD",
+        "THB",
+        "TWD",
+        "ZAR"
+      ],
+      "eligible_currency_count_excluding_vef": 22,
+      "final_url": "https://www.federalreserve.gov/releases/h10/20190311/",
+      "page_sha256": "13e8e38f03504660319b11dc2224bd99afeb8933d5afabb325f39c76a794c57e",
+      "release_date": "2019-03-11",
+      "release_date_matches_requested": true,
+      "reporting_dates": [
+        "2019-03-04",
+        "2019-03-05",
+        "2019-03-06",
+        "2019-03-07",
+        "2019-03-08"
+      ],
+      "requested_release_date": "2019-03-11",
+      "unknown_country_rows": [
+        "1) BROAD",
+        "2) AFE",
+        "3) EME",
+        "4) BROAD - GOODS ONLY",
+        "5) MAJOR - GOODS ONLY",
+        "6) OITP - GOODS ONLY"
+      ],
+      "url": "https://www.federalreserve.gov/releases/h10/20190311/"
+    },
+    {
+      "all_currency_missing_dates": [],
+      "complete_eligible_currency_codes_on_non_all_nd_days": [
+        "AUD",
+        "BRL",
+        "CAD",
+        "CHF",
+        "CNY",
+        "DKK",
+        "EUR",
+        "GBP",
+        "HKD",
+        "INR",
+        "JPY",
+        "KRW",
+        "LKR",
+        "MXN",
+        "MYR",
+        "NOK",
+        "NZD",
+        "SEK",
+        "SGD",
+        "THB",
+        "TWD",
+        "ZAR"
+      ],
+      "complete_eligible_currency_count": 22,
+      "currencies": {
+        "AUD": {
+          "country": "AUSTRALIA",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            1.3424620754463685,
+            1.3487995683841383,
+            1.3421017313112333,
+            1.3297872340425532,
+            1.327668613913967
+          ],
+          "inverse_quote_in_source": true,
+          "raw_values": [
+            0.7449,
+            0.7414,
+            0.7451,
+            0.752,
+            0.7532
+          ]
+        },
+        "BRL": {
+          "country": "BRAZIL",
+          "currency_label": "REAL",
+          "currency_units_per_usd": [
+            5.0713,
+            5.0824,
+            5.1504,
+            5.0699,
+            5.0538
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            5.0713,
+            5.0824,
+            5.1504,
+            5.0699,
+            5.0538
+          ]
+        },
+        "CAD": {
+          "country": "CANADA",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            1.2796,
+            1.2808,
+            1.2791,
+            1.2727,
+            1.2767
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            1.2796,
+            1.2808,
+            1.2791,
+            1.2727,
+            1.2767
+          ]
+        },
+        "CHF": {
+          "country": "SWITZERLAND",
+          "currency_label": "FRANC",
+          "currency_units_per_usd": [
+            0.8892,
+            0.8886,
+            0.8901,
+            0.8878,
+            0.8902
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            0.8892,
+            0.8886,
+            0.8901,
+            0.8878,
+            0.8902
+          ]
+        },
+        "CNY": {
+          "country": "CHINA, P.R.",
+          "currency_label": "YUAN",
+          "currency_units_per_usd": [
+            6.5295,
+            6.5307,
+            6.541,
+            6.5419,
+            6.5445
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            6.5295,
+            6.5307,
+            6.541,
+            6.5419,
+            6.5445
+          ]
+        },
+        "DKK": {
+          "country": "DENMARK",
+          "currency_label": "KRONE",
+          "currency_units_per_usd": [
+            6.1323,
+            6.1455,
+            6.1612,
+            6.1431,
+            6.1439
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            6.1323,
+            6.1455,
+            6.1612,
+            6.1431,
+            6.1439
+          ]
+        },
+        "EUR": {
+          "country": "EMU MEMBERS",
+          "currency_label": "EURO",
+          "currency_units_per_usd": [
+            0.8238589553468446,
+            0.825695648583932,
+            0.8278145695364238,
+            0.825218682950982,
+            0.8256274768824307
+          ],
+          "inverse_quote_in_source": true,
+          "raw_values": [
+            1.2138,
+            1.2111,
+            1.208,
+            1.2118,
+            1.2112
+          ]
+        },
+        "GBP": {
+          "country": "UNITED KINGDOM",
+          "currency_label": "POUND",
+          "currency_units_per_usd": [
+            0.7488953793155096,
+            0.7486150621350501,
+            0.7467144563918757,
+            0.7522756337922215,
+            0.7577479730241721
+          ],
+          "inverse_quote_in_source": true,
+          "raw_values": [
+            1.3353,
+            1.3358,
+            1.3392,
+            1.3293,
+            1.3197
+          ]
+        },
+        "HKD": {
+          "country": "HONG KONG",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            7.7505,
+            7.7511,
+            7.7519,
+            7.7507,
+            7.7508
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            7.7505,
+            7.7511,
+            7.7519,
+            7.7507,
+            7.7508
+          ]
+        },
+        "INR": {
+          "country": "INDIA",
+          "currency_label": "RUPEE",
+          "currency_units_per_usd": [
+            73.83,
+            73.68,
+            73.71,
+            73.72,
+            73.73
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            73.83,
+            73.68,
+            73.71,
+            73.72,
+            73.73
+          ]
+        },
+        "JPY": {
+          "country": "JAPAN",
+          "currency_label": "YEN",
+          "currency_units_per_usd": [
+            104.01,
+            104.14,
+            104.28,
+            104.3,
+            103.88
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            104.01,
+            104.14,
+            104.28,
+            104.3,
+            103.88
+          ]
+        },
+        "KRW": {
+          "country": "SOUTH KOREA",
+          "currency_label": "WON",
+          "currency_units_per_usd": [
+            1082.22,
+            1085.4,
+            1083.78,
+            1086.83,
+            1091.23
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            1082.22,
+            1085.4,
+            1083.78,
+            1086.83,
+            1091.23
+          ]
+        },
+        "LKR": {
+          "country": "SRI LANKA",
+          "currency_label": "RUPEE",
+          "currency_units_per_usd": [
+            186.3,
+            186.1,
+            185.52,
+            185.8,
+            186.35
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            186.3,
+            186.1,
+            185.52,
+            185.8,
+            186.35
+          ]
+        },
+        "MXN": {
+          "country": "MEXICO",
+          "currency_label": "PESO",
+          "currency_units_per_usd": [
+            19.81,
+            19.715,
+            19.852,
+            19.987,
+            20.093
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            19.81,
+            19.715,
+            19.852,
+            19.987,
+            20.093
+          ]
+        },
+        "MYR": {
+          "country": "MALAYSIA",
+          "currency_label": "RINGGIT",
+          "currency_units_per_usd": [
+            4.0703,
+            4.071,
+            4.063,
+            4.06,
+            4.05
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            4.0703,
+            4.071,
+            4.063,
+            4.06,
+            4.05
+          ]
+        },
+        "NOK": {
+          "country": "NORWAY",
+          "currency_label": "KRONE",
+          "currency_units_per_usd": [
+            8.733,
+            8.7644,
+            8.8281,
+            8.7745,
+            8.8235
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            8.733,
+            8.7644,
+            8.8281,
+            8.7745,
+            8.8235
+          ]
+        },
+        "NZD": {
+          "country": "NEW ZEALAND",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            1.4166312508853947,
+            1.419244961680386,
+            1.42025280499929,
+            1.4132278123233466,
+            1.4114326040931544
+          ],
+          "inverse_quote_in_source": true,
+          "raw_values": [
+            0.7059,
+            0.7046,
+            0.7041,
+            0.7076,
+            0.7085
+          ]
+        },
+        "SEK": {
+          "country": "SWEDEN",
+          "currency_label": "KRONA",
+          "currency_units_per_usd": [
+            8.3864,
+            8.472,
+            8.4914,
+            8.4499,
+            8.4717
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            8.3864,
+            8.472,
+            8.4914,
+            8.4499,
+            8.4717
+          ]
+        },
+        "SGD": {
+          "country": "SINGAPORE",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            1.3352,
+            1.3378,
+            1.337,
+            1.3368,
+            1.3371
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            1.3352,
+            1.3378,
+            1.337,
+            1.3368,
+            1.3371
+          ]
+        },
+        "THB": {
+          "country": "THAILAND",
+          "currency_label": "BAHT",
+          "currency_units_per_usd": [
+            30.16,
+            30.02,
+            30.05,
+            30.06,
+            30.09
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            30.16,
+            30.02,
+            30.05,
+            30.06,
+            30.09
+          ]
+        },
+        "TWD": {
+          "country": "TAIWAN",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            28.25,
+            28.24,
+            28.19,
+            28.23,
+            28.17
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            28.25,
+            28.24,
+            28.19,
+            28.23,
+            28.17
+          ]
+        },
+        "VEF": {
+          "country": "VENEZUELA",
+          "currency_label": "BOLIVAR",
+          "currency_units_per_usd": [
+            1083425.4,
+            1081584.6,
+            1078600.3,
+            1077223.4,
+            1081640.0
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            1083425.4,
+            1081584.6,
+            1078600.3,
+            1077223.4,
+            1081640.0
+          ]
+        },
+        "ZAR": {
+          "country": "SOUTH AFRICA",
+          "currency_label": "RAND",
+          "currency_units_per_usd": [
+            15.125,
+            15.0275,
+            14.95,
+            15.04,
+            15.1275
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            15.125,
+            15.0275,
+            14.95,
+            15.04,
+            15.1275
+          ]
+        }
+      },
+      "currency_codes": [
+        "AUD",
+        "BRL",
+        "CAD",
+        "CHF",
+        "CNY",
+        "DKK",
+        "EUR",
+        "GBP",
+        "HKD",
+        "INR",
+        "JPY",
+        "KRW",
+        "LKR",
+        "MXN",
+        "MYR",
+        "NOK",
+        "NZD",
+        "SEK",
+        "SGD",
+        "THB",
+        "TWD",
+        "VEF",
+        "ZAR"
+      ],
+      "currency_count": 23,
+      "daily_currency_coverage": {
+        "2020-12-07": {
+          "all_currency_available": 23,
+          "all_currency_count": 23,
+          "eligible_currency_available": 22,
+          "eligible_currency_count": 22
+        },
+        "2020-12-08": {
+          "all_currency_available": 23,
+          "all_currency_count": 23,
+          "eligible_currency_available": 22,
+          "eligible_currency_count": 22
+        },
+        "2020-12-09": {
+          "all_currency_available": 23,
+          "all_currency_count": 23,
+          "eligible_currency_available": 22,
+          "eligible_currency_count": 22
+        },
+        "2020-12-10": {
+          "all_currency_available": 23,
+          "all_currency_count": 23,
+          "eligible_currency_available": 22,
+          "eligible_currency_count": 22
+        },
+        "2020-12-11": {
+          "all_currency_available": 23,
+          "all_currency_count": 23,
+          "eligible_currency_available": 22,
+          "eligible_currency_count": 22
+        }
+      },
+      "eligible_currency_codes": [
+        "AUD",
+        "BRL",
+        "CAD",
+        "CHF",
+        "CNY",
+        "DKK",
+        "EUR",
+        "GBP",
+        "HKD",
+        "INR",
+        "JPY",
+        "KRW",
+        "LKR",
+        "MXN",
+        "MYR",
+        "NOK",
+        "NZD",
+        "SEK",
+        "SGD",
+        "THB",
+        "TWD",
+        "ZAR"
+      ],
+      "eligible_currency_count_excluding_vef": 22,
+      "final_url": "https://www.federalreserve.gov/releases/h10/20201214/",
+      "page_sha256": "7618e79cb725bf79e2dfe436c1f297c037adfbef62e5bff27ed20bcffba856d7",
+      "release_date": "2020-12-14",
+      "release_date_matches_requested": true,
+      "reporting_dates": [
+        "2020-12-07",
+        "2020-12-08",
+        "2020-12-09",
+        "2020-12-10",
+        "2020-12-11"
+      ],
+      "requested_release_date": "2020-12-14",
+      "unknown_country_rows": [
+        "1) BROAD",
+        "2) AFE",
+        "3) EME"
+      ],
+      "url": "https://www.federalreserve.gov/releases/h10/20201214/"
+    },
+    {
+      "all_currency_missing_dates": [],
+      "complete_eligible_currency_codes_on_non_all_nd_days": [
+        "AUD",
+        "BRL",
+        "CAD",
+        "CHF",
+        "CNY",
+        "DKK",
+        "EUR",
+        "GBP",
+        "HKD",
+        "INR",
+        "JPY",
+        "KRW",
+        "LKR",
+        "MXN",
+        "MYR",
+        "NOK",
+        "NZD",
+        "SEK",
+        "SGD",
+        "THB",
+        "TWD",
+        "ZAR"
+      ],
+      "complete_eligible_currency_count": 22,
+      "currencies": {
+        "AUD": {
+          "country": "AUSTRALIA",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            1.4896469536719796,
+            1.4929829799940282,
+            1.4876524843796488,
+            1.4773230905599055,
+            1.4686444411807902
+          ],
+          "inverse_quote_in_source": true,
+          "raw_values": [
+            0.6713,
+            0.6698,
+            0.6722,
+            0.6769,
+            0.6809
+          ]
+        },
+        "BRL": {
+          "country": "BRAZIL",
+          "currency_label": "REAL",
+          "currency_units_per_usd": [
+            5.2611,
+            5.2415,
+            5.2187,
+            5.2003,
+            5.2365
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            5.2611,
+            5.2415,
+            5.2187,
+            5.2003,
+            5.2365
+          ]
+        },
+        "CAD": {
+          "country": "CANADA",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            1.3571,
+            1.3652,
+            1.364,
+            1.3574,
+            1.3604
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            1.3571,
+            1.3652,
+            1.364,
+            1.3574,
+            1.3604
+          ]
+        },
+        "CHF": {
+          "country": "SWITZERLAND",
+          "currency_label": "FRANC",
+          "currency_units_per_usd": [
+            0.9421,
+            0.9406,
+            0.9401,
+            0.9358,
+            0.932
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            0.9421,
+            0.9406,
+            0.9401,
+            0.9358,
+            0.932
+          ]
+        },
+        "CNY": {
+          "country": "CHINA, P.R.",
+          "currency_label": "YUAN",
+          "currency_units_per_usd": [
+            6.961,
+            6.9935,
+            6.9702,
+            6.9649,
+            6.9559
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            6.961,
+            6.9935,
+            6.9702,
+            6.9649,
+            6.9559
+          ]
+        },
+        "DKK": {
+          "country": "DENMARK",
+          "currency_label": "KRONE",
+          "currency_units_per_usd": [
+            7.0874,
+            7.0864,
+            7.0808,
+            7.0495,
+            7.0489
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            7.0874,
+            7.0864,
+            7.0808,
+            7.0495,
+            7.0489
+          ]
+        },
+        "EUR": {
+          "country": "EMU MEMBERS",
+          "currency_label": "EURO",
+          "currency_units_per_usd": [
+            0.9529254812273679,
+            0.9526531389920929,
+            0.9519276534983341,
+            0.9476876421531464,
+            0.9478672985781991
+          ],
+          "inverse_quote_in_source": true,
+          "raw_values": [
+            1.0494,
+            1.0497,
+            1.0505,
+            1.0552,
+            1.055
+          ]
+        },
+        "GBP": {
+          "country": "UNITED KINGDOM",
+          "currency_label": "POUND",
+          "currency_units_per_usd": [
+            0.8217602103706138,
+            0.8195377806916899,
+            0.8200754469411186,
+            0.8173273395995095,
+            0.8122816992933148
+          ],
+          "inverse_quote_in_source": true,
+          "raw_values": [
+            1.2169,
+            1.2202,
+            1.2194,
+            1.2235,
+            1.2311
+          ]
+        },
+        "HKD": {
+          "country": "HONG KONG",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            7.7693,
+            7.7739,
+            7.7856,
+            7.7832,
+            7.7852
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            7.7693,
+            7.7739,
+            7.7856,
+            7.7832,
+            7.7852
+          ]
+        },
+        "INR": {
+          "country": "INDIA",
+          "currency_label": "RUPEE",
+          "currency_units_per_usd": [
+            81.77,
+            82.42,
+            82.31,
+            82.29,
+            82.46
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            81.77,
+            82.42,
+            82.31,
+            82.29,
+            82.46
+          ]
+        },
+        "JPY": {
+          "country": "JAPAN",
+          "currency_label": "YEN",
+          "currency_units_per_usd": [
+            136.55,
+            136.67,
+            136.57,
+            136.45,
+            136.4
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            136.55,
+            136.67,
+            136.57,
+            136.45,
+            136.4
+          ]
+        },
+        "KRW": {
+          "country": "SOUTH KOREA",
+          "currency_label": "WON",
+          "currency_units_per_usd": [
+            1292.58,
+            1319.31,
+            1322.23,
+            1317.56,
+            1301.61
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            1292.58,
+            1319.31,
+            1322.23,
+            1317.56,
+            1301.61
+          ]
+        },
+        "LKR": {
+          "country": "SRI LANKA",
+          "currency_label": "RUPEE",
+          "currency_units_per_usd": [
+            363.39,
+            362.59,
+            362.63,
+            362.91,
+            363.0
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            363.39,
+            362.59,
+            362.63,
+            362.91,
+            363.0
+          ]
+        },
+        "MXN": {
+          "country": "MEXICO",
+          "currency_label": "PESO",
+          "currency_units_per_usd": [
+            19.76,
+            19.845,
+            19.702,
+            19.673,
+            19.797
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            19.76,
+            19.845,
+            19.702,
+            19.673,
+            19.797
+          ]
+        },
+        "MYR": {
+          "country": "MALAYSIA",
+          "currency_label": "RINGGIT",
+          "currency_units_per_usd": [
+            4.366,
+            4.3935,
+            4.3945,
+            4.397,
+            4.4004
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            4.366,
+            4.3935,
+            4.3945,
+            4.397,
+            4.4004
+          ]
+        },
+        "NOK": {
+          "country": "NORWAY",
+          "currency_label": "KRONE",
+          "currency_units_per_usd": [
+            9.9423,
+            10.0062,
+            10.0186,
+            9.964,
+            9.9582
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            9.9423,
+            10.0062,
+            10.0186,
+            9.964,
+            9.9582
+          ]
+        },
+        "NZD": {
+          "country": "NEW ZEALAND",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            1.5855398763278896,
+            1.58052789631737,
+            1.5708451146716933,
+            1.5683814303638646,
+            1.5566625155666252
+          ],
+          "inverse_quote_in_source": true,
+          "raw_values": [
+            0.6307,
+            0.6327,
+            0.6366,
+            0.6376,
+            0.6424
+          ]
+        },
+        "SEK": {
+          "country": "SWEDEN",
+          "currency_label": "KRONA",
+          "currency_units_per_usd": [
+            10.4059,
+            10.3983,
+            10.3778,
+            10.3435,
+            10.2983
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            10.4059,
+            10.3983,
+            10.3778,
+            10.3435,
+            10.2983
+          ]
+        },
+        "SGD": {
+          "country": "SINGAPORE",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            1.3567,
+            1.3576,
+            1.3554,
+            1.3529,
+            1.3505
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            1.3567,
+            1.3576,
+            1.3554,
+            1.3529,
+            1.3505
+          ]
+        },
+        "THB": {
+          "country": "THAILAND",
+          "currency_label": "BAHT",
+          "currency_units_per_usd": [
+            35.03,
+            35.05,
+            34.96,
+            34.68,
+            34.68
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            35.03,
+            35.05,
+            34.96,
+            34.68,
+            34.68
+          ]
+        },
+        "TWD": {
+          "country": "TAIWAN",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            30.48,
+            30.64,
+            30.62,
+            30.66,
+            30.61
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            30.48,
+            30.64,
+            30.62,
+            30.66,
+            30.61
+          ]
+        },
+        "VEF": {
+          "country": "VENEZUELA",
+          "currency_label": "BOLIVAR",
+          "currency_units_per_usd": [
+            11.0651,
+            11.0651,
+            11.5102,
+            11.8311,
+            13.5626
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            11.0651,
+            11.0651,
+            11.5102,
+            11.8311,
+            13.5626
+          ]
+        },
+        "ZAR": {
+          "country": "SOUTH AFRICA",
+          "currency_label": "RAND",
+          "currency_units_per_usd": [
+            17.4672,
+            17.34,
+            17.1575,
+            17.1444,
+            17.34
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            17.4672,
+            17.34,
+            17.1575,
+            17.1444,
+            17.34
+          ]
+        }
+      },
+      "currency_codes": [
+        "AUD",
+        "BRL",
+        "CAD",
+        "CHF",
+        "CNY",
+        "DKK",
+        "EUR",
+        "GBP",
+        "HKD",
+        "INR",
+        "JPY",
+        "KRW",
+        "LKR",
+        "MXN",
+        "MYR",
+        "NOK",
+        "NZD",
+        "SEK",
+        "SGD",
+        "THB",
+        "TWD",
+        "VEF",
+        "ZAR"
+      ],
+      "currency_count": 23,
+      "daily_currency_coverage": {
+        "2022-12-05": {
+          "all_currency_available": 23,
+          "all_currency_count": 23,
+          "eligible_currency_available": 22,
+          "eligible_currency_count": 22
+        },
+        "2022-12-06": {
+          "all_currency_available": 23,
+          "all_currency_count": 23,
+          "eligible_currency_available": 22,
+          "eligible_currency_count": 22
+        },
+        "2022-12-07": {
+          "all_currency_available": 23,
+          "all_currency_count": 23,
+          "eligible_currency_available": 22,
+          "eligible_currency_count": 22
+        },
+        "2022-12-08": {
+          "all_currency_available": 23,
+          "all_currency_count": 23,
+          "eligible_currency_available": 22,
+          "eligible_currency_count": 22
+        },
+        "2022-12-09": {
+          "all_currency_available": 23,
+          "all_currency_count": 23,
+          "eligible_currency_available": 22,
+          "eligible_currency_count": 22
+        }
+      },
+      "eligible_currency_codes": [
+        "AUD",
+        "BRL",
+        "CAD",
+        "CHF",
+        "CNY",
+        "DKK",
+        "EUR",
+        "GBP",
+        "HKD",
+        "INR",
+        "JPY",
+        "KRW",
+        "LKR",
+        "MXN",
+        "MYR",
+        "NOK",
+        "NZD",
+        "SEK",
+        "SGD",
+        "THB",
+        "TWD",
+        "ZAR"
+      ],
+      "eligible_currency_count_excluding_vef": 22,
+      "final_url": "https://www.federalreserve.gov/releases/h10/20221212/",
+      "page_sha256": "a88834b8b7aad7397bf80ab9b5017dce52c4aaf11a4c29ae9f60e37229161db8",
+      "release_date": "2022-12-12",
+      "release_date_matches_requested": true,
+      "reporting_dates": [
+        "2022-12-05",
+        "2022-12-06",
+        "2022-12-07",
+        "2022-12-08",
+        "2022-12-09"
+      ],
+      "requested_release_date": "2022-12-12",
+      "unknown_country_rows": [
+        "1) BROAD",
+        "2) AFE",
+        "3) EME"
+      ],
+      "url": "https://www.federalreserve.gov/releases/h10/20221212/"
+    },
+    {
+      "all_currency_missing_dates": [
+        "2024-01-01"
+      ],
+      "complete_eligible_currency_codes_on_non_all_nd_days": [
+        "AUD",
+        "BRL",
+        "CAD",
+        "CHF",
+        "CNY",
+        "DKK",
+        "EUR",
+        "GBP",
+        "HKD",
+        "INR",
+        "JPY",
+        "KRW",
+        "LKR",
+        "MXN",
+        "MYR",
+        "NOK",
+        "NZD",
+        "SEK",
+        "SGD",
+        "THB",
+        "TWD",
+        "ZAR"
+      ],
+      "complete_eligible_currency_count": 22,
+      "currencies": {
+        "AUD": {
+          "country": "AUSTRALIA",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            null,
+            1.476886722788362,
+            1.488095238095238,
+            1.4903129657228018,
+            1.4876524843796488
+          ],
+          "inverse_quote_in_source": true,
+          "raw_values": [
+            null,
+            0.6771,
+            0.672,
+            0.671,
+            0.6722
+          ]
+        },
+        "BRL": {
+          "country": "BRAZIL",
+          "currency_label": "REAL",
+          "currency_units_per_usd": [
+            null,
+            4.8943,
+            4.9239,
+            4.9143,
+            4.8744
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            null,
+            4.8943,
+            4.9239,
+            4.9143,
+            4.8744
+          ]
+        },
+        "CAD": {
+          "country": "CANADA",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            null,
+            1.331,
+            1.3358,
+            1.3355,
+            1.3331
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            null,
+            1.331,
+            1.3358,
+            1.3355,
+            1.3331
+          ]
+        },
+        "CHF": {
+          "country": "SWITZERLAND",
+          "currency_label": "FRANC",
+          "currency_units_per_usd": [
+            null,
+            0.8483,
+            0.8523,
+            0.8503,
+            0.8486
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            null,
+            0.8483,
+            0.8523,
+            0.8503,
+            0.8486
+          ]
+        },
+        "CNY": {
+          "country": "CHINA, P.R.",
+          "currency_label": "YUAN",
+          "currency_units_per_usd": [
+            null,
+            7.1426,
+            7.1497,
+            7.1589,
+            7.145
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            null,
+            7.1426,
+            7.1497,
+            7.1589,
+            7.145
+          ]
+        },
+        "DKK": {
+          "country": "DENMARK",
+          "currency_label": "KRONE",
+          "currency_units_per_usd": [
+            null,
+            6.8041,
+            6.8366,
+            6.8071,
+            6.807
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            null,
+            6.8041,
+            6.8366,
+            6.8071,
+            6.807
+          ]
+        },
+        "EUR": {
+          "country": "EMU MEMBERS",
+          "currency_label": "EURO",
+          "currency_units_per_usd": [
+            null,
+            0.9126585744273068,
+            0.9166743056192135,
+            0.9126585744273068,
+            0.9126585744273068
+          ],
+          "inverse_quote_in_source": true,
+          "raw_values": [
+            null,
+            1.0957,
+            1.0909,
+            1.0957,
+            1.0957
+          ]
+        },
+        "GBP": {
+          "country": "UNITED KINGDOM",
+          "currency_label": "POUND",
+          "currency_units_per_usd": [
+            null,
+            0.7916402786573781,
+            0.7910766553279013,
+            0.7878978884336589,
+            0.7849293563579278
+          ],
+          "inverse_quote_in_source": true,
+          "raw_values": [
+            null,
+            1.2632,
+            1.2641,
+            1.2692,
+            1.274
+          ]
+        },
+        "HKD": {
+          "country": "HONG KONG",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            null,
+            7.815,
+            7.8078,
+            7.8081,
+            7.8092
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            null,
+            7.815,
+            7.8078,
+            7.8081,
+            7.8092
+          ]
+        },
+        "INR": {
+          "country": "INDIA",
+          "currency_label": "RUPEE",
+          "currency_units_per_usd": [
+            null,
+            83.31,
+            83.3,
+            83.21,
+            83.16
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            null,
+            83.31,
+            83.3,
+            83.21,
+            83.16
+          ]
+        },
+        "JPY": {
+          "country": "JAPAN",
+          "currency_label": "YEN",
+          "currency_units_per_usd": [
+            null,
+            141.89,
+            143.55,
+            144.59,
+            144.52
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            null,
+            141.89,
+            143.55,
+            144.59,
+            144.52
+          ]
+        },
+        "KRW": {
+          "country": "SOUTH KOREA",
+          "currency_label": "WON",
+          "currency_units_per_usd": [
+            null,
+            1300.52,
+            1305.1,
+            1310.39,
+            1315.62
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            null,
+            1300.52,
+            1305.1,
+            1310.39,
+            1315.62
+          ]
+        },
+        "LKR": {
+          "country": "SRI LANKA",
+          "currency_label": "RUPEE",
+          "currency_units_per_usd": [
+            null,
+            321.5,
+            322.5,
+            322.5,
+            322.5
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            null,
+            321.5,
+            322.5,
+            322.5,
+            322.5
+          ]
+        },
+        "MXN": {
+          "country": "MEXICO",
+          "currency_label": "PESO",
+          "currency_units_per_usd": [
+            null,
+            17.014,
+            17.056,
+            17.048,
+            16.9141
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            null,
+            17.014,
+            17.056,
+            17.048,
+            16.9141
+          ]
+        },
+        "MYR": {
+          "country": "MALAYSIA",
+          "currency_label": "RINGGIT",
+          "currency_units_per_usd": [
+            null,
+            4.6034,
+            4.633,
+            4.633,
+            4.652
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            null,
+            4.6034,
+            4.633,
+            4.633,
+            4.652
+          ]
+        },
+        "NOK": {
+          "country": "NORWAY",
+          "currency_label": "KRONE",
+          "currency_units_per_usd": [
+            null,
+            10.3202,
+            10.3649,
+            10.2978,
+            10.2803
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            null,
+            10.3202,
+            10.3649,
+            10.2978,
+            10.2803
+          ]
+        },
+        "NZD": {
+          "country": "NEW ZEALAND",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            null,
+            1.596678907871627,
+            1.6038492381716116,
+            1.604363869725654,
+            1.598721023181455
+          ],
+          "inverse_quote_in_source": true,
+          "raw_values": [
+            null,
+            0.6263,
+            0.6235,
+            0.6233,
+            0.6255
+          ]
+        },
+        "SEK": {
+          "country": "SWEDEN",
+          "currency_label": "KRONA",
+          "currency_units_per_usd": [
+            null,
+            10.1963,
+            10.3025,
+            10.2089,
+            10.237
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            null,
+            10.1963,
+            10.3025,
+            10.2089,
+            10.237
+          ]
+        },
+        "SGD": {
+          "country": "SINGAPORE",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            null,
+            1.3263,
+            1.3295,
+            1.329,
+            1.3287
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            null,
+            1.3263,
+            1.3295,
+            1.329,
+            1.3287
+          ]
+        },
+        "THB": {
+          "country": "THAILAND",
+          "currency_label": "BAHT",
+          "currency_units_per_usd": [
+            null,
+            34.24,
+            34.5,
+            34.52,
+            34.67
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            null,
+            34.24,
+            34.5,
+            34.52,
+            34.67
+          ]
+        },
+        "TWD": {
+          "country": "TAIWAN",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            null,
+            30.81,
+            31.07,
+            31.08,
+            30.96
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            null,
+            30.81,
+            31.07,
+            31.08,
+            30.96
+          ]
+        },
+        "VEF": {
+          "country": "VENEZUELA",
+          "currency_label": "BOLIVAR",
+          "currency_units_per_usd": [
+            null,
+            35.8856,
+            35.7773,
+            35.8597,
+            35.9444
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            null,
+            35.8856,
+            35.7773,
+            35.8597,
+            35.9444
+          ]
+        },
+        "ZAR": {
+          "country": "SOUTH AFRICA",
+          "currency_label": "RAND",
+          "currency_units_per_usd": [
+            null,
+            18.5446,
+            18.7338,
+            18.7012,
+            18.6733
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            null,
+            18.5446,
+            18.7338,
+            18.7012,
+            18.6733
+          ]
+        }
+      },
+      "currency_codes": [
+        "AUD",
+        "BRL",
+        "CAD",
+        "CHF",
+        "CNY",
+        "DKK",
+        "EUR",
+        "GBP",
+        "HKD",
+        "INR",
+        "JPY",
+        "KRW",
+        "LKR",
+        "MXN",
+        "MYR",
+        "NOK",
+        "NZD",
+        "SEK",
+        "SGD",
+        "THB",
+        "TWD",
+        "VEF",
+        "ZAR"
+      ],
+      "currency_count": 23,
+      "daily_currency_coverage": {
+        "2024-01-01": {
+          "all_currency_available": 0,
+          "all_currency_count": 23,
+          "eligible_currency_available": 0,
+          "eligible_currency_count": 22
+        },
+        "2024-01-02": {
+          "all_currency_available": 23,
+          "all_currency_count": 23,
+          "eligible_currency_available": 22,
+          "eligible_currency_count": 22
+        },
+        "2024-01-03": {
+          "all_currency_available": 23,
+          "all_currency_count": 23,
+          "eligible_currency_available": 22,
+          "eligible_currency_count": 22
+        },
+        "2024-01-04": {
+          "all_currency_available": 23,
+          "all_currency_count": 23,
+          "eligible_currency_available": 22,
+          "eligible_currency_count": 22
+        },
+        "2024-01-05": {
+          "all_currency_available": 23,
+          "all_currency_count": 23,
+          "eligible_currency_available": 22,
+          "eligible_currency_count": 22
+        }
+      },
+      "eligible_currency_codes": [
+        "AUD",
+        "BRL",
+        "CAD",
+        "CHF",
+        "CNY",
+        "DKK",
+        "EUR",
+        "GBP",
+        "HKD",
+        "INR",
+        "JPY",
+        "KRW",
+        "LKR",
+        "MXN",
+        "MYR",
+        "NOK",
+        "NZD",
+        "SEK",
+        "SGD",
+        "THB",
+        "TWD",
+        "ZAR"
+      ],
+      "eligible_currency_count_excluding_vef": 22,
+      "final_url": "https://www.federalreserve.gov/releases/h10/20240108/",
+      "page_sha256": "c3226dc5bfde0bdf2fb14d7cf4af2744dd9712872eb196991c12d5d30f0de5af",
+      "release_date": "2024-01-08",
+      "release_date_matches_requested": true,
+      "reporting_dates": [
+        "2024-01-01",
+        "2024-01-02",
+        "2024-01-03",
+        "2024-01-04",
+        "2024-01-05"
+      ],
+      "requested_release_date": "2024-01-08",
+      "unknown_country_rows": [
+        "1) BROAD",
+        "2) AFE",
+        "3) EME"
+      ],
+      "url": "https://www.federalreserve.gov/releases/h10/20240108/"
+    },
+    {
+      "all_currency_missing_dates": [
+        "2025-11-27"
+      ],
+      "complete_eligible_currency_codes_on_non_all_nd_days": [
+        "AUD",
+        "BRL",
+        "CAD",
+        "CHF",
+        "CNY",
+        "DKK",
+        "EUR",
+        "GBP",
+        "HKD",
+        "INR",
+        "JPY",
+        "KRW",
+        "LKR",
+        "MXN",
+        "MYR",
+        "NOK",
+        "NZD",
+        "SEK",
+        "SGD",
+        "THB",
+        "TWD",
+        "ZAR"
+      ],
+      "complete_eligible_currency_count": 22,
+      "currencies": {
+        "AUD": {
+          "country": "AUSTRALIA",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            1.5489467162329618,
+            1.549666821633349,
+            1.5346838551258442,
+            null,
+            1.5262515262515262
+          ],
+          "inverse_quote_in_source": true,
+          "raw_values": [
+            0.6456,
+            0.6453,
+            0.6516,
+            null,
+            0.6552
+          ]
+        },
+        "BRL": {
+          "country": "BRAZIL",
+          "currency_label": "REAL",
+          "currency_units_per_usd": [
+            5.395,
+            5.39,
+            5.3496,
+            null,
+            5.3399
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            5.395,
+            5.39,
+            5.3496,
+            null,
+            5.3399
+          ]
+        },
+        "CAD": {
+          "country": "CANADA",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            1.411,
+            1.4115,
+            1.4051,
+            null,
+            1.3974
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            1.411,
+            1.4115,
+            1.4051,
+            null,
+            1.3974
+          ]
+        },
+        "CHF": {
+          "country": "SWITZERLAND",
+          "currency_label": "FRANC",
+          "currency_units_per_usd": [
+            0.8084,
+            0.8091,
+            0.8048,
+            null,
+            0.8036
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            0.8084,
+            0.8091,
+            0.8048,
+            null,
+            0.8036
+          ]
+        },
+        "CNY": {
+          "country": "CHINA, P.R.",
+          "currency_label": "YUAN",
+          "currency_units_per_usd": [
+            7.102,
+            7.0845,
+            7.0758,
+            null,
+            7.0751
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            7.102,
+            7.0845,
+            7.0758,
+            null,
+            7.0751
+          ]
+        },
+        "DKK": {
+          "country": "DENMARK",
+          "currency_label": "KRONE",
+          "currency_units_per_usd": [
+            6.4835,
+            6.4647,
+            6.4436,
+            null,
+            6.4387
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            6.4835,
+            6.4647,
+            6.4436,
+            null,
+            6.4387
+          ]
+        },
+        "EUR": {
+          "country": "EMU MEMBERS",
+          "currency_label": "EURO",
+          "currency_units_per_usd": [
+            0.8682062858135093,
+            0.8655760408551891,
+            0.862738331464067,
+            null,
+            0.8620689655172414
+          ],
+          "inverse_quote_in_source": true,
+          "raw_values": [
+            1.1518,
+            1.1553,
+            1.1591,
+            null,
+            1.16
+          ]
+        },
+        "GBP": {
+          "country": "UNITED KINGDOM",
+          "currency_label": "POUND",
+          "currency_units_per_usd": [
+            0.7635919364691508,
+            0.7590708972218005,
+            0.7559721802237678,
+            null,
+            0.7553440592189742
+          ],
+          "inverse_quote_in_source": true,
+          "raw_values": [
+            1.3096,
+            1.3174,
+            1.3228,
+            null,
+            1.3239
+          ]
+        },
+        "HKD": {
+          "country": "HONG KONG",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            7.7809,
+            7.7776,
+            7.7768,
+            null,
+            7.7848
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            7.7809,
+            7.7776,
+            7.7768,
+            null,
+            7.7848
+          ]
+        },
+        "INR": {
+          "country": "INDIA",
+          "currency_label": "RUPEE",
+          "currency_units_per_usd": [
+            89.23,
+            89.16,
+            89.27,
+            null,
+            89.43
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            89.23,
+            89.16,
+            89.27,
+            null,
+            89.43
+          ]
+        },
+        "JPY": {
+          "country": "JAPAN",
+          "currency_label": "YEN",
+          "currency_units_per_usd": [
+            156.94,
+            156.3,
+            156.38,
+            null,
+            156.17
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            156.94,
+            156.3,
+            156.38,
+            null,
+            156.17
+          ]
+        },
+        "KRW": {
+          "country": "SOUTH KOREA",
+          "currency_label": "WON",
+          "currency_units_per_usd": [
+            1475.94,
+            1468.02,
+            1468.39,
+            null,
+            1467.65
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            1475.94,
+            1468.02,
+            1468.39,
+            null,
+            1467.65
+          ]
+        },
+        "LKR": {
+          "country": "SRI LANKA",
+          "currency_label": "RUPEE",
+          "currency_units_per_usd": [
+            307.6,
+            307.8,
+            307.9,
+            null,
+            308.1
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            307.6,
+            307.8,
+            307.9,
+            null,
+            308.1
+          ]
+        },
+        "MXN": {
+          "country": "MEXICO",
+          "currency_label": "PESO",
+          "currency_units_per_usd": [
+            18.5131,
+            18.4311,
+            18.3444,
+            null,
+            18.2915
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            18.5131,
+            18.4311,
+            18.3444,
+            null,
+            18.2915
+          ]
+        },
+        "MYR": {
+          "country": "MALAYSIA",
+          "currency_label": "RINGGIT",
+          "currency_units_per_usd": [
+            4.1389,
+            4.1309,
+            4.134,
+            null,
+            4.131
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            4.1389,
+            4.1309,
+            4.134,
+            null,
+            4.131
+          ]
+        },
+        "NOK": {
+          "country": "NORWAY",
+          "currency_label": "KRONE",
+          "currency_units_per_usd": [
+            10.2378,
+            10.2466,
+            10.1981,
+            null,
+            10.1157
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            10.2378,
+            10.2466,
+            10.1981,
+            null,
+            10.1157
+          ]
+        },
+        "NZD": {
+          "country": "NEW ZEALAND",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            1.7834849295523454,
+            1.7828489926903193,
+            1.7562346329469616,
+            null,
+            1.743071291615827
+          ],
+          "inverse_quote_in_source": true,
+          "raw_values": [
+            0.5607,
+            0.5609,
+            0.5694,
+            null,
+            0.5737
+          ]
+        },
+        "SEK": {
+          "country": "SWEDEN",
+          "currency_label": "KRONA",
+          "currency_units_per_usd": [
+            9.5573,
+            9.5523,
+            9.4992,
+            null,
+            9.4402
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            9.5573,
+            9.5523,
+            9.4992,
+            null,
+            9.4402
+          ]
+        },
+        "SGD": {
+          "country": "SINGAPORE",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            1.3053,
+            1.302,
+            1.2971,
+            null,
+            1.2955
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            1.3053,
+            1.302,
+            1.2971,
+            null,
+            1.2955
+          ]
+        },
+        "THB": {
+          "country": "THAILAND",
+          "currency_label": "BAHT",
+          "currency_units_per_usd": [
+            32.39,
+            32.27,
+            32.22,
+            null,
+            32.11
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            32.39,
+            32.27,
+            32.22,
+            null,
+            32.11
+          ]
+        },
+        "TWD": {
+          "country": "TAIWAN",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            31.43,
+            31.44,
+            31.26,
+            null,
+            31.37
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            31.43,
+            31.44,
+            31.26,
+            null,
+            31.37
+          ]
+        },
+        "VEF": {
+          "country": "VENEZUELA",
+          "currency_label": "BOLIVAR",
+          "currency_units_per_usd": [
+            240.9741,
+            241.276,
+            242.9638,
+            null,
+            245.0555
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            240.9741,
+            241.276,
+            242.9638,
+            null,
+            245.0555
+          ]
+        },
+        "ZAR": {
+          "country": "SOUTH AFRICA",
+          "currency_label": "RAND",
+          "currency_units_per_usd": [
+            17.3182,
+            17.2412,
+            17.0926,
+            null,
+            17.1229
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            17.3182,
+            17.2412,
+            17.0926,
+            null,
+            17.1229
+          ]
+        }
+      },
+      "currency_codes": [
+        "AUD",
+        "BRL",
+        "CAD",
+        "CHF",
+        "CNY",
+        "DKK",
+        "EUR",
+        "GBP",
+        "HKD",
+        "INR",
+        "JPY",
+        "KRW",
+        "LKR",
+        "MXN",
+        "MYR",
+        "NOK",
+        "NZD",
+        "SEK",
+        "SGD",
+        "THB",
+        "TWD",
+        "VEF",
+        "ZAR"
+      ],
+      "currency_count": 23,
+      "daily_currency_coverage": {
+        "2025-11-24": {
+          "all_currency_available": 23,
+          "all_currency_count": 23,
+          "eligible_currency_available": 22,
+          "eligible_currency_count": 22
+        },
+        "2025-11-25": {
+          "all_currency_available": 23,
+          "all_currency_count": 23,
+          "eligible_currency_available": 22,
+          "eligible_currency_count": 22
+        },
+        "2025-11-26": {
+          "all_currency_available": 23,
+          "all_currency_count": 23,
+          "eligible_currency_available": 22,
+          "eligible_currency_count": 22
+        },
+        "2025-11-27": {
+          "all_currency_available": 0,
+          "all_currency_count": 23,
+          "eligible_currency_available": 0,
+          "eligible_currency_count": 22
+        },
+        "2025-11-28": {
+          "all_currency_available": 23,
+          "all_currency_count": 23,
+          "eligible_currency_available": 22,
+          "eligible_currency_count": 22
+        }
+      },
+      "eligible_currency_codes": [
+        "AUD",
+        "BRL",
+        "CAD",
+        "CHF",
+        "CNY",
+        "DKK",
+        "EUR",
+        "GBP",
+        "HKD",
+        "INR",
+        "JPY",
+        "KRW",
+        "LKR",
+        "MXN",
+        "MYR",
+        "NOK",
+        "NZD",
+        "SEK",
+        "SGD",
+        "THB",
+        "TWD",
+        "ZAR"
+      ],
+      "eligible_currency_count_excluding_vef": 22,
+      "final_url": "https://www.federalreserve.gov/releases/h10/20251201/",
+      "page_sha256": "5b634ef8e8ac4df8f85f3054c76faa5b7a2109924e5a34bc95c5d2a6f206e833",
+      "release_date": "2025-12-01",
+      "release_date_matches_requested": true,
+      "reporting_dates": [
+        "2025-11-24",
+        "2025-11-25",
+        "2025-11-26",
+        "2025-11-27",
+        "2025-11-28"
+      ],
+      "requested_release_date": "2025-12-01",
+      "unknown_country_rows": [
+        "1) BROAD",
+        "2) AFE",
+        "3) EME"
+      ],
+      "url": "https://www.federalreserve.gov/releases/h10/20251201/"
+    },
+    {
+      "all_currency_missing_dates": [
+        "2026-11-26"
+      ],
+      "complete_eligible_currency_codes_on_non_all_nd_days": [
+        "AUD",
+        "BRL",
+        "CAD",
+        "CHF",
+        "CNY",
+        "DKK",
+        "EUR",
+        "GBP",
+        "HKD",
+        "INR",
+        "JPY",
+        "KRW",
+        "LKR",
+        "MXN",
+        "MYR",
+        "NOK",
+        "NZD",
+        "SEK",
+        "SGD",
+        "THB",
+        "TWD",
+        "ZAR"
+      ],
+      "complete_eligible_currency_count": 22,
+      "currencies": {
+        "AUD": {
+          "country": "AUSTRALIA",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            1.5103458692040477,
+            1.5076134479119554,
+            1.5156107911488328,
+            null,
+            1.5048908954100828
+          ],
+          "inverse_quote_in_source": true,
+          "raw_values": [
+            0.6621,
+            0.6633,
+            0.6598,
+            null,
+            0.6645
+          ]
+        },
+        "BRL": {
+          "country": "BRAZIL",
+          "currency_label": "REAL",
+          "currency_units_per_usd": [
+            5.9847,
+            5.8964,
+            5.8265,
+            null,
+            5.5338
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            5.9847,
+            5.8964,
+            5.8265,
+            null,
+            5.5338
+          ]
+        },
+        "CAD": {
+          "country": "CANADA",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            1.4367,
+            1.4312,
+            1.4209,
+            null,
+            1.4239
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            1.4367,
+            1.4312,
+            1.4209,
+            null,
+            1.4239
+          ]
+        },
+        "CHF": {
+          "country": "SWITZERLAND",
+          "currency_label": "FRANC",
+          "currency_units_per_usd": [
+            0.8426,
+            0.835,
+            0.8296,
+            null,
+            0.8354
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            0.8426,
+            0.835,
+            0.8296,
+            null,
+            0.8354
+          ]
+        },
+        "CNY": {
+          "country": "CHINA, P.R.",
+          "currency_label": "YUAN",
+          "currency_units_per_usd": [
+            6.6643,
+            6.664,
+            6.6752,
+            null,
+            6.6542
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            6.6643,
+            6.664,
+            6.6752,
+            null,
+            6.6542
+          ]
+        },
+        "DKK": {
+          "country": "DENMARK",
+          "currency_label": "KRONE",
+          "currency_units_per_usd": [
+            6.8643,
+            6.8139,
+            6.811,
+            null,
+            6.8322
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            6.8643,
+            6.8139,
+            6.811,
+            null,
+            6.8322
+          ]
+        },
+        "EUR": {
+          "country": "EMU MEMBERS",
+          "currency_label": "EURO",
+          "currency_units_per_usd": [
+            0.9179364787956674,
+            0.9117432530999271,
+            0.91082976591675,
+            null,
+            0.9141603437242891
+          ],
+          "inverse_quote_in_source": true,
+          "raw_values": [
+            1.0894,
+            1.0968,
+            1.0979,
+            null,
+            1.0939
+          ]
+        },
+        "GBP": {
+          "country": "UNITED KINGDOM",
+          "currency_label": "POUND",
+          "currency_units_per_usd": [
+            0.7678722260615833,
+            0.7625438462711607,
+            0.7630675314765357,
+            null,
+            0.7631840036632832
+          ],
+          "inverse_quote_in_source": true,
+          "raw_values": [
+            1.3023,
+            1.3114,
+            1.3105,
+            null,
+            1.3103
+          ]
+        },
+        "HKD": {
+          "country": "HONG KONG",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            7.8422,
+            7.8413,
+            7.8367,
+            null,
+            7.8282
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            7.8422,
+            7.8413,
+            7.8367,
+            null,
+            7.8282
+          ]
+        },
+        "INR": {
+          "country": "INDIA",
+          "currency_label": "RUPEE",
+          "currency_units_per_usd": [
+            92.91,
+            92.91,
+            92.23,
+            null,
+            92.99
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            92.91,
+            92.91,
+            92.23,
+            null,
+            92.99
+          ]
+        },
+        "JPY": {
+          "country": "JAPAN",
+          "currency_label": "YEN",
+          "currency_units_per_usd": [
+            159.28,
+            159.15,
+            158.71,
+            null,
+            159.52
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            159.28,
+            159.15,
+            158.71,
+            null,
+            159.52
+          ]
+        },
+        "KRW": {
+          "country": "SOUTH KOREA",
+          "currency_label": "WON",
+          "currency_units_per_usd": [
+            1343.12,
+            1344.73,
+            1346.72,
+            null,
+            1332.74
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            1343.12,
+            1344.73,
+            1346.72,
+            null,
+            1332.74
+          ]
+        },
+        "LKR": {
+          "country": "SRI LANKA",
+          "currency_label": "RUPEE",
+          "currency_units_per_usd": [
+            332.45,
+            332.5,
+            332.43,
+            null,
+            332.93
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            332.45,
+            332.5,
+            332.43,
+            null,
+            332.93
+          ]
+        },
+        "MXN": {
+          "country": "MEXICO",
+          "currency_label": "PESO",
+          "currency_units_per_usd": [
+            19.155,
+            19.428,
+            19.676,
+            null,
+            19.645
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            19.155,
+            19.428,
+            19.676,
+            null,
+            19.645
+          ]
+        },
+        "MYR": {
+          "country": "MALAYSIA",
+          "currency_label": "RINGGIT",
+          "currency_units_per_usd": [
+            4.12,
+            4.113,
+            4.117,
+            null,
+            4.1205
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            4.12,
+            4.113,
+            4.117,
+            null,
+            4.1205
+          ]
+        },
+        "NOK": {
+          "country": "NORWAY",
+          "currency_label": "KRONE",
+          "currency_units_per_usd": [
+            9.8618,
+            9.807,
+            9.8256,
+            null,
+            9.8016
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            9.8618,
+            9.807,
+            9.8256,
+            null,
+            9.8016
+          ]
+        },
+        "NZD": {
+          "country": "NEW ZEALAND",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            1.838235294117647,
+            1.8244845831052727,
+            1.8268176835951773,
+            null,
+            1.8298261665141813
+          ],
+          "inverse_quote_in_source": true,
+          "raw_values": [
+            0.544,
+            0.5481,
+            0.5474,
+            null,
+            0.5465
+          ]
+        },
+        "SEK": {
+          "country": "SWEDEN",
+          "currency_label": "KRONA",
+          "currency_units_per_usd": [
+            10.2961,
+            10.243,
+            10.2407,
+            null,
+            10.261
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            10.2961,
+            10.243,
+            10.2407,
+            null,
+            10.261
+          ]
+        },
+        "SGD": {
+          "country": "SINGAPORE",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            1.292,
+            1.2893,
+            1.2905,
+            null,
+            1.2901
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            1.292,
+            1.2893,
+            1.2905,
+            null,
+            1.2901
+          ]
+        },
+        "THB": {
+          "country": "THAILAND",
+          "currency_label": "BAHT",
+          "currency_units_per_usd": [
+            33.96,
+            33.94,
+            34.09,
+            null,
+            33.92
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            33.96,
+            33.94,
+            34.09,
+            null,
+            33.92
+          ]
+        },
+        "TWD": {
+          "country": "TAIWAN",
+          "currency_label": "DOLLAR",
+          "currency_units_per_usd": [
+            32.87,
+            32.91,
+            33.14,
+            null,
+            32.94
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            32.87,
+            32.91,
+            33.14,
+            null,
+            32.94
+          ]
+        },
+        "VEF": {
+          "country": "VENEZUELA",
+          "currency_label": "BOLIVAR",
+          "currency_units_per_usd": [
+            916.4693,
+            917.62,
+            920.2573,
+            null,
+            924.0433
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            916.4693,
+            917.62,
+            920.2573,
+            null,
+            924.0433
+          ]
+        },
+        "ZAR": {
+          "country": "SOUTH AFRICA",
+          "currency_label": "RAND",
+          "currency_units_per_usd": [
+            17.4175,
+            17.545,
+            17.6175,
+            null,
+            17.3725
+          ],
+          "inverse_quote_in_source": false,
+          "raw_values": [
+            17.4175,
+            17.545,
+            17.6175,
+            null,
+            17.3725
+          ]
+        }
+      },
+      "currency_codes": [
+        "AUD",
+        "BRL",
+        "CAD",
+        "CHF",
+        "CNY",
+        "DKK",
+        "EUR",
+        "GBP",
+        "HKD",
+        "INR",
+        "JPY",
+        "KRW",
+        "LKR",
+        "MXN",
+        "MYR",
+        "NOK",
+        "NZD",
+        "SEK",
+        "SGD",
+        "THB",
+        "TWD",
+        "VEF",
+        "ZAR"
+      ],
+      "currency_count": 23,
+      "daily_currency_coverage": {
+        "2026-11-23": {
+          "all_currency_available": 23,
+          "all_currency_count": 23,
+          "eligible_currency_available": 22,
+          "eligible_currency_count": 22
+        },
+        "2026-11-24": {
+          "all_currency_available": 23,
+          "all_currency_count": 23,
+          "eligible_currency_available": 22,
+          "eligible_currency_count": 22
+        },
+        "2026-11-25": {
+          "all_currency_available": 23,
+          "all_currency_count": 23,
+          "eligible_currency_available": 22,
+          "eligible_currency_count": 22
+        },
+        "2026-11-26": {
+          "all_currency_available": 0,
+          "all_currency_count": 23,
+          "eligible_currency_available": 0,
+          "eligible_currency_count": 22
+        },
+        "2026-11-27": {
+          "all_currency_available": 23,
+          "all_currency_count": 23,
+          "eligible_currency_available": 22,
+          "eligible_currency_count": 22
+        }
+      },
+      "eligible_currency_codes": [
+        "AUD",
+        "BRL",
+        "CAD",
+        "CHF",
+        "CNY",
+        "DKK",
+        "EUR",
+        "GBP",
+        "HKD",
+        "INR",
+        "JPY",
+        "KRW",
+        "LKR",
+        "MXN",
+        "MYR",
+        "NOK",
+        "NZD",
+        "SEK",
+        "SGD",
+        "THB",
+        "TWD",
+        "ZAR"
+      ],
+      "eligible_currency_count_excluding_vef": 22,
+      "final_url": "https://www.federalreserve.gov/releases/h10/20261130/",
+      "page_sha256": "0597cd74f8a455d0bc8ad80c000e57575e942c563e2c452d975c9fdacdc65f45",
+      "release_date": "2026-11-30",
+      "release_date_matches_requested": true,
+      "reporting_dates": [
+        "2026-11-23",
+        "2026-11-24",
+        "2026-11-25",
+        "2026-11-26",
+        "2026-11-27"
+      ],
+      "requested_release_date": "2026-11-30",
+      "unknown_country_rows": [
+        "1) BROAD",
+        "2) AFE",
+        "3) EME"
+      ],
+      "url": "https://www.federalreserve.gov/releases/h10/20261130/"
+    }
+  ],
+  "source_acceptance": "NOT_ACCEPTED",
+  "source_evidence_tier": "SAMPLE_ONLY",
+  "source_screen_id": "QFR-SOURCE-FED-H10-FX-TARGET-PANEL-2026-12-02",
+  "target_alignment": {
+    "cftc_weekly_swaps_release_time_et": "Monday 15:30 ET, subject to its own holiday/exception calendar",
+    "first_target_observation_rule": "Use the first available H.10 daily observation date strictly after the actual CFTC report publication date.",
+    "five_session_window_rule": "Use the next five observed H.10 dates; the final daily observation may be published in a later weekly H.10 release.",
+    "h10_observation_time": "Noon buying rates in New York",
+    "h10_weekly_release_time_et": "Monday 16:15 ET; next business day if Monday is a Federal holiday",
+    "same_day_rate_rule": "Exclude the H.10 rate dated on the CFTC report publication day; it is a noon observation before the 15:30 ET CFTC release."
+  },
+  "urls": {
+    "about": "https://www.federalreserve.gov/releases/h10/about.htm",
+    "announcements": "https://www.federalreserve.gov/feeds/H10.html",
+    "release_dates": "https://www.federalreserve.gov/releases/h10/default.htm",
+    "release_template": "https://www.federalreserve.gov/releases/h10/YYYYMMDD/"
+  }
+}
