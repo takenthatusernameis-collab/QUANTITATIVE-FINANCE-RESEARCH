@@ -135,7 +135,12 @@ def classify_h10_notices(entries):
         if not mentions_h10 or not (is_data_correction or is_delay):
             continue
 
-        if is_delay and not is_data_correction:
+        if is_delay and not is_data_correction and (
+            "data download program" in low or "ddp" in low
+        ):
+            scope = "DDP_ONLY"
+            relevance = "NOT_ARCHIVED_H10_PAGE"
+        elif is_delay and not is_data_correction:
             scope = "PUBLISHING_DELAY"
             relevance = "SCHEDULE_ONLY"
         elif (
@@ -157,7 +162,8 @@ def classify_h10_notices(entries):
             relevance = "EXCLUDED_VEF_DIAGNOSTIC"
         elif any(term in low for term in (
             "broad index", "afe", "eme", "dollar index", "goods only",
-            "major index", "oitp",
+            "major index", "oitp", "nominal/real indexes",
+            "nominal and real indexes", "nominal indexes", "real indexes",
         )) and "all currencies" not in low:
             scope = "DOLLAR_INDEX_ONLY"
             relevance = "EXCLUDED_INDEX"
