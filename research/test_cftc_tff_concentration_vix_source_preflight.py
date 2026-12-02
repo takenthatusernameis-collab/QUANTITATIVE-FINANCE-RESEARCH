@@ -67,12 +67,12 @@ class SourcePreflightTests(unittest.TestCase):
         self.assertEqual(audit["shared_commodity_code_group_count"], 1)
 
 
-    def test_156_week_warmup_requires_prior_observations_not_current_week(self):
+    def test_156_report_warmup_requires_prior_observations_not_current_week(self):
         rows = []
         dates = ["2020-01-07", "2020-01-14", "2020-01-21", "2020-01-28"]
         for day in dates:
             rows.append({"date":day,"code":"A","long":40,"short":30})
-        matured, counts = mature_report_origins(rows, warmup_weeks=2, min_markets=1)
+        matured, counts = mature_report_origins(rows, warmup_reports=2, min_markets=1)
         self.assertEqual(matured, ["2020-01-21", "2020-01-28"])
         self.assertEqual(counts["2020-01-21"], 1)
 

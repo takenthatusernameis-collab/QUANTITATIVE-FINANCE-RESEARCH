@@ -16,7 +16,7 @@ SPECIAL = "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpe
 VIX = "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv"
 START, END = date(2010, 7, 20), date(2024, 12, 31)
 LIMIT, MAX_BYTES, TIMEOUT = 50000, 60000000, 120
-WARMUP_WEEKS, MIN_MARKETS_PER_REPORT, MIN_TARGET_ORIGINS = 156, 10, 300
+WARMUP_REPORTS, MIN_MARKETS_PER_REPORT, MIN_TARGET_ORIGINS = 156, 10, 300
 REQUIRED = ("report_date_as_yyyy_mm_dd", "market_and_exchange_names", "cftc_contract_market_code",
             "cftc_market_code", "cftc_commodity_code", "open_interest_all", "traders_tot_all",
             "conc_gross_le_4_tdr_long", "conc_gross_le_4_tdr_short")
@@ -258,7 +258,7 @@ def exclusion(d):
     return EXCLUDED.get(s)
 
 
-def mature_report_origins(rows, warmup_weeks=WARMUP_WEEKS, min_markets=MIN_MARKETS_PER_REPORT):
+def mature_report_origins(rows, warmup_reports=WARMUP_REPORTS, min_markets=MIN_MARKETS_PER_REPORT):
     by_market, by_date = {}, {}
     for row in rows:
         day = row["date"]
@@ -272,7 +272,7 @@ def mature_report_origins(rows, warmup_weeks=WARMUP_WEEKS, min_markets=MIN_MARKE
     for day in sorted(by_date):
         eligible = sum(
             1 for code in by_date[day]
-            if bisect.bisect_left(by_market[code], day) >= warmup_weeks
+            if bisect.bisect_left(by_market[code], day) >= warmup_reports
         )
         counts[day] = eligible
         if eligible >= min_markets:
@@ -372,7 +372,7 @@ def run_preflight(fetcher=get, provenance=None):
         "report_dates_with_complete_concentration": len(complete),
         "report_dates_after_known_exclusions": sum(1 for d in complete if not exclusion(date.fromisoformat(d))),
         "report_dates_meeting_156_week_market_warmup_and_10_market_minimum": len(report_dates),
-        "warmup_weeks_excluding_current_observation": WARMUP_WEEKS,
+        "warmup_reports_excluding_current_observation": WARMUP_REPORTS,
         "minimum_markets_per_report": MIN_MARKETS_PER_REPORT,
         "median_mature_markets_per_report": sorted(mature_breadth)[len(mature_breadth)//2] if mature_breadth else 0,
         "minimum_mature_markets_per_report": min(mature_breadth, default=0),
