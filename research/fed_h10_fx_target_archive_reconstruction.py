@@ -19,7 +19,6 @@ from pathlib import Path
 from research.fed_h10_fx_target_source_preflight import (
     ANNOUNCEMENTS_URL,
     H10_BASE,
-    RELEASE_DATES_URL,
     fetch_bytes,
     parse_h10_release,
     page_text,
@@ -27,6 +26,7 @@ from research.fed_h10_fx_target_source_preflight import (
 )
 
 SOURCE_SCREEN_ID = "QFR-SOURCE-FED-H10-FX-TARGET-PANEL-2026-12-02"
+MONTHLY_CALENDAR_BASE = "https://www.federalreserve.gov/newsevents/"
 START_MONDAY = date(2018, 11, 26)
 END_MONDAY = date(2026, 11, 30)
 MAX_WEEKS = 500
@@ -167,14 +167,52 @@ def _parse_release_calendar_fallback(raw):
     return dates
 
 
-def parse_release_calendar(raw):
-    parser = ReleaseCalendarParser()
-    parser.feed(raw.decode("utf-8", errors="replace"))
-    dates = set(parser.dates)
-    if not dates:
-        dates = _parse_release_calendar_fallback(raw)
-    if not dates:
-        raise ValueError("official H.10 release-date calendar yielded no dates")
+def iter_calendar_months(start, end):
+    """Yield every calendar month intersecting the inclusive date range."""
+    current = date(start.year, start.month, 1)
+    final = date(end.year, end.month, 1)
+    while current <= final:
+        yield current.year, current.month
+        if current.month == 12:
+            current = date(current.year + 1, 1, 1)
+        else:
+            current = date(current.year, current.month + 1, 1)
+
+
+def parse_monthly_h10_calendar(raw, year, month):
+    """Read H.10 release dates from the Board's dated monthly event calendar."""
+    text = page_text(raw)
+    expected_heading = f"{calendar.month_name[month]} {year}".lower()
+    if expected_heading not in text.lower():
+        raise ValueError(f"Federal Reserve monthly calendar does not identify {expected_heading}")
+
+    section_start = re.search(r"Statistical Releases", text, flags=re.IGNORECASE)
+    if not section_start:
+        raise ValueError("monthly Federal Reserve calendar has no Statistical Releases section")
+    section = text[section_start.end():]
+    section_end = re.search(r"\\bOther\\b", section, flags=re.IGNORECASE)
+    if section_end:
+        section = section[:section_end.start()]
+
+    match = re.search(
+        r"H\\.10\\s*[-–]\\s*Foreign Exchange Rates\\s+((?:\\d{1,2}\\s*,\\s*)*\\d{1,2})\\b",
+        section,
+        flags=re.IGNORECASE,
+    )
+    if not match:
+        raise ValueError(f"monthly Federal Reserve calendar has no H.10 release dates for {expected_heading}")
+    days = [int(token) for token in re.findall(r"\\d{1,2}", match.group(1))]
+    if not days or len(days) != len(set(days)):
+        raise ValueError("H.10 monthly release dates are empty or duplicated")
+    dates = []
+    for day in days:
+        try:
+            release_date = date(year, month, day)
+        except ValueError as exc:
+            raise ValueError(f"invalid H.10 release day {day} for {expected_heading}") from exc
+        if release_date.weekday() >= 5:
+            raise ValueError(f"H.10 calendar lists a weekend release date: {release_date.isoformat()}")
+        dates.append(release_date)
     return sorted(dates)
 
 
@@ -576,30 +614,6 @@ def run_full_archive_preflight(
         result["archive_range"]["release_date_lookahead_end"] = release_date_lookahead_end.isoformat()
         result["retrieval_as_of_date"] = as_of_date.isoformat()
 
-        calendar_status, calendar_raw, calendar_final = _fetch_url_with_bounded_retry(
-            RELEASE_DATES_URL, fetcher
-        )
-        if calendar_status != 200:
-            raise RuntimeError(f"official H.10 release-date calendar returned HTTP {calendar_status}")
-        calendar_dates = parse_release_calendar(calendar_raw)
-        archive_release_dates = [
-            item for item in calendar_dates
-            if start_monday <= item <= release_date_lookahead_end
-        ]
-        if not archive_release_dates:
-            raise RuntimeError("official H.10 release-date calendar contains no dates in the requested archive range")
-        result["release_calendar"] = {
-            "url": RELEASE_DATES_URL,
-            "final_url": calendar_final,
-            "page_sha256": hashlib.sha256(calendar_raw).hexdigest(),
-            "total_parsed_release_dates": len(calendar_dates),
-            "archive_release_date_count": len(archive_release_dates),
-            "archive_release_dates": [item.isoformat() for item in archive_release_dates],
-            "range_start": start_monday.isoformat(),
-            "target_schedule_end": end_monday.isoformat(),
-            "range_end": release_date_lookahead_end.isoformat(),
-        }
-
         monday_dates = list(iter_mondays(start_monday, end_monday))
         expected_week_map = {}
         for monday in monday_dates:
@@ -617,7 +631,56 @@ def run_full_archive_preflight(
         first_observation_date = min(expected_observation_dates)
         last_observation_date = max(expected_observation_dates)
 
-        pages = []
+        calendar_months = list(iter_calendar_months(start_monday, release_date_lookahead_end))
+
+        def fetch_calendar_month(item):
+            year, month = item
+            url = f"{MONTHLY_CALENDAR_BASE}{year}-{calendar.month_name[month].lower()}.htm"
+            status, raw, final_url = _fetch_url_with_bounded_retry(url, fetcher)
+            if status != 200:
+                raise RuntimeError(f"official Federal Reserve monthly calendar returned HTTP {status} for {year}-{month:02d}")
+            release_dates = parse_monthly_h10_calendar(raw, year, month)
+            return {
+                "year": year,
+                "month": month,
+                "url": url,
+                "final_url": final_url,
+                "page_sha256": hashlib.sha256(raw).hexdigest(),
+                "h10_release_dates": [item.isoformat() for item in release_dates],
+            }
+
+        calendar_pages = []
+        with ThreadPoolExecutor(max_workers=max_workers) as pool:
+            futures = {
+                pool.submit(fetch_calendar_month, item): item
+                for item in calendar_months
+            }
+            for future in as_completed(futures):
+                calendar_pages.append(future.result())
+        calendar_pages.sort(key=lambda item: (item["year"], item["month"]))
+        archive_release_dates = sorted({
+            date.fromisoformat(release_day)
+            for item in calendar_pages
+            for release_day in item["h10_release_dates"]
+            if start_monday <= date.fromisoformat(release_day) <= release_date_lookahead_end
+        })
+        if not archive_release_dates:
+            raise RuntimeError("official monthly Federal Reserve calendars contain no H.10 release dates in the requested archive range")
+        calendar_digest_payload = json.dumps(calendar_pages, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        result["release_calendar"] = {
+            "source": "FEDERAL_RESERVE_BOARD_MONTHLY_NEWEVENTS_CALENDARS",
+            "url_base": MONTHLY_CALENDAR_BASE,
+            "page_count": len(calendar_pages),
+            "expected_page_count": len(calendar_months),
+            "pages": calendar_pages,
+            "page_sha256": hashlib.sha256(calendar_digest_payload).hexdigest(),
+            "archive_release_date_count": len(archive_release_dates),
+            "archive_release_dates": [item.isoformat() for item in archive_release_dates],
+            "range_start": start_monday.isoformat(),
+            "target_schedule_end": end_monday.isoformat(),
+            "range_end": release_date_lookahead_end.isoformat(),
+        }
+                pages = []
         with ThreadPoolExecutor(max_workers=max_workers) as pool:
             futures = {
                 pool.submit(fetch_release_page, release_date, fetcher): release_date
@@ -998,10 +1061,10 @@ def run_full_archive_preflight(
                 base_preflight.get("acceptance_checks")
                 and all(base_preflight["acceptance_checks"].values())
             ),
-            "official_release_calendar_parsed": (
-                result["release_calendar"]["archive_release_date_count"] > 0
-                and start_monday.isoformat() in result["release_calendar"]["archive_release_dates"]
-                and end_monday.isoformat() in result["release_calendar"]["archive_release_dates"]
+            "official_monthly_release_calendars_parsed": (
+                result["release_calendar"]["page_count"] == result["release_calendar"]["expected_page_count"]
+                and all(item["h10_release_dates"] for item in result["release_calendar"]["pages"])
+                and result["release_calendar"]["archive_release_date_count"] > 0
             ),
             "all_calendar_listed_pages_retrieved": not missing_calendar_pages and not page_parse_errors,
             "all_expected_weekly_release_pages_found": (
