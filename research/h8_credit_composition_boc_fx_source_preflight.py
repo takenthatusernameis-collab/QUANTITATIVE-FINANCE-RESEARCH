@@ -212,9 +212,16 @@ def parse_series_metadata(payload: bytes) -> dict:
     current = None
     for raw_row in parser.rows:
         cells = [c.strip() for c in raw_row]
-        if len(cells) >= 2 and cells[1].lower() == "release dates":
-            current = header_map.get(cells[0].lower())
-            continue
+        if cells:
+            section = header_map.get(cells[0].lower())
+            section_header = section is not None and (
+                len(cells) == 1
+                or all(not cell for cell in cells[1:])
+                or (len(cells) >= 2 and cells[1].lower() == "release dates")
+            )
+            if section_header:
+                current = section
+                continue
         if current and len(cells) >= 3:
             try:
                 start, end = date.fromisoformat(cells[-2]), date.fromisoformat(cells[-1])

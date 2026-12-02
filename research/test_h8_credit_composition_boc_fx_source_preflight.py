@@ -61,15 +61,15 @@ class H8BocSourcePreflightTests(unittest.TestCase):
     def test_series_metadata_preserves_totll_title_intervals_and_stable_units(self):
         html = b"""
         <table>
-          <tr><th>Title</th><th>Release Dates</th></tr>
+          <tr><td><strong>Title</strong></td><td><strong>Release Dates</strong></td></tr>
           <tr><td>Loans and Leases in Bank Credit, All Commercial Banks</td><td>1996-12-06</td><td>2019-08-08</td></tr>
           <tr><td>Loans and Leases In Bank Credit, All Commercial Banks</td><td>2019-08-09</td><td>2019-10-24</td></tr>
           <tr><td>Loans and Leases in Bank Credit, All Commercial Banks</td><td>2019-10-25</td><td>2026-11-27</td></tr>
-          <tr><th>Units</th><th>Release Dates</th></tr>
+          <tr><td><strong>Units</strong></td><td>&nbsp;</td><td>&nbsp;</td></tr>
           <tr><td>Billions of U.S. Dollars</td><td>1996-12-06</td><td>2026-11-27</td></tr>
-          <tr><th>Frequency</th><th>Release Dates</th></tr>
+          <tr><td><strong>Frequency</strong></td><td>&nbsp;</td><td>&nbsp;</td></tr>
           <tr><td>Weekly, Ending Wednesday</td><td>1996-12-06</td><td>2026-11-27</td></tr>
-          <tr><th>Seasonal Adjustment</th><th>Release Dates</th></tr>
+          <tr><td><strong>Seasonal Adjustment</strong></td><td>&nbsp;</td><td>&nbsp;</td></tr>
           <tr><td>Seasonally Adjusted</td><td>1996-12-06</td><td>2026-11-27</td></tr>
         </table>
         """
