@@ -4,7 +4,7 @@ import unittest
 from datetime import date
 from research.cftc_tff_concentration_vix_source_preflight import (
     CONSOLIDATED, DISRUPTIONS, EXCLUDED, REQUIRED, archive_years, clean_panel,
-    count_targets, exclusion, parse_rows, parse_vix
+    count_targets, exclusion, mature_report_origins, parse_rows, parse_vix
 )
 
 class SourcePreflightTests(unittest.TestCase):
@@ -65,6 +65,16 @@ class SourcePreflightTests(unittest.TestCase):
         kept, audit = clean_panel(rows)
         self.assertEqual({row["code"] for row in kept}, {"020601","020604"})
         self.assertEqual(audit["shared_commodity_code_group_count"], 1)
+
+
+    def test_156_week_warmup_requires_prior_observations_not_current_week(self):
+        rows = []
+        dates = ["2020-01-07", "2020-01-14", "2020-01-21", "2020-01-28"]
+        for day in dates:
+            rows.append({"date":day,"code":"A","long":40,"short":30})
+        matured, counts = mature_report_origins(rows, warmup_weeks=2, min_markets=1)
+        self.assertEqual(matured, ["2020-01-21", "2020-01-28"])
+        self.assertEqual(counts["2020-01-21"], 1)
 
     def test_vix_parser_and_strict_lagged_target_alignment(self):
         body = b"DATE,OPEN,HIGH,LOW,CLOSE\n01/07/2020,20,21,19,20\n01/08/2020,20,21,19,20\n01/09/2020,20,21,19,20\n01/10/2020,20,21,19,20\n01/13/2020,20,21,19,20\n01/14/2020,20,21,19,20\n01/15/2020,20,21,19,20\n01/16/2020,20,21,19,20\n01/17/2020,20,21,19,20\n01/21/2020,20,21,19,20\n01/22/2020,20,21,19,20\n01/23/2020,20,21,19,20\n"

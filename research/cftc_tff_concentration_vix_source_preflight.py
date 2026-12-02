@@ -16,6 +16,7 @@ SPECIAL = "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpe
 VIX = "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv"
 START, END = date(2010, 7, 20), date(2024, 12, 31)
 LIMIT, MAX_BYTES, TIMEOUT = 50000, 60000000, 120
+WARMUP_WEEKS, MIN_MARKETS_PER_REPORT, MIN_TARGET_ORIGINS = 156, 10, 300
 REQUIRED = ("report_date_as_yyyy_mm_dd", "market_and_exchange_names", "cftc_contract_market_code",
             "cftc_market_code", "cftc_commodity_code", "open_interest_all", "traders_tot_all",
             "conc_gross_le_4_tdr_long", "conc_gross_le_4_tdr_short")
@@ -256,6 +257,28 @@ def exclusion(d):
             return why
     return EXCLUDED.get(s)
 
+
+def mature_report_origins(rows, warmup_weeks=WARMUP_WEEKS, min_markets=MIN_MARKETS_PER_REPORT):
+    by_market, by_date = {}, {}
+    for row in rows:
+        day = row["date"]
+        if exclusion(date.fromisoformat(day)) or row["long"] is None or row["short"] is None:
+            continue
+        by_market.setdefault(row["code"], []).append(day)
+        by_date.setdefault(day, set()).add(row["code"])
+    for code in by_market:
+        by_market[code].sort()
+    matured, counts = [], {}
+    for day in sorted(by_date):
+        eligible = sum(
+            1 for code in by_date[day]
+            if bisect.bisect_left(by_market[code], day) >= warmup_weeks
+        )
+        counts[day] = eligible
+        if eligible >= min_markets:
+            matured.append(day)
+    return matured, counts
+
 def count_targets(report_dates, vix):
     vd = [date.fromisoformat(x[0]) for x in vix]
     eligible = excluded = incomplete = 0
@@ -341,17 +364,20 @@ def run_preflight(fetcher=get, provenance=None):
     for r in panel:
         if r["long"] is not None and r["short"] is not None:
             complete.setdefault(r["date"], set()).add(r["code"])
-    dates = [d for d in complete if not exclusion(date.fromisoformat(d))]
-    breadth = [len(complete[d]) for d in dates]
-    report_dates = sorted(d for d in dates if len(complete[d]) >= 10)
+    mature_dates, mature_counts = mature_report_origins(panel)
+    mature_breadth = [mature_counts[d] for d in mature_dates]
+    report_dates = mature_dates
     result["contract_universe_audit"] = overlap
     result["feature_panel"] = {
         "report_dates_with_complete_concentration": len(complete),
-        "report_dates_after_exclusions": len(dates),
-        "report_dates_meeting_minimum_market_count": len(report_dates),
-        "median_complete_contract_markets": sorted(breadth)[len(breadth)//2] if breadth else 0,
-        "minimum_complete_contract_markets": min(breadth, default=0),
-        "maximum_complete_contract_markets": max(breadth, default=0),
+        "report_dates_after_known_exclusions": sum(1 for d in complete if not exclusion(date.fromisoformat(d))),
+        "report_dates_meeting_156_week_market_warmup_and_10_market_minimum": len(report_dates),
+        "warmup_weeks_excluding_current_observation": WARMUP_WEEKS,
+        "minimum_markets_per_report": MIN_MARKETS_PER_REPORT,
+        "median_mature_markets_per_report": sorted(mature_breadth)[len(mature_breadth)//2] if mature_breadth else 0,
+        "minimum_mature_markets_per_report": min(mature_breadth, default=0),
+        "maximum_mature_markets_per_report": max(mature_breadth, default=0),
+        "first_mature_report_date": report_dates[0] if report_dates else None,
         "unique_contract_markets": len({r["code"] for r in panel}),
     }
     result["target_alignment"] = count_targets(report_dates, vix)
@@ -368,9 +394,9 @@ def run_preflight(fetcher=get, provenance=None):
         blockers.append("top-four concentration values outside percentage scale")
     if summary["report_dates"] and len(summary["report_dates"]) < 500:
         blockers.append("fewer than 500 report dates")
-    if result["feature_panel"]["median_complete_contract_markets"] < 10:
+    if result["feature_panel"]["median_mature_markets_per_report"] < MIN_MARKETS_PER_REPORT:
         blockers.append("median eligible panel below 10 contract markets")
-    if result["target_alignment"]["eligible_origins"] < 300:
+    if result["target_alignment"]["eligible_origins"] < MIN_TARGET_ORIGINS:
         blockers.append("fewer than 300 complete post-lag VIX target origins")
     if vs["rows"] < 3000 or vs["duplicate_dates"]:
         blockers.append("VIX target coverage insufficient or contains duplicate dates")
