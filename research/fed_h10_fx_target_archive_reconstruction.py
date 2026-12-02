@@ -699,7 +699,7 @@ def run_full_archive_preflight(
 
         unexplained_overlaps = [
             item for item in overlaps
-            if item["changed_currency_count"] > 0
+            if any(code != "VEF" for code in item["changed_currency_codes"])
             and not any(
                 notice["correction_date"] == item["later_release_date"]
                 and notice["target_panel_relevance"] in {
@@ -709,18 +709,28 @@ def run_full_archive_preflight(
                 for notice in notices
             )
         ]
+        unclassified_vef_diagnostic_overlaps = [
+            item for item in overlaps
+            if item["changed_currency_codes"]
+            and set(item["changed_currency_codes"]) <= {"VEF"}
+            and not any(
+                notice["correction_date"] == item["later_release_date"]
+                and notice["target_panel_relevance"] == "EXCLUDED_VEF_DIAGNOSTIC"
+                for notice in notices
+            )
+        ]
         unexplained_shifts = [
             item for item in result["shifted_release_weeks"]
             if item["reason"] == "UNEXPLAINED_SHIFT"
         ]
         unresolved_last_updates = [
             item for item in weekly_metadata
-            if item["last_update_after_release"]
+            if not item["last_update"] or (item["last_update_after_release"]
             and not any(
                 notice["scope"] in {"DOLLAR_INDEX_ONLY", "VEF_ONLY", "DDP_ONLY"}
                 and notice["correction_date"] == item["last_update"]
                 for notice in notices
-            )
+            ))
         ]
 
         panel_hash, panel_bytes = _write_panel(Path(panel_output), first_release, common_codes)
@@ -761,7 +771,9 @@ def run_full_archive_preflight(
             "preserved_primary_corrections": preserved_primary_corrections,
             "unexplained_changed_overlaps": unexplained_overlaps,
             "pages_with_last_update_after_release": last_update_after_release,
+            "pages_missing_last_update": [item["release_date"] for item in weekly_metadata if not item["last_update"]],
             "unresolved_later_updated_pages": [item["release_date"] for item in unresolved_last_updates],
+            "unclassified_vef_diagnostic_overlaps": unclassified_vef_diagnostic_overlaps,
             "excluded_vef_notice_count": sum(n["scope"] == "VEF_ONLY" for n in notices),
             "excluded_index_notice_count": sum(n["scope"] == "DOLLAR_INDEX_ONLY" for n in notices),
             "ddp_only_notice_count": sum(n["scope"] == "DDP_ONLY" for n in notices),
