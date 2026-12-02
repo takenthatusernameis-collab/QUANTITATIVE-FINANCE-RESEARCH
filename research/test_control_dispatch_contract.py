@@ -230,7 +230,7 @@ class ControlDispatchContractTests(unittest.TestCase):
         self.assertIn('--source-sha "$SOURCE_SHA"', workflow)
         self.assertNotIn("push:", workflow)
         self.assertNotIn("schedule:", workflow)
-        self.assertIn("| " + command + " |", (ROOT / "README.md").read_text(encoding="utf-8"))
+        self.assertIn("| `" + command + "` |", (ROOT / "README.md").read_text(encoding="utf-8"))
 
 if __name__ == "__main__":
     unittest.main()

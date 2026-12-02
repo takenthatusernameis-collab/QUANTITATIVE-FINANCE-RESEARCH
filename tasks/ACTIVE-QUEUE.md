@@ -2,10 +2,6 @@
 
 Last updated: 2026-12-02
 
-# Active Queue
-
-Last updated: 2026-12-02
-
 ## Active
 
 - **Cboe implied-correlation term-structure source preflight** — candidate `QFR-2026-12-02-CBOE-IMPLIED-CORRELATION-TERM-STRUCTURE-INDUSTRY-RC-01`; LOW source-only task; cycle 1 pending; candidate remains IDEA — NOT ADMITTED.
