@@ -12,6 +12,7 @@ from research.fed_h10_fx_target_archive_reconstruction import (
     fetch_week_release_window,
     fetch_release_page,
     expected_h10_publication_date,
+    has_h10_delay_notice_for_scheduled_monday,
     required_correction_page_dates,
     classify_board_closure_notices,
     BOARD_CLOSURE_FEED_URL,
@@ -308,6 +309,29 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
             self.assertEqual(attempts[0]["page_header_release_date"], header_iso)
             self.assertEqual(nonmatching, [])
 
+    def test_delay_notice_must_match_scheduled_monday_or_preceding_day(self):
+        prior_week_notice = {
+            "scope": "PUBLISHING_DELAY",
+            "announcement_date": "2019-02-20",
+            "affected_series": ["H.10"],
+        }
+        scheduled_day_notice = {
+            "scope": "PUBLISHING_DELAY",
+            "announcement_date": "2019-02-25",
+            "affected_series": ["H.10"],
+        }
+        scheduled_monday = date(2019, 2, 25)
+        self.assertFalse(
+            has_h10_delay_notice_for_scheduled_monday(
+                scheduled_monday, [prior_week_notice]
+            )
+        )
+        self.assertTrue(
+            has_h10_delay_notice_for_scheduled_monday(
+                scheduled_monday, [scheduled_day_notice]
+            )
+        )
+
     def test_non_panel_corrections_do_not_require_separate_bilateral_pages(self):
         notices = [
             {"correction_date": "2019-02-27", "scope": "DOLLAR_INDEX_ONLY"},
@@ -402,6 +426,13 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
             self.assertAlmostEqual(float(correction_rows[1]["corrected_value"]), 1 / 0.6900, places=12)
             self.assertEqual(result["correction_reconciliation"]["correction_page_count"], 2)
             self.assertEqual(result["correction_reconciliation"]["changed_observation_count"], 2)
+            self.assertEqual(
+                [
+                    item["changed_observation_dates"]
+                    for item in result["correction_reconciliation"]["preserved_primary_corrections"]
+                ],
+                [["2019-03-04"], ["2019-03-04"]],
+            )
             self.assertEqual(result["correction_reconciliation"]["changed_currency_value_count"], 2)
             self.assertIn("2019-03-19", [item["release_date"] for item in result["special_correction_pages"]])
 

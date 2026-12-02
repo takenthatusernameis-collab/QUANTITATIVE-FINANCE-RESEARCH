@@ -296,9 +296,9 @@ def _next_business_day(day):
     return candidate
 
 
-def expected_h10_publication_date(scheduled_monday, notices=()):
-    """Infer the first scheduled H.10 publication date, not a later page-update date."""
-    closure_notice = any(
+def has_h10_delay_notice_for_scheduled_monday(scheduled_monday, notices=()):
+    """Only a closure announced on the scheduled day or its preceding day applies."""
+    return any(
         notice.get("scope") == "PUBLISHING_DELAY"
         and date.fromisoformat(notice["announcement_date"]) in {
             scheduled_monday - timedelta(days=1),
@@ -307,7 +307,13 @@ def expected_h10_publication_date(scheduled_monday, notices=()):
         and "H.10" in notice.get("affected_series", ["H.10"])
         for notice in notices
     )
-    if is_federal_holiday(scheduled_monday) or closure_notice:
+
+
+def expected_h10_publication_date(scheduled_monday, notices=()):
+    """Infer the first scheduled H.10 publication date, not a later page-update date."""
+    if is_federal_holiday(scheduled_monday) or has_h10_delay_notice_for_scheduled_monday(
+        scheduled_monday, notices
+    ):
         return _next_business_day(scheduled_monday)
     return scheduled_monday
 
@@ -464,13 +470,8 @@ def fetch_week_release_window(scheduled_monday, *, fetcher=fetch_bytes, in_scope
             page["is_weekly"] = True
             page["scheduled_monday"] = scheduled_monday.isoformat()
             page["shift_days"] = actual_shift_days
-            delay_notice = any(
-                notice["scope"] == "PUBLISHING_DELAY"
-                and date.fromisoformat(notice["announcement_date"]) in {
-                    scheduled_monday - timedelta(days=1),
-                    scheduled_monday,
-                }
-                for notice in in_scope_notices
+            delay_notice = has_h10_delay_notice_for_scheduled_monday(
+                scheduled_monday, in_scope_notices
             )
             if actual_shift_days == 0:
                 page["shift_reason"] = "ON_SCHEDULE"
@@ -853,12 +854,8 @@ def run_full_archive_preflight(
             first_page["shift_days"] = (
                 date.fromisoformat(first_page["release_date"]) - scheduled_monday
             ).days
-            delay_notice = any(
-                notice["scope"] == "PUBLISHING_DELAY"
-                and scheduled_monday - timedelta(days=7)
-                <= date.fromisoformat(notice["announcement_date"])
-                <= scheduled_monday
-                for notice in in_scope_notices
+            delay_notice = has_h10_delay_notice_for_scheduled_monday(
+                scheduled_monday, in_scope_notices
             )
             if first_page["shift_days"] == 0:
                 first_page["shift_reason"] = "ON_SCHEDULE"
@@ -955,14 +952,17 @@ def run_full_archive_preflight(
                 item for item in overlaps
                 if item["later_release_date"] == correction_date
             ]
+            changed_related = [
+                item for item in related if item["changed_currency_count"] > 0
+            ]
             changed_codes = sorted({
-                code for item in related for code in item["changed_currency_codes"]
+                code for item in changed_related for code in item["changed_currency_codes"]
             })
-            if matching_pages and related:
+            if matching_pages and changed_related:
                 preserved_primary_corrections.append({
                     "correction_date": correction_date,
                     "changed_observation_dates": sorted({
-                        item["observation_date"] for item in related
+                        item["observation_date"] for item in changed_related
                     }),
                     "changed_currency_count": len(changed_codes),
                     "changed_currency_codes": changed_codes,
