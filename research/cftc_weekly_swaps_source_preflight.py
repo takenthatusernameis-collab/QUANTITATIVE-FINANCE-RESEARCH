@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Bounded, metadata-only feasibility screen for the CFTC Weekly Swaps Report archive."""
+"""Bounded post-2018 FX ticket-panel feasibility screen for the CFTC Weekly Swaps Report archive."""
 from __future__ import annotations
-import argparse, hashlib, io, json, re, time
+import argparse, hashlib, io, json, math, re, time
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
@@ -14,15 +14,16 @@ try:
 except ImportError:  # Installed by the task-specific source-preflight workflow.
     load_workbook = None
 
-SOURCE_SCREEN_ID = "QFR-SOURCE-CFTC-WEEKLY-SWAPS-2026-11-30"
+SOURCE_SCREEN_ID = "QFR-SOURCE-CFTC-WEEKLY-SWAPS-POST2018-FX-TICKETS-2026-12-02"
 ARCHIVE_URL = "https://www.cftc.gov/MarketReports/SwapsReports/Archive/index.htm"
 DICTIONARY_URL = "https://www.cftc.gov/MarketReports/SwapsReports/DataDictionary/index.htm"
 NOTES_URL = "https://www.cftc.gov/MarketReports/SwapsReports/ExplanatoryNotes/index.htm"
+RELEASE_SCHEDULE_URL = "https://www.cftc.gov/MarketReports/SwapsReports/ReleaseSchedule/index.htm"
 USER_AGENT = "QFR-public-research/1.0 (https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH)"
 MAX_ARCHIVE_BYTES = 8_000_000
 MAX_WORKBOOK_BYTES = 25_000_000
 TIMEOUT_SECONDS = 40
-SAMPLE_TARGETS = ("2012-12-05", "2013-12-18", "2014-12-03", "2016-01-06", "2018-07-05", "2018-10-17", "2020-01-06", "2020-12-02", "2020-12-14", "2022-01-03", "2023-01-02", "2024-01-01")
+SAMPLE_TARGETS = ("2018-10-17", "2019-02-06", "2020-12-14", "2022-12-12", "2024-01-08", "2025-09-29", "2025-11-17", "2026-11-30")
 EXPECTED_TERMS = ("gross notional", "dollar volume", "ticket volume", "cleared", "uncleared", "interest rate", "credit", "fx")
 
 
@@ -184,6 +185,128 @@ def find_label_value(sheet, label):
     return None
 
 
+def numeric_cell(value):
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        number = float(value)
+        return number if math.isfinite(number) else None
+    if isinstance(value, str):
+        cleaned = value.replace(",", "").strip()
+        if not cleaned:
+            return None
+        try:
+            number = float(cleaned)
+        except ValueError:
+            return None
+        return number if math.isfinite(number) else None
+    return None
+
+
+def extract_fx_ticket_panel(sheet, reporting_period):
+    """Validate the five-week FX ticket-count panel in All Swaps worksheet 3."""
+    errors = []
+    if sheet is None:
+        return {"valid": False, "errors": ["worksheet 3 (Ticket Volume by Cleared Status) is missing"]}
+    max_rows = min(sheet.max_row or 0, 20)
+    max_columns = min(sheet.max_column or 0, 8)
+    rows = [list(row) for row in sheet.iter_rows(max_row=max_rows, max_col=max_columns, values_only=True)]
+    header_candidates = []
+    for row_index, row in enumerate(rows):
+        parsed = [(column_index, parse_date_cell(value)) for column_index, value in enumerate(row)]
+        date_cells = [(column_index, value) for column_index, value in parsed if value]
+        if len(date_cells) >= 5:
+            header_candidates.append((row_index, date_cells))
+    if not header_candidates:
+        return {"valid": False, "errors": ["five weekly date headers were not found"]}
+    header_row, date_cells = max(header_candidates, key=lambda item: len(item[1]))
+    date_cells = date_cells[-5:]
+    dates = [value for _, value in date_cells]
+    if len(dates) != 5:
+        errors.append("ticket panel does not contain exactly five weekly dates")
+    if any(value.weekday() != 4 for value in dates):
+        errors.append("ticket-panel dates must be Friday reporting-period ends")
+    if any((dates[index] - dates[index - 1]).days != 7 for index in range(1, len(dates))):
+        errors.append("ticket-panel dates must be consecutive seven-day periods")
+    reporting_period_date = parse_date_cell(reporting_period) if reporting_period else None
+    if reporting_period_date and dates and dates[-1] != reporting_period_date:
+        errors.append("latest ticket-panel date does not match the workbook Reporting Period As Of field")
+
+    fx_row = next(
+        (
+            index for index, row in enumerate(rows)
+            if row and isinstance(row[0], str) and row[0].strip().lower().startswith("total fx")
+        ),
+        None,
+    )
+    if fx_row is None:
+        return {
+            "valid": False,
+            "errors": errors + ["Total FX row is missing from worksheet 3"],
+            "header_row_1based": header_row + 1,
+            "dates": [value.isoformat() for value in dates],
+        }
+
+    def following_row(label):
+        for index in range(fx_row + 1, min(fx_row + 4, len(rows))):
+            row = rows[index]
+            if row and isinstance(row[0], str) and row[0].strip().lower().startswith(label):
+                return index
+        return None
+
+    cleared_row = following_row("cleared")
+    uncleared_row = following_row("uncleared")
+    if cleared_row is None or uncleared_row is None:
+        return {
+            "valid": False,
+            "errors": errors + ["Cleared and/or Uncleared FX rows are missing"],
+            "header_row_1based": header_row + 1,
+            "total_fx_row_1based": fx_row + 1,
+            "dates": [value.isoformat() for value in dates],
+        }
+
+    columns = [column_index for column_index, _ in date_cells]
+    total_values = [numeric_cell(rows[fx_row][column]) for column in columns]
+    cleared_values = [numeric_cell(rows[cleared_row][column]) for column in columns]
+    uncleared_values = [numeric_cell(rows[uncleared_row][column]) for column in columns]
+    if any(value is None for series in (total_values, cleared_values, uncleared_values) for value in series):
+        errors.append("one or more FX ticket-count cells are missing, non-numeric or non-finite")
+    if any(value is not None and value <= 0 for value in total_values):
+        errors.append("total FX ticket counts must be strictly positive")
+    if any(value is not None and value < 0 for series in (cleared_values, uncleared_values) for value in series):
+        errors.append("cleared and uncleared FX ticket counts must be non-negative")
+
+    identity_errors = []
+    if all(value is not None for series in (total_values, cleared_values, uncleared_values) for value in series):
+        identity_errors = [
+            abs(total - cleared - uncleared)
+            for total, cleared, uncleared in zip(total_values, cleared_values, uncleared_values)
+        ]
+        if max(identity_errors, default=0) > 1:
+            errors.append("cleared plus uncleared ticket counts do not reconcile to Total FX within one ticket")
+    max_identity_error = max(identity_errors, default=None)
+    shares = [
+        uncleared / total if total and uncleared is not None else None
+        for total, uncleared in zip(total_values, uncleared_values)
+    ]
+    return {
+        "valid": not errors,
+        "errors": errors,
+        "sheet": str(sheet.title),
+        "header_row_1based": header_row + 1,
+        "total_fx_row_1based": fx_row + 1,
+        "cleared_fx_row_1based": cleared_row + 1,
+        "uncleared_fx_row_1based": uncleared_row + 1,
+        "dates": [value.isoformat() for value in dates],
+        "total_fx_ticket_count": total_values,
+        "cleared_fx_ticket_count": cleared_values,
+        "uncleared_fx_ticket_count": uncleared_values,
+        "uncleared_share": shares,
+        "max_cleared_plus_uncleared_error": max_identity_error,
+        "latest_period_matches_reporting_period": bool(reporting_period_date and dates and dates[-1] == reporting_period_date),
+    }
+
+
 def summarize_workbook(raw, publication_date, url):
     if not raw.startswith(b"PK"):
         raise ValueError(f"download is not an XLSX/ZIP payload for {publication_date}")
@@ -223,6 +346,8 @@ def summarize_workbook(raw, publication_date, url):
     toc = next((sheet for sheet in workbook.worksheets if sheet.title.lower() == "table of contents"), None)
     release_date = find_label_value(toc, "release date") if toc else None
     reporting_period = find_label_value(toc, "reporting period as of") if toc else None
+    ticket_sheet = next((sheet for sheet in workbook.worksheets if str(sheet.title).strip() == "3"), None)
+    fx_ticket_panel = extract_fx_ticket_panel(ticket_sheet, reporting_period)
     workbook.close()
     all_text = " ".join(text_parts).lower()
     terms_found = [term for term in EXPECTED_TERMS if term in all_text]
@@ -253,12 +378,14 @@ def summarize_workbook(raw, publication_date, url):
         "sheet_count": len(sheet_summaries), "sheets": sheet_summaries,
         "expected_terms_found": terms_found,
         "expected_terms_missing": [term for term in EXPECTED_TERMS if term not in terms_found],
+        "fx_ticket_panel": fx_ticket_panel,
         "workbook_date_cells": {
             "count": len(date_values),
             "minimum": min(date_values) if date_values else None,
             "maximum": max(date_values) if date_values else None,
         },
     }
+
 
 def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
     now = retrieved_at or datetime.now(timezone.utc)
