@@ -129,7 +129,7 @@ class ControlDispatchContractTests(unittest.TestCase):
         self.assertIn("--full-archive", workflow)
         self.assertIn("--panel-output", workflow)
         self.assertIn("--corrections-output", workflow)
-        self.assertEqual(workflow.count("ref: " + "$" + "{{ inputs.source_sha }}"), 2)
+        self.assertEqual(workflow.count("ref: " + "$" + "{{ inputs.source_sha }}"), 1)
         self.assertIn('CHECKED_OUT_SHA="$(git rev-parse HEAD)"', workflow)
         self.assertIn('test "$CHECKED_OUT_SHA" = "$SOURCE_SHA"', workflow)
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
