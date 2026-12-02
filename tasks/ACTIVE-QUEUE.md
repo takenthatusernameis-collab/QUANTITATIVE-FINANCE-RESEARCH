@@ -1,10 +1,10 @@
 # Active Queue
 
-Last updated: 2026-12-02
+Last updated: 2026-12-02T14:42:00Z
 
 ## Active
 
-- None. The canonical queue is clear as of 2026-12-02T13:21:06Z; no bounded source/engineering task or admitted quantitative hypothesis remains active.
+- **NY Fed SOFR volume / EFFR-SOFR basis source preflight** — LOW, 2 substantive cycles, cycle 0/2; started 2026-12-02T14:34:47Z; hard source-screen and final task conclusion deadline 2026-12-04T14:34:47Z. Candidate remains IDEA — NOT ADMITTED; no model/backtest. See [task](NYFED-SOFR-VOLUME-BASIS-SOURCE-PREFLIGHT.md).
 
 ## Recently closed
 
