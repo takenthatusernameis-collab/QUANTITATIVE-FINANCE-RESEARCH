@@ -231,5 +231,28 @@ class ControlDispatchContractTests(unittest.TestCase):
         self.assertNotIn(command, readme)
         self.assertIn("Cboe implied-correlation term-structure source screen closed", readme)
 
+
+    def test_finra_short_volume_command_is_exact_sha_allowlisted_and_idempotent(self):
+        command = "/qfr-preflight-finra-short-volume-source"
+        workflow_id = "finra-short-volume-source-preflight.yml"
+        self.assertIn(f"github.event.comment.body == '{command}'", self.text)
+        self.assertIn(f"{command})", self.text)
+        self.assertIn(f'workflow_id="{workflow_id}"', self.text)
+        self.assertIn("Equivalent FINRA short-volume source preflight already exists", self.text)
+        branch = workflow_branch(self.text, workflow_id)
+        self.assertIn("source_comment_id:$comment_id", branch)
+        self.assertIn("source_control_pr:$control_pr", branch)
+        self.assertIn("source_actor:$actor", branch)
+        self.assertIn("source_sha:$source_sha", branch)
+        workflow = (ROOT / ".github" / "workflows" / workflow_id).read_text(encoding="utf-8")
+        self.assertIn("run-name: FINRA short-volume source preflight / " + "$" + "{{ inputs.source_sha }}", workflow)
+        self.assertEqual(workflow.count("ref: " + "$" + "{{ inputs.source_sha }}"), 2)
+        self.assertIn('test "$SOURCE_SHA" = "$GITHUB_SHA"', workflow)
+        self.assertIn('test "$(git rev-parse HEAD)" = "$SOURCE_SHA"', workflow)
+        self.assertIn("cancel-in-progress: false", workflow)
+        self.assertIn("contents: read", workflow)
+        self.assertNotIn("push:", workflow)
+        self.assertNotIn("schedule:", workflow)
+
 if __name__ == "__main__":
     unittest.main()
