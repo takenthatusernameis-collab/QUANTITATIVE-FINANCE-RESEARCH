@@ -15,6 +15,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timedelta
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urljoin
 
 from research.fed_h10_fx_target_source_preflight import (
     ANNOUNCEMENTS_URL,
@@ -27,6 +28,7 @@ from research.fed_h10_fx_target_source_preflight import (
 
 SOURCE_SCREEN_ID = "QFR-SOURCE-FED-H10-FX-TARGET-PANEL-2026-12-02"
 MONTHLY_CALENDAR_BASE = "https://www.federalreserve.gov/newsevents/"
+CALENDAR_ARCHIVE_INDEX_URL = MONTHLY_CALENDAR_BASE + "calendar-archive.htm"
 START_MONDAY = date(2018, 11, 26)
 END_MONDAY = date(2026, 11, 30)
 MAX_WEEKS = 500
@@ -177,6 +179,49 @@ def iter_calendar_months(start, end):
             current = date(current.year + 1, 1, 1)
         else:
             current = date(current.year, current.month + 1, 1)
+
+
+def parse_calendar_archive_index(raw):
+    """Map archived month labels to the exact official Federal Reserve calendar URLs."""
+    html_text = raw.decode("utf-8", errors="replace")
+    mapping = {}
+    anchor_pattern = re.compile(
+        r"<a\b[^>]*href\s*=\s*['\"]([^'\"]+)['\"][^>]*>(.*?)</a>",
+        flags=re.IGNORECASE | re.DOTALL,
+    )
+    for href, label_html in anchor_pattern.findall(html_text):
+        label = clean_text(re.sub(r"<[^>]+>", " ", label_html))
+        match = re.fullmatch(
+            r"(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})",
+            label,
+            flags=re.IGNORECASE,
+        )
+        if not match:
+            continue
+        month_name, year_text = match.groups()
+        month = list(calendar.month_name).index(month_name.title())
+        key = (int(year_text), month)
+        resolved_url = urljoin(CALENDAR_ARCHIVE_INDEX_URL, html.unescape(href))
+        if key in mapping and mapping[key] != resolved_url:
+            raise ValueError(f"Federal Reserve calendar archive has conflicting URLs for {key[0]}-{key[1]:02d}")
+        mapping[key] = resolved_url
+    if not mapping:
+        raise ValueError("official Federal Reserve calendar archive index yielded no month links")
+    return mapping
+
+
+def calendar_url_candidates(year, month):
+    """Return bounded direct-name fallbacks after consulting the official archive index."""
+    current = date(year, month, 1)
+    following = date(year + 1, 1, 1) if month == 12 else date(year, month + 1, 1)
+    candidates = []
+    for item in (current, following):
+        name = calendar.month_name[item.month]
+        for spelling in (name.lower(), name):
+            url = f"{MONTHLY_CALENDAR_BASE}{item.year}-{spelling}.htm"
+            if url not in candidates:
+                candidates.append(url)
+    return candidates
 
 
 def parse_monthly_h10_calendar(raw, year, month):
@@ -623,24 +668,55 @@ def run_full_archive_preflight(
         first_observation_date = min(expected_observation_dates)
         last_observation_date = max(expected_observation_dates)
 
+        index_status, index_raw, index_final = _fetch_url_with_bounded_retry(
+            CALENDAR_ARCHIVE_INDEX_URL, fetcher
+        )
+        if index_status != 200:
+            raise RuntimeError(f"official Federal Reserve calendar archive index returned HTTP {index_status}")
+        archive_url_map = parse_calendar_archive_index(index_raw)
+        result["release_calendar_index"] = {
+            "url": CALENDAR_ARCHIVE_INDEX_URL,
+            "final_url": index_final,
+            "page_sha256": hashlib.sha256(index_raw).hexdigest(),
+            "mapped_month_count": len(archive_url_map),
+            "mapped_months": [f"{year}-{month:02d}" for year, month in sorted(archive_url_map)],
+        }
+
         calendar_months = list(iter_calendar_months(start_monday, release_date_lookahead_end))
 
         def fetch_calendar_month(item):
             year, month = item
-            url = f"{MONTHLY_CALENDAR_BASE}{year}-{calendar.month_name[month].lower()}.htm"
-            status, raw, final_url = _fetch_url_with_bounded_retry(url, fetcher)
-            if status != 200:
-                raise RuntimeError(f"official Federal Reserve monthly calendar returned HTTP {status} for {year}-{month:02d}")
-            release_dates = parse_monthly_h10_calendar(raw, year, month)
-            return {
-                "year": year,
-                "month": month,
-                "url": url,
-                "final_url": final_url,
-                "page_sha256": hashlib.sha256(raw).hexdigest(),
-                "h10_release_dates": [item.isoformat() for item in release_dates],
-            }
+            candidate_urls = []
+            indexed_url = archive_url_map.get((year, month))
+            if indexed_url:
+                candidate_urls.append(indexed_url)
+            candidate_urls.extend(calendar_url_candidates(year, month))
+            errors = []
+            for url in dict.fromkeys(candidate_urls):
+                status, raw, final_url = _fetch_url_with_bounded_retry(url, fetcher)
+                if status != 200:
+                    errors.append(f"{url}: HTTP {status}")
+                    continue
+                try:
+                    release_dates = parse_monthly_h10_calendar(raw, year, month)
+                except ValueError as exc:
+                    errors.append(f"{url}: {exc}")
+                    continue
+                return {
+                    "year": year,
+                    "month": month,
+                    "url": url,
+                    "final_url": final_url,
+                    "resolved_from_archive_index": bool(indexed_url and url == indexed_url),
+                    "page_sha256": hashlib.sha256(raw).hexdigest(),
+                    "h10_release_dates": [item.isoformat() for item in release_dates],
+                }
+            raise RuntimeError(
+                f"could not resolve official Federal Reserve calendar for {year}-{month:02d}: "
+                + "; ".join(errors)
+            )
 
+        calendar_pages = []
         calendar_pages = []
         with ThreadPoolExecutor(max_workers=max_workers) as pool:
             futures = {
@@ -658,10 +734,11 @@ def run_full_archive_preflight(
         })
         if not archive_release_dates:
             raise RuntimeError("official monthly Federal Reserve calendars contain no H.10 release dates in the requested archive range")
-        calendar_digest_payload = json.dumps(calendar_pages, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        calendar_digest_payload = json.dumps({"index_sha256": result["release_calendar_index"]["page_sha256"], "pages": calendar_pages}, sort_keys=True, separators=(",", ":")).encode("utf-8")
         result["release_calendar"] = {
             "source": "FEDERAL_RESERVE_BOARD_MONTHLY_NEWEVENTS_CALENDARS",
             "url_base": MONTHLY_CALENDAR_BASE,
+            "archive_index": result["release_calendar_index"],
             "page_count": len(calendar_pages),
             "expected_page_count": len(calendar_months),
             "pages": calendar_pages,
