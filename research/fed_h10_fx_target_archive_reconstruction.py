@@ -507,6 +507,12 @@ def run_full_archive_preflight(
             raise RuntimeError(f"official H.10 announcements feed HTTP {feed_status}")
         entries = parse_announcement_entries(feed_raw)
         notices = classify_h10_notices(entries)
+        scope_start = start_monday
+        scope_end = end_monday + timedelta(days=7)
+        for notice in notices:
+            correction_day = date.fromisoformat(notice["correction_date"])
+            notice["in_archive_scope"] = scope_start <= correction_day <= scope_end
+        in_scope_notices = [notice for notice in notices if notice["in_archive_scope"]]
         result["correction_notices"] = notices
         result["announcements_feed"] = {
             "url": ANNOUNCEMENTS_URL,
@@ -527,9 +533,12 @@ def run_full_archive_preflight(
         found = [item for item in weekly_pages if item["release_date"] is not None]
         announced_or_known_correction_dates = {
             notice["correction_date"]
-            for notice in notices
+            for notice in in_scope_notices
             if notice["scope"] != "PUBLISHING_DELAY"
-        } | set(SPECIAL_CORRECTION_CANDIDATES)
+        } | {
+            candidate for candidate in SPECIAL_CORRECTION_CANDIDATES
+            if scope_start <= date.fromisoformat(candidate) <= scope_end
+        }
         unclassified_off_schedule_pages = [
             {
                 "scheduled_monday": item["scheduled_monday"],
@@ -569,13 +578,16 @@ def run_full_archive_preflight(
 
         correction_dates = sorted({
             notice["correction_date"]
-            for notice in notices
+            for notice in in_scope_notices
             if notice["target_panel_relevance"] in {
                 "PRIMARY_PANEL_RELEVANT",
                 "EXCLUDED_VEF_DIAGNOSTIC",
                 "UNRESOLVED_PRIMARY_PANEL",
             }
-        } | set(SPECIAL_CORRECTION_CANDIDATES))
+        } | {
+            candidate for candidate in SPECIAL_CORRECTION_CANDIDATES
+            if scope_start <= date.fromisoformat(candidate) <= scope_end
+        })
         special_pages = []
         for date_text in correction_dates:
             if date_text in weekly_release_dates:
@@ -703,11 +715,11 @@ def run_full_archive_preflight(
             if page["last_update_after_release"]
         ]
         unresolved_notices = [
-            notice for notice in notices
+            notice for notice in in_scope_notices
             if notice["target_panel_relevance"] == "UNRESOLVED_PRIMARY_PANEL"
         ]
         relevant_notices = [
-            notice for notice in notices
+            notice for notice in in_scope_notices
             if notice["target_panel_relevance"] == "PRIMARY_PANEL_RELEVANT"
         ]
         preserved_primary_corrections = []
@@ -742,7 +754,7 @@ def run_full_archive_preflight(
                     "PRIMARY_PANEL_RELEVANT", "EXCLUDED_VEF_DIAGNOSTIC",
                     "UNRESOLVED_PRIMARY_PANEL",
                 }
-                for notice in notices
+                for notice in in_scope_notices
             )
         ]
         unclassified_vef_diagnostic_overlaps = [
@@ -752,7 +764,7 @@ def run_full_archive_preflight(
             and not any(
                 notice["correction_date"] == item["later_release_date"]
                 and notice["target_panel_relevance"] == "EXCLUDED_VEF_DIAGNOSTIC"
-                for notice in notices
+                for notice in in_scope_notices
             )
         ]
         unexplained_shifts = [
@@ -765,7 +777,7 @@ def run_full_archive_preflight(
             and not any(
                 notice["scope"] in {"DOLLAR_INDEX_ONLY", "VEF_ONLY", "DDP_ONLY"}
                 and notice["correction_date"] == item["last_update"]
-                for notice in notices
+                for notice in in_scope_notices
             ))
         ]
 
@@ -801,7 +813,8 @@ def run_full_archive_preflight(
             else "PRESERVED_WITH_SEPARATE_CORRECTION_PAGES"
         )
         result["correction_reconciliation"] = {
-            "h10_correction_notice_count": len(notices),
+            "h10_correction_or_delay_notice_count": len(notices),
+            "in_archive_scope_notice_count": len(in_scope_notices),
             "primary_panel_relevant_notice_count": len(relevant_notices),
             "unresolved_primary_panel_notice_count": len(unresolved_notices),
             "preserved_primary_corrections": preserved_primary_corrections,
