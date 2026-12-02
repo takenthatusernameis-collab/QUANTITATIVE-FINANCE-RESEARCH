@@ -5,6 +5,7 @@ from datetime import date, timedelta
 
 from research.nyfed_sofr_volume_basis_source_preflight import (
     build_url,
+    calendar_review,
     construct_forecast_origins,
     parse_rate_rows,
     run_preflight,
@@ -82,6 +83,22 @@ class NYFedSOFRVolumeBasisTests(unittest.TestCase):
         ]}
         with self.assertRaisesRegex(ValueError, "non-finite"):
             parse_rate_rows(payload, "EFFR", need_volume=False)
+
+    def test_calendar_review_reports_effr_only_dates(self):
+        dates = business_dates(date(2026, 1, 5), 10)
+        effr_dates = dates
+        sofr_dates = [day for day in dates if day != dates[4]]
+        review = calendar_review(sofr_dates, effr_dates)
+        self.assertEqual(review["effr_only_dates"], [dates[4].isoformat()])
+        self.assertEqual(review["sofr_only_dates"], [])
+        self.assertTrue(review["no_gap_over_four_calendar_days"])
+
+    def test_calendar_review_detects_unexplained_long_gap(self):
+        dates = business_dates(date(2026, 1, 5), 20)
+        keep = [day for i, day in enumerate(dates) if not 5 <= i <= 10]
+        review = calendar_review(keep, keep)
+        self.assertFalse(review["no_gap_over_four_calendar_days"])
+        self.assertGreater(review["sofr_max_gap_calendar_days"], 4)
 
     def test_constructs_at_least_300_nonoverlapping_origins(self):
         sofr_payload, effr_payload = payloads()
