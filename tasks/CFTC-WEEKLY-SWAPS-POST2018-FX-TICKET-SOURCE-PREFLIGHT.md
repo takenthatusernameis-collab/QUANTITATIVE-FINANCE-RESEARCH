@@ -2,7 +2,8 @@
 
 - **Source task ID:** QFR-SOURCE-CFTC-WEEKLY-SWAPS-POST2018-FX-TICKETS-2026-12-02
 - **Candidate hypothesis ID:** QFR-2026-12-02-CFTC-SWAPS-FX-TICKET-INTENSITY-FX-RV-01
-- **Status:** ACTIVE — source preflight only; source NOT ACCEPTED; candidate IDEA / NOT ADMITTED.
+- **Status:** CLOSED — PROVISIONAL SOURCE FEASIBILITY; SOURCE NOT ACCEPTED FOR MODEL USE; candidate IDEA / NOT ADMITTED.
+- **Substantive cycles consumed:** 2/2.
 - **Start (UTC):** 2026-12-02T01:53:11Z
 - **Difficulty:** LOW
 - **Maximum substantive cycles:** 2
@@ -48,3 +49,21 @@ Adjacent literature exists on trading volume and FX volatility. This candidate's
 - The 2025 publication interruption and catch-up period must not be silently treated as a normal weekly release cadence.
 - If the parser, source or availability rule fails, implement a materially different replacement in the same session or close the source task. Do not retry the same route unchanged.
 - The December 2 daily empirical minimum was already met by CFTC TFF backtest #46780148747. This source preflight does not count as a backtest.
+
+
+## Final disposition — 2026-12-02
+
+**Disposition: PROVISIONAL SOURCE FEASIBILITY — NOT ACCEPTED FOR MODEL USE.** Both bounded substantive cycles are complete. The exact-SHA source preflight [run #46794998178](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46794998178) completed successfully against source commit 3fbc196943073b65f95b0cfdc1bcc846899042f4. Its durable manifest is [preflight.json](../reports/generated/cftc-weekly-swaps-source-preflight/46794998178/preflight.json).
+
+- The official archive contained 678 report files, including 416 report labels from 2018-10-17 onward. The latest archive label was 2026-11-30, two days old at execution. The archive-page SHA-256 was 1612d8ad46d29683429e0aaeb5cdf524f7c5007dee70c12668530a73459547d9.
+- Seven representative acceptance workbooks passed the five-week All Swaps FX ticket-panel checks: five consecutive Friday dates, finite non-negative counts, positive Total FX, cleared-plus-uncleared reconciliation within one ticket, Release Date/archive-label agreement, and Reporting Period As Of agreement with the documented schedule. Maximum absolute clearing-identity difference was one ticket.
+- In the contiguous 2018 transition sequence, the 2018-10-17 report had no Total FX row in worksheet 3; subsequent early panels contained missing FX cells. The first complete five-week FX ticket panel in the sampled transition sequence was published 2018-11-21 and covered 2018-10-12 through 2018-11-09.
+- The archive's only post-2018 gap exceeding 14 days was 42 days, from 2018-12-26 to 2019-02-06, matching the documented appropriations interruption. The first complete sampled five-week panel after the interruption was in the 2019-03-06 report, covering 2019-01-25 through 2019-02-22.
+- Eight 2025 catch-up archive labels, 2025-10-06 through 2025-11-24, were identified and excluded from standard acceptance samples. Diagnostic reports from 2025-11-17 through 2025-12-29 had structurally valid ticket panels, and the 2026-01-05 standard sample covered five reporting weeks from 2025-11-21 through 2025-12-19. These observations do not establish exact first-publication timestamps for the catch-up vintages.
+- The manifest reports execution_status=COMPLETED, source_evidence_tier=SAMPLE_ONLY, source_acceptance=NOT_ACCEPTED, and errors=[]. This is a successful bounded source screen, not source acceptance.
+
+**Why the source remains NOT ACCEPTED:** the archive-wide first-appearance/revision policy has not been reconstructed across all overlapping archived report vintages, the 2025 catch-up first-publication chronology remains unresolved, and no independent broad FX spot target panel has been accepted. The report's approximately 2.5-week information lag is also a material feature-availability constraint. Sample-level workbook validity does not establish a point-in-time historical feature panel.
+
+No model, backtest, strategy, PnL or trading decision was authorized or performed. The candidate remains IDEA / NOT ADMITTED. The daily empirical minimum was already met separately by CFTC TFF backtest [#46780148747](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46780148747).
+
+No timebox extension is authorized. Any further first-vintage reconstruction or independent FX target-source investigation must be separately scoped and admitted; do not promote this candidate until both information source and target panel are independently accepted.

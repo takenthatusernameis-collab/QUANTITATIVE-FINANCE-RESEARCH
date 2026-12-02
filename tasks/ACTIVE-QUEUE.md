@@ -1,6 +1,6 @@
 # Active source and research task queue
 
-Last updated: 2026-12-02T01:53:11Z
+Last updated: 2026-12-02T02:27:00Z
 
 
 
@@ -8,12 +8,13 @@ Last updated: 2026-12-02T01:53:11Z
 
 | Task | Status | Timebox / next action |
 |---|---|---|
-| [CFTC Weekly Swaps post-2018 FX ticket-panel source preflight](CFTC-WEEKLY-SWAPS-POST2018-FX-TICKET-SOURCE-PREFLIGHT.md) | ACTIVE — SOURCE PREFLIGHT PENDING | LOW source-only task; start 2026-12-02T01:53:11Z; 2 substantive cycles; implementation and final-conclusion deadline 2026-12-04T01:53:11Z. Run exact-SHA post-2018 panel preflight through authorized control PR #15 command `/qfr-preflight-cftc-weekly-swaps-source`; independently review archive gaps, 2025 catch-up exclusions, panel reconciliation and first-vintage limitations. No model/backtest until source and FX target panel are separately accepted. |
+| — | No active source or research task admitted at this checkpoint. | The December 2 empirical minimum is already satisfied; preserve the next research cycle for a materially different, evidence-backed objective. |
 
 ## Recently closed
 
 | Task | Status | Evidence |
 |---|---|---|
+| [CFTC Weekly Swaps post-2018 FX ticket-panel source preflight](CFTC-WEEKLY-SWAPS-POST2018-FX-TICKET-SOURCE-PREFLIGHT.md) | CLOSED — PROVISIONAL SOURCE FEASIBILITY; SOURCE NOT ACCEPTED FOR MODEL USE; candidate IDEA / NOT ADMITTED after 2/2 cycles | [Exact-SHA run #46794998178](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46794998178); [manifest](../reports/generated/cftc-weekly-swaps-source-preflight/46794998178/preflight.json); [closure record](../research/CLOSED-QFR-2026-12-02-CFTC-SWAPS-FX-TICKET-INTENSITY-FX-RV-01.md); [session report](../reports/sessions/2026-12-02/2026-12-02T022637Z_session-cftc-weekly-swaps-fx-source-preflight.md); [admission CI #46794933128](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46794933128). Seven representative samples passed; first-vintage and independent FX target acceptance remain unresolved. No model/backtest. |
 | [CFTC TFF concentration breadth -> VIX realized variance](CFTC-TFF-TOP4-BREADTH-VIX-RV.md) | CLOSED — REJECTED under frozen forecasting specification; source PROVISIONAL_ACCEPTED | [Backtest #46780148747](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46780148747); [result](../reports/generated/cftc-tff-top4-breadth-vix-rv/46780148747/result.json); [independent audit](../reports/generated/cftc-tff-top4-breadth-vix-rv/46780148747/independent_audit.json); [closure record](../research/CLOSED-QFR-2026-12-02-CFTC-TFF-TOP4-BREADTH-VIX-RV-01.md); [session report](../reports/sessions/2026-12-02/2026-12-02T003701Z_session-cftc-tff-breadth-vix-rv-final-disposition.md) |
 | [CFTC TFF top-four concentration / VIX source preflight](CFTC-TFF-CONCENTRATION-VIX-SOURCE-PREFLIGHT.md) | CLOSED — PROVISIONAL_ACCEPTED; separate forecast hypothesis admitted | Final corrected exact-SHA run [#46777107042](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46777107042); [manifest](../reports/generated/cftc-tff-concentration-vix-source-preflight/46777107042/preflight.json); [admission report](../reports/sessions/2026-12-02/2026-12-02T002741Z_session-cftc-tff-source-acceptance-and-hypothesis-admission.md) |
 | [CFTC Cleared Margin Reports source preflight](CFTC-CLEARED-MARGIN-SOURCE-PREFLIGHT.md) | CLOSED — INCONCLUSIVE/INFEASIBLE after 2/2 cycles; source NOT_ACCEPTED; no performance conclusion | [Exact-SHA run #46744664725](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46744664725); [final manifest](../reports/generated/cftc-cleared-margin-source-preflight/46744664725/preflight.json); [final session report](../reports/sessions/2026-12-01/2026-12-01T210405Z_session-cftc-cleared-margin-final-disposition.md); [post-closure CI #46745438119](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46745438119) |
@@ -25,4 +26,4 @@ Last updated: 2026-12-02T01:53:11Z
 
 A closed source-feasibility result is not a performance rejection. A rejected forecasting specification is not a strategy ranking. Preserve all evidence; do not silently reopen, extend, retune or repeat an unchanged route. Any materially changed target or information set requires a new hypothesis identity, preregistration and timebox, and must not reuse inspected confirmation data.
 
-The December 2 UTC daily empirical minimum is already satisfied by [CFTC TFF top-four breadth / VIX backtest #46780148747](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46780148747). The new CFTC Weekly Swaps task is source-only and does not count as another backtest. The four earlier generic archive preflight runs are preserved as historical evidence; the post-2018 FX ticket-panel parser is a materially different source design, not an unchanged retry.
+The December 2 UTC daily empirical minimum is already satisfied by [CFTC TFF top-four breadth / VIX backtest #46780148747](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46780148747). The CFTC Weekly Swaps source task closed at PROVISIONAL SOURCE FEASIBILITY / NOT ACCEPTED FOR MODEL USE and does not count as another backtest. The four earlier generic archive preflight runs remain preserved as historical evidence; the post-2018 FX ticket-panel parser is a materially different source design, not an unchanged retry. No FX forecasting hypothesis is admitted until full first-vintage evidence and an independent FX target panel are accepted.

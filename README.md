@@ -429,3 +429,20 @@ A separate registry-integrity defect was also corrected: the completed CFTC TFF 
 
 See the [source-only task](tasks/CFTC-WEEKLY-SWAPS-POST2018-FX-TICKET-SOURCE-PREFLIGHT.md), [active queue](tasks/ACTIVE-QUEUE.md), [hypothesis registry](research/HYPOTHESIS-REGISTRY.md) and [source preflight code](research/cftc_weekly_swaps_source_preflight.py).
 
+
+
+### Final source-preflight disposition — 2026-12-02
+
+The exact-SHA source preflight [run #46794998178](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46794998178) completed successfully against source commit 3fbc196943073b65f95b0cfdc1bcc846899042f4. The durable metadata manifest is [preflight.json](reports/generated/cftc-weekly-swaps-source-preflight/46794998178/preflight.json).
+
+**Final disposition: PROVISIONAL SOURCE FEASIBILITY — SOURCE NOT ACCEPTED FOR MODEL USE.** The manifest records execution_status=COMPLETED, source_evidence_tier=SAMPLE_ONLY, source_acceptance=NOT_ACCEPTED and no execution errors.
+
+- The official archive contained 678 report files, including 416 report labels from 2018-10-17 onward; the latest label was 2026-11-30. Seven representative acceptance workbooks passed all five-week FX ticket-panel, date, reporting-period and clearing-identity checks. The maximum absolute cleared-plus-uncleared reconciliation difference was one ticket.
+- The first complete five-week FX ticket panel in the contiguous 2018 transition sample was in the 2018-11-21 report, covering 2018-10-12 through 2018-11-09. The 2018-10-17 report itself lacked a Total FX row in worksheet 3; earlier transition panels contained missing FX cells.
+- The only post-2018 archive gap over 14 days was 42 days from 2018-12-26 to 2019-02-06, matching the documented appropriations interruption. The first complete sampled post-shutdown panel was in the 2019-03-06 report, covering 2019-01-25 through 2019-02-22.
+- Eight 2025 catch-up archive labels from 2025-10-06 through 2025-11-24 were identified and excluded from standard acceptance samples. Diagnostic workbooks through 2025-12-29 had structurally valid panels, but their existence does not establish the exact first-publication chronology of the catch-up vintages. The 2026-01-05 standard sample covers five reporting weeks from 2025-11-21 through 2025-12-19.
+- No unexplained post-2018 archive gap was found. The archive-wide first-appearance/revision policy has not been reconstructed across all overlapping reports, and no independent broad FX spot target panel has been accepted.
+
+The source-only task consumed its two bounded cycles and is closed. The candidate remains IDEA / NOT ADMITTED. No model, backtest, PnL or trading decision was performed; the December 2 daily empirical minimum was already satisfied independently by [CFTC TFF backtest #46780148747](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46780148747).
+
+See the [closed task](tasks/CFTC-WEEKLY-SWAPS-POST2018-FX-TICKET-SOURCE-PREFLIGHT.md), [closure record](research/CLOSED-QFR-2026-12-02-CFTC-SWAPS-FX-TICKET-INTENSITY-FX-RV-01.md), [updated active queue](tasks/ACTIVE-QUEUE.md), [hypothesis registry](research/HYPOTHESIS-REGISTRY.md) and [timestamped session report](reports/sessions/2026-12-02/2026-12-02T022637Z_session-cftc-weekly-swaps-fx-source-preflight.md).
