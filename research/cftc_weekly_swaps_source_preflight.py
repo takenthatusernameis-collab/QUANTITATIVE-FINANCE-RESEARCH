@@ -393,79 +393,148 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
         "source_screen_id": SOURCE_SCREEN_ID,
         "retrieved_at_utc": now.astimezone(timezone.utc).isoformat(timespec="seconds"),
         "provenance": provenance or {},
-        "execution_status": "COMPLETED", "source_acceptance": "NOT_ACCEPTED",
+        "execution_status": "COMPLETED",
+        "source_acceptance": "NOT_ACCEPTED",
+        "source_evidence_tier": "UNKNOWN",
         "archive_url": ARCHIVE_URL,
-        "documentation_urls": {"data_dictionary": DICTIONARY_URL, "explanatory_notes": NOTES_URL},
+        "documentation_urls": {
+            "data_dictionary": DICTIONARY_URL,
+            "explanatory_notes": NOTES_URL,
+            "release_schedule": RELEASE_SCHEDULE_URL,
+        },
         "source_semantics": {
-            "publication_schedule": "The current schedule is Monday 15:30 America/New_York. The official archive shows historical Wednesday publications through 2020-12-02 and Monday publications from 2020-12-14; one-day holiday delays are possible.",
+            "publication_schedule": "The official schedule states Monday 15:30 America/New_York, with one-day federal-holiday delays. Historical releases were Wednesday through 2020-12-02 and Monday from 2020-12-14.",
             "reporting_period": "Historical nominal Wednesday releases use the Friday 12 days before publication; current nominal Monday releases use the Friday 17 days before publication. A one-day holiday delay retains the nominal schedule date.",
+            "fx_scope": "Use only current-report publications dated 2018-10-17 or later, when the CFTC says FX was first included. Exclude the 2012 proposed version and all pre-FX-coverage observations.",
+            "ticket_volume_panel": "The official archive says All Swaps reports contain the most recent five weeks; detailed asset-class reports contain one week. Worksheet 3 is the five-week Transaction Ticket Volume by Cleared Status panel.",
+            "ticket_count_semantics": "The FX ticket count covers market-facing new trades across FX products; cleared trades count one of the two post-clearing swaps. Compressions, terminations, amendments and novations are excluded.",
+            "availability_policy": "For any later forecast, use the first full market-session close after the actual publication date; never use the publication-day close.",
             "gross_notional": "Market-facing active swaps outstanding at the end of the reporting period.",
             "transaction_volume": "New market-facing trade events reported during the one-week reporting period.",
             "cleared_counting": "Cleared transactions count one of the two post-clearing swaps.",
             "participant_types": "Registered swap dealers/major swap participants versus Others; the current registration list is used and prior editions are not retroactively updated for new registrations.",
             "coverage": "Data from currently active CFTC-registered SDRs; coverage can change as SDR participation changes.",
-            "archive_versions": "The archive includes proposed and current report versions. CFTC says the proposed version began in 2012 using voluntary submissions and external sources rather than SDR data; SDR reporting began on 2013-01-01 and was incorporated into current reports in phases. Do not concatenate versions without an explicit, verified boundary.",
+            "archive_versions": "The archive includes a 2012 proposed version using voluntary submissions and external sources rather than SDR data; exclude it. Current SDR reporting began in 2013 and FX was added in 2018.",
         },
-        "archive": {}, "documentation": {}, "sample_reports": [],
+        "archive": {},
+        "documentation": {},
+        "sample_reports": [],
         "limitations": [
-            "The 2.5-week reporting-period lag makes the signal materially stale at publication; any hypothesis must use publication date as the information time and forecast only after publication.",
+            "The 2.5-week reporting-period lag makes the signal materially stale at publication; any hypothesis must use actual publication date as information time and forecast only after a full subsequent market session.",
             "The archive stores previous publication files, but the source's full revision/immutability policy has not been independently established.",
-            "Historical methodology breaks require regime-aware feature construction: 2015-10-28 asset-class coverage changes; 2018-06-27 interest-rate-swap tenor methodology change; 2018-10-17 FX swaps added.",
-            "The archive includes proposed and current report versions; the proposed version used voluntary submissions and external sources rather than SDR data, so the full archive is not one homogeneous series.",
+            "Historical methodology breaks require regime-aware feature construction; this replacement begins at the 2018-10-17 FX inclusion date.",
+            "The 2018-2019 and 2025 appropriations interruptions require explicit exclusion of affected publication labels.",
+            "The 2025 catch-up period must be excluded until actual first-publication timing is reconstructed.",
+            "The archive-wide first-release/revision policy is not established; compare overlapping report vintages before model admission.",
             "The CFTC report covers market-facing swaps reported to participating SDRs, not the entire global OTC swaps market.",
-            "The workbook Release Date and Reporting Period As Of fields are captured; exact first-public timestamp is still not established for every historical release, so any future model must use a conservative availability buffer.",
-            "The archive's publication-date filenames are compared with the workbook Release Date field; holiday and emergency release exceptions remain subject to a separate availability audit.",
+            "The workbook Release Date and Reporting Period As Of fields are captured; exact first-public timestamp is still not established for every historical release.",
             "No target-market data, model, backtest, or trading strategy is evaluated by this source-only screen.",
         ],
-        "acceptance_checks": {}, "errors": [],
+        "acceptance_checks": {},
+        "errors": [],
     }
     try:
         status, archive_raw, final_url, headers = fetcher(ARCHIVE_URL, max_bytes=MAX_ARCHIVE_BYTES)
         if status != 200 or not archive_raw:
             raise RuntimeError(f"CFTC archive HTTP {status} or empty response")
-        links, link_stats = parse_archive_links(archive_raw.decode("utf-8", errors="replace"), final_url)
+        archive_text = archive_raw.decode("utf-8", errors="replace")
+        links, link_stats = parse_archive_links(archive_text, final_url)
         if len(links) < 100:
             raise RuntimeError(f"unexpectedly small archive link set: {len(links)}")
-        archive_dates = [date.fromisoformat(value) for value in links]
+        archive_dates = sorted(date.fromisoformat(value) for value in links)
         latest = archive_dates[-1]
         year_counts = Counter(value.year for value in archive_dates)
+        fx_start = date(2018, 10, 17)
+        post_fx_dates = [value for value in archive_dates if value >= fx_start]
+        post_fx_gaps = [
+            {"from_date": left.isoformat(), "to_date": right.isoformat(), "days": (right - left).days}
+            for left, right in zip(post_fx_dates, post_fx_dates[1:])
+            if (right - left).days > 14
+        ]
+        known_interruption_windows = [
+            (date(2018, 12, 22), date(2019, 1, 26)),
+            (date(2025, 10, 1), date(2025, 11, 24)),
+        ]
+        unexplained_post_fx_gaps = [
+            gap for gap in post_fx_gaps
+            if not any(
+                date.fromisoformat(gap["from_date"]) <= window_end
+                and date.fromisoformat(gap["to_date"]) >= window_start
+                for window_start, window_end in known_interruption_windows
+            )
+        ]
+        catchup_2025_labels = [
+            value.isoformat() for value in post_fx_dates
+            if date(2025, 10, 1) <= value <= date(2025, 11, 24)
+        ]
+        gap_pairs = list(zip(archive_dates, archive_dates[1:]))
+        largest_gap = max(gap_pairs, key=lambda pair: (pair[1] - pair[0]).days) if gap_pairs else None
         result["archive"] = {
-            "http_status": status, "final_url": final_url, "content_type": headers.get("content-type"),
-            "bytes": len(archive_raw), "sha256": hashlib.sha256(archive_raw).hexdigest(),
-            "first_publication_date": min(links), "latest_publication_date": max(links),
+            "http_status": status,
+            "final_url": final_url,
+            "content_type": headers.get("content-type"),
+            "bytes": len(archive_raw),
+            "sha256": hashlib.sha256(archive_raw).hexdigest(),
+            "first_publication_date": min(links),
+            "latest_publication_date": max(links),
             "latest_publication_age_days": (now.date() - latest).days,
             "report_file_count": len(links),
             "report_files_by_year": {str(key): year_counts[key] for key in sorted(year_counts)},
-            "post_2018_10_17_report_count": sum(value >= "2018-10-17" for value in links),
-            "post_2022_12_09_report_count": sum(value >= "2022-12-09" for value in links),
-            "maximum_gap_days": max(((right - left).days for left, right in zip(archive_dates, archive_dates[1:])), default=0),
+            "post_2018_10_17_report_count": len(post_fx_dates),
+            "post_2018_gap_events_over_14_days": post_fx_gaps,
+            "unexplained_post_2018_gap_events_over_14_days": unexplained_post_fx_gaps,
+            "2025_catch_up_report_date_labels_excluded": catchup_2025_labels,
+            "post_2022_12_09_report_count": sum(value >= date(2022, 12, 9) for value in archive_dates),
+            "maximum_gap_days": max(((right - left).days for left, right in gap_pairs), default=0),
             "largest_gap": (
-                {
-                    "from_date": max(zip(archive_dates, archive_dates[1:]), key=lambda pair: (pair[1] - pair[0]).days)[0].isoformat(),
-                    "to_date": max(zip(archive_dates, archive_dates[1:]), key=lambda pair: (pair[1] - pair[0]).days)[1].isoformat(),
-                    "days": max((right - left).days for left, right in zip(archive_dates, archive_dates[1:])),
-                } if len(archive_dates) > 1 else None
+                {"from_date": largest_gap[0].isoformat(), "to_date": largest_gap[1].isoformat(), "days": (largest_gap[1] - largest_gap[0]).days}
+                if largest_gap else None
             ),
+            "background_checks": {
+                "fx_inclusion_date_documented": "October 17, 2018" in archive_text,
+                "five_week_all_swaps_panel_documented": "most recent five weeks of data for All Swaps reports" in archive_text,
+                "2018_2019_funding_lapse_documented": "December 22, 2018" in archive_text and "January 26, 2019" in archive_text,
+            },
             **link_stats,
         }
         result["acceptance_checks"].update({
             "archive_http_200": True,
             "archive_has_at_least_100_reports": len(links) >= 100,
-            "archive_has_post_2018_reports": any(value >= "2018-10-17" for value in links),
-            "archive_has_post_2022_methodology_reports": any(value >= "2022-12-09" for value in links),
+            "post_2018_fx_archive_has_at_least_350_reports": len(post_fx_dates) >= 350,
+            "post_2018_gaps_over_14_days_explained_or_excluded": not unexplained_post_fx_gaps,
+            "archive_documents_fx_inclusion_and_five_week_panel": all(result["archive"]["background_checks"].values()),
+            "archive_date_keys_unique": not result["archive"]["duplicate_date_conflicts"],
         })
-        for label, doc_url in (("data_dictionary", DICTIONARY_URL), ("explanatory_notes", NOTES_URL)):
+        for label, doc_url in (
+            ("data_dictionary", DICTIONARY_URL),
+            ("explanatory_notes", NOTES_URL),
+            ("release_schedule", RELEASE_SCHEDULE_URL),
+        ):
             doc_status, doc_raw, doc_final_url, doc_headers = fetcher(doc_url, max_bytes=MAX_ARCHIVE_BYTES)
             if doc_status != 200 or not doc_raw:
                 raise RuntimeError(f"CFTC {label} HTTP {doc_status} or empty response")
             result["documentation"][label] = {
-                "http_status": doc_status, "final_url": doc_final_url,
-                "content_type": doc_headers.get("content-type"), "bytes": len(doc_raw),
+                "http_status": doc_status,
+                "final_url": doc_final_url,
+                "content_type": doc_headers.get("content-type"),
+                "bytes": len(doc_raw),
                 "sha256": hashlib.sha256(doc_raw).hexdigest(),
             }
+            if label == "release_schedule":
+                schedule_text = re.sub(r"\s+", " ", doc_raw.decode("utf-8", errors="replace"))
+                result["documentation"][label]["schedule_checks"] = {
+                    "monday_1530_eastern_schedule": "3:30 p.m. Eastern time" in schedule_text,
+                    "two_and_half_week_reporting_lag": "two and a half weeks" in schedule_text,
+                    "2025_publication_interruption_documented": "October 1" in schedule_text and "November 12" in schedule_text,
+                    "chronological_catch_up_documented": "chronological order" in schedule_text and "increased frequency" in schedule_text,
+                }
+        result["acceptance_checks"].update({
+            "documentation_pages_http_200": len(result["documentation"]) == 3,
+            "release_schedule_documents_publication_and_lag": all(result["documentation"]["release_schedule"]["schedule_checks"].values()),
+        })
         samples = select_sample_reports(links)
         if len(samples) < 5:
-            raise RuntimeError(f"fewer than five representative archived reports selected: {len(samples)}")
+            raise RuntimeError(f"fewer than five representative post-2018 archived reports selected: {len(samples)}")
         for sample in samples:
             report_status, report_raw, report_final_url, report_headers = fetcher(sample["url"], max_bytes=MAX_WORKBOOK_BYTES)
             if report_status != 200:
@@ -475,19 +544,37 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
             summary["requested_anchor"] = sample["requested_anchor"]
             result["sample_reports"].append(summary)
         result["acceptance_checks"].update({
-            "documentation_pages_http_200": len(result["documentation"]) == 2,
-            "at_least_five_archived_workbooks_parsed": len(result["sample_reports"]) >= 5,
+            "at_least_five_post_2018_archived_workbooks_parsed": len(result["sample_reports"]) >= 5,
+            "all_sample_publications_post_2018_fx_inclusion": all(item["publication_date"] >= "2018-10-17" for item in result["sample_reports"]),
             "all_sample_workbooks_have_sheets": all(item["sheet_count"] > 0 for item in result["sample_reports"]),
-            "all_sample_workbooks_have_expected_terms": all(len(item["expected_terms_found"]) >= 5 for item in result["sample_reports"]),
+            "all_sample_workbooks_have_expected_terms": all(len(item["expected_terms_found"]) >= 7 for item in result["sample_reports"]),
             "all_sample_release_dates_match_archive_labels": all(item["release_date_matches_archive_label"] for item in result["sample_reports"]),
             "all_sample_reporting_periods_match_documented_rule": all(item["reporting_period_matches_expected"] for item in result["sample_reports"]),
-            "all_sample_reports_have_table_titles": all(item["table_of_contents_title_count"] > 0 for item in result["sample_reports"]),
-            "archive_date_keys_unique": not result["archive"]["duplicate_date_conflicts"],
+            "all_sample_reports_have_fx_ticket_panel_title": all("3. Transaction Ticket Volume by Cleared Status" in item["table_of_contents_titles"] for item in result["sample_reports"]),
+            "all_sample_fx_ticket_panels_valid": all(item["fx_ticket_panel"]["valid"] for item in result["sample_reports"]),
+            "all_sample_fx_ticket_dates_match_reporting_period": all(item["fx_ticket_panel"]["latest_period_matches_reporting_period"] for item in result["sample_reports"]),
+            "all_sample_fx_ticket_clearing_identities_reconcile": all(
+                item["fx_ticket_panel"]["max_cleared_plus_uncleared_error"] is not None
+                and item["fx_ticket_panel"]["max_cleared_plus_uncleared_error"] <= 1
+                for item in result["sample_reports"]
+            ),
         })
+        sample_keys = (
+            "at_least_five_post_2018_archived_workbooks_parsed",
+            "all_sample_publications_post_2018_fx_inclusion",
+            "all_sample_release_dates_match_archive_labels",
+            "all_sample_reporting_periods_match_documented_rule",
+            "all_sample_fx_ticket_panels_valid",
+            "all_sample_fx_ticket_dates_match_reporting_period",
+            "all_sample_fx_ticket_clearing_identities_reconcile",
+        )
+        result["source_evidence_tier"] = "SAMPLE_ONLY" if all(result["acceptance_checks"].get(key, False) for key in sample_keys) else "UNKNOWN"
+        # Deliberately fail closed: first-appearance vintage reconstruction and an independent FX target panel remain outstanding.
         result["source_acceptance"] = "NOT_ACCEPTED"
     except Exception as exc:
         result["execution_status"] = "ERROR"
         result["source_acceptance"] = "NOT_ACCEPTED"
+        result["source_evidence_tier"] = "UNKNOWN"
         result["errors"].append(f"{type(exc).__name__}: {exc}")
     return result
 
