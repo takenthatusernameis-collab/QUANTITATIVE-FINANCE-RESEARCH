@@ -96,6 +96,23 @@ class ControlDispatchContractTests(unittest.TestCase):
         self.assertNotIn("schedule:", workflow)
 
 
+    def test_fed_h10_target_command_is_exactly_allowlisted_to_its_target(self):
+        command = "/qfr-preflight-fed-h10-fx-target-panel-source"
+        workflow_id = "fed-h10-fx-target-panel-source-preflight.yml"
+        self.assertIn(f"github.event.comment.body == '{command}'", self.text)
+        self.assertIn(f"{command})", self.text)
+        self.assertIn(f'workflow_id="{workflow_id}"', self.text)
+        self.assertIn("Equivalent Federal Reserve H.10 source preflight already exists", self.text)
+        workflow = (ROOT / ".github" / "workflows" / workflow_id).read_text(encoding="utf-8")
+        self.assertIn("run-name: Federal Reserve H.10 FX target-panel source preflight / ${{ inputs.source_sha }}", workflow)
+        self.assertEqual(workflow.count("ref: ${{ inputs.source_sha }}"), 2)
+        self.assertNotIn("\\" + "${{", workflow)
+        self.assertIn('CHECKED_OUT_SHA="$(git rev-parse HEAD)"', workflow)
+        self.assertIn('test "$CHECKED_OUT_SHA" = "$SOURCE_SHA"', workflow)
+        self.assertIn('--source-sha "$SOURCE_SHA"', workflow)
+        self.assertNotIn("push:", workflow)
+        self.assertNotIn("schedule:", workflow)
+
     def test_closed_cftc_tff_source_route_is_not_dispatchable(self):
         command = "/qfr-preflight-cftc-tff-concentration-vix-source"
         workflow_id = "cftc-tff-concentration-vix-source-preflight.yml"
