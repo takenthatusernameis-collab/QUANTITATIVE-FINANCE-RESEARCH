@@ -36,7 +36,7 @@ jobs:
         github.event.comment.body == '/qfr-preflight-fed-h10-fx-target-panel-source' ||
         github.event.comment.body == '/qfr-reconstruct-fed-h10-fx-target-panel-archive' ||
         github.event.comment.body == '/qfr-preflight-eia-ngs-regional-storage-source' ||
-        github.event.comment.body == '/qfr-preflight-cboe-implied-correlation-term-structure' ||
+        github.event.comment.body == '/qfr-preflight-cboe-implied-correlation-term-structure'
       )
     runs-on: ubuntu-22.04
     timeout-minutes: 5
