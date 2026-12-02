@@ -1,12 +1,12 @@
 # Active Queue
 
-Last updated: 2026-12-02T19:55:29Z
+Last updated: 2026-12-02T20:01:00Z
 
 ## Active
 
 | Task | Scope / limit | Deadline (UTC) | State |
 |---|---|---|---|
-| [FINRA Reg SHO daily short-volume historical-file preflight](FINRA-SHORT-VOLUME-SOURCE-PREFLIGHT.md) | LOW; 2 cycles maximum; metadata-only historical URL/schema feasibility; candidate remains IDEA / NOT ADMITTED; no model/backtest | 2026-12-04T19:55:29Z | Active — first exact-SHA runner probe pending |
+| [FINRA Reg SHO daily short-volume historical-file preflight](FINRA-SHORT-VOLUME-SOURCE-PREFLIGHT.md) | LOW; 2 cycles maximum; metadata-only historical URL/schema feasibility; candidate remains IDEA / NOT ADMITTED; no model/backtest | 2026-12-04T19:55:29Z | Cycle 1 complete; cycle 2 boundary/schema diagnostic |
 
 ## Recently closed
 

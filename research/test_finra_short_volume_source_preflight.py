@@ -39,6 +39,21 @@ class FinraShortVolumeSourcePreflightTests(unittest.TestCase):
         result = parse_file(("\n".join([HEADER, line(), line()]) + "\n").encode(), "2026-11-30")
         self.assertEqual(result["duplicate_date_symbol_keys"], 1)
 
+    def test_date_only_trailer_is_counted_without_becoming_a_market_row(self):
+        trailer = "TOTAL| | | | |"
+        result = parse_file(("\\n".join([HEADER, line(), trailer]) + "\\n").encode(), "2026-11-30")
+        self.assertEqual(result["non_security_rows"], 1)
+        self.assertEqual(result["blank_symbol_rows"], 1)
+        self.assertEqual(result["symbol_missing_with_data_rows"], 0)
+        self.assertEqual(result["invalid_rows"], 0)
+        self.assertEqual(result["distinct_symbols"], 1)
+
+    def test_symbol_missing_but_volume_fields_present_is_invalid(self):
+        malformed = "20261130||10|0|100|N"
+        result = parse_file(("\\n".join([HEADER, line(), malformed]) + "\\n").encode(), "2026-11-30")
+        self.assertEqual(result["symbol_missing_with_data_rows"], 1)
+        self.assertEqual(result["invalid_rows"], 1)
+
     def test_negative_or_malformed_volume_is_invalid(self):
         body = ("\n".join([HEADER, line(symbol="BADNEG", short="-1"),
                             line(symbol="BADTXT", short="not-a-number")]) + "\n").encode()

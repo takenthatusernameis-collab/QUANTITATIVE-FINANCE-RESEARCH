@@ -22,8 +22,8 @@ TIMEOUT_SECONDS = 35
 MAX_BYTES = 20_000_000
 MIN_ROWS_PER_SAMPLE = 1000
 SAMPLE_DATES = (
-    "2009-08-03", "2013-01-02", "2018-01-02", "2020-03-16",
-    "2023-08-01", "2025-01-02", "2026-11-30",
+    "2019-01-02", "2019-12-31", "2020-01-02", "2021-01-04",
+    "2022-01-03", "2024-01-02", "2026-11-30",
 )
 REQUIRED_COLUMNS = ("date", "symbol", "shortvolume", "shortexemptvolume", "totalvolume", "market")
 ALLOWED_MARKET_CODES = {"N", "Q", "B", "D"}
@@ -80,6 +80,7 @@ def parse_file(body: bytes, expected_date: str) -> dict:
         raise ValueError(f"missing required columns: {missing}")
     row_count = invalid_rows = date_mismatch_rows = duplicate_keys = 0
     hierarchy_violations = zero_total_rows = 0
+    blank_symbol_rows = non_security_rows = symbol_missing_with_data_rows = 0
     symbols, seen = set(), set()
     markets = Counter()
     for row in reader:
@@ -89,11 +90,24 @@ def parse_file(body: bytes, expected_date: str) -> dict:
         values = {key: row.get(column, "") for key, column in normalized.items()}
         day = str(values.get("date", "")).strip()
         symbol = str(values.get("symbol", "")).strip()
-        if day != expected_date.replace("-", "") and day != expected_date:
-            date_mismatch_rows += 1
-            invalid_rows += 1
+        short_raw = str(values.get("shortvolume", "")).strip()
+        exempt_raw = str(values.get("shortexemptvolume", "")).strip()
+        total_raw = str(values.get("totalvolume", "")).strip()
+        market_raw = str(values.get("market", "")).strip()
+        has_trade_fields = any((short_raw, exempt_raw, total_raw, market_raw))
+        if not symbol and not has_trade_fields:
+            blank_symbol_rows += 1
+            non_security_rows += 1
             continue
         if not symbol:
+            blank_symbol_rows += 1
+            symbol_missing_with_data_rows += 1
+            invalid_rows += 1
+            if day != expected_date.replace("-", "") and day != expected_date:
+                date_mismatch_rows += 1
+            continue
+        if day != expected_date.replace("-", "") and day != expected_date:
+            date_mismatch_rows += 1
             invalid_rows += 1
             continue
         key = (day, symbol)
@@ -101,9 +115,9 @@ def parse_file(body: bytes, expected_date: str) -> dict:
             duplicate_keys += 1
         seen.add(key)
         try:
-            short = _decimal(values["shortvolume"], "ShortVolume")
-            exempt = _decimal(values["shortexemptvolume"], "ShortExemptVolume")
-            total = _decimal(values["totalvolume"], "TotalVolume")
+            short = _decimal(short_raw, "ShortVolume")
+            exempt = _decimal(exempt_raw, "ShortExemptVolume")
+            total = _decimal(total_raw, "TotalVolume")
         except (InvalidOperation, ValueError, TypeError):
             invalid_rows += 1
             continue
@@ -111,7 +125,7 @@ def parse_file(body: bytes, expected_date: str) -> dict:
             zero_total_rows += 1
         if exempt > short or short > total:
             hierarchy_violations += 1
-        market_tokens = [token.strip().upper() for token in str(values["market"]).split(",") if token.strip()]
+        market_tokens = [token.strip().upper() for token in market_raw.split(",") if token.strip()]
         if not market_tokens:
             invalid_rows += 1
         for token in market_tokens:
@@ -122,6 +136,9 @@ def parse_file(body: bytes, expected_date: str) -> dict:
         "distinct_symbols": len(symbols),
         "invalid_rows": invalid_rows,
         "date_mismatch_rows": date_mismatch_rows,
+        "blank_symbol_rows": blank_symbol_rows,
+        "non_security_rows": non_security_rows,
+        "symbol_missing_with_data_rows": symbol_missing_with_data_rows,
         "duplicate_date_symbol_keys": duplicate_keys,
         "volume_hierarchy_violations": hierarchy_violations,
         "zero_total_volume_rows": zero_total_rows,
@@ -129,7 +146,6 @@ def parse_file(body: bytes, expected_date: str) -> dict:
         "unknown_market_codes": sorted(set(markets) - ALLOWED_MARKET_CODES),
         "schema_valid": True,
     }
-
 
 def _sample_metadata(trade_date: str, response: dict) -> dict:
     body = response.get("body", b"")
