@@ -1,0 +1,111 @@
+{
+  "alignment": {
+    "availability_rule": "SOFR value date t published next NY Fed business day about 08:00 ET; allow same-day revisions through about 14:30 ET; feature available one further business day later; target effective dates strictly after that availability date",
+    "basis_first_date": "2018-04-02",
+    "basis_last_date": "2026-12-01",
+    "candidate_origins_before_nonoverlap": 2026,
+    "date_union_rows": 2176,
+    "effr_rows": 2176,
+    "exclusions": {
+      "baseline_calendar_gap": 0,
+      "insufficient_baseline_history": 0,
+      "insufficient_publication_lag_calendar": 2,
+      "insufficient_same_weekday_volume_history": 130,
+      "insufficient_target_horizon": 6,
+      "missing_or_invalid_volume": 0,
+      "target_calendar_gap": 0,
+      "target_not_strictly_future": 0
+    },
+    "feature_definition": "absolute log SOFR volume deviation from median of prior 26 same-weekday SOFR observations",
+    "first_origin": "2018-10-02",
+    "first_target_date": "2018-10-05",
+    "last_origin": "2026-11-16",
+    "last_target_date": "2026-11-27",
+    "nonoverlapping_origins": 406,
+    "paired_basis_rows": 2164,
+    "paired_coverage": 0.9944852941176471,
+    "sofr_rows": 2164,
+    "target_definition": "sum of five squared daily changes in (SOFR-EFFR), basis-point units, over six consecutive paired effective dates"
+  },
+  "candidate_id": "QFR-2026-12-02-NYFED-SOFR-VOLUME-ANOMALY-EFFR-SOFR-BASIS-RV-01",
+  "evidence_tier": "PROVISIONAL",
+  "execution_status": "COMPLETED",
+  "finished_at_utc": "2026-12-02T14:44:00.854463Z",
+  "limitations": [
+    "The New York Fed publishes SOFR for the prior business-day value date at approximately 08:00 ET and EFFR at approximately 09:00 ET.",
+    "The NY Fed may republish SOFR and its summary statistics, and EFFR, around 14:30 ET on the same day.",
+    "SOFR summary statistics may be updated on a lagged quarterly basis and may differ from the original publication.",
+    "The historical Markets API is a current snapshot, not an immutable archive of every original SOFR volume and EFFR/SOFR first publication; retrospective revisions cannot be ruled out.",
+    "The feature and target therefore cannot support an independently validated point-in-time claim from this historical snapshot alone.",
+    "The candidate is forecast-only; no causal, PnL, trading-edge or live-use claim is authorized."
+  ],
+  "policy_sources": {
+    "api_documentation": "https://markets.newyorkfed.org/static/docs/markets-api.html",
+    "effr": "https://www.newyorkfed.org/markets/reference-rates/effr",
+    "publication_and_revisions": "https://www.newyorkfed.org/markets/reference-rates/additional-information-about-reference-rates",
+    "sofr": "https://www.newyorkfed.org/markets/reference-rates/sofr"
+  },
+  "raw_bodies": {
+    "effr_sha256": "b46eaacaeb7d858a8932e8f27ccffcc07f40dcb22916f0b327326cb9a6c6bec2",
+    "retention": "30-day Actions artifact; raw bodies are not committed to Git",
+    "sofr_sha256": "94ea759ae1a1f99f16433cbe7cf07ecd06d21a6f9ce51f38660387d2f2407b72"
+  },
+  "requested_interval": {
+    "end": "2026-12-01",
+    "start": "2018-04-02"
+  },
+  "run_id": "46906000381",
+  "source_acceptance": "PROVISIONAL_ACCEPTED",
+  "source_actor": "takenthatusernameis-collab",
+  "source_comment_id": "7349035863",
+  "source_control_pr": "15",
+  "source_sha": "28d50b3e3f80ee5786bc3fed74a1ccfc1e0f8741",
+  "sources": {
+    "effr": {
+      "bytes": 614260,
+      "content_type": "application/json;charset=utf-8",
+      "etag": null,
+      "first_date": "2018-04-02",
+      "http_status": 200,
+      "invalid_rows": 0,
+      "last_date": "2026-12-01",
+      "last_modified": null,
+      "page": "https://www.newyorkfed.org/markets/reference-rates/effr",
+      "revision_field_present_rows": 2176,
+      "revision_flagged_rows": 0,
+      "rows": 2176,
+      "sha256": "b46eaacaeb7d858a8932e8f27ccffcc07f40dcb22916f0b327326cb9a6c6bec2",
+      "url": "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate=2018-04-02&endDate=2026-12-01"
+    },
+    "sofr": {
+      "bytes": 514405,
+      "content_type": "application/json;charset=utf-8",
+      "etag": null,
+      "first_date": "2018-04-02",
+      "http_status": 200,
+      "invalid_rows": 0,
+      "last_date": "2026-12-01",
+      "last_modified": null,
+      "page": "https://www.newyorkfed.org/markets/reference-rates/sofr",
+      "revision_field_present_rows": 2164,
+      "revision_flagged_rows": 0,
+      "rows": 2164,
+      "sha256": "94ea759ae1a1f99f16433cbe7cf07ecd06d21a6f9ce51f38660387d2f2407b72",
+      "url": "https://markets.newyorkfed.org/api/rates/secured/sofr/search.json?startDate=2018-04-02&endDate=2026-12-01",
+      "volume_coverage": 1.0,
+      "volume_missing_rows": 0,
+      "volume_units": "USD billions, rounded as published by the NY Fed"
+    }
+  },
+  "started_at_utc": "2026-12-02T14:43:59.499944Z",
+  "technical_gates": {
+    "effr_minimum_rows": true,
+    "exactly_five_target_changes": true,
+    "nonoverlapping_origin_count": true,
+    "paired_coverage": true,
+    "paired_minimum_rows": true,
+    "sofr_minimum_rows": true,
+    "strict_future_target_alignment": true,
+    "volume_coverage": true
+  }
+}
