@@ -326,19 +326,14 @@ class ECBFXSourcePreflightTests(unittest.TestCase):
         self.assertTrue(result["acceptance_checks"]["recent_first_valid_from_aligns_with_publication_window"])
         self.assertFalse(result["acceptance_checks"]["full_history_first_valid_from_aligns_with_publication_window"])
 
-    def test_dispatch_bridge_and_workflow_are_fixed_and_least_privilege(self):
+    def test_closed_source_route_has_no_bridge_command_or_workflow(self):
         bridge = Path(".github/workflows/chatgpt-control-pr-dispatch.yml").read_text(encoding="utf-8")
-        workflow = Path(".github/workflows/ofr-ecb-usd-fx-source-preflight.yml").read_text(encoding="utf-8")
+        readme = Path("README.md").read_text(encoding="utf-8")
+        workflow_path = Path(".github/workflows/ofr-ecb-usd-fx-source-preflight.yml")
         command = "/qfr-preflight-ofr-ecb-usd-fx-source"
-        self.assertIn(command, bridge)
-        self.assertIn('workflow_id="ofr-ecb-usd-fx-source-preflight.yml"', bridge)
-        self.assertIn('test "$CHECKED_OUT_SHA" = "$SOURCE_SHA"', workflow)
-        self.assertIn("contents: read", workflow)
-        self.assertIn("contents: write", workflow)
-        self.assertIn("run-name: OFR collateral wedge / ECB USD FX source preflight / ${{ inputs.source_sha }}", workflow)
-        self.assertIn("python -m pip install --disable-pip-version-check numpy==2.1.3", workflow)
-        self.assertNotIn("push:", workflow)
-        self.assertNotIn("schedule:", workflow)
+        self.assertNotIn(command, bridge)
+        self.assertNotIn(command, readme)
+        self.assertFalse(workflow_path.exists())
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
-# Pending Task: OFR Collateral-Wedge Variation / ECB USD FX Target Source Preflight
+# Closed Task: OFR Collateral-Wedge Variation / ECB USD FX Target Source Preflight
 
-**Status:** Pending  
+**Status:** CLOSED — INCONCLUSIVE/INFEASIBLE after 2/2 cycles  
 **Priority:** Medium  
 **Difficulty:** LOW  
 **Task ID:** `OFR-COLLATERAL-WEDGE-ECB-USD-FX-SOURCE-PREFLIGHT-2026-12-02`  
@@ -58,3 +58,19 @@ ECB reference rates are informational fixings, not executable transaction prices
 - The daily real-data backtest minimum for 2026-12-02 was already met by [CFTC TFF backtest #46780148747](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46780148747); do not launch a duplicate.
 - Keep raw ECB CSV/XML and derived rows in a short-retention workflow artifact only. Persist a metadata-only manifest to Git.
 - No paid data, credentials, or live capital.
+
+## Final disposition — 2026-12-02T05:13:57Z
+
+**Closed early after the frozen 2/2 substantive-cycle cap; no timebox extension.**
+
+1. [Run #46815313608](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46815313608) passed the 15 deterministic tests but failed before source retrieval because the workflow had not installed NumPy. Its error manifest is retained at `reports/generated/ofr-ecb-usd-fx-source-preflight/46815313608/preflight.json`.
+2. Commit [105a1d2](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/105a1d24136b6c445cb977f395ea6236c3a8bc4c) added the pinned dependency and a regression assertion; [admission guard #46815472594](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46815472594) passed.
+3. [Run #46815553738](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46815553738) passed all 15 deterministic tests but failed before ECB retrieval because the live agency/GSE metadata hash differed from the pinned accepted hash (`c8a1204f…` expected; `f6d4eb4a…` observed). Its error manifest is retained at `reports/generated/ofr-ecb-usd-fx-source-preflight/46815553738/preflight.json`.
+
+The second failure occurred inside the reused OFR feature loader before the data hash was checked and before any ECB current-series, `includeHistory`, or `updatedAfter` request. Therefore the ECB target source is untested, not rejected. No source acceptance is claimed.
+
+The earlier OFR source preflight run 46327506183 retained only a metadata manifest, not raw source response bodies. Do not update the metadata hash or weaken the exact-snapshot gate. A future attempt requires a separate timeboxed task that first preserves and verifies the raw OFR metadata, preliminary series and disclosure responses in a short-retention artifact, then independently reruns the ECB target screen.
+
+Candidate `QFR-2026-12-02-OFR-WEDGE-VARIATION-ECB-USD-FX-RV-01` remains IDEA — NOT ADMITTED. No model, backtest, performance inspection, causal/PnL claim, paid-data acquisition, credential use, live order or capital deployment occurred. The bridge command and manually dispatchable ECB workflow are retired; implementation, tests, manifests and this task remain for audit.
+
+See the [canonical session report](../reports/sessions/2026-12-02/2026-12-02T051406Z_session-ofr-ecb-usd-fx-source-screen-disposition.md) and [active queue](ACTIVE-QUEUE.md).
