@@ -51,7 +51,6 @@ Therefore:
 
 For each SOFR effective date (t), let (V_t) be the NY Fed `volumeInBillions` value. Define:
 
-[
 ```text
 A_t = abs(log(V_t) - median(log(V_t1), ..., log(V_t26)))
 ```
