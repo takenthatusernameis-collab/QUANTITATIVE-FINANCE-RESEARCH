@@ -9,6 +9,8 @@ except ImportError:  # Installed by the task-specific source-preflight workflow.
 
 from research.cftc_weekly_swaps_source_preflight import (
     EXPECTED_TERMS,
+    SAMPLE_TARGETS,
+    TRANSITION_SAMPLE_TARGETS,
     execution_exit_code,
     expected_reporting_period_end,
     extract_fx_ticket_panel,
@@ -53,6 +55,30 @@ class CFTCWeeklySwapsSourcePreflightTests(unittest.TestCase):
         self.assertTrue(set(dates[4:]).issubset(selected))
         self.assertFalse(any(value < "2018-10-17" for value in selected))
 
+    def test_sample_selector_can_exclude_transition_boundary_from_acceptance_samples(self):
+        links = {
+            "2018-10-17": "https://www.cftc.gov/2018-10-17.xlsx",
+            "2018-10-24": "https://www.cftc.gov/2018-10-24.xlsx",
+            "2018-11-07": "https://www.cftc.gov/2018-11-07.xlsx",
+            "2026-11-30": "https://www.cftc.gov/2026-11-30.xlsx",
+        }
+        samples = select_sample_reports(
+            links,
+            targets=("2018-11-07",),
+            include_latest=False,
+            include_earliest_post_2018=False,
+        )
+        self.assertEqual([item["publication_date"] for item in samples], ["2018-11-07"])
+        transition = select_sample_reports(
+            links,
+            targets=TRANSITION_SAMPLE_TARGETS[:2],
+            include_latest=False,
+            include_earliest_post_2018=False,
+        )
+        self.assertEqual([item["publication_date"] for item in transition], ["2018-10-17", "2018-10-24"])
+        self.assertIn("2018-11-07", SAMPLE_TARGETS)
+        self.assertIn("2019-02-06", TRANSITION_SAMPLE_TARGETS)
+
     def test_documented_reporting_period_covers_historical_and_current_schedules(self):
         self.assertEqual(expected_reporting_period_end("2012-12-05").isoformat(), "2012-11-23")
         self.assertEqual(expected_reporting_period_end("2013-12-18").isoformat(), "2013-12-06")
@@ -82,6 +108,24 @@ class CFTCWeeklySwapsSourcePreflightTests(unittest.TestCase):
         self.assertEqual(panel["total_fx_ticket_count"], [100, 110, 120, 130, 140])
         self.assertEqual(panel["uncleared_share"], [0.8] * 5)
         self.assertEqual(panel["max_cleared_plus_uncleared_error"], 0)
+
+    @unittest.skipIf(Workbook is None, "openpyxl is installed by the task-specific source-preflight workflow")
+    def test_missing_total_fx_row_returns_stable_fail_closed_schema(self):
+        workbook = Workbook()
+        sheet = workbook.active
+        sheet.title = "3"
+        sheet.append(["Transaction Ticket Volume"])
+        dates = [datetime(2018, 9, 7) + timedelta(days=7 * index) for index in range(5)]
+        sheet.append(["", *dates])
+        sheet.append(["Total Interest Rate", 10, 11, 12, 13, 14])
+        sheet.append(["Total Credit", 1, 2, 3, 4, 5])
+        panel = extract_fx_ticket_panel(sheet, "2018-10-05")
+        self.assertFalse(panel["valid"])
+        self.assertIn("Total FX row is missing", panel["errors"][0])
+        self.assertIn("latest_period_matches_reporting_period", panel)
+        self.assertTrue(panel["latest_period_matches_reporting_period"])
+        self.assertIn("max_cleared_plus_uncleared_error", panel)
+        self.assertIsNone(panel["max_cleared_plus_uncleared_error"])
 
     @unittest.skipIf(Workbook is None, "openpyxl is installed by the task-specific source-preflight workflow")
     def test_fx_ticket_panel_rejects_nonweekly_dates_and_clearing_identity_breaks(self):

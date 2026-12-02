@@ -23,7 +23,8 @@ USER_AGENT = "QFR-public-research/1.0 (https://github.com/takenthatusernameis-co
 MAX_ARCHIVE_BYTES = 8_000_000
 MAX_WORKBOOK_BYTES = 25_000_000
 TIMEOUT_SECONDS = 40
-SAMPLE_TARGETS = ("2018-10-17", "2019-02-06", "2020-12-14", "2022-12-12", "2024-01-08", "2025-09-29", "2025-11-17", "2026-11-30")
+SAMPLE_TARGETS = ("2018-11-07", "2020-12-14", "2022-12-12", "2024-01-08", "2025-09-29", "2025-11-17", "2026-11-30")
+TRANSITION_SAMPLE_TARGETS = ("2018-10-17", "2018-10-24", "2018-10-31", "2019-02-06", "2019-02-13", "2019-02-20", "2019-02-27", "2019-03-06")
 EXPECTED_TERMS = ("gross notional", "dollar volume", "ticket volume", "cleared", "uncleared", "interest rate", "credit", "fx")
 
 
@@ -96,7 +97,13 @@ def parse_archive_links(html, archive_url=ARCHIVE_URL):
     }
 
 
-def select_sample_reports(links, targets=SAMPLE_TARGETS):
+def select_sample_reports(
+    links,
+    targets=SAMPLE_TARGETS,
+    *,
+    include_latest=True,
+    include_earliest_post_2018=True,
+):
     available = sorted(date.fromisoformat(value) for value in links)
     if not available:
         return []
@@ -107,11 +114,15 @@ def select_sample_reports(links, targets=SAMPLE_TARGETS):
         if abs((candidate - target).days) <= 21:
             key = candidate.isoformat()
             chosen[key] = {"publication_date": key, "url": links[key], "requested_anchor": target_text}
-    latest = available[-1].isoformat()
-    earliest_post_2018 = next((value.isoformat() for value in available if value >= date(2018, 10, 17)), None)
-    for value, anchor in ((latest, "latest_available"), (earliest_post_2018, "post_2018_fx_regime_start")):
-        if value:
-            chosen.setdefault(value, {"publication_date": value, "url": links[value], "requested_anchor": anchor})
+    boundary_samples = []
+    if include_latest:
+        boundary_samples.append((available[-1].isoformat(), "latest_available"))
+    if include_earliest_post_2018:
+        earliest_post_2018 = next((value.isoformat() for value in available if value >= date(2018, 10, 17)), None)
+        if earliest_post_2018:
+            boundary_samples.append((earliest_post_2018, "post_2018_fx_regime_start"))
+    for value, anchor in boundary_samples:
+        chosen.setdefault(value, {"publication_date": value, "url": links[value], "requested_anchor": anchor})
     return [chosen[key] for key in sorted(chosen)]
 
 
@@ -203,11 +214,47 @@ def numeric_cell(value):
     return None
 
 
+def invalid_fx_ticket_panel(
+    errors,
+    *,
+    sheet=None,
+    header_row=None,
+    total_fx_row=None,
+    dates=None,
+    reporting_period_date=None,
+):
+    """Return a stable panel schema even when an expected row or worksheet is absent."""
+    parsed_dates = list(dates or [])
+    return {
+        "valid": False,
+        "errors": list(errors),
+        "sheet": str(sheet.title) if sheet is not None else None,
+        "header_row_1based": header_row,
+        "total_fx_row_1based": total_fx_row,
+        "cleared_fx_row_1based": None,
+        "uncleared_fx_row_1based": None,
+        "dates": [value.isoformat() if isinstance(value, date) else str(value) for value in parsed_dates],
+        "total_fx_ticket_count": [],
+        "cleared_fx_ticket_count": [],
+        "uncleared_fx_ticket_count": [],
+        "uncleared_share": [],
+        "max_cleared_plus_uncleared_error": None,
+        "latest_period_matches_reporting_period": bool(
+            reporting_period_date and parsed_dates and parsed_dates[-1] == reporting_period_date
+        ),
+    }
+
+
 def extract_fx_ticket_panel(sheet, reporting_period):
     """Validate the five-week FX ticket-count panel in All Swaps worksheet 3."""
     errors = []
+    reporting_period_value = parse_date_cell(reporting_period) if reporting_period else None
+    reporting_period_date = date.fromisoformat(reporting_period_value) if reporting_period_value else None
     if sheet is None:
-        return {"valid": False, "errors": ["worksheet 3 (Ticket Volume by Cleared Status) is missing"]}
+        return invalid_fx_ticket_panel(
+            ["worksheet 3 (Ticket Volume by Cleared Status) is missing"],
+            reporting_period_date=reporting_period_date,
+        )
     max_rows = min(sheet.max_row or 0, 20)
     max_columns = min(sheet.max_column or 0, 8)
     rows = [list(row) for row in sheet.iter_rows(max_row=max_rows, max_col=max_columns, values_only=True)]
@@ -218,7 +265,11 @@ def extract_fx_ticket_panel(sheet, reporting_period):
         if len(date_cells) >= 5:
             header_candidates.append((row_index, date_cells))
     if not header_candidates:
-        return {"valid": False, "errors": ["five weekly date headers were not found"]}
+        return invalid_fx_ticket_panel(
+            ["five weekly date headers were not found"],
+            sheet=sheet,
+            reporting_period_date=reporting_period_date,
+        )
     header_row, date_cells = max(header_candidates, key=lambda item: len(item[1]))
     date_cells = date_cells[-5:]
     dates = [value for _, value in date_cells]
@@ -228,8 +279,6 @@ def extract_fx_ticket_panel(sheet, reporting_period):
         errors.append("ticket-panel dates must be Friday reporting-period ends")
     if any((dates[index] - dates[index - 1]).days != 7 for index in range(1, len(dates))):
         errors.append("ticket-panel dates must be consecutive seven-day periods")
-    reporting_period_value = parse_date_cell(reporting_period) if reporting_period else None
-    reporting_period_date = date.fromisoformat(reporting_period_value) if reporting_period_value else None
     if reporting_period_date and dates and dates[-1] != reporting_period_date:
         errors.append("latest ticket-panel date does not match the workbook Reporting Period As Of field")
 
@@ -241,12 +290,13 @@ def extract_fx_ticket_panel(sheet, reporting_period):
         None,
     )
     if fx_row is None:
-        return {
-            "valid": False,
-            "errors": errors + ["Total FX row is missing from worksheet 3"],
-            "header_row_1based": header_row + 1,
-            "dates": [value.isoformat() for value in dates],
-        }
+        return invalid_fx_ticket_panel(
+            errors + ["Total FX row is missing from worksheet 3"],
+            sheet=sheet,
+            header_row=header_row + 1,
+            dates=dates,
+            reporting_period_date=reporting_period_date,
+        )
 
     def following_row(label):
         for index in range(fx_row + 1, min(fx_row + 4, len(rows))):
@@ -258,13 +308,14 @@ def extract_fx_ticket_panel(sheet, reporting_period):
     cleared_row = following_row("cleared")
     uncleared_row = following_row("uncleared")
     if cleared_row is None or uncleared_row is None:
-        return {
-            "valid": False,
-            "errors": errors + ["Cleared and/or Uncleared FX rows are missing"],
-            "header_row_1based": header_row + 1,
-            "total_fx_row_1based": fx_row + 1,
-            "dates": [value.isoformat() for value in dates],
-        }
+        return invalid_fx_ticket_panel(
+            errors + ["Cleared and/or Uncleared FX rows are missing"],
+            sheet=sheet,
+            header_row=header_row + 1,
+            total_fx_row=fx_row + 1,
+            dates=dates,
+            reporting_period_date=reporting_period_date,
+        )
 
     columns = [column_index for column_index, _ in date_cells]
     total_values = [numeric_cell(rows[fx_row][column]) for column in columns]
@@ -420,6 +471,7 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
         "archive": {},
         "documentation": {},
         "sample_reports": [],
+        "transition_sample_reports": [],
         "limitations": [
             "The 2.5-week reporting-period lag makes the signal materially stale at publication; any hypothesis must use actual publication date as information time and forecast only after a full subsequent market session.",
             "The archive stores previous publication files, but the source's full revision/immutability policy has not been independently established.",
@@ -427,6 +479,8 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
             "The 2018-2019 and 2025 appropriations interruptions require explicit exclusion of affected publication labels.",
             "The 2025 catch-up period must be excluded until actual first-publication timing is reconstructed.",
             "The archive-wide first-release/revision policy is not established; compare overlapping report vintages before model admission.",
+            "The archive page's 2018-10-17 FX inclusion date does not by itself establish the first usable FX observation in the All Swaps ticket-volume panel; boundary workbooks are screened separately.",
+            "The first post-shutdown reports can contain incomplete five-week ticket panels; do not infer a continuous weekly sample from the publication calendar.",
             "The CFTC report covers market-facing swaps reported to participating SDRs, not the entire global OTC swaps market.",
             "The workbook Release Date and Reporting Period As Of fields are captured; exact first-public timestamp is still not established for every historical release.",
             "No target-market data, model, backtest, or trading strategy is evaluated by this source-only screen.",
@@ -533,7 +587,18 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
             "documentation_pages_http_200": len(result["documentation"]) == 3,
             "release_schedule_documents_publication_and_lag": all(result["documentation"]["release_schedule"]["schedule_checks"].values()),
         })
-        samples = select_sample_reports(links)
+        samples = select_sample_reports(
+            links,
+            targets=SAMPLE_TARGETS,
+            include_latest=True,
+            include_earliest_post_2018=False,
+        )
+        transition_samples = select_sample_reports(
+            links,
+            targets=TRANSITION_SAMPLE_TARGETS,
+            include_latest=False,
+            include_earliest_post_2018=False,
+        )
         if len(samples) < 5:
             raise RuntimeError(f"fewer than five representative post-2018 archived reports selected: {len(samples)}")
         for sample in samples:
@@ -544,6 +609,34 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
             summary["content_type"] = report_headers.get("content-type")
             summary["requested_anchor"] = sample["requested_anchor"]
             result["sample_reports"].append(summary)
+        for sample in transition_samples:
+            report_status, report_raw, report_final_url, report_headers = fetcher(sample["url"], max_bytes=MAX_WORKBOOK_BYTES)
+            if report_status != 200:
+                raise RuntimeError(f"transition workbook HTTP {report_status} for {sample['publication_date']}")
+            summary = summarize_workbook(report_raw, sample["publication_date"], report_final_url)
+            summary["content_type"] = report_headers.get("content-type")
+            summary["requested_anchor"] = sample["requested_anchor"]
+            summary["diagnostic_only"] = True
+            if sample["publication_date"] == "2018-10-17":
+                summary["diagnostic_reason"] = "CFTC-announced FX inclusion date; verify whether the All Swaps ticket-volume panel itself contains FX."
+            elif sample["publication_date"] <= "2018-10-31":
+                summary["diagnostic_reason"] = "Early post-inclusion transition; establish the first usable All Swaps FX ticket-panel vintage."
+            else:
+                summary["diagnostic_reason"] = "Post-appropriations-interruption recovery; establish when five consecutive FX ticket-count weeks resume."
+            result["transition_sample_reports"].append(summary)
+        combined_samples = result["sample_reports"] + result["transition_sample_reports"]
+        valid_transition_panels = [
+            item for item in combined_samples
+            if item.get("fx_ticket_panel", {}).get("valid")
+            and item.get("fx_ticket_panel", {}).get("latest_period_matches_reporting_period", False)
+        ]
+        first_valid_panel = min(valid_transition_panels, key=lambda item: item["publication_date"]) if valid_transition_panels else None
+        result["observed_first_valid_fx_ticket_panel_publication_date"] = (
+            first_valid_panel["publication_date"] if first_valid_panel else None
+        )
+        result["observed_first_valid_fx_ticket_panel_reporting_periods"] = (
+            first_valid_panel.get("fx_ticket_panel", {}).get("dates", []) if first_valid_panel else []
+        )
         result["acceptance_checks"].update({
             "at_least_five_post_2018_archived_workbooks_parsed": len(result["sample_reports"]) >= 5,
             "all_sample_publications_post_2018_fx_inclusion": all(item["publication_date"] >= "2018-10-17" for item in result["sample_reports"]),
@@ -552,12 +645,22 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
             "all_sample_release_dates_match_archive_labels": all(item["release_date_matches_archive_label"] for item in result["sample_reports"]),
             "all_sample_reporting_periods_match_documented_rule": all(item["reporting_period_matches_expected"] for item in result["sample_reports"]),
             "all_sample_reports_have_fx_ticket_panel_title": all("3. Transaction Ticket Volume by Cleared Status" in item["table_of_contents_titles"] for item in result["sample_reports"]),
-            "all_sample_fx_ticket_panels_valid": all(item["fx_ticket_panel"]["valid"] for item in result["sample_reports"]),
-            "all_sample_fx_ticket_dates_match_reporting_period": all(item["fx_ticket_panel"]["latest_period_matches_reporting_period"] for item in result["sample_reports"]),
-            "all_sample_fx_ticket_clearing_identities_reconcile": all(
-                item["fx_ticket_panel"]["max_cleared_plus_uncleared_error"] is not None
-                and item["fx_ticket_panel"]["max_cleared_plus_uncleared_error"] <= 1
+            "all_sample_fx_ticket_panels_valid": all(item.get("fx_ticket_panel", {}).get("valid", False) for item in result["sample_reports"]),
+            "all_sample_fx_ticket_dates_match_reporting_period": all(
+                item.get("fx_ticket_panel", {}).get("latest_period_matches_reporting_period", False)
                 for item in result["sample_reports"]
+            ),
+            "all_sample_fx_ticket_clearing_identities_reconcile": all(
+                item.get("fx_ticket_panel", {}).get("max_cleared_plus_uncleared_error") is not None
+                and item.get("fx_ticket_panel", {}).get("max_cleared_plus_uncleared_error") <= 1
+                for item in result["sample_reports"]
+            ),
+        })
+        result["acceptance_checks"].update({
+            "transition_diagnostic_workbooks_parsed": len(result["transition_sample_reports"]) >= 6,
+            "transition_panel_schema_recorded": all(
+                "latest_period_matches_reporting_period" in item.get("fx_ticket_panel", {})
+                for item in result["transition_sample_reports"]
             ),
         })
         sample_keys = (
