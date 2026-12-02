@@ -645,7 +645,6 @@ def run_full_archive_preflight(
                         "correction_page_sha256": parsed["page_sha256"],
                     })
         result["overlap_events"] = overlaps
-        result["weekly_overlap_events"] = weekly_overlap_events
 
         weekly_metadata = [_page_metadata(page) for page in found]
         special_metadata = []
@@ -733,6 +732,7 @@ def run_full_archive_preflight(
         weekly_overlap_events = [
             item for item in overlaps if item["later_page_is_weekly"]
         ]
+        result["weekly_overlap_events"] = weekly_overlap_events
         unexplained_overlaps = [
             item for item in overlaps
             if any(code != "VEF" for code in item["changed_currency_codes"])
