@@ -59,11 +59,19 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
         <p>Publishing delay for H.10 release</p>
         <p>Due to technical issues, the February 4 H.10 release will be published on the next business day.</p>
         <hr>
+        <h3>January 07, 2019</h3>
+        <p>H.10 Foreign Exchange Rates in DDP</p>
+        <p>Due to technical difficulties, the January 7, 2019 H.10 release is temporarily unavailable in the Data Download Program. The current release is still available.</p>
+        <hr>
+        <h3>February 06, 2019</h3>
+        <p>G.5/H.10 Foreign Exchange Rates - Nominal/Real Indexes</p>
+        <p>The updated posting corrects previous posted data for the G.5/H.10 monthly nominal and real indexes that were incorrectly posted due to a technical issue.</p>
+        <hr>
         </body></html>"""
         entries = parse_announcement_entries(raw)
-        self.assertEqual(len(entries), 4)
+        self.assertEqual(len(entries), 6)
         notices = classify_h10_notices(entries)
-        self.assertEqual(len(notices), 4)
+        self.assertEqual(len(notices), 6)
         self.assertEqual(notices[0]["scope"], "ALL_CURRENCIES")
         self.assertEqual(notices[0]["correction_date"], "2026-08-12")
         self.assertEqual(notices[1]["scope"], "VEF_ONLY")
@@ -71,6 +79,8 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
         self.assertEqual(notices[2]["target_panel_relevance"], "NOT_ARCHIVED_H10_PAGE")
         self.assertEqual(notices[3]["scope"], "PUBLISHING_DELAY")
         self.assertEqual(notices[3]["target_panel_relevance"], "SCHEDULE_ONLY")
+        self.assertEqual(notices[4]["scope"], "DDP_ONLY")
+        self.assertEqual(notices[5]["scope"], "DOLLAR_INDEX_ONLY")
 
     def test_last_update_is_parsed(self):
         self.assertEqual(parse_last_update(FIXTURE), "2019-03-11")
