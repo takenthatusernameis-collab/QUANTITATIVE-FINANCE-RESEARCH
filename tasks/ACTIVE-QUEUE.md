@@ -1,6 +1,6 @@
 # Active source and research task queue
 
-Last updated: 2026-12-02T02:27:00Z
+Last updated: 2026-12-02T03:02:00Z
 
 
 
@@ -8,7 +8,7 @@ Last updated: 2026-12-02T02:27:00Z
 
 | Task | Status | Timebox / next action |
 |---|---|---|
-| [Federal Reserve H.10 broad FX reference-rate target-panel source preflight](FED-H10-FX-TARGET-PANEL-SOURCE-PREFLIGHT.md) | ACTIVE — TARGET-SOURCE PREFLIGHT ONLY; hypothesis IDEA / NOT ADMITTED | LOW source-only task; start 2026-12-02T02:32:00Z; 2 substantive cycles; implementation deadline 2026-12-03T02:32:00Z; final conclusion deadline 2026-12-04T02:32:00Z. Use exact-SHA control-PR #15 command /qfr-preflight-fed-h10-fx-target-panel-source. Screen official H.10 archived daily noon buying rates, currency coverage, quote direction, corrections and first-target-session alignment. No model/backtest until both CFTC feature source and FX target panel are separately accepted. |
+| [Federal Reserve H.10 broad FX reference-rate target-panel source preflight](FED-H10-FX-TARGET-PANEL-SOURCE-PREFLIGHT.md) | ACTIVE — SECOND-CYCLE FULL ARCHIVE RECONSTRUCTION; hypothesis IDEA / NOT ADMITTED | LOW source-only task; cycle 1 bounded samples passed in run #46796809004; cycle 2 uses exact-SHA control-PR #15 command /qfr-reconstruct-fed-h10-fx-target-panel-archive for 2018-11-26 through 2026-11-30, correction-vintage reconciliation and first-release panel artifacts. Implementation deadline 2026-12-03T02:32:00Z; final conclusion deadline 2026-12-04T02:32:00Z. No model/backtest until both CFTC feature source and FX target panel are separately accepted. |
 
 ## Recently closed
 
