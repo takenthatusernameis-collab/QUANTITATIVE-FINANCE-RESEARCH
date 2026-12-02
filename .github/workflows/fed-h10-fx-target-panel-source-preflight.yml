@@ -78,6 +78,7 @@ jobs:
           SOURCE_COMMENT_ID: ${{ inputs.source_comment_id }}
           SOURCE_CONTROL_PR: ${{ inputs.source_control_pr }}
           SOURCE_ACTOR: ${{ inputs.source_actor }}
+          FULL_ARCHIVE: ${{ inputs.full_archive }}
         run: |
           set -euo pipefail
           extra_args=()
