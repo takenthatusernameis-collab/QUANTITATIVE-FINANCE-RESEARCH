@@ -188,6 +188,23 @@ class ControlDispatchContractTests(unittest.TestCase):
         self.assertIn("CFTC cleared-margin source route closed", readme)
 
 
+    def test_ofr_ecb_usd_fx_source_command_is_exactly_allowlisted_and_idempotent(self):
+        command = "/qfr-preflight-ofr-ecb-usd-fx-source"
+        workflow_id = "ofr-ecb-usd-fx-source-preflight.yml"
+        self.assertIn(f"github.event.comment.body == '{command}'", self.text)
+        self.assertIn(f'{command})', self.text)
+        self.assertIn(f'workflow_id="{workflow_id}"', self.text)
+        self.assertIn(f'if [ "$workflow_id" = "{workflow_id}" ]', self.text)
+        self.assertIn("Equivalent OFR/ECB USD FX source preflight already exists", self.text)
+        self.assertIn(f'| `{command}` |', (ROOT / "README.md").read_text(encoding="utf-8"))
+        workflow = (ROOT / ".github" / "workflows" / workflow_id).read_text(encoding="utf-8")
+        self.assertIn("run-name: OFR collateral wedge / ECB USD FX source preflight / ${{ inputs.source_sha }}", workflow)
+        self.assertIn('test "$CHECKED_OUT_SHA" = "$SOURCE_SHA"', workflow)
+        self.assertIn("contents: read", workflow)
+        self.assertIn("contents: write", workflow)
+        self.assertNotIn("push:", workflow)
+        self.assertNotIn("schedule:", workflow)
+
 
 if __name__ == "__main__":
     unittest.main()
