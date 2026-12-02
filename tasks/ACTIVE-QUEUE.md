@@ -1,6 +1,6 @@
 # Active source and research task queue
 
-Last updated: 2026-12-02T00:20:00Z
+Last updated: 2026-12-02T00:27:41Z
 
 
 
@@ -8,12 +8,13 @@ Last updated: 2026-12-02T00:20:00Z
 
 | Task | Status | Timebox / next action |
 |---|---|---|
-| [CFTC TFF top-four concentration / VIX source preflight](CFTC-TFF-CONCENTRATION-VIX-SOURCE-PREFLIGHT.md) | ACTIVE — source feasibility only; no hypothesis admitted | LOW; 2 cycles; implementation deadline 2026-12-02T23:49:35Z; final conclusion deadline 2026-12-03T23:49:35Z. Cycle 1 #46775975366 found an API field alias defect. Cycle 2 run #46776373890 exposed an overly broad commodity-code dedup rule and a one-return target-window overcount; both are corrected. Final exact-SHA rerun and source disposition remain. |
+| [CFTC TFF concentration breadth -> VIX realized variance](CFTC-TFF-TOP4-BREADTH-VIX-RV.md) | ACTIVE — admitted forecast-only hypothesis | MEDIUM; 4 cycles; implementation deadline 2026-12-04T00:27:41Z; final conclusion deadline 2026-12-07T00:27:41Z. Execute the exact admitted commit once, independently reconcile persisted forecasts, then close. |
 
 ## Recently closed
 
 | Task | Status | Evidence |
 |---|---|---|
+| [CFTC TFF top-four concentration / VIX source preflight](CFTC-TFF-CONCENTRATION-VIX-SOURCE-PREFLIGHT.md) | CLOSED — PROVISIONAL_ACCEPTED; separate forecast hypothesis admitted | Final corrected exact-SHA run [#46777107042](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46777107042); [manifest](../reports/generated/cftc-tff-concentration-vix-source-preflight/46777107042/preflight.json); [admission report](../reports/sessions/2026-12-02/2026-12-02T002741Z_session-cftc-tff-source-acceptance-and-hypothesis-admission.md) |
 | [CFTC Cleared Margin Reports source preflight](CFTC-CLEARED-MARGIN-SOURCE-PREFLIGHT.md) | CLOSED — INCONCLUSIVE/INFEASIBLE after 2/2 cycles; source NOT_ACCEPTED; no performance conclusion | [Exact-SHA run #46744664725](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46744664725); [final manifest](../reports/generated/cftc-cleared-margin-source-preflight/46744664725/preflight.json); [final session report](../reports/sessions/2026-12-01/2026-12-01T210405Z_session-cftc-cleared-margin-final-disposition.md); [post-closure CI #46745438119](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46745438119) |
 | Restore deterministic research action selector and regression suite | COMPLETED — restored from the verified historical implementation; 19 selector tests included in the repository admission-guard suite | [commit](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/0cc998e503a776a8a0a8e4f5237dd3092a30cbea); [CI run #46647197050](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46647197050); [session report](../reports/sessions/2026-12-01/2026-12-01T123333Z_session-decision-hierarchy-restoration.md) |
 | [EIA DHHNGSP ALFRED initial-release target-vintage preflight](EIA-DHHNGSP-ALFRED-TARGET-VINTAGE-PREFLIGHT.md) | CLOSED — INCONCLUSIVE/INFEASIBLE for this exact route; frozen target-panel completeness gate failed | [Final manifest](../reports/generated/eia-ngs-regional-storage-source-preflight/46593778196/preflight.json); [exact-SHA run #46593778196](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46593778196); [session report](../reports/sessions/2026-12-01/2026-12-01T070045Z_session-eia-alfred-target-vintage-disposition.md) |
