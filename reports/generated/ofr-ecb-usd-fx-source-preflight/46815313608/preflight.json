@@ -1,0 +1,28 @@
+{
+  "acceptance_checks": {},
+  "backtest_status": "NOT_RUN",
+  "coverage": {},
+  "error": "ModuleNotFoundError: No module named 'numpy'",
+  "evidence_tier": "PROVISIONAL",
+  "execution_status": "ERROR",
+  "hypothesis_id": "QFR-2026-12-02-OFR-WEDGE-VARIATION-ECB-USD-FX-RV-01",
+  "hypothesis_status": "NOT_ADMITTED",
+  "limitations": [
+    "The pinned OFR series are a current preliminary snapshot, not an archive of every historical first publication.",
+    "The ECB includeHistory validity timestamps must be compared with the public release schedule; database-validity time is not automatically public-release time.",
+    "ECB reference rates are information-only fixings and are not executable transaction prices.",
+    "The equal-weight cross-currency target uses all available ECB-published currencies except USD; daily currency membership can vary and is recorded.",
+    "No values are forward-filled, interpolated or treated as zero."
+  ],
+  "raw_data_artifact_prepared": true,
+  "raw_data_committed_to_git": false,
+  "retrieved_at_utc": "2026-12-02T05:11:54+00:00",
+  "run_id": 46815313608,
+  "screen_id": "QFR-OFR-COLLATERAL-WEDGE-ECB-USD-FX-SOURCE-PREFLIGHT",
+  "source_acceptance": "NOT_ACCEPTED",
+  "source_actor": "takenthatusernameis-collab",
+  "source_comment_id": "7335678078",
+  "source_commit_sha": "ce5df9eae9528600b3b7d2138fdd93813c191a39",
+  "source_control_pr": "15",
+  "sources": {}
+}
