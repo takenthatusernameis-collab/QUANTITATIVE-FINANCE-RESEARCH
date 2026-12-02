@@ -11,18 +11,16 @@ from pathlib import Path
 
 import numpy as np
 
-from research.nyfed_sofr_volume_basis_source_preflight import (
-    CANDIDATE_ID,
-    EFFR_URL,
-    END_DATE,
-    SOFR_URL,
-    START_DATE,
-    build_url,
-    construct_forecast_origins,
-    fetch_bytes,
-    fetch_json,
-    parse_rate_rows,
-)
+try:
+    from research.nyfed_sofr_volume_basis_source_preflight import (
+        CANDIDATE_ID, EFFR_URL, END_DATE, SOFR_URL, START_DATE,
+        build_url, construct_forecast_origins, fetch_bytes, fetch_json, parse_rate_rows,
+    )
+except ModuleNotFoundError:
+    from nyfed_sofr_volume_basis_source_preflight import (
+        CANDIDATE_ID, EFFR_URL, END_DATE, SOFR_URL, START_DATE,
+        build_url, construct_forecast_origins, fetch_bytes, fetch_json, parse_rate_rows,
+    )
 
 HYPOTHESIS_ID = "QFR-2026-12-02-NYFED-SOFR-VOLUME-ANOMALY-EFFR-SOFR-BASIS-RV-01"
 SOURCE_MANIFEST_PATH = "reports/generated/nyfed-sofr-volume-basis-source-preflight/46906956934/preflight.json"
