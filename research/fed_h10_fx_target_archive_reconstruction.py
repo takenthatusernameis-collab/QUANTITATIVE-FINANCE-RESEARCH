@@ -242,7 +242,15 @@ def fetch_week(monday, fetcher=fetch_bytes):
     attempts = []
     for offset in range(3):
         candidate = monday + timedelta(days=offset)
-        status, raw, final_url, url = _fetch_page(candidate, fetcher)
+        url = H10_BASE + candidate.strftime("%Y%m%d") + "/"
+        for attempt in range(3):
+            status, raw, final_url = fetcher(url)
+            if status in {200, 404}:
+                break
+            if (status == 429 or status >= 500) and attempt < 2:
+                time.sleep(2 ** attempt)
+                continue
+            raise RuntimeError(f"H.10 HTTP {status} while probing {url}")
         attempts.append({"date": candidate.isoformat(), "status": status, "url": url})
         if status == 200:
             parsed = parse_h10_release(raw, candidate.isoformat())
