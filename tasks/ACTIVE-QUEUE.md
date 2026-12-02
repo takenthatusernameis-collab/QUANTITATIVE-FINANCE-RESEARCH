@@ -1,10 +1,10 @@
 # Active Queue
 
-Last updated: 2026-12-02T14:42:00Z
+Last updated: 2026-12-02T14:47:00Z
 
 ## Active
 
-- **NY Fed SOFR volume / EFFR-SOFR basis source preflight** — LOW, 2 substantive cycles, cycle 0/2; started 2026-12-02T14:34:47Z; hard source-screen and final task conclusion deadline 2026-12-04T14:34:47Z. Candidate remains IDEA — NOT ADMITTED; no model/backtest. See [task](NYFED-SOFR-VOLUME-BASIS-SOURCE-PREFLIGHT.md).
+- **NY Fed SOFR volume / EFFR-SOFR basis source preflight** — LOW, 2 substantive cycles, cycle 1/2; started 2026-12-02T14:34:47Z; hard source-screen and final task conclusion deadline 2026-12-04T14:34:47Z. Candidate remains IDEA — NOT ADMITTED; no model/backtest. Cycle 1 [#46906000381](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46906000381) passed with PROVISIONAL_ACCEPTED; 2,164 SOFR rows, 2,176 EFFR rows, 99.4485% paired coverage and 406 non-overlapping target windows. Cycle 2 is independent calendar/revision review. See [task](NYFED-SOFR-VOLUME-BASIS-SOURCE-PREFLIGHT.md) and [manifest](../reports/generated/nyfed-sofr-volume-basis-source-preflight/46906000381/preflight.json).
 
 ## Recently closed
 
