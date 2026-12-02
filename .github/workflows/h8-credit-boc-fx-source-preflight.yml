@@ -1,5 +1,5 @@
 name: H.8 credit composition / Bank of Canada FX source preflight
-run-name: H.8 / Bank of Canada FX source preflight / ${ inputs.source_sha }
+run-name: H.8 / Bank of Canada FX source preflight / ${{ inputs.source_sha }}
 
 on:
   workflow_dispatch:
@@ -34,12 +34,12 @@ jobs:
     permissions:
       contents: read
     outputs:
-      execution_status: ${ steps.result.outputs.execution_status }
+      execution_status: ${{ steps.result.outputs.execution_status }}
     steps:
       - name: Check out the exact dispatched source commit
         uses: actions/checkout@v4
         with:
-          ref: ${ inputs.source_sha }
+          ref: ${{ inputs.source_sha }}
           persist-credentials: false
 
       - name: Set up Python
@@ -53,12 +53,12 @@ jobs:
       - name: Run bounded source preflight
         continue-on-error: true
         env:
-          SOURCE_COMMENT_ID: ${ inputs.source_comment_id }
-          SOURCE_CONTROL_PR: ${ inputs.source_control_pr }
-          SOURCE_ACTOR: ${ inputs.source_actor }
-          SOURCE_SHA: ${ inputs.source_sha }
-          RUN_ID: ${ github.run_id }
-          GITHUB_SHA: ${ github.sha }
+          SOURCE_COMMENT_ID: ${{ inputs.source_comment_id }}
+          SOURCE_CONTROL_PR: ${{ inputs.source_control_pr }}
+          SOURCE_ACTOR: ${{ inputs.source_actor }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          RUN_ID: ${{ github.run_id }}
+          GITHUB_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
           CHECKED_OUT_SHA="$(git rev-parse HEAD)"
@@ -96,7 +96,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: h8-credit-boc-fx-source-preflight-${ github.run_id }
+          name: h8-credit-boc-fx-source-preflight-${{ github.run_id }}
           path: |
             preflight-output/preflight.json
             preflight-output/raw/
@@ -115,18 +115,18 @@ jobs:
       - name: Check out the exact authorized source commit
         uses: actions/checkout@v4
         with:
-          ref: ${ inputs.source_sha }
+          ref: ${{ inputs.source_sha }}
 
       - name: Download the completed preflight artifact
         uses: actions/download-artifact@v4
         with:
-          name: h8-credit-boc-fx-source-preflight-${ github.run_id }
+          name: h8-credit-boc-fx-source-preflight-${{ github.run_id }}
           path: preflight-artifact
 
       - name: Persist metadata only if main remains at the source SHA
         env:
-          SOURCE_SHA: ${ inputs.source_sha }
-          RUN_ID: ${ github.run_id }
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          RUN_ID: ${{ github.run_id }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
