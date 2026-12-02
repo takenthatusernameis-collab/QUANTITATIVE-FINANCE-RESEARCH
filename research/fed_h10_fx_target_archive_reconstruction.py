@@ -171,7 +171,7 @@ def parse_release_calendar(raw):
     parser = ReleaseCalendarParser()
     parser.feed(raw.decode("utf-8", errors="replace"))
     dates = set(parser.dates)
-    if len(dates) < 100:
+    if not dates:
         dates = _parse_release_calendar_fallback(raw)
     if not dates:
         raise ValueError("official H.10 release-date calendar yielded no dates")
