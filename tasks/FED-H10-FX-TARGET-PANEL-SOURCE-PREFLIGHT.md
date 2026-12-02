@@ -1,0 +1,52 @@
+# Federal Reserve H.10 broad FX reference-rate target-panel source preflight
+
+- **Task ID:** QFR-SOURCE-FED-H10-FX-TARGET-PANEL-2026-12-02
+- **Related hypothesis:** QFR-2026-12-02-CFTC-SWAPS-FX-TICKET-INTENSITY-FX-RV-01
+- **Status:** ACTIVE — TARGET-SOURCE PREFLIGHT ONLY; hypothesis IDEA / NOT ADMITTED.
+- **Difficulty:** LOW.
+- **Timebox start (UTC):** 2026-12-02T02:32:00Z.
+- **Maximum substantive cycles:** 2.
+- **Implementation deadline (UTC):** 2026-12-03T02:32:00Z.
+- **Final conclusion deadline (UTC):** 2026-12-04T02:32:00Z.
+- **Expiry rule:** At expiry close unresolved work as INCONCLUSIVE/INFEASIBLE; no silent extension.
+
+## Objective
+
+Screen the Federal Reserve Board's archived H.10 weekly release pages as an independent, broad daily FX reference-rate target panel for the CFTC Weekly Swaps ticket-intensity candidate. This is a materially different source from the CFTC feature source and must be accepted separately.
+
+The H.10 weekly release reports daily noon buying rates in New York for major currencies against USD. The official About page states that each weekly release contains the previous business week's daily bilateral exchange rates and that past releases are not revised. The release-date page states that the weekly report is released Mondays at 4:15 p.m. ET, shifted to the following business day when Monday is a Federal holiday. Individual correction notices exist and must be preserved rather than silently overwritten.
+
+## Frozen source-only scope
+
+1. Verify the official H.10 About, Release Dates and announcements pages, including noon-rate semantics, previous-week coverage, Monday 16:15 ET publication and holiday shifts.
+2. Parse representative archived release pages spanning 2018–2026: 2018-12-17, 2019-03-11, 2020-12-14, 2022-12-12, 2024-01-08, 2025-12-01 and 2026-11-30.
+3. Parse the 2026-08-10 original release and 2026-08-12 correction release. Reconcile the August 3 observation changes against the official correction notice. Preserve both original and corrected values.
+4. Normalize starred source quotes to currency units per USD by inversion. Preserve ND as missing; never impute zero. Retain the Venezuelan bolivar as a diagnostic series but exclude it from the primary eligible panel pending unit/regime review.
+5. Report currency count, five daily dates per release, missingness, common eligible-currency coverage, page hashes and release-date consistency.
+6. Establish the target timing rule: for a CFTC report published Monday at 15:30 ET, exclude the same-day H.10 noon rate; begin with the first H.10 observation date strictly after the actual CFTC publication date. A five-observation target may span Tuesday–Friday plus the following Monday and be assembled from two later H.10 releases.
+7. Do not run a model or backtest. The current task is source feasibility only; full 2018–2026 archive reconstruction and correction-history reconciliation are a separate second-cycle decision if the bounded samples pass.
+
+## Acceptance gates
+
+- Official documentation and release policy text verified.
+- All seven sample release pages return HTTP 200 and their Release Date matches the URL.
+- Each sample page contains at least 20 bilateral currency rows and five chronological weekday observations.
+- At least 18 eligible non-VEF currencies have complete observations on non-all-ND sample dates.
+- Starred USD-per-currency rows are inverted consistently; non-starred currency-units-per-USD rows are preserved.
+- ND is preserved as missing and all-currency holiday dates are explicitly identified.
+- The August 2026 correction pair shows the announced correction on August 3 while preserving the original and corrected release-page hashes.
+- No claim of full target acceptance unless the full archive, release chronology, corrections and daily coverage are reconstructed.
+
+## Timing and interpretation boundaries
+
+H.10 rates are noon buying reference rates in New York, not executable interbank quotes or market closes. The report's roughly one-week publication delay applies to the target observations, not the forecast information set. The same-day H.10 observation precedes the CFTC Monday 15:30 ET release and is excluded from the forward target. A five-session window uses the next five observed H.10 dates after the actual CFTC publication date, with US holidays and ND observations handled explicitly.
+
+The H.10 table reports the euro in place of individual euro-area currencies. The 2019 dollar-index methodology change does not apply to the bilateral currency rows; do not use the dollar indexes as substitutes for bilateral rates. The Venezuelan bolivar is a diagnostic series only until its unit and market-regime comparability are separately justified.
+
+## Required outputs
+
+- Deterministic parser and regression tests.
+- Exact-SHA authorized GitHub Actions source preflight and durable metadata manifest.
+- Correction-pair and source-timing evidence.
+- Final disposition: SAMPLE_ONLY / PROVISIONAL FEASIBILITY, ACCEPTED FOR TARGET CONSTRUCTION, or NOT ACCEPTED.
+- Canonical queue, registry and README handoff update.

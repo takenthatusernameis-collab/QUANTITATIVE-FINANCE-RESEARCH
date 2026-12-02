@@ -446,3 +446,16 @@ The exact-SHA source preflight [run #46794998178](https://github.com/takenthatus
 The source-only task consumed its two bounded cycles and is closed. The candidate remains IDEA / NOT ADMITTED. No model, backtest, PnL or trading decision was performed; the December 2 daily empirical minimum was already satisfied independently by [CFTC TFF backtest #46780148747](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46780148747).
 
 See the [closed task](tasks/CFTC-WEEKLY-SWAPS-POST2018-FX-TICKET-SOURCE-PREFLIGHT.md), [closure record](research/CLOSED-QFR-2026-12-02-CFTC-SWAPS-FX-TICKET-INTENSITY-FX-RV-01.md), [updated active queue](tasks/ACTIVE-QUEUE.md), [hypothesis registry](research/HYPOTHESIS-REGISTRY.md) and [timestamped session report](reports/sessions/2026-12-02/2026-12-02T022637Z_session-cftc-weekly-swaps-fx-source-preflight.md).
+
+
+### Next highest-value source task — Federal Reserve H.10 FX target panel
+
+The CFTC feature-source screen closed at PROVISIONAL SOURCE FEASIBILITY / NOT ACCEPTED FOR MODEL USE. The highest-value next bottleneck is the independent target panel, so a separate source-only task now screens the Federal Reserve Board's H.10 weekly archived release pages.
+
+The official H.10 release reports daily noon buying rates in New York for major currencies against USD, covering the previous business week. The Board states that the weekly release is published Monday at 4:15 p.m. ET, shifted to the next business day when Monday is a Federal holiday, and that past releases are not revised. The official announcement feed also documents explicit corrections; the new preflight therefore preserves original and corrected release pages separately rather than silently overwriting values. The 2026-08-10 original release and 2026-08-12 correction release provide a concrete correction-pair test.
+
+The target timing rule is strict: the same-day noon rate precedes the CFTC Monday 15:30 ET report and is excluded. The first target observation is the first H.10 daily rate date strictly after the actual CFTC publication date. Five observed sessions may span Tuesday through Friday and the following Monday, with the final value published in a later weekly H.10 release.
+
+The new task is source-only and does not admit a model or backtest. H.10 rates are reference rates, not executable interbank quotes or market closes; the Venezuelan bolivar is diagnostic-only pending unit/regime review. The CFTC feature source remains SAMPLE_ONLY / NOT ACCEPTED until its full first-vintage history is reconstructed. Both sources must be accepted separately before the candidate can be preregistered.
+
+[Open the H.10 source task](tasks/FED-H10-FX-TARGET-PANEL-SOURCE-PREFLIGHT.md) and [the updated active queue](tasks/ACTIVE-QUEUE.md).
