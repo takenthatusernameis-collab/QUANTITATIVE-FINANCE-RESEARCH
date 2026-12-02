@@ -97,6 +97,32 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
         self.assertEqual(result["shift_days"], 1)
         self.assertEqual(len(calls), 2)
 
+    def test_fetch_week_rejects_wrong_reporting_week_before_accepting_later_page(self):
+        calls = []
+        def fake_fetch(url):
+            calls.append(url)
+            if url.endswith("/20261130/"):
+                wrong = FIXTURE.replace(b"Release Date: March 11, 2019", b"Release Date: November 30, 2026")
+                wrong = wrong.replace(b"Mar. 4", b"Nov. 16").replace(b"Mar. 5", b"Nov. 17")
+                wrong = wrong.replace(b"Mar. 6", b"Nov. 18").replace(b"Mar. 7", b"Nov. 19")
+                wrong = wrong.replace(b"Mar. 8", b"Nov. 20").replace(
+                    b"Last Update: March 11, 2019", b"Last Update: November 30, 2026"
+                )
+                return 200, wrong, url
+            if url.endswith("/20261201/"):
+                correct = FIXTURE.replace(b"Release Date: March 11, 2019", b"Release Date: December 1, 2026")
+                correct = correct.replace(b"Mar. 4", b"Nov. 23").replace(b"Mar. 5", b"Nov. 24")
+                correct = correct.replace(b"Mar. 6", b"Nov. 25").replace(b"Mar. 7", b"Nov. 26")
+                correct = correct.replace(b"Mar. 8", b"Nov. 27").replace(
+                    b"Last Update: March 11, 2019", b"Last Update: December 1, 2026"
+                )
+                return 200, correct, url
+            return 404, b"", url
+        result = fetch_week(date(2026, 11, 30), fake_fetch)
+        self.assertEqual(result["release_date"], "2026-12-01")
+        self.assertEqual(result["attempts"][0]["reason"], "REPORTING_WEEK_MISMATCH")
+        self.assertEqual(len(calls), 2)
+
     def test_full_archive_preserves_first_values_and_separate_correction(self):
         correction = b"""<!doctype html><html><body>
         <p>Release Date: March 12, 2019</p>
