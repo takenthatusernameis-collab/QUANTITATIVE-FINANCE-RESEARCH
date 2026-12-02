@@ -57,7 +57,7 @@ The 2026-12-02 daily real-data backtest minimum was already met by CFTC TFF back
 
 ## Verification and next action
 
-The pre-closeout [admission guard #46831976777](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46831976777) passed 447 repository tests with ten existing optional-dependency skips. The closeout commit will trigger the same mainline guard; its exact result must be checked before declaring repository verification complete.
+The pre-closeout [admission guard #46831976777](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46831976777) passed 447 repository tests with ten existing optional-dependency skips. The closeout commit [cc900c2](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/cc900c2f1cbd404e2f0e611022e388cb9289be51) passed the mainline admission guard [#46833698212](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46833698212): 446 tests passed, with ten optional-dependency skips. GitHub also recorded a push-event run for the issue-comment-only control listener [#46833695960](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46833695960) with zero jobs and a failure conclusion; it did not execute a dispatch job or trigger a target workflow. Treat this as an anomalous empty check, not as evidence of a successful bridge test, and monitor if it recurs.
 
 Next: discover a materially distinct candidate and independently validate feature and target source feasibility before preregistration. Do not reopen the closed H.8/Bank of Canada, OFR/ECB, H.10, DOL or CFTC source routes under their old identities.
 
