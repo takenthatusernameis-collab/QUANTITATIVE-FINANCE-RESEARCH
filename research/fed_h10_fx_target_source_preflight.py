@@ -202,6 +202,7 @@ def parse_h10_release(raw, requested_release_date):
 
     currencies = {}
     unknown_rows = []
+    non_currency_rows = []
     for row in table[header_index + 1:]:
         if len(row) < 7:
             continue
@@ -209,6 +210,11 @@ def parse_h10_release(raw, requested_release_date):
         country = country_raw.lstrip("*").strip().upper()
         if country in {"MEMO", "UNITED STATES"}:
             break
+        # Numbered dollar-index rows share the H.10 table but are not bilateral currency rows.
+        # Preserve them separately; do not misclassify them as unknown countries.
+        if re.match(r"^\\d+\\)\\s*", country):
+            non_currency_rows.append(country)
+            continue
         if country not in COUNTRY_TO_CODE:
             if country:
                 unknown_rows.append(country)
@@ -266,6 +272,7 @@ def parse_h10_release(raw, requested_release_date):
         "daily_currency_coverage": daily_coverage,
         "all_currency_missing_dates": all_nd_dates,
         "unknown_country_rows": unknown_rows,
+        "non_currency_rows": non_currency_rows,
         "currencies": currencies,
         "page_sha256": hashlib.sha256(raw).hexdigest(),
     }

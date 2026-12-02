@@ -36,6 +36,25 @@ class FedH10FXTargetSourcePreflightTests(unittest.TestCase):
         self.assertIn("VEF", result["currencies"])
         self.assertNotIn("VEF", result["eligible_currency_codes"])
 
+    def test_numbered_dollar_index_rows_are_not_unknown_countries(self):
+        index_rows = (
+            b'<tr><td>1) BROAD</td><td>INDEX</td><td>100</td><td>101</td><td>102</td><td>103</td><td>104</td></tr>'
+            b'<tr><td>2) MAJOR CURRENCY</td><td>INDEX</td><td>100</td><td>101</td><td>102</td><td>103</td><td>104</td></tr>'
+            b'<tr><td>3) OITP</td><td>INDEX</td><td>100</td><td>101</td><td>102</td><td>103</td><td>104</td></tr>'
+        )
+        raw = FIXTURE.replace(b"</table>", index_rows + b"</table>")
+        result = parse_h10_release(raw, "2019-03-11")
+        self.assertEqual(result["unknown_country_rows"], [])
+        self.assertEqual(result["non_currency_rows"], [
+            "1) BROAD", "2) MAJOR CURRENCY", "3) OITP"
+        ])
+
+    def test_unmapped_country_rows_remain_visible(self):
+        unknown = b'<tr><td>ATLANTIS</td><td>UNIT</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>'
+        raw = FIXTURE.replace(b"</table>", unknown + b"</table>")
+        result = parse_h10_release(raw, "2019-03-11")
+        self.assertEqual(result["unknown_country_rows"], ["ATLANTIS"])
+
     def test_parser_rejects_mismatched_release_date(self):
         with self.assertRaisesRegex(ValueError, "release date mismatch"):
             parse_h10_release(FIXTURE, "2019-03-12")

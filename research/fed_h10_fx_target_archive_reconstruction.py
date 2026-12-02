@@ -885,7 +885,7 @@ def run_full_archive_preflight(
             all_nd = available == 0
             if all_nd:
                 all_nd_dates.append(observation_date)
-            elif available < MIN_CURRENCIES_PER_DAY:
+            elif available < PRIMARY_MIN_CURRENCIES:
                 below_minimum_dates.append({
                     "observation_date": observation_date,
                     "available_eligible_currency_count": available,
@@ -974,7 +974,7 @@ def run_full_archive_preflight(
             "no_unmatched_release_pages_overlapping_target_range": not unmatched_release_pages,
             "all_shifted_releases_explained": not unexplained_shifts,
             "weekday_observation_coverage_complete": not missing_observation_dates,
-            "at_least_18_common_eligible_currencies": len(common_codes) >= MIN_COMMON_CURRENCIES,
+            "at_least_18_common_eligible_currencies": len(common_codes) >= PRIMARY_MIN_CURRENCIES,
             "no_unmapped_country_rows": not unknown_rows,
             "all_nonholiday_days_have_at_least_18_eligible_rates": not below_minimum_dates,
             "all_currency_nd_dates_explained_as_federal_holidays": not unexplained_all_nd_dates,
