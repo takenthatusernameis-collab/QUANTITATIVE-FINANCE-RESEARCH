@@ -20,6 +20,7 @@ from research.fed_h10_fx_target_source_preflight import (
     fetch_bytes,
     parse_h10_release,
     page_text,
+    run_preflight,
 )
 
 SOURCE_SCREEN_ID = "QFR-SOURCE-FED-H10-FX-TARGET-PANEL-2026-12-02"
@@ -388,6 +389,7 @@ def run_full_archive_preflight(
     panel_output=Path("h10-first-release-panel.csv.gz"),
     corrections_output=Path("h10-corrections.csv.gz"),
     fetcher=fetch_bytes,
+    base_preflight=None,
     start_monday=START_MONDAY,
     end_monday=END_MONDAY,
     max_workers=MAX_WORKERS,
@@ -428,6 +430,32 @@ def run_full_archive_preflight(
         "errors": [],
     }
     try:
+        if base_preflight is None:
+            base_preflight = run_preflight(provenance=provenance, fetcher=fetcher)
+        if base_preflight.get("execution_status") != "COMPLETED":
+            result["execution_status"] = "ERROR"
+            result["errors"].append("bounded H.10 sample/documentation preflight did not complete")
+            result["bounded_sample_preflight"] = base_preflight
+            return result
+        result["release_policy"] = base_preflight.get("release_policy", {})
+        result["sample_release_dates"] = base_preflight.get("sample_release_dates", [])
+        result["sample_acceptance_checks"] = base_preflight.get("acceptance_checks", {})
+        result["correction_pair"] = base_preflight.get("correction_pair", {})
+        result["bounded_sample_preflight"] = {
+            "execution_status": base_preflight.get("execution_status"),
+            "source_evidence_tier": base_preflight.get("source_evidence_tier"),
+            "acceptance_checks": base_preflight.get("acceptance_checks", {}),
+            "sample_releases": [
+                {
+                    "release_date": item.get("release_date"),
+                    "page_sha256": item.get("page_sha256"),
+                    "currency_count": item.get("currency_count"),
+                    "complete_eligible_currency_count": item.get("complete_eligible_currency_count"),
+                    "reporting_dates": item.get("reporting_dates"),
+                }
+                for item in base_preflight.get("sample_releases", [])
+            ],
+        }
         monday_dates = list(iter_mondays(start_monday, end_monday))
         if len(monday_dates) > MAX_WEEKS:
             raise ValueError(f"weekly archive request exceeds safety bound of {MAX_WEEKS}")
@@ -576,7 +604,7 @@ def run_full_archive_preflight(
         result["common_eligible_currency_codes"] = common_codes
         unknown_rows = sorted({
             country
-            for page in found
+            for page in all_pages
             for country in page["parsed"]["unknown_country_rows"]
         })
 
@@ -711,6 +739,14 @@ def run_full_archive_preflight(
             "ddp_only_notice_count": sum(n["scope"] == "DDP_ONLY" for n in notices),
         }
         result["acceptance_checks"] = {
+            "official_release_policy_verified": bool(
+                base_preflight.get("release_policy", {}).get("checks")
+                and all(base_preflight["release_policy"]["checks"].values())
+            ),
+            "bounded_sample_pages_verified": bool(
+                base_preflight.get("acceptance_checks")
+                and all(base_preflight["acceptance_checks"].values())
+            ),
             "all_expected_weekly_release_pages_found": len(found) == len(monday_dates) and not missing,
             "all_shifted_releases_explained": not unexplained_shifts,
             "weekday_observation_coverage_complete": not missing_observation_dates,
