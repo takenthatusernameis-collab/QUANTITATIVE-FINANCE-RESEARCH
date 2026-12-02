@@ -1,4 +1,6 @@
+import csv
 import gzip
+import io
 import tempfile
 import unittest
 from datetime import date
@@ -179,7 +181,11 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
             with gzip.open(root / "corrections.csv.gz", "rt", encoding="utf-8") as stream:
                 corrections = stream.read()
             self.assertIn("2019-03-04,AUD,2019-03-11,2019-03-12", corrections)
-            self.assertIn("2019-03-04,AUD,2019-03-11,2019-03-12,1.411631,1.428571", corrections)
+            correction_rows = list(csv.DictReader(io.StringIO(corrections)))
+            self.assertEqual(len(correction_rows), 1)
+            self.assertEqual(correction_rows[0]["currency_code"], "AUD")
+            self.assertAlmostEqual(float(correction_rows[0]["first_release_value"]), 1 / 0.7084, places=12)
+            self.assertAlmostEqual(float(correction_rows[0]["corrected_value"]), 1 / 0.7000, places=12)
             self.assertEqual(result["correction_reconciliation"]["changed_observation_count"], 1)
             self.assertEqual(result["correction_reconciliation"]["changed_currency_value_count"], 1)
 
