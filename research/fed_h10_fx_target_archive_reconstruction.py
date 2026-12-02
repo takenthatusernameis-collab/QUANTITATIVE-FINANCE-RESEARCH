@@ -190,18 +190,18 @@ def parse_monthly_h10_calendar(raw, year, month):
     if not section_start:
         raise ValueError("monthly Federal Reserve calendar has no Statistical Releases section")
     section = text[section_start.end():]
-    section_end = re.search(r"\\bOther\\b", section, flags=re.IGNORECASE)
+    section_end = re.search(r"\bOther\b", section, flags=re.IGNORECASE)
     if section_end:
         section = section[:section_end.start()]
 
     match = re.search(
-        r"H\\.10\\s*[-–]\\s*Foreign Exchange Rates\\s+((?:\\d{1,2}\\s*,\\s*)*\\d{1,2})\\b",
+        r"H\.10\s*[-–]\s*Foreign Exchange Rates\s+((?:\d{1,2}\s*,\s*)*\d{1,2})\b",
         section,
         flags=re.IGNORECASE,
     )
     if not match:
         raise ValueError(f"monthly Federal Reserve calendar has no H.10 release dates for {expected_heading}")
-    days = [int(token) for token in re.findall(r"\\d{1,2}", match.group(1))]
+    days = [int(token) for token in re.findall(r"\d{1,2}", match.group(1))]
     if not days or len(days) != len(set(days)):
         raise ValueError("H.10 monthly release dates are empty or duplicated")
     dates = []
