@@ -680,7 +680,7 @@ def run_full_archive_preflight(
             "target_schedule_end": end_monday.isoformat(),
             "range_end": release_date_lookahead_end.isoformat(),
         }
-                pages = []
+        pages = []
         with ThreadPoolExecutor(max_workers=max_workers) as pool:
             futures = {
                 pool.submit(fetch_release_page, release_date, fetcher): release_date
