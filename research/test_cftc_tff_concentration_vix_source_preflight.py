@@ -66,7 +66,7 @@ class SourcePreflightTests(unittest.TestCase):
         self.assertEqual(audit["unresolved_overlapping_commodity_group_count"], 1)
 
     def test_vix_parser_and_strict_lagged_target_alignment(self):
-        body = b"DATE,OPEN,HIGH,LOW,CLOSE\n01/07/2020,20,21,19,20\n01/08/2020,20,21,19,20\n01/09/2020,20,21,19,20\n01/10/2020,20,21,19,20\n01/13/2020,20,21,19,20\n01/14/2020,20,21,19,20\n01/15/2020,20,21,19,20\n01/16/2020,20,21,19,20\n01/17/2020,20,21,19,20\n01/21/2020,20,21,19,20\n01/22/2020,20,21,19,20\n01/23/2020,20,21,19,20\n"
+        body = b"DATE,OPEN,HIGH,LOW,CLOSE\n01/07/2020,20,21,19,20\n01/08/2020,20,21,19,20\n01/09/2020,20,21,19,20\n01/10/2020,20,21,19,20\n01/13/2020,20,21,19,20\n01/14/2020,20,21,19,20\n01/15/2020,20,21,19,20\n01/16/2020,20,21,19,20\n01/17/2020,20,21,19,20\n01/21/2020,20,21,19,20\n01/22/2020,20,21,19,20\n01/23/2020,20,21,19,20\n01/24/2020,20,21,19,20\n"
         vix, summary = parse_vix(body)
         self.assertEqual(summary["rows"], 12)
         aligned = count_targets(["2020-01-07"], vix)
