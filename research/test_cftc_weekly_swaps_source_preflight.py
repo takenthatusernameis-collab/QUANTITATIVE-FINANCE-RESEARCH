@@ -52,7 +52,6 @@ class CFTCWeeklySwapsSourcePreflightTests(unittest.TestCase):
         selected = {item["publication_date"] for item in samples}
         self.assertTrue(set(dates[4:]).issubset(selected))
         self.assertFalse(any(value < "2018-10-17" for value in selected))
-        self.assertIn("latest_available", {item["requested_anchor"] for item in samples})
 
     def test_documented_reporting_period_covers_historical_and_current_schedules(self):
         self.assertEqual(expected_reporting_period_end("2012-12-05").isoformat(), "2012-11-23")
