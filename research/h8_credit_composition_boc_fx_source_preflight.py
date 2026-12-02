@@ -44,6 +44,21 @@ class SourceSchemaError(ValueError):
     """Raised when a source response cannot be interpreted without guessing."""
 
 
+class InputValueParser(HTMLParser):
+    """Extract named input defaults without relying on another series' constants."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.values = {}
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() == "input":
+            values = dict(attrs)
+            name = values.get("name")
+            if name in {"form[obs_start_date]", "form[obs_end_date]"}:
+                self.values[name] = str(values.get("value", "")).strip()
+
+
 class TableRowsParser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -203,6 +218,22 @@ def parse_h8_release_index(payload: bytes, release_dates_payload: bytes) -> dict
     }
 
 
+def parse_alfred_observation_bounds(payload: bytes) -> dict:
+    parser = InputValueParser()
+    parser.feed(payload.decode("utf-8", errors="replace"))
+    required = ("form[obs_start_date]", "form[obs_end_date]")
+    bounds = {name: parser.values.get(name, "") for name in required}
+    if not all(bounds.values()):
+        raise SourceSchemaError("ALFRED download form lacks observation start/end defaults")
+    try:
+        start, end = date.fromisoformat(bounds[required[0]]), date.fromisoformat(bounds[required[1]])
+    except ValueError as exc:
+        raise SourceSchemaError("ALFRED download form observation bounds are not ISO dates") from exc
+    if start > end:
+        raise SourceSchemaError("ALFRED download form observation start is after its end")
+    return {"start_date": start.isoformat(), "end_date": end.isoformat()}
+
+
 def parse_series_metadata(payload: bytes) -> dict:
     parser = TableRowsParser()
     parser.feed(payload.decode("utf-8", errors="replace"))
@@ -328,15 +359,6 @@ def download_form(form: dict, params: dict, download_page: str, fetcher):
     raise SourceSchemaError(f"unsupported ALFRED form method {form['method']!r}")
 
 
-def set_date_bounds(params: dict, start_date: str, end_date: str) -> None:
-    for name in list(params):
-        key = normal_key(name)
-        if key.endswith(("observation_start", "observationstart", "obs_start_date", "cosd", "start_date")):
-            params[name] = start_date
-        elif key.endswith(("observation_end", "observationend", "obs_end_date", "coed", "end_date")):
-            params[name] = end_date
-
-
 def download_alfred_initial_release(series_id: str, as_of: date, raw_dir: Path, fetcher=fetch_request) -> dict:
     series_page = f"{ALFRED_BASE}?seid={series_id}"
     download_page = f"{ALFRED_BASE}/downloaddata?seid={series_id}"
@@ -344,6 +366,7 @@ def download_alfred_initial_release(series_id: str, as_of: date, raw_dir: Path, 
     if page.status != 200:
         raise RuntimeError(f"ALFRED {series_id} download form HTTP {page.status}")
     form = parse_download_form(page.body, page.final_url or download_page)
+    observation_range = parse_alfred_observation_bounds(page.body)
     series_response = fetch_bounded(series_page, 35, None, {"Referer": download_page}, fetcher)
     if series_response.status != 200:
         raise RuntimeError(f"ALFRED {series_id} series page HTTP {series_response.status}")
@@ -352,7 +375,8 @@ def download_alfred_initial_release(series_id: str, as_of: date, raw_dir: Path, 
     (raw_dir / f"alfred-series-{series_id.lower()}.html").write_bytes(series_response.body)
     metadata = parse_series_metadata(series_response.body)
     params = dict(form["params"])
-    set_date_bounds(params, "1996-12-04", as_of.isoformat())
+    params["form[obs_start_date]"] = observation_range["start_date"]
+    params["form[obs_end_date]"] = observation_range["end_date"]
     vintage_dates = sorted({v for v in form["available_vintage_dates"] if date.fromisoformat(v) <= as_of})
     if not vintage_dates:
         raise SourceSchemaError(f"ALFRED {series_id} exposed no vintage dates through {as_of}")
@@ -366,6 +390,11 @@ def download_alfred_initial_release(series_id: str, as_of: date, raw_dir: Path, 
         response = download_form(form, request_params, download_page, fetcher)
         summary = summarize_download_response(response)
         if response.status != 200 or not summary["is_zip"]:
+            if response.body and (
+                (summary.get("content_type") and "html" in summary["content_type"].lower())
+                or response.body.lstrip().lower().startswith((b"<!doctype html", b"<html"))
+            ):
+                (raw_dir / f"alfred-{series_id.lower()}-batch-{batch_number:03d}-response.html").write_bytes(response.body)
             raise RuntimeError(f"ALFRED {series_id} batch {batch_number} did not return a ZIP: {summary}")
         (raw_dir / f"alfred-{series_id.lower()}-batch-{batch_number:03d}.zip").write_bytes(response.body)
         data_payload, readme_payload, members = parse_download(response.body)
@@ -390,7 +419,7 @@ def download_alfred_initial_release(series_id: str, as_of: date, raw_dir: Path, 
         "selected_vintage_date_count": len(vintage_dates),
         "selected_vintage_first": vintage_dates[0], "selected_vintage_last": vintage_dates[-1],
         "batch_size": batch_size, "batch_count": len(batch_records), "batches": batch_records,
-        "series_metadata": metadata,
+        "observation_range": observation_range, "series_metadata": metadata,
         "current_history": {
             "url": current_url, "bytes": len(current_response.body), "sha256": sha256(current_response.body),
             "observation_count": len(current), "first_observation_date": min(current) if current else None,
@@ -725,6 +754,7 @@ def run_preflight(*, output_path, raw_dir, run_id, source_sha, source_comment_id
                 "selected_vintage_last": downloaded["selected_vintage_last"],
                 "batch_size": downloaded["batch_size"], "batch_count": downloaded["batch_count"],
                 "batches": downloaded["batches"], "columns": downloaded["columns"],
+                "observation_range": downloaded["observation_range"],
                 "series_metadata": metadata, "current_history": downloaded["current_history"],
                 "reconciliation": summary, "source_acceptance": "ACCEPTED" if feature_ok else "NOT_ACCEPTED",
             }

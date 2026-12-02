@@ -7,8 +7,9 @@ from decimal import Decimal
 
 from research.h8_credit_composition_boc_fx_source_preflight import (
     assess_boc_revision_policy, build_aligned_windows, build_usd_crosses,
-    parse_boc_group, parse_boc_observations, parse_h8_release_dates,
-    parse_h8_release_index, parse_initial_release_rows, parse_series_metadata,
+    parse_alfred_observation_bounds, parse_boc_group, parse_boc_observations,
+    parse_h8_release_dates, parse_h8_release_index, parse_initial_release_rows,
+    parse_series_metadata,
     reconcile_feature_series,
 )
 
@@ -57,6 +58,28 @@ class H8BocSourcePreflightTests(unittest.TestCase):
         ]).encode()
         with self.assertRaises(ValueError):
             parse_h8_release_index(b"<html><body>No last update</body></html>", calendar)
+
+    def test_alfred_observation_bounds_use_series_specific_form_defaults(self):
+        html = b"""
+        <form method="post">
+          <input type="text" name="form[obs_start_date]" value="1973-01-03">
+          <input type="text" name="form[obs_end_date]" value="2026-11-18">
+        </form>
+        """
+        self.assertEqual(
+            parse_alfred_observation_bounds(html),
+            {"start_date": "1973-01-03", "end_date": "2026-11-18"},
+        )
+
+    def test_alfred_observation_bounds_reject_missing_or_reversed_dates(self):
+        with self.assertRaises(ValueError):
+            parse_alfred_observation_bounds(b'<input name="form[obs_end_date]" value="2026-11-18">')
+        reversed_bounds = b"""
+        <input name="form[obs_start_date]" value="2026-12-01">
+        <input name="form[obs_end_date]" value="2026-11-18">
+        """
+        with self.assertRaises(ValueError):
+            parse_alfred_observation_bounds(reversed_bounds)
 
     def test_series_metadata_preserves_totll_title_intervals_and_stable_units(self):
         html = b"""
