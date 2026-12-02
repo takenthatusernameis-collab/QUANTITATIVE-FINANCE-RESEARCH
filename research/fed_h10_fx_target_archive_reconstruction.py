@@ -374,7 +374,7 @@ def fetch_week_release_window(scheduled_monday, *, fetcher=fetch_bytes, in_scope
                 )
                 for notice in in_scope_notices
             )
-            if shift_days == 0:
+            if actual_shift_days == 0:
                 page["shift_reason"] = "ON_SCHEDULE"
             elif is_federal_holiday(scheduled_monday):
                 page["shift_reason"] = "FEDERAL_HOLIDAY"
