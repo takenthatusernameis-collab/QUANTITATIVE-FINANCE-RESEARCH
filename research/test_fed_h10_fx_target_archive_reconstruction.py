@@ -359,7 +359,7 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
         <tr><td>VENEZUELA</td><td>BOLIVAR</td><td>3292.82</td><td>3292.82</td><td>3292.82</td><td>3290.66</td><td>3290.66</td></tr>
         </table><p>Last Update: March 12, 2019</p></body></html>"""
         correction2 = correction.replace(b"0.7000", b"0.6900").replace(b"Release Date: March 12, 2019", b"Release Date: March 19, 2019").replace(b"Last Update: March 12, 2019", b"Last Update: March 19, 2019")
-        feed = b"""<html><body><h3>March 12, 2019</h3><p>Foreign Exchange Rates - Correction to H.10</p><p>Data for all currencies on March 4 were corrected on March 12, 2019.</p><hr><h3>March 19, 2019</h3><p>Foreign Exchange Rates - Correction to H.10</p><p>Data for all currencies on March 4 were corrected on March 19, 2019.</p><hr></body></html>"""
+        feed = b"""<html><body><h3>March 12, 2019</h3><p>Foreign Exchange Rates - Correction to H.10</p><p>Data in the H.10 release for all currencies on March 4 were corrected on March 12, 2019.</p><hr><h3>March 19, 2019</h3><p>Foreign Exchange Rates - Correction to H.10</p><p>Data in the H.10 release for all currencies on March 4 were corrected on March 19, 2019.</p><hr></body></html>"""
         def fake_fetch(url):
             if url == ANNOUNCEMENTS_URL:
                 return 200, feed, url
