@@ -481,6 +481,9 @@ def main():
     parser.add_argument("--source-comment-id", required=True)
     parser.add_argument("--source-control-pr", required=True)
     parser.add_argument("--source-actor", required=True)
+    parser.add_argument("--full-archive", action="store_true")
+    parser.add_argument("--panel-output", type=Path)
+    parser.add_argument("--corrections-output", type=Path)
     args = parser.parse_args()
     provenance = {
         "source_sha": args.source_sha,
@@ -488,7 +491,17 @@ def main():
         "source_control_pr": args.source_control_pr,
         "source_actor": args.source_actor,
     }
-    result = run_preflight(provenance=provenance)
+    if args.full_archive:
+        if args.panel_output is None or args.corrections_output is None:
+            parser.error("--full-archive requires --panel-output and --corrections-output")
+        from research.fed_h10_fx_target_archive_reconstruction import run_full_archive_preflight
+        result = run_full_archive_preflight(
+            provenance=provenance,
+            panel_output=args.panel_output,
+            corrections_output=args.corrections_output,
+        )
+    else:
+        result = run_preflight(provenance=provenance)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({
@@ -496,6 +509,10 @@ def main():
         "source_acceptance": result["source_acceptance"],
         "source_evidence_tier": result["source_evidence_tier"],
         "sample_count": len(result.get("sample_releases", [])),
+        "archive_reconstruction_status": result.get("archive_reconstruction_status"),
+        "expected_week_count": result.get("expected_week_count"),
+        "found_week_count": result.get("found_week_count"),
+        "source_acceptance": result.get("source_acceptance"),
         "correction_changed_currency_count": result.get("correction_pair", {}).get("changed_currency_count_on_corrected_observation"),
         "errors": result["errors"],
     }, sort_keys=True))
