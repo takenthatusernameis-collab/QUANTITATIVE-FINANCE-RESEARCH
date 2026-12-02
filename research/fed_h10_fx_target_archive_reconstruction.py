@@ -289,6 +289,41 @@ def is_federal_holiday(day):
     return day in federal_holidays(day.year) or day in federal_holidays(day.year + 1)
 
 
+def _next_business_day(day):
+    candidate = day + timedelta(days=1)
+    while candidate.weekday() >= 5 or is_federal_holiday(candidate):
+        candidate += timedelta(days=1)
+    return candidate
+
+
+def expected_h10_publication_date(scheduled_monday, notices=()):
+    """Infer the first scheduled H.10 publication date, not a later page-update date."""
+    closure_notice = any(
+        notice.get("scope") == "PUBLISHING_DELAY"
+        and date.fromisoformat(notice["announcement_date"]) in {
+            scheduled_monday - timedelta(days=1),
+            scheduled_monday,
+        }
+        and "H.10" in notice.get("affected_series", ["H.10"])
+        for notice in notices
+    )
+    if is_federal_holiday(scheduled_monday) or closure_notice:
+        return _next_business_day(scheduled_monday)
+    return scheduled_monday
+
+
+def required_correction_page_dates(notices):
+    """Only corrections affecting the bilateral target panel require separate pages."""
+    non_panel_scopes = {
+        "PUBLISHING_DELAY", "DDP_ONLY", "DOLLAR_INDEX_ONLY", "VEF_ONLY",
+    }
+    return sorted({
+        notice["correction_date"]
+        for notice in notices
+        if notice["scope"] not in non_panel_scopes
+    })
+
+
 def _fetch_url_with_bounded_retry(url, fetcher):
     for attempt in range(3):
         status, raw, final_url = fetcher(url)
@@ -308,27 +343,81 @@ def _fetch_with_bounded_retry(release_date, fetcher):
     return status, raw, final_url, url
 
 
-def fetch_release_page(requested_url_date, fetcher=fetch_bytes):
+def fetch_release_page(
+    requested_url_date,
+    fetcher=fetch_bytes,
+    *,
+    in_scope_notices=(),
+    scheduled_monday=None,
+):
     status, raw, final_url, url = _fetch_with_bounded_retry(requested_url_date, fetcher)
     if status == 404:
         return {
             "requested_url_date": requested_url_date.isoformat(),
             "release_date": None,
+            "page_header_release_date": None,
+            "first_release_date_basis": None,
+            "release_date_header_mismatch_resolution": None,
             "found": False,
             "url": url,
             "final_url": final_url,
             "reason": "OFFICIAL_H10_RELEASE_PAGE_NOT_FOUND",
         }
+
     actual_release_date = parse_release_date(page_text(raw))
     parsed = parse_h10_release(raw, actual_release_date.isoformat())
+    last_update = parse_last_update(raw)
+    resolved_release_date = actual_release_date
+    first_release_date_basis = "PAGE_HEADER_RELEASE_DATE"
+    mismatch_resolution = "PAGE_HEADER_USED_AS_RELEASE_DATE"
+
+    if actual_release_date == requested_url_date:
+        first_release_date_basis = "ARCHIVE_URL_AND_PAGE_HEADER_AGREE"
+        mismatch_resolution = "HEADER_MATCHES_ARCHIVE_URL_DATE"
+    elif scheduled_monday is not None:
+        expected_reporting_dates = tuple(
+            (scheduled_monday - timedelta(days=7) + timedelta(days=offset)).isoformat()
+            for offset in range(5)
+        )
+        expected_first_release_date = expected_h10_publication_date(
+            scheduled_monday, in_scope_notices
+        )
+        bounded_url_date = requested_url_date in {
+            scheduled_monday, expected_first_release_date,
+        }
+        page_matches_expected_week = tuple(parsed["reporting_dates"]) == expected_reporting_dates
+        explained_non_panel_header_update = (
+            bounded_url_date
+            and expected_first_release_date <= actual_release_date
+            and page_matches_expected_week
+            and last_update == actual_release_date.isoformat()
+            and _last_update_has_only_excluded_scope_notices(
+                last_update, in_scope_notices
+            )
+        )
+        if explained_non_panel_header_update:
+            resolved_release_date = expected_first_release_date
+            first_release_date_basis = (
+                "OFFICIAL_SCHEDULE_AND_ARCHIVE_URL; PAGE_HEADER_EQUALS_LAST_UPDATE; "
+                "SAME_DATE_NOTICES_NON_PANEL"
+            )
+            mismatch_resolution = (
+                "SCHEDULED_RELEASE_DATE_RETAINED_AFTER_NON_PANEL_HEADER_OVERWRITE"
+            )
+        else:
+            mismatch_resolution = "PAGE_HEADER_USED_AS_RELEASE_DATE_UNRESOLVED_URL_MISMATCH"
+
     return {
         "requested_url_date": requested_url_date.isoformat(),
-        "release_date": actual_release_date.isoformat(),
+        "release_date": resolved_release_date.isoformat(),
+        "page_header_release_date": actual_release_date.isoformat(),
+        "first_release_date_basis": first_release_date_basis,
+        "release_date_header_mismatch_resolution": mismatch_resolution,
         "found": True,
         "url": url,
         "final_url": final_url,
         "page_sha256": hashlib.sha256(raw).hexdigest(),
-        "last_update": parse_last_update(raw),
+        "last_update": last_update,
         "parsed": parsed,
         "is_weekly": False,
     }
@@ -345,10 +434,20 @@ def fetch_week_release_window(scheduled_monday, *, fetcher=fetch_bytes, in_scope
     primary_page = None
     for shift_days in range(3):
         release_date = scheduled_monday + timedelta(days=shift_days)
-        page = fetch_release_page(release_date, fetcher)
+        page = fetch_release_page(
+            release_date,
+            fetcher,
+            in_scope_notices=in_scope_notices,
+            scheduled_monday=scheduled_monday,
+        )
         attempt = {
             "requested_url_date": release_date.isoformat(),
             "release_date": page.get("release_date"),
+            "page_header_release_date": page.get("page_header_release_date"),
+            "first_release_date_basis": page.get("first_release_date_basis"),
+            "release_date_header_mismatch_resolution": page.get(
+                "release_date_header_mismatch_resolution"
+            ),
             "found": bool(page["found"]),
             "url": page["url"],
             "reason": page.get("reason"),
@@ -367,11 +466,10 @@ def fetch_week_release_window(scheduled_monday, *, fetcher=fetch_bytes, in_scope
             page["shift_days"] = actual_shift_days
             delay_notice = any(
                 notice["scope"] == "PUBLISHING_DELAY"
-                and (
-                    scheduled_monday - timedelta(days=7)
-                    <= date.fromisoformat(notice["announcement_date"])
-                    <= scheduled_monday
-                )
+                and date.fromisoformat(notice["announcement_date"]) in {
+                    scheduled_monday - timedelta(days=1),
+                    scheduled_monday,
+                }
                 for notice in in_scope_notices
             )
             if actual_shift_days == 0:
@@ -397,6 +495,12 @@ def _page_metadata(page):
     parsed = page["parsed"]
     return {
         "release_date": page["release_date"],
+        "requested_url_date": page.get("requested_url_date"),
+        "page_header_release_date": page.get("page_header_release_date"),
+        "first_release_date_basis": page.get("first_release_date_basis"),
+        "release_date_header_mismatch_resolution": page.get(
+            "release_date_header_mismatch_resolution"
+        ),
         "scheduled_monday": page.get("scheduled_monday"),
         "is_weekly": page["is_weekly"],
         "shift_days": page.get("shift_days"),
@@ -640,17 +744,17 @@ def run_full_archive_preflight(
             if probe["primary_page"]:
                 pages_by_release_date[probe["primary_page"]["release_date"]] = probe["primary_page"]
 
-        correction_dates = sorted({
-            notice["correction_date"]
-            for notice in in_scope_notices
-            if notice["scope"] not in {"PUBLISHING_DELAY", "DDP_ONLY"}
-        })
+        correction_dates = required_correction_page_dates(in_scope_notices)
         missing_announced_correction_pages = []
         for correction_date_text in correction_dates:
             if correction_date_text in pages_by_release_date:
                 continue
             correction_date = date.fromisoformat(correction_date_text)
-            correction_page = fetch_release_page(correction_date, fetcher)
+            correction_page = fetch_release_page(
+                correction_date,
+                fetcher,
+                in_scope_notices=in_scope_notices,
+            )
             if correction_page["found"]:
                 correction_page["is_weekly"] = False
                 correction_page["is_announced_correction"] = True
@@ -678,7 +782,16 @@ def run_full_archive_preflight(
                 for item in probe_results
             ],
             "release_pages": [
-                {"release_date": page["release_date"], "page_sha256": page["page_sha256"]}
+                {
+                    "requested_url_date": page.get("requested_url_date"),
+                    "release_date": page["release_date"],
+                    "page_header_release_date": page.get("page_header_release_date"),
+                    "first_release_date_basis": page.get("first_release_date_basis"),
+                    "release_date_header_mismatch_resolution": page.get(
+                        "release_date_header_mismatch_resolution"
+                    ),
+                    "page_sha256": page["page_sha256"],
+                }
                 for page in pages
             ],
         }, sort_keys=True, separators=(",", ":")).encode("utf-8")
@@ -690,6 +803,16 @@ def run_full_archive_preflight(
             "candidate_attempt_count": sum(len(item["attempts"]) for item in probe_results),
             "found_release_page_count": len(found_pages),
             "found_release_dates": [page["release_date"] for page in pages],
+            "page_header_mismatches": [
+                {
+                    "requested_url_date": page.get("requested_url_date"),
+                    "resolved_first_release_date": page["release_date"],
+                    "page_header_release_date": page.get("page_header_release_date"),
+                    "resolution": page.get("release_date_header_mismatch_resolution"),
+                }
+                for page in pages
+                if page.get("page_header_release_date") != page["release_date"]
+            ],
             "announced_correction_dates": correction_dates,
             "missing_announced_correction_pages": missing_announced_correction_pages,
             "page_sha256": hashlib.sha256(probe_digest_payload).hexdigest(),
@@ -899,6 +1022,21 @@ def run_full_archive_preflight(
             for page in weekly_metadata
             if page["last_update_after_release"]
         ]
+        page_header_mismatches = [
+            item for item in weekly_metadata
+            if item.get("page_header_release_date") != item["release_date"]
+        ]
+        unexplained_page_header_mismatches = [
+            item for item in page_header_mismatches
+            if not (
+                item.get("release_date_header_mismatch_resolution")
+                == "SCHEDULED_RELEASE_DATE_RETAINED_AFTER_NON_PANEL_HEADER_OVERWRITE"
+                and item.get("page_header_release_date") == item.get("last_update")
+                and _last_update_has_only_excluded_scope_notices(
+                    item.get("last_update"), in_scope_notices
+                )
+            )
+        ]
         unresolved_last_updates = [
             item for item in weekly_metadata
             if not item["last_update"] or (
@@ -991,6 +1129,20 @@ def run_full_archive_preflight(
             "unexplained_changed_overlaps": unexplained_overlaps,
             "unclassified_vef_diagnostic_overlaps": unclassified_vef_diagnostic_overlaps,
             "pages_with_last_update_after_release": last_update_after_release,
+            "page_header_mismatch_count": len(page_header_mismatches),
+            "page_header_mismatches": [
+                {
+                    "requested_url_date": item.get("requested_url_date"),
+                    "resolved_first_release_date": item["release_date"],
+                    "page_header_release_date": item.get("page_header_release_date"),
+                    "last_update": item.get("last_update"),
+                    "resolution": item.get("release_date_header_mismatch_resolution"),
+                }
+                for item in page_header_mismatches
+            ],
+            "unexplained_page_header_mismatches": [
+                item["release_date"] for item in unexplained_page_header_mismatches
+            ],
             "pages_missing_last_update": [
                 item["release_date"] for item in weekly_metadata if not item["last_update"]
             ],
@@ -1026,7 +1178,7 @@ def run_full_archive_preflight(
                 len(probe_results) == len(monday_dates)
                 and all(1 <= len(item["attempts"]) <= 3 for item in probe_results)
             ),
-            "all_announced_correction_pages_retrieved": not missing_announced_correction_pages,
+            "all_primary_or_unresolved_correction_pages_retrieved": not missing_announced_correction_pages,
             "all_expected_weekly_release_pages_found": (
                 len(weekly_pages) == len(monday_dates) and not missing_week_mondays
             ),
@@ -1044,7 +1196,8 @@ def run_full_archive_preflight(
             "all_primary_corrections_preserved": len(preserved_primary_corrections) == len(relevant_notices),
             "no_unresolved_primary_correction_scope": not unresolved_notices,
             "no_unexplained_page_overlaps": not unexplained_overlaps,
-            "first_vintage_pages_not_modified_after_release": not unresolved_last_updates,
+            "first_vintage_bilateral_panel_unmodified_after_release": not unresolved_last_updates,
+            "all_release_header_mismatches_explained": not unexplained_page_header_mismatches,
             "correction_pages_have_consistent_last_update": not unresolved_correction_page_updates,
         }
         result["source_acceptance"] = (
@@ -1065,6 +1218,7 @@ def run_full_archive_preflight(
                 and not unresolved_notices
                 and not unexplained_overlaps
                 and not missing_announced_correction_pages
+                and not unexplained_page_header_mismatches
                 and len(preserved_primary_corrections) == len(relevant_notices)
             )
             else "UNRESOLVED"

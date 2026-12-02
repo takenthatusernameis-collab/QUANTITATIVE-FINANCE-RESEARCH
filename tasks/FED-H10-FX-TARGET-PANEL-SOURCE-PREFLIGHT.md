@@ -32,6 +32,19 @@ The bounded sample/documentation preflight completed successfully in exact-SHA r
 
 The second cycle is authorized as a full archive reconstruction, not another unchanged sample probe:
 
+### Official archive-page header overwrites: 2019 and 2020
+
+The first full-archive run (#46804639403) completed technically but treated several page-header update dates as actual first-publication dates. The official archive demonstrates why that is unsafe:
+
+- The 2019-02-25 archive URL reports the week of February 18–22, but its current header and Last Update both say February 27. The February 27 H.10 notice limits the correction to dollar indexes.
+- The 2020-01-06, 2020-01-13 and 2020-01-20 archive URLs each retain their own expected reporting week, while the current page headers and Last Update fields say January 30. The January 30 H.10 notice limits the corrections to the Broad and EME dollar indexes.
+- The January 20, 2020 scheduled release was a federal holiday; under the verified H.10 publication rule, the first scheduled publication date is Tuesday January 21, not January 20.
+
+The full-archive parser now keeps four dates distinct: requested archive URL date, inferred first-publication date under the official Monday/holiday schedule, current page-header date, and Last Update. It may retain the scheduled first-publication date only when the page is inside the bounded weekly probe, the five reporting dates exactly match the expected week, the page header equals Last Update, and every same-date notice is non-panel. All dates, notice classifications and page hashes remain in the manifest. A prior-week closure notice must not explain a later scheduled release.
+
+Dollar-index-only and VEF-only notices remain in the correction audit but do not require separate pages for the bilateral primary panel. All-currency and unresolved H.10 corrections still require page retrieval and first-vintage reconciliation.
+
+
 Implementation correction: the first exact-SHA full-archive attempt [#46802255762](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46802255762) failed before archive enumeration because the current H.10 landing page no longer exposes the historical release-date calendar as a parseable table. The original route is retired for this task; do not retry it unchanged. The replacement is the official Board monthly event-calendar archive, independently confirmed to list H.10 dates in its Statistical Releases section (for example, November 2018 and November 2026). The new parser has deterministic coverage for the November 2018 duplicate-announcement/holiday month, invalid dates, missing H.10 rows and year-boundary month enumeration. Its repository admission CI [#46802735957](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46802735957) passed before the next exact-SHA source run.
 - Keep the target observation schedule bounded at 2018-11-26 through 2026-11-30, but retrieve official release pages through `min(end_monday + 7 calendar days, retrieval_as_of_date)` so corrections posted just after the final scheduled release are not missed. Record the as-of date and lookahead end; later-week observations outside the target window remain out of the panel.
 
@@ -40,7 +53,7 @@ Implementation correction: the first exact-SHA full-archive attempt [#4680225576
 - Parse the official H.10 correction/delay feed; classify DDP-only, dollar-index-only, VEF-only, all-currency and unresolved corrections separately.
 - Preserve the earliest archived page for each observation date, compare overlapping correction releases, and record every page SHA-256 and Last Update date.
 - Emit a compressed normalized first-release panel and a separate compressed correction-difference table as workflow artifacts; persist only the auditable metadata manifest in the repository.
-- Acceptance requires complete weekly and weekday coverage, at least 18 common eligible currencies, explained release shifts, no unmapped country rows, and reconciled first-vintage corrections. Any later-updated archived page with unresolved correction scope remains fail-closed.
+- Acceptance requires complete weekly and weekday coverage, at least 18 common eligible currencies, explained release shifts, no unmapped country rows, reconciled first-vintage corrections, and an explicit pass for every page-header mismatch. A page-header mismatch is acceptable only under the official-schedule / exact-reporting-week / same-date-exclusively-non-panel-notice rule above. Index-only and VEF-only notices remain documented but do not require separate bilateral correction pages; all-currency and unresolved notices remain fail-closed.
 - No forecasting model, backtest, PnL or trading decision is authorized by this source-only cycle.
 
 The CFTC feature source remains NOT ACCEPTED, so even an accepted H.10 target panel would not by itself admit the related hypothesis.

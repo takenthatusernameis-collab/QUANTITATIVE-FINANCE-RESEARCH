@@ -11,6 +11,8 @@ from research.fed_h10_fx_target_archive_reconstruction import (
     classify_h10_notices,
     fetch_week_release_window,
     fetch_release_page,
+    expected_h10_publication_date,
+    required_correction_page_dates,
     classify_board_closure_notices,
     BOARD_CLOSURE_FEED_URL,
     federal_holidays,
@@ -185,7 +187,7 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
             return 404, b"", url
 
         notices = classify_board_closure_notices([{
-            "announcement_date": "2019-02-20",
+            "announcement_date": "2019-02-25",
             "title": "Federal Reserve Board offices are closed due to inclement weather",
             "body": "The daily and weekly releases will be published on the first business day that Board offices reopen.",
         }])
@@ -197,6 +199,130 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
         self.assertEqual(primary["shift_reason"], "ANNOUNCED_DELAY")
         self.assertEqual(len(attempts), 1)
         self.assertEqual(nonmatching, [])
+
+    def test_prior_week_board_closure_does_not_explain_following_monday_release(self):
+        wednesday_page = FIXTURE.replace(
+            b"Release Date: March 11, 2019", b"Release Date: February 27, 2019"
+        ).replace(
+            b"Mar. 4", b"Feb. 18"
+        ).replace(b"Mar. 5", b"Feb. 19").replace(
+            b"Mar. 6", b"Feb. 20"
+        ).replace(b"Mar. 7", b"Feb. 21").replace(
+            b"Mar. 8", b"Feb. 22"
+        ).replace(
+            b"Last Update: March 11, 2019", b"Last Update: February 27, 2019"
+        )
+
+        def fake_fetch(url):
+            if url.endswith("/20190225/"):
+                return 200, wednesday_page, url
+            return 404, b"", url
+
+        notices = classify_board_closure_notices([{
+            "announcement_date": "2019-02-20",
+            "title": "Federal Reserve Board offices are closed due to inclement weather",
+            "body": "The daily and weekly releases will be published on the first business day that Board offices reopen.",
+        }])
+        primary, nonmatching, attempts = fetch_week_release_window(
+            date(2019, 2, 25), fetcher=fake_fetch, in_scope_notices=notices
+        )
+        self.assertIsNotNone(primary)
+        self.assertEqual(primary["release_date"], "2019-02-27")
+        self.assertEqual(primary["shift_days"], 2)
+        self.assertEqual(primary["shift_reason"], "UNEXPLAINED_SHIFT")
+        self.assertEqual(nonmatching, [])
+
+    def test_index_only_header_overwrites_retain_official_scheduled_publication_dates(self):
+        feed = b"""<html><body>
+        <h3>February 27, 2019</h3>
+        <p>Foreign Exchange Rates - H.10</p>
+        <p>Data in the H.10 release, the daily files, and the Data Download Program (DDP) for the Broad- goods only index, the Major-goods only index, and the OITP- goods only index for February 20 &amp; 21, 2019 were corrected on February 27, 2019.</p>
+        <hr>
+        <h3>January 30, 2020</h3>
+        <p>Foreign Exchange Rates - H.10</p>
+        <p>Data in the H.10 release and Data Download Program (DDP) for the Broad index and the EME index for January 2, 3, 6-10, and 13-17 were corrected on January 30, 2020.</p>
+        <hr></body></html>"""
+        notices = classify_h10_notices(parse_announcement_entries(feed))
+        self.assertEqual([item["scope"] for item in notices], [
+            "DOLLAR_INDEX_ONLY", "DOLLAR_INDEX_ONLY",
+        ])
+
+        cases = [
+            (
+                date(2019, 2, 25), "February 27, 2019",
+                ("Feb. 18", "Feb. 19", "Feb. 20", "Feb. 21", "Feb. 22"),
+                "2019-02-25", 0, "ON_SCHEDULE",
+            ),
+            (
+                date(2020, 1, 6), "January 30, 2020",
+                ("Dec. 30", "Dec. 31", "Jan. 1", "Jan. 2", "Jan. 3"),
+                "2020-01-06", 0, "ON_SCHEDULE",
+            ),
+            (
+                date(2020, 1, 13), "January 30, 2020",
+                ("Jan. 6", "Jan. 7", "Jan. 8", "Jan. 9", "Jan. 10"),
+                "2020-01-13", 0, "ON_SCHEDULE",
+            ),
+            (
+                date(2020, 1, 20), "January 30, 2020",
+                ("Jan. 13", "Jan. 14", "Jan. 15", "Jan. 16", "Jan. 17"),
+                "2020-01-21", 1, "FEDERAL_HOLIDAY",
+            ),
+        ]
+        for scheduled_monday, header_date, labels, expected_release, expected_shift, expected_reason in cases:
+            page = FIXTURE.replace(
+                b"Release Date: March 11, 2019",
+                f"Release Date: {header_date}".encode(),
+            )
+            for old, new in zip(
+                (b"Mar. 4", b"Mar. 5", b"Mar. 6", b"Mar. 7", b"Mar. 8"),
+                tuple(label.encode() for label in labels),
+            ):
+                page = page.replace(old, new)
+            page = page.replace(
+                b"Last Update: March 11, 2019",
+                f"Last Update: {header_date}".encode(),
+            )
+
+            requested_url = scheduled_monday.strftime("%Y%m%d")
+            def fake_fetch(url, requested_url=requested_url, page=page):
+                if url.endswith(f"/{requested_url}/"):
+                    return 200, page, url
+                return 404, b"", url
+
+            primary, nonmatching, attempts = fetch_week_release_window(
+                scheduled_monday,
+                fetcher=fake_fetch,
+                in_scope_notices=notices,
+            )
+            self.assertIsNotNone(primary, msg=scheduled_monday.isoformat())
+            self.assertEqual(primary["release_date"], expected_release)
+            self.assertEqual(primary["page_header_release_date"], date.fromisoformat(header_date).isoformat())
+            self.assertEqual(
+                primary["release_date_header_mismatch_resolution"],
+                "SCHEDULED_RELEASE_DATE_RETAINED_AFTER_NON_PANEL_HEADER_OVERWRITE",
+            )
+            self.assertEqual(primary["shift_days"], expected_shift)
+            self.assertEqual(primary["shift_reason"], expected_reason)
+            self.assertEqual(attempts[0]["requested_url_date"], scheduled_monday.isoformat())
+            self.assertEqual(attempts[0]["page_header_release_date"], date.fromisoformat(header_date).isoformat())
+            self.assertEqual(nonmatching, [])
+
+    def test_non_panel_corrections_do_not_require_separate_bilateral_pages(self):
+        notices = [
+            {"correction_date": "2019-02-27", "scope": "DOLLAR_INDEX_ONLY"},
+            {"correction_date": "2021-04-06", "scope": "VEF_ONLY"},
+            {"correction_date": "2026-08-12", "scope": "ALL_CURRENCIES"},
+            {"correction_date": "2019-03-25", "scope": "H10_SCOPE_UNSPECIFIED"},
+        ]
+        self.assertEqual(
+            required_correction_page_dates(notices),
+            ["2019-03-25", "2026-08-12"],
+        )
+        self.assertEqual(
+            expected_h10_publication_date(date(2020, 1, 20), []),
+            date(2020, 1, 21),
+        )
 
     def test_full_archive_preserves_first_values_and_separate_correction(self):
         correction = b"""<!doctype html><html><body>
