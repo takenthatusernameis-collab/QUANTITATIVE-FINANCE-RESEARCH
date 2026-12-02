@@ -29,7 +29,7 @@ Relevant starting points:
 
 ## Frozen source screen
 
-1. Feature source: official CFTC TFF Futures Only dataset gpe5-46if. Verify that official annual text-archive links exist for the sampled years; this bounded screen does not perform row-level archive/API reconciliation. Required fields: report date, contract market code, open interest, Conc_Gross_LE_4_TDR_Long_All, and Conc_Gross_LE_4_TDR_Short_All.
+1. Feature source: official CFTC TFF Futures Only dataset gpe5-46if. Verify that official annual text-archive links exist for the sampled years; this bounded screen does not perform row-level archive/API reconciliation. Required fields: report date, contract market code, open interest, Conc_Gross_LE_4_TDR_Long, Conc_Gross_LE_4_TDR_Short, and Traders_Tot_All.
 2. Target: official Cboe VIX daily history CSV, close only.
 3. Study-history candidate: 2010-07-20 through 2024-12-31. The cutoff deliberately excludes the 2025 reporting interruption and the announced 2026 semiweekly publication transition.
 4. Availability: CFTC says reports normally contain prior-Tuesday positions and are released Friday at 15:30 ET; federal holidays may delay one or two days. Use a conservative eight-calendar-day lag from the report/as-of date and begin the target strictly after that lag. This is an assumption supported by the normal schedule, not an exact historical release-date archive.
@@ -45,6 +45,10 @@ Relevant starting points:
 - Do not use the CFTC Weekly Swaps source route, FCM reports or closed COT-related market samples as substitutes; they are different datasets and semantics.
 - No model fitting, backtest, validation/test inspection, parameter search, ranking or trading claim is authorized by this source task.
 - Any materially changed feature, target, universe, lag or data source requires a new candidate ID and a new source-feasibility decision.
+
+## Cycle 1 finding
+
+The first exact-SHA runner execution (#46775975366) completed its deterministic tests and official archive/special-announcement checks, but correctly returned NOT_ACCEPTED because the public API names the gross concentration fields without the `_All` suffix. This is a field-mapping defect in the preflight implementation, not a source-feasibility conclusion. Cycle 2 corrects the aliases and reruns the same frozen source screen.
 
 ## Execution
 

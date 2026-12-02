@@ -48,3 +48,6 @@ Cycle 1: task design, source code, tests, workflow and dispatch contract committ
 ## Next action
 
 Run the exact command /qfr-preflight-cftc-tff-concentration-vix-source on PR #15. Independently inspect the resulting manifest, including market overlap and the 8-day lag. Admit a separate preregistered hypothesis only if the source gates pass; otherwise close this exact source route INCONCLUSIVE/INFEASIBLE without a performance conclusion.
+
+
+Cycle 2 note (2026-12-02 UTC): the first preflight run #46775975366 confirmed all six sampled annual TFF text-archive links and the official CFTC special-announcement page, but the API schema probe exposed an alias mismatch: the actual gross fields are conc_gross_le_4_tdr_long and conc_gross_le_4_tdr_short (without _all). This is an implementation defect, not evidence that the CFTC source is infeasible. The code now uses the observed API names and records Traders_Tot_All as a quality field; a second exact-SHA run is required before any acceptance decision.

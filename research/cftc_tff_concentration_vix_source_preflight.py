@@ -17,8 +17,8 @@ VIX = "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv"
 START, END = date(2010, 7, 20), date(2024, 12, 31)
 LIMIT, MAX_BYTES, TIMEOUT = 50000, 60000000, 120
 REQUIRED = ("report_date_as_yyyy_mm_dd", "market_and_exchange_names", "cftc_contract_market_code",
-            "cftc_market_code", "cftc_commodity_code", "open_interest_all",
-            "conc_gross_le_4_tdr_long_all", "conc_gross_le_4_tdr_short_all")
+            "cftc_market_code", "cftc_commodity_code", "open_interest_all", "traders_tot_all",
+            "conc_gross_le_4_tdr_long", "conc_gross_le_4_tdr_short")
 ARCHIVE_YEARS = (2010, 2015, 2018, 2019, 2023, 2024)
 DISRUPTIONS = (
     ("2013-10-01", "2013-10-29", "2013 shutdown/catch-up"),
@@ -137,7 +137,7 @@ def parse_rows(body):
     missing = [f for f in REQUIRED if norm(f) not in {norm(k) for k in data[0]}]
     if missing:
         raise ValueError(f"CFTC schema missing fields: {missing}")
-    rows, seen, dup, malformed, missing_conc = [], set(), [], 0, 0
+    rows, seen, dup, malformed, missing_conc, missing_traders, traders_lt4 = [], set(), [], 0, 0, 0, 0
     conc, dates = [], set()
     for x in data:
         d = as_date(rowval(x, "report_date_as_yyyy_mm_dd"))
@@ -146,8 +146,9 @@ def parse_rows(body):
         market_code = str(rowval(x, "cftc_market_code") or "").strip()
         commodity_code = str(rowval(x, "cftc_commodity_code") or "").strip()
         oi = as_num(rowval(x, "open_interest_all"))
-        gl = as_num(rowval(x, "conc_gross_le_4_tdr_long_all"))
-        gs = as_num(rowval(x, "conc_gross_le_4_tdr_short_all"))
+        traders = as_num(rowval(x, "traders_tot_all"))
+        gl = as_num(rowval(x, "conc_gross_le_4_tdr_long"))
+        gs = as_num(rowval(x, "conc_gross_le_4_tdr_short"))
         if not d or not code or not name or oi is None or oi <= 0:
             malformed += 1
             continue
@@ -160,6 +161,10 @@ def parse_rows(body):
         seen.add(key)
         if gl is None or gs is None:
             missing_conc += 1
+        if traders is None:
+            missing_traders += 1
+        elif traders < 4:
+            traders_lt4 += 1
         else:
             conc.extend([gl, gs])
         rows.append({"date": d.isoformat(), "code": code, "name": name, "market_code": market_code,
@@ -169,7 +174,8 @@ def parse_rows(body):
         "api_rows_returned": len(data), "valid_rows": len(rows), "malformed_rows": malformed,
         "duplicate_report_date_contract_keys": len(dup), "duplicate_examples": dup[:10],
         "report_dates": sorted(dates), "unique_contract_codes": len({r["code"] for r in rows}),
-        "rows_missing_top4_concentration": missing_conc,
+        "rows_missing_top4_concentration": missing_conc, "rows_missing_traders_total": missing_traders,
+        "rows_with_fewer_than_four_reportable_traders": traders_lt4,
         "concentration_min": min(conc) if conc else None, "concentration_max": max(conc) if conc else None,
     }
 
