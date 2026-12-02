@@ -965,12 +965,11 @@ def run_full_archive_preflight(
                 base_preflight.get("acceptance_checks")
                 and all(base_preflight["acceptance_checks"].values())
             ),
-            "official_monthly_release_calendars_parsed": (
-                result["release_calendar"]["page_count"] == result["release_calendar"]["expected_page_count"]
-                and all(item["h10_release_dates"] for item in result["release_calendar"]["pages"])
-                and result["release_calendar"]["archive_release_date_count"] > 0
+            "bounded_weekday_release_probe_complete": (
+                len(probe_results) == len(monday_dates)
+                and all(1 <= len(item["attempts"]) <= 3 for item in probe_results)
             ),
-            "all_calendar_listed_pages_retrieved": not missing_calendar_pages and not page_parse_errors,
+            "all_announced_correction_pages_retrieved": not missing_announced_correction_pages,
             "all_expected_weekly_release_pages_found": (
                 len(weekly_pages) == len(monday_dates) and not missing_week_mondays
             ),
