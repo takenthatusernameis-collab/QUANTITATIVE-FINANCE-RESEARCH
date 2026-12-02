@@ -432,6 +432,7 @@ def _page_metadata(page):
         "all_currency_missing_dates": parsed["all_currency_missing_dates"],
         "daily_currency_coverage": parsed["daily_currency_coverage"],
         "unknown_country_rows": parsed["unknown_country_rows"],
+        "non_currency_rows": parsed.get("non_currency_rows", []),
         "page_sha256": parsed["page_sha256"],
     }
 
@@ -861,6 +862,13 @@ def run_full_archive_preflight(
             for page in found_pages
             for country in page["parsed"]["unknown_country_rows"]
         })
+        non_currency_rows = sorted({
+            row
+            for page in found_pages
+            for row in page["parsed"].get("non_currency_rows", [])
+        })
+        result["unknown_country_rows"] = unknown_rows
+        result["non_currency_rows"] = non_currency_rows
         common_codes = sorted(
             set.intersection(*[
                 set(page["parsed"]["eligible_currency_codes"])

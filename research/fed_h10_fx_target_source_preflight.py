@@ -212,7 +212,7 @@ def parse_h10_release(raw, requested_release_date):
             break
         # Numbered dollar-index rows share the H.10 table but are not bilateral currency rows.
         # Preserve them separately; do not misclassify them as unknown countries.
-        if re.match(r"^\\d+\\)\\s*", country):
+        if re.match(r"^\d+\)\s*", country):
             non_currency_rows.append(country)
             continue
         if country not in COUNTRY_TO_CODE:
