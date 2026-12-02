@@ -82,7 +82,7 @@ class H8BankTreasurySourcePreflightTests(unittest.TestCase):
     def test_treasury_xml_missing_tenor_is_visible(self):
         body = TREASURY_XML_FIXTURE.replace(b"<d:par_yield_10yr>2.70</d:par_yield_10yr>", b"")
         result = parse_treasury_xml(body, 2019)
-        self.assertEqual(result["tenor_valid_counts"]["par_yield_10yr"], 1)
+        self.assertEqual(result["required_tenor_valid_counts"]["par_yield_10yr"], 1)
         self.assertEqual(result["rows_with_all_required_tenors"], 1)
 
     def test_preflight_separates_successful_execution_from_source_acceptance(self):
