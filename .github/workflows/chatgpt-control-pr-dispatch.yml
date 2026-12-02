@@ -35,8 +35,7 @@ jobs:
         github.event.comment.body == '/qfr-preflight-cftc-weekly-swaps-source' ||
         github.event.comment.body == '/qfr-preflight-fed-h10-fx-target-panel-source' ||
         github.event.comment.body == '/qfr-reconstruct-fed-h10-fx-target-panel-archive' ||
-        github.event.comment.body == '/qfr-preflight-eia-ngs-regional-storage-source' ||
-        github.event.comment.body == '/qfr-preflight-cboe-implied-correlation-term-structure'
+        github.event.comment.body == '/qfr-preflight-eia-ngs-regional-storage-source'
       )
     runs-on: ubuntu-22.04
     timeout-minutes: 5
@@ -113,9 +112,6 @@ jobs:
             /qfr-preflight-eia-ngs-regional-storage-source)
               workflow_id="eia-ngs-regional-storage-source-preflight.yml"
               ;;
-            /qfr-preflight-cboe-implied-correlation-term-structure)
-              workflow_id="cboe-implied-correlation-source-preflight.yml"
-              ;;
             *)
               echo "Rejected: command is not allowlisted."
               exit 1
@@ -160,14 +156,6 @@ jobs:
             fi
           fi
 
-          if [ "$workflow_id" = "cboe-implied-correlation-source-preflight.yml" ]; then
-            existing_runs="$(curl --fail-with-body --silent --show-error --header "Accept: application/vnd.github+json" --header "Authorization: Bearer $GH_TOKEN" --header "X-GitHub-Api-Version: 2022-11-28" "https://api.github.com/repos/$REPOSITORY/actions/workflows/$workflow_id/runs?event=workflow_dispatch&per_page=100")"
-            if printf '%s' "$existing_runs" | jq -e --arg source_sha "$SOURCE_SHA" 'any(.workflow_runs[]?; (((.display_title // "") + " " + (.name // "")) | contains($source_sha)))' >/dev/null; then
-              echo "Equivalent Cboe implied-correlation source preflight already exists for source SHA $SOURCE_SHA; suppressing cross-comment duplicate."
-              exit 0
-            fi
-          fi
-
 
 
           if [ "$workflow_id" = "treasury-tga-pdf-vintage-pilot.yml" ]; then
@@ -182,7 +170,7 @@ jobs:
             payload="$(jq -cn --arg comment_id "$COMMENT_ID" --arg control_pr "$CONTROL_PR" --arg actor "$COMMENT_AUTHOR" --arg source_sha "$SOURCE_SHA" '{ref:"main",inputs:{source_comment_id:$comment_id,source_control_pr:$control_pr,source_actor:$actor,source_sha:$source_sha}}')"
           elif [ "$workflow_id" = "h41-reserve-source-preflight.yml" ]; then
             payload="$(jq -cn --arg comment_id "$COMMENT_ID" --arg control_pr "$CONTROL_PR" --arg actor "$COMMENT_AUTHOR" --arg source_sha "$SOURCE_SHA" --argjson full_history "$full_history" '{ref:"main",inputs:{source_comment_id:$comment_id,source_control_pr:$control_pr,source_actor:$actor,source_sha:$source_sha,full_history:$full_history}}')"
-          elif [ "$workflow_id" = "cboe-implied-correlation-source-preflight.yml" ] || [ "$workflow_id" = "treasury-tga-source-preflight.yml" ] || [ "$workflow_id" = "treasury-tga-parser-revalidation.yml" ] || [ "$workflow_id" = "tri-party-repo-source-preflight.yml" ] || [ "$workflow_id" = "fcm-capital-source-preflight.yml" ] || [ "$workflow_id" = "cboe-market-volume-source-preflight.yml" ] || [ "$workflow_id" = "ofr-repo-collateral-wedge-source-preflight.yml" ]; then
+          elif [ "$workflow_id" = "treasury-tga-source-preflight.yml" ] || [ "$workflow_id" = "treasury-tga-parser-revalidation.yml" ] || [ "$workflow_id" = "tri-party-repo-source-preflight.yml" ] || [ "$workflow_id" = "fcm-capital-source-preflight.yml" ] || [ "$workflow_id" = "cboe-market-volume-source-preflight.yml" ] || [ "$workflow_id" = "ofr-repo-collateral-wedge-source-preflight.yml" ]; then
             payload="$(jq -cn --arg comment_id "$COMMENT_ID" --arg control_pr "$CONTROL_PR" --arg actor "$COMMENT_AUTHOR" --arg source_sha "$SOURCE_SHA" '{ref:"main",inputs:{source_comment_id:$comment_id,source_control_pr:$control_pr,source_actor:$actor,source_sha:$source_sha}}')"
           else
             payload="$(jq -cn --arg comment_id "$COMMENT_ID" --arg control_pr "$CONTROL_PR" --arg actor "$COMMENT_AUTHOR" '{ref:"main",inputs:{source_comment_id:$comment_id,source_control_pr:$control_pr,source_actor:$actor}}')"

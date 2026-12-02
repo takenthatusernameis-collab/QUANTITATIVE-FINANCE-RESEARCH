@@ -157,6 +157,8 @@ class ControlDispatchContractTests(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         commands = re.findall(r"github[.]event[.]comment[.]body == '([^']+)'", self.text)
         self.assertTrue(commands)
+        condition = self.text.split("    if: >-", 1)[1].split("    runs-on:", 1)[0]
+        self.assertNotRegex(condition, r"\|\|\s*\)")
         self.assertEqual(len(commands), len(set(commands)))
         for command in commands:
             with self.subTest(command=command):
@@ -216,23 +218,18 @@ class ControlDispatchContractTests(unittest.TestCase):
 
 
 
-    def test_cboe_implied_correlation_source_command_is_exact_sha_and_idempotent(self):
+    def test_closed_cboe_implied_correlation_source_route_is_not_dispatchable(self):
         command = "/qfr-preflight-cboe-implied-correlation-term-structure"
         workflow_id = "cboe-implied-correlation-source-preflight.yml"
-        self.assertIn(f"github.event.comment.body == '{command}'", self.text)
-        condition = self.text.split("    if: >-", 1)[1].split("    runs-on:", 1)[0]
-        self.assertNotRegex(condition, r"\|\|\s*\)")
-        self.assertIn(f"{command})", self.text)
-        self.assertIn(f'workflow_id="{workflow_id}"', self.text)
-        self.assertIn("Equivalent Cboe implied-correlation source preflight already exists", self.text)
-        workflow = (ROOT / ".github" / "workflows" / workflow_id).read_text(encoding="utf-8")
-        self.assertIn("run-name: Cboe implied-correlation term-structure source preflight / " + "$" + "{{ inputs.source_sha }}", workflow)
-        self.assertEqual(workflow.count("ref: " + "$" + "{{ inputs.source_sha }}"), 2)
-        self.assertIn('test "$(git rev-parse HEAD)" = "$SOURCE_SHA"', workflow)
-        self.assertIn('--source-sha "$SOURCE_SHA"', workflow)
-        self.assertNotIn("push:", workflow)
-        self.assertNotIn("schedule:", workflow)
-        self.assertIn("| `" + command + "` |", (ROOT / "README.md").read_text(encoding="utf-8"))
+        self.assertNotIn(f"github.event.comment.body == '{command}'", self.text)
+        self.assertNotIn(f"{command})", self.text)
+        self.assertNotIn(f'workflow_id="{workflow_id}"', self.text)
+        self.assertNotIn(f'if [ "$workflow_id" = "{workflow_id}" ]', self.text)
+        self.assertFalse((ROOT / ".github" / "workflows" / workflow_id).exists())
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertNotIn(f"| `{command}` |", readme)
+        self.assertNotIn(command, readme)
+        self.assertIn("Cboe implied-correlation term-structure source screen closed", readme)
 
 if __name__ == "__main__":
     unittest.main()

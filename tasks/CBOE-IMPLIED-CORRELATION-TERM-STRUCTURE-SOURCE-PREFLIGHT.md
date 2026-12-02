@@ -69,10 +69,26 @@ This is a source-only task. No hypothesis preregistration, model implementation,
 - Feature source status was NOT_ACCEPTED because the first parser counted invalid rows across the entire historical file without distinguishing pre-launch from live dates. The manifest did not preserve the invalid-row dates, so no claim can yet be made that live observations are affected.
 - Target source status: PROVISIONAL_ACCEPTED. Overall source acceptance: NOT_ACCEPTED.
 
-### Cycle 2 — parser diagnostic in progress
+### Cycle 2 — completed 2026-12-02
 
-The parser now classifies invalid rows as pre-live, live or unclassified, and separately counts live duplicate dates. Only live or unclassified data defects fail the live feature gate; pre-launch observations are excluded by the frozen 2022-03-18 eligibility rule. The frozen live-quality threshold is unchanged. The second exact-SHA run must record invalid dates and determine whether any eligible live observations are defective.
+[Exact-SHA runner #46890353769](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46890353769) used the corrected parser from source SHA `a4082db6bc43016577be713844cefcfd650fa174`. Execution completed with zero network/parser errors; overall `source_acceptance=NOT_ACCEPTED`.
+
+- COR1M: 1,177 live observations; 4 invalid live OHLC rows on 2022-10-24, 2023-09-21, 2025-03-14 and 2025-04-07; zero duplicate live dates.
+- COR1Y: 1,174 live observations; 7 invalid live OHLC rows on 2022-06-02, 2022-10-24, 2022-11-11, 2022-12-09, 2022-12-14, 2023-06-05 and 2023-06-28; zero duplicate live dates.
+- Common Cboe live dates: 1,171; date alignment 99.237%; latest common date 2026-12-01.
+- French target: 49 industry columns; 1,138 post-launch dates; all 1,138 meet the minimum 45 valid portfolios; latest 2026-09-30.
+- Common eligible dates: 1,128 (2022-03-18 through 2026-09-30).
+- Feature source status: NOT_ACCEPTED because 11 live OHLC rows are invalid. Target source status: PROVISIONAL_ACCEPTED as a current-vintage panel. Overall source acceptance: NOT_ACCEPTED.
+
+### Cycle 2 — source metadata and scientific-fit review
+
+- **Launch/publication:** Cboe's official vendor notice confirms the live launch date 2022-03-18. The DataShop Main Channel EOD product describes next-trading-day distribution shortly after 09:30 ET, but that timing is not proven to be the first-publication time of the public CDN CSV used here. No per-observation publication timestamp or archive-wide first-publication ledger was found.
+- **Revisions/vintages:** Cboe's public CSV provides current ETag/Last-Modified metadata only; no historical revision ledger or immutable vintages were established. The French Data Library says it reconstructs its full history monthly and historical returns can change when CRSP revises its database; the target is therefore current-vintage, not point-in-time.
+- **Licensing:** Cboe DataShop states that its index-feed data are proprietary and external redistribution is prohibited. Its academic discount is restricted to qualifying accredited institutions and bona fide academic research; the academic agreement bars commercial use and requires a separate license for certain index/financial-product uses. No applicable standard research-use license or approved order was established. Public CDN accessibility is not accepted as a license.
+- **Target alignment:** Cboe implied correlation is built from a dynamically selected top-50 SPX constituent basket; the French 49 industry portfolios cover a broader NYSE/AMEX/NASDAQ firm universe. This can only be a cross-universe forecasting proxy, not a matched-basket implied-versus-realized correlation premium. A materially reframed target would require a new hypothesis identity and timebox.
+
+The parser correction was committed in [2e3c948](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/2e3c94867125840ca0529517c28ee50da09783fa); its admission-guard run [#46889927265](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46889927265) passed 461 tests with 10 existing optional-dependency skips. The corrected live-data diagnostics did not clear the feature gate.
 
 ## Current disposition
 
-ACTIVE — SOURCE PREFLIGHT ONLY; candidate remains IDEA — NOT ADMITTED. No model or backtest is authorized.
+CLOSED — INCONCLUSIVE/INFEASIBLE after 2/2 substantive cycles, closed early at 2026-12-02T13:21:06Z when the cycle cap was reached. Candidate remains IDEA — NOT ADMITTED; overall source acceptance NOT_ACCEPTED. This is a source/vintage/licensing and data-quality conclusion, not a performance NO-GO. No model or backtest was run. The exact dispatch command and manually dispatchable workflow are retired; do not retry this route under the same task ID.
