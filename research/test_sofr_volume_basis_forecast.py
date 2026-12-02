@@ -29,7 +29,7 @@ class SOFRVolumeBasisForecastTests(unittest.TestCase):
             chronological_split(250)
 
     def test_train_only_standardization_is_frozen_for_evaluation(self):
-        train_x = np.asarray([[1.0, 2.0], [2.0, 4.0], [3.0, 6.0], [4.0, 8.0]])
+        train_x = np.asarray([[1.0, 2.0], [2.0, 5.0], [3.0, 4.0], [4.0, 9.0]])
         train_y = np.asarray([1.0, 2.0, 3.0, 4.0])
         eval_x = np.asarray([[1000.0, -1000.0]])
         fit = fit_ols(train_x, train_y, {"validation": eval_x})
