@@ -942,7 +942,7 @@ def run_full_archive_preflight(
             "ddp_only_notice_count": sum(n["scope"] == "DDP_ONLY" for n in in_scope_notices),
             "correction_page_count": len(correction_pages),
             "changed_observation_count": len({(item["observation_date"], item["later_release_date"]) for item in overlaps if item["changed_currency_count"]}),
-            "changed_currency_value_count": sum(item["changed_currency_count"] for item in correction_rows),
+            "changed_currency_value_count": len(correction_rows),
             "preserved_primary_corrections": preserved_primary_corrections,
             "unexplained_changed_overlaps": unexplained_overlaps,
             "unclassified_vef_diagnostic_overlaps": unclassified_vef_diagnostic_overlaps,
