@@ -8,7 +8,6 @@ from pathlib import Path
 
 from research.fed_h10_fx_target_archive_reconstruction import (
     ANNOUNCEMENTS_URL,
-    RELEASE_DATES_URL,
     classify_h10_notices,
     federal_holidays,
     iter_mondays,
@@ -16,7 +15,8 @@ from research.fed_h10_fx_target_archive_reconstruction import (
     _last_update_has_only_excluded_scope_notices,
     parse_announcement_entries,
     parse_last_update,
-    parse_release_calendar,
+    parse_monthly_h10_calendar,
+    iter_calendar_months,
     run_full_archive_preflight,
 )
 
@@ -102,27 +102,41 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
         self.assertFalse(_last_update_has_only_excluded_scope_notices("2019-03-25", [excluded, primary]))
         self.assertFalse(_last_update_has_only_excluded_scope_notices("2019-03-25", []))
 
-    def test_release_calendar_parser_extracts_actual_dates_and_current_marker(self):
+    def test_monthly_calendar_parser_extracts_h10_dates_and_ignores_duplicate_announcement(self):
         raw = b"""<html><body>
-        <h2>Release Dates</h2>
-        <h3>2026</h3>
-        <table>
-          <tr><td>November</td><td>02</td><td>09</td><td>16</td><td>23</td><td>30*</td></tr>
-          <tr><td>August</td><td>03</td><td>10</td><td>12</td><td>17</td><td>24</td><td>31</td></tr>
-        </table>
-        <h3>2019</h3>
-        <table><tr><td>March</td><td>04</td><td>11</td><td>12</td><td>18</td><td>25</td></tr></table>
+        <h3>November 2018</h3>
+        <h4>Announcements</h4>
+        <p>The H.10 release was on today's calendar as a duplicate entry. The correct date is Monday, November 5.</p>
+        <h4>Statistical Releases</h4>
+        <p>4:15 p.m.</p>
+        <p>H.10 - Foreign Exchange Rates</p>
+        <p>5, 13, 19, 26</p>
+        <p>H.8 - Assets and Liabilities of Commercial Banks</p>
+        <p>2, 9, 16, 23, 30</p>
+        <h4>Other</h4>
+        <p>Holiday - Veterans Day</p>
         </body></html>"""
-        dates = parse_release_calendar(raw)
-        self.assertIn(date(2026, 11, 30), dates)
-        self.assertIn(date(2026, 8, 12), dates)
-        self.assertIn(date(2019, 3, 12), dates)
-        self.assertEqual(len(dates), len(set(dates)))
-        self.assertEqual(dates, sorted(dates))
+        dates = parse_monthly_h10_calendar(raw, 2018, 11)
+        self.assertEqual(dates, [
+            date(2018, 11, 5), date(2018, 11, 13),
+            date(2018, 11, 19), date(2018, 11, 26),
+        ])
 
-    def test_release_calendar_parser_rejects_empty_index(self):
-        with self.assertRaisesRegex(ValueError, "yielded no dates"):
-            parse_release_calendar(b"<html><body><p>No release dates</p></body></html>")
+    def test_monthly_calendar_parser_rejects_missing_h10_schedule(self):
+        raw = b"<html><body><h3>December 2026</h3><h4>Statistical Releases</h4><p>H.8 - Banking</p><p>4, 11, 18</p></body></html>"
+        with self.assertRaisesRegex(ValueError, "no H.10 release dates"):
+            parse_monthly_h10_calendar(raw, 2026, 12)
+
+    def test_monthly_calendar_parser_rejects_invalid_release_day(self):
+        raw = b"<html><body><h3>February 2026</h3><h4>Statistical Releases</h4><p>H.10 - Foreign Exchange Rates</p><p>2, 30</p></body></html>"
+        with self.assertRaisesRegex(ValueError, "invalid H.10 release day"):
+            parse_monthly_h10_calendar(raw, 2026, 2)
+
+    def test_calendar_month_iterator_is_inclusive_across_year_boundary(self):
+        self.assertEqual(
+            list(iter_calendar_months(date(2018, 11, 26), date(2019, 2, 1))),
+            [(2018, 11), (2018, 12), (2019, 1), (2019, 2)],
+        )
 
     def test_full_archive_preserves_first_values_and_separate_correction(self):
         correction = b"""<!doctype html><html><body>
