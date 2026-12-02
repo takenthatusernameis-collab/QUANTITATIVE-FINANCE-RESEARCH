@@ -5,6 +5,7 @@ from __future__ import annotations
 import calendar
 import csv
 import gzip
+import html
 import hashlib
 import io
 import json
