@@ -138,10 +138,18 @@ def classify_h10_notices(entries):
         if is_delay and not is_data_correction:
             scope = "PUBLISHING_DELAY"
             relevance = "SCHEDULE_ONLY"
-        elif ("all currencies" in low or "all currency series" in low) and not any(term in low for term in (
-            "were missing in the data download program", "were missing in the ddp",
-            "corrected in the data download program", "corrected in the ddp",
-        )):
+        elif (
+            "all currencies" in low
+            and any(term in low for term in (
+                "h.10 release included incorrect data",
+                "data in the h.10 release",
+                "in the h.10 table",
+            ))
+        ) or (
+            "all currency series" in low
+            and "data download program" not in low
+            and "ddp" not in low
+        ):
             scope = "ALL_CURRENCIES"
             relevance = "PRIMARY_PANEL_RELEVANT"
         elif "venezuela" in low or "bolivar" in low:
