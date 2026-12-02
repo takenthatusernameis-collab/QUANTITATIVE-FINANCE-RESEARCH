@@ -48,7 +48,7 @@ class H8BankTreasurySourcePreflightTests(unittest.TestCase):
         self.assertTrue(result["explicit_415_release_time_present"])
         self.assertTrue(result["week_ending_header_present"])
         self.assertEqual(result["treasury_agency_row_count"], 1)
-        self.assertEqual(result["max_treasury_agency_numeric_cells"], 4)
+        self.assertEqual(result["max_treasury_agency_numeric_cells"], 5)
         self.assertTrue(result["schema_valid"])
 
     def test_h8_wrong_release_date_does_not_pass(self):

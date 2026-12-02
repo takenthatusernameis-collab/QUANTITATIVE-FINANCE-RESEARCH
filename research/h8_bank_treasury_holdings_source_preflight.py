@@ -188,7 +188,7 @@ def _number(value: str | None) -> float | None:
 
 
 def parse_treasury_xml(body: bytes, expected_year: int) -> dict:
-    root = ET.fromstring(body)
+    root = ET.fromstring(body.lstrip())
     properties = []
     for entry in root.iter():
         if _local_name(entry.tag) != "entry":
