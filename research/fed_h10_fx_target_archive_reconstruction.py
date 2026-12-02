@@ -190,7 +190,7 @@ def parse_calendar_archive_index(raw):
         flags=re.IGNORECASE | re.DOTALL,
     )
     for href, label_html in anchor_pattern.findall(html_text):
-        label = clean_text(re.sub(r"<[^>]+>", " ", label_html))
+        label = page_text(label_html.encode("utf-8"))
         match = re.fullmatch(
             r"(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})",
             label,
