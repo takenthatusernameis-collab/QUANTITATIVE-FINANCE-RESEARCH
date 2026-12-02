@@ -1,0 +1,190 @@
+name: SOFR volume anomaly / EFFR-SOFR basis forecast
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_comment_id:
+        description: "Originating control-PR comment ID"
+        required: true
+        type: string
+      source_control_pr:
+        description: "Exact control PR number"
+        required: true
+        type: string
+      source_actor:
+        description: "Verified command author"
+        required: true
+        type: string
+      source_sha:
+        description: "Exact main commit dispatched by the control bridge"
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: qfr-sofr-volume-basis-forecast
+  cancel-in-progress: false
+
+jobs:
+  forecast:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      execution_status: ${{ steps.run.outputs.execution_status }}
+      empirical_disposition: ${{ steps.run.outputs.empirical_disposition }}
+    steps:
+      - name: Validate exact dispatch provenance
+        env:
+          SOURCE_COMMENT_ID: ${{ inputs.source_comment_id }}
+          SOURCE_CONTROL_PR: ${{ inputs.source_control_pr }}
+          SOURCE_ACTOR: ${{ inputs.source_actor }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = "workflow_dispatch"
+          test "$GITHUB_REF" = "refs/heads/main"
+          test -n "$SOURCE_COMMENT_ID"
+          test "$SOURCE_CONTROL_PR" = "15"
+          test "$SOURCE_ACTOR" = "takenthatusernameis-collab"
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$SOURCE_SHA" = "$GITHUB_SHA"
+
+      - name: Check out the exact dispatched commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_sha }}
+          persist-credentials: false
+
+      - name: Verify checkout provenance
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test -z "$(git status --porcelain)"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pinned numerical dependency
+        run: python -m pip install --disable-pip-version-check numpy==2.1.3
+
+      - name: Run source and model deterministic tests
+        run: |
+          set -euo pipefail
+          python -m unittest research.test_nyfed_sofr_volume_basis_source_preflight -v
+          python -m unittest research.test_sofr_volume_basis_forecast -v
+
+      - name: Accept implementation on synthetic end-to-end data
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          SOURCE_COMMENT_ID: ${{ inputs.source_comment_id }}
+          SOURCE_CONTROL_PR: ${{ inputs.source_control_pr }}
+          SOURCE_ACTOR: ${{ inputs.source_actor }}
+        run: |
+          set -euo pipefail
+          python research/sofr_volume_basis_forecast.py \
+            --source-sha "$SOURCE_SHA" \
+            --run-id "$GITHUB_RUN_ID" \
+            --source-comment-id "$SOURCE_COMMENT_ID" \
+            --source-control-pr "$SOURCE_CONTROL_PR" \
+            --source-actor "$SOURCE_ACTOR" \
+            --output "$RUNNER_TEMP/implementation-acceptance.json" \
+            --raw-dir "$RUNNER_TEMP/unused-raw" \
+            --synthetic-check
+          python -c 'import json,sys; assert json.load(open(sys.argv[1]))["implementation_status"] == "ACCEPTED"' "$RUNNER_TEMP/implementation-acceptance.json"
+
+      - name: Run exact-source provisional empirical forecast
+        id: run
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          SOURCE_COMMENT_ID: ${{ inputs.source_comment_id }}
+          SOURCE_CONTROL_PR: ${{ inputs.source_control_pr }}
+          SOURCE_ACTOR: ${{ inputs.source_actor }}
+        run: |
+          set -euo pipefail
+          python research/sofr_volume_basis_forecast.py \
+            --source-sha "$SOURCE_SHA" \
+            --run-id "$GITHUB_RUN_ID" \
+            --source-comment-id "$SOURCE_COMMENT_ID" \
+            --source-control-pr "$SOURCE_CONTROL_PR" \
+            --source-actor "$SOURCE_ACTOR" \
+            --source-manifest "reports/generated/nyfed-sofr-volume-basis-source-preflight/46906956934/preflight.json" \
+            --output "$RUNNER_TEMP/sofr-volume-basis-forecast.json" \
+            --raw-dir "$RUNNER_TEMP/sofr-volume-basis-raw"
+          status="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["execution_status"])' "$RUNNER_TEMP/sofr-volume-basis-forecast.json")"
+          disposition="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["empirical_disposition"])' "$RUNNER_TEMP/sofr-volume-basis-forecast.json")"
+          echo "execution_status=$status" >> "$GITHUB_OUTPUT"
+          echo "empirical_disposition=$disposition" >> "$GITHUB_OUTPUT"
+          test "$status" = "COMPLETED"
+
+      - name: Publish forecast report in job summary
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -f "$RUNNER_TEMP/sofr-volume-basis-forecast.json" ]; then
+            {
+              echo "# SOFR volume anomaly / EFFR-SOFR basis forecast"
+              echo
+              cat "$RUNNER_TEMP/sofr-volume-basis-forecast.json"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Preserve result manifest and raw source snapshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sofr-volume-basis-forecast-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/implementation-acceptance.json
+            ${{ runner.temp }}/sofr-volume-basis-forecast.json
+            ${{ runner.temp }}/sofr-volume-basis-raw/
+          if-no-files-found: warn
+          retention-days: 30
+
+  persist-evidence:
+    needs: forecast
+    if: needs.forecast.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Check out the exact source commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_sha }}
+
+      - name: Download the forecast artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: sofr-volume-basis-forecast-${{ github.run_id }}
+          path: ${{ runner.temp }}/forecast
+
+      - name: Persist metadata-only result with a fast-forward check
+        env:
+          RUN_ID: ${{ github.run_id }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          set -euo pipefail
+          output="reports/generated/sofr-volume-basis-forecast/$RUN_ID/forecast.json"
+          mkdir -p "$(dirname "$output")"
+          cp "$RUNNER_TEMP/forecast/sofr-volume-basis-forecast.json" "$output"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          current_main="$(git rev-parse origin/main)"
+          if [ "$current_main" != "$SOURCE_SHA" ]; then
+            echo "Main advanced after this run started; evidence remains in the artifact and no branch update was attempted."
+            exit 0
+          fi
+          git add "$output"
+          git commit -m "QFR evidence: SOFR volume basis forecast run $RUN_ID"
+          git push origin HEAD:main
