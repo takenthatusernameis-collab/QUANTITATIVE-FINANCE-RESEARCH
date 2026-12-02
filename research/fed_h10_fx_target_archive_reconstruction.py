@@ -144,10 +144,13 @@ def classify_h10_notices(entries):
         )) and "all currencies" not in low:
             scope = "DOLLAR_INDEX_ONLY"
             relevance = "EXCLUDED_INDEX"
-        elif "data download program" in low and not any(term in low for term in (
-            "in the h.10 release", "in the h.10 table", "h.10 release included",
-            "h.10 table were", "data in the h.10 release",
-        )):
+        elif "data download program" in low and (
+            "corrected in the data download program" in low
+            or "corrected in the ddp" in low
+            or "were missing in the data download program" in low
+            or "were missing in the ddp" in low
+            or "in the data download program to include" in low
+        ):
             scope = "DDP_ONLY"
             relevance = "NOT_ARCHIVED_H10_PAGE"
         else:
@@ -484,7 +487,7 @@ def run_full_archive_preflight(
                 "EXCLUDED_VEF_DIAGNOSTIC",
                 "UNRESOLVED_PRIMARY_PANEL",
             }
-        })
+        } | set(SPECIAL_CORRECTION_CANDIDATES))
         special_pages = []
         for date_text in correction_dates:
             if date_text in weekly_release_dates:
