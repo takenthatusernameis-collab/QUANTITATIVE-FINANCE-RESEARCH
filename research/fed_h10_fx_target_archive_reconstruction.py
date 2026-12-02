@@ -2,6 +2,7 @@
 """Full historical reconstruction and correction audit for the Federal Reserve H.10 FX archive."""
 from __future__ import annotations
 
+import calendar
 import csv
 import gzip
 import hashlib
@@ -9,6 +10,7 @@ import io
 import json
 import re
 import time
+from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timedelta
 from html.parser import HTMLParser
@@ -17,6 +19,7 @@ from pathlib import Path
 from research.fed_h10_fx_target_source_preflight import (
     ANNOUNCEMENTS_URL,
     H10_BASE,
+    RELEASE_DATES_URL,
     fetch_bytes,
     parse_h10_release,
     page_text,
@@ -29,12 +32,6 @@ END_MONDAY = date(2026, 11, 30)
 MAX_WEEKS = 500
 MAX_WORKERS = 4
 PRIMARY_MIN_CURRENCIES = 18
-SPECIAL_CORRECTION_CANDIDATES = (
-    "2019-03-25",
-    "2020-06-29",
-    "2021-04-06",
-    "2026-08-12",
-)
 MONTH_PATTERN = (
     r"(?:January|February|March|April|May|June|July|August|September|October|November|December)"
     r"\s+\d{1,2},\s+\d{4}"
@@ -64,6 +61,121 @@ class AnnouncementTextParser(HTMLParser):
 
     def handle_data(self, data):
         self.parts.append(data)
+
+
+class ReleaseCalendarParser(HTMLParser):
+    """Extract actual release dates from the official H.10 release-date index."""
+
+    HEADING_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.current_year = None
+        self.heading_parts = None
+        self.row_cells = None
+        self.cell_parts = None
+        self.dates = set()
+
+    def handle_starttag(self, tag, attrs):
+        tag = tag.lower()
+        if tag in self.HEADING_TAGS:
+            self.heading_parts = []
+        elif tag == "tr":
+            self.row_cells = []
+        elif tag in {"td", "th"} and self.row_cells is not None:
+            self.cell_parts = []
+
+    def handle_data(self, data):
+        if self.heading_parts is not None:
+            self.heading_parts.append(data)
+        if self.cell_parts is not None:
+            self.cell_parts.append(data)
+
+    def handle_endtag(self, tag):
+        tag = tag.lower()
+        if tag in {"td", "th"} and self.cell_parts is not None:
+            self.row_cells.append(" ".join("".join(self.cell_parts).split()))
+            self.cell_parts = None
+        elif tag == "tr" and self.row_cells is not None:
+            self._consume_row(self.row_cells)
+            self.row_cells = None
+        elif tag in self.HEADING_TAGS and self.heading_parts is not None:
+            heading = " ".join("".join(self.heading_parts).split())
+            if re.fullmatch(r"20\d{2}", heading):
+                self.current_year = int(heading)
+            self.heading_parts = None
+
+    def _consume_row(self, cells):
+        if not cells:
+            return
+        if len(cells) == 1 and re.fullmatch(r"20\d{2}", cells[0]):
+            self.current_year = int(cells[0])
+            return
+        month_name = cells[0].strip().capitalize()
+        month = next(
+            (index for index, name in enumerate(calendar.month_name) if name == month_name),
+            None,
+        )
+        if month is None or self.current_year is None:
+            return
+        for cell in cells[1:]:
+            match = re.match(r"^\s*(\d{1,2})\s*\*?\s*$", cell)
+            if not match:
+                continue
+            day = int(match.group(1))
+            try:
+                self.dates.add(date(self.current_year, month, day))
+            except ValueError:
+                continue
+
+
+def _parse_release_calendar_fallback(raw):
+    text = page_text(raw)
+    marker = text.find("On Mondays at 4:15 p.m.")
+    if marker < 0:
+        marker = text.find("Release Dates")
+    if marker >= 0:
+        text = text[marker:]
+    tokens = re.findall(r"[A-Za-z]+|\d{1,4}\*?", text)
+    dates = set()
+    current_year = None
+    current_month = None
+    started = False
+    month_map = {
+        name: index for index, name in enumerate(calendar.month_name) if name
+    }
+    for token in tokens:
+        if re.fullmatch(r"20\d{2}", token):
+            current_year = int(token)
+            started = True
+            current_month = None
+            continue
+        if not started:
+            continue
+        if token in month_map:
+            current_month = month_map[token]
+            continue
+        if current_year is None or current_month is None:
+            continue
+        match = re.fullmatch(r"(\d{1,2})\*?", token)
+        if not match:
+            continue
+        try:
+            dates.add(date(current_year, current_month, int(match.group(1))))
+        except ValueError:
+            continue
+    return dates
+
+
+def parse_release_calendar(raw):
+    parser = ReleaseCalendarParser()
+    parser.feed(raw.decode("utf-8", errors="replace"))
+    dates = set(parser.dates)
+    if len(dates) < 100:
+        dates = _parse_release_calendar_fallback(raw)
+    if not dates:
+        raise ValueError("official H.10 release-date calendar yielded no dates")
+    return sorted(dates)
 
 
 def _parse_month_day_year(value):
