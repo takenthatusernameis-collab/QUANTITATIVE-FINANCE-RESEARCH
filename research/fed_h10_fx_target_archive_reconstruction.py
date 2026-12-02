@@ -714,6 +714,10 @@ def run_full_archive_preflight(
             for page in weekly_metadata
             if page["last_update_after_release"]
         ]
+        unexplained_all_nd_dates = [
+            observation_date for observation_date in all_nd_dates
+            if not is_federal_holiday(date.fromisoformat(observation_date))
+        ]
         unresolved_notices = [
             notice for notice in in_scope_notices
             if notice["target_panel_relevance"] == "UNRESOLVED_PRIMARY_PANEL"
@@ -804,6 +808,7 @@ def run_full_archive_preflight(
             "observed_date_count": len(all_observation_dates),
             "missing_weekday_dates": missing_observation_dates,
             "all_currency_nd_dates": all_nd_dates,
+            "all_currency_nd_dates_not_federal_holidays": unexplained_all_nd_dates,
             "dates_below_18_available_eligible_currencies": below_minimum_dates,
             "daily_rows": daily_rows,
         }
@@ -845,6 +850,7 @@ def run_full_archive_preflight(
             "at_least_18_common_eligible_currencies": len(common_codes) >= PRIMARY_MIN_CURRENCIES,
             "no_unmapped_country_rows": not unknown_rows,
             "all_nonholiday_days_have_at_least_18_eligible_rates": not below_minimum_dates,
+            "all_currency_nd_dates_explained_as_federal_holidays": not unexplained_all_nd_dates,
             "all_primary_corrections_preserved": not relevant_notices or len(preserved_primary_corrections) == len(relevant_notices),
             "no_unresolved_primary_correction_scope": not unresolved_notices,
             "no_unexplained_page_overlaps": not unexplained_overlaps,
