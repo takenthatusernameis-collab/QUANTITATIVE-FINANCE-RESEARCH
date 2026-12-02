@@ -20,6 +20,11 @@ on:
         description: Verified dispatch actor
         required: true
         type: string
+      full_archive:
+        description: Run the full 2018-2026 H.10 archive reconstruction and correction audit
+        required: false
+        default: false
+        type: boolean
 
 permissions: {}
 
@@ -35,7 +40,7 @@ jobs:
       inputs.source_comment_id != '' &&
       inputs.source_sha != ''
     runs-on: ubuntu-22.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -49,6 +54,7 @@ jobs:
           SOURCE_COMMENT_ID: ${{ inputs.source_comment_id }}
           SOURCE_CONTROL_PR: ${{ inputs.source_control_pr }}
           SOURCE_ACTOR: ${{ inputs.source_actor }}
+          FULL_ARCHIVE: ${{ inputs.full_archive }}
         run: |
           set -euo pipefail
           [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
@@ -65,7 +71,7 @@ jobs:
       - name: Run deterministic H.10 parser tests before source retrieval
         run: |
           set -euo pipefail
-          python -m unittest research.test_fed_h10_fx_target_source_preflight -v
+          python -m unittest research.test_fed_h10_fx_target_source_preflight research.test_fed_h10_fx_target_archive_reconstruction -v
       - name: Execute bounded official H.10 target-source preflight
         env:
           SOURCE_SHA: ${{ inputs.source_sha }}
@@ -74,12 +80,21 @@ jobs:
           SOURCE_ACTOR: ${{ inputs.source_actor }}
         run: |
           set -euo pipefail
+          extra_args=()
+          if [ "$FULL_ARCHIVE" = "true" ]; then
+            extra_args+=(
+              --full-archive
+              --panel-output "$RUNNER_TEMP/h10-first-release-panel.csv.gz"
+              --corrections-output "$RUNNER_TEMP/h10-corrections.csv.gz"
+            )
+          fi
           python -m research.fed_h10_fx_target_source_preflight \
             --output "$RUNNER_TEMP/preflight.json" \
             --source-sha "$SOURCE_SHA" \
             --source-comment-id "$SOURCE_COMMENT_ID" \
             --source-control-pr "$SOURCE_CONTROL_PR" \
-            --source-actor "$SOURCE_ACTOR"
+            --source-actor "$SOURCE_ACTOR" \
+            "${extra_args[@]}"
           python - <<'PY'
           import json, os
           with open(os.path.join(os.environ["RUNNER_TEMP"], "preflight.json"), encoding="utf-8") as f:
@@ -94,7 +109,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: fed-h10-fx-target-panel-source-preflight-${{ github.run_id }}
-          path: ${{ runner.temp }}/preflight.json
+          path: |
+            ${{ runner.temp }}/preflight.json
+            ${{ runner.temp }}/h10-first-release-panel.csv.gz
+            ${{ runner.temp }}/h10-corrections.csv.gz
           if-no-files-found: warn
           retention-days: 30
 
