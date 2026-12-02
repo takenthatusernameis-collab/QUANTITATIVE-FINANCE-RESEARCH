@@ -11,6 +11,7 @@ class SourcePreflightTests(unittest.TestCase):
     def test_required_fields_cover_top_four_gross_long_and_short(self):
         self.assertIn("conc_gross_le_4_tdr_long", REQUIRED)
         self.assertIn("conc_gross_le_4_tdr_short", REQUIRED)
+        self.assertIn("traders_tot_all", REQUIRED)
 
     def test_archive_links_only_accept_official_text_zip_pattern(self):
         html = '<a href="/files/dea/history/fut_fin_txt_2010.zip">Text</a><a href="/files/dea/history/fut_fin_xls_2010.zip">Excel</a>'
@@ -20,7 +21,7 @@ class SourcePreflightTests(unittest.TestCase):
         row = {"report_date_as_yyyy_mm_dd":"2010-07-20T00:00:00.000","market_and_exchange_names":"Market A",
                "cftc_contract_market_code":"001","cftc_market_code":"01","cftc_commodity_code":"100","open_interest_all":"1000",
                "traders_tot_all":"12","conc_gross_le_4_tdr_long":"45.0","conc_gross_le_4_tdr_short":"40.0"}
-        missing = dict(row, cftc_contract_market_code="002", conc_gross_le_4_tdr_long_all=None)
+        missing = dict(row, cftc_contract_market_code="002", conc_gross_le_4_tdr_long=None)
         rows, summary = parse_rows(json.dumps([row,row,missing]).encode())
         self.assertEqual(len(rows), 2)
         self.assertEqual(summary["duplicate_report_date_contract_keys"], 1)

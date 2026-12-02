@@ -159,16 +159,18 @@ def parse_rows(body):
             dup.append(key)
             continue
         seen.add(key)
-        if gl is None or gs is None:
-            missing_conc += 1
         if traders is None:
             missing_traders += 1
+            gl = gs = None
         elif traders < 4:
             traders_lt4 += 1
+            gl = gs = None
+        if gl is None or gs is None:
+            missing_conc += 1
         else:
             conc.extend([gl, gs])
         rows.append({"date": d.isoformat(), "code": code, "name": name, "market_code": market_code,
-                     "commodity_code": commodity_code, "oi": oi, "long": gl, "short": gs})
+                     "commodity_code": commodity_code, "oi": oi, "traders_total": traders, "long": gl, "short": gs})
         dates.add(d.isoformat())
     return rows, {
         "api_rows_returned": len(data), "valid_rows": len(rows), "malformed_rows": malformed,
