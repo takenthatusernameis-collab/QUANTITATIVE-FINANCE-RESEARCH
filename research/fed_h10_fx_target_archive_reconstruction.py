@@ -717,7 +717,6 @@ def run_full_archive_preflight(
             )
 
         calendar_pages = []
-        calendar_pages = []
         with ThreadPoolExecutor(max_workers=max_workers) as pool:
             futures = {
                 pool.submit(fetch_calendar_month, item): item
