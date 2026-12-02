@@ -12,7 +12,8 @@ def line(day="20261130", symbol="AAA", short="20.125000", exempt="2.000000", tot
 
 def fixture(day="20261130"):
     return ("\n".join([HEADER, line(day=day, symbol="AAA"),
-                        line(day=day, symbol="BBB", short="40", exempt="0", total="80", market="D")]) + "\n").encode()
+                        line(day=day, symbol="BBB", short="40", exempt="0", total="80", market="D"),
+                        "2"]) + "\n").encode()
 
 
 class FinraShortVolumeSourcePreflightTests(unittest.TestCase):
@@ -39,14 +40,20 @@ class FinraShortVolumeSourcePreflightTests(unittest.TestCase):
         result = parse_file(("\n".join([HEADER, line(), line()]) + "\n").encode(), "2026-11-30")
         self.assertEqual(result["duplicate_date_symbol_keys"], 1)
 
-    def test_date_only_trailer_is_counted_without_becoming_a_market_row(self):
-        trailer = "TOTAL|||||"
-        result = parse_file(("\n".join([HEADER, line(), trailer]) + "\n").encode(), "2026-11-30")
-        self.assertEqual(result["non_security_rows"], 1)
-        self.assertEqual(result["blank_symbol_rows"], 1)
-        self.assertEqual(result["symbol_missing_with_data_rows"], 0)
+    def test_record_count_trailer_is_validated_against_security_rows(self):
+        body = "\n".join([HEADER, line(), line(symbol="BBB", short="40", exempt="0", total="80", market="D"), "2"]) + "\n"
+        result = parse_file(body.encode(), "2026-11-30")
+        self.assertEqual(result["data_record_count"], 2)
+        self.assertEqual(result["trailer_rows"], 1)
+        self.assertEqual(result["trailer_count"], 2)
+        self.assertTrue(result["trailer_count_matches_data_rows"])
         self.assertEqual(result["invalid_rows"], 0)
-        self.assertEqual(result["distinct_symbols"], 1)
+
+    def test_mismatched_trailer_count_fails_the_quality_gate(self):
+        body = "\n".join([HEADER, line(), line(symbol="BBB", short="40", exempt="0", total="80", market="D"), "1"]) + "\n"
+        result = parse_file(body.encode(), "2026-11-30")
+        self.assertEqual(result["trailer_count"], 1)
+        self.assertFalse(result["trailer_count_matches_data_rows"])
 
     def test_symbol_missing_but_volume_fields_present_is_invalid(self):
         malformed = "20261130||10|0|100|N"

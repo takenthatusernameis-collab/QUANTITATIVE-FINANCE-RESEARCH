@@ -70,7 +70,7 @@ def _decimal(raw: str, field: str) -> Decimal:
 
 
 def parse_file(body: bytes, expected_date: str) -> dict:
-    """Parse one FINRA pipe-delimited daily file; never return security-level values."""
+    """Parse FINRA's pipe-delimited file and validate its documented record-count trailer."""
     reader = csv.DictReader(io.StringIO(body.decode("utf-8-sig")), delimiter="|")
     if not reader.fieldnames:
         raise ValueError("missing header row")
@@ -78,9 +78,10 @@ def parse_file(body: bytes, expected_date: str) -> dict:
     missing = [field for field in REQUIRED_COLUMNS if field not in normalized]
     if missing:
         raise ValueError(f"missing required columns: {missing}")
-    row_count = invalid_rows = date_mismatch_rows = duplicate_keys = 0
+    row_count = data_record_count = invalid_rows = date_mismatch_rows = duplicate_keys = 0
     hierarchy_violations = zero_total_rows = 0
     blank_symbol_rows = non_security_rows = symbol_missing_with_data_rows = 0
+    trailer_rows = trailer_count = 0
     symbols, seen = set(), set()
     markets = Counter()
     for row in reader:
@@ -97,15 +98,19 @@ def parse_file(body: bytes, expected_date: str) -> dict:
         has_trade_fields = any((short_raw, exempt_raw, total_raw, market_raw))
         if not symbol and not has_trade_fields:
             blank_symbol_rows += 1
-            non_security_rows += 1
+            if day.isdigit() and len(day) != 8:
+                trailer_rows += 1
+                trailer_count = int(day)
+            else:
+                non_security_rows += 1
+                invalid_rows += 1
             continue
         if not symbol:
             blank_symbol_rows += 1
             symbol_missing_with_data_rows += 1
             invalid_rows += 1
-            if day != expected_date.replace("-", "") and day != expected_date:
-                date_mismatch_rows += 1
             continue
+        data_record_count += 1
         if day != expected_date.replace("-", "") and day != expected_date:
             date_mismatch_rows += 1
             invalid_rows += 1
@@ -131,14 +136,19 @@ def parse_file(body: bytes, expected_date: str) -> dict:
         for token in market_tokens:
             markets[token] += 1
         symbols.add(symbol)
+    trailer_count_matches = trailer_rows == 1 and trailer_count == data_record_count
     return {
         "row_count": row_count,
+        "data_record_count": data_record_count,
         "distinct_symbols": len(symbols),
         "invalid_rows": invalid_rows,
         "date_mismatch_rows": date_mismatch_rows,
         "blank_symbol_rows": blank_symbol_rows,
         "non_security_rows": non_security_rows,
         "symbol_missing_with_data_rows": symbol_missing_with_data_rows,
+        "trailer_rows": trailer_rows,
+        "trailer_count": trailer_count if trailer_rows == 1 else None,
+        "trailer_count_matches_data_rows": trailer_count_matches,
         "duplicate_date_symbol_keys": duplicate_keys,
         "volume_hierarchy_violations": hierarchy_violations,
         "zero_total_volume_rows": zero_total_rows,
@@ -163,10 +173,11 @@ def _sample_metadata(trade_date: str, response: dict) -> dict:
         return item
     parsed = parse_file(body, trade_date)
     item.update(parsed)
-    item["rows_gate"] = parsed["row_count"] >= MIN_ROWS_PER_SAMPLE
+    item["rows_gate"] = parsed["data_record_count"] >= MIN_ROWS_PER_SAMPLE
     item["row_quality_gate"] = (
         parsed["invalid_rows"] == 0 and parsed["duplicate_date_symbol_keys"] == 0
         and parsed["volume_hierarchy_violations"] == 0 and parsed["unknown_market_codes"] == []
+        and parsed["trailer_count_matches_data_rows"] is True
     )
     return item
 
@@ -213,6 +224,7 @@ def run_preflight(source_sha: str, run_id: str, source_comment_id: str,
             "all_files_have_expected_schema": all_schema,
             "minimum_rows_each_file": all_rows,
             "no_invalid_duplicate_or_hierarchy_rows": all_quality,
+            "all_record_count_trailers_match": all(item.get("trailer_count_matches_data_rows") is True for item in samples),
             "historical_samples_available": historical_available,
         },
         "execution_errors": execution_errors,
