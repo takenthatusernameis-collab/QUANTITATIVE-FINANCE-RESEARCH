@@ -488,6 +488,18 @@ The ECB source-preflight workflow and its bridge command have been retired. The 
 
 See the [closed source task](tasks/OFR-COLLATERAL-WEDGE-ECB-USD-FX-SOURCE-PREFLIGHT.md), [active queue](tasks/ACTIVE-QUEUE.md), [hypothesis registry](research/HYPOTHESIS-REGISTRY.md), [first error manifest](reports/generated/ofr-ecb-usd-fx-source-preflight/46815313608/preflight.json), [second error manifest](reports/generated/ofr-ecb-usd-fx-source-preflight/46815553738/preflight.json) and [timestamped session report](reports/sessions/2026-12-02/2026-12-02T051406Z_session-ofr-ecb-usd-fx-source-screen-disposition.md).
 
+## 2026-12-02 — H.8 C&I share / Bank of Canada FX-volatility source candidate
+
+A new candidate, `QFR-2026-12-02-H8-CREDIT-COMPOSITION-BOC-USD-FX-RV-01`, is recorded as **IDEA — NOT ADMITTED**. Its LOW source-only task is open with cycle 1 complete and cycle 2 pending.
+
+The candidate tests whether a four-week contraction in the first-release C&I-loan share of total commercial-bank loans/leases (ALFRED `TOTCI` / `TOTLL`) adds predictive information about next-five-complete-interval broad USD FX realized variance. The proposed target uses Bank of Canada `FX_RATES_DAILY` daily averages, converted to USD crosses. It is a forecast proxy, not an executable price or PnL series.
+
+The official H.8 release calendar places the release generally at Friday 4:15 p.m. Eastern, moving to Thursday for a Friday federal holiday. The Bank of Canada publishes daily-average FX rates by 16:30 ET, but those averages contain pre-release quotes and are indicative only. The source task therefore excludes the same-day average and requires a strictly post-signal target interval. A complete Bank of Canada historical first-release/revision policy is not established; target acceptance remains blocked until verified.
+
+The source task is timeboxed to two substantive cycles, with implementation deadline 2026-12-03T06:05:19Z and final conclusion deadline 2026-12-04T06:05:19Z. Cycle 2 must implement deterministic tests and a fixed exact-SHA source-preflight workflow, then execute once. No model/backtest is authorized. The closed OFR/ECB route remains closed; this candidate uses the Bank of Canada source and does not query ECB data.
+
+See the [source task](tasks/H8-CREDIT-COMPOSITION-BOC-FX-SOURCE-PREFLIGHT.md), [active queue](tasks/ACTIVE-QUEUE.md), [hypothesis registry](research/HYPOTHESIS-REGISTRY.md) and [session report](reports/sessions/2026-12-02/2026-12-02T060519Z_session-wakeup-h8-credit-boc-fx-source-preflight.md).
+
 ### Next wake-up
 
-No active research or bounded engineering task remains. Discover a materially distinct, source-feasible candidate. Revisit this candidate only through a separately timeboxed OFR snapshot-revalidation task that preserves the raw source responses; the ECB target screen must remain closed until that prerequisite is reproducible.
+Continue the H.8 / Bank of Canada source-only task at cycle 2: implement deterministic parsers/tests and a fixed exact-SHA workflow, add the exact owner-comment bridge command only after the guard passes, then run the source preflight once. Do not admit the hypothesis or run a model/backtest unless both sources pass their frozen gates. Leave the empty JOLTS branch untouched until its owner is known. Keep the OFR/ECB route closed and do not query ECB under this task.
