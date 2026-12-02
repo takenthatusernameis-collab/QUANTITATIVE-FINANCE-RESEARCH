@@ -158,6 +158,7 @@ The active implementation is `research/admission_guard.py`, invoked by `.github/
 | `/qfr-reconstruct-fed-h10-fx-target-panel-archive` | `fed-h10-fx-target-panel-source-preflight.yml` | One-time full 2018–2026 weekly H.10 archive reconstruction, first-release panel, correction-vintage reconciliation and coverage audit; compressed panel/correction files remain in the workflow artifact; no model or backtest |
 | `/qfr-preflight-eia-ngs-regional-storage-source` | `eia-ngs-regional-storage-source-preflight.yml` | Extends the bounded EIA weekly-storage source audit with an ALFRED DHHNGSP Initial Release Only target-vintage download, strict post-event five-return window reconstruction and date-level reconciliation; ZIP stays in the workflow artifact, metadata-only manifest is persisted, no model or backtest |
 | `/qfr-preflight-nyfed-sofr-volume-basis-source` | `nyfed-sofr-volume-basis-source-preflight.yml` | Exact-SHA, read-only full-history NY Fed SOFR volume and EFFR source screen; validates API schemas, volume/rate coverage, publication/revision timing, strict future-only paired basis windows and non-overlapping origin count; raw bodies stay in a 30-day artifact, metadata-only manifest is persisted, no model or backtest |
+| `/qfr-run-sofr-volume-basis-forecast` | `sofr-volume-basis-forecast.yml` | Runs deterministic tests and network-free synthetic implementation acceptance, then validates exact source hashes against the accepted cycle-2 manifest before the preregistered OLS forecast; raw responses stay in a 30-day artifact, metadata-only result is persisted |
 
 The DOL state-IUR source route closed INCONCLUSIVE/INFEASIBLE after its fixed two-cycle cap on 2026-12-01. Its bridge command and manually dispatchable workflow were retired; the parser, source modules, deterministic tests, manifests and reports remain for audit. Do not retry the closed route.
 
@@ -562,4 +563,31 @@ See the [source task](tasks/NYFED-SOFR-VOLUME-BASIS-SOURCE-PREFLIGHT.md), [activ
 ### Next wake-up
 
 Complete the exact-SHA technical source preflight and independent publication/revision review within the two-cycle budget. If the technical gates pass, retain the evidence ceiling at PROVISIONAL and only then consider a separate, difficulty-adjusted hypothesis preregistration. If any hard source or timing gate fails, close the route as INCONCLUSIVE/INFEASIBLE; do not weaken the gates or begin a model.
+
+## 2026-12-02 — SOFR volume source accepted; forecast hypothesis admitted
+
+The separate LOW source-feasibility task is **CLOSED — PROVISIONAL_ACCEPTED after 2/2 cycles**. Cycle 1 [#46906000381](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46906000381) and cycle 2 [#46906956934](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46906956934) both completed successfully. The final source manifest is [here](reports/generated/nyfed-sofr-volume-basis-source-preflight/46906956934/preflight.json); the raw response artifact is retained for 30 days.
+
+The source screen verified 2,164 SOFR observations, 2,176 EFFR observations, 2,164 paired basis dates (99.4485% of the union), 100% positive SOFR-volume coverage, and 406 non-overlapping five-change target windows. The two exact-SHA runs returned byte-identical SOFR and EFFR raw response bodies. The 12 EFFR-only dates were reconciled to the NY Fed's separate reference-rate calendars; there were zero SOFR-only dates. All 70 SOFR and 59 EFFR gaps longer than three calendar days were exactly four-day long weekends; no gap exceeded four calendar days.
+
+**Important evidence ceiling:** the NY Fed says SOFR summary statistics are updated shortly after each quarter and may differ from original publications. The historical API is a current-vintage snapshot, not an immutable first-release archive. The feature uses the SOFR volume summary statistic, so historical revisions may introduce look-ahead that cannot be removed by the conservative same-day publication buffer. The candidate is admitted for a retrospective exploratory forecast only; all results remain PROVISIONAL and cannot be called genuinely point-in-time, real-time, deployable or independently validated without an authoritative first-release archive or prospective immutable capture. <Cite refs={["turn884079view0","turn884079view2","turn884079view3","turn884079view4","turn884079view5"]}/>
+
+A **new, separate MEDIUM hypothesis timebox** is active:
+- Hypothesis: `QFR-2026-12-02-NYFED-SOFR-VOLUME-ANOMALY-EFFR-SOFR-BASIS-RV-01`.
+- Timebox start: `2026-12-02T14:49:01Z`.
+- Maximum 4 substantive cycles.
+- Implementation deadline: `2026-12-05T14:49:01Z`.
+- Final conclusion deadline: `2026-12-07T14:49:01Z`.
+
+The frozen [preregistration](research/PREREGISTERED-QFR-2026-12-02-NYFED-SOFR-VOLUME-ANOMALY-EFFR-SOFR-BASIS-RV-01.md) tests whether the absolute same-weekday-normalized SOFR volume anomaly adds forecast information for the next-five-change EFFR-SOFR basis variance beyond HAR-RV(1,5,22). It is explicitly related to, but distinct from, the OFR collateral-rate-wedge → SOFR tail-dispersion study. The two results must not be presented as independent discoveries.
+
+The implementation and tests are in [forecast module](research/sofr_volume_basis_forecast.py) and [model tests](research/test_sofr_volume_basis_forecast.py). The exact-source workflow is [.github/workflows/sofr-volume-basis-forecast.yml](.github/workflows/sofr-volume-basis-forecast.yml), dispatchable only through the authenticated owner command `/qfr-run-sofr-volume-basis-forecast` on [control PR #15](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/pull/15). It must pass all tests and network-free synthetic acceptance before it fetches empirical data, and it aborts if the raw source hashes differ from the accepted source manifest.
+
+The 2026-12-02 daily real-data backtest minimum was already satisfied by CFTC TFF run [#46780148747](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46780148747). This new model is an additional independent forecast question, not a duplicate KPI run.
+
+See the [closed source task](tasks/NYFED-SOFR-VOLUME-BASIS-SOURCE-PREFLIGHT.md), [active forecast task](tasks/SOFR-VOLUME-BASIS-FORECAST.md), [active queue](tasks/ACTIVE-QUEUE.md), [hypothesis registry](research/HYPOTHESIS-REGISTRY.md), and [source closeout report](reports/sessions/2026-12-02/2026-12-02T144838Z_session-nyfed-sofr-volume-basis-source-closeout.md).
+
+### Next wake-up
+
+Complete implementation acceptance first. If tests and synthetic end-to-end checks pass, run one exact-source empirical forecast. Then independently audit the result, including the provisional source-vintage ceiling. Do not tune, alter the frozen specification, or turn a forecast-only result into a trading strategy.
 
