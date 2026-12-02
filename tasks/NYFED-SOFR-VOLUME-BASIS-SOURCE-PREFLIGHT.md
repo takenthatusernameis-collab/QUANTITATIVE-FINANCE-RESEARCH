@@ -1,0 +1,84 @@
+# LOW source-feasibility task — NY Fed SOFR volume / unsecured-secured funding-basis volatility
+
+**Candidate ID:** `QFR-2026-12-02-NYFED-SOFR-VOLUME-ANOMALY-EFFR-SOFR-BASIS-RV-01`  
+**Status:** IDEA — NOT ADMITTED; source preflight only  
+**Task start (UTC):** 2026-12-02T14:34:47Z  
+**Difficulty:** LOW — two substantive cycles; one official API family and one paired target construction  
+**Implementation/source-screen deadline (UTC):** 2026-12-04T14:34:47Z  
+**Final task conclusion deadline (UTC):** 2026-12-04T14:34:47Z  
+**Expiry rule:** If source semantics, coverage, alignment or reproducibility remain unresolved at either the two-cycle cap or deadline, close this exact route as INCONCLUSIVE/INFEASIBLE. Do not admit a model, backtest, tune, or inspect empirical performance.
+
+## Candidate research question (not admitted)
+
+Does an unusual daily change in the **quantity of secured overnight repo activity** contain incremental information about subsequent volatility in the **secured-versus-unsecured overnight funding basis**, beyond the basis' own recent realized-variance dynamics?
+
+- Feature candidate: absolute log-volume anomaly for SOFR effective date (t), computed against the median of the previous 26 SOFR observations having the same weekday. No future observations enter the reference median.
+- Feature availability: SOFR is published for its prior business-day value date at approximately 08:00 ET. Allow the same-day revision window through approximately 14:30 ET, then impose one additional full New York Fed business-day buffer. The candidate signal is therefore treated as available on the second business day after its SOFR effective date.
+- Target candidate: five-observation realized variance of daily changes in (SOFR-EFFR), expressed in basis points, using six consecutive paired effective dates. Every target effective date must be strictly later than the conservative feature-availability date.
+- Baseline candidate: HAR-RV(1,5,22) of the paired funding-basis changes, using only observations fully available by the feature date. These definitions are for feasibility/alignment screening only; the final model, splits, acceptance thresholds and bootstrap must be frozen in a separate hypothesis preregistration if sources pass.
+
+This is a forecast hypothesis, not a causal claim, trading strategy, PnL test or authorization for live use.
+
+## Why this is materially distinct
+
+The completed OFR collateral-wedge study used a **price-based collateral-class wedge** to forecast SOFR transaction-rate-tail dispersion. This candidate instead uses **transaction quantity/volume anomaly** as the proposed liquidity-depth mechanism and targets the **secured/unsecured funding basis**, not SOFR's within-market percentile width. The questions are related within the repo/funding complex; disclose this related-hypothesis family and do not compare their forecast scores as independent discoveries. This is not a parameter variation of the OFR model.
+
+The literature screen found adjacent, not identical, work:
+- Shapir and David-Pur (2023), *Shedding light on the dynamics of the secured overnight financing rate*, examines SOFR-EFFR and SOFR-IOER spreads and their drivers. DOI: https://doi.org/10.1111/irfi.12439.
+- Krishnamurthy, Nagel and Orlov (2014), *Sizing Up Repo*, studies repo-volume contractions and repo-market runs using crisis-era repo data. DOI: https://doi.org/10.1111/jofi.12168.
+- The New York Fed publishes SOFR transaction volume and distribution percentiles as part of the official reference-rate output.
+
+The narrow candidate distinction is the point-in-time-safe incremental forecasting content of an abnormal SOFR volume measure for future EFFR-SOFR basis variance. Do not claim the broader economic mechanism is novel.
+
+## Authoritative sources
+
+1. NY Fed SOFR page and methodology: https://www.newyorkfed.org/markets/reference-rates/sofr
+2. NY Fed EFFR page and methodology: https://www.newyorkfed.org/markets/reference-rates/effr
+3. NY Fed publication/revision policy: https://www.newyorkfed.org/markets/reference-rates/additional-information-about-reference-rates
+4. NY Fed Markets Data API documentation: https://markets.newyorkfed.org/static/docs/markets-api.html
+5. SOFR endpoint: https://markets.newyorkfed.org/api/rates/secured/sofr/search.json
+6. EFFR endpoint: https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json
+
+The NY Fed says SOFR is published at approximately 08:00 ET for the prior business-day value date and EFFR at approximately 09:00 ET for the prior business day. The NY Fed may republish affected rates and summary statistics around 14:30 ET on the same day. SOFR summary statistics may also be updated on a lagged quarterly basis and may differ from the original publication. The historical API is therefore not presumed to be a complete immutable first-publication archive.
+
+## Cycle 1 — exact-SHA technical source preflight
+
+- Retrieve full available SOFR and EFFR histories from 2018-04-02 through the latest complete observation.
+- Record exact response URLs, status, content type, bytes, SHA-256, ETag and Last-Modified metadata; preserve raw response bodies in a 30-day Actions artifact, never in Git.
+- Validate JSON schema, finite positive SOFR volume, finite rates, duplicate keys, date coverage, revision indicators, missing values and paired-date overlap.
+- Construct the conservative publication/availability mapping and target windows exactly as specified above. Require no target effective date on or before the feature-availability date.
+- Report all skipped origins and reasons; do not fill missing observations or infer an unobserved business day.
+- Persist a metadata-only manifest with execution status distinct from scientific source acceptance.
+
+## Cycle 2 — independent semantics and alignment review
+
+- Reconcile API fields and date semantics against the official NY Fed pages and API documentation.
+- Verify that the 08:00/09:00 publication ordering and 14:30 same-day revision window are handled conservatively.
+- Check whether the SOFR volume field is actually available throughout the candidate history, whether revision flags are meaningful for volume, and whether quarterly summary-statistic updates can alter historical values.
+- Recalculate paired target coverage and non-overlapping forecast-origin counts independently from the persisted raw artifact.
+- Record any source-vintage ceiling explicitly. A successful current snapshot may be at most PROVISIONAL_ACCEPTED; it cannot be called immutable first-release data without an authoritative archive.
+- Do not begin model implementation or empirical backtesting in this source-only task.
+
+## Hard technical acceptance gates
+
+All must pass for `source_acceptance=PROVISIONAL_ACCEPTED`:
+
+1. Both official APIs return HTTP 200 and valid, schema-matched JSON for the full requested interval.
+2. SOFR and EFFR have at least 1,500 valid unique effective dates each; the paired basis panel has at least 1,400 valid dates and at least 99% coverage over the common date union.
+3. At least 99% of paired SOFR observations have a finite, positive `volumeInBillions`; missing volume dates are reported and excluded, never imputed.
+4. No duplicate effective-date keys, invalid/non-finite rates, negative volume, inverted dates or unexplained multi-day gaps in the paired panel.
+5. At least 300 complete non-overlapping five-change target windows survive the 26-same-weekday feature warm-up, conservative availability lag and strict future-only target rule.
+6. Every target uses six consecutive paired effective dates and exactly five basis changes; all target dates are strictly later than feature availability.
+7. Deterministic tests cover schema, duplicates, missing/invalid values, weekday-matched historical feature construction, publication lag, same-day revision buffer, target non-overlap and look-ahead rejection.
+8. The report distinguishes current-snapshot reproducibility from immutable historical first-release provenance.
+
+If technical coverage passes but complete historical first-publication/revision vintages are unavailable, the maximum source tier is PROVISIONAL_ACCEPTED and the limitation must travel with every later result. If any hard technical gate fails, source acceptance is NOT_ACCEPTED and the candidate remains unadmitted.
+
+## Expiry and stop rules
+
+- Maximum two substantive cycles; the earlier of cycle cap or deadline governs.
+- Do not repeat an unchanged non-transient endpoint failure.
+- Do not update expected hashes merely because the live response changed; preserve both snapshots and diagnose.
+- At expiry, close unresolved source work as INCONCLUSIVE/INFEASIBLE, not a model-performance NO-GO.
+- A materially changed feature, target, source, lag or data architecture requires a new candidate ID and a new timeboxed task.
+- Even if this source task passes, no model or backtest is authorized until a separate post-cutover preregistration freezes the model, splits, purges, minimum sample, acceptance criteria, bootstrap, related-hypothesis disclosure, implementation deadline and final conclusion deadline.
