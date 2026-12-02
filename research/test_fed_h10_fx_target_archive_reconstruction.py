@@ -126,6 +126,14 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
                 start_monday=date(2019, 3, 11),
                 end_monday=date(2019, 3, 18),
                 max_workers=1,
+                base_preflight={
+                    "execution_status": "COMPLETED",
+                    "release_policy": {"checks": {"policy": True}},
+                    "acceptance_checks": {"sample": True},
+                    "sample_release_dates": ["2019-03-11"],
+                    "sample_releases": [],
+                    "correction_pair": {},
+                },
             )
             self.assertEqual(result["execution_status"], "COMPLETED")
             self.assertEqual(result["found_week_count"], 2)
