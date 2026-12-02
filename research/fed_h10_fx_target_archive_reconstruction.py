@@ -278,6 +278,7 @@ def fetch_week(monday, fetcher=fetch_bytes):
             if parsed["reporting_dates"] != expected_reporting_dates:
                 attempts[-1]["reason"] = "REPORTING_WEEK_MISMATCH"
                 attempts[-1]["observed_reporting_dates"] = parsed["reporting_dates"]
+                attempts[-1]["page_sha256"] = parsed["page_sha256"]
                 continue
             return {
                 "scheduled_monday": monday.isoformat(),
@@ -331,6 +332,7 @@ def _page_metadata(page):
         "url": page["url"],
         "final_url": page["final_url"],
         "last_update": page.get("last_update"),
+        "attempts": page.get("attempts", []),
         "last_update_after_release": bool(
             page.get("last_update")
             and page["last_update"] > page["release_date"]
@@ -517,6 +519,25 @@ def run_full_archive_preflight(
         missing = [item["scheduled_monday"] for item in weekly_pages if item["release_date"] is None]
         result["missing_week_mondays"] = missing
         found = [item for item in weekly_pages if item["release_date"] is not None]
+        announced_or_known_correction_dates = {
+            notice["correction_date"]
+            for notice in notices
+            if notice["target_panel_relevance"] in {
+                "PRIMARY_PANEL_RELEVANT", "EXCLUDED_VEF_DIAGNOSTIC",
+                "UNRESOLVED_PRIMARY_PANEL",
+            }
+        } | set(SPECIAL_CORRECTION_CANDIDATES)
+        unclassified_off_schedule_pages = [
+            {
+                "scheduled_monday": item["scheduled_monday"],
+                **attempt,
+            }
+            for item in weekly_pages
+            for attempt in item["attempts"]
+            if attempt.get("reason") == "REPORTING_WEEK_MISMATCH"
+            and attempt["date"] not in announced_or_known_correction_dates
+        ]
+        result["unclassified_off_schedule_pages"] = unclassified_off_schedule_pages
         result["found_week_count"] = len(found)
 
         weekly_release_dates = {item["release_date"] for item in found}
@@ -796,6 +817,7 @@ def run_full_archive_preflight(
                 and all(base_preflight["acceptance_checks"].values())
             ),
             "all_expected_weekly_release_pages_found": len(found) == len(monday_dates) and not missing,
+            "no_unclassified_off_schedule_pages": not unclassified_off_schedule_pages,
             "all_shifted_releases_explained": not unexplained_shifts,
             "weekday_observation_coverage_complete": not missing_observation_dates,
             "at_least_18_common_eligible_currencies": len(common_codes) >= PRIMARY_MIN_CURRENCIES,
