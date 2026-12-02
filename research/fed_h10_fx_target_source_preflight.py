@@ -271,6 +271,18 @@ def parse_h10_release(raw, requested_release_date):
     }
 
 
+def has_august_2026_correction_notice(announcements):
+    normalized = clean_text(announcements).lower()
+    prefixes = (
+        "august 10, 2026 h.10 release included incorrect data for august 3 for all currencies",
+        "august 10, 2026, h.10 release included incorrect data for august 3 for all currencies",
+    )
+    return (
+        any(prefix in normalized for prefix in prefixes)
+        and "corrected on august 12, 2026" in normalized
+    )
+
+
 def compare_correction_pair(original, corrected):
     original_dates = original["reporting_dates"]
     corrected_dates = corrected["reporting_dates"]
@@ -376,10 +388,7 @@ def run_preflight(provenance=None, fetcher=fetch_bytes):
         result["correction_notices"] = {
             "relevant_line_count": len(correction_lines),
             "sample_lines": correction_lines[:40],
-            "contains_august_2026_all_currency_notice": (
-                "August 10, 2026, H.10 release included incorrect data for August 3 for all currencies" in announcements
-                and "corrected on August 12, 2026" in announcements
-            ),
+            "contains_august_2026_all_currency_notice": has_august_2026_correction_notice(announcements),
         }
         if not result["correction_notices"]["contains_august_2026_all_currency_notice"]:
             raise RuntimeError("H.10 announcements feed does not contain the expected August 2026 correction notice")

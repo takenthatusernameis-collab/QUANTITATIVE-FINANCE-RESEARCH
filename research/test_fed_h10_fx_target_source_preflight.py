@@ -4,6 +4,7 @@ from research.fed_h10_fx_target_source_preflight import (
     SAMPLE_RELEASE_DATES,
     compare_correction_pair,
     execution_exit_code,
+    has_august_2026_correction_notice,
     parse_h10_release,
 )
 
@@ -65,6 +66,14 @@ class FedH10FXTargetSourcePreflightTests(unittest.TestCase):
             "2026-08-03": 2, "2026-08-04": 0
         })
         self.assertNotEqual(result["original_page_sha256"], result["corrected_page_sha256"])
+
+    def test_august_2026_correction_notice_matches_official_wording(self):
+        notice = (
+            "The August 10, 2026 H.10 release included incorrect data for August 3 "
+            "for all currencies and the dollar indexes. The issue has been corrected "
+            "on August 12, 2026."
+        )
+        self.assertTrue(has_august_2026_correction_notice(notice))
 
     def test_sample_dates_span_the_cftc_feature_history(self):
         self.assertEqual(SAMPLE_RELEASE_DATES[0], "2018-12-17")
