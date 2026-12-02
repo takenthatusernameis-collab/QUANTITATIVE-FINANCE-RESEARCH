@@ -113,6 +113,28 @@ class ControlDispatchContractTests(unittest.TestCase):
         self.assertNotIn("push:", workflow)
         self.assertNotIn("schedule:", workflow)
 
+    def test_fed_h10_full_archive_command_dispatches_exact_sha_archive_mode(self):
+        command = "/qfr-reconstruct-fed-h10-fx-target-panel-archive"
+        workflow_id = "fed-h10-fx-target-panel-source-preflight.yml"
+        self.assertIn(f"github.event.comment.body == '{command}'", self.text)
+        self.assertIn(f"{command})", self.text)
+        self.assertIn(f'workflow_id="{workflow_id}"', self.text)
+        self.assertIn('full_archive="true"', self.text)
+        branch = workflow_branch(self.text, workflow_id)
+        self.assertIn("full_archive:$full_archive", branch)
+        self.assertIn("--argjson full_archive", branch)
+        workflow = (ROOT / ".github" / "workflows" / workflow_id).read_text(encoding="utf-8")
+        self.assertIn("full_archive:", workflow)
+        self.assertIn("FULL_ARCHIVE: " + "$" + "{{ inputs.full_archive }}", workflow)
+        self.assertIn("--full-archive", workflow)
+        self.assertIn("--panel-output", workflow)
+        self.assertIn("--corrections-output", workflow)
+        self.assertEqual(workflow.count("ref: " + "$" + "{{ inputs.source_sha }}"), 2)
+        self.assertIn('CHECKED_OUT_SHA="$(git rev-parse HEAD)"', workflow)
+        self.assertIn('test "$CHECKED_OUT_SHA" = "$SOURCE_SHA"', workflow)
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn(command, readme)
+
     def test_closed_cftc_tff_source_route_is_not_dispatchable(self):
         command = "/qfr-preflight-cftc-tff-concentration-vix-source"
         workflow_id = "cftc-tff-concentration-vix-source-preflight.yml"
