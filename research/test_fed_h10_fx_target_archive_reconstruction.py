@@ -10,6 +10,7 @@ from research.fed_h10_fx_target_archive_reconstruction import (
     classify_h10_notices,
     federal_holidays,
     iter_mondays,
+    is_federal_holiday,
     parse_announcement_entries,
     parse_last_update,
     parse_release_calendar,
@@ -42,6 +43,8 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
         self.assertIn(date(2026, 1, 19), federal_holidays(2026))
         self.assertIn(date(2026, 6, 19), federal_holidays(2026))
         self.assertNotIn(date(2020, 6, 19), federal_holidays(2020))
+        self.assertIn(date(2021, 12, 31), federal_holidays(2022))
+        self.assertTrue(is_federal_holiday(date(2021, 12, 31)))
 
     def test_announcement_parser_and_scope_classification(self):
         raw = b"""<html><body>
@@ -176,6 +179,9 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
             with gzip.open(root / "corrections.csv.gz", "rt", encoding="utf-8") as stream:
                 corrections = stream.read()
             self.assertIn("2019-03-04,AUD,2019-03-11,2019-03-12", corrections)
+            self.assertIn("2019-03-04,AUD,2019-03-11,2019-03-12,1.411631,1.428571", corrections)
+            self.assertEqual(result["correction_reconciliation"]["changed_observation_count"], 1)
+            self.assertEqual(result["correction_reconciliation"]["changed_currency_value_count"], 1)
 
 
 if __name__ == "__main__":

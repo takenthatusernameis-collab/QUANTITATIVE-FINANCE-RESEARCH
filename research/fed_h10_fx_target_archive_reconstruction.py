@@ -364,7 +364,8 @@ def federal_holidays(year):
 
 
 def is_federal_holiday(day):
-    return day in federal_holidays(day.year) or day in federal_holidays(day.year - 1)
+    # New Year’s Day observed on December 31 belongs to the following calendar year.
+    return day in federal_holidays(day.year) or day in federal_holidays(day.year + 1)
 
 
 def _fetch_url_with_bounded_retry(url, fetcher):
@@ -728,9 +729,9 @@ def run_full_archive_preflight(
         correction_metadata = [_page_metadata(page) for page in correction_pages]
         unmatched_metadata = [_page_metadata(page) for page in unmatched_release_pages]
         out_of_scope_metadata = [_page_metadata(page) for page in out_of_scope_release_pages]
-        result["expected_week_count"] = len(monday_dates)
-        result["found_week_count"] = len(weekly_pages)
-        result["missing_week_mondays"] = missing_week_mondays
+        result.get("expected_week_count", 0) = len(monday_dates)
+        result.get("found_week_count", 0) = len(weekly_pages)
+        result.get("missing_week_mondays", []) = missing_week_mondays
         result["shifted_release_weeks"] = shifted_release_weeks
         result["weekly_pages"] = weekly_metadata
         result["special_correction_pages"] = correction_metadata
@@ -750,11 +751,8 @@ def run_full_archive_preflight(
                 if observation_date in first_release_map:
                     original = first_release_map[observation_date]
                     changed = []
-                    for code, value in values.items():
-                        original_value = original["values"].get(code)
-                        if value is not None and original_value is not None and abs(value - original_value) > 1e-12:
-                            changed.append(code)
-                        elif (value is None) != (original_value is None):
+                    for code in sorted(set(original["values"]) | set(values)):
+                        if not _same_value(values.get(code), original["values"].get(code)):
                             changed.append(code)
                     overlaps.append({
                         "observation_date": observation_date,
@@ -777,6 +775,7 @@ def run_full_archive_preflight(
         result["weekly_overlap_events"] = weekly_overlap_events
 
         correction_rows = []
+        page_by_release_date = {page["release_date"]: page for page in all_pages}
         preserved_primary_corrections = []
         for notice in in_scope_notices:
             if notice["target_panel_relevance"] != "PRIMARY_PANEL_RELEVANT":
@@ -806,7 +805,20 @@ def run_full_archive_preflight(
         for item in overlaps:
             if item["changed_currency_count"] == 0:
                 continue
-            correction_rows.append(item)
+            original = first_release_map[item["observation_date"]]
+            later_page = page_by_release_date[item["later_release_date"]]
+            corrected_values = _values_for_date(later_page["parsed"], item["observation_date"])
+            for code in item["changed_currency_codes"]:
+                correction_rows.append({
+                    "observation_date": item["observation_date"],
+                    "currency_code": code,
+                    "first_release_date": item["first_release_date"],
+                    "correction_release_date": item["later_release_date"],
+                    "first_release_value": original["values"].get(code),
+                    "corrected_value": corrected_values.get(code),
+                    "first_release_page_sha256": original["page_sha256"],
+                    "correction_page_sha256": later_page["parsed"]["page_sha256"],
+                })
 
         unexplained_overlaps = [
             item for item in overlaps
@@ -929,7 +941,7 @@ def run_full_archive_preflight(
             "excluded_index_notice_count": sum(n["scope"] == "DOLLAR_INDEX_ONLY" for n in in_scope_notices),
             "ddp_only_notice_count": sum(n["scope"] == "DDP_ONLY" for n in in_scope_notices),
             "correction_page_count": len(correction_pages),
-            "changed_observation_count": len(correction_rows),
+            "changed_observation_count": len({(item["observation_date"], item["later_release_date"]) for item in overlaps if item["changed_currency_count"]}),
             "changed_currency_value_count": sum(item["changed_currency_count"] for item in correction_rows),
             "preserved_primary_corrections": preserved_primary_corrections,
             "unexplained_changed_overlaps": unexplained_overlaps,
@@ -1002,7 +1014,7 @@ def run_full_archive_preflight(
             if result["source_acceptance"] == "ACCEPTED_FOR_TARGET_CONSTRUCTION"
             else "PROVISIONAL_FIRST_RELEASE_ARCHIVE"
         )
-        result["first_vintage_integrity"] = (
+        result.get("first_vintage_integrity", "UNRESOLVED") = (
             "PRESERVED_WITH_SEPARATE_CORRECTION_PAGES"
             if not unresolved_last_updates and not unresolved_correction_page_updates and not unresolved_notices and not unexplained_overlaps
             else "UNRESOLVED"
@@ -1040,13 +1052,13 @@ def main():
         "execution_status": result["execution_status"],
         "source_acceptance": result["source_acceptance"],
         "source_evidence_tier": result["source_evidence_tier"],
-        "expected_week_count": result["expected_week_count"],
-        "found_week_count": result["found_week_count"],
-        "missing_week_count": len(result["missing_week_mondays"]),
+        "expected_week_count": result.get("expected_week_count", 0),
+        "found_week_count": result.get("found_week_count", 0),
+        "missing_week_count": len(result.get("missing_week_mondays", [])),
         "observation_dates": result.get("daily_coverage", {}).get("observed_date_count"),
         "common_currency_count": len(result.get("common_eligible_currency_codes", [])),
         "correction_notice_count": len(result.get("correction_notices", [])),
-        "first_vintage_integrity": result["first_vintage_integrity"],
+        "first_vintage_integrity": result.get("first_vintage_integrity", "UNRESOLVED"),
         "errors": result["errors"],
     }, sort_keys=True))
     return 0 if result["execution_status"] == "COMPLETED" else 1
