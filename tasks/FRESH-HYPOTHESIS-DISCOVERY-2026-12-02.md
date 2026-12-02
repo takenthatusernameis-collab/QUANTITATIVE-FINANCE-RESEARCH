@@ -1,0 +1,64 @@
+# Fresh hypothesis discovery — 2026-12-02
+
+**Task type:** research-factory discovery with one bounded source preflight  
+**Status:** ACTIVE — CYCLE 1 COMPLETE; CYCLE 2 PENDING  
+**Difficulty:** LOW  
+**Start:** 2026-12-02T21:02:00Z  
+**Maximum substantive cycles:** 2  
+**Implementation deadline:** 2026-12-04T21:02:00Z  
+**Final conclusion deadline:** 2026-12-04T21:02:00Z
+
+## Objective
+
+Identify a genuinely distinct, data-feasible quantitative mechanism without reopening closed routes or treating current-vintage data as point-in-time evidence. Cycle 1 is discovery and comparative screening. Cycle 2 may test only one candidate's source architecture. No hypothesis is admitted by this task.
+
+The 2026-12-02 daily real-data backtest minimum is already satisfied by the frozen CFTC TFF top-four breadth / VIX experiment [run #46780148747](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46780148747), whose result was REJECTED. Do not repeat it or count source preflight as a backtest.
+
+## Cycle 1 — completed 2026-12-02
+
+The current registry and closed-task tree were checked. No prior SLOOS, ECB Bank Lending Survey, or weekly petroleum inventory hypothesis was found. These candidates are not independent of all existing macro/market-risk work; any eventual admission must disclose related hypothesis families and control multiplicity.
+
+### Ranked shortlist
+
+**1. ECB Bank Lending Survey country-level credit-standard dispersion → subsequent euro-area sovereign-spread realized variance. Selected for Cycle 2 source-only preflight.**
+
+- **Mechanism:** divergence in banks' reported willingness to supply credit across member countries may signal uneven credit transmission and changing country-level risk-bearing capacity. The proposed feature is cross-country dispersion/breadth in corporate credit-standard tightening, not the aggregate euro-area net tightening balance.
+- **Candidate target:** forward realized variance of a fixed, predeclared panel of sovereign yield spreads against a common benchmark over the first complete post-release trading sessions. Exact panel, frequency, target construction and baseline remain unfrozen until source feasibility is established.
+- **Official source evidence:** the ECB says the survey is quarterly, began in 2003, covers around 160 banks across euro-area countries, and its reports provide detailed results for the euro area and five largest countries. The ECB Data Portal publishes a machine-readable BLS dataset with dimension-coded series keys and a downloadable catalogue.
+- **Timing:** official release pages list dated releases (for example 27 October 2026 for Q3 2026). The preflight must capture actual page publication dates and determine the earliest defensible target start after publication; quarter labels are not availability timestamps.
+- **Novelty caution:** ECB work already studies euro-area bond-market divergence, liquidity and spillovers; the candidate is not a new general claim that fragmentation predicts stress. The only potentially distinct contribution is a narrow, incremental, out-of-sample test of cross-country bank credit-standard dispersion against a strong spread-volatility baseline.
+- **Main risks:** quarterly sample size; survey country coverage changes; current dataset revisions versus immutable report tables; cross-country comparability; target constituent/benchmark changes; and known overlap with sovereign-credit transmission literature.
+- **Smallest decisive source test:** on an authorized exact-SHA runner, retrieve a bounded cross-era sample of dated ECB BLS release pages and the ECB Data Portal dataset/catalogue; verify country/loan-category series keys, release dates, sample counts, schema and hashes. Separately test a public official sovereign-yield target source for the same country panel, common calendar, date coverage and correction/vintage policy. Metadata-only manifest. No model or backtest.
+
+**2. Federal Reserve SLOOS bank-level/loan-category tightening breadth → subsequent corporate-credit risk dispersion. Lower priority; not selected.**
+
+- The Federal Reserve documents a quarterly survey of up to 80 large domestic banks and 24 foreign branches/agencies. Historical release pages and a data package are publicly discoverable.
+- Existing Federal Reserve research already extracts bank-level credit-supply shocks from SLOOS microdata (Cavallo et al., 2024) and 2026 work studies expectation shocks and their predictive power for subsequent standards. A simple aggregate tightening signal would be duplicative.
+- A potentially distinct design would need bank/loan-category cross-sectional dispersion and a carefully matched credit-risk target. Microdata access, stable panel identity, historical vintage and release-time availability are not yet established.
+- Official entry points: https://www.federalreserve.gov/data/sloos.htm and https://www.federalreserve.gov/datadownload/Choose.aspx?rel=sloos
+
+**3. EIA weekly petroleum stock geography / cross-product imbalance → subsequent energy-market volatility. Lower priority; not selected.**
+
+- EIA's Weekly Petroleum Status Report provides weekly U.S. and PAD-district supply, disposition and stock data, with a dated report archive and a documented normal Wednesday 10:30 a.m. ET release schedule (holiday exceptions apply).
+- Direct inventory-announcement effects on crude-futures returns and volatility are already established in the literature (Ye & Karali, 2016). A simple inventory-change signal would be insufficiently novel.
+- A distinct cross-region stock-imbalance measure could be investigated, but only if full historical report-vintage access, target-market continuous-series construction and the precise publication-time cutoff are verified. This is related in broad mechanism to the repository's prior regional energy-flow research, so multiplicity and family dependence would need explicit treatment.
+- Official entry points: https://www.eia.gov/petroleum/supply/weekly/index.php and https://www.eia.gov/petroleum/supply/weekly/schedule.php
+
+### Cycle 1 decision
+
+Select only candidate 1 (ECB BLS country-level credit-standard dispersion) for Cycle 2. This is a source-only choice, not hypothesis admission. Its literature overlap is material; novelty remains conditional. If a robust country panel, release-vintage integrity or matched sovereign-yield target cannot be established within one cycle, close INCONCLUSIVE/INFEASIBLE and do not implement a model.
+
+## Cycle 2 — bounded source preflight
+
+- Use the actual authorized GitHub runner and exact main SHA.
+- Do not use the test set or fit any model.
+- Establish historical report-page coverage, country/loan-category availability, series-key stability, publication dates, corrections/revisions, target source and matched calendar.
+- Preserve hashes, counts, schema, release dates and explicit gaps in a metadata-only manifest.
+- Do not download or retain more raw material than necessary; respect source terms.
+- Distinguish execution errors from completed-but-not-accepted source evidence.
+- If no fixed allowlisted runner path is available, implement only the minimal secure fixed workflow/bridge integration needed, with admission-guard tests; never use arbitrary comment text, URLs or shell commands.
+- At expiry, close INCONCLUSIVE/INFEASIBLE if a hard gate remains unresolved. No automatic extension, no source-route repetition and no model/backtest without a separate preregistration.
+
+## Hard rules
+
+No hypothesis admission, model, backtest, strategy ranking, PnL or trading claim in this discovery task. Preserve the existing daily KPI result. Do not reopen JOLTS, FINRA, H.8/Treasury, CFTC, Cboe or closed SOFR routes. No paid data, new credentials, live trading or capital deployment.
