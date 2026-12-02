@@ -134,7 +134,7 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
         <tr><td>*EMU MEMBERS</td><td>EURO</td><td>1.1328</td><td>1.1300</td><td>1.1320</td><td>1.1214</td><td>1.1243</td></tr>
         <tr><td>VENEZUELA</td><td>BOLIVAR</td><td>3292.82</td><td>3292.82</td><td>3292.82</td><td>3290.66</td><td>3290.66</td></tr>
         </table><p>Last Update: March 12, 2019</p></body></html>"""
-        correction2 = correction.replace(b"0.7000", b"0.6900").replace(b"Last Update: March 12, 2019", b"Last Update: March 19, 2019")
+        correction2 = correction.replace(b"0.7000", b"0.6900").replace(b"Release Date: March 12, 2019", b"Release Date: March 19, 2019").replace(b"Last Update: March 12, 2019", b"Last Update: March 19, 2019")
         feed = b"""<html><body><h3>March 12, 2019</h3><p>Foreign Exchange Rates - Correction to H.10</p><p>Data for all currencies on March 4 were corrected on March 12, 2019.</p><hr><h3>March 19, 2019</h3><p>Foreign Exchange Rates - Correction to H.10</p><p>Data for all currencies on March 4 were corrected on March 19, 2019.</p><hr></body></html>"""
         calendar = b"""<html><body><h2>Release Dates</h2><h3>2019</h3><table><tr><td>March</td><td>11</td><td>12</td><td>18</td><td>19</td></tr></table></body></html>"""
         def fake_fetch(url):
@@ -195,7 +195,7 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
                 corrections = stream.read()
             self.assertIn("2019-03-04,AUD,2019-03-11,2019-03-12", corrections)
             correction_rows = list(csv.DictReader(io.StringIO(corrections)))
-            self.assertEqual(len(correction_rows), 1)
+            self.assertEqual(len(correction_rows), 2)
             self.assertEqual(correction_rows[0]["currency_code"], "AUD")
             self.assertAlmostEqual(float(correction_rows[0]["first_release_value"]), 1 / 0.7084, places=12)
             self.assertAlmostEqual(float(correction_rows[0]["corrected_value"]), 1 / 0.7000, places=12)
