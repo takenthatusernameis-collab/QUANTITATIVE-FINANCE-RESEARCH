@@ -729,9 +729,9 @@ def run_full_archive_preflight(
         correction_metadata = [_page_metadata(page) for page in correction_pages]
         unmatched_metadata = [_page_metadata(page) for page in unmatched_release_pages]
         out_of_scope_metadata = [_page_metadata(page) for page in out_of_scope_release_pages]
-        result.get("expected_week_count", 0) = len(monday_dates)
-        result.get("found_week_count", 0) = len(weekly_pages)
-        result.get("missing_week_mondays", []) = missing_week_mondays
+        result["expected_week_count"] = len(monday_dates)
+        result["found_week_count"] = len(weekly_pages)
+        result["missing_week_mondays"] = missing_week_mondays
         result["shifted_release_weeks"] = shifted_release_weeks
         result["weekly_pages"] = weekly_metadata
         result["special_correction_pages"] = correction_metadata
@@ -1014,7 +1014,7 @@ def run_full_archive_preflight(
             if result["source_acceptance"] == "ACCEPTED_FOR_TARGET_CONSTRUCTION"
             else "PROVISIONAL_FIRST_RELEASE_ARCHIVE"
         )
-        result.get("first_vintage_integrity", "UNRESOLVED") = (
+        result["first_vintage_integrity"] = (
             "PRESERVED_WITH_SEPARATE_CORRECTION_PAGES"
             if not unresolved_last_updates and not unresolved_correction_page_updates and not unresolved_notices and not unexplained_overlaps
             else "UNRESOLVED"
