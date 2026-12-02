@@ -249,27 +249,27 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
 
         cases = [
             (
-                date(2019, 2, 25), "February 27, 2019",
+                date(2019, 2, 25), "February 27, 2019", "2019-02-27",
                 ("Feb. 18", "Feb. 19", "Feb. 20", "Feb. 21", "Feb. 22"),
                 "2019-02-25", 0, "ON_SCHEDULE",
             ),
             (
-                date(2020, 1, 6), "January 30, 2020",
+                date(2020, 1, 6), "January 30, 2020", "2020-01-30",
                 ("Dec. 30", "Dec. 31", "Jan. 1", "Jan. 2", "Jan. 3"),
                 "2020-01-06", 0, "ON_SCHEDULE",
             ),
             (
-                date(2020, 1, 13), "January 30, 2020",
+                date(2020, 1, 13), "January 30, 2020", "2020-01-30",
                 ("Jan. 6", "Jan. 7", "Jan. 8", "Jan. 9", "Jan. 10"),
                 "2020-01-13", 0, "ON_SCHEDULE",
             ),
             (
-                date(2020, 1, 20), "January 30, 2020",
+                date(2020, 1, 20), "January 30, 2020", "2020-01-30",
                 ("Jan. 13", "Jan. 14", "Jan. 15", "Jan. 16", "Jan. 17"),
                 "2020-01-21", 1, "FEDERAL_HOLIDAY",
             ),
         ]
-        for scheduled_monday, header_date, labels, expected_release, expected_shift, expected_reason in cases:
+        for scheduled_monday, header_date, header_iso, labels, expected_release, expected_shift, expected_reason in cases:
             page = FIXTURE.replace(
                 b"Release Date: March 11, 2019",
                 f"Release Date: {header_date}".encode(),
@@ -297,7 +297,7 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
             )
             self.assertIsNotNone(primary, msg=scheduled_monday.isoformat())
             self.assertEqual(primary["release_date"], expected_release)
-            self.assertEqual(primary["page_header_release_date"], date.fromisoformat(header_date).isoformat())
+            self.assertEqual(primary["page_header_release_date"], header_iso)
             self.assertEqual(
                 primary["release_date_header_mismatch_resolution"],
                 "SCHEDULED_RELEASE_DATE_RETAINED_AFTER_NON_PANEL_HEADER_OVERWRITE",
@@ -305,7 +305,7 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
             self.assertEqual(primary["shift_days"], expected_shift)
             self.assertEqual(primary["shift_reason"], expected_reason)
             self.assertEqual(attempts[0]["requested_url_date"], scheduled_monday.isoformat())
-            self.assertEqual(attempts[0]["page_header_release_date"], date.fromisoformat(header_date).isoformat())
+            self.assertEqual(attempts[0]["page_header_release_date"], header_iso)
             self.assertEqual(nonmatching, [])
 
     def test_non_panel_corrections_do_not_require_separate_bilateral_pages(self):
