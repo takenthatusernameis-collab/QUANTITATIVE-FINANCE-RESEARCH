@@ -126,18 +126,20 @@ Before the empirical run:
 
 ## 8. Mandatory difficulty-adjusted timebox
 
-**Difficulty:** MEDIUM. Rationale: two official reference-rate series, conservative event-time alignment, non-overlapping forward variance construction, chronological purged evaluation, paired block bootstrap and a source-vintage ceiling require more than a simple single-series model but use an already accepted public API and a small frozen OLS specification.
+Preregistration frozen (UTC): 2026-12-02T14:49:01Z  
+Difficulty: MEDIUM  
+Difficulty rationale: Two official reference-rate series, conservative event-time alignment, non-overlapping forward variance construction, chronological purged evaluation, paired block bootstrap and a source-vintage ceiling require more than a simple single-series model but use an already accepted public API and a small frozen OLS specification.  
+Timebox start (UTC): 2026-12-02T14:49:01Z  
+Maximum substantive cycles: 4  
+Implementation deadline (UTC): 2026-12-05T14:49:01Z  
+Final research conclusion deadline (UTC): 2026-12-07T14:49:01Z  
+Expiry rule: At the earlier of the four-cycle cap or hard deadline, close unresolved implementation/execution as INCONCLUSIVE/INFEASIBLE; never infer a performance NO-GO from elapsed time. No automatic extension or silent reset.
 
-- **Timebox start (UTC):** 2026-12-02T14:49:01Z
-- **Maximum substantive cycles:** 4
-- **Hard implementation deadline (UTC):** 2026-12-05T14:49:01Z
-- **Hard final research-conclusion deadline (UTC):** 2026-12-07T14:49:01Z
-- The earlier of the cycle cap or elapsed-time deadline governs.
+Cycle plan:
 - Cycle 1: complete implementation and deterministic/synthetic acceptance.
 - Cycle 2: exact-SHA empirical run and evidence persistence.
 - Cycle 3: independent metric, temporal-alignment and leakage audit.
 - Cycle 4: final disposition, documentation and ranking update.
-- At expiry, close unresolved implementation/execution as INCONCLUSIVE/INFEASIBLE; never infer a performance NO-GO from elapsed time. No automatic extension or silent reset.
 
 ## 9. Stop rules
 
