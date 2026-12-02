@@ -175,6 +175,7 @@ class ControlDispatchContractTests(unittest.TestCase):
         self.assertFalse((ROOT / ".github" / "workflows" / workflow_id).exists())
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertNotIn(f"| `{command}` |", readme)
+        self.assertNotIn(command, readme)
 
 
     def test_closed_cftc_cleared_margin_route_is_not_dispatchable(self):
