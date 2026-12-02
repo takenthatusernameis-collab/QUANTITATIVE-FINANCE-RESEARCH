@@ -224,7 +224,6 @@ def clean_panel(rows):
         "unit": "CFTC contract market code; CFTC commodity code is a broad classification, not a unique underlying identifier",
         "deduplication_rule": "Drop only explicitly mapped constituent contracts when their official consolidated contract is present; do not deduplicate by commodity code alone.",
     }
-}
 
 def parse_vix(body):
     reader = csv.DictReader(io.StringIO(body.decode("utf-8-sig")))
