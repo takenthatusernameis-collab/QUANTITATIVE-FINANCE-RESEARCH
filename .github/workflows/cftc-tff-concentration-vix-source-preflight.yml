@@ -1,5 +1,5 @@
 name: CFTC TFF concentration / VIX source preflight
-run-name: CFTC TFF concentration / VIX source preflight / \${{ inputs.source_sha }}
+run-name: CFTC TFF concentration / VIX source preflight / ${{ inputs.source_sha }}
 on:
   workflow_dispatch:
     inputs:
@@ -21,7 +21,7 @@ on:
         type: string
 permissions: {}
 concurrency:
-  group: qfr-cftc-tff-concentration-vix-source-preflight-\${{ inputs.source_sha }}
+  group: qfr-cftc-tff-concentration-vix-source-preflight-${{ inputs.source_sha }}
   cancel-in-progress: false
 jobs:
   preflight:
@@ -38,13 +38,13 @@ jobs:
       - name: Check out the exact authorized source commit
         uses: actions/checkout@v4
         with:
-          ref: \${{ inputs.source_sha }}
+          ref: ${{ inputs.source_sha }}
       - name: Verify source provenance
         env:
-          SOURCE_SHA: \${{ inputs.source_sha }}
-          SOURCE_COMMENT_ID: \${{ inputs.source_comment_id }}
-          SOURCE_CONTROL_PR: \${{ inputs.source_control_pr }}
-          SOURCE_ACTOR: \${{ inputs.source_actor }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          SOURCE_COMMENT_ID: ${{ inputs.source_comment_id }}
+          SOURCE_CONTROL_PR: ${{ inputs.source_control_pr }}
+          SOURCE_ACTOR: ${{ inputs.source_actor }}
         run: |
           set -euo pipefail
           [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
@@ -57,10 +57,10 @@ jobs:
         run: python -m unittest research.test_cftc_tff_concentration_vix_source_preflight -v
       - name: Execute bounded metadata-only source preflight
         env:
-          SOURCE_SHA: \${{ inputs.source_sha }}
-          SOURCE_COMMENT_ID: \${{ inputs.source_comment_id }}
-          SOURCE_CONTROL_PR: \${{ inputs.source_control_pr }}
-          SOURCE_ACTOR: \${{ inputs.source_actor }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          SOURCE_COMMENT_ID: ${{ inputs.source_comment_id }}
+          SOURCE_CONTROL_PR: ${{ inputs.source_control_pr }}
+          SOURCE_ACTOR: ${{ inputs.source_actor }}
         run: |
           set -euo pipefail
           python -m research.cftc_tff_concentration_vix_source_preflight \
@@ -72,8 +72,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: cftc-tff-concentration-vix-source-preflight-\${{ github.run_id }}
-          path: \${{ runner.temp }}/preflight.json
+          name: cftc-tff-concentration-vix-source-preflight-${{ github.run_id }}
+          path: ${{ runner.temp }}/preflight.json
           if-no-files-found: warn
           retention-days: 30
   persist-evidence:
@@ -88,16 +88,16 @@ jobs:
       - name: Check out the exact authorized source commit
         uses: actions/checkout@v4
         with:
-          ref: \${{ inputs.source_sha }}
+          ref: ${{ inputs.source_sha }}
       - name: Download the verified metadata manifest
         uses: actions/download-artifact@v4
         with:
-          name: cftc-tff-concentration-vix-source-preflight-\${{ github.run_id }}
-          path: \${{ runner.temp }}/preflight
+          name: cftc-tff-concentration-vix-source-preflight-${{ github.run_id }}
+          path: ${{ runner.temp }}/preflight
       - name: Persist metadata only with a fast-forward check
         env:
-          RUN_ID: \${{ github.run_id }}
-          SOURCE_SHA: \${{ inputs.source_sha }}
+          RUN_ID: ${{ github.run_id }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
         run: |
           set -euo pipefail
           output="reports/generated/cftc-tff-concentration-vix-source-preflight/$RUN_ID/preflight.json"

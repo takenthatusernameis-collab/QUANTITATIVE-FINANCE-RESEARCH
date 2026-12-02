@@ -17,7 +17,8 @@ VIX = "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv"
 START, END = date(2010, 7, 20), date(2024, 12, 31)
 LIMIT, MAX_BYTES, TIMEOUT = 50000, 60000000, 120
 REQUIRED = ("report_date_as_yyyy_mm_dd", "market_and_exchange_names", "cftc_contract_market_code",
-            "open_interest_all", "conc_gross_le_4_tdr_long_all", "conc_gross_le_4_tdr_short_all")
+            "cftc_market_code", "cftc_commodity_code", "open_interest_all",
+            "conc_gross_le_4_tdr_long_all", "conc_gross_le_4_tdr_short_all")
 ARCHIVE_YEARS = (2010, 2015, 2018, 2019, 2023, 2024)
 DISRUPTIONS = (
     ("2013-10-01", "2013-10-29", "2013 shutdown/catch-up"),
@@ -142,6 +143,8 @@ def parse_rows(body):
         d = as_date(rowval(x, "report_date_as_yyyy_mm_dd"))
         code = str(rowval(x, "cftc_contract_market_code") or "").strip().upper()
         name = str(rowval(x, "market_and_exchange_names") or "").strip()
+        market_code = str(rowval(x, "cftc_market_code") or "").strip()
+        commodity_code = str(rowval(x, "cftc_commodity_code") or "").strip()
         oi = as_num(rowval(x, "open_interest_all"))
         gl = as_num(rowval(x, "conc_gross_le_4_tdr_long_all"))
         gs = as_num(rowval(x, "conc_gross_le_4_tdr_short_all"))
@@ -159,7 +162,8 @@ def parse_rows(body):
             missing_conc += 1
         else:
             conc.extend([gl, gs])
-        rows.append({"date": d.isoformat(), "code": code, "name": name, "oi": oi, "long": gl, "short": gs})
+        rows.append({"date": d.isoformat(), "code": code, "name": name, "market_code": market_code,
+                     "commodity_code": commodity_code, "oi": oi, "long": gl, "short": gs})
         dates.add(d.isoformat())
     return rows, {
         "api_rows_returned": len(data), "valid_rows": len(rows), "malformed_rows": malformed,
@@ -174,23 +178,51 @@ def clean_panel(rows):
     for r in rows:
         bydate.setdefault(r["date"], []).append(r)
     kept, dropped_constituents, excluded_vix = [], 0, 0
+    unresolved, missing_commodity = [], 0
     for day, group in bydate.items():
         codes = {r["code"] for r in group}
         drop = set()
         for parent, children in CONSOLIDATED.items():
             if parent in codes:
                 drop.update(children & codes)
+        stage = []
         for r in group:
             if r["code"] in VIX_CODES or "VIX" in r["name"].upper():
                 excluded_vix += 1
             elif r["code"] in drop:
                 dropped_constituents += 1
             else:
+                stage.append(r)
+        by_commodity = {}
+        for r in stage:
+            commodity = r["commodity_code"]
+            if commodity:
+                by_commodity.setdefault(commodity, []).append(r)
+            else:
+                missing_commodity += 1
                 kept.append(r)
-    return kept, {"vix_target_linked_rows_excluded": excluded_vix,
-                  "constituent_rows_dropped_when_consolidated_present": dropped_constituents,
-                  "consolidated_groups": {k: sorted(v) for k, v in CONSOLIDATED.items()},
-                  "unit": "contract market after known consolidated/constituent deduplication"}
+        for commodity, members in by_commodity.items():
+            codes_in_group = {r["code"] for r in members}
+            if len(codes_in_group) == 1:
+                kept.extend(members)
+                continue
+            consolidated = [r for r in members if "CONSOLIDATED" in r["name"].upper() or r["code"].endswith("+")]
+            if len(consolidated) == 1:
+                kept.append(consolidated[0])
+                dropped_constituents += len(members) - 1
+            else:
+                unresolved.append({"date": day, "commodity_code": commodity,
+                                   "contract_codes": sorted(codes_in_group),
+                                   "market_names": sorted(r["name"] for r in members)})
+    return kept, {
+        "vix_target_linked_rows_excluded": excluded_vix,
+        "constituent_rows_dropped_when_consolidated_present": dropped_constituents,
+        "unresolved_overlapping_commodity_groups": unresolved,
+        "unresolved_overlapping_commodity_group_count": len(unresolved),
+        "rows_missing_commodity_code": missing_commodity,
+        "consolidated_groups": {k: sorted(v) for k, v in CONSOLIDATED.items()},
+        "unit": "contract market after explicit consolidated/constituent and commodity-code overlap audit",
+    }
 
 def parse_vix(body):
     reader = csv.DictReader(io.StringIO(body.decode("utf-8-sig")))
@@ -329,6 +361,8 @@ def run_preflight(fetcher=get, provenance=None):
         blockers.append("CFTC API reached 50,000-row cap; pagination required")
     if summary["duplicate_report_date_contract_keys"]:
         blockers.append("duplicate report-date/contract keys detected")
+    if overlap["unresolved_overlapping_commodity_group_count"]:
+        blockers.append("unresolved overlapping CFTC commodity-code groups remain after consolidated-series rules")
     if summary["concentration_min"] is None or summary["concentration_min"] < 0:
         blockers.append("invalid or absent top-four concentration values")
     if summary["concentration_max"] is None or summary["concentration_max"] > 100.5:

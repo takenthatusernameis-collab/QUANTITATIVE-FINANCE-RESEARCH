@@ -18,7 +18,7 @@ class SourcePreflightTests(unittest.TestCase):
 
     def test_parse_rows_detects_duplicates_and_missing_concentration(self):
         row = {"report_date_as_yyyy_mm_dd":"2010-07-20T00:00:00.000","market_and_exchange_names":"Market A",
-               "cftc_contract_market_code":"001","open_interest_all":"1000",
+               "cftc_contract_market_code":"001","cftc_market_code":"01","cftc_commodity_code":"100","open_interest_all":"1000",
                "conc_gross_le_4_tdr_long_all":"45.0","conc_gross_le_4_tdr_short_all":"40.0"}
         missing = dict(row, cftc_contract_market_code="002", conc_gross_le_4_tdr_long_all=None)
         rows, summary = parse_rows(json.dumps([row,row,missing]).encode())
@@ -28,9 +28,9 @@ class SourcePreflightTests(unittest.TestCase):
 
     def test_consolidated_market_drops_constituent_rows(self):
         rows = [
-            {"date":"2020-01-07","code":"13874+","name":"S&P 500 Consolidated","long":45,"short":40},
-            {"date":"2020-01-07","code":"138741","name":"S&P 500","long":40,"short":35},
-            {"date":"2020-01-07","code":"13874A","name":"E-Mini S&P 500","long":42,"short":38},
+            {"date":"2020-01-07","code":"13874+","name":"S&P 500 Consolidated","commodity_code":"100","long":45,"short":40},
+            {"date":"2020-01-07","code":"138741","name":"S&P 500","commodity_code":"100","long":40,"short":35},
+            {"date":"2020-01-07","code":"13874A","name":"E-Mini S&P 500","commodity_code":"100","long":42,"short":38},
         ]
         kept, audit = clean_panel(rows)
         self.assertEqual([x["code"] for x in kept], ["13874+"])
@@ -39,8 +39,8 @@ class SourcePreflightTests(unittest.TestCase):
 
     def test_vix_contract_is_removed_from_predictor_panel(self):
         rows = [
-            {"date":"2020-01-07","code":"1170E1","name":"CBOE VIX Futures","long":60,"short":50},
-            {"date":"2020-01-07","code":"099741","name":"CME Euro FX","long":20,"short":22},
+            {"date":"2020-01-07","code":"1170E1","name":"CBOE VIX Futures","commodity_code":"117","long":60,"short":50},
+            {"date":"2020-01-07","code":"099741","name":"CME Euro FX","commodity_code":"099","long":20,"short":22},
         ]
         kept, audit = clean_panel(rows)
         self.assertEqual([x["code"] for x in kept], ["099741"])
@@ -54,6 +54,16 @@ class SourcePreflightTests(unittest.TestCase):
         self.assertIsNone(exclusion(date(2020,1,7)))
         for d in EXCLUDED:
             self.assertIsNotNone(exclusion(date.fromisoformat(d)))
+
+
+    def test_unresolved_duplicate_commodity_groups_are_not_silently_kept(self):
+        rows = [
+            {"date":"2020-01-07","code":"AAA","name":"Market A","commodity_code":"X1","long":40,"short":30},
+            {"date":"2020-01-07","code":"AAB","name":"Market A Mini","commodity_code":"X1","long":45,"short":35},
+        ]
+        kept, audit = clean_panel(rows)
+        self.assertEqual(kept, [])
+        self.assertEqual(audit["unresolved_overlapping_commodity_group_count"], 1)
 
     def test_vix_parser_and_strict_lagged_target_alignment(self):
         body = b"DATE,OPEN,HIGH,LOW,CLOSE\n01/07/2020,20,21,19,20\n01/08/2020,20,21,19,20\n01/09/2020,20,21,19,20\n01/10/2020,20,21,19,20\n01/13/2020,20,21,19,20\n01/14/2020,20,21,19,20\n01/15/2020,20,21,19,20\n01/16/2020,20,21,19,20\n01/17/2020,20,21,19,20\n01/21/2020,20,21,19,20\n01/22/2020,20,21,19,20\n01/23/2020,20,21,19,20\n"
