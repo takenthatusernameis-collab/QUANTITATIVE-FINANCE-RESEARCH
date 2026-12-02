@@ -4,13 +4,14 @@ Last updated: 2026-12-02
 
 ## Active
 
-- **Cboe implied-correlation term-structure source preflight** — candidate `QFR-2026-12-02-CBOE-IMPLIED-CORRELATION-TERM-STRUCTURE-INDUSTRY-RC-01`; LOW source-only task; cycle 1 pending; candidate remains IDEA — NOT ADMITTED.
+- **Cboe implied-correlation term-structure source preflight** — candidate `QFR-2026-12-02-CBOE-IMPLIED-CORRELATION-TERM-STRUCTURE-INDUSTRY-RC-01`; LOW source-only task; cycle 2 in progress; candidate remains IDEA — NOT ADMITTED.
   - Frozen: 2026-12-02T12:58:01Z; maximum 2 substantive cycles.
   - Implementation deadline: 2026-12-03T12:58:01Z.
   - Final conclusion deadline: 2026-12-04T12:58:01Z.
+  - Cycle 1 [run #46889516778](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46889516778): Cboe retrieval completed; 1,177/1,174 live observations, 99.237% aligned, 1,128 common target dates; French target 49 columns and 100% complete at the 45-industry minimum. Initial parser counted 4/7 invalid rows over full history without classifying dates.
+  - Cycle 2: parser now separates pre-live, live and unclassified invalid rows and live duplicates. Exact-SHA revalidation pending.
+  - Overall source acceptance remains NOT_ACCEPTED due first-publication/revision and licensing uncertainty, current-vintage target and cross-universe mismatch. No model or backtest.
   - Exact-SHA runner task: [source task](CBOE-IMPLIED-CORRELATION-TERM-STRUCTURE-SOURCE-PREFLIGHT.md).
-  - Next action: retrieve COR1M, COR1Y and French 49-industry daily data; validate schema, live launch, hashes, freshness, alignment and coverage. Then review first-publication timing, revisions, licensing and target-universe mismatch before any model admission.
-  - No model, backtest, PnL, strategy ranking or trading action is authorized.
 
 ## Recently closed
 
