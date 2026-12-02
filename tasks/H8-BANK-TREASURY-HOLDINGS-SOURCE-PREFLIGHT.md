@@ -1,7 +1,7 @@
 # H.8 Bank Treasury/Agency Securities → Treasury Curve Source Preflight
 
 **Candidate ID:** `QFR-2026-12-02-H8-BANK-TREASURY-HOLDINGS-YIELD-CURVE-VOL-01`  
-**Status:** ACTIVE — source-only feasibility; hypothesis remains IDEA / NOT ADMITTED  
+**Status:** CLOSED — INCONCLUSIVE; hypothesis remains IDEA / NOT ADMITTED  
 **Parent discovery task:** [Fresh Hypothesis and Data-Source Discovery](FRESH-HYPOTHESIS-DISCOVERY.md)  
 **Difficulty:** LOW  
 **Parent task start (UTC):** 2026-12-02T20:10:40Z  
@@ -69,3 +69,32 @@ Technical sampling passes only if:
 - Do not infer the original publication time from file metadata alone.
 - No model, preregistration, target construction, test-set access, empirical backtest, PnL, strategy ranking or trading decision.
 - If any source gate fails, close the parent discovery task INCONCLUSIVE/INFEASIBLE with the exact missing evidence. Do not extend the deadline or admit the candidate to manufacture activity.
+
+
+## Final disposition — 2026-12-02T20:41:00Z
+
+**CLOSED — INCONCLUSIVE / SOURCE NOT ACCEPTED.** Exact-SHA runner [#46963503118](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46963503118) completed successfully, including deterministic tests, all bounded requests, summary publication, artifact creation and evidence persistence. Metadata-only manifest: [preflight.json](../reports/generated/h8-bank-treasury-holdings-source-preflight/46963503118/preflight.json).
+
+### H.8 feature result
+
+- 7/7 sampled release pages returned HTTP 200; all seven embedded release dates matched the requested dates.
+- The parser found the newer “Treasury and agency securities” row in six samples (2010-01-08, 2015-07-10, 2019-01-04, 2022-01-07, 2026-11-20 and 2026-11-27).
+- The 2000-12-08 page is a fixed-width ASCII release, not the later HTML table shape. The official page labels row 3 “U.S. government securities”; the parser captured zero HTML table rows. The difference in presentation and classification must be reconciled before treating the series as a single continuous feature.
+- All selected H.8 release times and historical page coverage have not been comprehensively reconciled. The current H.8 estimates also use a fluctuating reporting panel and can be revised.
+
+Feature source: NOT_ACCEPTED.
+
+### Treasury target result
+
+- The documented year-specific XML request was attempted for 2010, 2019, 2025 and 2026.
+- All four returned HTTP 404 with zero response-body bytes. No 2Y/5Y/10Y curve rows could be parsed.
+- Treasury's current [XML feed documentation](https://home.treasury.gov/treasury-daily-interest-rate-xml-feed) continues to describe the endpoint, its year parameter and data availability from 1990. The official [archive page](https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rate-archives) lists downloadable decade CSVs for 1990–2023 and directs current-year data to the Daily Treasury Rates page. Those alternative CSV/TextView routes were identified after this run but were not runner-tested; do not represent them as verified.
+- Historical Treasury target revision/version policy remains unknown, and the 2021-12-06 curve-methodology change remains a required structural break.
+
+Target source: NOT_ACCEPTED.
+
+### Hard close
+
+Overall source acceptance remains NOT_ACCEPTED; candidate remains IDEA — NOT ADMITTED. This is source-feasibility INCONCLUSIVE, not a performance NO-GO. No hypothesis preregistration, model, backtest, holdout inspection, PnL, strategy ranking or trading decision is authorized under this candidate.
+
+The discovery parent task has exhausted its two substantive cycles. Do not rerun this same URL set, extend the timebox, or relabel the old auction-demand/H.4.1 work. Any new attempt using official Treasury decade CSV archives must have a new task identity/timebox and must first resolve H.8 cross-era feature comparability, full H.8 release coverage, Treasury data-vintage/correction integrity and applicable terms. The one-off PR #15 command and workflow are retired; metadata-only evidence, source parser and deterministic tests remain for audit.

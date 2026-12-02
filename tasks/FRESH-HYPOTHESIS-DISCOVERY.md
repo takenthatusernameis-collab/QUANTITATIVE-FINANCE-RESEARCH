@@ -1,7 +1,7 @@
 # Fresh Hypothesis and Data-Source Discovery
 
 **Task type:** Research-factory discovery (not an admitted hypothesis)  
-**Status:** ACTIVE — CYCLE 1 COMPLETE / CYCLE 2 H.8 SOURCE PREFLIGHT PENDING  
+**Status:** CLOSED — INCONCLUSIVE AFTER 2/2 CYCLES  
 **Difficulty:** LOW  
 **Start:** 2026-12-02T20:10:40Z  
 **Maximum substantive cycles:** 2  
@@ -73,3 +73,16 @@ The source preflight must use an exact-SHA runner, deterministic tests, a metada
 - Preserve closed findings and negative results; do not lower acceptance thresholds after observing source results.
 - Prefer public/free and GitHub-native routes, but never confuse zero cost with point-in-time integrity or redistribution rights.
 - Keep this task within two substantive cycles; if no candidate is defensible, close INCONCLUSIVE and state why.
+
+
+## Final disposition — 2026-12-02T20:41:00Z
+
+**CLOSED — INCONCLUSIVE.** Both substantive cycles are complete. Cycle 1 shortlisted three distinct mechanisms and selected H.8 bank Treasury/agency holdings → Treasury curve volatility for one source-only test. Cycle 2 exact-SHA runner [#46963503118](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46963503118) completed and persisted a metadata-only [manifest](../reports/generated/h8-bank-treasury-holdings-source-preflight/46963503118/preflight.json).
+
+The H.8 archive page requests returned 7/7 HTTP 200 with all seven embedded release dates matching. The 2000-12-08 release is a fixed-width ASCII page with a “U.S. government securities” row, unlike the “Treasury and agency securities” row in the 2010 and newer samples; the HTML-table parser returned zero rows for the 2000 page. This is an unresolved historical item/format transition, not an accepted continuous feature series. Full weekly release-date and vintage coverage are also unverified.
+
+The Treasury year-specific XML requests returned 0/4 HTTP 200 (all four returned 404 with empty bodies). Treasury's current XML documentation continues to describe the year-specific route and history from 1990, but this runner could not reproduce it. A separate official Treasury archives page lists decade CSV files through 2023 and current-year rate pages; that alternative was found after the bounded run and was not tested. It is not evidence that the route is runner-accessible or point-in-time.
+
+**Disposition:** H.8 feature source NOT_ACCEPTED; Treasury target source NOT_ACCEPTED; overall source NOT_ACCEPTED; candidate IDEA — NOT ADMITTED. The result is a source-feasibility INCONCLUSIVE, not a forecast-performance NO-GO. No preregistration, model, backtest, holdout inspection, PnL, strategy rank or trading claim. The daily 2026-12-02 backtest KPI was already met by CFTC TFF run #46780148747; no repeat was performed.
+
+The one-off PR #15 command/workflow was retired. Parser and deterministic tests, task/closure records and metadata-only manifest remain for audit. No app-level ChatGPT scheduled automation was changed. Do not retry the same XML route or reopen this exact candidate/timebox. An alternate Treasury CSV archive investigation requires a new task identity/timebox and a fresh review of H.8 cross-era comparability, full release coverage, Treasury revisions and data-use terms.
