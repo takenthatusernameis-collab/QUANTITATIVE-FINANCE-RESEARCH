@@ -3,7 +3,6 @@
 **Date:** 2026-12-02  
 **Closed:** 2026-12-02T13:21:06Z  
 **Candidate:** `QFR-2026-12-02-CBOE-IMPLIED-CORRELATION-TERM-STRUCTURE-INDUSTRY-RC-01`  
-**Task:** `QFR-SOURCE-2026-12-02-CBOE-IMPLIED-CORRELATION-TERM-STRUCTURE`  
 **Disposition:** CLOSED — INCONCLUSIVE/INFEASIBLE after 2/2 substantive cycles; candidate remains IDEA — NOT ADMITTED.
 
 ## Cycle 1 — baseline source retrieval
@@ -35,7 +34,7 @@ The live-data quality gate failed because 11 invalid OHLC rows remain inside the
 
 ## First-publication, revision and licensing review
 
-- Cboe's [official launch notice](https://cdn.cboe.com/resources/index_values/2022/03042022_CSMI_Index_Vendor_Notice_ImpliedCorr.pdf) confirms COR1M and COR1Y began live dissemination on 2022-03-18. The [Cboe methodology white paper](https://cdn.cboe.com/resources/indices/documents/Implied_Correlation-WhitePaper.pdf) describes implied correlation of SPX components using a top-50 constituent basket; the Cboe factsheet explains the basket is identified on the preceding trading date and adjusted for corporate actions.
+- Cboe's [official launch notice](https://cdn.cboe.com/resources/index_values/2022/03042022_CSMI_Index_Vendor_Notice_ImpliedCorr.pdf) confirms COR1M and COR1Y began live dissemination on 2022-03-18. The [Cboe methodology white paper](https://cdn.cboe.com/resources/indices/documents/Implied_Correlation-WhitePaper.pdf) describes implied correlation of SPX components using a top-50 constituent basket; the 2021 Cboe white paper explains the basket is identified on the preceding trading date and adjusted for corporate actions.
 - The [DataShop Main Channel EOD product](https://datashop.cboe.com/main-channel-end-of-day-summary) says licensed EOD files are distributed shortly after the next trading day opens at 09:30 ET, and that the data are proprietary with external redistribution prohibited. This timing is not proof of the first-publication time for the unauthenticated public CDN CSV used by the source screen. The CSV's ETag and Last-Modified headers are only current-snapshot metadata; no archive-wide publication or revision ledger was found.
 - The [Cboe academic discount policy](https://datashop.cboe.com/academic-discount) limits eligibility to qualifying accredited educational institutions/faculty/staff and lists a $500 minimum for the Global Indices Feed EOD product. The [academic subscriber agreement](https://datashop.cboe.com/documents/Historical_Market_Data_Subscriber_Agreement_for_ACADEMIC_PURPOSES.pdf) restricts use to bona fide academic purposes, prohibits commercial use and requires a separate license for certain index/financial-product uses. No applicable standard license or approved order was established for this project. Public endpoint accessibility is not a license determination.
 - The [French Data Library](https://mba.tuck.dartmouth.edu/pages/faculty/Ken.french/data_library.html) states that it reconstructs the full history monthly and historical returns can change when CRSP revises its database. Its 49 industry portfolios cover NYSE, AMEX and NASDAQ firms with the necessary data; they are not the Cboe top-50 SPX constituent basket. The current-vintage target therefore cannot support an immutable point-in-time claim.
