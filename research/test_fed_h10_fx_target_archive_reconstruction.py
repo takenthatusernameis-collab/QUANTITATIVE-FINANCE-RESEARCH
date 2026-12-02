@@ -164,6 +164,7 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
         notices = classify_board_closure_notices(entries)
         self.assertEqual(len(notices), 1)
         self.assertEqual(notices[0]["scope"], "PUBLISHING_DELAY")
+        self.assertEqual(notices[0]["target_panel_relevance"], "SCHEDULE_ONLY")
         self.assertEqual(notices[0]["announcement_date"], "2019-02-20")
 
     def test_week_probe_uses_board_closure_notice_for_wednesday_release(self):
