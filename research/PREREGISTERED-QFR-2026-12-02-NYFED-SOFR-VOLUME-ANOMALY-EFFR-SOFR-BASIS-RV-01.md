@@ -62,8 +62,8 @@ Here `V_t,k` is the k-th previous SOFR observation with the same weekday as `t`,
 - SOFR is published at approximately 08:00 ET for the prior business-day value date.
 - EFFR is published at approximately 09:00 ET for the prior business day.
 - The NY Fed may republish affected SOFR/EFFR rates and summary statistics around 14:30 ET on the same day.
-- For feature date (t), define publication date as the next SOFR publication-calendar date and feature-availability date as one further SOFR publication-calendar date after that. This imposes a full business-day buffer after the same-day revision window.
-- At the feature-availability time, the latest fully paired EFFR-SOFR basis observation used for the baseline ends at (t); EFFR for the intervening publication date is not yet available at 08:00 ET.
+- For feature date `t`, define publication date as the next SOFR publication-calendar date and feature-availability date as one further SOFR publication-calendar date after that. This imposes a full business-day buffer after the same-day revision window.
+- At the feature-availability time, the latest fully paired EFFR-SOFR basis observation used for the baseline ends at `t`; EFFR for the intervening publication date is not yet available at 08:00 ET.
 - All six target effective dates must be strictly later than feature availability.
 
 ### Target
@@ -87,8 +87,8 @@ Each trailing RV is the sum of squared daily changes in `B_d` over the stated nu
 
 ## 5. Frozen model and evaluation
 
-- Baseline: OLS with intercept using (X_1, X_5, X_{22}).
-- Augmented: same OLS specification plus (A_t).
+- Baseline: OLS with intercept using `X1`, `X5` and `X22`.
+- Augmented: same OLS specification plus `A_t`.
 - Standardize each predictor using training-sample mean and standard deviation only. Apply those frozen transformations to validation and test.
 - No hyperparameter search, feature selection, alternative lookbacks, alternative models, threshold search or post-result modification.
 - Primary metric: RMSE of (y_t=log(1+RV^{(5)}_t)). Secondary metric: MAE of the same target.
