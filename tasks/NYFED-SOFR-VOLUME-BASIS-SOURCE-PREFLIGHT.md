@@ -1,7 +1,7 @@
 # LOW source-feasibility task — NY Fed SOFR volume / unsecured-secured funding-basis volatility
 
 **Candidate ID:** `QFR-2026-12-02-NYFED-SOFR-VOLUME-ANOMALY-EFFR-SOFR-BASIS-RV-01`  
-**Status:** IDEA — NOT ADMITTED; source preflight only  
+**Status:** COMPLETE — PROVISIONAL_ACCEPTED; source-only task closed after 2/2 cycles  
 **Task start (UTC):** 2026-12-02T14:34:47Z  
 **Difficulty:** LOW — two substantive cycles; one official API family and one paired target construction  
 **Implementation/source-screen deadline (UTC):** 2026-12-04T14:34:47Z  
@@ -78,6 +78,25 @@ The source tier remains PROVISIONAL because SOFR summary statistics may be updat
 - Recalculate paired target coverage and non-overlapping forecast-origin counts independently from the persisted raw artifact.
 - Record any source-vintage ceiling explicitly. A successful current snapshot may be at most PROVISIONAL_ACCEPTED; it cannot be called immutable first-release data without an authoritative archive.
 - Do not begin model implementation or empirical backtesting in this source-only task.
+
+
+## Cycle 2 completed — 2026-12-02T14:48:38Z
+
+Exact-SHA source run [#46906956934](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46906956934) completed successfully with `source_acceptance=PROVISIONAL_ACCEPTED`. All 10 final technical gates passed. The [cycle-2 metadata manifest](../reports/generated/nyfed-sofr-volume-basis-source-preflight/46906956934/preflight.json) and 30-day [raw-response artifact](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46906956934/artifacts/15619077187) are preserved.
+
+Cycle-2 independent checks:
+- SOFR: 2,164 unique observations; EFFR: 2,176 unique observations; paired basis: 2,164 dates / 2,176-date union = 99.4485%.
+- SOFR volume: 2,164/2,164 positive, finite values (100%); $702bn–$3,508bn.
+- Exactly 12 EFFR-only dates and zero SOFR-only dates: 2018-12-05; 2019-04-19; 2020-04-10; 2020-07-03; 2021-04-02; 2021-12-24; 2022-04-15; 2023-04-07; 2024-03-29; 2025-04-18; 2026-04-03; 2026-07-03.
+- The 2018-12-05 mismatch is explicitly documented by the NY Fed as no SOFR publication but normal EFFR publication. The 2026-04-03 and 2026-07-03 mismatches have separate NY Fed notices. The other mismatches coincide with repo-market holiday closures under the NY Fed's separate SIFMA/SOFR and Federal Reserve/EFFR calendars.
+- SOFR has 70 and EFFR 59 gaps longer than three calendar days. Independent review found every such gap is exactly four calendar days, spanning a Thursday-to-Monday or Friday-to-Tuesday long weekend; maximum gap is four days. No unexplained longer gap exists.
+- The exact SOFR and EFFR raw-response SHA-256 values were identical across cycle 1 and cycle 2, despite separate exact-SHA workflow runs. The cycle-2 response hashes are `94ea759ae1a1f99f16433cbe7cf07ecd06d21a6f9ce51f38660387d2f2407b72` (SOFR) and `b46eaacaeb7d858a8932e8f27ccffcc07f40dcb22916f0b327326cb9a6c6bec2` (EFFR).
+- The updated implementation independently reconstructs 2,026 candidate origins and 406 non-overlapping forecast origins. First origin 2018-10-02; last origin 2026-11-16; first target 2018-10-05; last target 2026-11-27.
+- All ten gates passed, including no SOFR-only dates, no unexplained gap over four calendar days, paired coverage, 100% volume coverage, 406 non-overlapping windows and strict future-only target alignment.
+
+The current snapshot still has no non-empty revision-indicator flags; this is not evidence that historical first-release values are preserved. The NY Fed explicitly states that SOFR summary statistics are updated shortly after quarter-end and may differ from originally published values. EFFR summary statistics can also be updated on a lagged basis. The historical API is therefore a current-vintage snapshot, not a first-publication archive. This source route is accepted **PROVISIONALLY only**. Any empirical result must disclose possible retrospective feature revision and cannot support a real-time or deployability claim without first-release history or prospective capture.
+
+**Source-only task conclusion:** PROVISIONAL_ACCEPTED, 2/2 cycles complete, closed early. No model or backtest was run under this task. A separate hypothesis preregistration with its own difficulty-adjusted implementation and conclusion deadlines is required before any model work.
 
 ## Hard technical acceptance gates
 
