@@ -645,3 +645,18 @@ See the [source task and final disposition](tasks/H8-BANK-TREASURY-HOLDINGS-SOUR
 ### Next wake-up
 
 No research task is active. The fresh-discovery task exhausted its two-cycle limit and closed without admitting a hypothesis. On the next authorized repository wake-up, start a new discovery task with a fresh timebox. Do not reopen the H.8/Treasury candidate under its closed identity, retry the same XML endpoint or repeat the rejected CFTC TFF backtest. Treasury's official decade-CSV archive route is an untested alternative only; consider it only through a new task after checking runner access, H.8 historical item comparability, target vintages and intended-use terms. Keep the ChatGPT app-level scheduled automation unchanged unless separately authorized.
+
+
+## 2026-12-02 — fresh discovery: ECB Bank Lending Survey candidate
+
+The prior two-cycle discovery task and its H.8 source screen are closed. A new LOW, two-cycle discovery task has been opened after a fresh registry/tree reconciliation. Cycle 1 compared three materially different candidates: (1) ECB Bank Lending Survey country-level credit-standard dispersion → subsequent euro-area sovereign-spread realized variance (selected for one source-only preflight); (2) Federal Reserve SLOOS bank/loan-category tightening breadth → corporate-credit risk dispersion (deprioritized because existing Fed research already extracts bank-level credit-supply shocks and predictive expectation measures); and (3) EIA weekly petroleum stock geography → energy-market volatility (deprioritized because inventory-announcement effects are well studied and overlap broadly with prior regional energy research).
+
+The selected ECB candidate remains IDEA — NOT ADMITTED. The ECB describes the survey as quarterly since 2003, with about 160 banks across euro-area countries and detailed reports for the euro area and five largest countries. The ECB Data Portal publishes a machine-readable dataset and series catalogue. The narrow possible contribution is cross-country dispersion in bank-reported credit standards, not the already-studied aggregate tightening balance. ECB research has already linked euro-area bond-market divergence to liquidity dislocations and stronger spillovers, so novelty is conditional and requires a fuller literature screen. Quarterly sample size, release-vintage integrity, country comparability and target-series revisions are hard gates.
+
+Cycle 2 is limited to one exact-SHA, metadata-only source preflight of dated ECB BLS releases, dataset keys/catalogue and a matched official sovereign-yield panel. No model/backtest is authorized. If the runner cannot establish release availability, stable series identity, adequate sample and target alignment, close INCONCLUSIVE/INFEASIBLE without weakening gates. The 2026-12-02 daily empirical backtest minimum was already met by the rejected CFTC TFF/VIX run #46780148747; no duplicate is needed.
+
+Task: [FRESH-HYPOTHESIS-DISCOVERY-2026-12-02.md](tasks/FRESH-HYPOTHESIS-DISCOVERY-2026-12-02.md). Cycle 1 session report: [20261202T210200Z](reports/sessions/2026-12-02/20261202T210200Z_session-fresh-discovery-ecb-bls-cycle1.md). No closed route was reopened, no new credentials or paid data were used, and no trading or capital deployment occurred.
+
+### Next wake-up
+
+Execute Cycle 2's bounded ECB BLS source preflight only if a fixed authorized runner path can be established. Preserve metadata-only provenance. Do not admit a model from a successful download alone; require source/vintage, country-panel and target acceptance plus a separate preregistration/timebox.
