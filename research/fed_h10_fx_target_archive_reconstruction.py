@@ -731,7 +731,9 @@ def run_full_archive_preflight(
             ).days
             delay_notice = any(
                 notice["scope"] == "PUBLISHING_DELAY"
-                and notice["announcement_date"] == scheduled_monday.isoformat()
+                and scheduled_monday - timedelta(days=7)
+                <= date.fromisoformat(notice["announcement_date"])
+                <= scheduled_monday
                 for notice in in_scope_notices
             )
             if first_page["shift_days"] == 0:
@@ -1056,7 +1058,14 @@ def run_full_archive_preflight(
         )
         result["first_vintage_integrity"] = (
             "PRESERVED_WITH_SEPARATE_CORRECTION_PAGES"
-            if not unresolved_last_updates and not unresolved_correction_page_updates and not unresolved_notices and not unexplained_overlaps
+            if (
+                not unresolved_last_updates
+                and not unresolved_correction_page_updates
+                and not unresolved_notices
+                and not unexplained_overlaps
+                and not missing_announced_correction_pages
+                and len(preserved_primary_corrections) == len(relevant_notices)
+            )
             else "UNRESOLVED"
         )
         result["execution_status"] = "COMPLETED"
