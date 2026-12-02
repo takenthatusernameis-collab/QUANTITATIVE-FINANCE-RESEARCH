@@ -4,8 +4,6 @@ import numpy as np
 
 from research.sofr_volume_basis_forecast import (
     BOOTSTRAP_REPS,
-    CANDIDATE_ID if False else HYPOTHESIS_ID,
-    SOURCE_MANIFEST_PATH,
     chronological_split,
     circular_block_bootstrap_ci,
     evaluate_origins,
