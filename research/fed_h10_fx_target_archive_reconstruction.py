@@ -823,9 +823,9 @@ def run_full_archive_preflight(
             "pages_missing_last_update": [item["release_date"] for item in weekly_metadata if not item["last_update"]],
             "unresolved_first_vintage_pages": [item["release_date"] for item in unresolved_last_updates],
             "unclassified_vef_diagnostic_overlaps": unclassified_vef_diagnostic_overlaps,
-            "excluded_vef_notice_count": sum(n["scope"] == "VEF_ONLY" for n in notices),
-            "excluded_index_notice_count": sum(n["scope"] == "DOLLAR_INDEX_ONLY" for n in notices),
-            "ddp_only_notice_count": sum(n["scope"] == "DDP_ONLY" for n in notices),
+            "excluded_vef_notice_count": sum(n["scope"] == "VEF_ONLY" for n in in_scope_notices),
+            "excluded_index_notice_count": sum(n["scope"] == "DOLLAR_INDEX_ONLY" for n in in_scope_notices),
+            "ddp_only_notice_count": sum(n["scope"] == "DDP_ONLY" for n in in_scope_notices),
         }
         result["acceptance_checks"] = {
             "official_release_policy_verified": bool(
