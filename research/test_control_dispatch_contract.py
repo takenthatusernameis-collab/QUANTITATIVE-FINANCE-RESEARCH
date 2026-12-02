@@ -83,7 +83,7 @@ class ControlDispatchContractTests(unittest.TestCase):
     def test_cftc_swaps_dispatch_is_cross_comment_idempotent_by_source_sha(self):
         self.assertIn('Equivalent CFTC Weekly Swaps source preflight already exists', self.text)
         workflow = (ROOT / ".github" / "workflows" / "cftc-weekly-swaps-source-preflight.yml").read_text(encoding="utf-8")
-        self.assertIn("run-name: CFTC Weekly Swaps source preflight / ${{ inputs.source_sha }}", workflow)
+        self.assertIn("run-name: CFTC Weekly Swaps post-2018 FX ticket-panel source preflight / ${{ inputs.source_sha }}", workflow)
         self.assertIn("actions/workflows/$workflow_id/runs?event=workflow_dispatch&per_page=100", self.text)
 
     def test_cftc_swaps_target_checks_out_the_exact_dispatched_commit(self):
