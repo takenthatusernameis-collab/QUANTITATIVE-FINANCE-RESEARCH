@@ -271,6 +271,14 @@ def fetch_week(monday, fetcher=fetch_bytes):
         attempts.append({"date": candidate.isoformat(), "status": status, "url": url})
         if status == 200:
             parsed = parse_h10_release(raw, candidate.isoformat())
+            expected_reporting_dates = [
+                (monday - timedelta(days=7) + timedelta(days=offset)).isoformat()
+                for offset in range(5)
+            ]
+            if parsed["reporting_dates"] != expected_reporting_dates:
+                attempts[-1]["reason"] = "REPORTING_WEEK_MISMATCH"
+                attempts[-1]["observed_reporting_dates"] = parsed["reporting_dates"]
+                continue
             return {
                 "scheduled_monday": monday.isoformat(),
                 "release_date": candidate.isoformat(),
@@ -772,7 +780,7 @@ def run_full_archive_preflight(
             "unexplained_changed_overlaps": unexplained_overlaps,
             "pages_with_last_update_after_release": last_update_after_release,
             "pages_missing_last_update": [item["release_date"] for item in weekly_metadata if not item["last_update"]],
-            "unresolved_later_updated_pages": [item["release_date"] for item in unresolved_last_updates],
+            "unresolved_first_vintage_pages": [item["release_date"] for item in unresolved_last_updates],
             "unclassified_vef_diagnostic_overlaps": unclassified_vef_diagnostic_overlaps,
             "excluded_vef_notice_count": sum(n["scope"] == "VEF_ONLY" for n in notices),
             "excluded_index_notice_count": sum(n["scope"] == "DOLLAR_INDEX_ONLY" for n in notices),
