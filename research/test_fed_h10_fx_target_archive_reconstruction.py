@@ -5,12 +5,14 @@ from datetime import date
 from pathlib import Path
 
 from research.fed_h10_fx_target_archive_reconstruction import (
+    ANNOUNCEMENTS_URL,
+    RELEASE_DATES_URL,
     classify_h10_notices,
-    fetch_week,
     federal_holidays,
     iter_mondays,
     parse_announcement_entries,
     parse_last_update,
+    parse_release_calendar,
     run_full_archive_preflight,
 )
 
@@ -86,52 +88,27 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
         self.assertEqual(parse_last_update(FIXTURE), "2019-03-11")
         self.assertIsNone(parse_last_update(b"<p>No update field</p>"))
 
-    def test_fetch_week_uses_tuesday_after_monday_404(self):
-        calls = []
-        def fake_fetch(url):
-            calls.append(url)
-            if url.endswith("/20261130/"):
-                return 404, b"", url
-            if url.endswith("/20261201/"):
-                raw = FIXTURE.replace(b"March 11, 2019", b"December 1, 2026").replace(
-                    b"Mar. 4", b"Nov. 23"
-                ).replace(b"Mar. 5", b"Nov. 24").replace(
-                    b"Mar. 6", b"Nov. 25"
-                ).replace(b"Mar. 7", b"Nov. 26").replace(
-                    b"Mar. 8", b"Nov. 27"
-                ).replace(b"Last Update: March 11, 2019", b"Last Update: December 1, 2026")
-                return 200, raw, url
-            return 404, b"", url
-        result = fetch_week(date(2026, 11, 30), fake_fetch)
-        self.assertEqual(result["release_date"], "2026-12-01")
-        self.assertEqual(result["shift_days"], 1)
-        self.assertEqual(len(calls), 2)
+    def test_release_calendar_parser_extracts_actual_dates_and_current_marker(self):
+        raw = b"""<html><body>
+        <h2>Release Dates</h2>
+        <h3>2026</h3>
+        <table>
+          <tr><td>November</td><td>02</td><td>09</td><td>16</td><td>23</td><td>30*</td></tr>
+          <tr><td>August</td><td>03</td><td>10</td><td>12</td><td>17</td><td>24</td><td>31</td></tr>
+        </table>
+        <h3>2019</h3>
+        <table><tr><td>March</td><td>04</td><td>11</td><td>12</td><td>18</td><td>25</td></tr></table>
+        </body></html>"""
+        dates = parse_release_calendar(raw)
+        self.assertIn(date(2026, 11, 30), dates)
+        self.assertIn(date(2026, 8, 12), dates)
+        self.assertIn(date(2019, 3, 12), dates)
+        self.assertEqual(len(dates), len(set(dates)))
+        self.assertEqual(dates, sorted(dates))
 
-    def test_fetch_week_rejects_wrong_reporting_week_before_accepting_later_page(self):
-        calls = []
-        def fake_fetch(url):
-            calls.append(url)
-            if url.endswith("/20261130/"):
-                wrong = FIXTURE.replace(b"Release Date: March 11, 2019", b"Release Date: November 30, 2026")
-                wrong = wrong.replace(b"Mar. 4", b"Nov. 16").replace(b"Mar. 5", b"Nov. 17")
-                wrong = wrong.replace(b"Mar. 6", b"Nov. 18").replace(b"Mar. 7", b"Nov. 19")
-                wrong = wrong.replace(b"Mar. 8", b"Nov. 20").replace(
-                    b"Last Update: March 11, 2019", b"Last Update: November 30, 2026"
-                )
-                return 200, wrong, url
-            if url.endswith("/20261201/"):
-                correct = FIXTURE.replace(b"Release Date: March 11, 2019", b"Release Date: December 1, 2026")
-                correct = correct.replace(b"Mar. 4", b"Nov. 23").replace(b"Mar. 5", b"Nov. 24")
-                correct = correct.replace(b"Mar. 6", b"Nov. 25").replace(b"Mar. 7", b"Nov. 26")
-                correct = correct.replace(b"Mar. 8", b"Nov. 27").replace(
-                    b"Last Update: March 11, 2019", b"Last Update: December 1, 2026"
-                )
-                return 200, correct, url
-            return 404, b"", url
-        result = fetch_week(date(2026, 11, 30), fake_fetch)
-        self.assertEqual(result["release_date"], "2026-12-01")
-        self.assertEqual(result["attempts"][0]["reason"], "REPORTING_WEEK_MISMATCH")
-        self.assertEqual(len(calls), 2)
+    def test_release_calendar_parser_rejects_empty_index(self):
+        with self.assertRaisesRegex(ValueError, "yielded no dates"):
+            parse_release_calendar(b"<html><body><p>No release dates</p></body></html>")
 
     def test_full_archive_preserves_first_values_and_separate_correction(self):
         correction = b"""<!doctype html><html><body>
@@ -144,9 +121,12 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
         <tr><td>VENEZUELA</td><td>BOLIVAR</td><td>3292.82</td><td>3292.82</td><td>3292.82</td><td>3290.66</td><td>3290.66</td></tr>
         </table><p>Last Update: March 12, 2019</p></body></html>"""
         feed = b"""<html><body><h3>March 12, 2019</h3><p>Foreign Exchange Rates - Correction to H.10</p><p>Data for all currencies on March 4 were corrected on March 12, 2019.</p><hr></body></html>"""
+        calendar = b"""<html><body><h2>Release Dates</h2><h3>2019</h3><table><tr><td>March</td><td>11</td><td>12</td><td>18</td></tr></table></body></html>"""
         def fake_fetch(url):
-            if url.endswith("/feeds/H10.html"):
+            if url == ANNOUNCEMENTS_URL:
                 return 200, feed, url
+            if url == RELEASE_DATES_URL:
+                return 200, calendar, url
             if url.endswith("/20190311/"):
                 return 200, FIXTURE, url
             if url.endswith("/20190318/"):
@@ -185,8 +165,8 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
             )
             self.assertEqual(result["execution_status"], "COMPLETED", msg=str(result["errors"]))
             self.assertEqual(result["found_week_count"], 2)
-            self.assertTrue(result["panel_artifact"]["sha256"])
-            self.assertTrue(result["corrections_artifact"]["sha256"])
+            self.assertTrue(result["panel_output"]["sha256"])
+            self.assertTrue(result["corrections_output"]["sha256"])
             self.assertEqual(result["overlap_events"][0]["changed_currency_codes"], ["AUD"])
             self.assertEqual(result["source_acceptance"], "NOT_ACCEPTED")
             self.assertFalse(result["acceptance_checks"]["at_least_18_common_eligible_currencies"])
