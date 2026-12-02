@@ -5,7 +5,7 @@
 **Source task:** LOW, 2/2 cycles complete; CLOSED — PROVISIONAL_ACCEPTED  
 **Cycle 1:** [#46906000381](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46906000381)  
 **Cycle 2:** [#46906956934](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46906956934)  
-**Final manifest:** [preflight.json](../../../generated/nyfed-sofr-volume-basis-source-preflight/46906956934/preflight.json)  
+**Final manifest:** [preflight.json](../../generated/nyfed-sofr-volume-basis-source-preflight/46906956934/preflight.json)  
 **Cycle-2 raw artifact:** [30-day Actions artifact](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46906956934/artifacts/15619077187)
 
 ## Final source evidence
