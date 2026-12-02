@@ -186,17 +186,9 @@ def parse_monthly_h10_calendar(raw, year, month):
     if expected_heading not in text.lower():
         raise ValueError(f"Federal Reserve monthly calendar does not identify {expected_heading}")
 
-    section_start = re.search(r"Statistical Releases", text, flags=re.IGNORECASE)
-    if not section_start:
-        raise ValueError("monthly Federal Reserve calendar has no Statistical Releases section")
-    section = text[section_start.end():]
-    section_end = re.search(r"\bOther\b", section, flags=re.IGNORECASE)
-    if section_end:
-        section = section[:section_end.start()]
-
     match = re.search(
         r"H\.10\s*[-–]\s*Foreign Exchange Rates\s+((?:\d{1,2}\s*,\s*)*\d{1,2})\b",
-        section,
+        text,
         flags=re.IGNORECASE,
     )
     if not match:
