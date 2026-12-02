@@ -282,7 +282,7 @@ class ECBFXSourcePreflightTests(unittest.TestCase):
                     now=datetime.combine(dates[-1], datetime.min.time(), tzinfo=timezone.utc),
                     artifact_dir=Path(directory),
                 )
-        self.assertEqual(result["execution_status"], "COMPLETED")
+        self.assertEqual(result["execution_status"], "COMPLETED", result)
         self.assertEqual(result["source_acceptance"], "ACCEPTED")
         self.assertEqual(result["hypothesis_status"], "NOT_ADMITTED")
         self.assertEqual(result["backtest_status"], "NOT_RUN")
@@ -320,7 +320,7 @@ class ECBFXSourcePreflightTests(unittest.TestCase):
                 feature_source_loader=lambda: feature,
                 now=datetime.combine(dates[-1], datetime.min.time(), tzinfo=timezone.utc),
             )
-        self.assertEqual(result["execution_status"], "COMPLETED")
+        self.assertEqual(result["execution_status"], "COMPLETED", result)
         self.assertEqual(result["source_acceptance"], "PROVISIONAL_ACCEPTED")
         self.assertEqual(result["evidence_tier"], "PROVISIONAL")
         self.assertTrue(result["acceptance_checks"]["recent_first_valid_from_aligns_with_publication_window"])
