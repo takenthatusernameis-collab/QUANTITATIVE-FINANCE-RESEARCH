@@ -1,12 +1,12 @@
 # Active Queue
 
-Last updated: 2026-12-02T20:10:40Z
+Last updated: 2026-12-02T20:25:00Z
 
 ## Active
 
 | Task | Scope / limit | Deadline (UTC) | State |
 |---|---|---|---|
-| [Fresh hypothesis and data-source discovery](FRESH-HYPOTHESIS-DISCOVERY.md) | LOW; 2 cycles maximum; shortlist materially different mechanisms; validate at most one genuinely feasible public source route; no model/backtest without admission | 2026-12-04T20:10:40Z | Active — shortlist and source feasibility |
+| [Fresh hypothesis and data-source discovery](FRESH-HYPOTHESIS-DISCOVERY.md) | LOW; 2 cycles maximum; Cycle 1 shortlist complete; Cycle 2 exact-SHA H.8/Treasury source feasibility only; no model/backtest | 2026-12-04T20:10:40Z | Cycle 1 complete; H.8 Cycle 2 preflight pending |
 
 ## Recently closed
 

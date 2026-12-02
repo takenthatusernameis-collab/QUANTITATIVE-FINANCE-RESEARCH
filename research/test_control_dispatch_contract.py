@@ -254,5 +254,29 @@ class ControlDispatchContractTests(unittest.TestCase):
         self.assertNotIn("push:", workflow)
         self.assertNotIn("schedule:", workflow)
 
+
+    def test_h8_bank_treasury_holdings_source_command_is_exact_sha_allowlisted_and_idempotent(self):
+        command = "/qfr-preflight-h8-bank-treasury-holdings-source"
+        workflow_id = "h8-bank-treasury-holdings-source-preflight.yml"
+        self.assertIn(f"github.event.comment.body == '{command}'", self.text)
+        self.assertIn(f"{command})", self.text)
+        self.assertIn(f'workflow_id="{workflow_id}"', self.text)
+        self.assertIn("Equivalent H.8 bank Treasury holdings source preflight already exists", self.text)
+        branch = workflow_branch(self.text, workflow_id)
+        self.assertIn("source_comment_id:$comment_id", branch)
+        self.assertIn("source_control_pr:$control_pr", branch)
+        self.assertIn("source_actor:$actor", branch)
+        self.assertIn("source_sha:$source_sha", branch)
+        workflow = (ROOT / ".github" / "workflows" / workflow_id).read_text(encoding="utf-8")
+        self.assertIn("run-name: H.8 bank Treasury holdings source preflight / " + "$" + "{{ inputs.source_sha }}", workflow)
+        self.assertEqual(workflow.count("ref: " + "$" + "{{ inputs.source_sha }}"), 2)
+        self.assertIn('test "$SOURCE_SHA" = "$GITHUB_SHA"', workflow)
+        self.assertIn('test "$(git rev-parse HEAD)" = "$SOURCE_SHA"', workflow)
+        self.assertIn("cancel-in-progress: false", workflow)
+        self.assertIn("contents: read", workflow)
+        self.assertNotIn("push:", workflow)
+        self.assertNotIn("schedule:", workflow)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,7 +1,7 @@
 # Fresh Hypothesis and Data-Source Discovery
 
 **Task type:** Research-factory discovery (not an admitted hypothesis)  
-**Status:** ACTIVE  
+**Status:** ACTIVE — CYCLE 1 COMPLETE / CYCLE 2 H.8 SOURCE PREFLIGHT PENDING  
 **Difficulty:** LOW  
 **Start:** 2026-12-02T20:10:40Z  
 **Maximum substantive cycles:** 2  
@@ -30,11 +30,40 @@ Produce at least three materially different candidate mechanisms, unless the ava
 
 Start by inspecting the available environment and data sources, not by selecting a familiar model. Distinguish a source being downloadable now from it having been available at the time the feature would have been used. Do not reopen closed routes merely by changing URL spelling or adding retries.
 
+## Cycle 1 disposition — 2026-12-02
+
+Cycle 1 produced three materially different candidates. One is selected for the single allowed Cycle 2 source preflight; none is admitted as a hypothesis.
+
+### Ranked shortlist
+
+**1. Weekly commercial-bank Treasury and agency securities holdings → next-five-session Treasury par-curve realized variance. Selected for Cycle 2 source preflight only.**
+
+- **Mechanism:** bank-side portfolio demand, deposit/funding constraints and balance-sheet capacity can affect the amount of duration the banking sector is willing to absorb. This is distinct from the rejected H.4.1 reserve-supply experiment: the proposed feature is commercial-bank asset holdings (a portfolio choice) rather than central-bank reserve liabilities (a monetary implementation quantity). They remain related members of a Treasury-liquidity hypothesis family, so any future test must disclose the relation and address multiplicity.
+- **Feature:** H.8 line item "Treasury and agency securities" for all commercial banks, using the dated archived H.8 release page—not a current-vintage FRED series. Candidate transformations remain unfrozen until source acceptance and novelty review.
+- **Target:** daily Treasury par-yield curve changes at common 2Y/5Y/10Y maturities; a candidate target is cross-maturity realized variance over the first five complete Treasury business sessions strictly after the H.8 release date. A simple baseline would use target HAR-RV lags and recent mean yield changes. No formula or model is admitted by this discovery.
+- **Timing:** H.8 is generally released at 4:15 p.m. Eastern on Friday (or Thursday when Friday is a federal holiday); Treasury curve quotes are indicative observations at approximately 3:30 p.m. Eastern. Thus the same-day Treasury close predates the H.8 release; target observations must start on the next Treasury business day.
+- **Coverage and limits:** official release pages are date-addressable and provide a historical release date and H.8 table. The weekly estimate uses a fluctuating voluntary panel supplemented by Call Reports, with coverage described by the Fed as around 90% of commercial-bank assets. The target curve archive begins in 1990; Treasury changed its curve-fitting methodology on 2021-12-06. Treasury quotes are indicative bid-side observations, not transactions. Historical target-vintage/correction guarantees and full H.8 page coverage remain unverified.
+- **Related evidence:** the repository's H.4.1 reserve-supply → Treasury curve-volatility hypothesis was rejected under its frozen five-part support rule ([run #46545607461](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/46545607461)); the H.8 candidate changes the input mechanism and data vintage, not the target family. A Kansas City Fed bulletin documents that a shift toward yield-sensitive domestic private investors (including banks) has coincided with higher Treasury yields and volatility, so the high-level mechanism is not novel by itself; any future contribution must be narrowly framed as incremental, weekly public-data forecasting evidence, not a new structural explanation. [Kansas City Fed, 2025-07-09](https://www.kansascityfed.org/research/economic-bulletin/the-changing-investor-composition-of-us-treasuries-part-2-whos-buying-us-treasuries/).
+- **Smallest decisive test:** exact-SHA runner fetches seven archived H.8 release pages across 2000–2026 plus annual Treasury XML for 2010, 2019, 2025 and 2026; validates release dates, target series row/schema, 2Y/5Y/10Y values, date uniqueness and minimum sample counts. It persists only response hashes and structural counts.
+
+**2. Survey of Professional Forecasters cross-sectional forecast dispersion → later Treasury curve volatility. Lower priority; not selected.**
+
+- The Philadelphia Fed publishes dispersion measures (D1/D2/D3) since 1968Q4, across current and four future quarterly horizons. The survey is quarterly, limiting sample size to roughly 230 observations through 2026.
+- Survey responses are due about ten days after the survey begins and public results are released roughly three days after the deadline; the individual submission timestamps are not available. Exact deadline/release dates are documented from 1990Q2, but the earlier chronology is incomplete. The data also have an errata record updated 2025-05-16.
+- This is a distinct expectations/disagreement mechanism, but low frequency, actual forecaster timing and correction history make a clean daily volatility target alignment less decisive. A separate design would need to use public release dates, not survey-quarter labels.
+
+**3. Treasury investor-class auction allotment composition → subsequent yield/curve volatility. Not selected due to overlap.**
+
+- Treasury says investor-class allotment tables are released at 3:00 p.m. and include security type, CUSIP, maturity, total issue and investor-class categories; coupon history begins in 2000 and bill history in 2001.
+- The mechanism is cross-investor auction allocation, but this is too close to the already-screened Treasury auction-demand candidate and established 2026 research on dealer/investor allocation and Treasury price pressure. It is event-level rather than a weekly broad-market feature. Do not relabel or reopen the old auction-demand hypothesis.
+
+**Cycle 1 decision:** test only Candidate 1's source architecture. The official H.8 archive pages expose a point-in-time release path with the reported security holdings row; Treasury's published quote time provides an economically coherent next-session target boundary. These facts justify a bounded source preflight, not source acceptance or hypothesis admission.
+
 ## Cycle 2 — choose one bounded validation or close
 
-Select at most one candidate for a bounded source preflight only when its mechanism is materially distinct, official history is reproducible, point-in-time timing can plausibly be established, the feature and target universes match, and data-use terms permit the intended research workflow.
+Candidate 1 (H.8 bank Treasury/agency securities holdings → Treasury curve volatility) is selected for one LOW-difficulty, source-only validation. The exact plan is in [H.8 bank Treasury holdings source preflight](H8-BANK-TREASURY-HOLDINGS-SOURCE-PREFLIGHT.md). Seven dated H.8 pages and four Treasury XML sample years will be checked on the exact-SHA GitHub runner. This selection is not hypothesis admission: source acceptance stays NOT_ACCEPTED unless the source manifests establish coverage, vintage/timing and use constraints.
 
-The source preflight must use an exact-SHA runner, deterministic tests, a metadata-only evidence manifest and explicit PASS/FAIL/INCONCLUSIVE gates. If no candidate meets the minimum standard, close this discovery task with a ranked shortlist and the precise missing evidence. Do not create a speculative queue item merely to appear active.
+The source preflight must use an exact-SHA runner, deterministic tests, a metadata-only evidence manifest and explicit PASS/FAIL/INCONCLUSIVE gates. If H.8 and Treasury sources are reachable in the tested samples, do not infer complete weekly coverage or first-release integrity from point samples. Keep the candidate unadmitted until the full release-date index, all eligible H.8 snapshots, target revision/correction policy and data-use terms have been established. If any hard gate fails, close discovery INCONCLUSIVE/INFEASIBLE with the ranked shortlist and exact missing evidence. No model/backtest in this two-cycle task.
 
 ## Hard rules
 
