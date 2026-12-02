@@ -12,6 +12,7 @@ from research.fed_h10_fx_target_archive_reconstruction import (
     fetch_week_release_window,
     fetch_release_page,
     classify_board_closure_notices,
+    BOARD_CLOSURE_FEED_URL,
     federal_holidays,
     iter_mondays,
     is_federal_holiday,
@@ -165,6 +166,37 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
         self.assertEqual(notices[0]["scope"], "PUBLISHING_DELAY")
         self.assertEqual(notices[0]["announcement_date"], "2019-02-20")
 
+    def test_week_probe_uses_board_closure_notice_for_wednesday_release(self):
+        wednesday_page = FIXTURE.replace(
+            b"Release Date: March 11, 2019", b"Release Date: February 27, 2019"
+        ).replace(
+            b"Mar. 4", b"Feb. 18"
+        ).replace(b"Mar. 5", b"Feb. 19").replace(
+            b"Mar. 6", b"Feb. 20"
+        ).replace(b"Mar. 7", b"Feb. 21").replace(
+            b"Mar. 8", b"Feb. 22"
+        ).replace(
+            b"Last Update: March 11, 2019", b"Last Update: February 27, 2019"
+        )
+        def fake_fetch(url):
+            if url.endswith("/20190225/"):
+                return 200, wednesday_page, url
+            return 404, b"", url
+
+        notices = classify_board_closure_notices([{
+            "announcement_date": "2019-02-20",
+            "title": "Federal Reserve Board offices are closed due to inclement weather",
+            "body": "The daily and weekly releases will be published on the first business day that Board offices reopen.",
+        }])
+        primary, nonmatching, attempts = fetch_week_release_window(
+            date(2019, 2, 25), fetcher=fake_fetch, in_scope_notices=notices
+        )
+        self.assertEqual(primary["release_date"], "2019-02-27")
+        self.assertEqual(primary["shift_days"], 2)
+        self.assertEqual(primary["shift_reason"], "ANNOUNCED_DELAY")
+        self.assertEqual(len(attempts), 1)
+        self.assertEqual(nonmatching, [])
+
     def test_full_archive_preserves_first_values_and_separate_correction(self):
         correction = b"""<!doctype html><html><body>
         <p>Release Date: March 12, 2019</p>
@@ -180,6 +212,8 @@ class FedH10ArchiveReconstructionTests(unittest.TestCase):
         def fake_fetch(url):
             if url == ANNOUNCEMENTS_URL:
                 return 200, feed, url
+            if url == BOARD_CLOSURE_FEED_URL:
+                return 200, b"<html><body></body></html>", url
             if url.endswith("/20190311/"):
                 return 200, FIXTURE, url
             if url.endswith("/20190318/"):
