@@ -8,6 +8,7 @@ from pathlib import Path
 
 from research.fed_h10_fx_target_archive_reconstruction import (
     ANNOUNCEMENTS_URL,
+    MONTHLY_CALENDAR_BASE,
     classify_h10_notices,
     federal_holidays,
     iter_mondays,
