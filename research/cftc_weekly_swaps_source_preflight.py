@@ -23,8 +23,14 @@ USER_AGENT = "QFR-public-research/1.0 (https://github.com/takenthatusernameis-co
 MAX_ARCHIVE_BYTES = 8_000_000
 MAX_WORKBOOK_BYTES = 25_000_000
 TIMEOUT_SECONDS = 40
-SAMPLE_TARGETS = ("2018-11-07", "2020-12-14", "2022-12-12", "2024-01-08", "2025-09-29", "2025-12-01", "2026-11-30")
-TRANSITION_SAMPLE_TARGETS = ("2018-10-17", "2018-10-24", "2018-10-31", "2019-02-06", "2019-02-13", "2019-02-20", "2019-02-27", "2019-03-06", "2025-11-17", "2025-11-24")
+SAMPLE_TARGETS = ("2018-12-19", "2020-12-14", "2022-12-12", "2024-01-08", "2025-09-29", "2026-01-05", "2026-11-30")
+TRANSITION_SAMPLE_TARGETS = (
+    "2018-10-17", "2018-10-24", "2018-10-31", "2018-11-07", "2018-11-14",
+    "2018-11-21", "2018-11-28", "2018-12-06", "2018-12-12",
+    "2019-02-06", "2019-02-13", "2019-02-20", "2019-02-27", "2019-03-06",
+    "2025-11-17", "2025-11-24", "2025-12-01", "2025-12-08", "2025-12-15",
+    "2025-12-22", "2025-12-29",
+)
 EXPECTED_TERMS = ("gross notional", "dollar volume", "ticket volume", "cleared", "uncleared", "interest rate", "credit", "fx")
 
 
@@ -619,12 +625,16 @@ def run_preflight(fetcher=fetch_bytes, retrieved_at=None, provenance=None):
             summary["diagnostic_only"] = True
             if sample["publication_date"] == "2018-10-17":
                 summary["diagnostic_reason"] = "CFTC-announced FX inclusion date; verify whether the All Swaps ticket-volume panel itself contains FX."
-            elif sample["publication_date"] <= "2018-10-31":
-                summary["diagnostic_reason"] = "Early post-inclusion transition; establish the first usable All Swaps FX ticket-panel vintage."
+            elif "2018-10-17" <= sample["publication_date"] <= "2018-12-12":
+                summary["diagnostic_reason"] = "Early FX ticket-panel wash-in; determine when all five weekly FX observations become populated."
+            elif "2019-02-06" <= sample["publication_date"] <= "2019-03-06":
+                summary["diagnostic_reason"] = "Post-appropriations-interruption recovery; determine when five consecutive FX ticket-count weeks resume."
             elif "2025-10-01" <= sample["publication_date"] <= "2025-11-24":
                 summary["diagnostic_reason"] = "2025 appropriations catch-up label; archive label alone does not establish first-publication timing."
+            elif "2025-11-25" <= sample["publication_date"] <= "2025-12-29":
+                summary["diagnostic_reason"] = "Post-interruption panel washout; the five-week panel may still overlap the 2025 publication interruption."
             else:
-                summary["diagnostic_reason"] = "Post-appropriations-interruption recovery; establish when five consecutive FX ticket-count weeks resume."
+                summary["diagnostic_reason"] = "Transition diagnostic; retain for chronology and overlapping-vintage reconciliation."
             result["transition_sample_reports"].append(summary)
         combined_samples = result["sample_reports"] + result["transition_sample_reports"]
         valid_transition_panels = [
