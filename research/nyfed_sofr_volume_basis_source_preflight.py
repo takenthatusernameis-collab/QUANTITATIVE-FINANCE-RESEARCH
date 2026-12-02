@@ -176,6 +176,41 @@ def _rolling_volume_anomaly(sofr_dates: list[date], sofr: dict[date, dict], inde
     return abs(math.log(current) - baseline)
 
 
+def calendar_review(sofr_dates: list[date], effr_dates: list[date]) -> dict:
+    sofr_set, effr_set = set(sofr_dates), set(effr_dates)
+    def gaps(values: list[date]) -> list[dict]:
+        return [
+            {"from": left.isoformat(), "to": right.isoformat(), "calendar_days": (right - left).days}
+            for left, right in zip(values, values[1:])
+            if (right - left).days > 3
+        ]
+    sofr_gaps = gaps(sorted(sofr_dates))
+    effr_gaps = gaps(sorted(effr_dates))
+    effr_only = sorted(effr_set - sofr_set)
+    sofr_only = sorted(sofr_set - effr_set)
+    return {
+        "effr_only_dates": [day.isoformat() for day in effr_only],
+        "sofr_only_dates": [day.isoformat() for day in sofr_only],
+        "sofr_gaps_over_three_calendar_days": sofr_gaps,
+        "effr_gaps_over_three_calendar_days": effr_gaps,
+        "sofr_max_gap_calendar_days": max(((b - a).days for a, b in zip(sorted(sofr_dates), sorted(sofr_dates)[1:])), default=0),
+        "effr_max_gap_calendar_days": max(((b - a).days for a, b in zip(sorted(effr_dates), sorted(effr_dates)[1:])), default=0),
+        "no_gap_over_four_calendar_days": not any(
+            gap["calendar_days"] > 4 for gap in sofr_gaps + effr_gaps
+        ),
+        "interpretation": (
+            "EFFR and Treasury repo reference rates follow different publication calendars. "
+            "EFFR-only dates are retained in the audit and excluded from paired basis construction; "
+            "no SOFR-only dates are accepted for this candidate."
+        ),
+        "documented_examples": {
+            "2018-12-05": "https://www.newyorkfed.org/markets/opolicy/operating_policy_181204",
+            "2026-04-03": "https://www.newyorkfed.org/markets/opolicy/operating_policy_260312a",
+            "2026-07-03": "https://www.newyorkfed.org/markets/opolicy/operating_policy_260618a",
+        },
+    }
+
+
 def construct_forecast_origins(sofr: dict[date, dict], effr: dict[date, dict]) -> tuple[list[dict], dict]:
     sofr_dates = sorted(sofr)
     effr_dates = sorted(effr)
@@ -286,6 +321,7 @@ def construct_forecast_origins(sofr: dict[date, dict], effr: dict[date, dict]) -
         "sofr_rows": len(sofr_dates),
         "effr_rows": len(effr_dates),
         "paired_basis_rows": len(common_dates),
+        "calendar_review": calendar_review(sofr_dates, effr_dates),
         "date_union_rows": len(union_dates),
         "paired_coverage": len(common_dates) / len(union_dates) if union_dates else 0.0,
         "basis_first_date": common_dates[0].isoformat() if common_dates else None,
@@ -328,6 +364,8 @@ def run_preflight(
         "effr_minimum_rows": len(effr) >= MIN_EFFR_ROWS,
         "paired_minimum_rows": alignment["paired_basis_rows"] >= MIN_PAIRED_ROWS,
         "paired_coverage": alignment["paired_coverage"] >= MIN_PAIRED_COVERAGE,
+        "no_sofr_only_dates": not alignment["calendar_review"]["sofr_only_dates"],
+        "no_unexplained_multi_day_gaps": alignment["calendar_review"]["no_gap_over_four_calendar_days"],
         "volume_coverage": sofr_summary["volume_coverage"] >= MIN_VOLUME_COVERAGE,
         "nonoverlapping_origin_count": len(origins) >= MIN_ORIGINS,
         "strict_future_target_alignment": all(
