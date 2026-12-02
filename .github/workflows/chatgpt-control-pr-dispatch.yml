@@ -34,6 +34,7 @@ jobs:
         github.event.comment.body == '/qfr-probe-h41-alfred-initial-release' ||
         github.event.comment.body == '/qfr-preflight-cftc-weekly-swaps-source' ||
         github.event.comment.body == '/qfr-preflight-fed-h10-fx-target-panel-source' ||
+        github.event.comment.body == '/qfr-reconstruct-fed-h10-fx-target-panel-archive' ||
         github.event.comment.body == '/qfr-preflight-eia-ngs-regional-storage-source'
       )
     runs-on: ubuntu-22.04
@@ -55,6 +56,7 @@ jobs:
           set -euo pipefail
 
           full_history="false"
+          full_archive="false"
           case "$COMMENT_BODY" in
             /qfr-probe-dispatch-bridge)
               workflow_id="dispatch-bridge-probe.yml"
@@ -102,6 +104,10 @@ jobs:
               ;;
             /qfr-preflight-fed-h10-fx-target-panel-source)
               workflow_id="fed-h10-fx-target-panel-source-preflight.yml"
+              ;;
+            /qfr-reconstruct-fed-h10-fx-target-panel-archive)
+              workflow_id="fed-h10-fx-target-panel-source-preflight.yml"
+              full_archive="true"
               ;;
             /qfr-preflight-eia-ngs-regional-storage-source)
               workflow_id="eia-ngs-regional-storage-source-preflight.yml"
@@ -157,7 +163,7 @@ jobs:
           elif [ "$workflow_id" = "cftc-weekly-swaps-source-preflight.yml" ]; then
             payload="$(jq -cn --arg comment_id "$COMMENT_ID" --arg control_pr "$CONTROL_PR" --arg actor "$COMMENT_AUTHOR" --arg source_sha "$SOURCE_SHA" '{ref:"main",inputs:{source_comment_id:$comment_id,source_control_pr:$control_pr,source_actor:$actor,source_sha:$source_sha}}')"
           elif [ "$workflow_id" = "fed-h10-fx-target-panel-source-preflight.yml" ]; then
-            payload="$(jq -cn --arg comment_id "$COMMENT_ID" --arg control_pr "$CONTROL_PR" --arg actor "$COMMENT_AUTHOR" --arg source_sha "$SOURCE_SHA" '{ref:"main",inputs:{source_comment_id:$comment_id,source_control_pr:$control_pr,source_actor:$actor,source_sha:$source_sha}}')"
+            payload="$(jq -cn --arg comment_id "$COMMENT_ID" --arg control_pr "$CONTROL_PR" --arg actor "$COMMENT_AUTHOR" --arg source_sha "$SOURCE_SHA" --argjson full_archive "$full_archive" '{ref:"main",inputs:{source_comment_id:$comment_id,source_control_pr:$control_pr,source_actor:$actor,source_sha:$source_sha,full_archive:$full_archive}}')"
           elif [ "$workflow_id" = "eia-ngs-regional-storage-source-preflight.yml" ]; then
             payload="$(jq -cn --arg comment_id "$COMMENT_ID" --arg control_pr "$CONTROL_PR" --arg actor "$COMMENT_AUTHOR" --arg source_sha "$SOURCE_SHA" '{ref:"main",inputs:{source_comment_id:$comment_id,source_control_pr:$control_pr,source_actor:$actor,source_sha:$source_sha}}')"
           elif [ "$workflow_id" = "h41-reserve-source-preflight.yml" ]; then
