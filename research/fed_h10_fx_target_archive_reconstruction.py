@@ -507,48 +507,25 @@ def _write_corrections(path, rows):
 
 def run_full_archive_preflight(
     *,
-    provenance=None,
-    panel_output=Path("h10-first-release-panel.csv.gz"),
-    corrections_output=Path("h10-corrections.csv.gz"),
+    provenance,
+    panel_output,
+    corrections_output,
     fetcher=fetch_bytes,
     base_preflight=None,
     start_monday=START_MONDAY,
     end_monday=END_MONDAY,
     max_workers=MAX_WORKERS,
 ):
-    provenance = provenance or {}
     result = {
-        "source_screen_id": SOURCE_SCREEN_ID,
-        "execution_status": "COMPLETED",
+        "task": "FED_H10_FX_TARGET_PANEL_SOURCE_PREFLIGHT",
+        "execution_status": "STARTED",
         "source_acceptance": "NOT_ACCEPTED",
         "source_evidence_tier": "PROVISIONAL",
-        "archive_reconstruction_status": "NOT_RUN",
         "provenance": provenance,
         "archive_range": {
-            "first_scheduled_monday": start_monday.isoformat(),
-            "last_scheduled_monday": end_monday.isoformat(),
+            "start_scheduled_monday": start_monday.isoformat(),
+            "end_scheduled_monday": end_monday.isoformat(),
         },
-        "expected_week_count": 0,
-        "found_week_count": 0,
-        "missing_week_mondays": [],
-        "shifted_release_weeks": [],
-        "weekly_pages": [],
-        "special_correction_pages": [],
-        "correction_notices": [],
-        "overlap_events": [],
-        "first_vintage_integrity": "UNRESOLVED",
-        "daily_coverage": {},
-        "common_eligible_currency_codes": [],
-        "panel_artifact": {},
-        "corrections_artifact": {},
-        "acceptance_checks": {},
-        "limitations": [
-            "H.10 observations are noon buying reference rates, not executable market quotes or market closes.",
-            "The archive reconstruction uses archived weekly release pages and separately preserves overlapping correction releases.",
-            "A release page with Last Update later than its Release Date may have been modified after first publication; original values cannot be inferred without an independent vintage.",
-            "CFTC publication-date alignment is not reconstructed by this H.10-only task; use the actual CFTC first-publication timestamp and skip all-ND H.10 dates.",
-            "The CFTC feature source remains SAMPLE_ONLY / NOT_ACCEPTED; H.10 target-source work does not admit the related forecasting hypothesis.",
-        ],
         "errors": [],
     }
     try:
@@ -578,14 +555,85 @@ def run_full_archive_preflight(
                 for item in base_preflight.get("sample_releases", [])
             ],
         }
-        monday_dates = list(iter_mondays(start_monday, end_monday))
-        if len(monday_dates) > MAX_WEEKS:
-            raise ValueError(f"weekly archive request exceeds safety bound of {MAX_WEEKS}")
-        result["expected_week_count"] = len(monday_dates)
 
-        feed_status, feed_raw, feed_final = fetcher(ANNOUNCEMENTS_URL)
+        calendar_status, calendar_raw, calendar_final = _fetch_url_with_bounded_retry(
+            RELEASE_DATES_URL, fetcher
+        )
+        if calendar_status != 200:
+            raise RuntimeError(f"official H.10 release-date calendar returned HTTP {calendar_status}")
+        calendar_dates = parse_release_calendar(calendar_raw)
+        archive_release_dates = [
+            item for item in calendar_dates
+            if start_monday <= item <= end_monday
+        ]
+        if not archive_release_dates:
+            raise RuntimeError("official H.10 release-date calendar contains no dates in the requested archive range")
+        result["release_calendar"] = {
+            "url": RELEASE_DATES_URL,
+            "final_url": calendar_final,
+            "page_sha256": hashlib.sha256(calendar_raw).hexdigest(),
+            "total_parsed_release_dates": len(calendar_dates),
+            "archive_release_date_count": len(archive_release_dates),
+            "archive_release_dates": [item.isoformat() for item in archive_release_dates],
+            "range_start": start_monday.isoformat(),
+            "range_end": end_monday.isoformat(),
+        }
+
+        monday_dates = list(iter_mondays(start_monday, end_monday))
+        expected_week_map = {}
+        for monday in monday_dates:
+            reporting_week = tuple(
+                (monday - timedelta(days=7) + timedelta(days=offset)).isoformat()
+                for offset in range(5)
+            )
+            expected_week_map[reporting_week] = monday
+        expected_observation_dates = {
+            (start_monday - timedelta(days=7) + timedelta(days=offset)).isoformat()
+            for offset in range(((end_monday - start_monday).days + 5) * 5 // 7 + 5)
+            if (start_monday - timedelta(days=7) + timedelta(days=offset)).weekday() < 5
+            and (start_monday - timedelta(days=7) + timedelta(days=offset)) <= (end_monday - timedelta(days=3))
+        }
+        first_observation_date = min(expected_observation_dates)
+        last_observation_date = max(expected_observation_dates)
+
+        pages = []
+        with ThreadPoolExecutor(max_workers=max_workers) as pool:
+            futures = {
+                pool.submit(fetch_release_page, release_date, fetcher): release_date
+                for release_date in archive_release_dates
+            }
+            for future in as_completed(futures):
+                release_date = futures[future]
+                try:
+                    pages.append(future.result())
+                except Exception as exc:
+                    pages.append({
+                        "release_date": release_date.isoformat(),
+                        "found": False,
+                        "url": H10_BASE + release_date.strftime("%Y%m%d") + "/",
+                        "reason": "PAGE_FETCH_OR_PARSE_ERROR",
+                        "error": str(exc),
+                    })
+        pages.sort(key=lambda item: item["release_date"])
+        missing_calendar_pages = [
+            item for item in pages
+            if not item["found"] and item.get("reason") == "OFFICIAL_CALENDAR_PAGE_NOT_FOUND"
+        ]
+        page_parse_errors = [
+            item for item in pages
+            if not item["found"] and item.get("reason") == "PAGE_FETCH_OR_PARSE_ERROR"
+        ]
+        found_pages = [item for item in pages if item["found"]]
+        result["missing_release_calendar_pages"] = missing_calendar_pages
+        result["page_parse_errors"] = page_parse_errors
+        result["release_calendar_page_count"] = len(archive_release_dates)
+        result["release_pages_fetched"] = len(found_pages)
+
+        feed_status, feed_raw, feed_final = _fetch_url_with_bounded_retry(
+            ANNOUNCEMENTS_URL, fetcher
+        )
         if feed_status != 200:
-            raise RuntimeError(f"official H.10 announcements feed HTTP {feed_status}")
+            raise RuntimeError(f"H.10 announcements feed returned HTTP {feed_status}")
         entries = parse_announcement_entries(feed_raw)
         notices = classify_h10_notices(entries)
         scope_start = start_monday
@@ -598,238 +646,167 @@ def run_full_archive_preflight(
         result["announcements_feed"] = {
             "url": ANNOUNCEMENTS_URL,
             "final_url": feed_final,
-            "sha256": hashlib.sha256(feed_raw).hexdigest(),
+            "page_sha256": hashlib.sha256(feed_raw).hexdigest(),
             "parsed_entry_count": len(entries),
             "h10_correction_or_delay_notice_count": len(notices),
+            "in_archive_scope_notice_count": len(in_scope_notices),
         }
+
+        pages_by_reporting_week = defaultdict(list)
+        unmatched_release_pages = []
+        out_of_scope_release_pages = []
+        for page in found_pages:
+            reporting_dates = page["parsed"]["reporting_dates"]
+            reporting_key = tuple(reporting_dates)
+            if reporting_key in expected_week_map:
+                pages_by_reporting_week[reporting_key].append(page)
+                continue
+            if max(reporting_dates) < first_observation_date or min(reporting_dates) > last_observation_date:
+                page["scope"] = "OUT_OF_SCOPE_REPORTING_WEEK"
+                out_of_scope_release_pages.append(page)
+            else:
+                page["scope"] = "UNMATCHED_REPORTING_WEEK"
+                unmatched_release_pages.append(page)
 
         weekly_pages = []
-        with ThreadPoolExecutor(max_workers=max_workers) as pool:
-            futures = {pool.submit(fetch_week, monday, fetcher): monday for monday in monday_dates}
-            for future in as_completed(futures):
-                weekly_pages.append(future.result())
-        weekly_pages.sort(key=lambda item: item["scheduled_monday"])
-        missing = [item["scheduled_monday"] for item in weekly_pages if item["release_date"] is None]
-        result["missing_week_mondays"] = missing
-        found = [item for item in weekly_pages if item["release_date"] is not None]
-        announced_or_known_correction_dates = {
-            notice["correction_date"]
-            for notice in in_scope_notices
-            if notice["scope"] != "PUBLISHING_DELAY"
-        } | {
-            candidate for candidate in SPECIAL_CORRECTION_CANDIDATES
-            if scope_start <= date.fromisoformat(candidate) <= scope_end
-        }
-        unclassified_off_schedule_pages = [
-            {
-                "scheduled_monday": item["scheduled_monday"],
-                **attempt,
-            }
-            for item in weekly_pages
-            for attempt in item["attempts"]
-            if attempt.get("reason") == "REPORTING_WEEK_MISMATCH"
-            and attempt["date"] not in announced_or_known_correction_dates
-        ]
-        result["unclassified_off_schedule_pages"] = unclassified_off_schedule_pages
-        result["found_week_count"] = len(found)
-
-        weekly_release_dates = {item["release_date"] for item in found}
-        for item in found:
-            if item["shift_days"]:
-                monday = date.fromisoformat(item["scheduled_monday"])
-                delay_notice = any(
-                    notice["scope"] == "PUBLISHING_DELAY"
-                    and (
-                        notice["announcement_date"] == item["scheduled_monday"]
-                        or item["scheduled_monday"] in (notice["title"] + " " + notice["body"])
-                    )
-                    for notice in notices
-                )
-                item["shift_reason"] = (
-                    "FEDERAL_HOLIDAY" if is_federal_holiday(monday)
-                    else "ANNOUNCED_DELAY" if delay_notice
-                    else "UNEXPLAINED_SHIFT"
-                )
-                result["shifted_release_weeks"].append({
-                    "scheduled_monday": item["scheduled_monday"],
-                    "actual_release_date": item["release_date"],
-                    "shift_days": item["shift_days"],
-                    "reason": item["shift_reason"],
-                })
-
-        correction_dates = sorted({
-            notice["correction_date"]
-            for notice in in_scope_notices
-            if notice["target_panel_relevance"] in {
-                "PRIMARY_PANEL_RELEVANT",
-                "EXCLUDED_VEF_DIAGNOSTIC",
-                "UNRESOLVED_PRIMARY_PANEL",
-            }
-        } | {
-            candidate for candidate in SPECIAL_CORRECTION_CANDIDATES
-            if scope_start <= date.fromisoformat(candidate) <= scope_end
-        })
-        special_pages = []
-        for date_text in correction_dates:
-            if date_text in weekly_release_dates:
+        correction_pages = []
+        missing_week_mondays = []
+        shifted_release_weeks = []
+        unexplained_shifts = []
+        for reporting_key, scheduled_monday in expected_week_map.items():
+            group = sorted(
+                pages_by_reporting_week.get(reporting_key, []),
+                key=lambda item: item["release_date"],
+            )
+            if not group:
+                missing_week_mondays.append(scheduled_monday.isoformat())
                 continue
-            release_date = date.fromisoformat(date_text)
-            status, raw, final_url, url = _fetch_with_bounded_retry(release_date, fetcher)
-            if status == 404:
-                special_pages.append({
-                    "release_date": date_text,
-                    "found": False,
-                    "reason": "NO_SEPARATE_ARCHIVED_RELEASE_PAGE",
-                    "url": url,
-                })
-                continue
-            parsed = parse_h10_release(raw, date_text)
-            special_pages.append({
-                "release_date": date_text,
-                "found": True,
-                "url": url,
-                "final_url": final_url,
-                "last_update": parse_last_update(raw),
-                "parsed": parsed,
-                "is_weekly": False,
-            })
+            first_page = group[0]
+            first_page["is_weekly"] = True
+            first_page["scheduled_monday"] = scheduled_monday.isoformat()
+            first_page["shift_days"] = (
+                date.fromisoformat(first_page["release_date"]) - scheduled_monday
+            ).days
+            delay_notice = any(
+                notice["scope"] == "PUBLISHING_DELAY"
+                and notice["announcement_date"] == scheduled_monday.isoformat()
+                for notice in in_scope_notices
+            )
+            if first_page["shift_days"] == 0:
+                first_page["shift_reason"] = "ON_SCHEDULE"
+            elif is_federal_holiday(scheduled_monday):
+                first_page["shift_reason"] = "FEDERAL_HOLIDAY"
+            elif delay_notice:
+                first_page["shift_reason"] = "ANNOUNCED_DELAY"
+            else:
+                first_page["shift_reason"] = "UNEXPLAINED_SHIFT"
+            if first_page["shift_days"] != 0:
+                shift = {
+                    "scheduled_monday": scheduled_monday.isoformat(),
+                    "release_date": first_page["release_date"],
+                    "shift_days": first_page["shift_days"],
+                    "reason": first_page["shift_reason"],
+                }
+                shifted_release_weeks.append(shift)
+                if first_page["shift_reason"] == "UNEXPLAINED_SHIFT":
+                    unexplained_shifts.append(shift)
+            weekly_pages.append(first_page)
+            for correction_page in group[1:]:
+                correction_page["is_weekly"] = False
+                correction_page["scheduled_monday"] = scheduled_monday.isoformat()
+                correction_page["shift_days"] = None
+                correction_page["shift_reason"] = "CORRECTION_OR_REPOST_FOR_EXISTING_REPORTING_WEEK"
+                correction_page["correction_of_scheduled_monday"] = scheduled_monday.isoformat()
+                correction_pages.append(correction_page)
 
-        all_pages = found + [item for item in special_pages if item.get("found")]
-        all_pages.sort(key=lambda item: (item["release_date"], 0 if item["is_weekly"] else 1))
-        first_release = {}
-        correction_rows = []
+        all_pages = sorted(
+            weekly_pages + correction_pages + unmatched_release_pages,
+            key=lambda item: item["release_date"],
+        )
+        weekly_metadata = [_page_metadata(page) for page in weekly_pages]
+        correction_metadata = [_page_metadata(page) for page in correction_pages]
+        unmatched_metadata = [_page_metadata(page) for page in unmatched_release_pages]
+        out_of_scope_metadata = [_page_metadata(page) for page in out_of_scope_release_pages]
+        result["expected_week_count"] = len(monday_dates)
+        result["found_week_count"] = len(weekly_pages)
+        result["missing_week_mondays"] = missing_week_mondays
+        result["shifted_release_weeks"] = shifted_release_weeks
+        result["weekly_pages"] = weekly_metadata
+        result["special_correction_pages"] = correction_metadata
+        result["unmatched_release_pages"] = unmatched_metadata
+        result["out_of_scope_release_pages"] = out_of_scope_metadata
+        result["unclassified_off_schedule_pages"] = unmatched_metadata
+
         overlaps = []
+        first_release_map = {}
         for page in all_pages:
             parsed = page["parsed"]
+            release_date = page["release_date"]
             for observation_date in parsed["reporting_dates"]:
-                values = _values_for_date(parsed, observation_date)
-                if observation_date not in first_release:
-                    first_release[observation_date] = {
-                        "release_date": page["release_date"],
-                        "values": values,
-                        "page_sha256": parsed["page_sha256"],
-                    }
+                if observation_date not in expected_observation_dates:
                     continue
-                prior = first_release[observation_date]
-                common_codes = sorted(set(prior["values"]) & set(values))
-                changed = [
-                    code for code in common_codes
-                    if not _same_value(prior["values"][code], values[code])
-                ]
-                overlaps.append({
-                    "observation_date": observation_date,
-                    "first_release_date": prior["release_date"],
-                    "later_release_date": page["release_date"],
-                    "changed_currency_count": len(changed),
-                    "changed_currency_codes": changed,
-                    "first_release_page_sha256": prior["page_sha256"],
-                    "later_page_sha256": parsed["page_sha256"],
-                    "later_page_is_weekly": page["is_weekly"],
-                })
-                for code in changed:
-                    correction_rows.append({
+                values = _values_for_date(parsed, observation_date)
+                if observation_date in first_release_map:
+                    original = first_release_map[observation_date]
+                    changed = []
+                    for code, value in values.items():
+                        original_value = original["values"].get(code)
+                        if value is not None and original_value is not None and abs(value - original_value) > 1e-12:
+                            changed.append(code)
+                        elif (value is None) != (original_value is None):
+                            changed.append(code)
+                    overlaps.append({
                         "observation_date": observation_date,
-                        "currency_code": code,
-                        "first_release_date": prior["release_date"],
-                        "correction_release_date": page["release_date"],
-                        "first_release_value": prior["values"][code],
-                        "corrected_value": values[code],
-                        "first_release_page_sha256": prior["page_sha256"],
-                        "correction_page_sha256": parsed["page_sha256"],
+                        "first_release_date": original["release_date"],
+                        "later_release_date": release_date,
+                        "later_page_is_weekly": bool(page["is_weekly"]),
+                        "changed_currency_count": len(changed),
+                        "changed_currency_codes": sorted(changed),
                     })
-        result["overlap_events"] = overlaps
-
-        weekly_metadata = [_page_metadata(page) for page in found]
-        special_metadata = []
-        for page in special_pages:
-            if page.get("found"):
-                special_metadata.append(_page_metadata(page))
-            else:
-                special_metadata.append({k: v for k, v in page.items() if k != "parsed"})
-        result["weekly_pages"] = weekly_metadata
-        result["special_correction_pages"] = special_metadata
-
-        code_sets = [
-            set(page["parsed"]["eligible_currency_codes"])
-            for page in found
-        ]
-        common_codes = sorted(set.intersection(*code_sets)) if code_sets else []
-        result["common_eligible_currency_codes"] = common_codes
-        unknown_rows = sorted({
-            country
-            for page in all_pages
-            for country in page["parsed"]["unknown_country_rows"]
-        })
-
-        all_observation_dates = sorted(first_release)
-        if not all_observation_dates:
-            raise RuntimeError("no H.10 observation dates were reconstructed")
-        expected_weekdays = list(_weekday_range(
-            date.fromisoformat(all_observation_dates[0]),
-            date.fromisoformat(all_observation_dates[-1]),
-        ))
-        missing_observation_dates = sorted(set(expected_weekdays) - set(all_observation_dates))
-        daily_rows = []
-        all_nd_dates = []
-        below_minimum_dates = []
-        for observation_date in all_observation_dates:
-            values = first_release[observation_date]["values"]
-            available = sum(values.get(code) is not None for code in common_codes)
-            daily_rows.append({
-                "observation_date": observation_date,
-                "available_common_eligible_currencies": available,
-                "common_eligible_currency_count": len(common_codes),
-                "all_nd": available == 0,
-                "first_release_date": first_release[observation_date]["release_date"],
-            })
-            if available == 0:
-                all_nd_dates.append(observation_date)
-            elif available < PRIMARY_MIN_CURRENCIES:
-                below_minimum_dates.append({
-                    "observation_date": observation_date,
-                    "available": available,
-                })
-
-        last_update_after_release = [
-            page["release_date"]
-            for page in weekly_metadata
-            if page["last_update_after_release"]
-        ]
-        unexplained_all_nd_dates = [
-            observation_date for observation_date in all_nd_dates
-            if not is_federal_holiday(date.fromisoformat(observation_date))
-        ]
-        unresolved_notices = [
-            notice for notice in in_scope_notices
-            if notice["target_panel_relevance"] == "UNRESOLVED_PRIMARY_PANEL"
-        ]
-        relevant_notices = [
-            notice for notice in in_scope_notices
-            if notice["target_panel_relevance"] == "PRIMARY_PANEL_RELEVANT"
-        ]
-        preserved_primary_corrections = []
-        for notice in relevant_notices:
-            date_text = notice["correction_date"]
-            matching_pages = [
-                page for page in all_pages
-                if page["release_date"] == date_text
-            ]
-            if not matching_pages:
-                continue
-            overlap_dates = set(matching_pages[0]["parsed"]["reporting_dates"])
-            related = [item for item in overlaps if item["observation_date"] in overlap_dates]
-            if related:
-                preserved_primary_corrections.append({
-                    "notice_date": notice["announcement_date"],
-                    "correction_date": date_text,
-                    "overlap_count": len(related),
-                    "changed_value_count": sum(item["changed_currency_count"] for item in related),
-                })
-
+                else:
+                    first_release_map[observation_date] = {
+                        "release_date": release_date,
+                        "page_sha256": parsed["page_sha256"],
+                        "values": values,
+                    }
         weekly_overlap_events = [
             item for item in overlaps if item["later_page_is_weekly"]
         ]
+        result["overlap_events"] = overlaps
         result["weekly_overlap_events"] = weekly_overlap_events
+
+        correction_rows = []
+        preserved_primary_corrections = []
+        for notice in in_scope_notices:
+            if notice["target_panel_relevance"] != "PRIMARY_PANEL_RELEVANT":
+                continue
+            correction_date = notice["correction_date"]
+            matching_pages = [
+                page for page in correction_pages
+                if page["release_date"] == correction_date
+            ]
+            related = [
+                item for item in overlaps
+                if item["later_release_date"] == correction_date
+            ]
+            changed_codes = sorted({
+                code for item in related for code in item["changed_currency_codes"]
+            })
+            if matching_pages and related:
+                preserved_primary_corrections.append({
+                    "correction_date": correction_date,
+                    "changed_observation_dates": sorted({
+                        item["observation_date"] for item in related
+                    }),
+                    "changed_currency_count": len(changed_codes),
+                    "changed_currency_codes": changed_codes,
+                    "page_sha256": matching_pages[0]["parsed"]["page_sha256"],
+                })
+        for item in overlaps:
+            if item["changed_currency_count"] == 0:
+                continue
+            correction_rows.append(item)
+
         unexplained_overlaps = [
             item for item in overlaps
             if any(code != "VEF" for code in item["changed_currency_codes"])
@@ -852,66 +829,125 @@ def run_full_archive_preflight(
                 for notice in in_scope_notices
             )
         ]
-        unexplained_shifts = [
-            item for item in result["shifted_release_weeks"]
-            if item["reason"] == "UNEXPLAINED_SHIFT"
+        unresolved_notices = [
+            notice for notice in in_scope_notices
+            if notice["target_panel_relevance"] == "UNRESOLVED_PRIMARY_PANEL"
+        ]
+        relevant_notices = [
+            notice for notice in in_scope_notices
+            if notice["target_panel_relevance"] == "PRIMARY_PANEL_RELEVANT"
+        ]
+
+        last_update_after_release = [
+            page["release_date"]
+            for page in weekly_metadata
+            if page["last_update_after_release"]
         ]
         unresolved_last_updates = [
             item for item in weekly_metadata
             if not item["last_update"] or (item["last_update_after_release"]
             and not any(
-                notice["scope"] in {"DOLLAR_INDEX_ONLY", "VEF_ONLY", "DDP_ONLY"}
-                and notice["correction_date"] == item["last_update"]
+                notice["correction_date"] == item["last_update"]
+                and notice["scope"] in {"DOLLAR_INDEX_ONLY", "VEF_ONLY", "DDP_ONLY"}
                 for notice in in_scope_notices
             ))
         ]
-
-        panel_hash, panel_bytes = _write_panel(Path(panel_output), first_release, common_codes)
-        corrections_hash, corrections_bytes = _write_corrections(Path(corrections_output), correction_rows)
-        result["panel_artifact"] = {
-            "path": str(panel_output),
-            "sha256": panel_hash,
-            "bytes": panel_bytes,
-            "rows": len(all_observation_dates) * len(common_codes),
-            "observation_dates": len(all_observation_dates),
-            "currency_codes": common_codes,
-        }
-        result["corrections_artifact"] = {
-            "path": str(corrections_output),
-            "sha256": corrections_hash,
-            "bytes": corrections_bytes,
-            "changed_value_rows": len(correction_rows),
-        }
+        unresolved_correction_page_updates = [
+            page["release_date"] for page in correction_metadata
+            if not page["last_update"] or page["last_update_after_release"]
+        ]
+        unknown_rows = sorted({
+            country
+            for page in found_pages
+            for country in page["parsed"]["unknown_country_rows"]
+        })
+        common_codes = sorted(
+            set.intersection(*[
+                set(page["parsed"]["eligible_currency_codes"])
+                for page in weekly_pages
+            ])
+        ) if weekly_pages else []
+        all_observation_dates = sorted(first_release_map)
+        expected_weekdays = []
+        cursor = start_monday - timedelta(days=7)
+        final_observation_day = end_monday - timedelta(days=3)
+        while cursor <= final_observation_day:
+            if cursor.weekday() < 5:
+                expected_weekdays.append(cursor.isoformat())
+            cursor += timedelta(days=1)
+        missing_observation_dates = sorted(set(expected_weekdays) - set(all_observation_dates))
+        all_nd_dates = []
+        below_minimum_dates = []
+        daily_rows = []
+        for observation_date in all_observation_dates:
+            values = first_release_map[observation_date]["values"]
+            available = sum(values.get(code) is not None for code in common_codes)
+            all_nd = available == 0
+            if all_nd:
+                all_nd_dates.append(observation_date)
+            elif available < MIN_CURRENCIES_PER_DAY:
+                below_minimum_dates.append({
+                    "observation_date": observation_date,
+                    "available_eligible_currency_count": available,
+                })
+            daily_rows.append({
+                "observation_date": observation_date,
+                "available_eligible_currency_count": available,
+                "all_eligible_currencies_nd": all_nd,
+                "first_release_date": first_release_map[observation_date]["release_date"],
+                "first_release_page_sha256": first_release_map[observation_date]["page_sha256"],
+            })
+        unexplained_all_nd_dates = [
+            observation_date for observation_date in all_nd_dates
+            if not is_federal_holiday(date.fromisoformat(observation_date))
+        ]
         result["daily_coverage"] = {
-            "observation_date_start": all_observation_dates[0],
-            "observation_date_end": all_observation_dates[-1],
             "expected_weekday_count": len(expected_weekdays),
             "observed_date_count": len(all_observation_dates),
             "missing_weekday_dates": missing_observation_dates,
+            "common_eligible_currency_count": len(common_codes),
+            "common_eligible_currency_codes": common_codes,
             "all_currency_nd_dates": all_nd_dates,
             "all_currency_nd_dates_not_federal_holidays": unexplained_all_nd_dates,
             "dates_below_18_available_eligible_currencies": below_minimum_dates,
             "daily_rows": daily_rows,
         }
-        result["first_vintage_integrity"] = (
-            "UNRESOLVED"
-            if unresolved_notices or unresolved_last_updates or unexplained_overlaps
-            else "PRESERVED_WITH_SEPARATE_CORRECTION_PAGES"
-        )
         result["correction_reconciliation"] = {
             "h10_correction_or_delay_notice_count": len(notices),
             "in_archive_scope_notice_count": len(in_scope_notices),
             "primary_panel_relevant_notice_count": len(relevant_notices),
             "unresolved_primary_panel_notice_count": len(unresolved_notices),
-            "preserved_primary_corrections": preserved_primary_corrections,
-            "unexplained_changed_overlaps": unexplained_overlaps,
-            "pages_with_last_update_after_release": last_update_after_release,
-            "pages_missing_last_update": [item["release_date"] for item in weekly_metadata if not item["last_update"]],
-            "unresolved_first_vintage_pages": [item["release_date"] for item in unresolved_last_updates],
-            "unclassified_vef_diagnostic_overlaps": unclassified_vef_diagnostic_overlaps,
             "excluded_vef_notice_count": sum(n["scope"] == "VEF_ONLY" for n in in_scope_notices),
             "excluded_index_notice_count": sum(n["scope"] == "DOLLAR_INDEX_ONLY" for n in in_scope_notices),
             "ddp_only_notice_count": sum(n["scope"] == "DDP_ONLY" for n in in_scope_notices),
+            "correction_page_count": len(correction_pages),
+            "changed_observation_count": len(correction_rows),
+            "changed_currency_value_count": sum(item["changed_currency_count"] for item in correction_rows),
+            "preserved_primary_corrections": preserved_primary_corrections,
+            "unexplained_changed_overlaps": unexplained_overlaps,
+            "unclassified_vef_diagnostic_overlaps": unclassified_vef_diagnostic_overlaps,
+            "pages_with_last_update_after_release": last_update_after_release,
+            "pages_missing_last_update": [
+                item["release_date"] for item in weekly_metadata if not item["last_update"]
+            ],
+            "unresolved_first_vintage_pages": [
+                item["release_date"] for item in unresolved_last_updates
+            ],
+            "unresolved_correction_page_updates": unresolved_correction_page_updates,
+            "unclassified_release_pages": unmatched_metadata,
+        }
+
+        panel_hash = _write_panel(panel_output, first_release_map, common_codes)
+        corrections_hash = _write_corrections(corrections_output, correction_rows)
+        result["panel_output"] = {
+            "path": str(panel_output),
+            "sha256": panel_hash,
+            "row_count": len(all_observation_dates) * len(common_codes),
+        }
+        result["corrections_output"] = {
+            "path": str(corrections_output),
+            "sha256": corrections_hash,
+            "row_count": len(correction_rows),
         }
         result["acceptance_checks"] = {
             "official_release_policy_verified": bool(
@@ -922,34 +958,51 @@ def run_full_archive_preflight(
                 base_preflight.get("acceptance_checks")
                 and all(base_preflight["acceptance_checks"].values())
             ),
-            "all_expected_weekly_release_pages_found": len(found) == len(monday_dates) and not missing,
-            "weekly_release_dates_unique": len({item["release_date"] for item in found}) == len(found),
+            "official_release_calendar_parsed": (
+                result["release_calendar"]["archive_release_date_count"] > 0
+                and start_monday.isoformat() in result["release_calendar"]["archive_release_dates"]
+            ),
+            "all_calendar_listed_pages_retrieved": not missing_calendar_pages and not page_parse_errors,
+            "all_expected_weekly_release_pages_found": (
+                len(weekly_pages) == len(monday_dates) and not missing_week_mondays
+            ),
+            "weekly_release_dates_unique": (
+                len({item["release_date"] for item in weekly_pages}) == len(weekly_pages)
+            ),
             "weekly_release_pages_do_not_overlap": not weekly_overlap_events,
-            "no_unclassified_off_schedule_pages": not unclassified_off_schedule_pages,
+            "no_unmatched_release_pages_overlapping_target_range": not unmatched_release_pages,
             "all_shifted_releases_explained": not unexplained_shifts,
             "weekday_observation_coverage_complete": not missing_observation_dates,
-            "at_least_18_common_eligible_currencies": len(common_codes) >= PRIMARY_MIN_CURRENCIES,
+            "at_least_18_common_eligible_currencies": len(common_codes) >= MIN_COMMON_CURRENCIES,
             "no_unmapped_country_rows": not unknown_rows,
             "all_nonholiday_days_have_at_least_18_eligible_rates": not below_minimum_dates,
             "all_currency_nd_dates_explained_as_federal_holidays": not unexplained_all_nd_dates,
-            "all_primary_corrections_preserved": not relevant_notices or len(preserved_primary_corrections) == len(relevant_notices),
+            "all_primary_corrections_preserved": len(preserved_primary_corrections) == len(relevant_notices),
             "no_unresolved_primary_correction_scope": not unresolved_notices,
             "no_unexplained_page_overlaps": not unexplained_overlaps,
             "first_vintage_pages_not_modified_after_release": not unresolved_last_updates,
+            "correction_pages_have_consistent_last_update": not unresolved_correction_page_updates,
         }
-        accepted = all(result["acceptance_checks"].values())
-        result["source_acceptance"] = "ACCEPTED_FOR_TARGET_CONSTRUCTION" if accepted else "NOT_ACCEPTED"
-        result["source_evidence_tier"] = "VERIFIED" if accepted else "PROVISIONAL"
-        result["archive_reconstruction_status"] = "COMPLETED"
-        result["unknown_country_rows"] = unknown_rows
+        result["source_acceptance"] = (
+            "ACCEPTED_FOR_TARGET_CONSTRUCTION"
+            if all(result["acceptance_checks"].values())
+            else "NOT_ACCEPTED"
+        )
+        result["source_evidence_tier"] = (
+            "VERIFIED_FIRST_RELEASE_ARCHIVE"
+            if result["source_acceptance"] == "ACCEPTED_FOR_TARGET_CONSTRUCTION"
+            else "PROVISIONAL_FIRST_RELEASE_ARCHIVE"
+        )
+        result["first_vintage_integrity"] = (
+            "PRESERVED_WITH_SEPARATE_CORRECTION_PAGES"
+            if not unresolved_last_updates and not unresolved_notices and not unexplained_overlaps
+            else "UNRESOLVED"
+        )
+        result["execution_status"] = "COMPLETED"
     except Exception as exc:
         result["execution_status"] = "ERROR"
-        result["source_acceptance"] = "NOT_ACCEPTED"
-        result["source_evidence_tier"] = "UNKNOWN"
-        result["archive_reconstruction_status"] = "ERROR"
-        result["errors"].append(f"{type(exc).__name__}: {exc}")
+        result["errors"].append(str(exc))
     return result
-
 
 def main():
     parser = __import__("argparse").ArgumentParser()
