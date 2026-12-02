@@ -1,4 +1,5 @@
 name: SOFR volume anomaly / EFFR-SOFR basis forecast
+run-name: SOFR volume basis forecast / ${{ inputs.source_sha }}
 
 on:
   workflow_dispatch:
