@@ -22,22 +22,29 @@ Checkpoint at material state transitions and before likely context loss. Warning
 
 Do not use a fixed percentage as a substitute for judgment. If remaining-context indicators are available, use them; otherwise use these warning signs and checkpoint early.
 
+## Keep the always-loaded contract lean
+
+Do not append session transcripts, source-screen histories, tool logs, long command allowlists or conditional execution procedures to the always-loaded README. Store each session in a unique timestamped report; keep README limited to the mission, hard boundaries, active operating rules and concise pointers. Move superseded dated summaries to a historical archive without deleting or rewriting their evidence. Load only the specific archived record required for the current decision.
+
+A README or skill becoming longer is not itself progress. Review whether each section must be present at every wake-up. Move conditional detail to a directly linked reference and prove that the bootstrap still points to it. Do not remove a hard boundary merely to reduce tokens.
+
 ## Checkpoint format
 
 Use a dated file such as `reports/sessions/YYYY-MM-DD/YYYY-MM-DDTHHMMSSZ_checkpoint-<task>.md`.
 
 Include:
+- Checkpoint schema version, unique checkpoint/task IDs and recorded-at UTC timestamp.
 - Objective and acceptance criteria.
-- Task identity and timebox: start, cycle count, implementation deadline, conclusion deadline.
-- Repository state: branch, exact HEAD SHA, working-tree status if available, relevant PRs/issues.
-- Execution state: workflow/run/job IDs, status, exact source SHA and artifact links.
-- Verified facts with primary evidence links.
+- Task identity and timebox: start, cycle count, remaining resource budget, implementation deadline and conclusion deadline.
+- Repository state: branch, exact observed HEAD SHA, working-tree status if available, relevant PRs/issues and concurrent owner/lease.
+- Execution state: workflow/run/job IDs, status, exact source SHA, last completed step and pending/ambiguous side effects.
+- Verified facts with primary evidence links and hashes where appropriate.
 - Failed attempts: exact error class, changed conditions, counterexamples and what they rule out.
 - Decisions and rationale; alternatives rejected.
-- Unknowns and unresolved assumptions.
-- Authorization, scope, data integrity, scientific gates, holdout restrictions and stop conditions.
+- Unknowns and unresolved assumptions, explicitly separated from inferences.
+- Authorization, scope, data integrity, scientific gates, holdout restrictions, risk tier and stop conditions.
 - One safest executable next action, prerequisites and expected postcondition.
-- Recovery/rollback: what can be reverted and what must not be touched.
+- Recovery/rollback: what can be reverted, how to avoid replaying completed actions and what must not be touched.
 
 Keep the checkpoint as short as possible while sufficient for a fresh agent to resume. Put detailed logs and long analysis in separate durable artifacts and link them.
 
@@ -51,6 +58,19 @@ Keep the checkpoint as short as possible while sufficient for a fresh agent to r
 6. Update the checkpoint after material progress; close it with a final disposition.
 
 A checkpoint does not transfer authorization. It cannot extend a timebox, reopen an expired task, authorize a scheduler change or override a newer user instruction.
+
+## Compaction and resume quality check
+
+After writing or updating a checkpoint, verify that it is sufficient for a fresh agent to answer, without the prior transcript:
+
+1. What exact task and bounded scope are active?
+2. Which current SHA, run and artifact are authoritative?
+3. What is complete, what is failed, and what remains unknown?
+4. Which constraints and authorization limits cannot be crossed?
+5. Could resuming repeat an external or repository side effect?
+6. What single next action is safest, and how will its postcondition be verified?
+
+If any answer is missing, retrieve the primary evidence or record the uncertainty; do not fill gaps by inference. Prefer compact evidence pointers and state transitions over transcript summaries. Validate the checkpoint's referenced paths and SHAs after the commit and again on resume.
 
 ## Context emergency
 
