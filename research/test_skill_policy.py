@@ -19,7 +19,7 @@ class SkillPolicyTests(unittest.TestCase):
     def test_skill_requires_independent_evidence_before_promotion(self):
         self.assertIn("Status:** PROVISIONAL", SKILL)
         self.assertIn("two independent successful executions", SKILL)
-        self.assertIn("same incident do not count", SKILL)
+        self.assertIn("within one incident do not count", SKILL.lower())
         self.assertIn("traceable evidence", SKILL)
         self.assertIn("VERIFIED", SKILL)
 
@@ -31,7 +31,7 @@ class SkillPolicyTests(unittest.TestCase):
     def test_failed_replay_requires_review_and_counterexample_capture(self):
         self.assertIn("REVIEW_REQUIRED", SKILL)
         self.assertIn("counterexample", SKILL)
-        self.assertIn("stop blind reuse", SKILL)
+        self.assertIn("stop blind reuse", SKILL.lower())
         self.assertIn("rollback", SKILL)
 
     def test_skill_preserves_authorization_and_research_invariants(self):

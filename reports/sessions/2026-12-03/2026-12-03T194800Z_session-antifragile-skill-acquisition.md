@@ -26,6 +26,10 @@
 - The updated admission-guard workflow is configured to run for both README and skill changes. The resulting GitHub Actions run must be checked after the atomic push; no CI result is claimed in this report before it completes.
 - Structural tests validate the policy text and trigger coverage; they do not prove an operational procedure is empirically repeatable.
 
+## Validation history
+
+The first push-triggered admission-guard run (#47189717355) executed the complete suite and reported 530 tests with 10 expected skips, but failed two new text assertions. The assertions were too literal: the skill already expressed the same independence and failed-replay controls with different capitalization/wording. The tests were corrected to compare the semantic phrases case-insensitively; the policy itself and its evidence threshold were not weakened. The follow-up push-triggered run is the required final validation.
+
 ## Protected scope
 
 All edits are repository-local. No ChatGPT app-level automation, scheduled prompt, schedule, credential, permission or connected service was changed. No research task, hypothesis, timebox, scientific gate, trading permission or capital state was changed.
