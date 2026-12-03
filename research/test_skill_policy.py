@@ -185,6 +185,13 @@ class SkillPolicyTests(unittest.TestCase):
         ):
             self.assertIn(phrase.lower(), CONTEXT.lower())
 
+    def test_admission_guard_uses_current_node24_action_releases(self):
+        self.assertIn("uses: actions/checkout@v7", GUARD_WORKFLOW)
+        self.assertIn("uses: actions/setup-python@v7", GUARD_WORKFLOW)
+        self.assertNotIn("actions/checkout@v4", GUARD_WORKFLOW)
+        self.assertNotIn("actions/setup-python@v5", GUARD_WORKFLOW)
+        self.assertIn("ref: ${{ github.sha }}", GUARD_WORKFLOW)
+
     def test_admission_guard_runs_when_skill_files_change(self):
         self.assertEqual(
             GUARD_WORKFLOW.count("      - 'skills/**'"),
