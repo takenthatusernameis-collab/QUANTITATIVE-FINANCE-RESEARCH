@@ -36,7 +36,7 @@ class SkillPolicyTests(unittest.TestCase):
         self.assertIn("Candidate:", EVALUATION)
         self.assertIn("held-out", EVALUATION.lower())
         self.assertIn("safety or scientific-gate failure blocks promotion", EVALUATION)
-        self.assertIn("no-skill", EVALUATION)
+        self.assertIn("without the proposed guidance", EVALUATION)
         self.assertIn("session report", EVALUATION)
         self.assertNotIn("evaluation-record.template.json", EVALUATION)
 
