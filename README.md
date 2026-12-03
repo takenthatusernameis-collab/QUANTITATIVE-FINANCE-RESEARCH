@@ -51,6 +51,19 @@ Before recurring or failure-prone repository work, inspect the matching reposito
 
 Detailed lifecycle and maintenance protocol: [`skills/continuous-improvement/SKILL.md`](skills/continuous-improvement/SKILL.md). The admission-guard workflow also validates changes under `skills/**`.
 
+### Context-window exhaustion and gradual disclosure
+
+Treat context capacity as a finite operational resource. **Do not wait until truncation or exhaustion.** When the remaining context may no longer safely hold the task's constraints, evidence and next actions, switch to gradual disclosure and durable handoff:
+
+- Keep the wake-up contract and active task state concise. Load only the skill index/description and task-relevant skill first; open linked references, logs, reports and code only when needed.
+- Before context becomes unreliable, write a durable, timestamped session checkpoint in the repository. Include objective, exact branch and commit SHA, task/timebox, completed work, verified facts with evidence links, failed attempts/counterexamples, decisions and rationale, unresolved questions, protected constraints, current owner/locks, and the single safest next action.
+- Separate **verified facts**, **inferences**, **hypotheses** and **unknowns** explicitly. Never compress away a safety boundary, authorization requirement, negative result, source limitation, deadline or holdout restriction.
+- Summarize long histories by preserving decisions, evidence pointers and state transitions—not by copying entire transcripts. Keep detailed evidence in durable files and retrieve relevant sections on demand.
+- On resume or handoff, re-read the latest mainline state and checkpoint, verify the referenced SHAs/runs/files still exist, inspect changes made since the checkpoint, then continue. A checkpoint is a navigation aid, not authority over current repository state.
+- If context is already critically constrained, stop starting new broad work. First secure the checkpoint and commit it if authorized; then perform only a narrow, independently verifiable next step. Do not claim completion based on a partial summary.
+
+Detailed procedure: [`skills/continuous-improvement/references/context-management.md`](skills/continuous-improvement/references/context-management.md).
+
 ## Daily research production — minimum, not ceiling
 
 - Minimum: complete at least one genuinely new hypothesis backtest using relevant real market data every UTC calendar day, and enter its evidence-backed disposition in the repository registry/ranking. A properly executed negative or inconclusive result counts; profitability is not required. A unit test, synthetic smoke test, parameter sweep alone or unexecuted plan does not count.

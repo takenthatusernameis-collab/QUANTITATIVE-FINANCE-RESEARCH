@@ -1,3 +1,8 @@
+---
+name: antifragile-incremental-improvement
+description: Develop, evaluate, maintain and safely reuse repository-local agent skills through evidence-driven iterative improvement. Use for recurring workflows, agent failures, skill authoring, context-window pressure, handoffs or process optimization.
+---
+
 # Antifragile Incremental Improvement
 
 **Status:** PROVISIONAL  
@@ -83,3 +88,50 @@ This meta-skill is PROVISIONAL. The repository previously had no `SKILL.md` file
 ## Change log
 
 - 2026-12-03: Initial evidence-gated acquisition and maintenance contract. Added structural regression coverage and made the admission guard run when repository-local skills change.
+
+## Context-budget management and progressive disclosure
+
+Treat context as a constrained working set, not an archive. Use a layered loading strategy:
+
+1. **Always-loaded contract:** keep only mission, non-negotiable boundaries, active task pointer and compact operating rules in the wake-up prompt.
+2. **Skill discovery:** use concise skill metadata (name, trigger and scope) to select relevant skills; do not load every skill body at every wake-up.
+3. **Task-specific instructions:** load the relevant `SKILL.md` only after a trigger match and prerequisite check.
+4. **On-demand references:** move detailed protocols, long examples, provider specifics and troubleshooting trees into linked reference files. Load only the section required for the current decision.
+5. **Evidence on demand:** keep raw logs, datasets and detailed reports in durable artifacts; store stable links, IDs, hashes and concise conclusions in the checkpoint.
+
+Use progressive disclosure before context pressure becomes critical. Checkpoint after material milestones and whenever the remaining context threatens reliable execution, evidence tracking or constraint retention. Do not rely on a guessed fixed token percentage; use observed context indicators and task complexity. The checkpoint must preserve enough detail for a fresh agent to resume without reconstructing the conversation.
+
+A checkpoint should be concise and structured: objective, success criteria, active task ID/timebox, branch and exact HEAD SHA, current PR/runner state and owner, completed work and verified postconditions with evidence, failed attempts/counterexamples, decisions/rationale, unknowns, protected constraints/authorization/stop conditions, and one safest next action with expected postcondition.
+
+On handoff, validate every critical pointer against current repository state. Never treat stale checkpoints, copied summaries or memory as stronger than the current mainline, explicit user instruction or primary evidence. Full context-management protocol: [`references/context-management.md`](references/context-management.md).
+
+## Evidence-driven skill-development meta-loop
+
+Use an evaluation-first, real-task feedback loop—not intuition, verbosity or the number of edits—as the optimization signal:
+
+1. **Find a demonstrated capability gap.** Use real task traces, user corrections, failed runs, repeated manual explanations and regressions. State the task distribution and failure mode; do not invent a skill because a topic sounds useful.
+2. **Define success before editing.** Create a small representative evaluation set with outcome, process, safety and efficiency checks. Include normal cases, boundary cases, negative cases and adversarial/ambiguous inputs where relevant. Freeze the baseline and record its version.
+3. **Diagnose before adding instructions.** Determine whether the gap is missing knowledge, poor retrieval/triggering, ambiguous instructions, missing tools, bad state management, nondeterminism, a faulty implementation or an invalid task assumption. Fix the correct layer; a longer prompt is not the default solution.
+4. **Make the smallest testable change.** Prefer precise trigger descriptions, concise decision rules, deterministic scripts/tests and linked references over broad prose. Preserve the baseline and isolate the changed factor.
+5. **Evaluate against the same cases.** Compare baseline and candidate on task success, required-step adherence, safety/invariant violations, regressions, retries, tool calls, latency and token/cost use. Combine deterministic checks with rubric-based human review for semantic quality. Do not rely on a single aggregate score.
+6. **Red-team and test transfer.** Check correct activation and non-activation, unfamiliar in-scope inputs, unsafe/out-of-scope requests and overfitting. Keep holdout cases separate from authoring and tuning.
+7. **Promote only supported gains.** Retain the two-independent-successes threshold, traceable evidence and regression coverage. Mark candidates PROVISIONAL until the stated scope is justified; mark VERIFIED only for the scope actually tested. A passing text/structure test alone is not operational proof.
+8. **Observe real deployment.** Record whether agents discover and follow the skill, where they deviate, unnecessary context loaded, repeated file reads, omitted steps and new failure modes. Add representative failures to regression tests without contaminating holdouts.
+9. **Iterate and prune.** Change one material factor at a time where practical. Keep a change only when it improves a constrained objective without unacceptable regression. Remove duplicated, unused, stale or net-negative instructions; version and retain a short change rationale.
+10. **Revalidate after drift.** Re-run relevant evaluations when model, tool, repository, API, permission or workflow assumptions change. Move the skill to REVIEW_REQUIRED on a material counterexample.
+
+### Efficiency frontier, not speed at any cost
+
+Treat skill development as a constrained multi-objective optimization problem. Compare candidate versions on a Pareto frontier across task success/correctness, reliability/repeatability, safety/invariant preservation, context tokens/retrieval overhead, tool calls, latency/compute cost and maintainability/auditability.
+
+A candidate is dominated if another is at least as good on all relevant dimensions and strictly better on one. Prefer non-dominated candidates that meet all hard quality and safety thresholds. Do not trade away correctness, research integrity, privacy or authorization for lower latency, fewer tokens or a higher benchmark score. Report trade-offs rather than hiding them in an arbitrary weighted average. Use comparable baselines and uncertainty where sample sizes permit; do not claim statistical improvement from tiny samples.
+
+Use established practices where they fit: evaluation-driven development, representative and held-out cases, deterministic regression tests, trace inspection, staged rollout, independent review, reproducible experiments, change isolation and post-deployment monitoring. Adapt them to the repository; do not cargo-cult a benchmark or assume a leaderboard proves local reliability. Detailed evaluation protocol: [`references/skill-evaluation.md`](references/skill-evaluation.md).
+
+## Progressive disclosure maintenance rules
+
+- Keep this `SKILL.md` as the concise router and core policy. Put long or conditional procedures in `references/` and link them directly from the relevant section.
+- Keep each reference focused; avoid nested link chains and duplicated copies of the same rule.
+- Keep frontmatter descriptions accurate and discriminative so the right skill is discoverable without loading every skill body.
+- Review context cost as part of skill quality: remove repeated instructions, stale examples and irrelevant detail while preserving critical safeguards.
+- Do not truncate a skill or checkpoint merely to fit a context window. Split it, link it and preserve decision-critical information.

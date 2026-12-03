@@ -44,6 +44,34 @@ class SkillPolicyTests(unittest.TestCase):
         ):
             self.assertIn(required, SKILL)
 
+    def test_context_exhaustion_uses_durable_progressive_disclosure(self):
+        for phrase in (
+            "gradual disclosure",
+            "durable, timestamped session checkpoint",
+            "verified facts",
+            "re-read the latest mainline state",
+            "single safest next action",
+        ):
+            self.assertIn(phrase, README.lower())
+
+    def test_skill_uses_evaluation_driven_improvement(self):
+        for phrase in (
+            "evaluation-first",
+            "representative evaluation set",
+            "holdout cases",
+            "real deployment",
+            "Pareto frontier",
+            "task success",
+            "safety",
+            "token",
+        ):
+            self.assertIn(phrase.lower(), SKILL.lower())
+
+    def test_skill_uses_progressive_disclosure_references(self):
+        self.assertIn("references/context-management.md", SKILL)
+        self.assertIn("references/skill-evaluation.md", SKILL)
+        self.assertIn("name: antifragile-incremental-improvement", SKILL)
+
     def test_admission_guard_runs_when_skill_files_change(self):
         self.assertEqual(
             GUARD_WORKFLOW.count("      - 'skills/**'"),
