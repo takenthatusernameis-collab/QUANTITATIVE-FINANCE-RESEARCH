@@ -1,6 +1,6 @@
 ---
 name: antifragile-incremental-improvement
-description: Develop, evaluate, maintain and safely reuse repository-local agent skills through evidence-driven iterative improvement. Use for recurring workflows, agent failures, skill authoring, context-window pressure, handoffs or process optimization.
+description: Develop, evaluate, secure, maintain and safely reuse repository-local agent skills through evidence-driven iterative improvement. Use for recurring workflows, agent failures, tool side effects, safe recovery, skill authoring, context-window pressure, handoffs or process optimization.
 ---
 
 # Antifragile Incremental Improvement
@@ -88,6 +88,16 @@ This meta-skill is PROVISIONAL. The repository previously had no `SKILL.md` file
 ## Change log
 
 - 2026-12-03: Initial evidence-gated acquisition and maintenance contract. Added structural regression coverage and made the admission guard run when repository-local skills change.
+
+## Agent-operation controls and evaluation records
+
+Load [agent operation controls](references/agent-operations.md) when a task involves writes, concurrent ownership, executable skills, tool side effects, long-running execution or external impact. Apply action-risk and agent-risk assessment, trust-boundary checks, single-writer/CAS discipline, idempotent recovery, bounded budgets, structured traces and proportionate rollout. These are policy requirements, not technical enforcement: fail closed when a required approval or permission boundary cannot actually be enforced.
+
+Use the machine-readable [skill evaluation record template](templates/evaluation-record.template.json) for a material paired evaluation. Preserve the baseline/candidate versions, dataset partition hashes, risk assessment, environment, trial protocol, per-case results, hard gates, routing metrics, costs, trace references and final decision. Do not populate unknown values with assumptions or expose held-out cases to the authoring/tuning agent.
+
+## Change log
+
+- 2026-12-04: Added risk-tiered operating controls, replay-safe recovery and structured evaluation records; moved detailed repository execution mechanics to an on-demand reference.
 
 ## Context-budget management and progressive disclosure
 
