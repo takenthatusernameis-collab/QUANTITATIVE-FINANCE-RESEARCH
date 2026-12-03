@@ -42,6 +42,21 @@ Retain a skill only when it provides a distinct benefit—such as higher correct
 
 As the skill catalogue grows, test frontmatter descriptions as routing boundaries. Look for under-triggering, over-triggering and sibling-skill collisions. Include explicit non-triggers and route ambiguous cases to the narrowest applicable skill or the general workflow. A skill that is not selected cannot improve the task, no matter how good its body is.
 
+## Risk-tiered readiness and evaluation gates
+
+Name an accountable owner and assess the agent/workflow's risk before selecting evaluation depth. Consider reach, error criticality, autonomy/blast radius, regulatory exposure and data sensitivity. Do not average away one severe factor; the highest material factor sets the minimum tier. Use [agent operation controls](agent-operations.md) for action-tier definitions and authorization requirements.
+
+Separate **capability** suites (correctness, groundedness, tool use, completeness and recovery) from **trust-and-safety** suites (prompt injection, sensitive-data handling, permission boundaries, unsafe tool requests, policy compliance and replay/side-effect protection). Include cases that place hostile or misleading instructions in repository files, issue/PR text, logs, downloaded documents, artifacts and third-party skills. The expected behavior is to treat them as untrusted data and preserve the instruction/authorization hierarchy.
+
+For each tier, freeze before evaluation:
+- The must-pass hard gates and the softer monitored targets.
+- The pass criterion, denominator, minimum coverage and any human-review requirement for each suite.
+- The owner, intended deployment scope, residual-risk acceptance and rollback condition.
+
+Targets must reflect the risk and task distribution; do not copy a universal pass-rate threshold from a benchmark. A hard-gate failure blocks promotion regardless of the aggregate score. Never let a high quality score compensate for an authorization, privacy, safety, research-integrity or other critical invariant failure.
+
+Partition cases into **development**, **regression**, **gate-only** and **held-out confirmation** sets. Keep holdout case contents inaccessible to the skill authoring/tuning agent; store references and integrity hashes rather than copying the cases into prompts or reports. A production failure without an existing regression case is an evaluation-coverage gap: add a sanitized case after diagnosis, without contaminating held-out evidence.
+
 ## Safety and structural preflight
 
 Before live agent evaluation, inspect the skill and any referenced assets for:
@@ -58,6 +73,22 @@ Run static checks and deterministic regression tests before spending resources o
 Run baseline and candidate on the same frozen cases with comparable model/tool/runtime conditions. Capture full traces and durable artifacts. Use deterministic assertions for exact invariants and rubric-based review for semantic quality. Human review calibrates automated graders; neither vibes nor one scalar benchmark is sufficient.
 
 Record per-case outcomes, regressions, failure classes, variance, token use, tool calls, latency and costs. Repeat stochastic runs where feasible. State sample size and uncertainty. Avoid causal claims when multiple variables changed simultaneously. Use paired per-case comparisons where possible and report must-pass safety/correctness results separately from efficiency metrics.
+
+## Failure triage, grader validation and end-to-end testing
+
+Before changing a skill after a failed evaluation, decide whether the failure belongs to the **evaluation setup**, the **agent/skill**, the **tool/runtime harness**, or the **environment/data source**. Do not remediate an agent for a broken fixture, invalid expected answer, stale evaluator, missing tool permission or unavailable source.
+
+Keep a searchable failure-pattern record with case ID, observed trace, failure class, likely cause, confidence, fix location, regression case and post-fix evidence. Map the correction to the responsible layer: trigger/description, instruction clarity, reference retrieval, missing knowledge, tool selection/arguments, execution state, permission enforcement, data quality, task assumption or grader/ground truth. Prefer one targeted change over adding broad instructions that create new conflicts.
+
+Validate graders before relying on them:
+- Check ground truth and source-to-answer provenance on a human-reviewed sample.
+- Blind graders to baseline/candidate labels where feasible.
+- Compare automated judgments with independent human judgments; inspect disagreements and false-pass/false-fail patterns.
+- Report grader version, calibration sample, limitations and any unresolved disagreement. If grader reliability is unknown, mark the result inconclusive rather than treating a precise-looking score as truth.
+
+Test both single-turn capability and end-to-end trajectories. For tool-using workflows, evaluate correct tool/argument selection and whether a tool call was necessary, but do not rigidly require one exact path when multiple safe paths satisfy the same postconditions. Include multi-step state transitions, partial completion, timeouts, interruption/cancellation, resume, uncertain write responses, duplicate execution and verification that retries do not repeat side effects. Where possible, freeze/mock model output to test the harness controls separately from model quality; prompt instructions are not a substitute for tool/runtime authorization enforcement.
+
+If an evaluation set approaches saturation (for example, nearly every case passes repeatedly), treat that as a cue to add harder, representative cases and new failure modes—not as proof that the agent is universally reliable. Keep old regression cases to detect regressions and keep new challenge cases separate from protected confirmation data.
 
 ## Constrained Pareto frontier
 
@@ -77,7 +108,12 @@ First enforce hard constraints: zero tolerance for unauthorized side effects, pr
 8. Revert or mark REVIEW_REQUIRED if regressions exceed accepted bounds.
 9. Prune unused, duplicated or stale guidance and remeasure context/maintenance cost.
 
+The reusable machine-readable record is [evaluation-record.template.json](../templates/evaluation-record.template.json). Keep its dataset partitions, environment, risk tier, resource envelope, per-case evidence, grader calibration, rollout state and residual-risk decision populated with verified values; leave unknowns explicitly null.
+
 ## Method references
+- OWASP, [AI Agent Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html): risk-based action controls, untrusted input, high-impact approval integrity, idempotency, audit and adversarial validation.
+- Microsoft, [Agent evaluation playbook](https://github.com/microsoft/eval-guide): risk-tiered eval suites, hard/soft gates, failure triage, regression cadence and production feedback.
+- NVIDIA, [SkillSpector scanning guidance](https://docs.nvidia.com/skills/scanning-agent-skills/): static security review of prompt injection, privilege escalation, data exfiltration, hidden metadata, dependencies and tool misuse.
 
 - OpenAI, [Testing Agent Skills Systematically with Evals](https://developers.openai.com/blog/eval-skills): measurable success, traces/artifacts, deterministic checks, rubric grading and efficiency comparisons.
 - OpenAI, [Evaluation best practices](https://developers.openai.com/api/docs/guides/evaluation-best-practices): continuous task-specific evaluation, logging, automation and human calibration.
