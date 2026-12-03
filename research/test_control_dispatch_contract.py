@@ -268,13 +268,20 @@ class ControlDispatchContractTests(unittest.TestCase):
         self.assertIn("H.8 bank Treasury holdings source screen closed", readme)
 
 
+    def test_ecb_bls_eurostat_retry_is_limited_to_one_completed_failure(self):
+        self.assertIn('if [ "$run_count" -ge 2 ]', self.text)
+        self.assertIn('if [ "$run_count" -eq 1 ]', self.text)
+        self.assertIn('prior_status" != "completed"', self.text)
+        self.assertIn('prior_conclusion" != "failure"', self.text)
+        self.assertIn("The two-attempt ECB BLS / Eurostat Cycle 2 limit is exhausted", self.text)
+
     def test_ecb_bls_eurostat_command_is_one_shot_exact_sha_and_documented(self):
         command = "/qfr-preflight-ecb-bls-eurostat-source"
         workflow_id = "ecb-bls-eurostat-source-preflight.yml"
         self.assertIn(f"github.event.comment.body == '{command}'", self.text)
         self.assertIn(f"{command})", self.text)
         self.assertIn(f'workflow_id="{workflow_id}"', self.text)
-        self.assertIn("one-shot ECB BLS / Eurostat Cycle 2 source screen", self.text)
+        self.assertIn("Allowing the single corrective rerun after the prior completed execution failure.", self.text)
         branch = workflow_branch(self.text, workflow_id)
         self.assertIn("source_comment_id:$comment_id", branch)
         self.assertIn("source_control_pr:$control_pr", branch)

@@ -189,9 +189,19 @@ jobs:
 
           if [ "$workflow_id" = "ecb-bls-eurostat-source-preflight.yml" ]; then
             existing_runs="$(curl --fail-with-body --silent --show-error --header "Accept: application/vnd.github+json" --header "Authorization: Bearer $GH_TOKEN" --header "X-GitHub-Api-Version: 2022-11-28" "https://api.github.com/repos/$REPOSITORY/actions/workflows/$workflow_id/runs?event=workflow_dispatch&per_page=100")"
-            if printf '%s' "$existing_runs" | jq -e '(.workflow_runs // []) | length > 0' >/dev/null; then
-              echo "The one-shot ECB BLS / Eurostat Cycle 2 source screen has already been dispatched; suppressing duplicate work."
+            run_count="$(printf '%s' "$existing_runs" | jq '(.workflow_runs // []) | length')"
+            if [ "$run_count" -ge 2 ]; then
+              echo "The two-attempt ECB BLS / Eurostat Cycle 2 limit is exhausted; suppressing further dispatch."
               exit 0
+            fi
+            if [ "$run_count" -eq 1 ]; then
+              prior_status="$(printf '%s' "$existing_runs" | jq -r '.workflow_runs[0].status // ""')"
+              prior_conclusion="$(printf '%s' "$existing_runs" | jq -r '.workflow_runs[0].conclusion // ""')"
+              if [ "$prior_status" != "completed" ] || [ "$prior_conclusion" != "failure" ]; then
+                echo "A corrective retry is permitted only after one completed execution failure; suppressing duplicate work."
+                exit 0
+              fi
+              echo "Allowing the single corrective rerun after the prior completed execution failure."
             fi
           fi
 

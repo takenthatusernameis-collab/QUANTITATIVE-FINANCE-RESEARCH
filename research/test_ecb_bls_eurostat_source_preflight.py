@@ -3,7 +3,7 @@ from datetime import date
 
 from research.ecb_bls_eurostat_source_preflight import (
     SCREEN_ID, execution_exit_code, parse_ecb_bls_csv, parse_eurostat_daily_tsv,
-    parse_release_index, run_preflight, validate_provenance,
+    parse_release_index, run_preflight, validate_provenance, _build_ecb_url,
 )
 
 SHA = "a" * 40
@@ -34,6 +34,15 @@ def eurostat_body():
 
 
 class ECBEurostatSourcePreflightTests(unittest.TestCase):
+    def test_ecb_rest_series_key_uses_empty_dimension_for_wildcard(self):
+        fnet_url = _build_ecb_url("FNET", "2026-Q4")
+        bfnet_url = _build_ecb_url("BFNET", "2026-Q4")
+        self.assertIn("/BLS/BLS.Q..ALL.O.E.Z.B3.ST.S.FNET?", fnet_url)
+        self.assertIn("/BLS/BLS.Q..ALL.O.E.Z.B3.ST.S.BFNET?", bfnet_url)
+        self.assertNotIn("BLS.Q.*.", fnet_url)
+        self.assertIn("startPeriod=2003-Q1", fnet_url)
+        self.assertIn("endPeriod=2026-Q4", fnet_url)
+
     def test_provenance_is_fail_closed(self):
         validate_provenance(SHA, "123", "456", "15", OWNER)
         with self.assertRaisesRegex(ValueError, "control PR"):
@@ -99,9 +108,9 @@ class ECBEurostatSourcePreflightTests(unittest.TestCase):
 
     def test_completed_but_unaccepted_screen_is_not_an_execution_failure(self):
         def fake_fetch(url):
-            if "BLS.Q.*.ALL.O.E.Z.B3.ST.S.FNET" in url:
+            if "BLS.Q..ALL.O.E.Z.B3.ST.S.FNET" in url:
                 body = ecb_body("FNET")
-            elif "BLS.Q.*.ALL.O.E.Z.B3.ST.S.BFNET" in url:
+            elif "BLS.Q..ALL.O.E.Z.B3.ST.S.BFNET" in url:
                 body = ecb_body("BFNET")
             elif "irt_lt_mcby_d" in url:
                 body = eurostat_body()
