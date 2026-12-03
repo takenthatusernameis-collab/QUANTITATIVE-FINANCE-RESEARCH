@@ -23,7 +23,8 @@
 
 - Repository contents and current main head were re-read before the change.
 - The new deterministic test file is included automatically by the existing `python -m unittest discover -s research -p 'test_*.py' -v` command.
-- The updated admission-guard workflow is configured to run for both README and skill changes. The resulting GitHub Actions run must be checked after the atomic push; no CI result is claimed in this report before it completes.
+- Initial push-triggered run [#47189717355](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/47189717355) exposed two overly literal test assertions; no underlying policy or workflow failure was indicated. The assertions were corrected to compare the equivalent policy wording case-insensitively without relaxing the evidence threshold.
+- Follow-up exact-SHA run [#47189878112](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/47189878112), for commit `ddf3e8503b25d0abbc2e9f6e029efc6aff05f945`, completed successfully: `RESEARCH_ADMISSION_GUARD=PASS`; **530 tests ran, 10 expected skips, zero failures**.
 - Structural tests validate the policy text and trigger coverage; they do not prove an operational procedure is empirically repeatable.
 
 ## Validation history
