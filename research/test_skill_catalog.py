@@ -116,6 +116,9 @@ class SkillCatalogTests(unittest.TestCase):
             SKILLS_ROOT / "continuous-improvement" / "references" / "skill-evaluation.md",
             SKILLS_ROOT / "continuous-improvement" / "references" / "agent-operations.md",
         )
+        archive_text = (ROOT / "reports" / "archive" / "README-research-history-2026-12-03.md").read_text(encoding="utf-8")
+        self.assertIn("ofr-ecb-usd-fx-source-preflight/46815313608/preflight.json", archive_text)
+        self.assertIn("ofr-ecb-usd-fx-source-preflight/46815553738/preflight.json", archive_text)
         for document in documents:
             self.assertTrue(document.is_file(), f"Missing progressive-disclosure document: {document}")
             content = document.read_text(encoding="utf-8")
