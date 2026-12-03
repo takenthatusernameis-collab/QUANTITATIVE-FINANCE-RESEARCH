@@ -120,7 +120,7 @@ class SkillPolicyTests(unittest.TestCase):
         self.assertIn("README-research-history-2026-12-03.md", README)
         self.assertNotRegex(README, r"(?m)^## 2026-")
         self.assertTrue(HISTORY_ARCHIVE.is_file())
-        self.assertIn("copied verbatim", HISTORY_ARCHIVE.read_text(encoding="utf-8"))
+        self.assertIn("relative links were rebased", HISTORY_ARCHIVE.read_text(encoding="utf-8"))
 
     def test_repository_execution_reference_preserves_exact_sha_and_least_privilege(self):
         for phrase in ("exact triggering commit", "least-privilege", "expected SHA", "fixed target", "verify"):
