@@ -106,6 +106,25 @@ class SkillCatalogTests(unittest.TestCase):
                     f"Prefer one-level references; found nested resource {path} -> {target}",
                 )
 
+    def test_progressive_disclosure_and_archive_local_links_resolve(self):
+        documents = (
+            ROOT / "README.md",
+            ROOT / "reports" / "archive" / "README-research-history-2026-12-03.md",
+            SKILLS_ROOT / "continuous-improvement" / "references" / "repository-execution.md",
+            SKILLS_ROOT / "continuous-improvement" / "SKILL.md",
+            SKILLS_ROOT / "continuous-improvement" / "references" / "context-management.md",
+            SKILLS_ROOT / "continuous-improvement" / "references" / "skill-evaluation.md",
+            SKILLS_ROOT / "continuous-improvement" / "references" / "agent-operations.md",
+        )
+        for document in documents:
+            self.assertTrue(document.is_file(), f"Missing progressive-disclosure document: {document}")
+            content = document.read_text(encoding="utf-8")
+            for target in markdown_local_targets(document, content):
+                self.assertTrue(
+                    target.resolve().is_file(),
+                    f"Broken local Markdown link: {document} -> {target}",
+                )
+
     def test_skill_bundle_contains_no_hidden_or_bidirectional_controls(self):
         for path in self.bundle_files:
             text = path.read_text(encoding="utf-8")
