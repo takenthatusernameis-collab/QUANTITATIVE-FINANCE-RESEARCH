@@ -6,11 +6,13 @@ on:
     paths:
       - 'research/**'
       - 'README.md'
+      - 'skills/**'
       - '.github/workflows/**'
   pull_request:
     paths:
       - 'research/**'
       - 'README.md'
+      - 'skills/**'
       - '.github/workflows/**'
 
 permissions: {}

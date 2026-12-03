@@ -1,0 +1,85 @@
+# Antifragile Incremental Improvement
+
+**Status:** PROVISIONAL  
+**Created:** 2026-12-03  
+**Scope:** Repository-local research, engineering, validation and operations procedures only  
+**Validation note:** The structural policy tests validate this skill's contract. They do not, by themselves, establish that any particular operational procedure has been independently repeated successfully.
+
+## Purpose
+
+Convert repeatedly successful repository work into compact, auditable skills so the research factory becomes more reliable and easier to recover—not merely larger or more automated. Learn from both success and failure, while preserving scientific, security, authorization and reproducibility constraints.
+
+This file defines the acquisition and maintenance method. It does not claim that a domain-specific workflow has already earned VERIFIED status.
+
+## Promotion threshold and lifecycle
+
+A successful execution means the intended operation completed **and** its stated postconditions were independently checked. A green process exit without checking the actual outcome is not sufficient.
+
+| State | Entry condition | Required treatment |
+|---|---|---|
+| OBSERVED | One successful execution or one useful failure diagnosis | Keep the lesson in its timestamped session report. Do not create a reusable operational skill yet. |
+| PROVISIONAL | At least **two independent successful executions** on separate tasks or independently triggered runs, with distinct traceable evidence | Create or update one candidate skill. State its scope, prerequisites, evidence and unresolved assumptions. |
+| VERIFIED | The two independent successes are documented; deterministic regression coverage protects the important postconditions and invariants; validation passes for the declared scope | Reuse after checking current preconditions. Continue validating on each use. |
+| REVIEW_REQUIRED | A replay fails, a key assumption changes, a dependency/API/workflow drifts, or a counterexample invalidates part of the procedure | Stop blind reuse. Record the counterexample, diagnose, patch minimally and revalidate before restoring VERIFIED. |
+| DEPRECATED | Replaced, unsafe, obsolete or no longer useful | Retain a brief reason and replacement pointer where helpful. Do not silently leave obsolete instructions looking current. |
+
+**Independence rule:** two retries, reruns or variants within one incident do not count as two independent successes. Prefer separate tasks, dates or independently triggered runs with materially distinct inputs or conditions. Cite commit SHAs, run IDs, test results and durable output paths where available.
+
+**No premature promotion:** a single-use workaround, transient outage response, unverified hypothesis, one-off command or merely plausible technique is not a reusable skill. Preserve it as a lesson, not as institutional procedure. A PROVISIONAL candidate is guidance to validate carefully, never authority to bypass a gate.
+
+## Required structure for every operational skill
+
+When a procedure meets the promotion threshold, its `SKILL.md` must state:
+
+1. **Purpose and scope:** the recurring problem it solves, intended environment and explicit non-goals.
+2. **Triggers and non-triggers:** when to use it and when not to use it.
+3. **Prerequisites and inputs:** permissions, repository state, dependencies, expected configuration and required evidence. Never include secret values.
+4. **Procedure:** minimal ordered steps, decision points, checkpoints and idempotency expectations.
+5. **Success criteria:** observable postconditions, not just commands or workflow exit codes.
+6. **Validation:** deterministic tests, regression fixtures, exact commit/run provenance and any independent confirmation required.
+7. **Failure modes:** known symptoms, diagnostic distinctions, bounded retries and conditions that must stop execution.
+8. **Recovery and rollback:** safe recovery path, how to preserve evidence, and how to revert only the skill's own changes without overwriting concurrent work.
+9. **Evidence and maintenance:** references to independent successful executions, last-validated context and a concise change log.
+
+Keep skills small and self-contained. Link to authoritative repository files rather than copying long specifications. Update an existing matching skill when the knowledge is the same; create a new file only for a genuinely distinct, reusable capability.
+
+## Antifragile improvement loop
+
+Use the following loop for recurring work and whenever a workflow fails:
+
+1. **Reconcile:** inspect the current branch/head, working state, related runs, open work, and the current source/API documentation. Check for concurrent owners and already-verified outputs.
+2. **Preflight:** verify the skill's trigger and prerequisites. Identify assumptions that may have drifted. A matching skill is not permission to skip this step.
+3. **Execute narrowly:** preserve the known-good baseline and make the smallest change that can test the diagnosis. Prefer idempotent operations, exact-SHA provenance and bounded retries with a changed condition.
+4. **Observe honestly:** compare actual postconditions with expected postconditions. Separate success, transient failure, deterministic failure, incomplete execution and source/data rejection. Preserve useful negative evidence.
+5. **Repair from cause:** when a step fails, stop repeating it unchanged. Find the failure class and root cause; change one material factor at a time where practical. Do not weaken scientific or security gates to make the workflow green.
+6. **Regression-test:** add a deterministic test or fixture for the discovered failure and the previously working behavior. Run the relevant existing tests as well as the new test.
+7. **Verify scope:** validate the exact commit and target run where external execution is involved. Review the diff, outputs and side effects; confirm unrelated work and protected state were not changed.
+8. **Learn selectively:** update a skill only when new evidence materially changes its procedure, boundary, expected result or recovery. Add the new evidence and counterexample. Do not rewrite the skill after every routine success.
+9. **Recover safely:** if the proposed change regresses behavior, stop promotion and revert only the change made by this work, using current-head checks. Preserve other agents' changes and all diagnostic evidence.
+
+## Incremental maintenance rules
+
+- Prefer one small, reversible improvement over a broad rewrite. Keep the patch proportional to the demonstrated failure.
+- Preserve the prior known-good path until the replacement passes the relevant tests and postcondition checks.
+- Change a skill's status immediately when a replay falsifies it; do not keep applying a broken instruction while investigating.
+- Distinguish confirmed root causes from hypotheses. Label unresolved diagnosis as PROVISIONAL or UNKNOWN.
+- Keep unsuccessful attempts and boundary conditions searchable. Do not turn a single successful workaround into a universal fix.
+- If claiming that a skill reduced time, errors or manual steps, record the measured baseline, denominator and comparable post-change result. Otherwise describe the benefit as expected, not proven.
+- Recheck skills when their dependencies, endpoints, permissions, workflow contracts or repository architecture change. Retire obsolete steps rather than accumulating contradictory instructions.
+- Reuse is conditional: current repository state, current official documentation, tests, explicit user authorization and this repository's operating contract outrank any skill.
+
+## Hard boundaries
+
+- This skill is limited to repository-local changes. It does not authorize changing ChatGPT app-level scheduled automations, prompts, schedules, credentials, permissions or connected services.
+- Never store credentials, tokens, cookies, private user data or secrets in a skill, test fixture, report or example.
+- Skills cannot authorize external access, merges, paid data, live trading, capital deployment, holdout inspection or any action requiring separate authorization.
+- Do not weaken preregistration, difficulty-adjusted timeboxes, source acceptance, exact-SHA provenance, test gates, independent validation, data integrity or holdout protection.
+- Do not count documentation, automation, commits or passing unit tests as new empirical research. The research KPI and hypothesis admission rules remain unchanged.
+
+## Current maturity
+
+This meta-skill is PROVISIONAL. The repository previously had no `SKILL.md` files, and this policy change does not invent a history of repeated successes. No operational procedure should be marked VERIFIED until its own independent execution evidence and regression checks satisfy the threshold above.
+
+## Change log
+
+- 2026-12-03: Initial evidence-gated acquisition and maintenance contract. Added structural regression coverage and made the admission guard run when repository-local skills change.

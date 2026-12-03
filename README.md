@@ -38,6 +38,19 @@ flowchart TD
 3. Select the highest-value executable research action, favoring novelty, potential information gain, feasible evidence and research impact over convenience. Resume old work only if it remains justified and within its timebox; otherwise close, park or replace it explicitly.
 4. Do the useful work in this session. Do not stop at a plan or status report when a safe, executable next step exists. If blocked, diagnose and pursue materially different alternatives rather than waiting or repeating the same failed route.
 
+### Antifragile incremental skill acquisition
+
+Before recurring or failure-prone repository work, inspect the matching repository-local `skills/*/SKILL.md` and apply a skill only after checking its trigger, prerequisites and assumptions against the current repository state. Skills are fallible implementation aids; current source code, current official documentation, this wake-up contract and explicit authorization take precedence.
+
+- Do not turn a single success, an isolated workaround or a sequence of retries in one incident into a reusable skill. Record one-off lessons in the timestamped session report.
+- Create a skill candidate only after **at least two independent successful executions** on separate tasks or independently triggered runs. A success must satisfy its expected postconditions and be supported by traceable commit/run/test evidence; repeated attempts in one incident do not count as independent evidence.
+- Keep candidates `PROVISIONAL` until their preconditions, expected outcomes and key safety invariants have deterministic regression coverage and the evidence is documented. Mark a skill `VERIFIED` only when the evidence and tests support the exact stated scope.
+- Include triggers and non-triggers, prerequisites, bounded steps, expected postconditions, validation, known failure modes, recovery/rollback and evidence references. Prefer extending one relevant skill over creating duplicates.
+- On a failed replay or changed dependency, stop blind reuse, record the counterexample, mark the skill `REVIEW_REQUIRED`, diagnose the cause and make the smallest tested correction. Preserve the prior working procedure and regression cases; do not erase negative evidence.
+- Recheck skill assumptions on every use. Update a skill only when the change materially improves reliability, reproducibility, safety, coverage or measured effort. Never store secrets or let a skill bypass authorization, research admission, timeboxes, data integrity, holdout protection or other hard boundaries.
+
+Detailed lifecycle and maintenance protocol: [`skills/continuous-improvement/SKILL.md`](skills/continuous-improvement/SKILL.md). The admission-guard workflow also validates changes under `skills/**`.
+
 ## Daily research production — minimum, not ceiling
 
 - Minimum: complete at least one genuinely new hypothesis backtest using relevant real market data every UTC calendar day, and enter its evidence-backed disposition in the repository registry/ranking. A properly executed negative or inconclusive result counts; profitability is not required. A unit test, synthetic smoke test, parameter sweep alone or unexecuted plan does not count.
@@ -697,3 +710,16 @@ The repository-only execution-path repair is on main. The fixed owner-only comma
 The two-target-run cap is exhausted. No third run is permitted under the current task. Source acceptance remains NOT_ACCEPTED / execution unresolved; the candidate remains IDEA — NOT ADMITTED; no model/backtest was run. A new live attempt requires a materially revised, separately timeboxed task and explicit review of the ECB dataflow metadata/reference/version. See the [timestamped execution report](reports/sessions/2026-12-03/2026-12-03T191800Z_session-ecb-bls-eurostat-runner-intervention.md).
 
 The ChatGPT app-level scheduled automation, its schedule and its wake-up prompt remain unchanged. PR #15 remains open and in draft.
+
+
+## 2026-12-03 — antifragile incremental skill acquisition
+
+The canonical wake-up contract now contains an evidence-gated skill-acquisition rule and links to the repository-local [continuous-improvement skill](skills/continuous-improvement/SKILL.md). The process requires at least two independent, postcondition-verified successes before a reusable skill candidate is created; one-off fixes remain session lessons. Skills stay PROVISIONAL until deterministic regression coverage and traceable evidence support their stated scope. A failed replay forces REVIEW_REQUIRED, counterexample capture and diagnosis rather than blind repetition.
+
+The admission-guard workflow now triggers on `skills/**` changes for both push and pull requests. A deterministic unit-test file checks the contract-to-skill link, evidence threshold, lifecycle, regression/recovery requirements, protected boundaries and workflow trigger coverage.
+
+No existing repository operation was promoted as VERIFIED in this change: the current tree had no skill files, and it would be premature to label an operational technique reusable without the required independent evidence. The new meta-skill is explicitly PROVISIONAL; structural CI tests validate its policy contract but do not claim empirical proof of every procedure.
+
+All changes are repository-local. The ChatGPT app-level automation, scheduled prompt and schedule were not modified.
+
+See [this session report](reports/sessions/2026-12-03/2026-12-03T194800Z_session-antifragile-skill-acquisition.md).
