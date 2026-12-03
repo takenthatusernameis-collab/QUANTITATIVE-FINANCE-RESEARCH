@@ -37,7 +37,8 @@ jobs:
         github.event.comment.body == '/qfr-reconstruct-fed-h10-fx-target-panel-archive' ||
         github.event.comment.body == '/qfr-preflight-eia-ngs-regional-storage-source' ||
         github.event.comment.body == '/qfr-preflight-nyfed-sofr-volume-basis-source' ||
-        github.event.comment.body == '/qfr-preflight-finra-short-volume-source'
+        github.event.comment.body == '/qfr-preflight-finra-short-volume-source' ||
+        github.event.comment.body == '/qfr-preflight-ecb-bls-eurostat-source'
       )
     runs-on: ubuntu-22.04
     timeout-minutes: 5
@@ -122,6 +123,10 @@ jobs:
               workflow_id="finra-short-volume-source-preflight.yml"
               ;;
 
+            /qfr-preflight-ecb-bls-eurostat-source)
+              workflow_id="ecb-bls-eurostat-source-preflight.yml"
+              ;;
+
             *)
               echo "Rejected: command is not allowlisted."
               exit 1
@@ -182,6 +187,14 @@ jobs:
             fi
           fi
 
+          if [ "$workflow_id" = "ecb-bls-eurostat-source-preflight.yml" ]; then
+            existing_runs="$(curl --fail-with-body --silent --show-error --header "Accept: application/vnd.github+json" --header "Authorization: Bearer $GH_TOKEN" --header "X-GitHub-Api-Version: 2022-11-28" "https://api.github.com/repos/$REPOSITORY/actions/workflows/$workflow_id/runs?event=workflow_dispatch&per_page=100")"
+            if printf '%s' "$existing_runs" | jq -e '(.workflow_runs // []) | length > 0' >/dev/null; then
+              echo "The one-shot ECB BLS / Eurostat Cycle 2 source screen has already been dispatched; suppressing duplicate work."
+              exit 0
+            fi
+          fi
+
 
 
 
@@ -198,6 +211,8 @@ jobs:
           elif [ "$workflow_id" = "nyfed-sofr-volume-basis-source-preflight.yml" ]; then
             payload="$(jq -cn --arg comment_id "$COMMENT_ID" --arg control_pr "$CONTROL_PR" --arg actor "$COMMENT_AUTHOR" --arg source_sha "$SOURCE_SHA" '{ref:"main",inputs:{source_comment_id:$comment_id,source_control_pr:$control_pr,source_actor:$actor,source_sha:$source_sha}}')"
           elif [ "$workflow_id" = "finra-short-volume-source-preflight.yml" ]; then
+            payload="$(jq -cn --arg comment_id "$COMMENT_ID" --arg control_pr "$CONTROL_PR" --arg actor "$COMMENT_AUTHOR" --arg source_sha "$SOURCE_SHA" '{ref:"main",inputs:{source_comment_id:$comment_id,source_control_pr:$control_pr,source_actor:$actor,source_sha:$source_sha}}')"
+          elif [ "$workflow_id" = "ecb-bls-eurostat-source-preflight.yml" ]; then
             payload="$(jq -cn --arg comment_id "$COMMENT_ID" --arg control_pr "$CONTROL_PR" --arg actor "$COMMENT_AUTHOR" --arg source_sha "$SOURCE_SHA" '{ref:"main",inputs:{source_comment_id:$comment_id,source_control_pr:$control_pr,source_actor:$actor,source_sha:$source_sha}}')"
           elif [ "$workflow_id" = "h41-reserve-source-preflight.yml" ]; then
             payload="$(jq -cn --arg comment_id "$COMMENT_ID" --arg control_pr "$CONTROL_PR" --arg actor "$COMMENT_AUTHOR" --arg source_sha "$SOURCE_SHA" --argjson full_history "$full_history" '{ref:"main",inputs:{source_comment_id:$comment_id,source_control_pr:$control_pr,source_actor:$actor,source_sha:$source_sha,full_history:$full_history}}')"

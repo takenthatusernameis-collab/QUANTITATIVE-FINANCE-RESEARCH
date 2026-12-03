@@ -56,7 +56,7 @@ Select only candidate 1 (ECB BLS country-level credit-standard dispersion) for C
 - Preserve hashes, counts, schema, release dates and explicit gaps in a metadata-only manifest.
 - Do not download or retain more raw material than necessary; respect source terms.
 - Distinguish execution errors from completed-but-not-accepted source evidence.
-- If no fixed allowlisted runner path is available, implement only the minimal secure fixed workflow/bridge integration needed, with admission-guard tests; never use arbitrary comment text, URLs or shell commands.
+- The fixed repository route is now available: issue the exact owner-authored full-body command /qfr-preflight-ecb-bls-eurostat-source on draft PR #15. It dispatches only the fixed workflow on the exact triggering main SHA; no arbitrary comment text, URL or shell command is accepted. The one-shot bridge guard prevents a second Cycle 2 dispatch.
 - At expiry, close INCONCLUSIVE/INFEASIBLE if a hard gate remains unresolved. No automatic extension, no source-route repetition and no model/backtest without a separate preregistration.
 
 ## Hard rules

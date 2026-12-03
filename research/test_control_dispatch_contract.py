@@ -268,5 +268,29 @@ class ControlDispatchContractTests(unittest.TestCase):
         self.assertIn("H.8 bank Treasury holdings source screen closed", readme)
 
 
+    def test_ecb_bls_eurostat_command_is_one_shot_exact_sha_and_documented(self):
+        command = "/qfr-preflight-ecb-bls-eurostat-source"
+        workflow_id = "ecb-bls-eurostat-source-preflight.yml"
+        self.assertIn(f"github.event.comment.body == '{command}'", self.text)
+        self.assertIn(f"{command})", self.text)
+        self.assertIn(f'workflow_id="{workflow_id}"', self.text)
+        self.assertIn("one-shot ECB BLS / Eurostat Cycle 2 source screen", self.text)
+        branch = workflow_branch(self.text, workflow_id)
+        self.assertIn("source_comment_id:$comment_id", branch)
+        self.assertIn("source_control_pr:$control_pr", branch)
+        self.assertIn("source_actor:$actor", branch)
+        self.assertIn("source_sha:$source_sha", branch)
+        workflow = (ROOT / ".github" / "workflows" / workflow_id).read_text(encoding="utf-8")
+        self.assertIn("run-name: ECB BLS / Eurostat source preflight / " + "$" + "{{ inputs.source_sha }}", workflow)
+        self.assertEqual(workflow.count("ref: " + "$" + "{{ inputs.source_sha }}"), 2)
+        self.assertIn('test "$SOURCE_SHA" = "$GITHUB_SHA"', workflow)
+        self.assertIn('test "$(git rev-parse HEAD)" = "$SOURCE_SHA"', workflow)
+        self.assertIn("contents: read", workflow)
+        self.assertNotIn("push:", workflow)
+        self.assertNotIn("schedule:", workflow)
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("| " + chr(96) + command + chr(96) + " |", readme)
+
+
 if __name__ == "__main__":
     unittest.main()
