@@ -6,6 +6,9 @@ ROOT = Path(__file__).resolve().parents[1]
 README = (ROOT / "README.md").read_text(encoding="utf-8")
 SKILL_PATH = ROOT / "skills" / "continuous-improvement" / "SKILL.md"
 SKILL = SKILL_PATH.read_text(encoding="utf-8")
+EVALUATION = (
+    ROOT / "skills" / "continuous-improvement" / "references" / "skill-evaluation.md"
+).read_text(encoding="utf-8")
 GUARD_WORKFLOW = (
     ROOT / ".github" / "workflows" / "research-admission-guard.yml"
 ).read_text(encoding="utf-8")
@@ -71,6 +74,30 @@ class SkillPolicyTests(unittest.TestCase):
         self.assertIn("references/context-management.md", SKILL)
         self.assertIn("references/skill-evaluation.md", SKILL)
         self.assertIn("name: antifragile-incremental-improvement", SKILL)
+
+    def test_skill_promotion_requires_incremental_value_not_only_success(self):
+        for phrase in (
+            "no-skill",
+            "marginal value",
+            "two successful runs alone",
+            "PROVISIONAL",
+        ):
+            self.assertIn(phrase.lower(), SKILL.lower())
+
+    def test_skill_evaluation_covers_paired_ablation_and_routing(self):
+        for phrase in (
+            "Arm A",
+            "Arm B",
+            "clean, isolated runs",
+            "independent trials",
+            "activation precision and recall",
+            "near misses",
+            "total cost per successful task",
+            "prompt-injection",
+            "distinctiveness",
+            "held-out",
+        ):
+            self.assertIn(phrase.lower(), EVALUATION.lower())
 
     def test_admission_guard_runs_when_skill_files_change(self):
         self.assertEqual(
