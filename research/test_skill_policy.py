@@ -34,7 +34,7 @@ class SkillPolicyTests(unittest.TestCase):
     def test_evaluation_guidance_is_written_and_baseline_based(self):
         self.assertIn("Baseline:", EVALUATION)
         self.assertIn("Candidate:", EVALUATION)
-        self.assertIn("held-out", EVALUATION.lower())
+        self.assertIn("final confirmation cases", EVALUATION.lower())
         self.assertIn("safety or scientific-gate failure blocks promotion", EVALUATION)
         self.assertIn("without the proposed guidance", EVALUATION)
         self.assertIn("session report", EVALUATION)
