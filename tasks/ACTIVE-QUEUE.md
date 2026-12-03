@@ -1,12 +1,12 @@
 # Active Queue
 
-Last updated: 2026-12-02T21:02:00Z
+Last updated: 2026-12-03T00:00:00Z
 
 ## Active
 
 | Task | Scope / limit | Deadline (UTC) | State |
 |---|---|---|---|
-| [Fresh discovery — ECB BLS source screen](FRESH-HYPOTHESIS-DISCOVERY-2026-12-02.md) | LOW; 2 substantive cycles; Cycle 1 complete; one metadata-only ECB BLS country-panel + sovereign-yield source preflight in Cycle 2 | 2026-12-04T21:02:00Z | ACTIVE — candidate not admitted |
+| [Fresh discovery — ECB BLS source screen](FRESH-HYPOTHESIS-DISCOVERY-2026-12-02.md) | LOW; 2 substantive cycles; Cycle 1 complete; one metadata-only ECB BLS country-panel + sovereign-yield source preflight in Cycle 2 | 2026-12-04T21:02:00Z | ACTIVE — candidate not admitted; documentation screen identifies unresolved daily country-level target; authorized runner Cycle 2 pending |
 
 ## Recently closed
 
