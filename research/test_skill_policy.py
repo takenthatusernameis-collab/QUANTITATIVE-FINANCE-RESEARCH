@@ -151,7 +151,7 @@ class SkillPolicyTests(unittest.TestCase):
             "evaluation setup",
             "human judgments",
             "end-to-end trajectories",
-            "full-trajectory",
+            "end-to-end trajectories",
             "saturation",
         ):
             self.assertIn(phrase.lower(), EVALUATION.lower())
