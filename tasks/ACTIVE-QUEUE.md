@@ -1,12 +1,12 @@
 # Active Queue
 
-Last updated: 2026-12-03T13:56:10Z
+Last updated: 2026-12-03T19:18:00Z
 
 ## Active
 
 | Task | Scope / limit | Deadline (UTC) | State |
 |---|---|---|---|
-| [Fresh discovery — ECB BLS source screen](FRESH-HYPOTHESIS-DISCOVERY-2026-12-02.md) | LOW; 2 substantive cycles; Cycle 1 complete; Cycle 2 metadata-only ECB BLS + official daily sovereign-yield source preflight | 2026-12-04T21:02:00Z | ACTIVE — candidate not admitted; official Eurostat daily Maastricht-yield dataset discovered; ECB FNET/BFNET weighting comparability gate documented; exact-SHA authorized runner and vintage/timing validation still pending |
+| [Fresh discovery — ECB BLS source screen](FRESH-HYPOTHESIS-DISCOVERY-2026-12-02.md) | LOW; 2 substantive cycles; Cycle 1 complete; Cycle 2 metadata-only ECB BLS + official daily sovereign-yield source preflight | 2026-12-04T21:02:00Z | ACTIVE — Cycle 2 attempted twice (2/2 target-run limit consumed); both exact-SHA runs passed provenance/tests but returned ECB HTTP 400; source acceptance unresolved, no third run under this task; no model/backtest; deadline unchanged |
 
 ## Recently closed
 

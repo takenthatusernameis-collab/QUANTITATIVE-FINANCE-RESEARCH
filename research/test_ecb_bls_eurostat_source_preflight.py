@@ -1,9 +1,12 @@
 import unittest
 from datetime import date
+from io import BytesIO
+from unittest.mock import patch
+from urllib.error import HTTPError
 
 from research.ecb_bls_eurostat_source_preflight import (
     SCREEN_ID, execution_exit_code, parse_ecb_bls_csv, parse_eurostat_daily_tsv,
-    parse_release_index, run_preflight, validate_provenance, _build_ecb_url,
+    parse_release_index, run_preflight, validate_provenance, _build_ecb_url, fetch_bytes,
 )
 
 SHA = "a" * 40
@@ -34,6 +37,18 @@ def eurostat_body():
 
 
 class ECBEurostatSourcePreflightTests(unittest.TestCase):
+    def test_http_400_error_body_is_retained_as_bounded_diagnostic(self):
+        error = HTTPError(
+            "https://data-api.ecb.europa.eu/example", 400, "Bad Request", {},
+            BytesIO(b"Invalid dataflow reference"),
+        )
+        with patch(
+            "research.ecb_bls_eurostat_source_preflight.urlopen",
+            side_effect=error,
+        ):
+            with self.assertRaisesRegex(RuntimeError, "Invalid dataflow reference"):
+                fetch_bytes("https://data-api.ecb.europa.eu/example")
+
     def test_ecb_rest_series_key_uses_empty_dimension_for_wildcard(self):
         fnet_url = _build_ecb_url("FNET", "2026-Q4")
         bfnet_url = _build_ecb_url("BFNET", "2026-Q4")

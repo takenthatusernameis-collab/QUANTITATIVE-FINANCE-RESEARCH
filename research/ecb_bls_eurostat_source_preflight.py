@@ -74,14 +74,18 @@ def fetch_bytes(url: str, timeout: int = TIMEOUT_SECONDS) -> dict:
                 return {"status": response.status, "body": body, "url": response.geturl(),
                         "headers": dict(response.headers.items())}
         except HTTPError as exc:
+            error_body = exc.read(4096)
+            error_excerpt = " ".join(error_body.decode("utf-8", errors="replace").split())[:500]
             if exc.code in TRANSIENT_HTTP and attempt == 0:
                 time.sleep(1)
                 continue
             if exc.code in (403, 404):
                 return {"status": exc.code, "body": b"", "url": url,
                         "headers": dict(exc.headers.items()) if exc.headers else {},
-                        "error": f"HTTP {exc.code}"}
-            raise RuntimeError(f"HTTP {exc.code} for {url}") from exc
+                        "error": f"HTTP {exc.code}",
+                        "error_body_excerpt": error_excerpt or None}
+            detail = f"; server response: {error_excerpt}" if error_excerpt else ""
+            raise RuntimeError(f"HTTP {exc.code} for {url}{detail}") from exc
         except (URLError, TimeoutError) as exc:
             if attempt == 0:
                 time.sleep(1)
@@ -101,6 +105,8 @@ def response_metadata(response: dict, requested_url: str) -> dict:
         "content_type": headers.get("content-type"),
         "last_modified": headers.get("last-modified"),
         "etag": headers.get("etag"),
+        "error": response.get("error"),
+        "error_body_excerpt": response.get("error_body_excerpt"),
     }
 
 
