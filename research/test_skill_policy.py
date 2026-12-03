@@ -1,3 +1,4 @@
+import json
 import unittest
 from pathlib import Path
 
@@ -9,6 +10,20 @@ SKILL = SKILL_PATH.read_text(encoding="utf-8")
 EVALUATION = (
     ROOT / "skills" / "continuous-improvement" / "references" / "skill-evaluation.md"
 ).read_text(encoding="utf-8")
+OPERATIONS = (
+    ROOT / "skills" / "continuous-improvement" / "references" / "agent-operations.md"
+).read_text(encoding="utf-8")
+CONTEXT = (
+    ROOT / "skills" / "continuous-improvement" / "references" / "context-management.md"
+).read_text(encoding="utf-8")
+REPOSITORY_EXECUTION = (
+    ROOT / "skills" / "continuous-improvement" / "references" / "repository-execution.md"
+).read_text(encoding="utf-8")
+EVALUATION_TEMPLATE = json.loads(
+    (ROOT / "skills" / "continuous-improvement" / "templates" / "evaluation-record.template.json")
+    .read_text(encoding="utf-8")
+)
+HISTORY_ARCHIVE = ROOT / "reports" / "archive" / "README-research-history-2026-12-03.md"
 GUARD_WORKFLOW = (
     ROOT / ".github" / "workflows" / "research-admission-guard.yml"
 ).read_text(encoding="utf-8")
@@ -98,6 +113,77 @@ class SkillPolicyTests(unittest.TestCase):
             "held-out",
         ):
             self.assertIn(phrase.lower(), EVALUATION.lower())
+
+    def test_wakeup_contract_keeps_conditional_procedures_and_history_out_of_context(self):
+        self.assertLessEqual(len(README.splitlines()), 260)
+        self.assertIn("references/repository-execution.md", README)
+        self.assertIn("README-research-history-2026-12-03.md", README)
+        self.assertNotRegex(README, r"(?m)^## 2026-")
+        self.assertTrue(HISTORY_ARCHIVE.is_file())
+        self.assertIn("copied verbatim", HISTORY_ARCHIVE.read_text(encoding="utf-8"))
+
+    def test_repository_execution_reference_preserves_exact_sha_and_least_privilege(self):
+        for phrase in ("exact triggering commit", "least-privilege", "expected SHA", "fixed target", "verify"):
+            self.assertIn(phrase.lower(), REPOSITORY_EXECUTION.lower())
+
+    def test_agent_operations_covers_risk_authorization_and_replay_safety(self):
+        for phrase in (
+            "reach",
+            "error criticality",
+            "autonomy and blast radius",
+            "regulatory exposure",
+            "data sensitivity",
+            "fail closed",
+            "untrusted inputs",
+            "compare-and-swap",
+            "reconcile the destination state before retrying",
+            "idempotency",
+            "append-only record",
+            "rollback triggers",
+        ):
+            self.assertIn(phrase.lower(), OPERATIONS.lower())
+
+    def test_evaluation_reference_has_risk_tiers_and_failure_triage(self):
+        for phrase in (
+            "Risk-tiered readiness",
+            "hard gates",
+            "held-out confirmation",
+            "evaluation setup",
+            "human judgments",
+            "end-to-end trajectories",
+            "full-trajectory",
+            "saturation",
+        ):
+            self.assertIn(phrase.lower(), EVALUATION.lower())
+
+    def test_evaluation_record_template_has_auditable_required_sections(self):
+        for key in (
+            "schema_version",
+            "capability_gap",
+            "risk_assessment",
+            "environment",
+            "datasets",
+            "protocol",
+            "metrics",
+            "results",
+            "routing",
+            "rollout",
+            "review",
+            "decision",
+        ):
+            self.assertIn(key, EVALUATION_TEMPLATE)
+        self.assertTrue(EVALUATION_TEMPLATE["metrics"]["no_aggregate_override_of_hard_gates"])
+        self.assertFalse(EVALUATION_TEMPLATE["datasets"]["holdout"]["accessed_by_authoring_or_tuning_agent"])
+
+    def test_context_management_preserves_state_and_safe_resume(self):
+        for phrase in (
+            "checkpoint schema version",
+            "pending/ambiguous side effects",
+            "single next action",
+            "do not append session transcripts",
+            "validate the checkpoint's referenced paths and SHAs",
+        ):
+            self.assertIn(phrase.lower(), CONTEXT.lower())
 
     def test_admission_guard_runs_when_skill_files_change(self):
         self.assertEqual(
