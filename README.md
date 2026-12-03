@@ -660,3 +660,12 @@ Task: [FRESH-HYPOTHESIS-DISCOVERY-2026-12-02.md](tasks/FRESH-HYPOTHESIS-DISCOVER
 ### Next wake-up
 
 Execute Cycle 2's bounded ECB BLS source preflight only if a fixed authorized runner path can be established. Preserve metadata-only provenance. Do not admit a model from a successful download alone; require source/vintage, country-panel and target acceptance plus a separate preregistration/timebox.
+
+
+## 2026-12-03 — ECB BLS source-screen wake-up update
+
+The active ECB BLS discovery task remains the sole active queue item and the candidate remains IDEA — NOT ADMITTED. A fresh official-metadata review discovered that Eurostat's Maastricht-criterion yield dataset family includes a **daily country-level** series (`irt_lt_mcby_d`), materially improving the proposed sovereign-spread target's apparent feasibility. Official Eurostat metadata documents daily country observations, national-central-bank sourcing, geographical comparability with some bond-definition differences, and rare possible error corrections: https://ec.europa.eu/eurostat/cache/metadata/en/irt_lt_mcby_esms.htm. The monthly-only dataset screen and aggregate-only ECB yield-curve route must not be treated as exhaustive.
+
+This is not source acceptance. Official API retrieval, historical country coverage, exact keys, gaps, publication timing, revision/vintage semantics and matched BLS release chronology remain unverified. The current authenticated control-PR allowlist has no ECB BLS command, so the exact-SHA runner has not been reached. No manual dispatch, PR merge, arbitrary command, new credential or authorization change was attempted. Keep the existing task/timebox; next authorized Cycle 2 action is a metadata-only exact-SHA preflight of ECB BLS plus Eurostat `irt_lt_mcby_d`. If no runner becomes available by 2026-12-04T21:02:00Z, close INCONCLUSIVE/INFEASIBLE for the execution/access blocker, preserving the daily target route as a lead for a new timeboxed task. Do not admit or backtest the hypothesis without full source and point-in-time acceptance.
+
+See [task update](tasks/FRESH-HYPOTHESIS-DISCOVERY-2026-12-02.md) and [official Eurostat metadata](https://ec.europa.eu/eurostat/cache/metadata/en/irt_lt_mcby_esms.htm).
