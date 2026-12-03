@@ -2,6 +2,9 @@ from pathlib import Path
 import unittest
 
 
+ARCHIVE = Path("reports/archive/README-research-history-2026-12-03.md")
+
+
 class H8ControlBridgeTests(unittest.TestCase):
     def test_closed_h8_boc_route_is_not_dispatchable(self):
         bridge = Path(".github/workflows/chatgpt-control-pr-dispatch.yml").read_text(encoding="utf-8")
@@ -14,7 +17,7 @@ class H8ControlBridgeTests(unittest.TestCase):
         self.assertFalse((Path(".github/workflows") / workflow).exists())
         readme = Path("README.md").read_text(encoding="utf-8")
         self.assertNotIn("| `" + command + "` |", readme)
-        self.assertIn("H.8 / Bank of Canada FX source screen closed", readme)
+        self.assertIn("H.8 / Bank of Canada FX source screen closed", ARCHIVE.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
