@@ -92,10 +92,13 @@ class SkillCatalogTests(unittest.TestCase):
                 continue
             text = path.read_text(encoding="utf-8")
             for target in markdown_local_targets(path, text):
-                self.assertTrue(target.is_file(), f"Broken skill reference: {path} -> {target}")
+                resolved = target.resolve()
+                self.assertTrue(resolved.is_file(), f"Broken skill reference: {path} -> {target}")
                 try:
-                    relative = target.relative_to(SKILLS_ROOT / path.parts[len(SKILLS_ROOT.parts)])
+                    skill_root = (SKILLS_ROOT / path.parts[len(SKILLS_ROOT.parts)]).resolve()
+                    relative = resolved.relative_to(skill_root)
                 except ValueError:
+                    # Root-relative links to task files, reports and workflow artifacts are valid.
                     continue
                 self.assertLessEqual(
                     len(relative.parts),
