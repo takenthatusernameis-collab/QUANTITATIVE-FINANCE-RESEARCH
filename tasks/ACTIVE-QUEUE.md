@@ -1,12 +1,12 @@
 # Active Queue
 
-Last updated: 2026-12-03T07:50:00Z
+Last updated: 2026-12-03T13:56:10Z
 
 ## Active
 
 | Task | Scope / limit | Deadline (UTC) | State |
 |---|---|---|---|
-| [Fresh discovery — ECB BLS source screen](FRESH-HYPOTHESIS-DISCOVERY-2026-12-02.md) | LOW; 2 substantive cycles; Cycle 1 complete; Cycle 2 metadata-only ECB BLS + official daily sovereign-yield source preflight | 2026-12-04T21:02:00Z | ACTIVE — candidate not admitted; official Eurostat daily Maastricht-yield dataset discovered; exact-SHA authorized runner and vintage/timing validation still pending |
+| [Fresh discovery — ECB BLS source screen](FRESH-HYPOTHESIS-DISCOVERY-2026-12-02.md) | LOW; 2 substantive cycles; Cycle 1 complete; Cycle 2 metadata-only ECB BLS + official daily sovereign-yield source preflight | 2026-12-04T21:02:00Z | ACTIVE — candidate not admitted; official Eurostat daily Maastricht-yield dataset discovered; ECB FNET/BFNET weighting comparability gate documented; exact-SHA authorized runner and vintage/timing validation still pending |
 
 ## Recently closed
 
@@ -36,3 +36,6 @@ Last updated: 2026-12-03T07:50:00Z
 - Replace a failed route with a materially different implementation in the same session when authorized; do not repeat an unchanged route after two identical non-transient failures.
 - If deterministic scheduling or dispatch is unreliable, the first available agent performs the authorized next task directly, after confirming no concurrent owner.
 - No model/backtest until feature and target sources are separately accepted and the hypothesis is preregistered.
+
+
+Latest 2026-12-03 documentation-only update: official ECB guidance distinguishes country unweighted FNET from weighted BFNET; raw FNET dispersion is not an acceptable default. The task now requires inventory of both measures, weighting semantics, sample metadata and country-round coverage. Exact-SHA Cycle 2 remains unexecuted because PR #15 has no fixed ECB/Eurostat command. Existing deadline unchanged: 2026-12-04T21:02:00Z. See [session report](../reports/sessions/2026-12-03/2026-12-03T155610Z_session-ecb-bls-weighting-and-runner-gate.md).
