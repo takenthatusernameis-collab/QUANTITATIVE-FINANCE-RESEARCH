@@ -5,6 +5,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 BRIDGE = ROOT / ".github" / "workflows" / "chatgpt-control-pr-dispatch.yml"
+EXECUTION_REFERENCE = ROOT / "skills" / "continuous-improvement" / "references" / "repository-execution.md"
+HISTORY_ARCHIVE = ROOT / "reports" / "archive" / "README-research-history-2026-12-03.md"
 
 
 def workflow_branch(text: str, workflow_id: str) -> str:
@@ -132,8 +134,8 @@ class ControlDispatchContractTests(unittest.TestCase):
         self.assertEqual(workflow.count("ref: " + "$" + "{{ inputs.source_sha }}"), 2)
         self.assertIn('CHECKED_OUT_SHA="$(git rev-parse HEAD)"', workflow)
         self.assertIn('test "$CHECKED_OUT_SHA" = "$SOURCE_SHA"', workflow)
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn(command, readme)
+        execution_reference = EXECUTION_REFERENCE.read_text(encoding="utf-8")
+        self.assertIn(command, execution_reference)
 
     def test_closed_cftc_tff_source_route_is_not_dispatchable(self):
         command = "/qfr-preflight-cftc-tff-concentration-vix-source"
@@ -153,8 +155,8 @@ class ControlDispatchContractTests(unittest.TestCase):
         self.assertNotIn("python research/h41_alfred_initial_release_preflight.py", workflow)
 
 
-    def test_every_allowlisted_command_is_documented_in_readme(self):
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    def test_every_allowlisted_command_is_documented_in_progressively_loaded_reference(self):
+        execution_reference = EXECUTION_REFERENCE.read_text(encoding="utf-8")
         commands = re.findall(r"github[.]event[.]comment[.]body == '([^']+)'", self.text)
         self.assertTrue(commands)
         condition = self.text.split("    if: >-", 1)[1].split("    runs-on:", 1)[0]
@@ -162,7 +164,7 @@ class ControlDispatchContractTests(unittest.TestCase):
         self.assertEqual(len(commands), len(set(commands)))
         for command in commands:
             with self.subTest(command=command):
-                self.assertIn(f"| `{command}` |", readme)
+                self.assertIn(f"| `{command}` |", execution_reference)
 
 
     def test_closed_dol_source_route_is_not_dispatchable(self):
@@ -188,7 +190,7 @@ class ControlDispatchContractTests(unittest.TestCase):
         self.assertFalse((ROOT / ".github" / "workflows" / workflow_id).exists())
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertNotIn("| " + command + " |", readme)
-        self.assertIn("CFTC cleared-margin source route closed", readme)
+        self.assertIn("CFTC cleared-margin source route closed", HISTORY_ARCHIVE.read_text(encoding="utf-8"))
 
 
     def test_ofr_ecb_usd_fx_source_route_is_not_dispatchable(self):
@@ -201,7 +203,7 @@ class ControlDispatchContractTests(unittest.TestCase):
         self.assertFalse((ROOT / ".github" / "workflows" / workflow_id).exists())
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertNotIn(f"| `{command}` |", readme)
-        self.assertIn("OFR collateral-wedge variation / ECB USD FX source screen closed", readme)
+        self.assertIn("OFR collateral-wedge variation / ECB USD FX source screen closed", HISTORY_ARCHIVE.read_text(encoding="utf-8"))
 
 
     def test_closed_h8_boc_source_route_is_not_dispatchable(self):
@@ -214,7 +216,7 @@ class ControlDispatchContractTests(unittest.TestCase):
         self.assertFalse((ROOT / ".github" / "workflows" / workflow_id).exists())
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertNotIn(f"| `{command}` |", readme)
-        self.assertIn("H.8 / Bank of Canada FX source screen closed", readme)
+        self.assertIn("H.8 / Bank of Canada FX source screen closed", HISTORY_ARCHIVE.read_text(encoding="utf-8"))
 
 
 
@@ -230,7 +232,7 @@ class ControlDispatchContractTests(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertNotIn(f"| `{command}` |", readme)
         self.assertNotIn(command, readme)
-        self.assertIn("Cboe implied-correlation term-structure source screen closed", readme)
+        self.assertIn("Cboe implied-correlation term-structure source screen closed", HISTORY_ARCHIVE.read_text(encoding="utf-8"))
 
 
     def test_finra_short_volume_command_is_exact_sha_allowlisted_and_idempotent(self):
@@ -265,7 +267,7 @@ class ControlDispatchContractTests(unittest.TestCase):
         self.assertFalse((ROOT / ".github" / "workflows" / workflow_id).exists())
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertNotIn(f"| `{command}` |", readme)
-        self.assertIn("H.8 bank Treasury holdings source screen closed", readme)
+        self.assertIn("H.8 bank Treasury holdings source screen closed", HISTORY_ARCHIVE.read_text(encoding="utf-8"))
 
 
     def test_ecb_bls_eurostat_retry_is_limited_to_one_completed_failure(self):
@@ -295,8 +297,8 @@ class ControlDispatchContractTests(unittest.TestCase):
         self.assertIn("contents: read", workflow)
         self.assertNotIn("push:", workflow)
         self.assertNotIn("schedule:", workflow)
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("| " + chr(96) + command + chr(96) + " |", readme)
+        execution_reference = EXECUTION_REFERENCE.read_text(encoding="utf-8")
+        self.assertIn("| " + chr(96) + command + chr(96) + " |", execution_reference)
 
 
 if __name__ == "__main__":
