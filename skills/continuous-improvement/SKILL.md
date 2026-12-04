@@ -14,7 +14,7 @@ Use this skill when a real task reveals something worth making easier next time.
 3. Create a new skill when the task is genuinely distinct and reusable, or when the user explicitly asks for one. A one-off normally needs no skill.
 4. Keep the guidance short and usable in an agent session: purpose, when to use it, steps, expected result and essential boundaries.
 5. Use the guidance on the next relevant task. Correct it when it fails; merge or delete it when it duplicates other guidance or no longer helps.
-6. State limitations plainly. Do not add maturity labels, promotion stages, mandatory trial counts or evaluation paperwork.
+6. State what has and has not been tested in ordinary language. Keep evaluation proportionate to the real risk.
 
 ## Prefer text over process machinery
 
