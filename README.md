@@ -41,7 +41,7 @@ flowchart TD
 ### Reusable skills and simple execution
 
 - Search existing skills before creating another. Extend the skill with the same purpose; create a new one only for a distinct reusable task or an explicit request. One-off lessons normally do not need a skill.
-- Keep skills short and practical. State when to use them, the useful steps, the expected result and essential boundaries. No maturity labels, promotion stages or mandatory trial counts.
+- Keep skills short and practical. State when to use them, the useful steps, the expected result and essential boundaries. A useful, clearly scoped skill can be used immediately; explain untested assumptions in ordinary language.
 - For agent decisions, planning, routing, recovery and handoffs, use text instructions or pseudocode that can be followed during the session. Do not create a workflow, script, schema or automated test merely to enforce written guidance.
 - Keep workflows and deterministic checks for actual repeatable execution, research computation and objective software/data-integrity requirements where automation materially reduces risk or effort.
 - Use guidance on real tasks; correct it when it fails, and merge or delete it when it duplicates other guidance or no longer helps.
