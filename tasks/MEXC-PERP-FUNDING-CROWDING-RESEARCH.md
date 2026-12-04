@@ -104,3 +104,15 @@ A source preflight, parser test, documentation change or workflow run is not a s
 ## Handoff discipline
 
 Update the single active queue, registry and one session report only when the state changes. Keep this task file as the sole detailed scope. Do not create another skill, dashboard, general-purpose probe or broad automation framework for this assignment. Continue independent, already-admitted research only if the queue and scientific gates authorize it.
+
+
+## 2026-12-04 follow-up — corrected official Futures REST access host; Cycle 2 not yet consumed
+
+A fresh review of the current official MEXC Futures integration guide resolved an important ambiguity in the previous endpoint handoff:
+
+- The current Futures API integration guide explicitly specifies the REST access URL as `https://api.mexc.com` and states that public endpoints do not require authorization or signatures: https://www.mexc.io/api-docs/futures/integration-guide
+- The official Futures API change log records that the Futures API base domain changed to `https://api.mexc.com` on 2026-01-19: https://www.mexc.io/api-docs/futures/update-log
+- Current endpoint paths remain `/api/v1/contract/detail/country` and `/api/v1/contract/funding_rate/history`; the current contract-info and funding-history pages specify the response fields and limits: https://www.mexc.io/api-docs/futures/market-endpoints/get-contract-info and https://www.mexc.io/api-docs/futures/market-endpoints/get-funding-rate-history
+- Direct opens of the two exact `api.mexc.com` public endpoints through this web interface still failed before an HTTP response. This is not an endpoint HTTP rejection and does not establish runner reachability.
+
+This is a materially different route to test, not a cosmetic retry: any prior probe using the legacy `contract.mexc.com` REST host would not establish availability of the currently documented `api.mexc.com` host. Cycle 2 remains available and should use an owner-authorized, fixed-target, exact-SHA GitHub Actions runner to call the current host directly, capture HTTP status/content type/body hashes and validate the full catalogue plus representative funding-history and OHLCV responses. Do not treat this documentation correction as source acceptance. No model, backtest or preregistration is authorized. Do not call private endpoints, create credentials, or place orders.
