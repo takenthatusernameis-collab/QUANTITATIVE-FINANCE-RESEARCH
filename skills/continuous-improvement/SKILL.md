@@ -10,37 +10,32 @@ description: Improve recurring repository workflows and agent skills from verifi
 
 Keep the research wake-up contract in the README. Keep this file as the short guide to improving recurring work. Put conditional details in the references below and load them only when needed.
 
-## When to create or change guidance
+## Fast-path creation
 
-Create guidance only for a recurring problem or a demonstrated failure—not for a one-off command, speculative idea or cosmetic preference. First check whether existing guidance already covers it.
+- Create or update guidance after one credible task trace exposes a reusable failure pattern, repeated correction, or recurring bottleneck. Do not wait for two successful executions.
+- Create a scoped `PROVISIONAL` skill immediately when explicitly requested, even when comparative performance evidence is not yet available.
+- First check whether existing guidance already covers the problem. Fix the responsible layer—guidance, retrieval, tooling, implementation or environment—instead of defaulting to a longer prompt or another skill.
+- A provisional skill may be used immediately for matching, reversible repository work after its trigger, prerequisites, expected postconditions and hard boundaries are stated.
+- For high-impact or externally consequential procedures, keep provisional guidance non-authoritative: require explicit authorization, suitable isolation and stronger validation before action.
 
-For a proposed improvement:
+## Lightweight verification and status
 
-1. Identify the real problem from a task trace, failed run, repeated correction or reproducible counterexample.
-2. Check whether the cause is missing guidance, unclear instructions, retrieval, tooling, implementation or environment. Fix the correct layer; a longer prompt is not the default.
-3. Make the smallest useful change in the most relevant existing file. Avoid duplicating instructions or creating another skill when a paragraph or reference update is enough.
-4. Verify the result against the actual task and check that important existing behavior and boundaries still hold.
-5. Record the change, evidence, uncertainty and next action in the timestamped session report.
+- Verify a new or materially changed candidate with one representative end-to-end replay when available, plus deterministic checks for critical correctness and safety invariants.
+- Use paired baseline comparisons and further independent cases when they are practical and decision-relevant; they are not prerequisites for creating, using or initially validating ordinary low-risk guidance.
+- Mark guidance `VERIFIED` only for the exact scope supported by the replay, regression checks and evidence. Otherwise leave it `PROVISIONAL` and state what remains untested.
+- On a failed replay or changed assumption, mark the affected guidance `REVIEW_REQUIRED`, preserve the counterexample, diagnose the responsible layer and make the smallest tested correction. Do not erase negative evidence.
 
-## When a procedure may become reusable
-
-- Keep a one-off lesson in the session report.
-- Create a reusable candidate only after at least **two independent successful executions** on separate tasks or independently triggered runs. Verify the intended postconditions; repeated retries in one incident do not count.
-- Keep guidance **PROVISIONAL** until its important safety and correctness requirements have regression coverage and its value is supported by evidence.
-- Where feasible, compare the procedure with a no-skill or previous-version baseline on the same representative cases. Retain it only when it provides a distinct benefit without unacceptable regressions. Otherwise simplify, merge or remove it.
-- When a replay fails or an assumption changes, mark the affected guidance **REVIEW_REQUIRED**, record the counterexample and stop blind reuse.
-
-## Minimum content for reusable guidance
+## Minimum content
 
 State only what another agent needs to apply the procedure safely:
 
-- Purpose, scope and when not to use it.
-- Preconditions and required authorization.
+- Purpose, scope, trigger and when not to use it.
+- Preconditions, authorization and hard boundaries.
 - Short ordered steps and observable success checks.
 - Known failure modes, safe recovery and rollback.
 - Evidence, limitations and last-validated context.
 
-Prefer a clear checklist over a framework, scoring system or template unless repeated real use proves the extra structure is necessary.
+Prefer a clear checklist over a framework, scoring system or template unless repeated real use proves the extra structure necessary.
 
 ## Non-negotiable boundaries
 
@@ -56,5 +51,6 @@ Prefer a clear checklist over a framework, scoring system or template unless rep
 - [Skill evaluation](references/skill-evaluation.md): testing whether guidance improves actual task outcomes.
 - [Safe operations](references/agent-operations.md): repository writes, untrusted inputs, retries and side effects.
 - [Repository execution](references/repository-execution.md): GitHub dispatch, runner and commit procedures.
+- [Research factory performance evaluation](../research-factory-performance-evaluation/SKILL.md): periodic review of research output, quality, operating efficiency and bottlenecks.
 
-The meta-skill remains **PROVISIONAL**. Passing document tests is not proof that an operational procedure is independently reliable.
+This meta-skill remains **PROVISIONAL**. Passing document tests is not proof that an operational procedure is independently reliable.
