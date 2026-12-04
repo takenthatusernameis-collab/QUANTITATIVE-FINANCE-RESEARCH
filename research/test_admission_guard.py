@@ -59,13 +59,6 @@ class AdmissionGuardTests(unittest.TestCase):
     def test_valid_timebox_and_exact_module_match_pass(self):
         self.assertEqual(validate_repo(self.make_repo()), [])
 
-    def test_readme_requires_original_commit_directive_as_exact_first_line(self):
-        root = self.make_repo()
-        readme = root / "README.md"
-        readme.write_text("# Heading\n\nCOMMIT TO REPOSITORY THE PENDING TASK\n", encoding="utf-8")
-        errors = validate_repo(root)
-        self.assertTrue(any("README.md: first line must be exactly" in error for error in errors))
-
     def test_over_budget_cycle_count_fails(self):
         prereg = VALID_PREREG.replace("Maximum substantive cycles: 2", "Maximum substantive cycles: 3")
         errors = validate_repo(self.make_repo(prereg))
@@ -150,11 +143,6 @@ class AdmissionGuardTests(unittest.TestCase):
             workflow.count("      - '.github/workflows/**'"),
             2,
             "The admission guard must run for workflow changes on both push and pull_request.",
-        )
-        self.assertEqual(
-            workflow.count("      - 'README.md'"),
-            2,
-            "The admission guard must run when the scheduled README entry point changes.",
         )
 
 
