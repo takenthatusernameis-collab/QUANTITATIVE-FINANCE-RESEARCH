@@ -31,7 +31,7 @@ verify the actual outcome and important boundaries
 
 - Search existing skills, README guidance, code and workflows before adding anything.
 - Prefer one source of truth. Extend an existing file when the purpose overlaps; create a new file only for a distinct need.
-- Keep skills short: purpose, trigger, useful steps, expected result and essential boundaries. No maturity labels, promotion stages or mandatory evaluation frameworks.
+- Keep skills short: purpose, trigger, useful steps, expected result and essential boundaries. Start using a clear skill directly and explain untested assumptions in plain language.
 - Do not create a GitHub Actions workflow, script, schema, dashboard or automated test merely to make an agent follow written instructions.
 - Prefer session-level checklists and pseudocode for decisions that require context or judgement.
 - Keep automation for real recurring execution, expensive/repeatable computation, or objective code/data-integrity checks where it reduces meaningful risk or effort.
