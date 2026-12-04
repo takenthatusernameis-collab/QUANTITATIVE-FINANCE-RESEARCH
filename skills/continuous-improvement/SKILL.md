@@ -1,56 +1,39 @@
 ---
 name: antifragile-incremental-improvement
-description: Improve recurring repository workflows and agent skills from verified successes and failures. Use for repeatable procedures, agent mistakes, context pressure, handoffs or process improvement.
+description: Improve recurring repository work and agent guidance without creating duplicate skills or unnecessary process. Use when a task exposes a reusable lesson, repeated friction or a process improvement.
 ---
 
 # Continuous improvement
 
-**Status:** PROVISIONAL  
-**Scope:** Written guidance and repository-local improvements. This skill does not grant permission to change external systems or app-level automations.
+Use this skill when a real task reveals something worth making easier next time.
 
-Keep the research wake-up contract in the README. Keep this file as the short guide to improving recurring work. Put conditional details in the references below and load them only when needed.
+## Simple rules
 
-## Fast-path creation
+1. Search the existing README and `skills/*/SKILL.md` before creating guidance.
+2. If the same purpose is already covered, improve that skill instead of adding another.
+3. Create a new skill when the task is genuinely distinct and reusable, or when the user explicitly asks for one. A one-off normally needs no skill.
+4. Keep the guidance short and usable in an agent session: purpose, when to use it, steps, expected result and essential boundaries.
+5. Use the guidance on the next relevant task. Correct it when it fails; merge or delete it when it duplicates other guidance or no longer helps.
+6. State limitations plainly. Do not add maturity labels, promotion stages, mandatory trial counts or evaluation paperwork.
 
-- Create or update guidance after one credible task trace exposes a reusable failure pattern, repeated correction, or recurring bottleneck. Do not wait for two successful executions.
-- Create a scoped `PROVISIONAL` skill immediately when explicitly requested, even when comparative performance evidence is not yet available.
-- First check whether existing guidance already covers the problem. Fix the responsible layer—guidance, retrieval, tooling, implementation or environment—instead of defaulting to a longer prompt or another skill.
-- A provisional skill may be used immediately for matching, reversible repository work after its trigger, prerequisites, expected postconditions and hard boundaries are stated.
-- For high-impact or externally consequential procedures, keep provisional guidance non-authoritative: require explicit authorization, suitable isolation and stronger validation before action.
+## Prefer text over process machinery
 
-## Lightweight verification and status
+For agent decisions, planning, routing, retries, recovery and handoffs, write simple instructions or pseudocode that the agent can follow in the session. Do not create a workflow, script, schema, dashboard or test merely to enforce prose.
 
-- Verify a new or materially changed candidate with one representative end-to-end replay when available, plus deterministic checks for critical correctness and safety invariants.
-- Use paired baseline comparisons and further independent cases when they are practical and decision-relevant; they are not prerequisites for creating, using or initially validating ordinary low-risk guidance.
-- Mark guidance `VERIFIED` only for the exact scope supported by the replay, regression checks and evidence. Otherwise leave it `PROVISIONAL` and state what remains untested.
-- On a failed replay or changed assumption, mark the affected guidance `REVIEW_REQUIRED`, preserve the counterexample, diagnose the responsible layer and make the smallest tested correction. Do not erase negative evidence.
+Use code, tests or GitHub Actions when they perform actual repeatable work or check an objective invariant that materially matters, such as research-data integrity, preregistration requirements or software correctness.
 
-## Minimum content
+## Boundaries
 
-State only what another agent needs to apply the procedure safely:
+- Current repository state, explicit user authorization, official documentation and scientific admission rules take precedence.
+- Never store credentials, tokens, private data or secrets in guidance.
+- A skill cannot grant permissions, authorize external changes or replace required safeguards.
+- Do not weaken preregistration, timeboxes, source acceptance, provenance, holdout protection, data integrity or reproducibility.
+- Research and paper simulation only; no live orders or capital deployment.
 
-- Purpose, scope, trigger and when not to use it.
-- Preconditions, authorization and hard boundaries.
-- Short ordered steps and observable success checks.
-- Known failure modes, safe recovery and rollback.
-- Evidence, limitations and last-validated context.
+## Related skills
 
-Prefer a clear checklist over a framework, scoring system or template unless repeated real use proves the extra structure necessary.
-
-## Non-negotiable boundaries
-
-- Current repository state, explicit user authorization, official documentation and scientific admission rules outrank this skill.
-- Never store credentials, tokens, private data or secrets in guidance, fixtures or reports.
-- Written instructions cannot enforce permissions, isolate execution, approve high-impact actions or prevent replay by themselves. Do not claim that they do.
-- Do not weaken research preregistration, timeboxes, source acceptance, exact-SHA provenance, holdout protection, data integrity or validation gates.
-- Documentation, automation, commits and passing policy tests are not empirical research.
-
-## Load references only when relevant
-
-- [Context and handoffs](references/context-management.md): long tasks, context pressure and resuming work.
-- [Skill evaluation](references/skill-evaluation.md): testing whether guidance improves actual task outcomes.
-- [Safe operations](references/agent-operations.md): repository writes, untrusted inputs, retries and side effects.
-- [Repository execution](references/repository-execution.md): GitHub dispatch, runner and commit procedures.
-- [Research factory performance evaluation](../research-factory-performance-evaluation/SKILL.md): periodic review of research output, quality, operating efficiency and bottlenecks.
-
-This meta-skill remains **PROVISIONAL**. Passing document tests is not proof that an operational procedure is independently reliable.
+- [Simplicity](../simplicity/SKILL.md): choose the smallest effective solution and avoid unnecessary automation.
+- [Context and handoffs](references/context-management.md): long tasks and resuming work.
+- [Safe operations](references/agent-operations.md): repository writes and side effects.
+- [Repository execution](references/repository-execution.md): GitHub runner and commit procedures.
+- [Research factory performance](../research-factory-performance-evaluation/SKILL.md): assess output and bottlenecks.
