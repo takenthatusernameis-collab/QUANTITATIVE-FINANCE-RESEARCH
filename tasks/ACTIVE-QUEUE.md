@@ -6,9 +6,11 @@ Last updated: 2026-12-04T18:26:40Z
 
 The MEXC source-feasibility task is CLOSED — INCONCLUSIVE / NOT ACCEPTED after two cycles. The owner-authorized runner route verified initial API connectivity and representative schema; historical completeness, point-in-time membership and execution-cost gates remain unresolved. No active research item is currently admitted.
 
-## Next session target
+## Most recent closed candidate — reference only
 
 **[MEXC perpetual funding-crowding strategy research](MEXC-PERP-FUNDING-CROWDING-RESEARCH.md)**
+
+This is a closure record, not a next-session assignment. Both cycles are consumed; do not resume this candidate or dispatch its retired route. There is no active task. A future investigation requires a materially distinct candidate identity, novelty review and a new timebox.
 
 - Status: CLOSED — INCONCLUSIVE / SOURCE NOT ACCEPTED; CYCLES 1 AND 2 CONSUMED; candidate remains IDEA / NOT ADMITTED.
 - Objective: start research of one falsifiable cross-sectional strategy candidate that can be tested on the complete MEXC-listed perpetual universe.
@@ -21,7 +23,7 @@ The MEXC source-feasibility task is CLOSED — INCONCLUSIVE / NOT ACCEPTED after
 - Disposition: CLOSED INCONCLUSIVE after Cycle 2. A new task identity/timebox is required before investigating historical coverage/vintages, point-in-time membership or cost feasibility; do not repeat the successful base-route probe.
 - No model implementation, performance backtest, live trading, private API calls, credentials, or MEXC account configuration is authorized by this handoff.
 
-## Current task checkpoint
+## Closed-task checkpoint
 
 - Started 2026-12-04T04:51:14Z; original hard deadline 2026-12-06T04:51:14Z; both permitted cycles consumed; closed 2026-12-04T18:17:49Z.
 - Cycle 1 direct API opens against `api.mexc.com` failed before HTTP response. Cycle 2 runner run `47396166947` resolved the local environment route issue: catalogue, funding-history and hourly-kline endpoints each returned HTTP 200 and passed the bounded API/schema checks. See the persisted run manifest.
