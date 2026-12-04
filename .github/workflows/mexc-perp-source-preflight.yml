@@ -1,0 +1,177 @@
+name: MEXC perpetual public market-data source preflight
+
+run-name: MEXC perpetual source preflight / ${{ inputs.source_sha }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_comment_id:
+        description: "Originating control-PR comment ID"
+        required: true
+        type: string
+      source_control_pr:
+        description: "Exact control PR number"
+        required: true
+        type: string
+      source_actor:
+        description: "Verified command author"
+        required: true
+        type: string
+      source_sha:
+        description: "Exact main commit dispatched by the control bridge"
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: qfr-mexc-perp-source-preflight
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      execution_status: ${{ steps.run.outputs.execution_status }}
+      source_acceptance: ${{ steps.run.outputs.source_acceptance }}
+    steps:
+      - name: Validate exact dispatch provenance
+        env:
+          SOURCE_COMMENT_ID: ${{ inputs.source_comment_id }}
+          SOURCE_CONTROL_PR: ${{ inputs.source_control_pr }}
+          SOURCE_ACTOR: ${{ inputs.source_actor }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = "workflow_dispatch"
+          test "$GITHUB_REF" = "refs/heads/main"
+          test -n "$SOURCE_COMMENT_ID"
+          [[ "$SOURCE_COMMENT_ID" =~ ^[0-9]+$ ]]
+          test "$SOURCE_CONTROL_PR" = "15"
+          test "$SOURCE_ACTOR" = "takenthatusernameis-collab"
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$SOURCE_SHA" = "$GITHUB_SHA"
+
+      - name: Check out the exact dispatched commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.source_sha }}
+          persist-credentials: false
+
+      - name: Verify checkout provenance
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test -z "$(git status --porcelain)"
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Run deterministic MEXC source-preflight tests
+        run: python -m unittest research.test_mexc_perp_source_preflight -v
+
+      - name: Execute bounded read-only public endpoint preflight
+        id: run
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          SOURCE_COMMENT_ID: ${{ inputs.source_comment_id }}
+          SOURCE_CONTROL_PR: ${{ inputs.source_control_pr }}
+          SOURCE_ACTOR: ${{ inputs.source_actor }}
+        run: |
+          set -euo pipefail
+          output="$RUNNER_TEMP/mexc-perp-preflight/preflight.json"
+          raw_dir="$RUNNER_TEMP/mexc-perp-raw"
+          set +e
+          python -m research.mexc_perp_source_preflight \
+            --source-sha "$SOURCE_SHA" \
+            --run-id "$GITHUB_RUN_ID" \
+            --source-comment-id "$SOURCE_COMMENT_ID" \
+            --source-control-pr "$SOURCE_CONTROL_PR" \
+            --source-actor "$SOURCE_ACTOR" \
+            --output "$output" \
+            --raw-dir "$raw_dir"
+          command_status=$?
+          set -e
+          if [ ! -s "$output" ]; then
+            echo "The preflight did not produce a manifest."
+            exit 1
+          fi
+          execution_status="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["execution_status"])' "$output")"
+          source_acceptance="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["source_acceptance"])' "$output")"
+          echo "execution_status=$execution_status" >> "$GITHUB_OUTPUT"
+          echo "source_acceptance=$source_acceptance" >> "$GITHUB_OUTPUT"
+          exit "$command_status"
+
+      - name: Publish endpoint outcome in the job summary
+        if: always()
+        run: |
+          set -euo pipefail
+          output="$RUNNER_TEMP/mexc-perp-preflight/preflight.json"
+          {
+            echo "# MEXC perpetual public-data preflight"
+            echo
+            if [ -s "$output" ]; then
+              cat "$output"
+            else
+              echo "No manifest was produced; inspect the preceding runner logs."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Preserve raw response bodies and manifest for audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mexc-perp-source-preflight-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/mexc-perp-preflight/preflight.json
+            ${{ runner.temp }}/mexc-perp-raw/
+          if-no-files-found: warn
+          retention-days: 30
+
+  persist-evidence:
+    needs: preflight
+    if: needs.preflight.result == 'success' && needs.preflight.outputs.execution_status == 'COMPLETED'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the exact source commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.source_sha }}
+
+      - name: Download the metadata-only manifest
+        uses: actions/download-artifact@v4
+        with:
+          name: mexc-perp-source-preflight-${{ github.run_id }}
+          path: ${{ runner.temp }}/mexc-perp-preflight
+
+      - name: Persist manifest only when main still equals the source SHA
+        env:
+          RUN_ID: ${{ github.run_id }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          set -euo pipefail
+          output="reports/generated/mexc-perp-source-preflight/$RUN_ID/preflight.json"
+          mkdir -p "$(dirname "$output")"
+          cp "$RUNNER_TEMP/mexc-perp-preflight/preflight.json" "$output"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          current_main="$(git rev-parse origin/main)"
+          if [ "$current_main" != "$SOURCE_SHA" ]; then
+            echo "Main advanced after this run started; evidence remains in the workflow artifact and no branch update was attempted."
+            exit 0
+          fi
+          git add "$output"
+          git commit -m "QFR evidence: MEXC public-data source preflight run $RUN_ID"
+          git push origin HEAD:main

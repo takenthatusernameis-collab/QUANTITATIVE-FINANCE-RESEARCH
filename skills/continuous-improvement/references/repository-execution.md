@@ -35,6 +35,7 @@ Load this document only when a task requires repository writes, workflow dispatc
 | `/qfr-preflight-nyfed-sofr-volume-basis-source` | `nyfed-sofr-volume-basis-source-preflight.yml` | Exact-SHA, read-only full-history NY Fed SOFR volume and EFFR source screen; validates API schemas, volume/rate coverage, publication/revision timing, strict future-only paired basis windows and non-overlapping origin count; raw bodies stay in a 30-day artifact, metadata-only manifest is persisted, no model or backtest |
 | `/qfr-preflight-ecb-bls-eurostat-source` | `ecb-bls-eurostat-source-preflight.yml` | Metadata-only ECB BLS FNET/BFNET country-panel and Eurostat daily sovereign-yield feasibility screen; at most one corrective retry after a completed execution failure, never after success or a second failure; no hypothesis admission or model/backtest |
 | `/qfr-preflight-finra-short-volume-source` | `finra-short-volume-source-preflight.yml` | Read-only historical-file reachability/schema screen for FINRA Reg SHO daily short-sale execution volume; records counts and hashes only, retains no security-level rows, and makes no source-acceptance/model/backtest claim |
+| `/qfr-preflight-mexc-perp-market-data-source` | `mexc-perp-source-preflight.yml` | One-shot, exact-SHA read-only preflight of the official MEXC Futures public contract catalogue plus representative funding-history and hourly-candle endpoints; captures response metadata and raw-body hashes in a 30-day Actions artifact; metadata-only manifest; no credentials, private endpoints, model, backtest or source acceptance |
 
 
 The DOL state-IUR source route closed INCONCLUSIVE/INFEASIBLE after its fixed two-cycle cap on 2026-12-01. Its bridge command and manually dispatchable workflow were retired; the parser, source modules, deterministic tests, manifests and reports remain for audit. Do not retry the closed route.
@@ -87,6 +88,18 @@ A local network failure is evidence about the local route only. When an admitted
 6. Retire the task-specific dispatch path when its task closes. A later source check needs a new task identity/timebox or explicit independent replication.
 
 A runner is an alternate execution environment, not a guarantee of internet access. Do not weaken scientific, data-integrity, authorization or holdout controls.
+
+### Exchange access failure classification and fallback
+
+Apply this rule to MEXC and every other exchange/data venue; do not build a generic proxy or arbitrary-URL fetcher.
+
+1. **Local pre-HTTP transport failure:** DNS resolution, route/connectivity timeout, connection reset/refusal or a local TLS/network setup error with no exchange HTTP response. After checking that the endpoint and host are current in official documentation, move the same fixed public GET request to one owner-authorized GitHub-hosted runner through an exact allowlisted PR #15 command. Keep the requested host, paths, parameters and request semantics unchanged; the runner changes only the execution environment.
+2. **Exchange HTTP access decision:** HTTP 401/403/451, a geographic/regional denial, account restriction, legal/terms restriction or authentication requirement is not a local network failure. Stop. Do not try another runner region, proxy, VPN, IP rotation, alternate identity, private endpoint or credential workaround.
+3. **Rate/service outcomes:** respect 429 `Retry-After`; retry only a bounded number of times and only when allowed by the server's wait interval and task budget. A persistent 429 stops the route. Retry 5xx or demonstrably transient connection errors only with finite backoff. Do not repeatedly redispatch the same failed source SHA.
+4. **HTTP 2xx but unusable data:** invalid JSON, API-level rejection, changed schema, incomplete pagination, missing history or wrong contract universe is a response/data-quality failure, not a reason to route around access controls. Diagnose once, retain evidence, and close or propose a materially distinct authorized source route.
+5. **Runner result:** record method, official base URL, endpoint/parameters, UTC request time, HTTP status, content type, response bytes/hash, retry count, schema and coverage checks, exact source SHA and workflow run. Keep raw bodies in a time-limited Actions artifact; persist only required metadata. A runner is not a guarantee of access, and any source remains `NOT_ACCEPTED` until its independent scientific and point-in-time criteria pass.
+
+For the active MEXC task, the only authorized route is the fixed public-GET workflow in the table above, using `https://api.mexc.com`. It performs no authenticated/account/trading calls. Its allowlisted command is a one-shot Cycle 2 route, not a standing scheduler or general exchange access facility.
 
 ### Direct execution, atomic commits and evidence
 

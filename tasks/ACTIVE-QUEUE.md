@@ -1,6 +1,6 @@
 # Active Queue
 
-Last updated: 2026-12-04T04:51:14Z
+Last updated: 2026-12-04T18:12:04Z
 
 ## Active
 
@@ -13,6 +13,7 @@ The MEXC source-feasibility task is active. Cycle 1 is consumed by official docu
 - Status: ACTIVE — CYCLE 1 CONSUMED; candidate remains IDEA / NOT ADMITTED.
 - Objective: start research of one falsifiable cross-sectional strategy candidate that can be tested on the complete MEXC-listed perpetual universe.
 - Cycle 1 outcome: official endpoint contracts, literature and API fee schedule reviewed; actual MEXC GETs could not be executed from this environment. A 2026-12-04 review confirmed the current official REST base is `https://api.mexc.com` (base-domain change dated 2026-01-19); exact endpoint opens still fail before HTTP response here. This is an execution-route blocker, not an HTTP source rejection. Cycle 2 should test this materially distinct host through a fixed-target, owner-authorized exact-SHA runner route. See [route correction](../reports/sessions/2026-12-04/2026-12-04T090900Z_session-mexc-rest-host-route-correction.md).
+- Runner fallback implementation: the fixed-target `.github/workflows/mexc-perp-source-preflight.yml` and exact owner command `/qfr-preflight-mexc-perp-market-data-source` are being added to the existing PR #15 bridge. The one-shot workflow checks only official public GET endpoints on an Actions runner, pins and verifies the triggering main SHA, preserves raw responses as a 30-day artifact and keeps source acceptance `NOT_ACCEPTED`. This consumes the remaining Cycle 2 only when the exact command is dispatched; no third attempt is permitted.
 - Primary candidate: a contract-specific funding-rate shock, tested for incremental next-funding-interval return information beyond recent momentum and volatility.
 - Timebox: LOW; started 2026-12-04T04:51:14Z; deadline 2026-12-06T04:51:14Z; maximum two substantive cycles total. Do not spend the remaining cycle on unchanged retries.
 - Completion: either (a) sources, point-in-time universe construction and costs pass, and a frozen preregistration is prepared before any performance-result inspection; or (b) the route is closed with an evidence-backed INCONCLUSIVE/INFEASIBLE disposition and a materially different next route.

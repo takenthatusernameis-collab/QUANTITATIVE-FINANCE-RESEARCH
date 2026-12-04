@@ -116,3 +116,17 @@ A fresh review of the current official MEXC Futures integration guide resolved a
 - Direct opens of the two exact `api.mexc.com` public endpoints through this web interface still failed before an HTTP response. This is not an endpoint HTTP rejection and does not establish runner reachability.
 
 This is a materially different route to test, not a cosmetic retry: any prior probe using the legacy `contract.mexc.com` REST host would not establish availability of the currently documented `api.mexc.com` host. Cycle 2 remains available and should use an owner-authorized, fixed-target, exact-SHA GitHub Actions runner to call the current host directly, capture HTTP status/content type/body hashes and validate the full catalogue plus representative funding-history and OHLCV responses. Do not treat this documentation correction as source acceptance. No model, backtest or preregistration is authorized. Do not call private endpoints, create credentials, or place orders.
+
+
+## 2026-12-04 Cycle 2 runner-fallback implementation — route prepared, execution pending
+
+The missing owner-authorized runner path is being added as a fixed, one-shot public-data preflight:
+
+- Exact PR #15 comment: `/qfr-preflight-mexc-perp-market-data-source`.
+- Fixed target: `.github/workflows/mexc-perp-source-preflight.yml`.
+- Fixed host: `https://api.mexc.com`; fixed GET routes: contract catalogue, one representative enabled perpetual's funding-history page 1, and seven days of hourly candles.
+- The target validates control-PR actor/comment/branch provenance, requires `source_sha == GITHUB_SHA`, checks out that exact commit, runs deterministic parser/schema tests and records UTC timing, HTTP status, content type, response size/hash, retry count, schema checks and contract-universe shape.
+- Raw response bodies remain in a 30-day Actions artifact. Only the compact manifest may be written to `reports/generated/`, and only if `main` still equals the exact dispatched source SHA.
+- The probe is limited to unauthenticated public-market-data GETs. It does not create credentials, call private/account endpoints, place orders, accept a source, admit a hypothesis or run a backtest.
+- Local pre-HTTP network failures may use this alternate execution environment. HTTP 401/403/451, geographic/legal/account restrictions or terms-based denials must stop the route; no proxy, VPN, IP rotation, alternate identity or private-endpoint fallback is allowed. A persistent 429 is also terminal after bounded Retry-After-aware retries.
+- This is the single remaining Cycle 2 route. Do not dispatch it more than once for the same source SHA or create a third attempt under this task identity. Execution remains pending until the Actions run and artifact are inspected.
