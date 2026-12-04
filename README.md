@@ -42,14 +42,13 @@ flowchart TD
 
 Before recurring or failure-prone repository work, inspect the matching repository-local `skills/*/SKILL.md` and apply a skill only after checking its trigger, prerequisites and assumptions against the current repository state. Skills are fallible implementation aids; current source code, current official documentation, this wake-up contract and explicit authorization take precedence.
 
-- Do not turn a single success, an isolated workaround or a sequence of retries in one incident into a reusable skill. Record one-off lessons in the timestamped session report.
-- Create a skill candidate only after **at least two independent successful executions** on separate tasks or independently triggered runs. A success must satisfy its expected postconditions and be supported by traceable commit/run/test evidence; repeated attempts in one incident do not count as independent evidence.
-- Keep candidates `PROVISIONAL` until their preconditions, expected outcomes and key safety invariants have deterministic regression coverage and the evidence is documented. Mark a skill `VERIFIED` only when the evidence and tests support the exact stated scope.
+- Record isolated observations in session reports, but do not require multiple successful incidents before drafting reusable guidance. One well-documented failure or recurring bottleneck with a reusable lesson is enough for a scoped `PROVISIONAL` candidate; an explicit user request can trigger immediate skill creation.
+- A `PROVISIONAL` skill may be applied immediately to matching, reversible repository work once its trigger, prerequisites, observable postconditions and hard boundaries are stated. One representative replay plus checks for critical invariants is a practical initial verification bar; paired baselines and additional independent runs are recommended when useful, not general prerequisites. Mark `VERIFIED` only for the scope actually supported by evidence.
 - Include triggers and non-triggers, prerequisites, bounded steps, expected postconditions, validation, known failure modes, recovery/rollback and evidence references. Prefer extending one relevant skill over creating duplicates.
 - On a failed replay or changed dependency, stop blind reuse, record the counterexample, mark the skill `REVIEW_REQUIRED`, diagnose the cause and make the smallest tested correction. Preserve the prior working procedure and regression cases; do not erase negative evidence.
 - Recheck skill assumptions on every use. Update a skill only when the change materially improves reliability, reproducibility, safety, coverage or measured effort. Never store secrets or let a skill bypass authorization, research admission, timeboxes, data integrity, holdout protection or other hard boundaries.
 
-Detailed lifecycle and maintenance protocol: [`skills/continuous-improvement/SKILL.md`](skills/continuous-improvement/SKILL.md). The admission-guard workflow also validates changes under `skills/**`.
+Detailed lifecycle: [`skills/continuous-improvement/SKILL.md`](skills/continuous-improvement/SKILL.md). For factory-wide output and bottleneck reviews, use [`skills/research-factory-performance-evaluation/SKILL.md`](skills/research-factory-performance-evaluation/SKILL.md). The admission guard validates changes under `skills/**`.
 
 ### Context-window exhaustion and gradual disclosure
 
