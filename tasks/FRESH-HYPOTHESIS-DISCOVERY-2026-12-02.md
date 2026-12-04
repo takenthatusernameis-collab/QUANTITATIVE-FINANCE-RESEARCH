@@ -1,7 +1,7 @@
 # Fresh hypothesis discovery — 2026-12-02
 
 **Task type:** research-factory discovery with one bounded source preflight  
-**Status:** ACTIVE — CYCLE 1 COMPLETE; CYCLE 2 PENDING  
+**Status:** CLOSED — INCONCLUSIVE/INFEASIBLE; two Cycle 2 target-run attempts exhausted  
 **Difficulty:** LOW  
 **Start:** 2026-12-02T21:02:00Z  
 **Maximum substantive cycles:** 2  
@@ -48,7 +48,7 @@ The current registry and closed-task tree were checked. No prior SLOOS, ECB Bank
 
 Select only candidate 1 (ECB BLS country-level credit-standard dispersion) for Cycle 2. This is a source-only choice, not hypothesis admission. Its literature overlap is material; novelty remains conditional. If a robust country panel, release-vintage integrity or matched sovereign-yield target cannot be established within one cycle, close INCONCLUSIVE/INFEASIBLE and do not implement a model.
 
-## Cycle 2 — bounded source preflight
+## Cycle 2 — bounded source preflight (completed; not accepted)
 
 - Use the actual authorized GitHub runner and exact main SHA.
 - Do not use the test set or fit any model.
@@ -121,4 +121,11 @@ A fresh review of the official ECB REST contract identifies a likely determinist
 
 Official ECB documentation also explicitly documents `includeHistory=true` as returning the current and previous versions of matching observations, including changes/revisions/deletions. This is a material new vintage-feasibility lead and should be tested for BLS after the flow/key request is valid. Do not assume that historical versions exist for every series or that they provide every required first-publication vintage until the returned history is audited against dated release pages/PDFs. See [ECB data API path/key syntax and includeHistory](https://data.ecb.europa.eu/help/api/data), [ECB metadata examples for dataflow/DSD discovery](https://data.ecb.europa.eu/help/api/metadata-examples), and [ECB SDMX API overview](https://data.ecb.europa.eu/help/api/overview).
 
-The existing two-target-run limit remains exhausted (runs [#47182460825](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/47182460825) and [#47183208097](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/47183208097)). **No third run is authorized under this task.** This documentation diagnosis does not retroactively convert either failed run into source acceptance and does not add a substantive cycle. Any live confirmation must occur under a new, separately timeboxed task, starting with metadata-only dataflow/DSD retrieval, a unit-tested dimension-only key builder, preservation of HTTP error bodies, and a bounded test of `includeHistory=true`. Keep the current deadline and final disposition rules unchanged. No model, backtest, holdout, ranking, PnL or trading claim is authorized.
+The existing two-target-run limit remains exhausted (runs [#47182460825](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/47182460825) and [#47183208097](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/47183208097)). **No third run is authorized under this task.** This documentation diagnosis does not retroactively convert either failed run into source acceptance and does not add a substantive cycle. Any live confirmation must occur under a new, separately timeboxed task, starting with metadata-only dataflow/DSD retrieval, a unit-tested dimension-only key builder, preservation of HTTP error bodies, and a bounded test of `includeHistory=true`. The original calendar deadline remains in the historical record; the task is closed now because its two-target-run cap is exhausted. No model, backtest, holdout, ranking, PnL or trading claim is authorized.
+
+
+## Final disposition — closed after two permitted target runs
+
+The two permitted exact-SHA target runs were [#47182460825](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/47182460825) and [#47183208097](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/47183208097). Both passed provenance checks but returned HTTP 400 from the ECB BLS request. The source route was not accepted. The API-key diagnosis in the 2026-12-04 session report remains unverified; it does not convert the failures into source unavailability or acceptance.
+
+The candidate remains IDEA — NOT ADMITTED. No feature or target source pair was accepted, no hypothesis was preregistered, and no model, backtest, holdout inspection, ranking or trading claim was produced. The task is closed under its two-attempt cap. Do not run a third attempt under this task or reuse its identity for a changed source request. Any live follow-up requires a separate task, exact scope and new timebox.

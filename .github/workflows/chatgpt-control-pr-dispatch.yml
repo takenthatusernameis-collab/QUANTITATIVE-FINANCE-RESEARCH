@@ -20,7 +20,6 @@ jobs:
       github.event.comment.user.login == 'takenthatusernameis-collab' &&
       (
         github.event.comment.body == '/qfr-probe-dispatch-bridge' ||
-        github.event.comment.body == '/qfr-runner-network-probe' ||
         github.event.comment.body == '/qfr-preflight-tga-cash-flow-source' ||
         github.event.comment.body == '/qfr-pilot-tga-pdf-vintage' ||
         github.event.comment.body == '/qfr-extract-tga-pdf-full-history' ||
@@ -63,9 +62,6 @@ jobs:
           case "$COMMENT_BODY" in
             /qfr-probe-dispatch-bridge)
               workflow_id="dispatch-bridge-probe.yml"
-              ;;
-            /qfr-runner-network-probe)
-              workflow_id="runner-network-probe.yml"
               ;;
             /qfr-preflight-tga-cash-flow-source)
               workflow_id="treasury-tga-source-preflight.yml"

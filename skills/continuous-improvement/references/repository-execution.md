@@ -11,14 +11,12 @@ Load this document only when a task requires repository writes, workflow dispatc
 - Control surface: [draft PR #15](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/pull/15). Keep it **open and in draft**. Never merge it; it exists only to receive owner-authored command comments.
 - Listener: `.github/workflows/chatgpt-control-pr-dispatch.yml` on `main`.
 - Harmless dispatch target: `.github/workflows/dispatch-bridge-probe.yml`.
-- Runner egress target: `.github/workflows/runner-network-probe.yml`.
 - Only accepted command author: `takenthatusernameis-collab`.
 - Accepted full comment bodies (exact equality; no extra whitespace or parameters):
 
 | Exact PR #15 comment | Fixed target workflow | Purpose |
 |---|---|---|
 | `/qfr-probe-dispatch-bridge` | `dispatch-bridge-probe.yml` | Verifies that the bridge can dispatch a target workflow |
-| `/qfr-runner-network-probe` | `runner-network-probe.yml` | Checks bounded outbound connectivity from a GitHub-hosted runner |
 | `/qfr-preflight-tga-cash-flow-source` | `treasury-tga-source-preflight.yml` | Performs a bounded, read-only DTS/TGA API, pagination, schema, reconciliation and dated-PDF source preflight |
 | `/qfr-pilot-tga-pdf-vintage` | `treasury-tga-pdf-vintage-pilot.yml` | Downloads one representative dated PDF per calendar month plus historical/schema-transition anchors; records PDF metadata, hashes and API/Table II reconciliation without accepting source vintage |
 | `/qfr-extract-tga-pdf-full-history` | `treasury-tga-pdf-vintage-pilot.yml` | One-time bounded full-history audit of every dated PDF plus paginated Table II API data; persists metadata/hash evidence only and does not establish first-release status or revision history |
@@ -79,17 +77,16 @@ Use the Contents API for small sequential edits and the Git Data API when severa
 
 ### GitHub-hosted runners for network-restricted environments
 
-A local network failure is evidence about that local route only; it is not proof that a data source is unavailable. **Use an authorized GitHub-hosted Actions runner as the next execution environment when the local agent runtime is network-restricted.**
+A local network failure is evidence about the local route only. When an admitted, timeboxed task needs public data and the local runtime cannot reach the source, use a fixed task-specific workflow on an authorized GitHub-hosted runner. Test the actual endpoint and dataset; a generic connectivity probe is not source acceptance.
 
-1. Start with the bounded `/qfr-runner-network-probe` command on PR #15. The target runs on `ubuntu-latest`, makes time-bounded HTTPS requests to GitHub and several public data-provider home/API endpoints, and records the HTTP outcome for each in the Actions log and job summary. The two GitHub endpoints are required for a successful platform-egress probe; public data-provider checks are reported individually because access may vary.
-2. A successful generic probe confirms only the tested runner route and endpoints. It does **not** prove that the particular dataset, API path, history, pagination, rate limit or source semantics required by a research hypothesis are available.
-3. For actual data retrieval or computation, create or use a narrowly scoped task-specific workflow on `main`. Pin execution to the triggering commit (`actions/checkout` with `ref: \${{ github.sha }}` when checkout is needed); record the run ID, source SHA, request time, endpoint, parameters and source provenance; use bounded timeouts/retries; validate coverage, schema, timestamps, missingness and hashes; and persist outputs as artifacts or verified repository commits.
-4. Trigger that fixed workflow through a new explicit allowlisted PR #15 command. Do not pass arbitrary shell, source URLs, secrets or free-form execution instructions in comment text. Give read-only data tasks no write token permissions. Grant `contents: write` only to a target that must persist an authorized repository result, and scope all other permissions to none.
-5. If the runner cannot reach the specific endpoint, try a materially different authorized source, archive format or representation and record the result. Do not keep repeating an unchanged failing request, and do not infer missing data or claim complete coverage from a connectivity check.
+1. Reconcile the active queue, task owner, timebox, source acceptance criteria and concurrent runs.
+2. Use an existing source workflow only when its parameters and semantics match the current task. Otherwise create a bounded, fixed-target workflow for the exact source question.
+3. Pin execution to the exact triggering/source SHA; record the endpoint, request time, parameters, status, response body, hashes, coverage and source provenance.
+4. Use least privilege, bounded timeouts and meaningful finite retries. Raw source material belongs in an appropriately scoped artifact; persist only required evidence in the repository.
+5. Validate schema, history, publication timing, revisions, missingness and semantic coverage. A successful HTTP response alone is not acceptance.
+6. Retire the task-specific dispatch path when its task closes. A later source check needs a new task identity/timebox or explicit independent replication.
 
-**SEC EDGAR source discovery:** the runner probe tests the documented `data.sec.gov` submissions API only when the repository secret `QFR_SEC_CONTACT_EMAIL` is configured with an authorized project contact. If absent, the workflow makes no SEC request and records `BLOCKED_NO_CONTACT_EMAIL`; never send a placeholder or fabricated identity. The EDGAR full-text search endpoint is an undocumented discovery interface only and must not become a production data dependency.
-
-A GitHub-hosted runner is an alternate execution environment, not a guarantee of unrestricted internet access. Check the actual endpoint from the actual workflow before relying on it. Keep research validity, data-source acceptance, holdout protection and authorization gates unchanged.
+A runner is an alternate execution environment, not a guarantee of internet access. Do not weaken scientific, data-integrity, authorization or holdout controls.
 
 ### Direct execution, atomic commits and evidence
 
