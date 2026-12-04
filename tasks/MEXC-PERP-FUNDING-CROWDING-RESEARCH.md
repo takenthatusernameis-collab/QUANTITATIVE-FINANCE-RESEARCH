@@ -1,8 +1,8 @@
 # MEXC Perpetual Funding-Crowding Strategy — Source Feasibility and Candidate Research
 
-**Status:** NEXT-SESSION HANDOFF — NOT STARTED  
+**Status:** ACTIVE — CYCLE 1 CONSUMED; STARTED 2026-12-04T04:51:14Z; DEADLINE 2026-12-06T04:51:14Z  
 **Candidate ID:** QFR-2026-12-04-MEXC-PERP-FUNDING-CROWDING-SHOCK-01  
-**Owner:** Next agent session  
+**Owner:** Current research session  
 **Admission:** IDEA — NOT ADMITTED. This is discovery and source-feasibility work, not a preregistration.
 
 ## Objective
@@ -72,13 +72,25 @@ The docs establish the intended endpoint contract, not that the endpoints work f
 
 ## Bounded execution plan
 
-The timebox starts when the next session records its exact UTC start and deadline in its report.
+The timebox started at 2026-12-04T04:51:14Z and expires at 2026-12-06T04:51:14Z (UTC). Maximum two substantive cycles; Cycle 1 is consumed.
 
 - **Difficulty:** LOW, source feasibility and candidate research only.
 - **Budget:** maximum 2 substantive cycles and 2 calendar days; the earlier limit governs.
 - **Cycle 1:** reconcile current main and active runs; capture and validate the full contract catalogue; test representative public OHLCV and funding-history routes; establish the actual schema, response timing, page coverage and initial history/survivorship risks; perform a focused literature/registry novelty check.
 - **Cycle 2:** only if a material issue remains and a distinct route or meaningful coverage expansion exists, resolve it. If gates pass, freeze a preregistration with the directional hypothesis, universe, signal timing, target, baselines, costs, splits, acceptance/falsification criteria and timebox *before* performance-result inspection. If gates fail or remain uncertain, close with the strongest supported INCONCLUSIVE/INFEASIBLE disposition and next materially different source route.
 - Do not spend a cycle on an unchanged retry. No third attempt under this task identity.
+
+## 2026-12-04 Cycle 1 checkpoint — official contract/literature screen; live execution blocked
+
+- Starting main: 39a12e6c9bb62ee5c37233adf88b1275004fe71d. Latest 30 Actions runs contained no queued/in-progress runs; latest was successful admission guard #47255053881 on commit 30180c2. PR #15 remains open/draft.
+- Contract-info docs define futureType=1 as perpetual and state=0 as enabled; expose quote/settlement coins, create/open timestamps and contract metadata. This is schema documentation, not a live inventory. https://www.mexc.io/api-docs/futures/market-endpoints/get-contract-info
+- Funding-history docs require symbol, page_num and page_size (maximum 1,000); return fundingRate, settleTime and collectCycle. Example BTC_USDT response reports 1,619 records. Retention and when settled values become observable are unspecified. https://www.mexc.io/api-docs/futures/market-endpoints/get-funding-rate-history
+- OHLCV maximum is 2,000 candles/request; larger spans require segmented windows. Ticker contains current bid/ask, 24-hour turnover and open interest, not historical execution quality. https://www.mexc.io/api-docs/futures/market-endpoints/get-candlestick-data ; https://www.mexc.io/api-docs/futures/market-endpoints/get-ticker-contract-market-data
+- Latest located API fee schedule: 0.06% maker / 0.08% taker effective 2026-06-01 08:00 UTC, excluding Innovation Zone pairs. Four executions across two-leg open/close imply fee-only 0.24% maker or 0.32% taker per leg notional, before spread/impact/funding. https://www.mexc.co/announcements/api-updates/futures-19
+- Literature overlap: peer-reviewed crypto-futures research covers basis/momentum; perpetual-futures predictor work covers basis, momentum, liquidity, size and volatility; 2026 work directly studies funding-rate dynamics and cross-venue integration. Generic funding-rate ranking is not a novel contribution without a sharper incremental question. https://onlinelibrary.wiley.com/doi/10.1002/fut.22425 ; https://www.research.ed.ac.uk/en/publications/anatomy-of-cryptocurrency-perpetual-futures-returns/ ; https://www.mdpi.com/2227-7390/14/2/346
+- Direct API opens through the available web interface returned internal access errors before HTTP response. This is not an MEXC HTTP status and not source rejection. No raw response, inventory, funding row or candle was obtained.
+- PR #15 allowlist has no MEXC command; no MEXC-specific runner workflow or direct workflow-dispatch capability was identified. No authorization bypass attempted.
+- Cycle 1 consumed. Cycle 2 only for a materially different, owner-authorized exact-SHA runner route. If unavailable before deadline, close INCONCLUSIVE/INFEASIBLE for execution/access, not source rejection or performance NO-GO. No model/backtest/preregistration/performance inspection.
 
 ## Completion criteria
 
