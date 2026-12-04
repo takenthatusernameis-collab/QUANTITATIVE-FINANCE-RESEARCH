@@ -1,62 +1,40 @@
 ---
 name: research-factory-performance-evaluation
-description: Evaluate the quantitative research factory's actual research output, evidence quality, bottlenecks and operating efficiency over a defined period. Use for periodic factory reviews or assessment of a material process/skill change.
+description: Review the quantitative research factory's output, research quality, operating efficiency and bottlenecks over a defined period.
 ---
 
 # Research factory performance evaluation
 
-**Status:** PROVISIONAL  
-**Scope:** Evidence-based review of the research factory or a research workstream over a defined period. This evaluates the research process, not whether one strategy is investable.
+Use for periodic reviews of the research factory or to assess whether a change improved its operation. This evaluates the research process, not whether one strategy is investable.
 
-## Use this skill when
+## Review steps
 
-- Reviewing factory performance across days, weeks or a defined research cycle.
-- Determining whether research output is improving or operational work is displacing it.
-- Evaluating whether a new skill, workflow or process change improves the factory.
+1. State the exact UTC review period, current main commit and comparison period, if available. Mark an incomplete period clearly.
+2. Inspect the active queue, hypothesis registry, session reports, empirical outputs and relevant workflow runs. Reconcile overlapping work and use current main as operational truth.
+3. Separate:
+   - **Research:** distinct hypotheses and completed real-data backtests, including negative or inconclusive results.
+   - **Feasibility:** source coverage, provenance and data-quality findings.
+   - **Validation:** robustness, leakage, reproducibility and out-of-sample checks.
+   - **Operations:** workflow repair, infrastructure, documentation and skill maintenance.
+4. Report a small scorecard with actual periods and denominators:
+   - Distinct hypotheses admitted and real-data backtests completed, grouped by outcome.
+   - Daily backtest target met / eligible UTC days.
+   - Workstreams reaching a defensible conclusion / workstreams due.
+   - Independently validated and robustness-complete studies.
+   - Cycle time and research-versus-operations effort, only when supported by recorded data.
+   - Evidence quality: preregistration, source provenance, reproducibility, holdout integrity and realistic costs.
+   - Operational failures and recoveries, separately from research results.
+5. Identify the main bottleneck from evidence: hypothesis discovery, source access, data quality, implementation, experiment execution, validation, analysis, handoff or infrastructure.
+6. Recommend no more than three changes. For each, name the observed problem, smallest fix and how its effect will be checked.
+7. Record the review, evidence, limitations and next action in the session report.
 
-For a single hypothesis or strategy's predictive results, use its research evaluation procedure. For an isolated recurring workflow fix, use the continuous-improvement skill.
+## Keep the assessment honest
 
-## Evaluation procedure
+- Do not count commits, documentation, tests, preflights or green workflows as completed hypothesis backtests.
+- Do not infer hours or efficiency from commit counts. Say "unknown" when effort was not recorded.
+- Do not claim a skill or workflow caused improvement without a fair comparison; a before/after observation is useful but not proof of causation.
+- Do not confuse forecast backtests with executable trading PnL.
+- Never improve throughput by weakening scientific standards, preregistration, timeboxes, source acceptance, data integrity, reproducibility or holdout protection.
+- Do not change scheduled ChatGPT/app automations or external systems without explicit authorization. Research and paper simulation only; no live trading.
 
-1. **Freeze the review scope.** State exact UTC start/end dates, the current main commit SHA, the comparison period (if available), and whether the latest period is incomplete. Do not compare a partial period with a full period without labeling the difference.
-2. **Reconcile the evidence.** Inspect the current README contract, task queues, hypothesis registry, timestamped session reports, research outputs, relevant workflow runs and exact commit SHAs. Check overlapping sessions and duplicate runs. Treat current main as operational truth; historical tasks are not standing assignments.
-3. **Classify activity before counting it.**
-   - **Empirical research:** completed, reproducible real-data hypothesis backtests and their evidence-backed dispositions.
-   - **Feasibility evidence:** source, coverage, provenance or data-quality results, positive or negative.
-   - **Research implementation and validation:** code, robustness checks, leakage audits and reproducibility work.
-   - **Operations and meta-work:** workflow repair, infrastructure, documentation, skill changes and CI maintenance.
-   
-   A valid negative or inconclusive real-data backtest is research output. Source preflight, unit tests, synthetic tests, commits, documents and green workflow runs are not completed hypothesis backtests.
-4. **Build a small, auditable scorecard.** Report values with exact periods, numerators, denominators and missing-data notes. Prefer:
-   - New materially distinct hypotheses admitted and real-data backtests completed, separated by final disposition.
-   - Daily backtest KPI days met / eligible UTC days.
-   - Matured workstreams with a defensible disposition / matured workstreams; show still-open work separately.
-   - Independent validations and robustness-complete studies, counted separately from exploratory backtests.
-   - Time and substantive cycles from admission to disposition, only where timestamps and cycle definitions support them.
-   - Research versus operations effort, only when recorded; do not infer precise hours from commit counts.
-   - Evidence completeness: preregistration, source provenance, exact-SHA reproducibility, out-of-sample/holdout integrity and cost/robustness treatment, each reported separately.
-   - Operational reliability: workflow attempts, failures, recovery and exact-SHA check results. Never treat workflow reliability as evidence of predictive edge.
-   - Research diversity and duplication: materially distinct mechanisms, data representations and research domains; do not reward arbitrary breadth or cosmetic parameter changes.
-5. **Locate the binding bottleneck.** Attribute delays or failures to the evidence: hypothesis quality/admission, source access/coverage, data engineering, implementation, experiment execution, validation/analysis, reporting/context handoff, skill retrieval or CI/infrastructure. Separate verified causes from plausible explanations.
-6. **Prioritize a small number of interventions.** Recommend at most three, ranked by expected improvement to completed empirical research, confidence, recurrence and implementation cost. For each, state the observed bottleneck, smallest intervention, measurable success check, review point and rollback/stop condition. Prefer removing a demonstrated bottleneck over adding process or infrastructure.
-7. **Evaluate skill changes proportionately.** A single well-documented recurring failure can justify a scoped provisional skill; an explicit user request can authorize immediate creation. Do not require two successful executions before drafting or applying low-risk provisional guidance. Use one representative replay for initial validation when available. Compare against a no-skill or prior-version baseline where feasible, but never claim causal uplift without a fair comparison. Preserve uncertainty and counterexamples.
-8. **Write a concise, durable report.** Record the review window and commit, verified research outcomes, scorecard, research-versus-operations split, bottleneck diagnosis, recommended actions, evidence links, limitations and next review trigger. Do not create a dashboard or elaborate measurement system unless repeated reviews show the written scorecard is inadequate.
-
-## Hard boundaries
-
-- Do not lower scientific admission standards, preregistration, timeboxes, source-acceptance criteria, holdout protection, data integrity or reproducibility to improve throughput.
-- Do not count activity as research or describe forecast backtests as executable trading PnL.
-- Do not narrow or broaden an asset universe arbitrarily; evaluate the rationale and coverage against each hypothesis.
-- Do not change scheduled ChatGPT/app automations or external systems without explicit authorization. Repository guidance does not grant that authorization.
-- Research and paper simulation only. No live orders, capital deployment or production trading.
-- Separate verified facts, interpretations and unknowns. Never fabricate missing effort, elapsed time, outcomes or baseline comparisons.
-
-## Report checklist
-
-- [ ] Review window, current SHA and comparison basis stated.
-- [ ] Research outcomes separated from feasibility and operations.
-- [ ] Counts have denominators and dispositions.
-- [ ] Scientific quality and integrity checked independently of throughput.
-- [ ] Bottleneck diagnosis is tied to evidence.
-- [ ] Recommended changes have measurable checks and stop conditions.
-- [ ] Limitations and unverified claims are explicit.
+Use a concise written review. Do not build a dashboard, scoring framework or automated workflow unless repeated use demonstrates a genuine need.
