@@ -1,6 +1,6 @@
 # Active Queue
 
-Last updated: 2026-12-04T18:19:38Z
+Last updated: 2026-12-04T18:26:40Z
 
 ## Active
 
@@ -14,6 +14,8 @@ The MEXC source-feasibility task is CLOSED — INCONCLUSIVE / NOT ACCEPTED after
 - Objective: start research of one falsifiable cross-sectional strategy candidate that can be tested on the complete MEXC-listed perpetual universe.
 - Cycle 1 outcome: official endpoint contracts, literature and API fee schedule reviewed; actual MEXC GETs could not be executed from this environment. A 2026-12-04 review confirmed the current official REST base is `https://api.mexc.com` (base-domain change dated 2026-01-19); exact endpoint opens still fail before HTTP response here. This is an execution-route blocker, not an HTTP source rejection. Cycle 2 should test this materially distinct host through a fixed-target, owner-authorized exact-SHA runner route. See [route correction](../reports/sessions/2026-12-04/2026-12-04T090900Z_session-mexc-rest-host-route-correction.md).
 - Cycle 2 runner result: the fixed-target `.github/workflows/mexc-perp-source-preflight.yml` was dispatched once through PR #15. All three public GET requests returned HTTP 200; the full catalogue contained 696 enabled perpetuals, the sample funding endpoint reported 4,009 records (five returned, four-hour cycle), and seven days of hourly candles returned 168 bars. The raw-response artifact and metadata are retained; see [preflight manifest](../reports/generated/mexc-perp-source-preflight/47396166947/preflight.json). This verifies basic access/schema only, not source acceptance.
+- The original workflow's preflight job succeeded and uploaded the artifact, but its separate persistence job initially failed due to the downloaded artifact's nested directory. The path correction was committed as `98f0af5`; the admission/regression suite then passed. The one-shot workflow was not rerun. Raw artifact ID `15872504712`, ZIP SHA-256 `202b32129732140c3f8b14aa8fdb6a6808bd1f4715717be6711c00bd38d1578e`; all three body hashes were independently recomputed and matched the runner manifest.
+- Closure hygiene: the MEXC bridge command and manually dispatchable workflow have now been retired. The parser, tests, manifest and raw artifact remain for audit. Any future exchange requires a new task identity and its own fixed-target workflow/command.
 - Primary candidate: a contract-specific funding-rate shock, tested for incremental next-funding-interval return information beyond recent momentum and volatility.
 - Timebox: LOW; started 2026-12-04T04:51:14Z; deadline 2026-12-06T04:51:14Z; maximum two substantive cycles total. Do not spend the remaining cycle on unchanged retries.
 - Disposition: CLOSED INCONCLUSIVE after Cycle 2. A new task identity/timebox is required before investigating historical coverage/vintages, point-in-time membership or cost feasibility; do not repeat the successful base-route probe.

@@ -139,5 +139,41 @@
     "hourly-kline": "http_response_received_schema_validation_required"
   },
   "access_boundary": "Do not route around HTTP 401/403/451, geographic/legal restrictions, account controls, API terms or authentication requirements. No proxy, VPN, IP rotation, alternate identity or private endpoint is permitted.",
-  "raw_artifact_directory": "mexc-perp-raw/ (see the workflow artifact)"
+  "raw_artifact_directory": "mexc-perp-raw/ (see the workflow artifact)",
+  "raw_artifact": {
+    "artifact_id": 15872504712,
+    "file_name": "mexc-perp-source-preflight-47396166947.zip",
+    "zip_sha256": "202b32129732140c3f8b14aa8fdb6a6808bd1f4715717be6711c00bd38d1578e",
+    "retention_days": 30,
+    "archive_members": [
+      {
+        "path": "mexc-perp-preflight/preflight.json",
+        "bytes": 5194
+      },
+      {
+        "path": "mexc-perp-raw/contract-catalogue.body",
+        "bytes": 1327099,
+        "sha256": "a0a23bab15a19cf6206c6c67607d20b6a0c55d36089f4f1c8e1b560fb0129f3b"
+      },
+      {
+        "path": "mexc-perp-raw/funding-history.body",
+        "bytes": 627,
+        "sha256": "b91c8be31b0fa14641f1de4f104732680f700d2e5eab89f83433eb36fcadfb64"
+      },
+      {
+        "path": "mexc-perp-raw/hourly-kline.body",
+        "bytes": 14293,
+        "sha256": "0fc92288cc586acae3c8791ab6a48e4e609d9b04aad4f1e5c67ab91ea5800e8c"
+      }
+    ],
+    "response_hashes_independently_verified": true,
+    "verification_method": "Downloaded the GitHub Actions artifact ZIP, inspected all four members, recomputed SHA-256 for each raw response body and the ZIP, and matched every digest to the runner manifest."
+  },
+  "workflow_run_conclusion": "failure",
+  "preflight_job_conclusion": "success",
+  "persistence_job_conclusion": "failure",
+  "persistence_failure_cause": "Initial artifact download step extracted the nested mexc-perp-preflight/ directory, while the initial copy command expected the JSON at the download root.",
+  "persistence_fix_commit": "98f0af5e3b8dd08e7005a4b346ab8db02a4f9d11",
+  "persistence_fix_end_to_end_rerun": false,
+  "route_retired_after_task_closure": true
 }
