@@ -38,17 +38,15 @@ flowchart TD
 3. Select the highest-value executable research action, favoring novelty, potential information gain, feasible evidence and research impact over convenience. Resume old work only if it remains justified and within its timebox; otherwise close, park or replace it explicitly.
 4. Do the useful work in this session. Do not stop at a plan or status report when a safe, executable next step exists. If blocked, diagnose and pursue materially different alternatives rather than waiting or repeating the same failed route.
 
-### Antifragile incremental skill acquisition
+### Reusable skills and simple execution
 
-Before recurring or failure-prone repository work, inspect the matching repository-local `skills/*/SKILL.md` and apply a skill only after checking its trigger, prerequisites and assumptions against the current repository state. Skills are fallible implementation aids; current source code, current official documentation, this wake-up contract and explicit authorization take precedence.
+- Search existing skills before creating another. Extend the skill with the same purpose; create a new one only for a distinct reusable task or an explicit request. One-off lessons normally do not need a skill.
+- Keep skills short and practical. State when to use them, the useful steps, the expected result and essential boundaries. No maturity labels, promotion stages or mandatory trial counts.
+- For agent decisions, planning, routing, recovery and handoffs, use text instructions or pseudocode that can be followed during the session. Do not create a workflow, script, schema or automated test merely to enforce written guidance.
+- Keep workflows and deterministic checks for actual repeatable execution, research computation and objective software/data-integrity requirements where automation materially reduces risk or effort.
+- Use guidance on real tasks; correct it when it fails, and merge or delete it when it duplicates other guidance or no longer helps.
 
-- Record isolated observations in session reports, but do not require multiple successful incidents before drafting reusable guidance. One well-documented failure or recurring bottleneck with a reusable lesson is enough for a scoped `PROVISIONAL` candidate; an explicit user request can trigger immediate skill creation.
-- A `PROVISIONAL` skill may be applied immediately to matching, reversible repository work once its trigger, prerequisites, observable postconditions and hard boundaries are stated. One representative replay plus checks for critical invariants is a practical initial verification bar; paired baselines and additional independent runs are recommended when useful, not general prerequisites. Mark `VERIFIED` only for the scope actually supported by evidence.
-- Include triggers and non-triggers, prerequisites, bounded steps, expected postconditions, validation, known failure modes, recovery/rollback and evidence references. Prefer extending one relevant skill over creating duplicates.
-- On a failed replay or changed dependency, stop blind reuse, record the counterexample, mark the skill `REVIEW_REQUIRED`, diagnose the cause and make the smallest tested correction. Preserve the prior working procedure and regression cases; do not erase negative evidence.
-- Recheck skill assumptions on every use. Update a skill only when the change materially improves reliability, reproducibility, safety, coverage or measured effort. Never store secrets or let a skill bypass authorization, research admission, timeboxes, data integrity, holdout protection or other hard boundaries.
-
-Detailed lifecycle: [`skills/continuous-improvement/SKILL.md`](skills/continuous-improvement/SKILL.md). For factory-wide output and bottleneck reviews, use [`skills/research-factory-performance-evaluation/SKILL.md`](skills/research-factory-performance-evaluation/SKILL.md). The admission guard validates changes under `skills/**`.
+Use [Simplicity](skills/simplicity/SKILL.md) before adding complexity, [Continuous improvement](skills/continuous-improvement/SKILL.md) for reusable lessons, and [Research factory performance evaluation](skills/research-factory-performance-evaluation/SKILL.md) for periodic performance reviews.
 
 ### Context-window exhaustion and gradual disclosure
 
