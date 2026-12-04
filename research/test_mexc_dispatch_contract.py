@@ -62,6 +62,7 @@ class MEXCDispatchContractTests(unittest.TestCase):
         self.assertIn("Exchange access failure classification", self.reference)
         self.assertIn("401/403/451", self.reference)
         self.assertIn("Do not use proxies, VPNs, IP rotation", self.reference)
+        self.assertIn("including another runner region", self.reference)
         self.assertIn("runner_network_or_transport_failure", module_text())
 
 
