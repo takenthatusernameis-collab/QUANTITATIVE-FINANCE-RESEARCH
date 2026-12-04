@@ -57,6 +57,9 @@ class MEXCDispatchContractTests(unittest.TestCase):
         self.assertNotIn("POST", module)
         self.assertNotIn("/order/submit", module.lower())
         self.assertIn("retention-days: 30", self.workflow)
+        download_step = self.workflow.split("uses: actions/download-artifact@v4", 1)[1]
+        self.assertIn("path: " + "$" + "{{ runner.temp }}", download_step)
+        self.assertIn('cp "$RUNNER_TEMP/mexc-perp-preflight/preflight.json"', download_step)
 
     def test_readme_teaches_exchange_failure_classification(self):
         self.assertIn("Exchange access failure classification", self.reference)

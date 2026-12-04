@@ -1,29 +1,29 @@
 # Active Queue
 
-Last updated: 2026-12-04T18:12:04Z
+Last updated: 2026-12-04T18:19:38Z
 
 ## Active
 
-The MEXC source-feasibility task is active. Cycle 1 is consumed by official documentation, literature and execution-route reconciliation; no endpoint data has been accepted.
+The MEXC source-feasibility task is CLOSED — INCONCLUSIVE / NOT ACCEPTED after two cycles. The owner-authorized runner route verified initial API connectivity and representative schema; historical completeness, point-in-time membership and execution-cost gates remain unresolved. No active research item is currently admitted.
 
 ## Next session target
 
 **[MEXC perpetual funding-crowding strategy research](MEXC-PERP-FUNDING-CROWDING-RESEARCH.md)**
 
-- Status: ACTIVE — CYCLE 1 CONSUMED; candidate remains IDEA / NOT ADMITTED.
+- Status: CLOSED — INCONCLUSIVE / SOURCE NOT ACCEPTED; CYCLES 1 AND 2 CONSUMED; candidate remains IDEA / NOT ADMITTED.
 - Objective: start research of one falsifiable cross-sectional strategy candidate that can be tested on the complete MEXC-listed perpetual universe.
 - Cycle 1 outcome: official endpoint contracts, literature and API fee schedule reviewed; actual MEXC GETs could not be executed from this environment. A 2026-12-04 review confirmed the current official REST base is `https://api.mexc.com` (base-domain change dated 2026-01-19); exact endpoint opens still fail before HTTP response here. This is an execution-route blocker, not an HTTP source rejection. Cycle 2 should test this materially distinct host through a fixed-target, owner-authorized exact-SHA runner route. See [route correction](../reports/sessions/2026-12-04/2026-12-04T090900Z_session-mexc-rest-host-route-correction.md).
-- Runner fallback implementation: the fixed-target `.github/workflows/mexc-perp-source-preflight.yml` and exact owner command `/qfr-preflight-mexc-perp-market-data-source` are being added to the existing PR #15 bridge. The one-shot workflow checks only official public GET endpoints on an Actions runner, pins and verifies the triggering main SHA, preserves raw responses as a 30-day artifact and keeps source acceptance `NOT_ACCEPTED`. This consumes the remaining Cycle 2 only when the exact command is dispatched; no third attempt is permitted.
+- Cycle 2 runner result: the fixed-target `.github/workflows/mexc-perp-source-preflight.yml` was dispatched once through PR #15. All three public GET requests returned HTTP 200; the full catalogue contained 696 enabled perpetuals, the sample funding endpoint reported 4,009 records (five returned, four-hour cycle), and seven days of hourly candles returned 168 bars. The raw-response artifact and metadata are retained; see [preflight manifest](../reports/generated/mexc-perp-source-preflight/47396166947/preflight.json). This verifies basic access/schema only, not source acceptance.
 - Primary candidate: a contract-specific funding-rate shock, tested for incremental next-funding-interval return information beyond recent momentum and volatility.
 - Timebox: LOW; started 2026-12-04T04:51:14Z; deadline 2026-12-06T04:51:14Z; maximum two substantive cycles total. Do not spend the remaining cycle on unchanged retries.
-- Completion: either (a) sources, point-in-time universe construction and costs pass, and a frozen preregistration is prepared before any performance-result inspection; or (b) the route is closed with an evidence-backed INCONCLUSIVE/INFEASIBLE disposition and a materially different next route.
+- Disposition: CLOSED INCONCLUSIVE after Cycle 2. A new task identity/timebox is required before investigating historical coverage/vintages, point-in-time membership or cost feasibility; do not repeat the successful base-route probe.
 - No model implementation, performance backtest, live trading, private API calls, credentials, or MEXC account configuration is authorized by this handoff.
 
 ## Current task checkpoint
 
-- Started 2026-12-04T04:51:14Z; hard deadline 2026-12-06T04:51:14Z; Cycle 1 consumed.
-- Direct API URL opens against the current documented host `api.mexc.com` returned an internal access error before an HTTP response; no MEXC endpoint response, catalogue count, funding history or OHLCV observation was obtained. Legacy-host probes, if any, do not establish reachability of the current host.
-- PR #15 remains open/draft and its inspected allowlist contains no MEXC command. No MEXC runner workflow was identified. No arbitrary dispatch, private API, credential or account action was attempted.
+- Started 2026-12-04T04:51:14Z; original hard deadline 2026-12-06T04:51:14Z; both permitted cycles consumed; closed 2026-12-04T18:17:49Z.
+- Cycle 1 direct API opens against `api.mexc.com` failed before HTTP response. Cycle 2 runner run `47396166947` resolved the local environment route issue: catalogue, funding-history and hourly-kline endpoints each returned HTTP 200 and passed the bounded API/schema checks. See the persisted run manifest.
+- PR #15 remains open/draft. The exact owner command and fixed runner workflow are now installed. The one authorized dispatch was successful; no private/account API, credentials, proxy, VPN, IP rotation or order endpoint was used.
 - Latest located API fees: 0.06% maker / 0.08% taker from 2026-06-01 08:00 UTC, excluding Innovation Zone pairs. Four fills for a two-leg open/close imply fee-only 0.24% maker or 0.32% taker per leg notional, before spread, impact and funding.
 - Literature overlap is substantial; generic funding-rate ranking is not a sufficient novelty claim.
 - Daily backtest KPI not met in this run; only active assignment is unadmitted source feasibility, so no backtest is authorized.
@@ -36,4 +36,4 @@ The MEXC source-feasibility task is active. Cycle 1 is consumed by official docu
 
 ## Wake-up rule
 
-Resume only the next-session target above unless a newer authorized queue entry supersedes it. Reconcile the current main SHA, workflow runs, registry and task status first. Do not reopen the exhausted ECB route under its existing identity.
+There is no active next-session target. Reconcile the current main SHA, workflow runs, registry and task status first. Do not reopen the exhausted ECB or MEXC source-feasibility routes under their existing identities. A materially different follow-on needs a new task identity and timebox.

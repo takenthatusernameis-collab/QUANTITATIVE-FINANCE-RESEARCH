@@ -1,6 +1,6 @@
 # MEXC Perpetual Funding-Crowding Strategy — Source Feasibility and Candidate Research
 
-**Status:** ACTIVE — CYCLE 1 CONSUMED; STARTED 2026-12-04T04:51:14Z; DEADLINE 2026-12-06T04:51:14Z  
+**Status:** CLOSED — INCONCLUSIVE / SOURCE NOT ACCEPTED; CYCLES 1 AND 2 CONSUMED; CLOSED 2026-12-04T18:17:49Z  
 **Candidate ID:** QFR-2026-12-04-MEXC-PERP-FUNDING-CROWDING-SHOCK-01  
 **Owner:** Current research session  
 **Admission:** IDEA — NOT ADMITTED. This is discovery and source-feasibility work, not a preregistration.
@@ -118,7 +118,7 @@ A fresh review of the current official MEXC Futures integration guide resolved a
 This is a materially different route to test, not a cosmetic retry: any prior probe using the legacy `contract.mexc.com` REST host would not establish availability of the currently documented `api.mexc.com` host. Cycle 2 remains available and should use an owner-authorized, fixed-target, exact-SHA GitHub Actions runner to call the current host directly, capture HTTP status/content type/body hashes and validate the full catalogue plus representative funding-history and OHLCV responses. Do not treat this documentation correction as source acceptance. No model, backtest or preregistration is authorized. Do not call private endpoints, create credentials, or place orders.
 
 
-## 2026-12-04 Cycle 2 runner-fallback implementation — route prepared, execution pending
+## 2026-12-04 Cycle 2 runner-fallback implementation and execution — completed
 
 The missing owner-authorized runner path is being added as a fixed, one-shot public-data preflight:
 
@@ -129,4 +129,21 @@ The missing owner-authorized runner path is being added as a fixed, one-shot pub
 - Raw response bodies remain in a 30-day Actions artifact. Only the compact manifest may be written to `reports/generated/`, and only if `main` still equals the exact dispatched source SHA.
 - The probe is limited to unauthenticated public-market-data GETs. It does not create credentials, call private/account endpoints, place orders, accept a source, admit a hypothesis or run a backtest.
 - Local pre-HTTP network failures may use this alternate execution environment. HTTP 401/403/451, geographic/legal/account restrictions or terms-based denials must stop the route; no proxy, VPN, IP rotation, alternate identity or private-endpoint fallback is allowed. A persistent 429 is also terminal after bounded Retry-After-aware retries.
-- This is the single remaining Cycle 2 route. Do not dispatch it more than once for the same source SHA or create a third attempt under this task identity. Execution remains pending until the Actions run and artifact are inspected.
+- This was the single remaining Cycle 2 route; it was dispatched once and must not be repeated under this task identity. The raw-response artifact has been inspected. No third attempt is authorized.
+
+
+## 2026-12-04 Cycle 2 execution result and disposition
+
+**Runner:** GitHub Actions run [47396166947](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/47396166947), dispatched through the exact owner-authenticated PR #15 command against source commit `f9119243274e87681818ce0f2077a154ffbb9d32`. The bridge succeeded. The preflight job, exact-SHA checkout, deterministic tests, and three HTTP requests succeeded. The raw-response artifact (ID `15872504712`) was uploaded with 30-day retention.
+
+**Verified public API result:**
+
+- Contract catalogue: HTTP 200, JSON, full-list shape confirmed, 696 rows; all 696 were enabled perpetual contracts (`futureType=1`, `state=0`). Settlement/quote group counts were USDT/USDT 632, USDC/USDC 37, USD1/USD1 17, and ten additional USD-quoted non-stable settlement combinations.
+- Representative contract: `0G_USDT`, active perpetual, API enabled, sample taker fee field 0.0002 and maker field 0. The sample does not imply uniform fees across the universe.
+- Funding history: HTTP 200, API/schema check passed, first page returned five rows from 4,009 total available observations for this contract; its reported collection cycle was four hours.
+- Hourly candles: HTTP 200, API/schema check passed, 168 `Min60` observations over the requested seven-day window.
+- All requests were unauthenticated public GETs. No credentials, account/private endpoints, orders, proxies, VPNs or IP-rotation methods were used.
+
+**Persistence repair:** the workflow preflight job completed successfully and uploaded the artifact, but the separate metadata-persistence job failed because `actions/download-artifact` preserved the artifact's `mexc-perp-preflight/` directory while the copy step expected the manifest at the download root. The workflow is being corrected to download into `runner.temp`, matching the uploaded archive layout. The manifest has been persisted separately in `reports/generated/mexc-perp-source-preflight/47396166947/preflight.json`; raw bodies remain in the 30-day Actions artifact.
+
+**Disposition:** the local network restriction was overcome by a legitimate independent runner environment; the current official MEXC host and three representative public routes are reachable. This is only connectivity and bounded schema evidence. It does **not** establish complete historical coverage across the 696 contracts, historical universe membership, first-publication timing, survivorship treatment, data revisions, liquidity or executable trading costs. Therefore `source_acceptance=NOT_ACCEPTED`, the candidate remains `IDEA — NOT ADMITTED`, and no model, backtest or preregistration was run. Both task cycles are consumed; this task closes INCONCLUSIVE. Any deeper history/vintage/cost work must use a materially different task identity and timebox, not another attempt at the same endpoint probe.
