@@ -39,3 +39,6 @@ Last updated: 2026-12-03T19:18:00Z
 
 
 Latest 2026-12-03 documentation-only update: official ECB guidance distinguishes country unweighted FNET from weighted BFNET; raw FNET dispersion is not an acceptable default. The task now requires inventory of both measures, weighting semantics, sample metadata and country-round coverage. Exact-SHA Cycle 2 remains unexecuted because PR #15 has no fixed ECB/Eurostat command. Existing deadline unchanged: 2026-12-04T21:02:00Z. See [session report](../reports/sessions/2026-12-03/2026-12-03T155610Z_session-ecb-bls-weighting-and-runner-gate.md).
+
+
+Latest 2026-12-04 documentation diagnosis: the ECB REST contract separates `flowRef` from the dimension-only `key`; the failed BLS key appears to repeat the `BLS.` dataflow prefix and may therefore have an extra dimension. Official API docs also expose `includeHistory=true` for prior observation versions. Neither lead has been executed or accepted. The current task's 2/2 target-run cap remains binding; no third run. Any live test requires a new separately timeboxed task with pinned dataflow/DSD metadata, dimension-count tests, preserved HTTP error bodies and bounded history-vintage reconciliation. [Session report](../reports/sessions/2026-12-04/2026-12-04T015500Z_session-ecb-bls-rest-key-and-vintage-history-diagnosis.md).
