@@ -64,7 +64,7 @@ class SkillPolicyTests(unittest.TestCase):
         self.assertIn("Research versus operations effort", PERFORMANCE_SKILL)
         self.assertIn("never treat workflow reliability as evidence of predictive edge", PERFORMANCE_SKILL.lower())
         self.assertIn("do not change scheduled chatgpt/app automations", PERFORMANCE_SKILL.lower())
-        self.assertIn("one well-documented recurring failure", PERFORMANCE_SKILL)
+        self.assertIn("single well-documented recurring failure", PERFORMANCE_SKILL)
 
     def test_safe_operations_keep_authorization_and_replay_boundaries(self):
         for phrase in (
