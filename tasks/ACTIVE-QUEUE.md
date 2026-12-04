@@ -1,10 +1,22 @@
 # Active Queue
 
-Last updated: 2026-12-04T02:43:21.154Z
+Last updated: 2026-12-04T02:50:03Z
 
 ## Active
 
-None. There is no active source-preflight task or admitted hypothesis implementation.
+No task is currently executing. The following item is the required next-session handoff.
+
+## Next session target
+
+**[MEXC perpetual funding-crowding strategy research](MEXC-PERP-FUNDING-CROWDING-RESEARCH.md)**
+
+- Status: UNSTARTED — candidate remains IDEA / NOT ADMITTED.
+- Objective: start research of one falsifiable cross-sectional strategy candidate that can be tested on the complete MEXC-listed perpetual universe.
+- First action: reconcile current main, active runs and this task; then perform an actual public-endpoint source preflight and inventory every current perpetual contract. Do not assume official documentation proves runner access or historical coverage.
+- Primary candidate: a contract-specific funding-rate shock, tested for incremental next-funding-interval return information beyond recent momentum and volatility.
+- Timebox: LOW; maximum two substantive cycles and two calendar days, beginning when the next session records its exact UTC start and deadline. Do not spend both cycles on unchanged retries.
+- Completion: either (a) sources, point-in-time universe construction and costs pass, and a frozen preregistration is prepared before any performance-result inspection; or (b) the route is closed with an evidence-backed INCONCLUSIVE/INFEASIBLE disposition and a materially different next route.
+- No model implementation, performance backtest, live trading, private API calls, credentials, or MEXC account configuration is authorized by this handoff.
 
 ## Most recent closure
 
@@ -14,4 +26,4 @@ None. There is no active source-preflight task or admitted hypothesis implementa
 
 ## Wake-up rule
 
-When this queue has no active task, discover a new materially distinct candidate. Search the registry and historical evidence first. Any new source investigation or hypothesis must have its own task scope, acceptance gates, owner, exact UTC timebox and cycle budget before execution. Do not reopen the exhausted ECB route under its existing identity.
+Resume only the next-session target above unless a newer authorized queue entry supersedes it. Reconcile the current main SHA, workflow runs, registry and task status first. Do not reopen the exhausted ECB route under its existing identity.

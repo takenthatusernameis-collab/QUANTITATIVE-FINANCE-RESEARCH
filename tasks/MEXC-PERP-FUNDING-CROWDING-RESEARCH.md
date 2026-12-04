@@ -1,0 +1,94 @@
+# MEXC Perpetual Funding-Crowding Strategy — Source Feasibility and Candidate Research
+
+**Status:** NEXT-SESSION HANDOFF — NOT STARTED  
+**Candidate ID:** QFR-2026-12-04-MEXC-PERP-FUNDING-CROWDING-SHOCK-01  
+**Owner:** Next agent session  
+**Admission:** IDEA — NOT ADMITTED. This is discovery and source-feasibility work, not a preregistration.
+
+## Objective
+
+Begin research on one falsifiable strategy-model idea that can be tested across the current MEXC-listed perpetual-contract universe. The immediate objective is to determine whether the candidate has an economically defensible mechanism, genuinely usable public data, and a realistic route to a point-in-time, cost-aware test.
+
+## Candidate mechanism to challenge
+
+**Funding-crowding shock and subsequent relative-return reversal.**
+
+Question: does an unusually positive funding rate for a contract, relative to that contract's own recent settled-funding history, predict weaker asset-specific returns over its next funding interval after accounting for recent price momentum and volatility?
+
+The economic intuition is that persistently positive funding means longs pay shorts; an unusually positive rate may signal crowded leveraged long demand and vulnerability to underperformance or reversal, while unusually negative funding may indicate crowded shorts. This is a hypothesis, not an assumed fact. The next session must challenge it against relevant research, alternative explanations and the actual timing/meaning of MEXC's published fields before fixing a directional preregistration.
+
+Candidate construction to investigate:
+
+- Use the most recent *settled* funding rate, not a predicted or still-changing rate. Standardize it against a trailing, contract-specific history using a robust statistic; require an explicitly justified minimum history.
+- Rank the complete eligible cross-section within economically comparable settlement-currency groups. The candidate portfolio is dollar-neutral: long the lower funding-shock tail and short the higher funding-shock tail, with simple equal notional as the initial baseline.
+- Align the forward target to the next complete funding interval using the instrument's actual collection/settlement cycle. Do not assume every contract settles on a fixed eight-hour schedule.
+- Measure forward price return and the funding cash flow separately, then net the applicable fees and defensible slippage assumptions.
+- Compare against a same-universe price-only momentum baseline and a simple recent-volatility baseline. The key question is incremental information, not whether raw funding ranks happen to correlate with returns.
+
+Do not select thresholds, holding periods or direction after inspecting the final test sample. Record plausible alternatives and multiplicity before admission.
+
+## Universe policy
+
+1. Retrieve the full contract catalogue from the official MEXC Futures contract-info endpoint. Record the exact UTC snapshot time and preserve the raw response/hash.
+2. Inventory every returned instrument and its futureType, quoteCoin, settleCoin, state, type, createTime, openingTime, fee fields and other relevant metadata. The documentation identifies futureType=1 as perpetual and state=0 as enabled; validate the live response rather than assuming it.
+3. Keep the primary research universe as broad as the data and economic comparability permit. Group by settlement/quote currency where necessary; do not silently mix incompatible instruments or silently drop non-USDT groups. Do not narrow by preferred asset names, popularity tags or backtest outcomes.
+4. Any exclusion must be based on a recorded status, contract mismatch, objective data-quality failure, or a preregistered liquidity/execution rule. Report counts and reasons from the full inventory.
+
+## Official public data routes to verify
+
+Use read-only public GET requests only. MEXC's integration guide says public endpoints do not require authorization or signatures. Do not create an API key, call private/account endpoints, place orders, alter permissions or configure an account.
+
+- Contract catalogue: GET /api/v1/contract/detail/country — instrument identity, perpetual/settlement fields, current state, listing timestamps and published fee/risk metadata.
+- OHLCV: GET /api/v1/contract/kline/{symbol} — align price returns with funding settlements. The published maximum is 2,000 candles per request; verify pagination and completeness.
+- Funding history: GET /api/v1/contract/funding_rate/history — paginate by symbol; preserve fundingRate, settleTime and collectCycle. The documented maximum page size is 1,000.
+- Ticker: GET /api/v1/contract/ticker — current best bid/ask, turnover and open interest; useful for present-day inventory and liquidity diagnostics, not historical liquidity by itself.
+- Optional microstructure checks: GET /api/v1/contract/depth/{symbol} and GET /api/v1/contract/deals/{symbol}. The recent-trades endpoint is not a substitute for a complete historical trade tape.
+
+Official documentation:
+- [Futures API integration guide](https://www.mexc.io/api-docs/futures/integration-guide)
+- [Contract information](https://www.mexc.io/api-docs/futures/market-endpoints/get-contract-info)
+- [Candlestick data](https://www.mexc.io/api-docs/futures/market-endpoints/get-candlestick-data)
+- [Funding-rate history](https://www.mexc.io/api-docs/futures/market-endpoints/get-funding-rate-history)
+- [Funding rate](https://www.mexc.io/api-docs/futures/market-endpoints/get-funding-rate)
+- [Ticker](https://www.mexc.io/api-docs/futures/market-endpoints/get-ticker-contract-market-data)
+- [Order-book depth](https://www.mexc.io/api-docs/futures/market-endpoints/get-contract-order-book-depth)
+- [Recent trades](https://www.mexc.io/api-docs/futures/market-endpoints/get-recent-trades)
+
+The docs establish the intended endpoint contract, not that the endpoints work from this repository's Actions runner or that all required historical observations exist. Test the actual source routes on the runner if needed; do not use a generic network probe as a substitute. Retain status codes, response bodies, content types, timestamps, request parameters, pagination counts and hashes. Respect documented rate limits and retry only transient errors.
+
+## Mandatory feasibility gates
+
+**A. Real endpoint acceptance.** Verify the contract list and representative price/funding data through the actual environment intended for the research. A successful response for one instrument is not acceptance for the full universe.
+
+**B. Universe and history coverage.** Quantify contract count, active status, first/last timestamps, missing intervals and funding-history pagination. Test that price and funding timestamps can be joined without look-ahead. Do not infer publication time from settleTime; determine when a settled rate becomes observable and apply a conservative delay/buffer.
+
+**C. Point-in-time membership and survivorship.** The current contract catalogue alone does not establish which instruments were listed or delisted at each historical date. Test whether historical listing/delisting membership can be reconstructed from authoritative data. If it cannot, either label any historical result explicitly as a current-survivor-universe study with material bias, or choose a prospective snapshot-and-observation design. Never present it as an unbiased historical universe backtest.
+
+**D. Trading-friction credibility.** Verify the correct applicable API fee schedule rather than assuming displayed web/app fees equal API fees; compare contract metadata fee fields with the official API fee rules. Current ticker/depth/trade snapshots do not establish historical spreads or market impact. If historical execution data is unavailable, state that limitation, use transparent conservative cost sensitivity, and do not claim historically executable net PnL.
+
+**E. Novelty and falsifiability.** Check the registry and relevant literature for funding carry, funding-rate momentum, crowded-positioning reversal and momentum-conditioned funding signals. Keep one primary hypothesis and a small set of explicit baselines; do not turn a parameter sweep into multiple discoveries.
+
+**F. Reproducibility.** Pin the exact source, code and response provenance. Distinguish request/runtime failure from source rejection, and distinguish source acceptance from hypothesis admission.
+
+## Bounded execution plan
+
+The timebox starts when the next session records its exact UTC start and deadline in its report.
+
+- **Difficulty:** LOW, source feasibility and candidate research only.
+- **Budget:** maximum 2 substantive cycles and 2 calendar days; the earlier limit governs.
+- **Cycle 1:** reconcile current main and active runs; capture and validate the full contract catalogue; test representative public OHLCV and funding-history routes; establish the actual schema, response timing, page coverage and initial history/survivorship risks; perform a focused literature/registry novelty check.
+- **Cycle 2:** only if a material issue remains and a distinct route or meaningful coverage expansion exists, resolve it. If gates pass, freeze a preregistration with the directional hypothesis, universe, signal timing, target, baselines, costs, splits, acceptance/falsification criteria and timebox *before* performance-result inspection. If gates fail or remain uncertain, close with the strongest supported INCONCLUSIVE/INFEASIBLE disposition and next materially different source route.
+- Do not spend a cycle on an unchanged retry. No third attempt under this task identity.
+
+## Completion criteria
+
+A successful discovery session produces either:
+
+1. An admitted, frozen and reproducible research specification with actual source acceptance, defensible point-in-time universe handling and a transparent cost plan; **or**
+2. A concise, evidence-backed closure that identifies exactly which source/data/market-friction gate failed and what materially different route could resolve it.
+
+A source preflight, parser test, documentation change or workflow run is not a strategy backtest. No performance backtest is allowed until admission and preregistration are complete. No live trading, capital deployment, or external automation changes are authorized.
+
+## Handoff discipline
+
+Update the single active queue, registry and one session report only when the state changes. Keep this task file as the sole detailed scope. Do not create another skill, dashboard, general-purpose probe or broad automation framework for this assignment. Continue independent, already-admitted research only if the queue and scientific gates authorize it.
