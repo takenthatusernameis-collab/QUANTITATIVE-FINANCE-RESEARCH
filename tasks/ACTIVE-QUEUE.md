@@ -24,4 +24,13 @@ Closed INCONCLUSIVE/INFEASIBLE for the exact source route after two owner-author
 
 ## Wake-up rule
 
-Reconcile current main SHA, workflow runs, registry and task status before acting. Resume only the active RBA source task within its two-cycle cap and expiry. Do not restart closed MEXC or ECB work. If the RBA artifact cannot be retrieved or fails temporal/coverage/usage gates, close INCONCLUSIVE/INFEASIBLE with evidence; do not substitute a different source under the same task identity.
+Reconcile the current `main` SHA, Actions runs, registry and latest session report before acting. The `## Active` section above is the only current assignment pointer.
+
+- If it names an unexpired task, resume only within that task's frozen scope, cycle budget, deadlines and authorization.
+- If it says `None` (the current state), begin fresh, bounded hypothesis discovery under a new task identity. Do not revive the RBA, MEXC or ECB source routes, or either closed fresh-discovery task. They remain historical evidence, not active assignments.
+- Compare at least three materially distinct mechanisms where evidence supports three. For each, identify a falsifiable prediction, credible baseline, plausible feature and target, official source, historical coverage, publication/vintage timing, completeness, access/terms, and related work. Prefer a viable research question, not merely the easiest downloadable dataset.
+- Admit at most one candidate only after feature and target source acceptance, novelty/multiplicity review, and a frozen preregistration with a difficulty-adjusted timebox. No backtest before these gates. If none pass, leave the queue empty, record the exact failed gate and strongest next safe action, and continue fresh discovery rather than retrying a closed route.
+- Use GitHub Actions only as a bounded alternate execution environment for an authorized public endpoint when local transport fails before HTTP. Dispatch only through an existing exact-SHA workflow and owner-authored allowlisted command. Do not create or alter bridge commands or PR #15 to self-authorize; stop on access-control, regional, legal or terms restrictions.
+- Count only a materially distinct, valid real-data hypothesis backtest toward the daily target. Source preflights, infrastructure fixes, guard runs and documentation do not count; record missed days truthfully.
+
+Never change scheduled app automation or external systems without explicit authorization.
