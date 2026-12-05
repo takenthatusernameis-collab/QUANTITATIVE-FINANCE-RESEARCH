@@ -1,7 +1,7 @@
 # RBA real-time daily effective-exchange-rate panel — source feasibility
 
 **Task ID:** QFR-2026-12-05-RBA-REALTIME-DAILY-EER-CROSS-COUNTRY-DISPERSION-SOURCE-01  
-**Status:** ACTIVE — source-only discovery; hypothesis remains IDEA / NOT ADMITTED  
+**Status:** CLOSED — INCONCLUSIVE / INFEASIBLE; OFFICIAL ARTIFACT ACCESS NOT ESTABLISHED; CLOSED 2026-12-05T11:49:32Z; hypothesis remains IDEA / NOT ADMITTED  
 **Difficulty:** LOW; maximum two substantive cycles; hard expiry 2026-12-07T09:00:00Z  
 **Started:** 2026-12-05T07:42:51Z
 
@@ -57,3 +57,15 @@ No model, backtest, parameter search, holdout inspection, PnL claim, trading, pa
 ## Closure / handoff
 
 At expiry or after two substantive cycles, update the registry and queue with the exact source disposition and evidence. If source acceptance passes, a separate hypothesis preregistration and timebox are required before implementation. If not, retain the evidence and close; do not automatically extend.
+
+## 2026-12-05 closure checkpoint — official archive access not established
+
+- Official readme and data HTML pages were retrievable. They confirm that `Daily_EERs.zip` contains one ISO-3 CSV per country in each folder; monthly `Daily_NEER`/`Daily_REER` columns represent end-of-month information sets using NER, nowcast CPI and trade weights available at midnight on the final day of the vintage month. Separate actuals use June 2023 NER/CPI while retaining the trade-weight regime applicable to the forecast period.
+- The exact top-level supplementary ZIP URL was attempted with the container download utility and failed before a file was created. A direct HTTPS request failed before HTTP with `Temporary failure in name resolution`. The web reader retrieved the official HTML but returned an internal access error for the exact ZIP URL. No HTTP status, headers, bytes, size or SHA-256 were obtained.
+- No nested ZIP or CSV was inspected. Country count, ISO-3 universe, dates, missingness, vintage headers and target alignment therefore remain unverified. Usage terms for the dataset as distinct from the paper also remain unverified; third-party restrictions on daily bilateral exchange rates are explicitly noted by the RBA.
+- The existing PR #15 bridge has no RBA command and current main has no RBA-specific source workflow. PR #15 remains open/draft. No unauthorized workflow or bridge modification was made.
+- Cycle 2 was conditional on Cycle 1 establishing a downloadable, structurally usable archive. That prerequisite failed, so Cycle 2 was not authorized. The task closes early as INCONCLUSIVE / INFEASIBLE for artifact access, not as a performance NO-GO or a rejection of the RBA source.
+- A follow-on requires a new task identity/timebox and an owner-authored, fixed-target, least-privilege, exact-SHA runner command on PR #15. No model, preregistration, backtest, holdout inspection or trading action occurred.
+- This task did not satisfy the daily real-data backtest minimum.
+
+See [session report](../reports/sessions/2026-12-05/2026-12-05T114932Z_session-rba-eer-artifact-access-disposition.md).

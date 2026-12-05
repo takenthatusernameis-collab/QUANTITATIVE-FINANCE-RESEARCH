@@ -1,21 +1,18 @@
 # Active Queue
 
-Last updated: 2026-12-05T07:42:51Z
+Last updated: 2026-12-05T11:49:32Z
 
 ## Active
 
-**[RBA real-time daily EER cross-country dispersion source feasibility](RBA-REALTIME-DAILY-EER-CROSS-COUNTRY-DISPERSION-SOURCE.md)**
-
-- Task ID: QFR-2026-12-05-RBA-REALTIME-DAILY-EER-CROSS-COUNTRY-DISPERSION-SOURCE-01.
-- Status: ACTIVE — LOW source-only discovery; hypothesis remains IDEA / NOT ADMITTED.
-- Started: 2026-12-05T07:42:51Z; hard expiry: 2026-12-07T09:00:00Z; maximum two substantive cycles.
-- Research lead: RBA RDP 2025-09 supplementary daily NEER/REER panel, with monthly point-in-time vintages for daily observations.
-- Candidate question: whether cross-country dispersion in real-time daily REER momentum/volatility contains incremental information about next-month cross-country dispersion of realized NEER/REER returns beyond lagged dispersion and global FX volatility.
-- Direct literature overlap is substantial: the RBA paper already evaluates EER forecasts using daily real-time data. This task is strictly source feasibility and novelty assessment; no preregistration, model or backtest.
-- Next action: retrieve and hash the exact official supplementary ZIP, inspect the nested Daily_EERs.zip, enumerate every ISO-3 country CSV and vintage, and audit temporal semantics and target construction. See the [official RBA readme](https://www.rba.gov.au/publications/rdp/2025/2025-09/read-me.html).
-- No runner/workflow/bridge command is currently authorized or needed; if public artifact access is blocked, establish the exact failure before proposing any fixed-target owner-authorized runner.
+None. The RBA daily EER source-only task closed early as INCONCLUSIVE / INFEASIBLE because the official supplementary ZIP could not be retrieved in the available runtime. No other admitted or active task is assigned. Do not restart closed MEXC or ECB work.
 
 ## Recently closed — reference only
+
+### RBA real-time daily EER cross-country dispersion source feasibility
+
+Closed 2026-12-05T11:49:32Z as **INCONCLUSIVE / INFEASIBLE — ARTIFACT ACCESS NOT ESTABLISHED IN AVAILABLE RUNTIME**. Official RBA HTML documentation confirms monthly point-in-time daily NEER/REER vintages, ISO-3 country CSV organization and separate actuals, but the exact supplementary ZIP could not be downloaded: local HTTPS failed before HTTP with DNS resolution failure and the web reader returned an internal access error for the ZIP. No HTTP response, archive bytes, checksum, nested ZIP, country coverage, CSV schema, missingness or rights audit was obtained. Cycle 2 was conditional on successful Cycle 1 retrieval and was not authorized. No model, preregistration or backtest occurred. A follow-on requires a new timebox and explicit owner-authored fixed-target runner command through PR #15; do not retry or substitute another source under this identity. See [closure report](../reports/sessions/2026-12-05/2026-12-05T114932Z_session-rba-eer-artifact-access-disposition.md).
+
+
 
 ### MEXC perpetual funding-crowding source feasibility
 
