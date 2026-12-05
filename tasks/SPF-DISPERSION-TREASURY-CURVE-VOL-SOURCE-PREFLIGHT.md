@@ -2,10 +2,11 @@
 
 **Task type:** pre-admission candidate source/target feasibility  
 **Candidate ID:** `CAND-2026-12-05-SPF-DISPERSION-TREASURY-CURVE-VOL`  
-**Status:** ACTIVE — NOT AN ADMITTED HYPOTHESIS  
+**Status:** ACTIVE — CYCLE 1 OF 2 COMPLETE; FEATURE SOURCE NOT ACCEPTED; NOT AN ADMITTED HYPOTHESIS  
 **Difficulty:** LOW  
 **Start:** 2026-12-05T19:24:04Z  
-**Maximum substantive cycles:** 2  
+**Maximum substantive cycles:** 2
+**Completed:** 1 substantive source-feasibility cycle  
 **Implementation deadline:** 2026-12-07T19:24:04Z  
 **Final conclusion deadline:** 2026-12-07T19:24:04Z
 
@@ -45,6 +46,14 @@ The Philadelphia Fed's current public pages describe D1/D2/D3 dispersion measure
 8. Search the repository and literature for prior SPF-disagreement/market-volatility work. The idea is not novel merely because this repository has not run it.
 
 Persist a metadata-only evidence manifest and exact failure reasons. Do not commit raw data unless source terms expressly permit it.
+
+## Cycle 1 disposition — 2026-12-05
+
+The official SPF HTML documentation and historical release-date text were readable. They describe three dispersion measures (D1/D2/D3), a first real-time Philadelphia Fed survey in 1990Q3, the non-real-time 1990Q2 survey, and unknown true release timing before 1990Q2. The release-date text includes delayed survey dates and shutdown-related caveats; the 2025Q4 survey lacked most historical jump-off values, with interest rates excepted. The current public dispersion workbooks are revised files (page last updated 2026-11-16); the official page also lists an errata record last updated 2025-05-16 and documentation last updated 2026-11-20.
+
+The actual XLSX files could not be retrieved in this runtime: the web reader returned internal errors, container download failed, and direct curl failed with DNS resolution error before HTTP. No response status, bytes, checksum, workbook sheets, row coverage, missingness, current-to-errata reconciliation or data-use terms were verified. **Feature source NOT ACCEPTED; target source NOT TESTED / NOT ACCEPTED.** The candidate remains unadmitted; no preregistration, model or backtest exists. This is an execution-environment failure, not evidence that the official source itself is invalid. One substantive cycle is consumed.
+
+The main-branch PR-dispatch listener has no SPF-specific allowlisted command. Do not modify PR #15 or create a self-authorizing command. Cycle 2 is allowed only if a materially different, already-authorized acquisition path exists; otherwise close this candidate INCONCLUSIVE/INFEASIBLE at the deadline, park it with the exact re-entry condition, and advance/replenish the pipeline.
 
 ## Cycle 2 — resolve one material uncertainty or close
 
