@@ -27,7 +27,7 @@ Reconcile the current queue, wake-up contract, registry, latest session evidence
 
 ## Verification and limitations
 
-- The two updated files were committed separately to `main`; verify their final content and latest commit before relying on them.
+- Post-commit read-back confirmed the corrected queue (blob SHA `14004fa532b02eb238d0fa4c12e3f8844f0ab361`) and README (blob SHA `7eee030fcc3c8af4a2809bfa14664ad5e1879075`) on `main`. Their commits are `9e8db1f` (queue) and `15152a5` (README), followed by this audit report. PR #15 was rechecked and remains open, draft and unmerged.
 - No source was accepted, no hypothesis was admitted, and no model or backtest was run during this audit.
 - No code, tests, workflow files, secrets, permissions, PR #15 contents or scheduled ChatGPT/app automation were changed.
 - The queue and README changes correct the contradictory wake-up instructions. They do not themselves produce the next empirical research result.
