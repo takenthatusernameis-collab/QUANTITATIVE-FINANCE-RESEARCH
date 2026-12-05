@@ -14,10 +14,10 @@ The existing registry also mixes hypothesis outcomes with candidate-stage ideas.
 
 ## Changes committed to main
 
-- Added [research/CANDIDATE-PIPELINE.md](../../research/CANDIDATE-PIPELINE.md) as the durable inventory for unadmitted candidates, with explicit states, evidence, blockers, re-entry conditions and next actions.
-- Added [the SPF dispersion source-preflight task](../../tasks/SPF-DISPERSION-TREASURY-CURVE-VOL-SOURCE-PREFLIGHT.md) as the next bounded candidate screen. It is not an admitted hypothesis and authorizes no model or backtest.
-- Updated [tasks/ACTIVE-QUEUE.md](../../tasks/ACTIVE-QUEUE.md) so it points to one active assignment while the candidate pipeline remains durable and separate.
-- Updated [README.md](../../README.md) so an empty/closed assignment advances the next eligible pipeline candidate; new discovery is used to replenish the pool, not to discard it.
+- Added [research/CANDIDATE-PIPELINE.md](../../../research/CANDIDATE-PIPELINE.md) as the durable inventory for unadmitted candidates, with explicit states, evidence, blockers, re-entry conditions and next actions.
+- Added [the SPF dispersion source-preflight task](../../../tasks/SPF-DISPERSION-TREASURY-CURVE-VOL-SOURCE-PREFLIGHT.md) as the next bounded candidate screen. It is not an admitted hypothesis and authorizes no model or backtest.
+- Updated [tasks/ACTIVE-QUEUE.md](../../../tasks/ACTIVE-QUEUE.md) so it points to one active assignment while the candidate pipeline remains durable and separate.
+- Updated [README.md](../../../README.md) so an empty/closed assignment advances the next eligible pipeline candidate; new discovery is used to replenish the pool, not to discard it.
 - Added candidate-level fallback rules: one candidate's failed timebox closes or parks that candidate only; the next eligible candidate advances; the parent pipeline is not reset.
 - Kept admission gates unchanged. Candidate inventory does not imply source acceptance or admission. Aim for one screen-next candidate and two genuine reserves where evidence supports them; do not pad the pool.
 
