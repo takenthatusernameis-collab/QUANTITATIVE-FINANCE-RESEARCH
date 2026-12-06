@@ -1,6 +1,6 @@
 # Active Queue
 
-Last updated: 2026-12-06T07:40:00Z
+Last updated: 2026-12-06T11:58:30Z
 
 ## Active
 
@@ -8,7 +8,7 @@ Last updated: 2026-12-06T07:40:00Z
 
 ## Candidate pipeline
 
-[research/CANDIDATE-PIPELINE.md](../research/CANDIDATE-PIPELINE.md) is the durable inventory for all unadmitted ideas. Current health: one candidate is in screening, five are parked/closed for explicit reasons, and two genuine unadmitted RESERVE concepts remain. One reserve was promoted after the SPF route was closed. Both reserves remain untested and are not ready for admission. Continue comparative discovery without padding the pool; parked/closed candidates do not count as reserves. A failed candidate must not reset or close this pipeline.
+[research/CANDIDATE-PIPELINE.md](../research/CANDIDATE-PIPELINE.md) is the durable inventory for all unadmitted ideas. Current health: no candidate is currently in screening; five prior candidates/routes are parked or closed for explicit reasons, and two genuine unadmitted RESERVE concepts remain. Both reserves are untested and are not ready for admission. Select the next candidate comparatively; do not promote automatically. Continue comparative discovery without padding the pool; parked/closed candidates do not count as reserves. A failed candidate must not reset or close this pipeline.
 
 ## Recently closed — reference only
 
