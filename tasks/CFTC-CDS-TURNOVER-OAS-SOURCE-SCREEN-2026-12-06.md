@@ -29,3 +29,30 @@ Feature and target sources are assessed separately. A source is not accepted mer
 At expiry or after two substantive cycles, close this source-screen task as ACCEPTED FOR PREREGISTRATION REVIEW only if both sources independently pass; otherwise close INCONCLUSIVE/INFEASIBLE with exact evidence and re-entry condition. Do not call source infeasibility a performance rejection.
 
 No hypothesis preregistration, model implementation, empirical backtest, strategy ranking or live trading is authorized by this task. No workflow, bridge command, credential or permission change is authorized. Use public official documentation and available read-only access only; stop on access/terms restrictions.
+
+
+## Cycle 1 disposition — 2026-12-06
+
+**Cycle 1 consumed: official public-source and terms screen. Candidate remains unadmitted.** See [session report](../reports/sessions/2026-12-06/2026-12-06T185400Z_session-cftc-cds-oas-cycle-1-source-screen.md).
+
+### CFTC feature source — promising structure, not accepted
+
+- The official archive lists weekly publications from the proposed-version launch on 2012-11-14 through the current 2026 archive. The archive explicitly distinguishes the 2012 proposed reports (voluntary/external data) from the SDR-based reporting transition beginning 2013-01-01. Initial SDR-based reports included the credit asset class.
+- Official explanatory notes define transaction dollar volume as the combined USD notional of new market-facing trade events reported during the week, and ticket volume as the count of such events. Both exclude known affiliated-party transactions; cleared transactions count only one side; price-forming trades are included. Duplicate screening is applied. These are turnover/activity measures, not net protection buying, directional positioning, or pure hedging demand.
+- Current explanatory notes say the report uses all currently active registered SDRs (CME Group SDR, DTCC Derivatives Repository and ICE Trade Vault). The current report's product/grade dimensions and exact historical CDS table schema were not inspected because the linked 2026-11-30 XLSX was inaccessible through the available web reader and container download path. The current landing page confirms CDS-specific dollar and ticket volume tables, with grade breakdowns where available, but not their full historical stability.
+- CFTC's current release schedule says normal publication is Monday 3:30 p.m. ET, with reporting week ending Friday 2.5 weeks before publication; holidays can delay a release. The archive records actual publication dates. It also documents no reports during the 2018-12-22 to 2019-01-26 funding lapse. CFTC's 2025 notice documents interruption from 2025-10-01 through 2025-11-12 and chronological catch-up at increased frequency from 2025-11-14. These require date-based reconstruction; a regular weekly index cannot be assumed.
+- The CFTC page separately notes Bloomberg SDR operated 2014-05-12 through 2018-08-13 in its discussion of real-time public reporting. The reviewed public documentation does not establish that this is a simple weekly-report coverage gap; its effect on weekly WSR CDS aggregates needs a careful historical crosswalk rather than an assumed correction.
+- Archive editions are accessible by publication date, which is promising for preserving publication snapshots, but the inspected HTML does not establish immutable first-release vintages, whether later corrections replace files, or report-specific revision histories. Historical source acceptance therefore remains NOT ACCEPTED.
+
+### Corporate spread target — not accepted
+
+- ICE BofA daily OAS series exposed through FRED now contain only three years of observations beginning April 2026. The FRED notes identify ICE Data Indices as owner and state that the data are licensed, for internal use only, and may not be reproduced or redistributed without prior written approval. This is neither a sufficiently long sample nor a legally cleared public-repository target.
+- A longer daily alternative, FRED BAA10Y, runs from 1986 but is calculated using Moody's Seasoned Baa corporate bond information. Its notes explicitly prohibit copying, reproduction, repackaging, further transmission, redistribution or storage for subsequent use without Moody's prior written consent. It also states that observations are subject to revision. It cannot be treated as an open substitute merely because FRED serves a CSV.
+- FINRA TRACE is not an established free historical target substitute: FINRA documentation describes enhanced historical data as fee-based/contractual, while public TRACE dissemination does not by itself provide a validated long-history aggregate OAS panel. No paid source, credentials or access restriction workaround was pursued.
+- Target source acceptance: NOT ACCEPTED. No genuinely public, legally usable, sufficiently long daily corporate OAS target has yet been established.
+
+### Cycle and next action
+
+- One of two substantive cycles is consumed. No data artifact, source acceptance, hypothesis admission, preregistration, model, backtest or workflow dispatch resulted.
+- Cycle 2, if undertaken before the hard expiry, must be a materially different public/official target-source investigation or a defensible public construction with explicit terms, history, vintage and sample feasibility. Do not retry the inaccessible XLSX download or relabel ICE/Moody's licensed series as open data.
+- If no target passes by the two-cycle cap or 2026-12-08T13:05:41Z, close this candidate INCONCLUSIVE/INFEASIBLE, preserving the feature-source findings and exact target blocker. This is not a performance rejection.
