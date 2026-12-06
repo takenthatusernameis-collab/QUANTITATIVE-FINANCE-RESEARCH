@@ -1,6 +1,6 @@
 # Active Queue
 
-Last updated: 2026-12-06T05:40:00Z
+Last updated: 2026-12-06T07:40:00Z
 
 ## Active
 
@@ -10,8 +10,8 @@ Last updated: 2026-12-06T05:40:00Z
 **Started:** 2026-12-06T05:40:00Z  
 **Deadline:** 2026-12-08T05:40:00Z  
 **Budget:** LOW; maximum two substantive cycles  
-**State:** Cycle 1 of 2. Promoted from the existing RESERVE after comparative novelty review; no source is accepted. No preregistration or backtest exists.  
-**Next action:** Inspect the BIS LBS API/table definitions, history, currency/reporting-jurisdiction coverage, breaks/revisions and release-vintage availability; independently assess daily FX target coverage and publication timing. Keep the candidate unadmitted unless both sources and novelty gates pass.
+**State:** Cycle 1 of 2 completed. Official documentation screen found a material mismatch between reporting-jurisdiction and detailed-currency dimensions; exact SDMX keys and payload remain unverified. ECB daily rates are a provisional target lead only. No source is accepted. No preregistration or backtest exists.  
+**Next action:** Use Cycle 2 only to resolve whether an already-authorized official SDMX representation can recover the intended dimensions and exact series keys. Do not silently substitute A6.1's counterparty-country × currency construct; that would require a new candidate identity. If the intended dimensions are absent, close this candidate INCONCLUSIVE/INFEASIBLE and advance the pipeline.
 
 No admitted hypothesis/backtest task is currently active. This assignment exists to screen an unadmitted candidate and does not authorize model implementation, target inspection for selection, or trading.
 
