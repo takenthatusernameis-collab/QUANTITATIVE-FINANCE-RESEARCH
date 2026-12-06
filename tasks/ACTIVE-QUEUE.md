@@ -4,16 +4,7 @@ Last updated: 2026-12-06T07:40:00Z
 
 ## Active
 
-**Assignment:** [BIS LBS currency-claim dispersion → FX realized volatility source preflight](BIS-LBS-CURRENCY-CLAIM-DISPERSION-FX-VOL-SOURCE-PREFLIGHT.md)  
-**Candidate:** `CAND-2026-12-05-BIS-LBS-CURRENCY-CLAIM-DISPERSION-FX-VOL`  
-**Type:** pre-admission feature/target source feasibility and novelty screen — **not an admitted hypothesis**  
-**Started:** 2026-12-06T05:40:00Z  
-**Deadline:** 2026-12-08T05:40:00Z  
-**Budget:** LOW; maximum two substantive cycles  
-**State:** Cycle 1 of 2 completed. Official documentation screen found a material mismatch between reporting-jurisdiction and detailed-currency dimensions; exact SDMX keys and payload remain unverified. ECB daily rates are a provisional target lead only. No source is accepted. No preregistration or backtest exists.  
-**Next action:** Use Cycle 2 only to resolve whether an already-authorized official SDMX representation can recover the intended dimensions and exact series keys. Do not silently substitute A6.1's counterparty-country × currency construct; that would require a new candidate identity. If the intended dimensions are absent, close this candidate INCONCLUSIVE/INFEASIBLE and advance the pipeline.
-
-No admitted hypothesis/backtest task is currently active. This assignment exists to screen an unadmitted candidate and does not authorize model implementation, target inspection for selection, or trading.
+**No active assignment.** The BIS LBS source-preflight candidate closed on 2026-12-06 as INCONCLUSIVE/INFEASIBLE because no already-authorized Cycle-2 SDMX route exists. See the task closure and session report. The next eligible candidate must be selected comparatively from `research/CANDIDATE-PIPELINE.md`; no reserve is automatically admitted.
 
 ## Candidate pipeline
 
