@@ -2,13 +2,13 @@
 
 **Task type:** pre-admission candidate source/target feasibility  
 **Candidate ID:** `CAND-2026-12-05-SPF-DISPERSION-TREASURY-CURVE-VOL`  
-**Status:** ACTIVE — CYCLE 1 OF 2 COMPLETE; FEATURE SOURCE NOT ACCEPTED; NOT AN ADMITTED HYPOTHESIS  
+**Status:** CLOSED — INCONCLUSIVE / INFEASIBLE; WORKBOOK ACCESS NOT ESTABLISHED; NEVER ADMITTED  
 **Difficulty:** LOW  
 **Start:** 2026-12-05T19:24:04Z  
 **Maximum substantive cycles:** 2
-**Completed:** 1 substantive source-feasibility cycle  
-**Implementation deadline:** 2026-12-07T19:24:04Z  
-**Final conclusion deadline:** 2026-12-07T19:24:04Z
+**Completed:** 2 substantive source-feasibility cycles  
+**Closed:** 2026-12-06T05:40:00Z  
+**Final conclusion deadline:** 2026-12-07T19:24:04Z (closed early)
 
 ## Objective
 
@@ -54,6 +54,10 @@ The official SPF HTML documentation and historical release-date text were readab
 The actual XLSX files could not be retrieved in this runtime: the web reader returned internal errors, container download failed, and direct curl failed with DNS resolution error before HTTP. No response status, bytes, checksum, workbook sheets, row coverage, missingness, current-to-errata reconciliation or data-use terms were verified. **Feature source NOT ACCEPTED; target source NOT TESTED / NOT ACCEPTED.** The candidate remains unadmitted; no preregistration, model or backtest exists. This is an execution-environment failure, not evidence that the official source itself is invalid. One substantive cycle is consumed.
 
 The main-branch PR-dispatch listener has no SPF-specific allowlisted command. Do not modify PR #15 or create a self-authorizing command. Cycle 2 is allowed only if a materially different, already-authorized acquisition path exists; otherwise close this candidate INCONCLUSIVE/INFEASIBLE at the deadline, park it with the exact re-entry condition, and advance/replenish the pipeline.
+
+## Cycle 2 — completed 2026-12-06
+
+The official per-variable TBOND dispersion workbook link was tested as a materially different representation. The web retrieval service returned an internal access error for the XLSX URL. No HTTP status, bytes, hash, workbook structure, rows, missingness, errata reconciliation or terms were obtained. The main-branch allowlist has no SPF command; no runner was authorized or dispatched. The exact candidate is closed INCONCLUSIVE/INFEASIBLE. This is not a performance rejection and does not establish that the source itself is invalid. Re-entry requires a materially different, already-authorized official acquisition route or independently published point-in-time representation under a new task identity. Do not repeat the combined or per-variable XLSX retrieval unchanged.
 
 ## Cycle 2 — resolve one material uncertainty or close
 

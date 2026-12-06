@@ -1,25 +1,31 @@
 # Active Queue
 
-Last updated: 2026-12-05T19:30:33Z
+Last updated: 2026-12-06T05:40:00Z
 
 ## Active
 
-**Assignment:** [SPF dispersion → Treasury curve volatility source preflight](SPF-DISPERSION-TREASURY-CURVE-VOL-SOURCE-PREFLIGHT.md)  
-**Candidate:** `CAND-2026-12-05-SPF-DISPERSION-TREASURY-CURVE-VOL`  
+**Assignment:** [BIS LBS currency-claim dispersion → FX realized volatility source preflight](BIS-LBS-CURRENCY-CLAIM-DISPERSION-FX-VOL-SOURCE-PREFLIGHT.md)  
+**Candidate:** `CAND-2026-12-05-BIS-LBS-CURRENCY-CLAIM-DISPERSION-FX-VOL`  
 **Type:** pre-admission feature/target source feasibility and novelty screen — **not an admitted hypothesis**  
-**Started:** 2026-12-05T19:24:04Z  
-**Deadline:** 2026-12-07T19:24:04Z  
+**Started:** 2026-12-06T05:40:00Z  
+**Deadline:** 2026-12-08T05:40:00Z  
 **Budget:** LOW; maximum two substantive cycles  
-**State:** 1/2 substantive cycles used. Cycle 1 returned INCONCLUSIVE before HTTP for the official Excel workbooks; the feature source is NOT ACCEPTED and the target has not been tested. No preregistration or backtest exists.  
-**Next action:** Cycle 2 may only test a materially different, already-authorized source-acquisition route or official representation. The main-branch dispatch listener has no SPF-specific command. Do not edit PR #15 or self-authorize a runner. If no approved route exists, close this candidate INCONCLUSIVE/INFEASIBLE by the deadline, park it with its re-entry condition and advance/replenish the pipeline.
+**State:** Cycle 1 of 2. Promoted from the existing RESERVE after comparative novelty review; no source is accepted. No preregistration or backtest exists.  
+**Next action:** Inspect the BIS LBS API/table definitions, history, currency/reporting-jurisdiction coverage, breaks/revisions and release-vintage availability; independently assess daily FX target coverage and publication timing. Keep the candidate unadmitted unless both sources and novelty gates pass.
 
 No admitted hypothesis/backtest task is currently active. This assignment exists to screen an unadmitted candidate and does not authorize model implementation, target inspection for selection, or trading.
 
 ## Candidate pipeline
 
-[research/CANDIDATE-PIPELINE.md](../research/CANDIDATE-PIPELINE.md) is the durable inventory for all unadmitted ideas. Current health: one candidate is in screening but blocked on source-file retrieval, three are parked for explicit reasons, one is closed, and three unadmitted RESERVE concepts are recorded. These reserves are not source-screened or ready for admission. Continue comparative discovery without padding the pool; parked/closed candidates do not count as reserves. A failed candidate must not reset or close this pipeline.
+[research/CANDIDATE-PIPELINE.md](../research/CANDIDATE-PIPELINE.md) is the durable inventory for all unadmitted ideas. Current health: one candidate is in screening, four are parked/closed for explicit reasons, and two genuine unadmitted RESERVE concepts remain. One reserve was promoted after the SPF route was closed. Continue comparative discovery without padding the pool. These reserves are not source-screened or ready for admission. Continue comparative discovery without padding the pool; parked/closed candidates do not count as reserves. A failed candidate must not reset or close this pipeline.
 
 ## Recently closed — reference only
+
+### SPF dispersion → Treasury curve volatility source feasibility
+
+Closed 2026-12-06T05:40:00Z as **INCONCLUSIVE / INFEASIBLE — OFFICIAL WORKBOOK RETRIEVAL NOT ESTABLISHED**. Cycle 1 local retrieval failed before HTTP. Cycle 2 tested the distinct official per-variable workbook representation linked from the Philadelphia Fed TBOND data page; the web reader returned an internal access error for the XLSX URL. No HTTP status, bytes, checksum, workbook schema, target coverage or terms were established. No SPF-specific exact-SHA command exists on `main`; no runner was self-authorized. The candidate is parked, not performance-rejected. Do not retry either workbook route under this identity. See `reports/sessions/2026-12-06/2026-12-06T054000Z_session-spf-source-route-closure.md`.
+
+
 
 ### RBA real-time daily EER cross-country dispersion source feasibility
 
