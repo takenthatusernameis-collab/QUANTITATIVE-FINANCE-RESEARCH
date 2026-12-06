@@ -62,3 +62,33 @@ If no authorized route exists, close the candidate INCONCLUSIVE/INFEASIBLE and p
 - Stop on access-control, regional, legal or terms restrictions. No proxies, VPNs, IP rotation, alternate identities, private endpoints or new credentials.
 - Do not change scheduled ChatGPT/app automation or external systems.
 - Research only; no live orders or capital deployment.
+
+
+## Cycle 1 evidence update — 2026-12-06
+
+### Verified from current official documentation
+
+- BIS LBS is quarterly and covers outstanding claims/liabilities of banks located in reporting countries, with counterparties in 200+ jurisdictions. The BIS describes roughly 95% coverage of cross-border banking activity. Currency breakdowns permit BIS-calculated FX- and break-adjusted changes that approximate quarterly flows. This is a country-aggregated, unconsolidated banking-office measure, not bank-level data.
+- The current BIS overview identifies 29 October 2026 as the latest release (2026-Q2) and 7 December 2026 as the next release date. The BIS release calendar states data are released no later than the listed date; it does not establish a time-of-day. The 7 December entry is explicitly a 2026-Q2 revision, not a new reference quarter.
+- BIS authorities may submit revisions at any time during a quarter; revisions are incorporated in the next scheduled publication. The 29 October 2026 revision note documents current-quarter revisions and large reporting breaks for Canada, Italy, Netherlands, Portugal and Spain. A current-vintage download therefore cannot be treated as a historical first-release panel.
+- The official BIS SDMX REST API v2 provides data, availability, schema and structure queries, with CSV/XML/JSON representations. API access is public, subject to the BIS API terms. BIS statistics may be reproduced with source attribution and subject to the other permitted-use conditions.
+- Official publication-table inspection reveals a material dimensionality mismatch:
+  - A5 is broken out by reporting-bank location and includes currency only in broad categories (local currency, foreign currencies, and selected major currencies plus “other currencies”); it does not expose a complete reporting-country × individual-currency panel.
+  - A1 exposes currency, instrument, counterparty residence and sector, but is a summary table rather than the needed reporting-jurisdiction × currency cross-section.
+  - A6.1 exposes counterparty-residence × currency/instrument/sector detail, but aggregates across reporting-bank locations. It could support a different counterparty-country × currency construct, not the originally described reporting-jurisdiction × currency construct.
+- Official table examples identify A1, A5 and A6.1 as BIS publication tables. Exact SDMX dataflow/series keys, complete historical availability and programmatic payload schema have not yet been retrieved or validated.
+
+### Independent daily FX target screen
+
+- ECB reference rates cover 30 currencies against EUR and are usually published around 16:00 CET each working day, except TARGET closing days. The ECB states that they are for information purposes and strongly discourages transaction use.
+- The ECB page exposes full-history CSV ZIP/XML downloads and links to the ECB Data Portal bilateral exchange-rate time series.
+- This is potentially adequate for a non-executable forecast target, but not proof of executable market returns. Quote orientation, complete historical coverage, holidays, missingness, corrections/revisions, permitted reuse and exact daily data timestamps still require a reproducible source audit.
+- For any future forecast, use a conservative lag: do not start a target window on the BIS scheduled release date without an actual publication timestamp. The release calendar's “no later than” wording supports a date bound only; a next-business-day-after-release policy would need to be frozen and independently checked against ECB publication timing.
+
+### Cycle 1 disposition
+
+Feature source: **NOT ACCEPTED** (exact SDMX keys, full history, cross-dimension and vintage evidence not established). The original reporting-country × detailed-currency feature appears unavailable in the public A5/A1 table structure; A6.1 offers a materially different counterparty-country × currency construction that must not be silently substituted under this candidate identity.
+
+Target source: **PROVISIONAL LEAD ONLY / NOT ACCEPTED** (official daily reference-rate history and approximate publication time documented, but no data payload, complete coverage audit, correction policy or reuse audit completed).
+
+Candidate: **NOT ADMITTED**. No model, preregistration or backtest. Cycle 1 is complete; Cycle 2 is reserved for the single material question of whether an already-authorized official SDMX representation can recover the intended dimensions and series keys. No new runner, bridge command, PR #15 change or access workaround is authorized. If the exact dimensions are not present in the official data structure, close this candidate INCONCLUSIVE/INFEASIBLE and treat A6.1 as a new candidate requiring a new ID and comparative novelty review.
