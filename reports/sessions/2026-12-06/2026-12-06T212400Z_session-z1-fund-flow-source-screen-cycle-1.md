@@ -45,7 +45,7 @@ The 2026-12-06 minimum of one materially distinct real-data hypothesis backtest 
 
 ## Verification and protected boundaries
 
-- Admission guard run #536 was triggered by the pipeline reconciliation commit and remained in progress at the final status check; no final CI success is claimed.
+- Admission guard [run #536](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/47704024990) completed successfully for the pipeline reconciliation commit (head `942a571`). The later session-report-only commit did not alter research code or admission policy.
 - PR #15 remains open and draft.
 - No PR #15 command or workflow was changed.
 - No ChatGPT/app automation schedule was changed.
