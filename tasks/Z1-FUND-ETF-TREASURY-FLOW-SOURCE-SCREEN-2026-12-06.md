@@ -2,7 +2,7 @@
 
 ## Status
 
-**ACTIVE — CYCLE 1/2 COMPLETE; UNADMITTED; SOURCE ACCEPTANCE NOT ESTABLISHED**
+**CLOSED — INCONCLUSIVE/INFEASIBLE; UNADMITTED; FEATURE AND TARGET SOURCES NOT ACCEPTED**
 
 - Candidate: `CAND-2026-12-05-Z1-FUND-ETF-TREASURY-FLOW-COMPOSITION-CURVE-VOL`
 - Start: 2026-12-06T21:24:00Z
@@ -86,3 +86,45 @@ The 2026-12-06 daily real-data backtest target was **not met**. This source scre
 ## Current cycle decision
 
 Cycle 1 establishes that the current series are identifiable in the current release and that dated release pages extend substantially farther back than the CSV ZIP archive. It does **not** establish full-history comparable feature observations or point-in-time target alignment. Proceed to Cycle 2 only through historical PDF vintages and official release documentation.
+
+## Cycle 2 — completed 2026-12-07; final closeout
+
+### Historical PDF route
+
+The materially different PDF route succeeded at the document level and confirms that the relevant investor classes can be distinguished in at least some historical releases:
+
+- **1998-06-11 PDF** (First Quarter 1998): 124 pages. Its table of contents includes a separate Mutual Funds sector (F.122), but the PDF contains no occurrence of the term "Exchange-traded funds" and no separate ETF sector. The requested mutual-fund/ETF pair is therefore not reconstructable as defined in this vintage.
+- **2006-03-09 PDF** (Fourth Quarter 2005): 124 pages. The PDF contains distinct mutual-fund and ETF sector rows, including Treasury-security transaction rows in the instrument-by-sector tables. This establishes that the two categories are separately observable by this vintage.
+- **2009-03-12 PDF** (Fourth Quarter 2008): 123 pages. Distinct mutual-fund and ETF rows are present in the dated release.
+- **2015-06-11 PDF** (First Quarter 2015): 179 pages. Distinct mutual-fund and ETF rows are present; the Treasury-security transaction rows are explicit. The PDF front matter states "For use at 12:00 noon, eastern time" and gives the release date.
+
+These samples establish PDF availability and partial category continuity, not a complete quarter-by-quarter historical panel. The 1998 absence of a separate ETF category is a substantive structural break for the exact paired feature. It is not permissible to backfill ETF Treasury flows from a different sector, holdings table, or current-vintage series and call that the same measure.
+
+### Sample feasibility
+
+The active design requires at least 120 non-overlapping quarterly origins. The first sampled release with the pair explicitly represented is 2006-03-09 and contains quarterly history beginning in the early 2000s; even a continuous pair from 2001:Q1 through the latest released 2026:Q1 is at most 102 quarterly observations before publication lag, missingness, vintage exclusions and target alignment. This upper bound is below the frozen 120-origin requirement. The 1998 PDF cannot extend the pair because ETF is not separately identified there.
+
+The 120-origin hard gate therefore fails on the documented historical category boundary. No full-archive parse is justified under this candidate identity.
+
+### Publication and vintage integrity
+
+The dated PDFs are valuable immutable release artifacts. The sampled 1998 release states 4:00 p.m. EDT; the 2015 release states 12:00 noon Eastern. Release-time policy is therefore not constant and must be taken from each dated release, not inferred from a generic schedule. The 2015 release explicitly says seasonal factors are recalculated annually and that series are subject to ongoing revision when source data or methods change. Dated PDFs preserve what was printed in those particular releases, but this screen did not enumerate every repost/correction or reconstruct a complete first-release panel.
+
+### Target audit
+
+The official Treasury daily par-yield curve archive documents daily history beginning in 1990 and explains that CMT yields are interpolated from indicative bid-side quotations obtained at or near 3:30 p.m. ET. The current Treasury table exposes a "Published" timestamp for the current response (for example, the page displayed an effective date of 2026-11-30 published 2026-12-01 at 4:10 p.m. UTC). The XML feed documents year/all-years retrieval.
+
+However, the official public material inspected does not establish a complete historical per-observation publication timestamp or an archive-wide correction/revision policy for daily yields. The current CSV/XML history is not a dated first-release archive. The target is therefore **NOT ACCEPTED** for the frozen point-in-time target criterion. A daily yield curve is a plausible retrospective measurement source, but this is insufficient for the current strict source screen.
+
+### Final disposition
+
+- Feature source: **NOT ACCEPTED** for this design because the separately identified mutual-fund/ETF pair does not support the frozen 120-origin minimum in the sampled historical structure; full vintage enumeration was not warranted after this hard failure.
+- Target source: **NOT ACCEPTED** because historical publication/vintage and correction policy are not established.
+- Candidate: **CLOSED — INCONCLUSIVE/INFEASIBLE**, not a performance rejection.
+- No hypothesis admission, preregistration, model, backtest, holdout inspection or PnL claim.
+- No ZIP retry, runner, workflow, bridge command, credential, PR #15 change or automation change.
+- Daily real-data backtest target for 2026-12-06 remains missed; this source screen does not count.
+
+Official evidence: [Fed Z.1 release-date archive](https://www.federalreserve.gov/releases/z1/release-dates.htm); [1998-06-11 PDF](https://www.federalreserve.gov/releases/z1/19980611/z1.pdf); [2006-03-09 PDF](https://www.federalreserve.gov/releases/z1/20060309/z1.pdf); [2009-03-12 PDF](https://www.federalreserve.gov/releases/z1/20090312/z1.pdf); [2015-06-11 PDF](https://www.federalreserve.gov/releases/z1/20150611/z1.pdf); [Treasury daily rates](https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve); [Treasury CSV archive](https://home.treasury.gov/interest-rates-data-csv-archive/); [Treasury XML feed documentation](https://home.treasury.gov/treasury-daily-interest-rate-xml-feed).
+
+This closes only the Z.1 candidate. The durable candidate pipeline remains open and must be replenished through comparative discovery.
