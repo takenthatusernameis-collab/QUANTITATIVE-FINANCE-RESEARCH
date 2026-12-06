@@ -92,3 +92,12 @@ Feature source: **NOT ACCEPTED** (exact SDMX keys, full history, cross-dimension
 Target source: **PROVISIONAL LEAD ONLY / NOT ACCEPTED** (official daily reference-rate history and approximate publication time documented, but no data payload, complete coverage audit, correction policy or reuse audit completed).
 
 Candidate: **NOT ADMITTED**. No model, preregistration or backtest. Cycle 1 is complete; Cycle 2 is reserved for the single material question of whether an already-authorized official SDMX representation can recover the intended dimensions and series keys. No new runner, bridge command, PR #15 change or access workaround is authorized. If the exact dimensions are not present in the official data structure, close this candidate INCONCLUSIVE/INFEASIBLE and treat A6.1 as a new candidate requiring a new ID and comparative novelty review.
+
+
+## Final disposition — 2026-12-06
+
+**Closed early: INCONCLUSIVE / INFEASIBLE — NO ALREADY-AUTHORIZED CYCLE-2 ROUTE.**
+
+Cycle 2 was not executed: the current PR #15 exact-command allowlist has no BIS LBS SDMX command or matching fixed-target workflow. No already-authorized route exists for the one permitted SDMX dimensionality/key check. No new runner, workflow, command, bridge edit or PR change was authorized. The original reporting-jurisdiction × detailed-currency feature remains unestablished; A6.1's counterparty-country × currency representation is a different construct and cannot be substituted under this identity. Feature and target remain NOT ACCEPTED; no hypothesis admission, model or backtest.
+
+Re-entry requires a new timeboxed task and a materially different, owner-authorized fixed-target official SDMX route, or independent official evidence that the required reporting-jurisdiction × detailed-currency dimensions and exact historical series are available. Any A6.1 counterparty-country × currency design requires a new candidate ID and separate novelty review. This closure is not a performance rejection.
