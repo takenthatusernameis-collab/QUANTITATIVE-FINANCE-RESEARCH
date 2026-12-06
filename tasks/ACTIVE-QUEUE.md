@@ -17,7 +17,7 @@ No admitted hypothesis/backtest task is currently active. This assignment exists
 
 ## Candidate pipeline
 
-[research/CANDIDATE-PIPELINE.md](../research/CANDIDATE-PIPELINE.md) is the durable inventory for all unadmitted ideas. Current health: one candidate is in screening, four are parked/closed for explicit reasons, and two genuine unadmitted RESERVE concepts remain. One reserve was promoted after the SPF route was closed. Continue comparative discovery without padding the pool. These reserves are not source-screened or ready for admission. Continue comparative discovery without padding the pool; parked/closed candidates do not count as reserves. A failed candidate must not reset or close this pipeline.
+[research/CANDIDATE-PIPELINE.md](../research/CANDIDATE-PIPELINE.md) is the durable inventory for all unadmitted ideas. Current health: one candidate is in screening, five are parked/closed for explicit reasons, and two genuine unadmitted RESERVE concepts remain. One reserve was promoted after the SPF route was closed. Both reserves remain untested and are not ready for admission. Continue comparative discovery without padding the pool; parked/closed candidates do not count as reserves. A failed candidate must not reset or close this pipeline.
 
 ## Recently closed — reference only
 
