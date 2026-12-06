@@ -56,3 +56,17 @@ No hypothesis preregistration, model implementation, empirical backtest, strateg
 - One of two substantive cycles is consumed. No data artifact, source acceptance, hypothesis admission, preregistration, model, backtest or workflow dispatch resulted.
 - Cycle 2, if undertaken before the hard expiry, must be a materially different public/official target-source investigation or a defensible public construction with explicit terms, history, vintage and sample feasibility. Do not retry the inaccessible XLSX download or relabel ICE/Moody's licensed series as open data.
 - If no target passes by the two-cycle cap or 2026-12-08T13:05:41Z, close this candidate INCONCLUSIVE/INFEASIBLE, preserving the feature-source findings and exact target blocker. This is not a performance rejection.
+
+
+## Cycle 2 and final disposition — 2026-12-06
+
+**Cycle 2 consumed; task CLOSED — INCONCLUSIVE/INFEASIBLE. Candidate remains IDEA — NOT ADMITTED.** See [Cycle 2 closeout](../reports/sessions/2026-12-06/2026-12-06T205800Z_session-cftc-cds-oas-cycle-2-closeout.md).
+
+- FRED BAA10Y/Moody's: long history, but explicit Moody's restrictions on copying, transmission, redistribution and storage without written consent; FRED also notes revisions. NOT ACCEPTED.
+- FINRA TRACE enhanced historical: fee-based/contractual; no paid route pursued. NOT ACCEPTED.
+- ICE BofA OAS: Cycle 1 licensing and current-history limitations unchanged. NOT ACCEPTED.
+- Federal Reserve HQM corporate par yields: monthly, not the frozen daily/weekly OAS target; point-in-time and redistribution gates not established. NOT ACCEPTED for this design.
+- ETF price/return volatility is not a corporate credit-spread target; using it would require a new candidate identity and separate novelty/source review.
+- CFTC CDS feature remains NOT ACCEPTED pending full workbook schema, historical dimension continuity and immutable first-release-vintage evidence.
+
+Both source-screen cycles are consumed. No source passed both sides; no hypothesis admission, preregistration, model or backtest. This is not a performance rejection. Re-entry requires a materially different public target with clear terms, adequate history/frequency and point-in-time availability, under a new task identity/timebox if the target question changes. No workflow, bridge, credential, permission or automation changes were made.
