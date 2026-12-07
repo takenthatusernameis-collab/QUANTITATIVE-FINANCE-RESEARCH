@@ -584,5 +584,114 @@ class MEXCPointInTimeAcquisitionTests(unittest.TestCase):
             self.assertFalse((output / "candles" / "A_USDT.csv.gz").exists())
 
 
+    def test_resume_reuses_verified_sources_without_new_market_requests(self):
+        import hashlib
+        from argparse import Namespace
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = pathlib.Path(temp_dir)
+            prior = base / "prior"
+            output = base / "recovery"
+            prior.mkdir()
+            output.mkdir()
+            instrument = {
+                "symbol": "A_USDT", "future_type": 1, "future_type_label": "PERPETUAL",
+                "state": 0, "state_label": "ENABLED", "opening_time_ms": None,
+                "opening_time_utc": None, "raw_fields": {"symbol": "A_USDT", "futureType": 1},
+            }
+            snapshot = {
+                "snapshot_id": "snapshot-1", "observed_at_utc": "1970-01-02T00:00:00Z",
+                "source_commit_sha": "source-sha", "summary": {
+                    "future_type_unknown_records": 0, "perpetual_records": 1,
+                }, "instruments": [instrument],
+            }
+            snapshot_path = prior / "catalogue_snapshot.jsonl.gz"
+            write_snapshot_jsonl(snapshot_path, snapshot)
+            snapshot_manifest = {
+                "source_commit_sha": "source-sha",
+                "snapshot_file": {
+                    "path": "catalogue_snapshot.jsonl.gz",
+                    "bytes": snapshot_path.stat().st_size,
+                    "sha256": hashlib.sha256(snapshot_path.read_bytes()).hexdigest(),
+                },
+            }
+            write_json(prior / "catalogue_snapshot_manifest.json", snapshot_manifest)
+
+            candle_path = prior / "candles" / "A_USDT.csv.gz"
+            write_gzip_csv(candle_path, ["time", "open", "high", "low", "close", "vol", "amount"], [{
+                "time": 86400, "open": 10, "high": 12, "low": 9, "close": 11, "vol": 2, "amount": 20,
+            }])
+            funding_path = prior / "funding" / "A_USDT.csv.gz"
+            write_gzip_csv(funding_path, ["symbol", "settle_time_ms", "settle_time_utc", "funding_rate"], [{
+                "symbol": "A_USDT", "settle_time_ms": 86400000,
+                "settle_time_utc": "1970-01-02T00:00:00Z", "funding_rate": 0.0001,
+            }])
+            coverage = {
+                "symbol": "A_USDT", "future_type": 1, "state_at_catalogue_snapshot": 0,
+                "state_label_at_catalogue_snapshot": "ENABLED", "opening_time_utc": "",
+                "instrument_execution_status": "COMPLETED",
+                "candle_source_status": "COMPLETED", "funding_source_status": "COMPLETED",
+                "requested_start_utc": "1970-01-02T00:00:00Z",
+                "effective_start_utc": "1970-01-02T00:00:00Z",
+                "end_exclusive_utc": "1970-01-03T00:00:00Z",
+                "opening_time_known": "False", "partial_opening_day_excluded": "False",
+                "candle_rows": 1, "candle_first_utc": "1970-01-02T00:00:00Z",
+                "candle_last_utc": "1970-01-02T00:00:00Z", "candle_requested_days": 1,
+                "candle_missing_leading_days_before_first_bar": 0, "candle_missing_internal_days": 0,
+                "candle_unobserved_trailing_days_after_last_bar": 0,
+                "candle_trailing_boundary_interpretation": "UNKNOWN",
+                "candle_coverage_status": "CONTIGUOUS_RETURNED_RANGE; REQUEST_BOUNDARIES_UNCLASSIFIED",
+                "candle_requests": 1, "candle_file": "candles/A_USDT.csv.gz",
+                "candle_file_sha256": hashlib.sha256(candle_path.read_bytes()).hexdigest(),
+                "funding_rows": 1, "funding_total_count_reported": 1, "funding_total_pages_reported": 1,
+                "funding_first_settle_utc": "1970-01-02T00:00:00Z",
+                "funding_last_settle_utc": "1970-01-02T00:00:00Z",
+                "funding_requests": 1, "funding_duplicate_rows": 0, "funding_count_reconciliation": "PASS",
+                "funding_file": "funding/A_USDT.csv.gz",
+                "funding_file_sha256": hashlib.sha256(funding_path.read_bytes()).hexdigest(),
+                "funding_availability_time": "NOT_PROVIDED_BY_ENDPOINT",
+            }
+            coverage_path = prior / "coverage.csv"
+            with coverage_path.open("w", encoding="utf-8", newline="") as stream:
+                writer = csv.DictWriter(stream, fieldnames=list(coverage))
+                writer.writeheader()
+                writer.writerow(coverage)
+            requests_path = prior / "source_requests.jsonl"
+            requests_path.write_text("", encoding="utf-8")
+            descriptor = lambda path: {
+                "path": path.name, "bytes": path.stat().st_size,
+                "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            }
+            write_json(prior / "manifest.json", {
+                "run_id": "123", "source_commit_sha": "source-sha", "script_sha256": "a" * 64,
+                "requested_start_utc": "1970-01-02T00:00:00Z",
+                "requested_end_exclusive_utc": "1970-01-03T00:00:00Z",
+                "catalogue_snapshot_id": "snapshot-1",
+                "coverage_file": descriptor(coverage_path),
+                "source_requests_file": descriptor(requests_path),
+            })
+
+            result = run_historical(Namespace(
+                output_dir=str(output), start_utc="1970-01-02T00:00:00Z",
+                end_utc="1970-01-03T00:00:00Z", resume_from=str(prior),
+                resume_run_id="123", resume_source_commit="source-sha",
+                resume_script_sha256="a" * 64, resume_artifact_sha256="b" * 64,
+            ))
+            with (output / "coverage.csv").open("r", encoding="utf-8", newline="") as stream:
+                recovered = next(csv.DictReader(stream))
+            recovered_manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(result, 0)
+            self.assertEqual(recovered["instrument_execution_status"], "COMPLETED")
+            self.assertEqual(recovered["candle_source_status"], "REUSED_VALIDATED")
+            self.assertEqual(recovered["funding_source_status"], "REUSED_VALIDATED")
+            self.assertEqual(recovered["candle_resume_disposition"], "REUSED_VALIDATED")
+            self.assertEqual(recovered["funding_resume_disposition"], "REUSED_VALIDATED")
+            self.assertEqual(recovered_manifest["parent_run_id"], "123")
+            self.assertEqual(recovered_manifest["parent_artifact_sha256"], "b" * 64)
+            self.assertEqual(recovered_manifest["requests_logged"], 0)
+            self.assertTrue((output / recovered["candle_file"]).is_file())
+            self.assertTrue((output / recovered["funding_file"]).is_file())
+
+
 if __name__ == "__main__":
     unittest.main()
