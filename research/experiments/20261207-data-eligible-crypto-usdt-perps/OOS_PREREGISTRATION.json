@@ -2,7 +2,7 @@
   "schema_version": 1,
   "experiment_id": "MEXC-50D-TREND-VS-PERPETUAL-HODL-OOS-20261207",
   "status": "FROZEN_PREREGISTRATION_OOS_PENDING",
-  "frozen_harness_commit_sha": "PENDING_FINAL_IMPLEMENTATION_COMMIT",
+  "frozen_harness_commit_sha": "44c6d7f81cb2b2d5fc2f8023152ab09b8606e46e",
   "hypothesis": {
     "primary": "On the exact frozen cohort, the 50-day time-series momentum long/short rule will produce higher net cumulative returns than a fixed 1x long perpetual-HODL sleeve over the sealed 180-interval sample.",
     "falsification": "The primary hypothesis is falsified if the upper bound of the paired 95% moving-block bootstrap interval for cumulative net excess return is at or below zero.",
@@ -36,10 +36,10 @@
     "perpetual_hodl": "Fixed +1x long perpetual position on every cohort member over exactly the same execution timestamps and initial sleeve capital; this is not spot HODL.",
     "sizing": "Equal initial capital sleeve per symbol; fixed contract quantity between signal changes; no cross-sectional or daily NAV rebalance.",
     "capital": "Additive fixed-initial-capital accounting; each sleeve stops accruing after a 100% loss of its allocation. This is a conservative capital stop, not an exchange liquidation model.",
-    "funding": "Use funding only as a realized cash flow after its settlement event; never as a predictive feature. Retain source response receipt time as a conservative availability record. The endpoint settlement time is not itself a publication timestamp.",
+    "funding": "Use funding only as a realized cash flow after its settlement event; never as a predictive feature. Retain source response receipt time as a conservative availability record. The endpoint settlement time is not itself a publication timestamp. Funding cash flow is calculated using the signed position quantity times the proxy price at the start of the corresponding execution interval as the notional approximation.",
     "decision": "Use the latest completed daily close only after the recorded source response availability time.",
-    "execution": "After a completed daily close response is received, use the first fresh official public MEXC price observation captured thereafter. Set price_time_utc to the response-receipt/execution proxy timestamp, preserve the exchange observation timestamp separately, and require the observation to be no more than 60 seconds old at receipt. Require execution/receipt strictly after daily-close availability and within 15 minutes; if unavailable, reject the fixed-cohort sample rather than backfilling.",
-    "execution_limitation": "A timestamped one-minute close is a conservative public-price proxy, not a guaranteed executable fill. Report all delays and limitations.",
+    "execution": "After a completed daily close response is received, use the first fresh official public MEXC price observation captured thereafter. Set price_time_utc to the response-receipt/execution proxy timestamp, preserve the exchange observation timestamp separately, and require the observation to be no more than 60 seconds old at receipt. price_available_at_utc must equal price_time_utc. Require this receipt/execution timestamp strictly after daily-close availability and within 15 minutes; if unavailable, reject the fixed-cohort sample rather than backfilling.",
+    "execution_limitation": "The price is a timestamped public observation used at its recorded response-receipt time as a conservative reference, not a guaranteed executable fill. The source observation must be no more than 60 seconds old. Assumed slippage is applied; actual spread, order-book capacity and market impact are not modeled.",
     "cost_base_case": {
       "taker_fee_bps_per_side": 8,
       "slippage_bps_per_side": 5,
@@ -126,10 +126,11 @@
     "permitted_sources": "Official public MEXC Futures endpoints only; exact endpoint, request parameters, source response, request-start/receive UTC timestamps, status, response hashes and retry metadata must be retained.",
     "files": {
       "daily_candles.csv.gz": "symbol,time,open,high,low,close,available_at_utc; all 232 UTC daily bars from 2026-12-08 through 2027-07-27 for every fixed cohort member.",
-      "execution_proxies.csv.gz": "symbol,decision_day_utc,signal_available_at_utc,price_observation_time_utc,price_time_utc,price,price_available_at_utc; 181 execution-price observations per symbol, from 2027-01-28 through 2027-07-27. price_time_utc is the actual response-receipt/execution proxy timestamp; price_available_at_utc must be no later than it, and price_observation_time_utc must be within 60 seconds before receipt.",
-      "funding_events.csv.gz": "symbol,settle_time_utc,funding_rate,available_at_utc; preserve settlement and source-receipt availability as separate timestamps."
+      "execution_proxies.csv.gz": "symbol,decision_day_utc,signal_available_at_utc,price_observation_time_utc,price_time_utc,price,price_available_at_utc; 181 execution-price observations per symbol, from 2027-01-28 through 2027-07-27. price_time_utc is the actual response-receipt/execution proxy timestamp and must equal price_available_at_utc; price_observation_time_utc must be later than signal availability and no more than 60 seconds before receipt.",
+      "funding_events.csv.gz": "symbol,settle_time_utc,funding_rate,available_at_utc; preserve settlement and source-receipt availability as separate timestamps.",
+      "request_provenance.jsonl.gz": "One JSON object per raw HTTP response, including HTTPS MEXC URL, method, request parameters, request_started_at_utc, response_received_at_utc, HTTP status, response SHA-256, retry metadata and the associated symbol/endpoint; no private or account endpoints."
     },
-    "capture_manifest": "capture_manifest.json must pin this exact pre-registration SHA-256, source commit, exact 256 symbols, UTC capture bounds, file SHA-256 hashes, raw request provenance, per-source coverage, failed/zero-row counts and an explicit assertion that no signals, positions, portfolio P&L or strategy performance were produced. It must include lifecycle_status_by_symbol for the exact cohort and all members must be ACTIVE_THROUGH_HOLDOUT; any delisting or unresolved lifecycle makes this fixed-cohort test incomplete rather than permitting silent removal.",
+    "capture_manifest": "capture_manifest.json must pin this exact pre-registration SHA-256, source commit, exact 256 symbols, UTC capture bounds, file SHA-256 hashes, raw request provenance, per-source coverage, failed/zero-row counts and an explicit assertion that no signals, positions, portfolio P&L or strategy performance were produced. It must include lifecycle_status_by_symbol for the exact cohort and all members must be ACTIVE_THROUGH_HOLDOUT; any delisting or unresolved lifecycle makes this fixed-cohort test incomplete rather than permitting silent removal. The request_provenance.jsonl.gz file itself must be hash-pinned and contain only successful HTTPS requests to official mexc.com subdomains.",
     "missing_data": "No forward-fill, synthetic bar, silent exclusion or contract replacement. Any missed daily observation, unavailable execution proxy, unresolved contract lifecycle or source failure makes the fixed-cohort test incomplete/inconclusive; report it without shrinking the cohort.",
     "funding_availability": "Funding observations are admissible only after settlement. Preserve actual capture receipt time; never backdate availability or use settlement as a predictive feature timestamp."
   },
@@ -180,5 +181,7 @@
     "Do not modify the separate ChatGPT wake-up schedule or any external app automation.",
     "Keep source acceptance and historical-universe acceptance NOT_ESTABLISHED unless separately proven."
   ],
-  "evaluation_status": "OOS_PENDING"
+  "evaluation_status": "OOS_PENDING",
+  "frozen_harness_source_git_blob_sha1": "b552aa8782a41b898b6c02b30c9735e41e6307e2",
+  "frozen_harness_test_git_blob_sha1": "9751c0b00721e4bd463b836544ae1a0c411091ea"
 }
