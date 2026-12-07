@@ -108,12 +108,14 @@ jobs:
           PY
           PYTHONPATH=research python3 - <<'PY'
           import os
+          import tempfile
           from pathlib import Path
-          from mexc_point_in_time_acquisition import load_resume_state, parse_utc
+          from mexc_point_in_time_acquisition import load_resume_state, parse_utc, reuse_prior_source
+          prior_root = Path("artifacts/prior")
           start = int(parse_utc("2021-01-01T00:00:00Z", midnight_required=True).timestamp())
           end = int(parse_utc("2026-12-08T00:00:00Z", midnight_required=True).timestamp())
           snapshot, instruments, coverage, parent = load_resume_state(
-              Path("artifacts/prior"),
+              prior_root,
               "47891620454",
               os.environ["PRIOR_SOURCE_COMMIT"],
               os.environ["PRIOR_SCRIPT_SHA256"],
@@ -124,11 +126,40 @@ jobs:
           assert len(instruments) == 1184, len(instruments)
           assert len(coverage) == 1184, len(coverage)
           assert parent["catalogue_snapshot_id"] == snapshot["snapshot_id"]
+          reused_candles = reused_funding = 0
+          rejected_sources = []
+          with tempfile.TemporaryDirectory() as temp_dir:
+              for instrument in instruments:
+                  symbol = instrument["symbol"]
+                  prior_row = coverage[symbol]
+                  candle, candle_disposition = reuse_prior_source(
+                      prior_root, Path(temp_dir), prior_row, instrument, "candle", start, end
+                  )
+                  funding, funding_disposition = reuse_prior_source(
+                      prior_root, Path(temp_dir), prior_row, instrument, "funding", start, end
+                  )
+                  if prior_row.get("instrument_execution_status") == "COMPLETED":
+                      assert candle is not None, (symbol, candle_disposition)
+                      assert funding is not None, (symbol, funding_disposition)
+                      assert candle["candle_source_status"] == "REUSED_VALIDATED"
+                      assert funding["funding_source_status"] == "REUSED_VALIDATED"
+                      reused_candles += 1
+                      reused_funding += 1
+                  else:
+                      assert candle is None, (symbol, "unexpected candle reuse")
+                      assert funding is None, (symbol, "unexpected funding reuse")
+                      rejected_sources.append(symbol)
+          assert reused_candles == 605, reused_candles
+          assert reused_funding == 605, reused_funding
+          assert len(rejected_sources) == 579, len(rejected_sources)
           print({
               "parent_run_id": parent["run_id"],
               "perpetuals": len(instruments),
               "coverage_rows": len(coverage),
               "catalogue_snapshot_id": parent["catalogue_snapshot_id"],
+              "reused_candle_files": reused_candles,
+              "reused_funding_files": reused_funding,
+              "uncompleted_symbols": len(rejected_sources),
               "manifest_sha256": parent["manifest_sha256"],
           })
           PY
