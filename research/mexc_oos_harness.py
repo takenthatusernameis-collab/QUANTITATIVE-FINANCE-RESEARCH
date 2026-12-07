@@ -15,6 +15,7 @@ import random
 import statistics
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPERIMENT = ROOT / "research/experiments/20261207-data-eligible-crypto-usdt-perps"
@@ -103,6 +104,11 @@ def validate_preregistration(prereg: dict[str, Any]) -> None:
         raise ValueError("unexpected experiment identity")
     if prereg.get("evaluation_status") != "OOS_PENDING":
         raise ValueError("pre-registration must remain OOS_PENDING before final evaluation")
+    for field in ("frozen_harness_commit_sha", "frozen_harness_source_git_blob_sha1",
+                  "frozen_harness_test_git_blob_sha1"):
+        value = prereg.get(field, "")
+        if not isinstance(value, str) or len(value) != 40 or any(ch not in "0123456789abcdef" for ch in value):
+            raise ValueError(f"pre-registration does not pin a frozen harness value: {field}")
     pins = prereg.get("frozen_baseline", {})
     if pins != BASELINE:
         raise ValueError("frozen baseline pins differ from the independently recorded baseline")
@@ -121,6 +127,21 @@ def validate_preregistration(prereg: dict[str, Any]) -> None:
         raise ValueError("strategy lookback changed")
     if prereg.get("strategy_rules", {}).get("parameter_search") != "NONE":
         raise ValueError("parameter search is prohibited for this confirmatory test")
+
+
+def verify_frozen_harness(prereg: dict[str, Any], root: Path = ROOT) -> dict[str, str]:
+    pins = {
+        "frozen_harness_source_git_blob_sha1": root / "research/mexc_oos_harness.py",
+        "frozen_harness_test_git_blob_sha1": root / "research/test_mexc_oos_harness.py",
+    }
+    observed = {}
+    for key, path in pins.items():
+        if not path.is_file():
+            raise ValueError(f"frozen OOS harness file is missing: {path.relative_to(root)}")
+        observed[key] = git_blob_sha1(path.read_bytes())
+        if observed[key] != prereg[key]:
+            raise ValueError(f"frozen OOS harness file changed: {path.relative_to(root)}")
+    return observed
 
 
 def verify_frozen_baseline(root: Path = ROOT) -> dict[str, str]:
@@ -175,6 +196,8 @@ def validate_execution_pair(signal_available: str, price_time: str, price_availa
         raise ValueError("execution proxy must be strictly later than signal availability")
     if available > execution:
         raise ValueError("execution cannot precede source availability")
+    if available < execution:
+        raise ValueError("execution proxy timestamp must equal its source-receipt availability time")
     if (execution - signal).total_seconds() > max_delay:
         raise ValueError("execution proxy exceeds the frozen 15-minute delay limit")
 
@@ -186,6 +209,7 @@ def validate_daily_rows(rows: list[dict[str, str]], symbols: list[str]) -> dict[
     expected_days = date_range(CAPTURE_START, CAPTURE_END)
     expected_times = {int(dt.datetime.combine(day, dt.time(), dt.timezone.utc).timestamp()) for day in expected_days}
     grouped: dict[str, dict[dt.date, dict[str, Any]]] = {symbol: {} for symbol in symbols}
+    last_timestamp = {symbol: -1 for symbol in symbols}
     for row in rows:
         symbol = row["symbol"]
         if symbol not in grouped:
@@ -196,6 +220,9 @@ def validate_daily_rows(rows: list[dict[str, str]], symbols: list[str]) -> dict[
         day = dt.datetime.fromtimestamp(ts, dt.timezone.utc).date()
         if ts not in expected_times or day in grouped[symbol]:
             raise ValueError(f"out-of-window or duplicate daily candle: {symbol} {day}")
+        if ts <= last_timestamp[symbol]:
+            raise ValueError(f"daily candle timestamps are not increasing: {symbol} {day}")
+        last_timestamp[symbol] = ts
         values = {key: float(row[key]) for key in ("open", "high", "low", "close")}
         if not all(math.isfinite(x) and x > 0 for x in values.values()):
             raise ValueError(f"non-finite or non-positive OHLC: {symbol} {day}")
@@ -223,6 +250,7 @@ def validate_execution_rows(rows: list[dict[str, str]], symbols: list[str],
     expected_days = date_range(SAMPLE_START, SAMPLE_END)
     expected = set(expected_days)
     grouped: dict[str, dict[dt.date, dict[str, Any]]] = {symbol: {} for symbol in symbols}
+    last_decision_day: dict[str, dt.date | None] = {symbol: None for symbol in symbols}
     for row in rows:
         symbol = row["symbol"]
         if symbol not in grouped:
@@ -230,6 +258,9 @@ def validate_execution_rows(rows: list[dict[str, str]], symbols: list[str],
         day = parse_utc(row["decision_day_utc"]).date()
         if day not in expected or day in grouped[symbol]:
             raise ValueError(f"out-of-window or duplicate execution proxy: {symbol} {day}")
+        if last_decision_day[symbol] is not None and day <= last_decision_day[symbol]:
+            raise ValueError(f"execution decision dates are not increasing: {symbol} {day}")
+        last_decision_day[symbol] = day
         prior = daily[symbol].get(day - dt.timedelta(days=1))
         if prior is None:
             raise ValueError(f"signal warm-up bar missing: {symbol} {day}")
@@ -268,6 +299,7 @@ def validate_funding_rows(rows: list[dict[str, str]], symbols: list[str]) -> dic
         raise ValueError("funding event schema missing required fields")
     grouped: dict[str, list[tuple[dt.datetime, float]]] = {symbol: [] for symbol in symbols}
     seen: set[tuple[str, dt.datetime]] = set()
+    last_settlement: dict[str, dt.datetime | None] = {symbol: None for symbol in symbols}
     for row in rows:
         symbol = row["symbol"]
         if symbol not in grouped:
@@ -282,10 +314,14 @@ def validate_funding_rows(rows: list[dict[str, str]], symbols: list[str]) -> dic
         key = (symbol, settled)
         if key in seen:
             raise ValueError(f"duplicate funding settlement: {symbol} {row['settle_time_utc']}")
+        if last_settlement[symbol] is not None and settled <= last_settlement[symbol]:
+            raise ValueError(f"funding settlements are not increasing: {symbol}")
+        last_settlement[symbol] = settled
         seen.add(key)
         grouped[symbol].append((settled, rate))
     for symbol in symbols:
-        grouped[symbol].sort(key=lambda event: event[0])
+        if not grouped[symbol]:
+            raise ValueError(f"funding history missing for fixed cohort member: {symbol}")
     return grouped
 
 
@@ -323,8 +359,15 @@ def load_and_validate_capture(capture_dir: Path, prereg_path: Path = PREREG) -> 
                           "http_status", "response_sha256"):
                 if field not in item:
                     raise ValueError(f"request provenance line {line_number} lacks {field}")
+            parsed_url = urlparse(item["url"])
+            if parsed_url.scheme != "https" or not parsed_url.hostname or not (
+                parsed_url.hostname == "mexc.com" or parsed_url.hostname.endswith(".mexc.com")
+            ):
+                raise ValueError(f"request provenance contains a non-MEXC or non-HTTPS URL at line {line_number}")
             if int(item["http_status"]) != 200:
                 raise ValueError(f"request provenance contains failed HTTP status at line {line_number}")
+            if len(item["response_sha256"]) != 64 or any(ch not in "0123456789abcdef" for ch in item["response_sha256"]):
+                raise ValueError(f"request provenance response hash is malformed at line {line_number}")
             if parse_utc(item["response_received_at_utc"]) < parse_utc(item["request_started_at_utc"]):
                 raise ValueError(f"request provenance timestamps are reversed at line {line_number}")
     candle_path = verify_file_record(capture_dir, manifest, "daily_candles.csv.gz")
@@ -545,6 +588,18 @@ def evaluate(capture: dict[str, Any], root: Path = ROOT) -> dict[str, Any]:
         })
     difference_ls = [a - b for a, b in zip(portfolio["trend_ls"], portfolio["hodl"])]
     difference_lf = [a - b for a, b in zip(portfolio["trend_lf"], portfolio["hodl"])]
+    ci_ls = moving_block_bootstrap_ci(difference_ls)
+    ci_lf = moving_block_bootstrap_ci(difference_lf)
+    folds_beating_hodl = sum(
+        fold["strategies"]["trend_ls"]["total_return"] > fold["strategies"]["hodl"]["total_return"]
+        for fold in folds
+    )
+    if ci_ls["ci_95_upper"] <= 0:
+        disposition = "FALSIFIED"
+    elif ci_ls["ci_95_lower"] > 0 and sum(difference_ls) > 0 and folds_beating_hodl >= 4:
+        disposition = "PASS"
+    else:
+        disposition = "INCONCLUSIVE"
     cost_sensitivity = {}
     for bps in SLIPPAGE_CASES_BPS:
         mode_results = {}
@@ -565,6 +620,8 @@ def evaluate(capture: dict[str, Any], root: Path = ROOT) -> dict[str, Any]:
     result = {
         "schema_version": 1,
         "status": "OOS_COMPLETED_ONCE",
+        "hypothesis_disposition": disposition,
+        "folds_beating_hodl": folds_beating_hodl,
         "experiment_id": "MEXC-50D-TREND-VS-PERPETUAL-HODL-OOS-20261207",
         "preregistration_sha256": sha256_bytes(prereg_bytes),
         "capture_manifest_sha256": capture["manifest_sha256"],
@@ -574,8 +631,8 @@ def evaluate(capture: dict[str, Any], root: Path = ROOT) -> dict[str, Any]:
         "sample": {"start_utc": day_text(SAMPLE_START), "terminal_proxy_day_utc": day_text(SAMPLE_END), "intervals": INTERVALS},
         "portfolio": {mode: {"metrics": metrics(values), "diagnostics": diagnostics[mode]} for mode, values in portfolio.items()},
         "paired_excess_ci": {
-            "trend_long_short_vs_hodl": moving_block_bootstrap_ci(difference_ls),
-            "trend_long_flat_vs_hodl": moving_block_bootstrap_ci(difference_lf),
+            "trend_long_short_vs_hodl": ci_ls,
+            "trend_long_flat_vs_hodl": ci_lf,
         },
         "folds": folds,
         "cost_sensitivity_slippage_bps_per_side": cost_sensitivity,
@@ -585,7 +642,7 @@ def evaluate(capture: dict[str, Any], root: Path = ROOT) -> dict[str, Any]:
         "limitations": [
             "The 256-contract cohort is survivor-biased and does not establish a complete historical MEXC universe.",
             "Funding is a realized cash flow after settlement, never a predictive feature; endpoint settlement time is not publication time.",
-            "The execution proxy is the first completed one-minute public-price observation strictly after recorded daily-close availability, not a guaranteed fill.",
+            "The execution proxy is a fresh public-price observation received after signal availability; its receipt time is used as the execution timestamp. It is not a guaranteed fill.",
             "Fees and slippage are scenario assumptions, not measured historical execution costs.",
             "Actual exchange margin, liquidation, order-book capacity and market impact are not modeled.",
             "No strategy parameter search or selection is permitted in this confirmatory experiment.",
@@ -601,6 +658,7 @@ def evaluate(capture: dict[str, Any], root: Path = ROOT) -> dict[str, Any]:
     ATTEMPT.write_text(json.dumps(attempt_record, sort_keys=True, indent=2) + "\n", encoding="utf-8")
     (report_dir / "OOS_STATUS.json").write_text(json.dumps({
         "status": "OOS_COMPLETED_ONCE",
+        "hypothesis_disposition": disposition,
         "evaluation_attempt": "COMPLETED",
         "result": "OOS_RESULTS.json",
         "source_acceptance": "NOT_ESTABLISHED",
@@ -614,7 +672,7 @@ def render_markdown(result: dict[str, Any]) -> str:
     lines = [
         "# Frozen MEXC 50-day trend versus perpetual HODL — OOS",
         "",
-        "**Disposition:** one-time OOS result; the cohort and source limitations remain unresolved.",
+        f"**Hypothesis disposition: {result['hypothesis_disposition']}**. Evaluation was performed once; source and historical-universe acceptance remain unresolved.",
         "",
         f"- Sample: {result['sample']['start_utc']} through terminal proxy {result['sample']['terminal_proxy_day_utc']}",
         f"- Intervals: {result['sample']['intervals']}",
@@ -671,6 +729,16 @@ def render_markdown(result: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 def current_status() -> dict[str, Any]:
+    if ATTEMPT.is_file():
+        attempt = json.loads(ATTEMPT.read_text(encoding="utf-8"))
+        if attempt.get("state") != "COMPLETED":
+            return {
+                "status": "OOS_ATTEMPT_INTERRUPTED_REQUIRES_REVIEW",
+                "attempt": attempt,
+                "paper_simulation": "PROHIBITED",
+            }
+    if (EXPERIMENT / "OOS_STATUS.json").is_file():
+        return json.loads((EXPERIMENT / "OOS_STATUS.json").read_text(encoding="utf-8"))
     return {
         "status": "OOS_PENDING",
         "reason": "No untouched final OOS block has been captured; the existing 2025-01-27 through 2026-12-07 results were already inspected and are exploratory.",
@@ -686,10 +754,13 @@ def main() -> int:
     parser.add_argument("--capture-dir", type=Path, default=CAPTURE)
     parser.add_argument("--status-only", action="store_true")
     args = parser.parse_args()
+    prereg = json.loads(PREREG.read_text(encoding="utf-8"))
+    validate_preregistration(prereg)
+    verify_frozen_harness(prereg)
+    verify_frozen_baseline()
     if args.status_only or not (args.capture_dir / "capture_manifest.json").is_file():
         print(json.dumps(current_status(), sort_keys=True, indent=2))
         return 0
-    verify_frozen_baseline()
     capture = load_and_validate_capture(args.capture_dir)
     result = evaluate(capture)
     print(json.dumps({"status": result["status"], "sample": result["sample"],
