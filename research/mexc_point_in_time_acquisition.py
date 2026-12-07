@@ -1437,6 +1437,11 @@ def build_parser() -> argparse.ArgumentParser:
     historical.add_argument("--start-utc", required=True, help="inclusive UTC midnight, ISO-8601")
     historical.add_argument("--end-utc", default=None, help="exclusive UTC midnight; defaults to current UTC day start")
     historical.add_argument("--output-dir", default="artifacts/mexc-historical-acquisition")
+    historical.add_argument("--resume-from", default=None, help="prior extracted Actions artifact directory; requires all expected-parent flags")
+    historical.add_argument("--resume-run-id", default=None, help="exact source Actions run ID")
+    historical.add_argument("--resume-source-commit", default=None, help="exact source commit recorded by the prior manifest")
+    historical.add_argument("--resume-script-sha256", default=None, help="expected SHA-256 of the prior collector script")
+    historical.add_argument("--resume-artifact-sha256", default=None, help="SHA-256 of the prior downloaded ZIP, verified by the workflow")
     historical.set_defaults(func=run_historical)
     return parser
 
