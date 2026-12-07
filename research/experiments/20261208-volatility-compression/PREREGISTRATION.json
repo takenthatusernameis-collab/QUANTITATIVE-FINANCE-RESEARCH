@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "experiment_id": "MEXC-VOLATILITY-COMPRESSION-FORWARD-RV3-20261208",
+  "status": "FROZEN_BEFORE_OUTCOME_COMPUTATION",
+  "hypothesis": {
+    "statement": "Across the exact 256-contract MEXC data-eligible current-catalogue cohort, a symbol with a lower recent normalized-range compression ratio will tend to experience higher realized volatility over the following three daily close-to-close intervals.",
+    "mechanism": "Volatility clustering and compression/expansion: unusually narrow recent daily ranges relative to the symbol's immediately preceding range distribution may precede a volatility expansion.",
+    "null": "Cross-sectional compression-ratio ranks have no negative association with subsequent three-day realized volatility; the lowest-compression quintile does not exhibit higher forward realized volatility than the highest-compression quintile.",
+    "expected_direction": "Negative cross-sectional Spearman IC between compression ratio and forward RV3."
+  },
+  "data": {
+    "venue": "MEXC",
+    "product": "USDT-margined perpetual contracts",
+    "cohort_count": 256,
+    "membership": "Exact sorted symbol set in the pinned 2026-12-07 data-quality source manifest; no performance-based inclusion or exclusion.",
+    "source_manifest_git_blob_sha1": "bc72e39ddf082af838c317861c5818d746b50ead",
+    "candles_panel_sha256": "82e7b3f7599b90bcf178a72d66e098a03105c21ea1ffabfa5baff8adab0f9f24",
+    "common_daily_start_utc": "2024-12-07T00:00:00Z",
+    "common_daily_end_utc": "2026-12-07T00:00:00Z",
+    "input_policy": "Use the existing hash-verifying load_panels function and the exact pinned local MEXC panel. Do not fetch, replace or augment data from another source.",
+    "coverage_limitation": "Current-catalogue survivor cohort, not an accepted or historically complete MEXC universe. MEXC source acceptance and historical-universe acceptance remain NOT_ESTABLISHED."
+  },
+  "feature": {
+    "daily_normalized_range": "(high[d] - low[d]) / close[d-1]",
+    "recent_window": "Five completed daily normalized ranges at indices t-4 through t inclusive.",
+    "baseline_window": "The immediately preceding 60 completed daily normalized ranges at indices t-64 through t-5 inclusive; it does not overlap the recent window.",
+    "compression_ratio": "Arithmetic mean of recent_window divided by the median of baseline_window.",
+    "minimum_history": "65 valid normalized-range observations for each symbol; because the first normalized range requires the previous close, at least 66 aligned OHLC bars including the prior-close anchor are needed."
+  },
+  "target_and_sampling": {
+    "forward_rv3": "sqrt(sum(log(close[t+j] / close[t+j-1])^2 for j=1..3))",
+    "information_cutoff": "Use completed OHLC bars through signal index t only; no target prices may enter the feature.",
+    "target_window": "The three close-to-close returns from t to t+1, t+1 to t+2 and t+2 to t+3.",
+    "sampling": "Sample every three common UTC daily indices, starting at the first index where all 256 symbols have 65 valid feature observations and ending at the last index with all three forward returns available.",
+    "calendar": "Require an identical, complete daily calendar across the fixed cohort over every included signal/target window. Do not impute missing bars or silently drop a symbol/event."
+  },
+  "statistics": {
+    "primary": "Cross-sectional Spearman rank correlation between compression ratio and forward RV3 across all 256 symbols at each event; report the event-average IC, median, dispersion and event distribution.",
+    "quintiles": "At each event, rank all 256 symbols by compression ratio. Bottom and top quintiles contain exactly 51 symbols each. Resolve equal values by symbol ascending within each side. Report mean and median forward RV3, bottom/top mean-RV3 ratio and the fraction of events where bottom-quintile mean RV3 exceeds top-quintile mean RV3.",
+    "deciles": "Sort compression ratio ascending with symbol-ascending ties; split the sorted 256 symbols into ten contiguous groups using boundaries floor(k*256/10) and floor((k+1)*256/10). Report the event-averaged forward RV3 in every decile and the rank correlation of decile number with those averages.",
+    "chronology": "Use the first floor(70% * event_count) events as a descriptive development segment and the remaining events as a descriptive chronological holdout. No fitting, tuning or model selection is performed on either segment.",
+    "uncertainty": {
+      "method": "Circular moving-block bootstrap over the non-overlapping event-level IC and bottom/top mean-RV3 ratio series.",
+      "block_length_events": 5,
+      "replications": 2000,
+      "seed": 20261208,
+      "intervals": "95% percentile intervals for the event-average IC and mean event-level bottom/top RV3 ratio.",
+      "role": "Descriptive uncertainty only; not a mandatory pass/fail or strategy-promotion gate."
+    },
+    "parameter_search": "None. Do not alter the feature, lookbacks, target horizon, sampling, cohort, bucket sizes or costs after seeing results."
+  },
+  "limitations": [
+    "The underlying daily price panel has been used in prior repository research, including the 256-contract 50-day trend-versus-HODL study and the CLV close-pressure study. The chronological holdout is hypothesis-specific exploratory validation, not pristine untouched market history or independent confirmation.",
+    "The selected instruments are current-catalogue survivors; historical listing/delisting completeness is not established.",
+    "Daily normalized high-low range and close-to-close RV3 are OHLC proxies, not intraday realized volatility.",
+    "This is a volatility-forecasting diagnostic, not a directional strategy or a portfolio backtest."
+  ],
+  "boundaries": [
+    "Offline historical analysis only; no new MEXC requests or other-venue data.",
+    "No paper positions, mock trading, trade ledger, simulated account, forward paper simulation, live-updating simulated equity, live orders or capital deployment.",
+    "No funding feature, execution-cost model or strategy P&L is required for this question.",
+    "Do not modify the prior 50-day strategy, its baseline results, preregistration or optional OOS plan.",
+    "Do not change ChatGPT/app schedules, prompts, connected services, permissions or secrets.",
+    "Keep source acceptance and historical-universe acceptance NOT_ESTABLISHED."
+  ]
+}
