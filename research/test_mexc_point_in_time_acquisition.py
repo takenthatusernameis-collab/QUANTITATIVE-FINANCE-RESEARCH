@@ -16,6 +16,7 @@ from mexc_point_in_time_acquisition import (
     acquisition_for_symbol,
     day_floor,
     extract_catalogue,
+    funding_reconciliation_summary,
     main,
     opening_time_info,
     parse_utc,
@@ -97,6 +98,33 @@ class MEXCPointInTimeAcquisitionTests(unittest.TestCase):
         self.assertEqual(len(events), 1)
         self.assertEqual(events[0]["event"], "request_attempt")
         self.assertEqual(events[0]["source"], "catalogue")
+
+    def test_funding_page_reconciliation_is_independent_of_candle_failures(self):
+        coverage = [
+            {
+                "symbol": "A_USDT",
+                "candle_source_status": "FAILED",
+                "funding_source_status": "COMPLETED",
+                "funding_file": "funding/A_USDT.csv.gz",
+                "funding_count_reconciliation": "PASS",
+            },
+            {
+                "symbol": "B_USDT",
+                "candle_source_status": "COMPLETED",
+                "funding_source_status": "REUSED_VALIDATED",
+                "funding_file": "funding/B_USDT.csv.gz",
+                "funding_count_reconciliation": "PASS",
+            },
+        ]
+        summary = funding_reconciliation_summary(coverage)
+        self.assertTrue(summary["funding_history_all_pages_reconciled"])
+        self.assertEqual(summary["funding_symbols_with_all_pages_reconciled"], 2)
+        self.assertEqual(summary["funding_reconciliation_failure_symbols"], [])
+
+        coverage[1]["funding_count_reconciliation"] = "MISMATCH"
+        summary = funding_reconciliation_summary(coverage)
+        self.assertFalse(summary["funding_history_all_pages_reconciled"])
+        self.assertEqual(summary["funding_reconciliation_failure_symbols"], ["B_USDT"])
 
     def contract(self, symbol, future_type=1, state=0, **extra):
         return {
