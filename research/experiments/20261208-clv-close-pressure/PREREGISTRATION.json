@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "experiment_id": "MEXC-CLV-CROSS-SECTIONAL-3D-CONTINUATION-20261208",
+  "status": "FROZEN_BEFORE_HYPOTHESIS_RUN",
+  "hypothesis": {
+    "statement": "Across the exact 256-contract MEXC data-eligible current-catalogue cohort, a daily candle closing near its high will tend to outperform one closing near its low over the next three open-to-open daily intervals.",
+    "mechanism": "Close location is a simple OHLC proxy for directional pressure expressed by the completed daily candle. The claim is short-horizon cross-sectional continuation, not a 50-day time-series trend filter.",
+    "null": "Cross-sectional CLV rank has no positive association with the subsequent three-day open-to-open return; the top-minus-bottom CLV quintile spread is not positive after stated costs and realized funding."
+  },
+  "data": {
+    "venue": "MEXC",
+    "product": "USDT-margined perpetual contracts",
+    "cohort_count": 256,
+    "cohort_membership": "Exact sorted symbol set in the pinned 2026-12-07 current-catalogue data-quality manifest; no performance-based inclusion or exclusion.",
+    "source_manifest_git_blob_sha1": "bc72e39ddf082af838c317861c5818d746b50ead",
+    "candle_panel_sha256": "82e7b3f7599b90bcf178a72d66e098a03105c21ea1ffabfa5baff8adab0f9f24",
+    "funding_panel_sha256": "f9c5319a769870b6f6efe150bf21a9d96f84733acd9c6ec682720b52bc6c62ed",
+    "source_artifact_id": 16097339015,
+    "source_artifact_sha256": "901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6",
+    "common_price_open_start_utc": "2025-06-17T00:00:00Z",
+    "terminal_open_utc": "2026-12-07T00:00:00Z",
+    "common_funding_first_settlement_utc": "2025-06-16T16:00:00Z",
+    "common_daily_open_to_open_intervals": 538,
+    "coverage_limitation": "The 256 symbols are selected from a pinned current MEXC catalogue using performance-independent data-quality gates. This is a survivor cohort, not an accepted or historically complete MEXC universe. Historical listing/delisting completeness is NOT_ESTABLISHED."
+  },
+  "feature_and_target": {
+    "feature_name": "daily close-location value (CLV)",
+    "formula": "(2 * close - high - low) / (high - low)",
+    "range": "[-1, 1]",
+    "zero_range_rule": "CLV=0 when high equals low.",
+    "information_cutoff": "The signal uses only the completed daily candle for signal_day_utc.",
+    "target": "open(exit_day_utc) / open(entry_day_utc) - 1",
+    "entry": "Next UTC daily open after the completed signal candle.",
+    "holding_period": "Three consecutive open-to-open daily intervals; exit at the fourth subsequent open index.",
+    "signal_frequency": "Every three days; the next entry coincides with the previous three-day position's exit, so target holding intervals do not overlap."
+  },
+  "portfolio": {
+    "ranking": "Rank all 256 symbols by CLV ascending; ties are broken by symbol ascending.",
+    "long_bucket": "Exactly 51 highest-CLV symbols, equal weight, +0.5x total gross notional.",
+    "short_bucket": "Exactly 51 lowest-CLV symbols, equal weight, -0.5x total gross notional.",
+    "total_initial_gross_exposure": "1.0x",
+    "accounting": "Additive P&L on fixed initial portfolio capital; no compounding, dynamic leverage or NAV-based position resizing.",
+    "rebalance": "Rebalance every three days at the next open; turnover is sum of absolute changes in portfolio weights, including initial entry, subsequent rebalances and terminal flatten.",
+    "primary_statistic": "Cross-sectional Spearman rank correlation between CLV and each symbol's subsequent three-day open-to-open return.",
+    "secondary_strategy_statistic": "Top-minus-bottom equal-weight quintile spread, including realized funding and assumed transaction costs."
+  },
+  "costs_and_funding": {
+    "taker_fee_bps_per_side": 8,
+    "base_slippage_bps_per_side": 5,
+    "slippage_sensitivity_bps_per_side": [
+      0,
+      2.5,
+      5,
+      10
+    ],
+    "cost_rule": "Charge fee plus slippage per side on absolute portfolio weight turnover.",
+    "funding_rule": "Include funding events only as realized cash flows when settlement is strictly after entry open and no later than exit open. Funding is not a predictive feature. Use starting entry-open notional as the funding notional proxy.",
+    "availability_limitation": "The source provides settlement event timestamps, not funding publication/availability timestamps. These events are included only as realized post-settlement cash flows."
+  },
+  "chronological_assessment": {
+    "total_expected_events": 179,
+    "development_event_count": 125,
+    "holdout_event_count": 54,
+    "development_first_signal_utc": "2025-06-17T00:00:00Z",
+    "development_last_signal_utc": "2026-06-24T00:00:00Z",
+    "holdout_first_signal_utc": "2026-06-27T00:00:00Z",
+    "holdout_last_signal_utc": "2026-12-03T00:00:00Z",
+    "holdout_terminal_exit_open_utc": "2026-12-07T00:00:00Z",
+    "no_tuning": "No feature, threshold, bucket-size, holding-period or cost-parameter search. The 70/30 chronological split is a reporting/validation discipline, not a model-selection loop.",
+    "independence_caveat": "The underlying daily price/funding panel was already used in a prior 50-day trend-versus-HODL study. Although this CLV hypothesis and its definitions are frozen before its own calculations, the final chronological segment is not pristine unseen market data relative to all prior repository work. Treat holdout results as hypothesis-specific exploratory validation, not independent confirmation."
+  },
+  "uncertainty": {
+    "method": "Circular moving-block bootstrap over non-overlapping three-day event observations.",
+    "block_length_events": 5,
+    "replications": 2000,
+    "seed": 20261208,
+    "intervals": "95% percentile intervals for cumulative net holdout P&L and mean holdout rank IC.",
+    "role": "Descriptive uncertainty check; not a mandatory pass/fail workflow gate."
+  },
+  "interpretation": {
+    "supportive": "Positive holdout mean rank IC with a 95% block-bootstrap interval above zero, plus positive holdout cumulative net spread at the 8 bp fee + 5 bp slippage base case, is supportive hypothesis-specific evidence.",
+    "not_supported": "A non-positive holdout mean rank IC with its 95% interval wholly at or below zero is evidence against the directional predictive hypothesis.",
+    "inconclusive": "All other outcomes, or failed source/data-quality gates, are inconclusive. Do not tune this experiment after seeing results."
+  },
+  "boundaries": [
+    "Historical batch backtest only; no forward paper/mock trading, simulated positions, paper-trade ledger, live-updating simulated account or live trading.",
+    "Do not modify the existing 50-day strategy, its baseline data, reports, OOS harness or its pending future capture path.",
+    "Do not claim full-universe MEXC performance or source acceptance from this survivor cohort.",
+    "No private/account endpoints, credentials, API keys, access-control bypass, proxy, VPN or IP rotation."
+  ]
+}
