@@ -3,7 +3,7 @@
 **Task ID:** `MEXC-DOWNSIDE-SHOCK-FORWARD-RV3-2026-12-08`  
 **Priority:** NORMAL — distinct historical hypothesis  
 **Difficulty:** MEDIUM  
-**Starting main HEAD:** `ed2c98c7d0a9a89b179f70af122b5bab85c9868f`  
+**Starting main HEAD:** `1c74f0c5ef2931d0b30eee21bd8e27a8a95a2987`  
 **Input cohort:** `data/mexc/strategy_inputs/20261207-data-eligible-crypto-usdt-perps/`  
 **Prior experiment:** `research/experiments/20261208-volatility-compression/`
 
