@@ -37,6 +37,14 @@ class AcquisitionError(RuntimeError):
     """A source, schema, pagination or reconciliation invariant failed."""
 
 
+class FatalAccessError(AcquisitionError):
+    """Access/legal restriction: stop all requests and do not attempt a bypass."""
+
+
+class RouteDisabledError(AcquisitionError):
+    """An endpoint route exhausted bounded retries and has been disabled."""
+
+
 def utc_now() -> dt.datetime:
     return dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
 
@@ -201,8 +209,20 @@ class MEXCClient:
     def __init__(self) -> None:
         self.last_request_started = 0.0
         self.request_log: list[dict[str, Any]] = []
+        self.failed_routes: dict[str, str] = {}
+
+    @staticmethod
+    def route_key(path: str) -> str:
+        if path.startswith("/api/v1/contract/kline/"):
+            return "/api/v1/contract/kline"
+        if path == "/api/v1/contract/funding_rate/history":
+            return path
+        return path
 
     def get_json(self, path: str, params: dict[str, Any] | None = None) -> tuple[Any, bytes, dict[str, Any]]:
+        route = self.route_key(path)
+        if route in self.failed_routes:
+            raise RouteDisabledError(f"{route}: route disabled after prior bounded failure: {self.failed_routes[route]}")
         query = urllib.parse.urlencode(params or {})
         url = f"{BASE_URL}{path}" + (f"?{query}" if query else "")
         last_error: Exception | None = None
@@ -252,7 +272,7 @@ class MEXCClient:
             except urllib.error.HTTPError as exc:
                 last_error = exc
                 if exc.code in (401, 403, 451):
-                    raise AcquisitionError(f"{path}: access/legal restriction HTTP {exc.code}; no bypass attempted") from exc
+                    raise FatalAccessError(f"{path}: access/legal restriction HTTP {exc.code}; no bypass attempted") from exc
                 if exc.code == 429 or exc.code >= 500:
                     if attempt < MAX_ATTEMPTS:
                         retry_after = exc.headers.get("Retry-After") if exc.headers else None
@@ -270,7 +290,9 @@ class MEXCClient:
                     time.sleep(2)
                     continue
                 break
-        raise AcquisitionError(f"{path}: bounded request attempts exhausted: {last_error}")
+        message = f"{path}: bounded request attempts exhausted: {last_error}"
+        self.failed_routes[route] = message
+        raise RouteDisabledError(message)
 
     def catalogue(self) -> tuple[list[dict[str, Any]], bytes, dict[str, Any], dict[str, Any]]:
         payload, raw, meta = self.get_json("/api/v1/contract/detail")
@@ -646,6 +668,50 @@ def run_historical(args: argparse.Namespace) -> int:
                 item_coverage = acquisition_for_symbol(
                     client, instrument, start_epoch, end_epoch, output_dir, provenance
                 )
+            except FatalAccessError as exc:
+                item_coverage = {
+                    "symbol": instrument["symbol"],
+                    "future_type": instrument["future_type"],
+                    "state_at_catalogue_snapshot": instrument["state"],
+                    "state_label_at_catalogue_snapshot": instrument["state_label"],
+                    "opening_time_utc": instrument["opening_time_utc"],
+                    "instrument_execution_status": "FAILED_FATAL_ACCESS_RESTRICTION",
+                    "error_class": type(exc).__name__,
+                    "error": str(exc),
+                }
+                coverage.append(item_coverage)
+                for remaining in perpetuals[index:]:
+                    coverage.append({
+                        "symbol": remaining["symbol"],
+                        "future_type": remaining["future_type"],
+                        "state_at_catalogue_snapshot": remaining["state"],
+                        "state_label_at_catalogue_snapshot": remaining["state_label"],
+                        "opening_time_utc": remaining["opening_time_utc"],
+                        "instrument_execution_status": "NOT_ATTEMPTED_AFTER_FATAL_ACCESS_RESTRICTION",
+                    })
+                break
+            except RouteDisabledError as exc:
+                item_coverage = {
+                    "symbol": instrument["symbol"],
+                    "future_type": instrument["future_type"],
+                    "state_at_catalogue_snapshot": instrument["state"],
+                    "state_label_at_catalogue_snapshot": instrument["state_label"],
+                    "opening_time_utc": instrument["opening_time_utc"],
+                    "instrument_execution_status": "FAILED_ROUTE_DISABLED",
+                    "error_class": type(exc).__name__,
+                    "error": str(exc),
+                }
+                coverage.append(item_coverage)
+                for remaining in perpetuals[index:]:
+                    coverage.append({
+                        "symbol": remaining["symbol"],
+                        "future_type": remaining["future_type"],
+                        "state_at_catalogue_snapshot": remaining["state"],
+                        "state_label_at_catalogue_snapshot": remaining["state_label"],
+                        "opening_time_utc": remaining["opening_time_utc"],
+                        "instrument_execution_status": "NOT_ATTEMPTED_AFTER_ROUTE_DISABLED",
+                    })
+                break
             except Exception as exc:
                 item_coverage = {
                     "symbol": instrument["symbol"],
