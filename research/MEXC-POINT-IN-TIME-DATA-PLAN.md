@@ -70,6 +70,12 @@ Funding `settleTime` is an event timestamp, not proof of when the observation be
 | Catalogue integrity | Non-empty list, unique symbols, valid identity/status fields | Reject snapshot as incomplete |
 | Perpetual classification | `futureType` is present and valid for every catalogue row, or classification is explicitly marked unresolved | Do not infer the full perpetual universe |
 | Snapshot persistence | Append-only dated normalized snapshot, raw response digest and manifest | Persistence failure, not source failure |
+| Announcement index | Every page reported by MEXC retrieved with stable page-count metadata, unique article URLs and raw-page hashes | Index incomplete; do not claim article-history completeness |
+| Article event extraction | Explicit Futures category, no Stock Futures classification, explicit perpetual/margin product, exact pair identity, listing/delisting type and minute-precision UTC event time | Keep article in review; do not infer product or event time |
+| Responsive article tables | Duplicate pair rows deduplicated by instrument, event type and event time; conflicting duplicates retained for review | Reject/hold conflicting article rows |
+| Event/snapshot directionality | Listing corroborated only by a snapshot at/after listing; delisting only by a snapshot before delisting | Opposite-side observation is non-corroborating |
+| Event sequence | Duplicate notices deduplicated; relistings separated; left/right censoring preserved; contradictory sequences flagged | Keep affected symbol unresolved |
+| Historical event coverage | All listing/delisting title candidates processed or explicitly accounted for; excluded Stock Futures and unresolved articles separately enumerated | Keep event-history and historical-universe acceptance NOT_ESTABLISHED |
 | Opening-time audit | Coverage count and units validated; unknowns reason-coded | Historical listing boundary remains unknown |
 | Candle pagination | Every requested window bounded to 1,800 days; all returned rows validated and reconciled | Mark the affected symbol/window incomplete |
 | Funding pagination | All reported pages retrieved; stable metadata and exact count reconciliation | Mark the affected symbol history incomplete |
@@ -87,7 +93,9 @@ Source acceptance and historical-universe acceptance are distinct from execution
 3. Add a manually triggered full historical acquisition workflow with bounded timeouts and compressed artifacts.
 4. Run the snapshot workflow from its code push; inspect job steps, raw evidence and persisted snapshot.
 5. Verify the collector tests and workflow YAML; inspect the latest Actions run and resulting manifest/coverage summary.
-6. Do not launch the full-universe historical backfill automatically. It is a large public-data collection run; use the explicit manual workflow inputs when the code and endpoint behavior have passed validation.
+6. Run a bounded article sample, inspect raw HTML, parser review reasons, pair normalization, event timestamps and snapshot directionality before scaling.
+7. Only after the sample passes, use the manual article-audit workflow inputs to process the full listing/delisting candidate set in a bounded run; preserve raw HTML as an artifact and persist compact parsed evidence only with manifest hashes and source URLs.
+8. Do not launch the full-universe candle/funding backfill automatically. It is a separate large public-data collection run and requires its explicit manual workflow inputs.
 
 ## Explicit non-goals
 
