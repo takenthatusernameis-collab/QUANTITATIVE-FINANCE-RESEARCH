@@ -381,7 +381,7 @@ def save_snapshot(
             "contract_detail": {"path": "raw/contract_detail.json", "sha256": sha256_hex(raw_catalogue)},
         },
         "snapshot_file": {
-            "path": "catalogue_snapshot.json",
+            "path": snapshot_path.name,
             "sha256": file_sha256(snapshot_path),
             "bytes": snapshot_path.stat().st_size,
         },
