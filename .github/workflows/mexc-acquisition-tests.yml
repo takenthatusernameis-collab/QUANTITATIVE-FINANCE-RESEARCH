@@ -1,0 +1,39 @@
+name: MEXC acquisition deterministic tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "research/mexc_point_in_time_acquisition.py"
+      - "research/test_mexc_point_in_time_acquisition.py"
+      - ".github/workflows/mexc-acquisition-tests.yml"
+  pull_request:
+    paths:
+      - "research/mexc_point_in_time_acquisition.py"
+      - "research/test_mexc_point_in_time_acquisition.py"
+      - ".github/workflows/mexc-acquisition-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mexc-acquisition-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deterministic-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out exact tested commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Compile acquisition code
+        run: python3 -m py_compile research/mexc_point_in_time_acquisition.py research/test_mexc_point_in_time_acquisition.py
+
+      - name: Run deterministic acquisition tests
+        run: python3 -m unittest discover -s research -p 'test_mexc_point_in_time_acquisition.py' -v
