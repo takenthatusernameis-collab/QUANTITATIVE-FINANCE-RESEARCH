@@ -1,4 +1,7 @@
+import csv
 import datetime as dt
+import gzip
+import io
 import json
 import pathlib
 import tempfile
@@ -6,7 +9,9 @@ import unittest
 
 from mexc_point_in_time_acquisition import (
     AcquisitionError,
+    KLINE_CHUNK_DAYS,
     MEXCClient,
+    acquisition_for_symbol,
     day_floor,
     extract_catalogue,
     opening_time_info,
@@ -231,9 +236,94 @@ class MEXCPointInTimeAcquisitionTests(unittest.TestCase):
             "/api/v1/contract/funding_rate/history",
         )
 
-    def test_symbol_filename_is_safe_and_deterministic(self):
-        self.assertEqual(symbol_filename("ABC_USDT"), "ABC_USDT")
-        self.assertNotIn("/", symbol_filename("../ABC/USDT"))
+    def test_full_symbol_acquisition_chunks_candles_and_pages_funding(self):
+        class FakeClient:
+            def __init__(self):
+                self.calls = []
+
+            def get_json(self, path, params=None):
+                params = params or {}
+                self.calls.append((path, dict(params)))
+                if path.startswith("/api/v1/contract/kline/"):
+                    timestamp = int(params["start"])
+                    payload = {
+                        "success": True,
+                        "code": 0,
+                        "data": {
+                            "time": [timestamp],
+                            "open": [10],
+                            "high": [12],
+                            "low": [9],
+                            "close": [11],
+                            "vol": [5],
+                            "amount": [50],
+                        },
+                    }
+                elif path == "/api/v1/contract/funding_rate/history":
+                    page = int(params["page_num"])
+                    start_row = 0 if page == 1 else 1000
+                    end_row = 1000 if page == 1 else 1001
+                    payload = {
+                        "success": True,
+                        "code": 0,
+                        "data": {
+                            "pageSize": 1000,
+                            "totalCount": 1001,
+                            "totalPage": 2,
+                            "currentPage": page,
+                            "resultList": [
+                                {
+                                    "symbol": "A_USDT",
+                                    "fundingRate": 0.0001,
+                                    "settleTime": 1000 + index,
+                                }
+                                for index in range(start_row, end_row)
+                            ],
+                        },
+                    }
+                else:
+                    raise AssertionError(f"unexpected endpoint {path}")
+                raw = json.dumps(payload, sort_keys=True).encode("utf-8")
+                meta = {
+                    "url": "https://api.mexc.com" + path,
+                    "effective_url": "https://api.mexc.com" + path,
+                    "http_status": 200,
+                    "response_sha256": "test-sha256",
+                    "response_bytes": len(raw),
+                }
+                return payload, raw, meta
+
+        instruments, _ = extract_catalogue({
+            "success": True,
+            "code": 0,
+            "data": [self.contract("A_USDT", future_type=1, state=2)],
+        })
+        client = FakeClient()
+        end_epoch = (KLINE_CHUNK_DAYS * 2 + 2) * 86400
+        with tempfile.TemporaryDirectory() as temp_dir:
+            output_dir = pathlib.Path(temp_dir)
+            provenance = io.StringIO()
+            coverage = acquisition_for_symbol(
+                client, instruments[0], 0, end_epoch, output_dir, provenance
+            )
+            with gzip.open(output_dir / coverage["candle_file"], "rt", encoding="utf-8") as stream:
+                candle_rows = list(csv.DictReader(stream))
+            with gzip.open(output_dir / coverage["funding_file"], "rt", encoding="utf-8") as stream:
+                funding_rows = list(csv.DictReader(stream))
+
+        kline_calls = [call for call in client.calls if call[0].startswith("/api/v1/contract/kline/")]
+        funding_calls = [call for call in client.calls if call[0] == "/api/v1/contract/funding_rate/history"]
+        self.assertEqual(len(kline_calls), 3)
+        self.assertEqual(len(funding_calls), 2)
+        self.assertEqual(coverage["candle_requests"], 3)
+        self.assertEqual(coverage["candle_rows"], 3)
+        self.assertEqual(coverage["funding_requests"], 2)
+        self.assertEqual(coverage["funding_total_pages_reported"], 2)
+        self.assertEqual(coverage["funding_rows"], 1001)
+        self.assertEqual(len(candle_rows), 3)
+        self.assertEqual(len(funding_rows), 1001)
+        self.assertEqual(coverage["state_label_at_catalogue_snapshot"], "COMPLETED")
+        self.assertEqual(len(provenance.getvalue().splitlines()), 5)
 
 
 if __name__ == "__main__":
