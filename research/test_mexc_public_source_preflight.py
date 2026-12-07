@@ -5,11 +5,25 @@ from mexc_public_source_preflight import (
     eligible_active_perpetuals,
     extract_contracts,
     validate_funding_payload,
+    validate_effective_url,
     validate_kline_payload,
 )
 
 
 class MEXCPublicSourcePreflightTests(unittest.TestCase):
+    def test_accepts_expected_official_api_host_without_redirect(self):
+        validate_effective_url(
+            "https://api.mexc.com/api/v1/contract/ping",
+            "https://api.mexc.com/api/v1/contract/ping",
+        )
+
+    def test_rejects_unexpected_redirect_host(self):
+        with self.assertRaises(ProbeError):
+            validate_effective_url(
+                "https://api.mexc.com/api/v1/contract/ping",
+                "https://untrusted.example/api/v1/contract/ping",
+            )
+
     def test_extracts_list_catalogue_and_preserves_shape(self):
         payload = {
             "success": True,
