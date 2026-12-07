@@ -223,9 +223,9 @@ def performance_metrics(pnl: list[float]) -> dict[str, Any]:
 def _funding_sum(events: list[tuple[int, float]], entry_timestamp: int, exit_timestamp: int) -> float:
     if not events:
         return 0.0
-    times = [event[0] for event in events]
-    start = bisect.bisect_right(times, entry_timestamp)
-    stop = bisect.bisect_right(times, exit_timestamp)
+    # Tuple bisects avoid rebuilding a full timestamp list for every symbol/event.
+    start = bisect.bisect_right(events, (entry_timestamp, math.inf))
+    stop = bisect.bisect_right(events, (exit_timestamp, math.inf))
     return sum(rate for _, rate in events[start:stop])
 
 
@@ -269,6 +269,16 @@ def run_study(data_dir: Path = DEFAULT_DATA, output_dir: Path = DEFAULT_OUTPUT) 
     prereg = json.loads(PREREG_PATH.read_text(encoding="utf-8"))
     if prereg.get("experiment_id") != STUDY_ID:
         raise ValueError("unexpected CLV preregistration identity")
+    if prereg.get("data", {}).get("cohort_count") != EXPECTED_SYMBOLS:
+        raise ValueError("preregistered cohort count changed")
+    if prereg.get("feature_and_target", {}).get("formula") != "(2 * close - high - low) / (high - low)":
+        raise ValueError("preregistered CLV formula changed")
+    if prereg.get("feature_and_target", {}).get("signal_frequency") != "Every 3 calendar days":
+        raise ValueError("preregistered signal frequency changed")
+    if prereg.get("portfolio", {}).get("long_symbols_per_event") != 51 or prereg.get("portfolio", {}).get("short_symbols_per_event") != 51:
+        raise ValueError("preregistered bucket sizes changed")
+    if prereg.get("costs", {}).get("taker_fee_bps_per_side") != 8:
+        raise ValueError("preregistered fee assumption changed")
     candles, funding, manifest = load_panels(data_dir)
     symbols, aligned, funding, common_times, funded_start_index = _align_panels(candles, funding, manifest)
     last_open_index = len(common_times) - 1
