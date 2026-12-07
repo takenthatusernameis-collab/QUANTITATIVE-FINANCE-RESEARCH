@@ -193,7 +193,7 @@ class MEXCHistoricalEligibilityReconciliationTests(unittest.TestCase):
         event = self.event("ABC_USDT", "DELISTING", "2026-11-07T06:00:00Z")
         reconciled, _, _ = reconcile_events([event], observations)
         self.assertEqual(reconciled[0]["snapshot_reconciliation"], "POST_EVENT_SNAPSHOT_ONLY_NOT_CONFIRMING_DELISTING")
-        self.assertEqual(reconciled[0]["snapshot_evidence_side"], "POST_EVENT")
+        self.assertEqual(reconciled[0]["snapshot_evidence_side"], "POST_EVENT_ONLY")
         self.assertEqual(reconciled[0]["event_relevant_snapshot_count"], 0)
 
     def test_pre_event_perpetual_snapshot_corroborates_delisting(self):
