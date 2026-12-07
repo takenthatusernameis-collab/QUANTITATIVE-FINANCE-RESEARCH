@@ -1,0 +1,243 @@
+name: MEXC historical data recovery — parent run 47891620454
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+concurrency:
+  group: qfr-mexc-recovery-parent-47891620454
+  cancel-in-progress: false
+
+jobs:
+  recover:
+    if: >-
+      ${{ github.ref == 'refs/heads/main' &&
+          github.event_name == 'issue_comment' &&
+          github.event.issue.number == 41 &&
+          github.event.issue.state == 'open' &&
+          github.event.issue.pull_request == null &&
+          github.event.issue.title == 'MEXC historical data recovery dispatch — parent run 47891620454' &&
+          github.event.comment.author_association == 'OWNER' &&
+          github.event.comment.user.login == 'takenthatusernameis-collab' &&
+          github.event.comment.body == '/mexc-historical-data-recovery-47891620454' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions:
+      actions: read
+      contents: write
+      issues: write
+    steps:
+      - name: Check out the exact triggering commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Re-run deterministic tests before recovery
+        run: |
+          set -euo pipefail
+          python3 -m py_compile research/mexc_point_in_time_acquisition.py research/test_mexc_point_in_time_acquisition.py
+          python3 -m unittest discover -s research -p 'test_mexc_point_in_time_acquisition.py' -v
+
+      - name: Verify the exact collector source used by the parent run
+        env:
+          PRIOR_SOURCE_COMMIT: 20e224a6b21e98ce4969c16555fcac1d33ab2359
+          EXPECTED_SCRIPT_SHA256: 52517dab6ff3a4cbfd5ed360bbdf629aa6fe0401b38c52e68d12c1337097a748
+        run: |
+          set -euo pipefail
+          actual="$(git show "$PRIOR_SOURCE_COMMIT:research/mexc_point_in_time_acquisition.py" | sha256sum | awk '{print $1}')"
+          test "$actual" = "$EXPECTED_SCRIPT_SHA256"
+
+      - name: Download and hash-check the exact parent artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          EXPECTED_ARTIFACT_SHA256: 43a936f03b584f1a3ae1fedd1fcf4552f43a8930d125fd11bbb354806de837ca
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          curl --fail --location --retry 3 --retry-delay 2 \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/$GH_REPOSITORY/actions/artifacts/16093330893/zip" \
+            --output artifacts/prior-run.zip
+          echo "$EXPECTED_ARTIFACT_SHA256  artifacts/prior-run.zip" | sha256sum --check
+
+      - name: Safely extract and validate the parent catalogue and coverage
+        env:
+          PRIOR_SOURCE_COMMIT: 20e224a6b21e98ce4969c16555fcac1d33ab2359
+          PRIOR_SCRIPT_SHA256: 52517dab6ff3a4cbfd5ed360bbdf629aa6fe0401b38c52e68d12c1337097a748
+          PRIOR_ARTIFACT_SHA256: 43a936f03b584f1a3ae1fedd1fcf4552f43a8930d125fd11bbb354806de837ca
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib
+          import shutil
+          import zipfile
+          root = pathlib.Path("artifacts/prior")
+          root.mkdir(parents=True, exist_ok=True)
+          with zipfile.ZipFile("artifacts/prior-run.zip") as archive:
+              for item in archive.infolist():
+                  member = pathlib.PurePosixPath(item.filename)
+                  if member.is_absolute() or ".." in member.parts:
+                      raise SystemExit(f"unsafe archive member: {item.filename}")
+                  target = root.joinpath(*member.parts)
+                  target.resolve().relative_to(root.resolve())
+                  if item.is_dir():
+                      target.mkdir(parents=True, exist_ok=True)
+                      continue
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  with archive.open(item) as source, target.open("wb") as destination:
+                      shutil.copyfileobj(source, destination)
+          PY
+          PYTHONPATH=research python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from mexc_point_in_time_acquisition import load_resume_state, parse_utc
+          start = int(parse_utc("2021-01-01T00:00:00Z", midnight_required=True).timestamp())
+          end = int(parse_utc("2026-12-08T00:00:00Z", midnight_required=True).timestamp())
+          snapshot, instruments, coverage, parent = load_resume_state(
+              Path("artifacts/prior"), "47891620454",
+              os.environ["PRIOR_SOURCE_COMMIT"], os.environ["PRIOR_SCRIPT_SHA256"],
+              os.environ["PRIOR_ARTIFACT_SHA256"], start, end,
+          )
+          completed = sum(row.get("instrument_execution_status") == "COMPLETED" for row in coverage.values())
+          assert len(instruments) == 1184, len(instruments)
+          assert len(coverage) == 1184, len(coverage)
+          assert completed == 605, completed
+          assert parent["catalogue_snapshot_id"] == snapshot["snapshot_id"]
+          print({
+              "parent_run_id": parent["run_id"], "perpetuals": len(instruments),
+              "coverage_rows": len(coverage), "completed_source_pairs": completed,
+              "catalogue_snapshot_id": parent["catalogue_snapshot_id"],
+              "manifest_sha256": parent["manifest_sha256"],
+          })
+          PY
+
+      - name: Atomically consume this recovery input before any MEXC request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          COMMENT_CREATED_AT: ${{ github.event.comment.created_at }}
+          DISPATCH_ACTOR: ${{ github.event.comment.user.login }}
+          DISPATCH_COMMAND: /mexc-historical-data-recovery-47891620454
+          PRIOR_ARTIFACT_SHA256: 43a936f03b584f1a3ae1fedd1fcf4552f43a8930d125fd11bbb354806de837ca
+          PRIOR_SOURCE_COMMIT: 20e224a6b21e98ce4969c16555fcac1d33ab2359
+          PRIOR_SCRIPT_SHA256: 52517dab6ff3a4cbfd5ed360bbdf629aa6fe0401b38c52e68d12c1337097a748
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          git diff --exit-code "$GITHUB_SHA" origin/main -- \
+            research/mexc_point_in_time_acquisition.py \
+            research/test_mexc_point_in_time_acquisition.py
+          git checkout -B "recovery-dispatch-$RUN_ID" origin/main
+          MARKER="data/mexc/recovery_dispatches/47891620454.json"
+          test ! -e "$MARKER"
+          mkdir -p "$(dirname "$MARKER")"
+          python3 - <<'PY'
+          import json, os, pathlib
+          marker = {
+              "schema_version": 1,
+              "parent_run_id": "47891620454",
+              "recovery_run_id": os.environ["RUN_ID"],
+              "dispatch_issue_number": 41,
+              "dispatch_comment_id": os.environ["COMMENT_ID"],
+              "dispatch_comment_created_at": os.environ["COMMENT_CREATED_AT"],
+              "dispatch_actor": os.environ["DISPATCH_ACTOR"],
+              "dispatch_command": os.environ["DISPATCH_COMMAND"],
+              "parent_artifact_sha256": os.environ["PRIOR_ARTIFACT_SHA256"],
+              "parent_source_commit_sha": os.environ["PRIOR_SOURCE_COMMIT"],
+              "parent_script_sha256": os.environ["PRIOR_SCRIPT_SHA256"],
+              "fixed_start_utc": "2021-01-01T00:00:00Z",
+              "fixed_end_exclusive_utc": "2026-12-08T00:00:00Z",
+              "state": "CONSUMED_BEFORE_RECOVERY_REQUESTS",
+          }
+          path = pathlib.Path("data/mexc/recovery_dispatches/47891620454.json")
+          path.write_text(json.dumps(marker, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$MARKER"
+          git commit -m "ops: consume one-time MEXC recovery input 47891620454"
+          pushed=0
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if git rebase origin/main && git push origin HEAD:main; then
+              pushed=1
+              break
+            fi
+            sleep 2
+          done
+          test "$pushed" -eq 1
+          curl --fail --silent --show-error --location \
+            -X PATCH \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/$GH_REPOSITORY/issues/41" \
+            -d '{"state":"closed","state_reason":"completed"}' || \
+            echo "Issue auto-close failed; the committed consumed marker remains the duplicate-dispatch guard."
+
+      - name: Recover only missing or invalid per-source history
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          PRIOR_SOURCE_COMMIT: 20e224a6b21e98ce4969c16555fcac1d33ab2359
+          PRIOR_SCRIPT_SHA256: 52517dab6ff3a4cbfd5ed360bbdf629aa6fe0401b38c52e68d12c1337097a748
+          PRIOR_ARTIFACT_SHA256: 43a936f03b584f1a3ae1fedd1fcf4552f43a8930d125fd11bbb354806de837ca
+        run: |
+          set -euo pipefail
+          python3 research/mexc_point_in_time_acquisition.py historical \
+            --start-utc "2021-01-01T00:00:00Z" \
+            --end-utc "2026-12-08T00:00:00Z" \
+            --output-dir "artifacts/mexc-historical-recovery-$GITHUB_RUN_ID" \
+            --resume-from "artifacts/prior" \
+            --resume-run-id "47891620454" \
+            --resume-source-commit "$PRIOR_SOURCE_COMMIT" \
+            --resume-script-sha256 "$PRIOR_SCRIPT_SHA256" \
+            --resume-artifact-sha256 "$PRIOR_ARTIFACT_SHA256"
+
+      - name: Upload recovery data, failures, manifests and provenance
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mexc-historical-recovery-${{ github.run_id }}
+          path: artifacts/mexc-historical-recovery-${{ github.run_id }}/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Persist compact recovery evidence on main
+        if: always()
+        env:
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          ROOT="artifacts/mexc-historical-recovery-$RUN_ID"
+          test -s "$ROOT/manifest.json"
+          DEST="data/mexc/acquisition_recoveries/$RUN_ID"
+          mkdir -p "$DEST"
+          for NAME in manifest.json coverage.csv coverage.json source_requests.jsonl catalogue_snapshot_manifest.json; do
+            if [[ -s "$ROOT/$NAME" ]]; then
+              cp "$ROOT/$NAME" "$DEST/$NAME"
+            fi
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$DEST"
+          git commit -m "data: persist MEXC historical recovery $RUN_ID"
+          pushed=0
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if git rebase origin/main && git push origin HEAD:main; then
+              pushed=1
+              break
+            fi
+            sleep 2
+          done
+          test "$pushed" -eq 1
