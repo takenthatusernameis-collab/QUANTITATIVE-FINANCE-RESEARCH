@@ -155,8 +155,18 @@ def normalize_instrument(row: dict[str, Any]) -> dict[str, Any]:
         "max_volume": row.get("maxVol"),
         "maker_fee_rate": row.get("makerFeeRate"),
         "taker_fee_rate": row.get("takerFeeRate"),
-        "raw_fields": row,
     }
+
+
+def write_snapshot_jsonl(path: pathlib.Path, snapshot: dict[str, Any]) -> None:
+    """Write one stable metadata header and one compact row per instrument."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    header = {key: value for key, value in snapshot.items() if key != "instruments"}
+    ordered = sorted(snapshot["instruments"], key=lambda item: item["symbol"])
+    with path.open("w", encoding="utf-8", newline="") as stream:
+        stream.write(json.dumps({"record_type": "snapshot_header", **header}, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n")
+        for instrument in ordered:
+            stream.write(json.dumps({"record_type": "instrument", **instrument}, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n")
 
 
 def extract_catalogue(payload: Any) -> tuple[list[dict[str, Any]], dict[str, Any]]:
@@ -339,8 +349,8 @@ def save_snapshot(
         "summary": summary,
         "instruments": instruments,
     }
-    snapshot_path = output_dir / "catalogue_snapshot.json"
-    write_json(snapshot_path, snapshot)
+    snapshot_path = output_dir / "catalogue_snapshot.jsonl"
+    write_snapshot_jsonl(snapshot_path, snapshot)
 
     classification_complete = summary["future_type_unknown_records"] == 0
     manifest = {
