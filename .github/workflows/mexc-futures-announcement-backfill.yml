@@ -13,7 +13,8 @@ concurrency:
 jobs:
   full-event-history:
     if: >-
-      ${{ github.event.issue.pull_request == null &&
+      ${{ github.ref == 'refs/heads/main' &&
+          github.event.issue.pull_request == null &&
           github.event.issue.title == 'MEXC announcement backfill dispatch' &&
           github.event.comment.author_association == 'OWNER' &&
           github.event.comment.body == '/mexc-announcement-backfill' }}
