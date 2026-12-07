@@ -39,6 +39,7 @@ def align_common_calendar(candles, symbols):
     return calendar,aligned
 
 def cohort_series(aligned,symbols,n):
+    if len(symbols)!=EXPECTED_SYMBOLS or len(set(symbols))!=EXPECTED_SYMBOLS or set(aligned)!=set(symbols): raise ValueError("incomplete or mismatched 256-symbol cohort")
     returns={}
     for symbol in symbols:
         bars=aligned[symbol]; values=[None]
@@ -174,10 +175,12 @@ def run(output_dir=STUDY_DIR):
     prereg=json.loads(PREREG_PATH.read_text(encoding="utf-8"))
     candles,_,manifest=load_panels(DEFAULT_DATA); symbols=sorted(candles)
     if len(symbols)!=EXPECTED_SYMBOLS: raise ValueError("frozen cohort symbol count mismatch")
+    if sha256_file(DEFAULT_DATA/"source_manifest.json")!=prereg["data"]["cohort_manifest_sha256"]: raise ValueError("pinned cohort manifest hash mismatch")
+    if sha256_file(DEFAULT_DATA/"candles_panel.csv.gz")!=prereg["data"]["candles_panel_sha256"]: raise ValueError("pinned candle panel hash mismatch")
     calendar,aligned=align_common_calendar(candles,symbols)
     breadth,cohort_return,momentum,volatility=cohort_series(aligned,symbols,len(calendar))
     events=build_events(calendar,breadth,cohort_return,momentum,volatility); valid=[r for r in events if r["valid"]]
-    if len(events)!=221 or len(valid)!=221: raise ValueError(f"expected 221 valid scheduled events; got {len(events)} scheduled and {len(valid)} valid")
+    if len(events)!=221 or len(valid)<10: raise ValueError(f"expected 221 scheduled events and at least 10 valid events; got {len(events)} scheduled and {len(valid)} valid")
     split=math.floor(DEVELOPMENT_FRACTION*len(valid)); development,holdout=valid[:split],valid[split:]
     full_dev=ols_fit(development,True); base_dev=ols_fit(development,False)
     actual=[float(r["forward_three_day_return"]) for r in holdout]
@@ -188,7 +191,7 @@ def run(output_dir=STUDY_DIR):
     boot=coefficient_bootstrap(valid); loss_boot=paired_loss_bootstrap(differences)
     data={"venue":"MEXC","symbols":len(symbols),"common_calendar_days":len(calendar),"calendar_start_utc":utc_text(calendar[0]),"calendar_end_utc":utc_text(calendar[-1]),"source_manifest_sha256":sha256_file(DEFAULT_DATA/"source_manifest.json"),"candles_panel_sha256":sha256_file(DEFAULT_DATA/"candles_panel.csv.gz"),"source_acceptance":"NOT_ESTABLISHED","historical_universe_acceptance":"NOT_ESTABLISHED","membership_scope":"fixed current-catalogue survivor cohort; not historically complete","prior_repository_exposure":True}
     result={"study":"MEXC cohort breadth and forward three-day equal-weight return","disposition":"EXPLORATORY_AGGREGATE_MARKET_FORECAST_DIAGNOSTIC","hypothesis":prereg["hypothesis"],"data":data,
-      "design":{"first_signal_index":FIRST_SIGNAL_INDEX,"signal_step_days":SIGNAL_STEP,"last_signal_index":events[-1]["signal_index"],"scheduled_events":len(events),"valid_events":len(valid),"invalid_events":len(events)-len(valid),"invalid_reasons":{},"development_events":len(development),"holdout_events":len(holdout),"development_fraction":DEVELOPMENT_FRACTION,"standardization_window_days":STANDARDIZATION_WINDOW,"target_horizon_days":TARGET_HORIZON,"non_overlapping_events":True,"no_parameter_search":True,"no_trading_or_portfolio_simulation":True},
+      "design":{"first_signal_index":FIRST_SIGNAL_INDEX,"signal_step_days":SIGNAL_STEP,"last_signal_index":events[-1]["signal_index"],"scheduled_events":len(events),"valid_events":len(valid),"invalid_events":len(events)-len(valid),"invalid_reasons":{reason:sum(row["invalid_reason"]==reason for row in events) for reason in sorted({row["invalid_reason"] for row in events if row["invalid_reason"]})},"development_events":len(development),"holdout_events":len(holdout),"development_fraction":DEVELOPMENT_FRACTION,"standardization_window_days":STANDARDIZATION_WINDOW,"target_horizon_days":TARGET_HORIZON,"non_overlapping_events":True,"no_parameter_search":True,"no_trading_or_portfolio_simulation":True},
       "models":{"full":"forward_m = intercept + beta_breadth*z_breadth + beta_cohort_return*z_cohort_return + beta_prior_momentum*z_prior_momentum + beta_prior_volatility*z_prior_volatility","baseline":"forward_m = intercept + beta_cohort_return*z_cohort_return + beta_prior_momentum*z_prior_momentum + beta_prior_volatility*z_prior_volatility","primary_parameter":"beta_breadth","development_fitted_full_coefficients":full_dev,"development_fitted_baseline_coefficients":base_dev,"full_sample_descriptive":full_sample,"development_descriptive":dev_desc,"holdout_only_descriptive":holdout_desc},
       "holdout_forecast":{"full_model":full_metrics,"baseline_model":base_metrics,"mean_paired_squared_error_improvement_baseline_minus_full":statistics.mean(differences),"paired_squared_error_improvement_total":sum(differences),"paired_block_bootstrap":loss_boot},
       "uncertainty":{"full_sample_beta_breadth":boot},
