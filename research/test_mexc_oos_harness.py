@@ -32,12 +32,12 @@ class OOSPlanTests(unittest.TestCase):
                 "2027-01-28T00:06:00Z",
             )
 
-    def test_execution_observation_cannot_precede_its_price_timestamp(self):
-        with self.assertRaisesRegex(ValueError, "before its timestamp"):
+    def test_execution_cannot_precede_source_availability(self):
+        with self.assertRaisesRegex(ValueError, "cannot precede source availability"):
             h.validate_execution_pair(
                 "2027-01-28T00:05:00Z",
                 "2027-01-28T00:06:00Z",
-                "2027-01-28T00:05:59Z",
+                "2027-01-28T00:06:01Z",
             )
 
     def test_execution_delay_over_15_minutes_is_rejected(self):
@@ -119,6 +119,7 @@ class OOSDataQualityTests(unittest.TestCase):
                     "symbol": symbol,
                     "decision_day_utc": h.day_text(day),
                     "signal_available_at_utc": h.utc_text(signal),
+                    "price_observation_time_utc": h.utc_text(price_time),
                     "price_time_utc": h.utc_text(price_time),
                     "price": "101",
                     "price_available_at_utc": h.utc_text(price_time),
@@ -156,11 +157,12 @@ class OOSDataQualityTests(unittest.TestCase):
             "symbol": "A_USDT",
             "decision_day_utc": h.day_text(day),
             "signal_available_at_utc": h.utc_text(signal),
+            "price_observation_time_utc": h.utc_text(signal - dt.timedelta(minutes=1)),
             "price_time_utc": h.utc_text(signal - dt.timedelta(minutes=1)),
             "price": "101",
             "price_available_at_utc": h.utc_text(signal),
         }]
-        with self.assertRaisesRegex(ValueError, "strictly later"):
+        with self.assertRaisesRegex(ValueError, "cannot precede source availability"):
             h.validate_execution_rows(rows, symbols, daily)
 
     def test_funding_events_must_be_unique_and_available_after_settlement(self):
