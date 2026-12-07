@@ -1,0 +1,80 @@
+name: MEXC point-in-time universe ledger
+
+on:
+  schedule:
+    - cron: '17 0 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'research/mexc_point_in_time_acquisition.py'
+      - 'research/test_mexc_point_in_time_acquisition.py'
+      - '.github/workflows/mexc-point-in-time-universe.yml'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: qfr-mexc-data-collection
+  cancel-in-progress: false
+
+jobs:
+  universe-snapshot:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the exact triggering commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: true
+
+      - name: Run deterministic acquisition tests
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s research -p 'test_mexc_point_in_time_acquisition.py' -v
+
+      - name: Capture the current MEXC catalogue
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          python3 research/mexc_point_in_time_acquisition.py snapshot --output-dir artifacts/mexc-universe-snapshot
+
+      - name: Upload raw catalogue evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mexc-universe-snapshot-${{ github.run_id }}
+          path: artifacts/mexc-universe-snapshot/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Persist an append-only normalized snapshot and manifest on main
+        if: success()
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          SNAPSHOT_ID="$(python3 -c "import json; print(json.load(open('artifacts/mexc-universe-snapshot/manifest.json', encoding='utf-8'))['snapshot_id'])")"
+          DEST="data/mexc/universe_snapshots"
+          mkdir -p "$DEST"
+          SNAPSHOT_PATH="$DEST/${SNAPSHOT_ID}.json"
+          MANIFEST_PATH="$DEST/${SNAPSHOT_ID}.manifest.json"
+          test ! -e "$SNAPSHOT_PATH"
+          test ! -e "$MANIFEST_PATH"
+          cp artifacts/mexc-universe-snapshot/catalogue_snapshot.json "$SNAPSHOT_PATH"
+          cp artifacts/mexc-universe-snapshot/manifest.json "$MANIFEST_PATH"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$SNAPSHOT_PATH" "$MANIFEST_PATH"
+          if git diff --cached --quiet; then
+            echo "No new snapshot files to commit."
+            exit 0
+          fi
+          git commit -m "data: append MEXC universe snapshot ${SNAPSHOT_ID}"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
