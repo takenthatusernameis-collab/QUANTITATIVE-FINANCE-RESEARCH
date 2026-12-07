@@ -147,6 +147,10 @@ class MEXCFuturesAnnouncementArticleTests(unittest.TestCase):
         self.assertEqual(timestamp, "2026-12-02T00:00:00Z")
         self.assertEqual(precision, "DATE")
 
+    def test_unzoned_event_time_is_not_assumed_to_be_utc(self):
+        self.assertEqual(parse_event_timestamp("Listing Time: Dec 2, 2026, 12:00"), (None, None))
+        self.assertEqual(parse_event_timestamp("Delisting Time: 2026-12-05 07:00"), (None, None))
+
     def test_iso_utc_event_time_parsing(self):
         timestamp, precision = parse_event_timestamp("Delisting Time: 2026-12-05 07:00 UTC")
         self.assertEqual(timestamp, "2026-12-05T07:00:00Z")
