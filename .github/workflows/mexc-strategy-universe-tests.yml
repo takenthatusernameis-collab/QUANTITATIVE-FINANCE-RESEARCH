@@ -109,6 +109,7 @@ jobs:
               ".github/workflows/mexc-256-trend-vs-hodl-repair.yml",
               ".github/workflows/mexc-256-trend-vs-hodl-repair-v2.yml",
               ".github/workflows/mexc-strategy-universe-tests.yml",
+              ".github/workflows/mexc-strategy-universe-tests.yml",
           ]:
               with Path(name).open(encoding="utf-8") as handle:
                   yaml.safe_load(handle)
