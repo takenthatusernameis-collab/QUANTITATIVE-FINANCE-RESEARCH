@@ -60,14 +60,18 @@ class MEXCPointInTimeAcquisitionTests(unittest.TestCase):
             "snapshot_id": "20261207T000000Z",
             "observed_at_utc": "2026-12-07T00:00:00Z",
             "instruments": [
-                {"symbol": "Z_USDT", "future_type": 1},
-                {"symbol": "A_USDT", "future_type": 1},
+                {"symbol": "Z_USDT", "future_type": 1, "raw_fields": {"symbol": "Z_USDT", "maxLeverage": 10}},
+                {"symbol": "A_USDT", "future_type": 1, "raw_fields": {"symbol": "A_USDT", "maxLeverage": 20}},
             ],
         }
         with tempfile.TemporaryDirectory() as temp_dir:
-            path = pathlib.Path(temp_dir) / "snapshot.jsonl"
+            path = pathlib.Path(temp_dir) / "snapshot.jsonl.gz"
+            repeat_path = pathlib.Path(temp_dir) / "snapshot-repeat.jsonl.gz"
             write_snapshot_jsonl(path, snapshot)
-            lines = path.read_text(encoding="utf-8").splitlines()
+            write_snapshot_jsonl(repeat_path, snapshot)
+            with gzip.open(path, "rt", encoding="utf-8") as stream:
+                lines = stream.read().splitlines()
+            self.assertEqual(path.read_bytes(), repeat_path.read_bytes())
         self.assertEqual(len(lines), 3)
         header = json.loads(lines[0])
         first = json.loads(lines[1])
@@ -75,7 +79,7 @@ class MEXCPointInTimeAcquisitionTests(unittest.TestCase):
         self.assertEqual(header["record_type"], "snapshot_header")
         self.assertEqual(first["record_type"], "instrument")
         self.assertEqual([first["symbol"], second["symbol"]], ["A_USDT", "Z_USDT"])
-        self.assertNotIn("raw_fields", first)
+        self.assertEqual(first["raw_fields"], {"symbol": "A_USDT", "maxLeverage": 20})
 
     def test_missing_future_type_is_reported_not_guessed(self):
         row = self.contract("A_USDT")
