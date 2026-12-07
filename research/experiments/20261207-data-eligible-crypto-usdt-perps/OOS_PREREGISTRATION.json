@@ -183,5 +183,12 @@
   ],
   "evaluation_status": "OOS_PENDING",
   "frozen_harness_source_git_blob_sha1": "b552aa8782a41b898b6c02b30c9735e41e6307e2",
-  "frozen_harness_test_git_blob_sha1": "9751c0b00721e4bd463b836544ae1a0c411091ea"
+  "frozen_harness_test_git_blob_sha1": "9751c0b00721e4bd463b836544ae1a0c411091ea",
+  "policy_interpretation": {
+    "status": "OPTIONAL_RESEARCH_PLAN",
+    "active_task": false,
+    "mandatory_repository_workflow": false,
+    "mandatory_future_data_capture": false,
+    "note": "This pinned design is retained as a possible future confirmatory study, not as a required factory workflow. Agents may proceed with other historical hypotheses. OOS validation should be used when proportionate to the question; do not create an elaborate process solely to satisfy this document."
+  }
 }
