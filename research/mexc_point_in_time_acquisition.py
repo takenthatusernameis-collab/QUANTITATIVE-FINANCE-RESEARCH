@@ -12,6 +12,7 @@ import math
 import os
 import pathlib
 import re
+import shutil
 import time
 import urllib.error
 import urllib.parse
@@ -28,6 +29,8 @@ KLINE_CHUNK_DAYS = 1800
 KLINE_MAX_ROWS = 2000
 FUNDING_PAGE_SIZE = 1000
 MAX_FUNDING_PAGES_PER_SYMBOL = 500
+MAX_ERROR_BODY_BYTES = 4096
+MAX_FAILURE_CAPTURE_BYTES = 262144
 STATE_LABELS = {0: "ENABLED", 1: "DELIVERY", 2: "COMPLETED", 3: "OFFLINE", 4: "PAUSE"}
 FUTURE_TYPE_LABELS = {1: "PERPETUAL", 2: "DAILY"}
 KLINE_COLUMNS = ["time", "open", "high", "low", "close", "vol", "amount"]
@@ -240,12 +243,12 @@ class MEXCClient:
         return path
 
     def get_json(self, path: str, params: dict[str, Any] | None = None) -> tuple[Any, bytes, dict[str, Any]]:
+        """Request one public endpoint; record each attempt without disabling the route globally."""
         route = self.route_key(path)
-        if route in self.failed_routes:
-            raise RouteDisabledError(f"{route}: route disabled after prior bounded failure: {self.failed_routes[route]}")
         query = urllib.parse.urlencode(params or {})
         url = f"{BASE_URL}{path}" + (f"?{query}" if query else "")
         last_error: Exception | None = None
+
         for attempt in range(1, MAX_ATTEMPTS + 1):
             wait = MIN_REQUEST_INTERVAL_SECONDS - (time.monotonic() - self.last_request_started)
             if wait > 0:
@@ -268,15 +271,12 @@ class MEXCClient:
                             f"unexpected endpoint redirect host {effective_host!r}; expected {requested_host!r}"
                         )
                     raw = response.read(MAX_RESPONSE_BYTES + 1)
-                    if len(raw) > MAX_RESPONSE_BYTES:
-                        raise AcquisitionError(f"{path}: response exceeded {MAX_RESPONSE_BYTES} bytes")
-                    try:
-                        payload = json.loads(raw.decode("utf-8-sig"))
-                    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-                        raise AcquisitionError(f"{path}: response was not valid UTF-8 JSON") from exc
                     meta = {
+                        "event": "request_attempt",
+                        "outcome": "SUCCESS",
                         "url": url,
                         "effective_url": effective_url,
+                        "route": route,
                         "http_status": response.status,
                         "content_type": response.headers.get("Content-Type"),
                         "server_date": response.headers.get("Date"),
@@ -286,36 +286,98 @@ class MEXCClient:
                         "response_bytes": len(raw),
                         "response_sha256": sha256_hex(raw),
                         "attempt": attempt,
+                        "retry_after": None,
+                        "error_class": None,
+                        "error_excerpt": None,
                     }
+                    if len(raw) > MAX_RESPONSE_BYTES:
+                        meta.update({"outcome": "FAILED", "error_class": "AcquisitionError",
+                                     "error_excerpt": f"response exceeded {MAX_RESPONSE_BYTES} bytes"})
+                        self.request_log.append(meta)
+                        raise AcquisitionError(f"{path}: response exceeded {MAX_RESPONSE_BYTES} bytes")
+                    try:
+                        payload = json.loads(raw.decode("utf-8-sig"))
+                    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                        meta.update({"outcome": "FAILED", "error_class": type(exc).__name__,
+                                     "error_excerpt": f"response was not valid UTF-8 JSON: {exc}"[:500]})
+                        self.request_log.append(meta)
+                        raise AcquisitionError(f"{path}: response was not valid UTF-8 JSON") from exc
                     self.request_log.append(meta)
                     return payload, raw, meta
+
             except urllib.error.HTTPError as exc:
                 last_error = exc
+                body = exc.read(MAX_ERROR_BODY_BYTES + 1) if exc.fp else b""
+                captured_body = body[:MAX_ERROR_BODY_BYTES]
+                retry_after = exc.headers.get("Retry-After") if exc.headers else None
+                meta = {
+                    "event": "request_attempt",
+                    "outcome": "FAILED",
+                    "url": url,
+                    "effective_url": url,
+                    "route": route,
+                    "http_status": exc.code,
+                    "content_type": exc.headers.get("Content-Type") if exc.headers else None,
+                    "server_date": exc.headers.get("Date") if exc.headers else None,
+                    "request_started_utc": started_utc,
+                    "response_received_utc": iso_utc(utc_now()),
+                    "duration_ms": round((time.monotonic() - started_monotonic) * 1000, 2),
+                    "response_bytes_captured": len(captured_body),
+                    "response_body_sha256": sha256_hex(captured_body),
+                    "response_body_truncated": len(body) > MAX_ERROR_BODY_BYTES,
+                    "attempt": attempt,
+                    "retry_after": retry_after,
+                    "error_class": "HTTPError",
+                    "error_excerpt": captured_body.decode("utf-8", errors="replace")[:500],
+                }
+                self.request_log.append(meta)
                 if exc.code in (401, 403, 451):
-                    raise FatalAccessError(f"{path}: access/legal restriction HTTP {exc.code}; no bypass attempted") from exc
+                    raise FatalAccessError(
+                        f"{path}: access/legal restriction HTTP {exc.code}; no bypass attempted"
+                    ) from exc
                 if exc.code == 429 or exc.code >= 500:
                     if attempt < MAX_ATTEMPTS:
-                        retry_after = exc.headers.get("Retry-After") if exc.headers else None
                         try:
-                            delay = min(max(float(retry_after), 1.0), 30.0) if retry_after else 3.0
-                        except ValueError:
+                            delay = min(max(float(retry_after), 1.0), 300.0) if retry_after else 3.0
+                        except (TypeError, ValueError):
                             delay = 3.0
                         time.sleep(delay)
                         continue
-                    message = f"{path}: HTTP {exc.code} persisted after bounded retries"
-                    self.failed_routes[route] = message
-                    raise RouteDisabledError(message) from exc
-                body = exc.read(1000).decode("utf-8", errors="replace") if exc.fp else ""
-                raise AcquisitionError(f"{path}: HTTP {exc.code}; {body[:500]!r}") from exc
+                raise AcquisitionError(
+                    f"{path}: HTTP {exc.code} after {attempt} bounded attempt(s); "
+                    f"retry_after={retry_after!r}; {meta['error_excerpt'][:200]!r}"
+                ) from exc
+
             except (urllib.error.URLError, TimeoutError, OSError) as exc:
                 last_error = exc
+                meta = {
+                    "event": "request_attempt",
+                    "outcome": "FAILED",
+                    "url": url,
+                    "effective_url": None,
+                    "route": route,
+                    "http_status": None,
+                    "content_type": None,
+                    "server_date": None,
+                    "request_started_utc": started_utc,
+                    "response_received_utc": iso_utc(utc_now()),
+                    "duration_ms": round((time.monotonic() - started_monotonic) * 1000, 2),
+                    "response_bytes_captured": 0,
+                    "response_body_sha256": sha256_hex(b""),
+                    "response_body_truncated": False,
+                    "attempt": attempt,
+                    "retry_after": None,
+                    "error_class": type(exc).__name__,
+                    "error_excerpt": str(exc)[:500],
+                }
+                self.request_log.append(meta)
                 if attempt < MAX_ATTEMPTS:
                     time.sleep(2)
                     continue
                 break
+
         message = f"{path}: bounded request attempts exhausted: {last_error}"
-        self.failed_routes[route] = message
-        raise RouteDisabledError(message)
+        raise AcquisitionError(message) from last_error
 
     def catalogue(self) -> tuple[list[dict[str, Any]], bytes, dict[str, Any], dict[str, Any]]:
         payload, raw, meta = self.get_json("/api/v1/contract/detail")
