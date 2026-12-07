@@ -14,6 +14,7 @@ from mexc_point_in_time_acquisition import (
     acquisition_for_symbol,
     day_floor,
     extract_catalogue,
+    main,
     opening_time_info,
     parse_utc,
     symbol_filename,
@@ -240,6 +241,19 @@ class MEXCPointInTimeAcquisitionTests(unittest.TestCase):
             "/api/v1/contract/funding_rate/history",
         )
 
+    def test_early_failure_still_persists_a_manifest(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            result = main([
+                "historical",
+                "--start-utc", "not-a-valid-date",
+                "--output-dir", temp_dir,
+            ])
+            manifest = json.loads((pathlib.Path(temp_dir) / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(result, 1)
+        self.assertEqual(manifest["execution_status"], "FAILED_BEFORE_COMPLETION")
+        self.assertEqual(manifest["source_acceptance"], "NOT_ESTABLISHED")
+        self.assertEqual(manifest["error_class"], "AcquisitionError")
+
     def test_full_symbol_acquisition_chunks_candles_and_pages_funding(self):
         class FakeClient:
             def __init__(self):
@@ -321,6 +335,9 @@ class MEXCPointInTimeAcquisitionTests(unittest.TestCase):
         self.assertEqual(len(funding_calls), 2)
         self.assertEqual(coverage["candle_requests"], 3)
         self.assertEqual(coverage["candle_rows"], 3)
+        self.assertEqual(coverage["candle_missing_internal_days"], (KLINE_CHUNK_DAYS * 2 + 1) - 3)
+        self.assertEqual(coverage["candle_unobserved_trailing_days"], 1)
+        self.assertEqual(coverage["candle_coverage_status"], "INTERNAL_GAPS_DETECTED")
         self.assertEqual(coverage["funding_requests"], 2)
         self.assertEqual(coverage["funding_total_pages_reported"], 2)
         self.assertEqual(coverage["funding_rows"], 1001)
