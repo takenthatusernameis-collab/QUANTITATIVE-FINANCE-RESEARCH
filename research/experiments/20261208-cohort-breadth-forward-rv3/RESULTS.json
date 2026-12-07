@@ -1,0 +1,135 @@
+{
+  "data": {
+    "calendar_end_utc": "2026-12-07T00:00:00Z",
+    "calendar_start_utc": "2024-12-07T00:00:00Z",
+    "candles_panel_sha256": "82e7b3f7599b90bcf178a72d66e098a03105c21ea1ffabfa5baff8adab0f9f24",
+    "common_calendar_days": 731,
+    "historical_universe_acceptance": "NOT_ESTABLISHED",
+    "membership_scope": "fixed current-catalogue survivor cohort; not historically complete",
+    "prior_repository_exposure": true,
+    "source_acceptance": "NOT_ESTABLISHED",
+    "source_manifest_sha256": "f481853abf61364959b835c7ea42c8d69760b1f1b5d137e2ee532b7088ce7c5f",
+    "symbols": 256,
+    "venue": "MEXC"
+  },
+  "design": {
+    "development_events": 154,
+    "development_fraction": 0.7,
+    "first_signal_index": 66,
+    "holdout_events": 67,
+    "invalid_events": 0,
+    "invalid_reasons": {},
+    "last_signal_index": 726,
+    "no_parameter_search": true,
+    "no_trading_or_portfolio_simulation": true,
+    "non_overlapping_events": true,
+    "scheduled_events": 221,
+    "signal_step_days": 3,
+    "standardization_window_days": 60,
+    "target_horizon_days": 3,
+    "valid_events": 221
+  },
+  "disposition": "EXPLORATORY_AGGREGATE_MARKET_FORECAST_DIAGNOSTIC",
+  "holdout_forecast": {
+    "baseline_model": {
+      "events": 67,
+      "mae": 0.039885547225247016,
+      "mean_squared_error": 0.002877758294785601,
+      "rmse": 0.05364474153899524
+    },
+    "full_model": {
+      "events": 67,
+      "mae": 0.0398540552617551,
+      "mean_squared_error": 0.002851263367251624,
+      "rmse": 0.05339722246757432
+    },
+    "mean_paired_squared_error_improvement_baseline_minus_full": 2.6494927533977386e-05,
+    "paired_block_bootstrap": {
+      "block_length_events": 5,
+      "mean_loss_improvement_95_percentile_interval": [
+        -5.622503265957572e-05,
+        0.00012205561653483256
+      ],
+      "method": "paired circular five-event block bootstrap of baseline-minus-full squared error",
+      "replications": 2000,
+      "seed": 20261211
+    },
+    "paired_squared_error_improvement_total": 0.0017751601447764849
+  },
+  "hypothesis": "Higher positive cross-sectional breadth predicts a stronger next-three-day equal-weight cohort log return after controlling for the signal-day equal-weight return, prior five-day cohort momentum, and prior five-day cohort volatility.",
+  "limitations": [
+    "256 instruments are a current-catalogue survivor cohort; historical MEXC universe acceptance is not established.",
+    "Panel has prior repository exposure; chronological holdout is hypothesis-specific exploratory validation, not pristine untouched OOS.",
+    "This is an aggregate association/forecast diagnostic, not causation, profitability or a trading strategy.",
+    "Equal-weight mean constituent log return is a cohort statistic, not a simulated account return.",
+    "No funding feature, execution costs, portfolio construction or trading simulation is included."
+  ],
+  "models": {
+    "baseline": "forward_m = intercept + beta_cohort_return*z_cohort_return + beta_prior_momentum*z_prior_momentum + beta_prior_volatility*z_prior_volatility",
+    "development_descriptive": {
+      "beta_breadth": 0.006989079809524924,
+      "coefficients": {
+        "beta_breadth": 0.006989079809524924,
+        "beta_cohort_return": -0.009388251863078137,
+        "beta_prior_momentum": -0.003748332529496304,
+        "beta_prior_volatility": -0.011744430087618348,
+        "intercept": -0.008607276511910433
+      },
+      "events": 154,
+      "status": "ESTIMATED"
+    },
+    "development_fitted_baseline_coefficients": {
+      "beta_cohort_return": -0.0033003190828675972,
+      "beta_prior_momentum": -0.0037143907829319967,
+      "beta_prior_volatility": -0.01223277409555648,
+      "intercept": -0.009165847053491726
+    },
+    "development_fitted_full_coefficients": {
+      "beta_breadth": 0.006989079809524924,
+      "beta_cohort_return": -0.009388251863078137,
+      "beta_prior_momentum": -0.003748332529496304,
+      "beta_prior_volatility": -0.011744430087618348,
+      "intercept": -0.008607276511910433
+    },
+    "full": "forward_m = intercept + beta_breadth*z_breadth + beta_cohort_return*z_cohort_return + beta_prior_momentum*z_prior_momentum + beta_prior_volatility*z_prior_volatility",
+    "full_sample_descriptive": {
+      "beta_breadth": 0.007034983699309505,
+      "coefficients": {
+        "beta_breadth": 0.007034983699309505,
+        "beta_cohort_return": -0.008571864705441553,
+        "beta_prior_momentum": 0.001476434491015802,
+        "beta_prior_volatility": -0.005880744531018999,
+        "intercept": -0.00829279892097395
+      },
+      "events": 221,
+      "status": "ESTIMATED"
+    },
+    "holdout_only_descriptive": {
+      "beta_breadth": -0.0024524216104165183,
+      "coefficients": {
+        "beta_breadth": -0.0024524216104165183,
+        "beta_cohort_return": -0.0009247065086407394,
+        "beta_prior_momentum": 0.006870690727567266,
+        "beta_prior_volatility": 0.0022517818620219924,
+        "intercept": -0.00846959242377484
+      },
+      "events": 67,
+      "status": "ESTIMATED"
+    },
+    "primary_parameter": "beta_breadth"
+  },
+  "study": "MEXC cohort breadth and forward three-day equal-weight return",
+  "uncertainty": {
+    "full_sample_beta_breadth": {
+      "beta_breadth_95_percentile_interval": [
+        -0.010750750056646812,
+        0.024730075900875424
+      ],
+      "block_length_events": 5,
+      "method": "circular moving-block bootstrap over chronological event rows",
+      "replications": 2000,
+      "seed": 20261210,
+      "successful_replications": 2000
+    }
+  }
+}
