@@ -9,6 +9,9 @@ on:
       - "research/test_mexc_strategy_universe.py"
       - "data/mexc/strategy_inputs/20261207-data-eligible-crypto-usdt-perps/**"
       - "research/experiments/20261207-data-eligible-crypto-usdt-perps/**"
+      - ".github/workflows/mexc-strategy-universe-tests.yml"
+      - ".github/workflows/mexc-256-trend-vs-hodl-repair.yml"
+      - ".github/workflows/mexc-256-trend-vs-hodl-repair-v2.yml"
   pull_request:
     paths:
       - "research/build_mexc_strategy_universe_inputs.py"
@@ -18,6 +21,7 @@ on:
       - "research/experiments/20261207-data-eligible-crypto-usdt-perps/**"
       - ".github/workflows/mexc-strategy-universe-tests.yml"
       - ".github/workflows/mexc-256-trend-vs-hodl-repair.yml"
+      - ".github/workflows/mexc-256-trend-vs-hodl-repair-v2.yml"
   workflow_dispatch:
 
 permissions: {}
@@ -29,7 +33,7 @@ concurrency:
 jobs:
   deterministic:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
@@ -38,6 +42,16 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+
+      - name: Assert committed input and result files are present
+        run: |
+          set -euo pipefail
+          test -s data/mexc/strategy_inputs/20261207-data-eligible-crypto-usdt-perps/source_manifest.json
+          test -s data/mexc/strategy_inputs/20261207-data-eligible-crypto-usdt-perps/candles_panel.csv.gz
+          test -s data/mexc/strategy_inputs/20261207-data-eligible-crypto-usdt-perps/funding_panel.csv.gz
+          test -s research/experiments/20261207-data-eligible-crypto-usdt-perps/RESULTS.json
+          test -s research/experiments/20261207-data-eligible-crypto-usdt-perps/RESULTS.md
+          test -s research/experiments/20261207-data-eligible-crypto-usdt-perps/PER_SYMBOL_RESULTS.csv
 
       - name: Compile strategy and run deterministic tests
         run: |
@@ -52,10 +66,20 @@ jobs:
       - name: Validate workflow YAML syntax
         run: |
           set -euo pipefail
-          ruby -e 'require "yaml"; YAML.load_file(".github/workflows/mexc-256-trend-vs-hodl-repair.yml")'
-          ruby -e 'require "yaml"; YAML.load_file(".github/workflows/mexc-strategy-universe-tests.yml")'
+          python3 - <<'PY'
+          from pathlib import Path
+          import yaml
+          for name in [
+              ".github/workflows/mexc-256-trend-vs-hodl-repair.yml",
+              ".github/workflows/mexc-256-trend-vs-hodl-repair-v2.yml",
+              ".github/workflows/mexc-strategy-universe-tests.yml",
+          ]:
+              with Path(name).open(encoding="utf-8") as handle:
+                  yaml.safe_load(handle)
+              print(f"YAML parsed: {name}")
+          PY
 
-      - name: Regenerate and compare the committed results
+      - name: Regenerate and compare the committed results byte-for-byte
         run: |
           set -euo pipefail
           TEMP_OUT="$(mktemp -d)"
