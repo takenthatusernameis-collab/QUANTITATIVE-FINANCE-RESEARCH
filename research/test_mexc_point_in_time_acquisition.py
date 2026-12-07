@@ -1,4 +1,7 @@
 import datetime as dt
+import json
+import pathlib
+import tempfile
 import unittest
 
 from mexc_point_in_time_acquisition import (
@@ -11,6 +14,7 @@ from mexc_point_in_time_acquisition import (
     symbol_filename,
     validate_funding_page,
     validate_kline_payload,
+    write_snapshot_jsonl,
 )
 
 
@@ -43,8 +47,30 @@ class MEXCPointInTimeAcquisitionTests(unittest.TestCase):
             self.contract("A_USDT", apiAllowed=False, isHidden=True, vol24=0),
         ]
         instruments, _ = extract_catalogue({"success": True, "code": 0, "data": rows})
-        self.assertEqual(instruments[0]["raw_fields"]["apiAllowed"], False)
-        self.assertTrue(instruments[0]["raw_fields"]["isHidden"])
+        self.assertEqual(instruments[0]["api_allowed"], False)
+        self.assertTrue(instruments[0]["is_hidden"])
+
+    def test_snapshot_jsonl_writes_header_then_sorted_instrument_rows(self):
+        snapshot = {
+            "snapshot_id": "20261207T000000Z",
+            "observed_at_utc": "2026-12-07T00:00:00Z",
+            "instruments": [
+                {"symbol": "Z_USDT", "future_type": 1},
+                {"symbol": "A_USDT", "future_type": 1},
+            ],
+        }
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = pathlib.Path(temp_dir) / "snapshot.jsonl"
+            write_snapshot_jsonl(path, snapshot)
+            lines = path.read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len(lines), 3)
+        header = json.loads(lines[0])
+        first = json.loads(lines[1])
+        second = json.loads(lines[2])
+        self.assertEqual(header["record_type"], "snapshot_header")
+        self.assertEqual(first["record_type"], "instrument")
+        self.assertEqual([first["symbol"], second["symbol"]], ["A_USDT", "Z_USDT"])
+        self.assertNotIn("raw_fields", first)
 
     def test_missing_future_type_is_reported_not_guessed(self):
         row = self.contract("A_USDT")
