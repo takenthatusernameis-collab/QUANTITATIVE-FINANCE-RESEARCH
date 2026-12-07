@@ -217,7 +217,7 @@ def validate_daily_rows(rows: list[dict[str, str]], symbols: list[str]) -> dict[
 def validate_execution_rows(rows: list[dict[str, str]], symbols: list[str],
                             daily: dict[str, dict[dt.date, dict[str, Any]]]) -> dict[str, dict[dt.date, dict[str, Any]]]:
     required = {"symbol", "decision_day_utc", "signal_available_at_utc",
-                "price_time_utc", "price", "price_available_at_utc"}
+                "price_observation_time_utc", "price_time_utc", "price", "price_available_at_utc"}
     if rows and not required.issubset(rows[0]):
         raise ValueError("execution proxy schema missing required fields")
     expected_days = date_range(SAMPLE_START, SAMPLE_END)
@@ -237,6 +237,10 @@ def validate_execution_rows(rows: list[dict[str, str]], symbols: list[str],
             raise ValueError(f"signal availability does not match the prior completed daily bar: {symbol} {day}")
         validate_execution_pair(row["signal_available_at_utc"], row["price_time_utc"],
                                 row["price_available_at_utc"])
+        observation = parse_utc(row["price_observation_time_utc"])
+        receipt = parse_utc(row["price_available_at_utc"])
+        if observation > receipt or (receipt - observation).total_seconds() > 60:
+            raise ValueError(f"execution price observation is stale or future-dated: {symbol} {day}")
         price = float(row["price"])
         if not math.isfinite(price) or price <= 0:
             raise ValueError(f"invalid execution proxy price: {symbol} {day}")
@@ -304,6 +308,25 @@ def load_and_validate_capture(capture_dir: Path, prereg_path: Path = PREREG) -> 
     symbols = sorted(item["symbol"] for item in baseline_manifest["symbols"])
     if manifest.get("symbols") != symbols or len(symbols) != 256:
         raise ValueError("capture does not contain the exact frozen 256-symbol cohort")
+    lifecycle = manifest.get("lifecycle_status_by_symbol")
+    if not isinstance(lifecycle, dict) or set(lifecycle) != set(symbols):
+        raise ValueError("capture lacks exact per-symbol lifecycle reconciliation")
+    if any(value != "ACTIVE_THROUGH_HOLDOUT" for value in lifecycle.values()):
+        raise ValueError("fixed cohort lifecycle is unresolved or a member did not remain active through the test")
+    if not isinstance(manifest.get("source_commit_sha"), str) or len(manifest["source_commit_sha"]) != 40:
+        raise ValueError("capture source commit is missing or malformed")
+    provenance_path = verify_file_record(capture_dir, manifest, "request_provenance.jsonl.gz")
+    with gzip.open(provenance_path, "rt", encoding="utf-8") as provenance:
+        for line_number, line in enumerate(provenance, 1):
+            item = json.loads(line)
+            for field in ("url", "request_started_at_utc", "response_received_at_utc",
+                          "http_status", "response_sha256"):
+                if field not in item:
+                    raise ValueError(f"request provenance line {line_number} lacks {field}")
+            if int(item["http_status"]) != 200:
+                raise ValueError(f"request provenance contains failed HTTP status at line {line_number}")
+            if parse_utc(item["response_received_at_utc"]) < parse_utc(item["request_started_at_utc"]):
+                raise ValueError(f"request provenance timestamps are reversed at line {line_number}")
     candle_path = verify_file_record(capture_dir, manifest, "daily_candles.csv.gz")
     proxy_path = verify_file_record(capture_dir, manifest, "execution_proxies.csv.gz")
     funding_path = verify_file_record(capture_dir, manifest, "funding_events.csv.gz")
@@ -572,6 +595,7 @@ def evaluate(capture: dict[str, Any], root: Path = ROOT) -> dict[str, Any]:
     report_dir = EXPERIMENT
     report_dir.mkdir(parents=True, exist_ok=True)
     (report_dir / "OOS_RESULTS.json").write_text(json.dumps(result, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+    (report_dir / "OOS_RESULTS.md").write_text(render_markdown(result), encoding="utf-8")
     attempt_record = json.loads(ATTEMPT.read_text(encoding="utf-8"))
     attempt_record["state"] = "COMPLETED"
     ATTEMPT.write_text(json.dumps(attempt_record, sort_keys=True, indent=2) + "\n", encoding="utf-8")
@@ -582,7 +606,6 @@ def evaluate(capture: dict[str, Any], root: Path = ROOT) -> dict[str, Any]:
         "source_acceptance": "NOT_ESTABLISHED",
         "historical_universe_acceptance": "NOT_ESTABLISHED",
     }, sort_keys=True, indent=2) + "\n", encoding="utf-8")
-    (report_dir / "OOS_RESULTS.md").write_text(render_markdown(result), encoding="utf-8")
     return result
 
 
