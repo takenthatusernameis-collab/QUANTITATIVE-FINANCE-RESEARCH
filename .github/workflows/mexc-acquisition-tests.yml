@@ -7,11 +7,15 @@ on:
       - "research/mexc_point_in_time_acquisition.py"
       - "research/test_mexc_point_in_time_acquisition.py"
       - ".github/workflows/mexc-acquisition-tests.yml"
+      - ".github/workflows/mexc-historical-data-recovery.yml"
+      - "data/mexc/recovery_wakeups/47891620454.json"
   pull_request:
     paths:
       - "research/mexc_point_in_time_acquisition.py"
       - "research/test_mexc_point_in_time_acquisition.py"
       - ".github/workflows/mexc-acquisition-tests.yml"
+      - ".github/workflows/mexc-historical-data-recovery.yml"
+      - "data/mexc/recovery_wakeups/47891620454.json"
   workflow_dispatch:
 
 permissions:
