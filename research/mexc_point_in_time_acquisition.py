@@ -1,0 +1,761 @@
+#!/usr/bin/env python3
+"""Read-only MEXC perpetual catalogue snapshots and historical data acquisition."""
+from __future__ import annotations
+
+import argparse
+import csv
+import datetime as dt
+import gzip
+import hashlib
+import json
+import math
+import os
+import pathlib
+import re
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from typing import Any
+
+BASE_URL = "https://api.mexc.com"
+USER_AGENT = "QFR-MEXC-Point-In-Time-Acquisition/1.0"
+REQUEST_TIMEOUT_SECONDS = 20
+MAX_RESPONSE_BYTES = 24 * 1024 * 1024
+MAX_ATTEMPTS = 2
+MIN_REQUEST_INTERVAL_SECONDS = 0.13
+KLINE_CHUNK_DAYS = 1800
+KLINE_MAX_ROWS = 2000
+FUNDING_PAGE_SIZE = 1000
+MAX_FUNDING_PAGES_PER_SYMBOL = 500
+STATE_LABELS = {0: "ENABLED", 1: "DELIVERY", 2: "COMPLETED", 3: "OFFLINE", 4: "PAUSE"}
+FUTURE_TYPE_LABELS = {1: "PERPETUAL", 2: "DAILY"}
+KLINE_COLUMNS = ["time", "open", "high", "low", "close", "vol", "amount"]
+
+
+class AcquisitionError(RuntimeError):
+    """A source, schema, pagination or reconciliation invariant failed."""
+
+
+def utc_now() -> dt.datetime:
+    return dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
+
+
+def iso_utc(value: dt.datetime) -> str:
+    return value.astimezone(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def parse_utc(value: str, *, midnight_required: bool = False) -> dt.datetime:
+    try:
+        parsed = dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise AcquisitionError(f"invalid ISO-8601 UTC timestamp: {value!r}") from exc
+    if parsed.tzinfo is None or parsed.utcoffset() != dt.timedelta(0):
+        raise AcquisitionError(f"timestamp must include an explicit UTC timezone: {value!r}")
+    parsed = parsed.astimezone(dt.timezone.utc)
+    if midnight_required and (parsed.hour or parsed.minute or parsed.second or parsed.microsecond):
+        raise AcquisitionError(f"daily candle boundaries must be at 00:00:00 UTC: {value!r}")
+    return parsed
+
+
+def day_floor(value: dt.datetime) -> dt.datetime:
+    value = value.astimezone(dt.timezone.utc)
+    return value.replace(hour=0, minute=0, second=0, microsecond=0)
+
+
+def sha256_hex(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def file_sha256(path: pathlib.Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def write_json(path: pathlib.Path, value: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def as_int(value: Any, field: str) -> int:
+    if isinstance(value, bool):
+        raise AcquisitionError(f"{field}: boolean is not a valid integer")
+    try:
+        parsed = int(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise AcquisitionError(f"{field}: expected integer, got {value!r}") from exc
+    return parsed
+
+
+def as_finite_float(value: Any, field: str) -> float:
+    if isinstance(value, bool):
+        raise AcquisitionError(f"{field}: boolean is not a valid numeric value")
+    try:
+        parsed = float(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise AcquisitionError(f"{field}: expected numeric value, got {value!r}") from exc
+    if not math.isfinite(parsed):
+        raise AcquisitionError(f"{field}: value must be finite")
+    return parsed
+
+
+def opening_time_info(row: dict[str, Any]) -> tuple[int | None, str | None]:
+    raw = row.get("openingTime")
+    if raw in (None, ""):
+        return None, None
+    try:
+        timestamp_ms = as_int(raw, "openingTime")
+        if timestamp_ms <= 0:
+            return None, None
+        timestamp = dt.datetime.fromtimestamp(timestamp_ms / 1000, tz=dt.timezone.utc)
+        return timestamp_ms, iso_utc(timestamp)
+    except (AcquisitionError, OverflowError, OSError, ValueError):
+        return None, None
+
+
+def normalize_instrument(row: dict[str, Any]) -> dict[str, Any]:
+    symbol = str(row["symbol"]).strip()
+    future_type: int | None
+    try:
+        future_type = as_int(row.get("futureType"), "futureType") if row.get("futureType") is not None else None
+    except AcquisitionError:
+        future_type = None
+    try:
+        state = as_int(row.get("state"), "state")
+    except AcquisitionError:
+        state = -1
+    opening_ms, opening_utc = opening_time_info(row)
+    return {
+        "symbol": symbol,
+        "future_type": future_type,
+        "future_type_label": FUTURE_TYPE_LABELS.get(future_type, "UNKNOWN"),
+        "state": state,
+        "state_label": STATE_LABELS.get(state, "UNKNOWN"),
+        "base_coin": row.get("baseCoin"),
+        "quote_coin": row.get("quoteCoin"),
+        "settle_coin": row.get("settleCoin"),
+        "display_name_en": row.get("displayNameEn"),
+        "opening_time_ms": opening_ms,
+        "opening_time_utc": opening_utc,
+        "is_hidden": row.get("isHidden"),
+        "api_allowed": row.get("apiAllowed"),
+        "contract_size": row.get("contractSize"),
+        "min_volume": row.get("minVol"),
+        "max_volume": row.get("maxVol"),
+        "maker_fee_rate": row.get("makerFeeRate"),
+        "taker_fee_rate": row.get("takerFeeRate"),
+        "raw_fields": row,
+    }
+
+
+def extract_catalogue(payload: Any) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    if not isinstance(payload, dict) or payload.get("success") is not True:
+        raise AcquisitionError("contract catalogue did not return success=true")
+    if payload.get("code") not in (0, "0", None):
+        raise AcquisitionError(f"contract catalogue returned unexpected code {payload.get('code')!r}")
+    rows = payload.get("data")
+    if not isinstance(rows, list) or not rows:
+        raise AcquisitionError("contract catalogue data must be a non-empty list")
+    if any(not isinstance(row, dict) for row in rows):
+        raise AcquisitionError("contract catalogue contains a non-object record")
+    symbols = [row.get("symbol") for row in rows]
+    if any(not isinstance(symbol, str) or not symbol.strip() for symbol in symbols):
+        raise AcquisitionError("contract catalogue contains a missing or invalid symbol")
+    duplicates = sorted({symbol for symbol in symbols if symbols.count(symbol) > 1})
+    if duplicates:
+        raise AcquisitionError(f"duplicate instrument symbols: {duplicates[:20]}")
+    for row in rows:
+        missing = [field for field in ("baseCoin", "quoteCoin", "settleCoin", "state") if row.get(field) is None]
+        if missing:
+            raise AcquisitionError(f"{row.get('symbol')}: missing required identity/status fields {missing}")
+        state = as_int(row.get("state"), f"{row.get('symbol')}.state")
+        if state not in STATE_LABELS:
+            raise AcquisitionError(f"{row.get('symbol')}: unknown state code {state}")
+    normalized = [normalize_instrument(row) for row in rows]
+    future_unknown = sum(item["future_type"] not in FUTURE_TYPE_LABELS for item in normalized)
+    state_counts: dict[str, int] = {}
+    future_type_counts: dict[str, int] = {}
+    for item in normalized:
+        state_counts[item["state_label"]] = state_counts.get(item["state_label"], 0) + 1
+        future_type_counts[item["future_type_label"]] = future_type_counts.get(item["future_type_label"], 0) + 1
+    summary = {
+        "catalogue_records": len(rows),
+        "unique_symbols": len(set(symbols)),
+        "perpetual_records": sum(item["future_type"] == 1 for item in normalized),
+        "daily_contract_records": sum(item["future_type"] == 2 for item in normalized),
+        "future_type_unknown_records": future_unknown,
+        "opening_time_present_records": sum(item["opening_time_ms"] is not None for item in normalized),
+        "opening_time_missing_records": sum(item["opening_time_ms"] is None for item in normalized),
+        "state_counts": state_counts,
+        "future_type_counts": future_type_counts,
+        "catalogue_pagination": "NOT_DOCUMENTED; SINGLE_LIST_RESPONSE",
+        "independent_catalogue_exhaustiveness": "NOT_ESTABLISHED_BY_ENDPOINT_RESPONSE_ALONE",
+    }
+    return normalized, summary
+
+
+class MEXCClient:
+    def __init__(self) -> None:
+        self.last_request_started = 0.0
+        self.request_log: list[dict[str, Any]] = []
+
+    def get_json(self, path: str, params: dict[str, Any] | None = None) -> tuple[Any, bytes, dict[str, Any]]:
+        query = urllib.parse.urlencode(params or {})
+        url = f"{BASE_URL}{path}" + (f"?{query}" if query else "")
+        last_error: Exception | None = None
+        for attempt in range(1, MAX_ATTEMPTS + 1):
+            wait = MIN_REQUEST_INTERVAL_SECONDS - (time.monotonic() - self.last_request_started)
+            if wait > 0:
+                time.sleep(wait)
+            started_monotonic = time.monotonic()
+            started_utc = iso_utc(utc_now())
+            self.last_request_started = started_monotonic
+            request = urllib.request.Request(
+                url,
+                headers={"Accept": "application/json", "User-Agent": USER_AGENT},
+                method="GET",
+            )
+            try:
+                with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
+                    effective_url = response.geturl()
+                    requested_host = urllib.parse.urlparse(url).hostname
+                    effective_host = urllib.parse.urlparse(effective_url).hostname
+                    if effective_host != requested_host:
+                        raise AcquisitionError(
+                            f"unexpected endpoint redirect host {effective_host!r}; expected {requested_host!r}"
+                        )
+                    raw = response.read(MAX_RESPONSE_BYTES + 1)
+                    if len(raw) > MAX_RESPONSE_BYTES:
+                        raise AcquisitionError(f"{path}: response exceeded {MAX_RESPONSE_BYTES} bytes")
+                    try:
+                        payload = json.loads(raw.decode("utf-8-sig"))
+                    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                        raise AcquisitionError(f"{path}: response was not valid UTF-8 JSON") from exc
+                    meta = {
+                        "url": url,
+                        "effective_url": effective_url,
+                        "http_status": response.status,
+                        "content_type": response.headers.get("Content-Type"),
+                        "server_date": response.headers.get("Date"),
+                        "request_started_utc": started_utc,
+                        "response_received_utc": iso_utc(utc_now()),
+                        "duration_ms": round((time.monotonic() - started_monotonic) * 1000, 2),
+                        "response_bytes": len(raw),
+                        "response_sha256": sha256_hex(raw),
+                        "attempt": attempt,
+                    }
+                    self.request_log.append(meta)
+                    return payload, raw, meta
+            except urllib.error.HTTPError as exc:
+                last_error = exc
+                if exc.code in (401, 403, 451):
+                    raise AcquisitionError(f"{path}: access/legal restriction HTTP {exc.code}; no bypass attempted") from exc
+                if exc.code == 429 or exc.code >= 500:
+                    if attempt < MAX_ATTEMPTS:
+                        retry_after = exc.headers.get("Retry-After") if exc.headers else None
+                        try:
+                            delay = min(max(float(retry_after), 1.0), 30.0) if retry_after else 3.0
+                        except ValueError:
+                            delay = 3.0
+                        time.sleep(delay)
+                        continue
+                body = exc.read(1000).decode("utf-8", errors="replace") if exc.fp else ""
+                raise AcquisitionError(f"{path}: HTTP {exc.code}; {body[:500]!r}") from exc
+            except (urllib.error.URLError, TimeoutError, OSError) as exc:
+                last_error = exc
+                if attempt < MAX_ATTEMPTS:
+                    time.sleep(2)
+                    continue
+                break
+        raise AcquisitionError(f"{path}: bounded request attempts exhausted: {last_error}")
+
+    def catalogue(self) -> tuple[list[dict[str, Any]], bytes, dict[str, Any], dict[str, Any]]:
+        payload, raw, meta = self.get_json("/api/v1/contract/detail")
+        instruments, summary = extract_catalogue(payload)
+        return instruments, raw, meta, summary
+
+
+def save_snapshot(
+    client: MEXCClient,
+    output_dir: pathlib.Path,
+    source_commit_sha: str | None,
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    ping, ping_raw, ping_meta = client.get_json("/api/v1/contract/ping")
+    if not isinstance(ping, dict) or ping.get("success") is not True:
+        raise AcquisitionError("MEXC server-time endpoint did not return success=true")
+    server_time_ms = as_int(ping.get("data"), "server-time data")
+    server_time_utc = iso_utc(dt.datetime.fromtimestamp(server_time_ms / 1000, tz=dt.timezone.utc))
+
+    instruments, raw_catalogue, catalogue_meta, summary = client.catalogue()
+    raw_dir = output_dir / "raw"
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    ping_raw_path = raw_dir / "server_time.json"
+    catalogue_raw_path = raw_dir / "contract_detail.json"
+    ping_raw_path.write_bytes(ping_raw)
+    catalogue_raw_path.write_bytes(raw_catalogue)
+
+    snapshot_observed_at = catalogue_meta["response_received_utc"]
+    snapshot_id = snapshot_observed_at.replace(":", "").replace("-", "")
+    snapshot = {
+        "schema_version": 1,
+        "snapshot_id": snapshot_id,
+        "observed_at_utc": snapshot_observed_at,
+        "server_time_utc": server_time_utc,
+        "source": "MEXC official public Futures REST API",
+        "base_url": BASE_URL,
+        "catalogue_endpoint": catalogue_meta["url"],
+        "catalogue_response_sha256": catalogue_meta["response_sha256"],
+        "source_commit_sha": source_commit_sha,
+        "membership_semantics": "OBSERVED_AT_SNAPSHOT_ONLY",
+        "historical_eligibility_before_first_snapshot": "UNKNOWN_UNLESS_SEPARATELY_EVIDENCED",
+        "summary": summary,
+        "instruments": instruments,
+    }
+    snapshot_path = output_dir / "catalogue_snapshot.json"
+    write_json(snapshot_path, snapshot)
+
+    classification_complete = summary["future_type_unknown_records"] == 0
+    manifest = {
+        "schema_version": 1,
+        "task": "MEXC point-in-time perpetual universe snapshot",
+        "snapshot_id": snapshot_id,
+        "observed_at_utc": snapshot_observed_at,
+        "server_time_utc": server_time_utc,
+        "source_commit_sha": source_commit_sha,
+        "base_url": BASE_URL,
+        "execution_status": "COMPLETED",
+        "catalogue_integrity": "PASS",
+        "perpetual_classification": "PASS" if classification_complete else "INCOMPLETE",
+        "historical_universe_acceptance": "NOT_ESTABLISHED",
+        "source_acceptance": "NOT_ESTABLISHED",
+        "historical_membership_limitation": (
+            "The REST catalogue is a current observation, not a complete historical listing/delisting archive. "
+            "Snapshots establish forward observations only; historical gaps remain unknown."
+        ),
+        "opening_time_coverage": {
+            "present": summary["opening_time_present_records"],
+            "missing_or_invalid": summary["opening_time_missing_records"],
+            "field_source": "MEXC official contract-data specification; REST presence validated empirically per snapshot",
+        },
+        "requests": [ping_meta, catalogue_meta],
+        "raw_files": {
+            "server_time": {"path": "raw/server_time.json", "sha256": sha256_hex(ping_raw)},
+            "contract_detail": {"path": "raw/contract_detail.json", "sha256": sha256_hex(raw_catalogue)},
+        },
+        "snapshot_file": {
+            "path": "catalogue_snapshot.json",
+            "sha256": file_sha256(snapshot_path),
+            "bytes": snapshot_path.stat().st_size,
+        },
+        "catalogue_summary": summary,
+    }
+    write_json(output_dir / "manifest.json", manifest)
+    write_json(output_dir / "coverage.json", {
+        "catalogue_records": summary["catalogue_records"],
+        "perpetual_records": summary["perpetual_records"],
+        "future_type_unknown_records": summary["future_type_unknown_records"],
+        "opening_time_missing_records": summary["opening_time_missing_records"],
+        "state_counts": summary["state_counts"],
+        "future_type_counts": summary["future_type_counts"],
+        "historical_universe_acceptance": "NOT_ESTABLISHED",
+    })
+    return snapshot, instruments
+
+
+def validate_kline_payload(payload: Any, symbol: str, start_epoch: int, end_epoch: int) -> list[dict[str, Any]]:
+    if not isinstance(payload, dict) or payload.get("success") is not True or payload.get("code") not in (0, "0", None):
+        raise AcquisitionError(f"{symbol}: K-line API envelope unsuccessful")
+    data = payload.get("data")
+    if not isinstance(data, dict):
+        raise AcquisitionError(f"{symbol}: K-line data must be an object")
+    required = ("time", "open", "high", "low", "close", "vol")
+    arrays = {field: data.get(field) for field in required}
+    if any(not isinstance(value, list) for value in arrays.values()):
+        raise AcquisitionError(f"{symbol}: missing required K-line arrays")
+    lengths = {len(value) for value in arrays.values()}
+    if len(lengths) != 1:
+        raise AcquisitionError(f"{symbol}: misaligned K-line arrays")
+    if not lengths or next(iter(lengths)) > KLINE_MAX_ROWS:
+        raise AcquisitionError(f"{symbol}: K-line response exceeds the documented 2,000-row cap")
+    if "amount" in data and data["amount"] is not None:
+        if not isinstance(data["amount"], list) or len(data["amount"]) != len(data["time"]):
+            raise AcquisitionError(f"{symbol}: amount array is not aligned")
+    rows: list[dict[str, Any]] = []
+    previous_time: int | None = None
+    for index, timestamp_value in enumerate(data["time"]):
+        timestamp = as_int(timestamp_value, f"{symbol}.time[{index}]")
+        if timestamp < start_epoch or timestamp >= end_epoch:
+            raise AcquisitionError(f"{symbol}: candle timestamp outside requested window")
+        if timestamp % 86400 != 0:
+            raise AcquisitionError(f"{symbol}: daily candle timestamp is not UTC-midnight aligned: {timestamp}")
+        if previous_time is not None and timestamp <= previous_time:
+            raise AcquisitionError(f"{symbol}: K-line timestamps are not strictly increasing")
+        previous_time = timestamp
+        values = {field: as_finite_float(arrays[field][index], f"{symbol}.{field}[{index}]") for field in ("open", "high", "low", "close", "vol")}
+        if min(values["open"], values["high"], values["low"], values["close"]) <= 0 or values["vol"] < 0:
+            raise AcquisitionError(f"{symbol}: non-positive OHLC or negative volume")
+        if values["high"] < max(values["open"], values["close"], values["low"]):
+            raise AcquisitionError(f"{symbol}: inconsistent candle high")
+        if values["low"] > min(values["open"], values["close"], values["high"]):
+            raise AcquisitionError(f"{symbol}: inconsistent candle low")
+        amount = None
+        if isinstance(data.get("amount"), list):
+            amount = as_finite_float(data["amount"][index], f"{symbol}.amount[{index}]")
+        rows.append({"time": timestamp, **values, "amount": amount})
+    return rows
+
+
+def validate_funding_page(payload: Any, symbol: str, expected_page: int) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    if not isinstance(payload, dict) or payload.get("success") is not True or payload.get("code") not in (0, "0", None):
+        raise AcquisitionError(f"{symbol}: funding-history API envelope unsuccessful on page {expected_page}")
+    data = payload.get("data")
+    if not isinstance(data, dict):
+        raise AcquisitionError(f"{symbol}: funding data must be an object")
+    rows = data.get("resultList")
+    if not isinstance(rows, list):
+        raise AcquisitionError(f"{symbol}: funding resultList must be an array")
+    meta = {
+        "page_size": as_int(data.get("pageSize", FUNDING_PAGE_SIZE), f"{symbol}.pageSize"),
+        "total_count": as_int(data.get("totalCount"), f"{symbol}.totalCount"),
+        "total_pages": as_int(data.get("totalPage"), f"{symbol}.totalPage"),
+        "current_page": as_int(data.get("currentPage"), f"{symbol}.currentPage"),
+    }
+    if meta["current_page"] != expected_page:
+        raise AcquisitionError(f"{symbol}: expected funding page {expected_page}, received {meta['current_page']}")
+    if meta["total_count"] < 0 or meta["total_pages"] < 0 or meta["total_pages"] > MAX_FUNDING_PAGES_PER_SYMBOL:
+        raise AcquisitionError(f"{symbol}: invalid or excessive funding pagination metadata {meta}")
+    if meta["page_size"] > FUNDING_PAGE_SIZE:
+        raise AcquisitionError(f"{symbol}: API returned page_size greater than documented maximum")
+    parsed_rows: list[dict[str, Any]] = []
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict) or row.get("symbol") != symbol:
+            raise AcquisitionError(f"{symbol}: funding page contains wrong symbol or non-object record")
+        settle_time = as_int(row.get("settleTime"), f"{symbol}.settleTime[{index}]")
+        rate = as_finite_float(row.get("fundingRate"), f"{symbol}.fundingRate[{index}]")
+        parsed_rows.append({"symbol": symbol, "settle_time_ms": settle_time, "funding_rate": rate})
+    return meta, parsed_rows
+
+
+def symbol_filename(symbol: str) -> str:
+    clean = re.sub(r"[^A-Za-z0-9._-]+", "_", symbol)
+    if not clean or clean in (".", ".."):
+        raise AcquisitionError(f"unsafe symbol for filename: {symbol!r}")
+    return clean
+
+
+def write_gzip_csv(path: pathlib.Path, columns: list[str], rows: list[dict[str, Any]]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(path, "wt", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=columns, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def acquisition_for_symbol(
+    client: MEXCClient,
+    instrument: dict[str, Any],
+    start_epoch: int,
+    end_epoch: int,
+    output_dir: pathlib.Path,
+    provenance_stream: Any,
+) -> dict[str, Any]:
+    symbol = instrument["symbol"]
+    safe = symbol_filename(symbol)
+    if instrument["future_type"] != 1:
+        raise AcquisitionError(f"{symbol}: refusing to acquire a non-perpetual contract as a perpetual")
+
+    requested_start = start_epoch
+    opening_ms = instrument.get("opening_time_ms")
+    opening_known = isinstance(opening_ms, int) and opening_ms > 0
+    partial_opening_day_excluded = False
+    if opening_known:
+        opening_day = (opening_ms // 1000 // 86400) * 86400
+        if opening_ms // 1000 != opening_day:
+            partial_opening_day_excluded = True
+            opening_day += 86400
+        requested_start = max(requested_start, opening_day)
+    effective_start = requested_start
+
+    candle_by_time: dict[int, dict[str, Any]] = {}
+    candle_requests = 0
+    cursor = effective_start
+    while cursor < end_epoch:
+        window_end = min(cursor + KLINE_CHUNK_DAYS * 86400, end_epoch)
+        encoded = urllib.parse.quote(symbol, safe="_")
+        payload, raw, meta = client.get_json(
+            f"/api/v1/contract/kline/{encoded}",
+            {"interval": "Day1", "start": cursor, "end": window_end - 1},
+        )
+        meta = {**meta, "data_type": "daily_kline", "symbol": symbol, "window_start_epoch": cursor, "window_end_exclusive_epoch": window_end, "response_sha256": sha256_hex(raw)}
+        provenance_stream.write(json.dumps(meta, sort_keys=True) + "\n")
+        rows = validate_kline_payload(payload, symbol, cursor, window_end)
+        if len(rows) >= KLINE_MAX_ROWS:
+            raise AcquisitionError(f"{symbol}: response reached the documented candle cap; reduce window size")
+        candle_requests += 1
+        for row in rows:
+            timestamp = row["time"]
+            prior = candle_by_time.get(timestamp)
+            if prior is not None and prior != row:
+                raise AcquisitionError(f"{symbol}: conflicting duplicate candle timestamp {timestamp}")
+            candle_by_time[timestamp] = row
+        cursor = window_end
+
+    candle_rows = [candle_by_time[key] for key in sorted(candle_by_time)]
+    expected_days = max(0, (end_epoch - effective_start) // 86400)
+    missing_days = 0
+    if candle_rows:
+        first_time, last_time = candle_rows[0]["time"], candle_rows[-1]["time"]
+        expected_inside = (last_time - first_time) // 86400 + 1
+        missing_days = max(0, expected_inside - len(candle_rows))
+    else:
+        first_time = last_time = None
+    candle_path = output_dir / "candles" / f"{safe}.csv.gz"
+    write_gzip_csv(candle_path, KLINE_COLUMNS, candle_rows)
+
+    funding_payload, funding_raw, funding_meta = client.get_json(
+        "/api/v1/contract/funding_rate/history",
+        {"symbol": symbol, "page_num": 1, "page_size": FUNDING_PAGE_SIZE},
+    )
+    funding_meta = {**funding_meta, "data_type": "funding_history", "symbol": symbol, "page": 1, "response_sha256": sha256_hex(funding_raw)}
+    provenance_stream.write(json.dumps(funding_meta, sort_keys=True) + "\n")
+    first_meta, first_rows = validate_funding_page(funding_payload, symbol, 1)
+    funding_requests = 1
+    all_funding_rows = list(first_rows)
+    expected_pages = first_meta["total_pages"]
+    if expected_pages == 0 and first_meta["total_count"] != 0:
+        raise AcquisitionError(f"{symbol}: total_pages=0 but total_count is non-zero")
+    if expected_pages == 0 and first_meta["total_count"] == 0:
+        pass
+    elif expected_pages < 1:
+        raise AcquisitionError(f"{symbol}: invalid funding total_pages={expected_pages}")
+    for page in range(2, expected_pages + 1):
+        payload, raw, meta = client.get_json(
+            "/api/v1/contract/funding_rate/history",
+            {"symbol": symbol, "page_num": page, "page_size": FUNDING_PAGE_SIZE},
+        )
+        meta = {**meta, "data_type": "funding_history", "symbol": symbol, "page": page, "response_sha256": sha256_hex(raw)}
+        provenance_stream.write(json.dumps(meta, sort_keys=True) + "\n")
+        page_meta, page_rows = validate_funding_page(payload, symbol, page)
+        if page_meta["total_count"] != first_meta["total_count"] or page_meta["total_pages"] != expected_pages:
+            raise AcquisitionError(f"{symbol}: funding pagination metadata changed during retrieval")
+        all_funding_rows.extend(page_rows)
+        funding_requests += 1
+    if len(all_funding_rows) != first_meta["total_count"]:
+        raise AcquisitionError(
+            f"{symbol}: funding row-count mismatch: collected {len(all_funding_rows)}, expected {first_meta['total_count']}"
+        )
+    funding_by_time: dict[int, dict[str, Any]] = {}
+    duplicate_funding = 0
+    for row in all_funding_rows:
+        ts = row["settle_time_ms"]
+        previous = funding_by_time.get(ts)
+        if previous is not None:
+            if previous["funding_rate"] != row["funding_rate"]:
+                raise AcquisitionError(f"{symbol}: conflicting duplicate funding timestamp {ts}")
+            duplicate_funding += 1
+        else:
+            funding_by_time[ts] = row
+    if duplicate_funding:
+        raise AcquisitionError(f"{symbol}: {duplicate_funding} duplicate funding settlement timestamps")
+    funding_rows = [funding_by_time[key] for key in sorted(funding_by_time)]
+    for row in funding_rows:
+        row["settle_time_utc"] = iso_utc(dt.datetime.fromtimestamp(row["settle_time_ms"] / 1000, tz=dt.timezone.utc))
+    funding_path = output_dir / "funding" / f"{safe}.csv.gz"
+    write_gzip_csv(funding_path, ["symbol", "settle_time_ms", "settle_time_utc", "funding_rate"], funding_rows)
+
+    candle_hash = file_sha256(candle_path)
+    funding_hash = file_sha256(funding_path)
+    candle_status = "NO_ROWS_RETURNED" if not candle_rows else ("GAPS_DETECTED" if missing_days else "CONTIGUOUS_WITHIN_RETURNED_RANGE")
+    return {
+        "symbol": symbol,
+        "future_type": instrument["future_type"],
+        "state_at_catalogue_snapshot": instrument["state"],
+        "state_label_at_catalogue_snapshot": instrument["state_label"],
+        "opening_time_utc": instrument["opening_time_utc"],
+        "opening_time_known": opening_known,
+        "partial_opening_day_excluded": partial_opening_day_excluded,
+        "requested_start_utc": iso_utc(dt.datetime.fromtimestamp(start_epoch, tz=dt.timezone.utc)),
+        "effective_start_utc": iso_utc(dt.datetime.fromtimestamp(effective_start, tz=dt.timezone.utc)),
+        "end_exclusive_utc": iso_utc(dt.datetime.fromtimestamp(end_epoch, tz=dt.timezone.utc)),
+        "candle_rows": len(candle_rows),
+        "candle_first_utc": iso_utc(dt.datetime.fromtimestamp(first_time, tz=dt.timezone.utc)) if first_time is not None else None,
+        "candle_last_utc": iso_utc(dt.datetime.fromtimestamp(last_time, tz=dt.timezone.utc)) if last_time is not None else None,
+        "candle_missing_days_inside_returned_range": missing_days,
+        "candle_coverage_status": candle_status,
+        "candle_requests": candle_requests,
+        "candle_file": str(candle_path.relative_to(output_dir)),
+        "candle_file_sha256": candle_hash,
+        "funding_rows": len(funding_rows),
+        "funding_total_count_reported": first_meta["total_count"],
+        "funding_total_pages_reported": expected_pages,
+        "funding_first_settle_utc": funding_rows[0]["settle_time_utc"] if funding_rows else None,
+        "funding_last_settle_utc": funding_rows[-1]["settle_time_utc"] if funding_rows else None,
+        "funding_requests": funding_requests,
+        "funding_duplicate_rows": duplicate_funding,
+        "funding_count_reconciliation": "PASS",
+        "funding_file": str(funding_path.relative_to(output_dir)),
+        "funding_file_sha256": funding_hash,
+        "funding_availability_time": "NOT_PROVIDED_BY_ENDPOINT",
+        "historical_eligibility": "OPENING_TIME_AND_CURRENT_STATUS_ONLY; DELISTING_HISTORY_UNRESOLVED",
+        "instrument_execution_status": "COMPLETED",
+    }
+
+
+def run_snapshot(args: argparse.Namespace) -> int:
+    output_dir = pathlib.Path(args.output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    client = MEXCClient()
+    snapshot, _ = save_snapshot(client, output_dir, os.getenv("GITHUB_SHA"))
+    manifest = json.loads((output_dir / "manifest.json").read_text(encoding="utf-8"))
+    print(json.dumps(manifest, indent=2, sort_keys=True))
+    return 0 if manifest["catalogue_integrity"] == "PASS" else 1
+
+
+def run_historical(args: argparse.Namespace) -> int:
+    output_dir = pathlib.Path(args.output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    start = parse_utc(args.start_utc, midnight_required=True)
+    end = parse_utc(args.end_utc, midnight_required=True) if args.end_utc else day_floor(utc_now())
+    if start >= end:
+        raise AcquisitionError("start_utc must be earlier than the exclusive end_utc")
+    start_epoch, end_epoch = int(start.timestamp()), int(end.timestamp())
+
+    client = MEXCClient()
+    snapshot, instruments = save_snapshot(client, output_dir, os.getenv("GITHUB_SHA"))
+    perpetuals = [item for item in instruments if item["future_type"] == 1]
+    unclassified = [item["symbol"] for item in instruments if item["future_type"] not in FUTURE_TYPE_LABELS]
+    if unclassified:
+        raise AcquisitionError(
+            f"cannot claim a complete perpetual universe: futureType is missing/invalid for {len(unclassified)} catalogue rows"
+        )
+    if not perpetuals:
+        raise AcquisitionError("catalogue contains no records classified as perpetual contracts")
+    safe_names = [symbol_filename(item["symbol"]) for item in perpetuals]
+    if len(safe_names) != len(set(safe_names)):
+        raise AcquisitionError("symbol-to-filename normalization produced collisions")
+
+    provenance_path = output_dir / "source_requests.jsonl"
+    provenance_path.parent.mkdir(parents=True, exist_ok=True)
+    coverage: list[dict[str, Any]] = []
+    with provenance_path.open("w", encoding="utf-8") as provenance:
+        for index, instrument in enumerate(perpetuals, start=1):
+            try:
+                item_coverage = acquisition_for_symbol(
+                    client, instrument, start_epoch, end_epoch, output_dir, provenance
+                )
+            except Exception as exc:
+                item_coverage = {
+                    "symbol": instrument["symbol"],
+                    "future_type": instrument["future_type"],
+                    "state_at_catalogue_snapshot": instrument["state"],
+                    "state_label_at_catalogue_snapshot": instrument["state_label"],
+                    "opening_time_utc": instrument["opening_time_utc"],
+                    "instrument_execution_status": "FAILED",
+                    "error_class": type(exc).__name__,
+                    "error": str(exc),
+                }
+            coverage.append(item_coverage)
+            print(json.dumps({
+                "progress": f"{index}/{len(perpetuals)}",
+                "symbol": instrument["symbol"],
+                "status": item_coverage["instrument_execution_status"],
+            }, sort_keys=True), flush=True)
+
+    coverage_path = output_dir / "coverage.csv"
+    fieldnames = sorted({key for row in coverage for key in row})
+    with coverage_path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=fieldnames, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(coverage)
+    write_json(output_dir / "coverage.json", coverage)
+
+    successful = [row for row in coverage if row.get("instrument_execution_status") == "COMPLETED"]
+    failed = [row for row in coverage if row.get("instrument_execution_status") != "COMPLETED"]
+    manifest = {
+        "schema_version": 1,
+        "task": "MEXC historical perpetual candles and funding acquisition",
+        "run_id": os.getenv("GITHUB_RUN_ID"),
+        "source_commit_sha": os.getenv("GITHUB_SHA"),
+        "retrieved_at_utc": iso_utc(utc_now()),
+        "base_url": BASE_URL,
+        "requested_start_utc": iso_utc(start),
+        "requested_end_exclusive_utc": iso_utc(end),
+        "perpetual_catalogue_count": len(perpetuals),
+        "perpetuals_completed": len(successful),
+        "perpetuals_failed": len(failed),
+        "candle_rows_total": sum(int(row.get("candle_rows", 0)) for row in coverage),
+        "funding_rows_total": sum(int(row.get("funding_rows", 0)) for row in coverage),
+        "funding_history_all_pages_reconciled": len(failed) == 0,
+        "opening_time_known_count": sum(bool(row.get("opening_time_known")) for row in coverage),
+        "historical_delisting_history": "NOT_ESTABLISHED_BY_CURRENT_REST_CATALOGUE",
+        "historical_universe_acceptance": "NOT_ESTABLISHED",
+        "source_acceptance": "NOT_ESTABLISHED",
+        "execution_status": "COMPLETED" if not failed else "PARTIAL_OR_FAILED",
+        "failure_symbols": [row["symbol"] for row in failed],
+        "limitations": [
+            "The REST contract catalogue is a current observation and is not a historical delisting archive.",
+            "Daily catalogue snapshots begin when the ledger workflow is first run; pre-ledger eligibility is left-censored.",
+            "Opening time is retained only when returned in the REST record and does not establish a delisting timestamp.",
+            "Funding settleTime is an event timestamp; the endpoint does not expose publication/availability time.",
+            "Candle continuity is checked only between the first and last returned bars; a missing interval is not silently filled.",
+            "The current contract catalogue may not enumerate every previously delisted contract; older symbols require dated MEXC primary-source evidence.",
+            "The raw time-series files are distributed as a bounded-retention GitHub Actions artifact; only compact manifests and coverage reports are committed.",
+        ],
+        "catalogue_snapshot_id": snapshot["snapshot_id"],
+        "requests_logged": len(client.request_log),
+        "source_requests_file": {
+            "path": "source_requests.jsonl",
+            "sha256": file_sha256(provenance_path),
+            "bytes": provenance_path.stat().st_size,
+        },
+        "coverage_file": {
+            "path": "coverage.csv",
+            "sha256": file_sha256(coverage_path),
+            "bytes": coverage_path.stat().st_size,
+        },
+        "catalogue_summary": snapshot["summary"],
+        "coverage_summary": {
+            "perpetuals_total": len(perpetuals),
+            "completed": len(successful),
+            "failed": len(failed),
+            "candle_rows": sum(int(row.get("candle_rows", 0)) for row in coverage),
+            "funding_rows": sum(int(row.get("funding_rows", 0)) for row in coverage),
+            "candle_symbols_with_gaps": sum(row.get("candle_coverage_status") == "GAPS_DETECTED" for row in successful),
+            "candle_symbols_without_rows": sum(row.get("candle_coverage_status") == "NO_ROWS_RETURNED" for row in successful),
+        },
+        "script_sha256": file_sha256(pathlib.Path(__file__)),
+    }
+    write_json(output_dir / "manifest.json", manifest)
+    print(json.dumps(manifest, indent=2, sort_keys=True))
+    return 0 if not failed else 1
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
+    subparsers = parser.add_subparsers(dest="command", required=True)
+    snapshot = subparsers.add_parser("snapshot", help="capture the current complete MEXC contract catalogue")
+    snapshot.add_argument("--output-dir", default="artifacts/mexc-universe-snapshot")
+    snapshot.set_defaults(func=run_snapshot)
+
+    historical = subparsers.add_parser("historical", help="retrieve daily candles and every funding page")
+    historical.add_argument("--start-utc", required=True, help="inclusive UTC midnight, ISO-8601")
+    historical.add_argument("--end-utc", default=None, help="exclusive UTC midnight; defaults to current UTC day start")
+    historical.add_argument("--output-dir", default="artifacts/mexc-historical-acquisition")
+    historical.set_defaults(func=run_historical)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    try:
+        return int(args.func(args))
+    except AcquisitionError as exc:
+        print(json.dumps({"execution_status": "FAILED", "error_class": type(exc).__name__, "error": str(exc)}, sort_keys=True))
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
