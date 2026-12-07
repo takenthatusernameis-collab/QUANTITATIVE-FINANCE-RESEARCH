@@ -7,6 +7,8 @@ on:
       - "research/build_mexc_strategy_universe_inputs.py"
       - "research/mexc_strategy_universe.py"
       - "research/test_mexc_strategy_universe.py"
+      - "research/mexc_oos_harness.py"
+      - "research/test_mexc_oos_harness.py"
       - "data/mexc/strategy_inputs/20261207-data-eligible-crypto-usdt-perps/**"
       - "research/experiments/20261207-data-eligible-crypto-usdt-perps/**"
       - ".github/workflows/mexc-strategy-universe-tests.yml"
@@ -17,6 +19,8 @@ on:
       - "research/build_mexc_strategy_universe_inputs.py"
       - "research/mexc_strategy_universe.py"
       - "research/test_mexc_strategy_universe.py"
+      - "research/mexc_oos_harness.py"
+      - "research/test_mexc_oos_harness.py"
       - "data/mexc/strategy_inputs/20261207-data-eligible-crypto-usdt-perps/**"
       - "research/experiments/20261207-data-eligible-crypto-usdt-perps/**"
       - ".github/workflows/mexc-strategy-universe-tests.yml"
@@ -59,9 +63,14 @@ jobs:
           python3 -m py_compile \
             research/build_mexc_strategy_universe_inputs.py \
             research/mexc_strategy_universe.py \
-            research/test_mexc_strategy_universe.py
+            research/test_mexc_strategy_universe.py \
+            research/mexc_oos_harness.py \
+            research/test_mexc_oos_harness.py
           PYTHONPATH=research python3 -m unittest discover \
             -s research -p 'test_mexc_strategy_universe.py' -v
+          PYTHONPATH=research python3 -m unittest discover \
+            -s research -p 'test_mexc_oos_harness.py' -v
+          python3 research/mexc_oos_harness.py --status-only
 
       - name: Validate workflow YAML syntax
         run: |
