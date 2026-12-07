@@ -60,7 +60,7 @@ Classify failures before retrying: access/transport, rate limit, endpoint/schema
 
 Run three connected feedback loops. Keep them lightweight and evidence-led.
 
-**1. Research loop:** discover a candidate → verify MEXC universe and source feasibility → preregister → run the smallest defensible backtest → independently audit → record the conclusion → select the next candidate.
+**1. Research loop:** discover a candidate → verify MEXC universe and source feasibility → freeze the hypothesis/evidence plan in proportion to the claim → run the smallest defensible historical test → apply independent validation where useful → audit → record the conclusion → select the next candidate.
 
 **2. Bottleneck loop:** detect a recurring blocker across tasks or runs → classify its root cause → identify the smallest reversible intervention → test the actual postcondition → keep, revise or revert the intervention. Do not mistake activity or infrastructure repair for research output. Continue independent research when one candidate is blocked.
 
