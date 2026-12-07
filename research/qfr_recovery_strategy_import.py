@@ -21,7 +21,7 @@ def safe_members(z):
     if len(infos)!=EXPECTED_MEMBERS or len(names)!=len(set(names)): raise ValueError("archive member count/uniqueness mismatch")
     for n in names:
         p=pathlib.PurePosixPath(n)
-        if p.is_absolute() or ".." in p.parts or "\\\\" in n or not p.parts: raise ValueError(f"unsafe archive member: {n}")
+        if p.is_absolute() or ".." in p.parts or "\\" in n or not p.parts: raise ValueError(f"unsafe archive member: {n}")
     required=set(COMPACT_HASHES)|{"catalogue_snapshot.jsonl.gz","raw/contract_detail.json"}
     if not required.issubset(names): raise ValueError(f"missing required archive members: {required-set(names)}")
     return set(names)
@@ -88,10 +88,10 @@ def build(archive_path, repo_root):
             panel.append(row); returns.append(ret)
         fields=list(panel[0])
         with (panel_dir/"panel.csv").open("w",newline="",encoding="utf-8") as f:
-            w=csv.DictWriter(f,fieldnames=fields,lineterminator="\\n"); w.writeheader(); w.writerows(panel)
+            w=csv.DictWriter(f,fieldnames=fields,lineterminator="\n"); w.writeheader(); w.writerows(panel)
         (panel_dir/"panel.json").write_text(json.dumps({"schema_version":1,"source_recovery_run":RECOVERY_RUN,
             "artifact_sha256":ARTIFACT_SHA256,"selection_rule":"USDT perpetual; validated continuous daily candles >=730 rows; zero internal gaps; reconciled funding >=365 elapsed days; lexical symbol order; all 256 eligible contracts; no performance-based selection",
-            "source_acceptance":"NOT_ESTABLISHED","historical_universe_acceptance":"NOT_ESTABLISHED","contracts":panel},sort_keys=True,indent=2)+"\\n")
+            "source_acceptance":"NOT_ESTABLISHED","historical_universe_acceptance":"NOT_ESTABLISHED","contracts":panel},sort_keys=True,indent=2)+"\n")
         summary={"contracts":len(panel),"window_start_utc":panel[0]["hodl_start_utc"],"window_end_utc":panel[0]["hodl_end_utc"],
                  "intervals":50,"equal_weight_mean_price_return":mean(returns),"median_price_return":median(returns),
                  "positive_contract_fraction":sum(x>0 for x in returns)/len(returns),
@@ -99,9 +99,9 @@ def build(archive_path, repo_root):
                  "best_return":max(returns),"worst_symbol":min(panel,key=lambda x:x["hodl_50d_price_return"])["symbol"],
                  "worst_return":min(returns),"funding_included":False,"fees_slippage_leverage_excluded":True,
                  "interpretation":"Descriptive equal-weight 50-day price-only HODL comparison across the selected data-eligible current-catalogue cohort; not a strategy backtest or investable return."}
-        (panel_dir/"hodl_summary.json").write_text(json.dumps(summary,sort_keys=True,indent=2)+"\\n")
+        (panel_dir/"hodl_summary.json").write_text(json.dumps(summary,sort_keys=True,indent=2)+"\n")
         with (panel_dir/"all_symbol_hodl_50d.csv").open("w",newline="",encoding="utf-8") as f:
-            w=csv.DictWriter(f,fieldnames=["symbol","start_utc","end_utc","price_return","funding_included"],lineterminator="\\n");w.writeheader()
+            w=csv.DictWriter(f,fieldnames=["symbol","start_utc","end_utc","price_return","funding_included"],lineterminator="\n");w.writeheader()
             for x in panel:w.writerow({"symbol":x["symbol"],"start_utc":x["hodl_start_utc"],"end_utc":x["hodl_end_utc"],"price_return":format(x["hodl_50d_price_return"],".12g"),"funding_included":"false"})
         md=["# MEXC 256-contract USDT perpetual panel — 50-day HODL comparison","",
             f"- Contracts: {summary['contracts']}","- Window: "+summary["window_start_utc"]+" to "+summary["window_end_utc"]+" (50 daily intervals)",
@@ -112,7 +112,7 @@ def build(archive_path, repo_root):
             f"- Worst: {summary['worst_symbol']} ({summary['worst_return']:.4%})","",
             "Price-only comparison: funding, fees, slippage, leverage and execution are excluded. This is not a strategy backtest.",
             "Selection uses current catalogue and observed historical coverage; survivorship and historical-universe acceptance remain unresolved. Source acceptance and historical-universe acceptance are NOT_ESTABLISHED.",""]
-        (panel_dir/"HODL-50D.md").write_text("\\n".join(md))
+        (panel_dir/"HODL-50D.md").write_text("\n".join(md))
         return {"recovery_dir":str(rec_dir),"panel_dir":str(panel_dir),"summary":summary}
 def main():
     p=argparse.ArgumentParser();p.add_argument("--archive",required=True);p.add_argument("--repo-root",default=".");a=p.parse_args()
