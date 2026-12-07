@@ -1,0 +1,87 @@
+name: MEXC historical perpetual data acquisition
+
+on:
+  workflow_dispatch:
+    inputs:
+      start_utc:
+        description: Inclusive UTC midnight for daily candle acquisition
+        required: true
+        default: '2021-01-01T00:00:00Z'
+        type: string
+      end_utc:
+        description: Exclusive UTC midnight; leave blank to stop before the current UTC day
+        required: false
+        default: ''
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: qfr-mexc-data-collection
+  cancel-in-progress: false
+
+jobs:
+  historical-acquisition:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the exact triggering commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: true
+
+      - name: Run deterministic acquisition tests
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s research -p 'test_mexc_point_in_time_acquisition.py' -v
+
+      - name: Acquire paginated candles and all funding history
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          START_UTC: ${{ inputs.start_utc }}
+          END_UTC: ${{ inputs.end_utc }}
+        run: |
+          set -euo pipefail
+          ARGS=(historical --start-utc "$START_UTC" --output-dir artifacts/mexc-historical-acquisition)
+          if [[ -n "$END_UTC" ]]; then
+            ARGS+=(--end-utc "$END_UTC")
+          fi
+          python3 research/mexc_point_in_time_acquisition.py "${ARGS[@]}"
+
+      - name: Upload compressed series, provenance and coverage
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mexc-historical-acquisition-${{ github.run_id }}
+          path: artifacts/mexc-historical-acquisition/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Persist the compact manifest, coverage and request provenance on main
+        if: always()
+        env:
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          ROOT="artifacts/mexc-historical-acquisition"
+          test -s "$ROOT/manifest.json"
+          DEST="data/mexc/acquisition_manifests/$RUN_ID"
+          mkdir -p "$DEST"
+          cp "$ROOT/manifest.json" "$DEST/manifest.json"
+          for NAME in coverage.csv coverage.json source_requests.jsonl; do
+            if [[ -s "$ROOT/$NAME" ]]; then
+              cp "$ROOT/$NAME" "$DEST/$NAME"
+            fi
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$DEST"
+          git commit -m "data: persist MEXC acquisition manifest $RUN_ID"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
