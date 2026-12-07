@@ -45,4 +45,14 @@ class RecoveryImportTests(unittest.TestCase):
         self.assertEqual(obj["source_acceptance"],"NOT_ESTABLISHED")
         self.assertEqual(obj["historical_universe_acceptance"],"NOT_ESTABLISHED")
 
+    def test_13_regeneration_is_byte_identical(self):
+        with tempfile.TemporaryDirectory() as second:
+            again=build(ARCHIVE, second)
+            other=pathlib.Path(again["panel_dir"])
+            for name in ["panel.csv","panel.json","hodl_summary.json","all_symbol_hodl_50d.csv","HODL-50D.md"]:
+                self.assertEqual((self.panel/name).read_bytes(),(other/name).read_bytes(),name)
+            for name in ["manifest.json","coverage.csv","coverage.json","source_requests.jsonl","catalogue_snapshot_manifest.json"]:
+                self.assertEqual((pathlib.Path(self.result["recovery_dir"])/name).read_bytes(),
+                                 (pathlib.Path(again["recovery_dir"])/name).read_bytes(),name)
+
 if __name__=="__main__": unittest.main(verbosity=2)
