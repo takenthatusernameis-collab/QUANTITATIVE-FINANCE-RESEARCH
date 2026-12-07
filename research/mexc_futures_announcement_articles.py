@@ -38,12 +38,12 @@ PERPETUAL_RE = re.compile(
 MONTH_DATE_RE = re.compile(
     r"\b(?P<month>Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)"
     r"\s+(?P<day>\d{1,2}),?\s+(?P<year>20\d{2})"
-    r"(?:,\s*(?P<hour>\d{1,2}):(?P<minute>\d{2}))?\s*(?:\(\s*UTC\s*\)|UTC)?",
+    r"(?:,\s*(?P<hour>\d{1,2}):(?P<minute>\d{2}))?\s*(?:\(\s*UTC\s*\)|UTC)",
     re.IGNORECASE,
 )
 ISO_DATE_RE = re.compile(
     r"\b(?P<year>20\d{2})-(?P<month>\d{2})-(?P<day>\d{2})"
-    r"(?:[ T](?P<hour>\d{2}):(?P<minute>\d{2})(?::\d{2})?(?:\s*(?:Z|UTC))?)?\b",
+    r"(?:[ T](?P<hour>\d{2}):(?P<minute>\d{2})(?::\d{2})?)?\s*(?:Z|UTC)\b",
     re.IGNORECASE,
 )
 PAIR_SUFFIXES = ("USDT", "USDC", "USD1", "BTC", "ETH", "USD")
