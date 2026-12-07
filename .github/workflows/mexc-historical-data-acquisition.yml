@@ -13,6 +13,8 @@ on:
         required: false
         default: ''
         type: string
+  issue_comment:
+    types: [created]
 
 permissions: {}
 
@@ -22,7 +24,16 @@ concurrency:
 
 jobs:
   historical-acquisition:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      ${{ github.ref == 'refs/heads/main' &&
+          (github.event_name == 'workflow_dispatch' ||
+           (github.event_name == 'issue_comment' &&
+            github.event.issue.number == 39 &&
+            github.event.issue.state == 'open' &&
+            github.event.issue.pull_request == null &&
+            github.event.issue.title == 'MEXC historical data acquisition dispatch' &&
+            github.event.comment.author_association == 'OWNER' &&
+            github.event.comment.body == '/mexc-historical-data-acquisition')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
     permissions:
@@ -43,8 +54,8 @@ jobs:
         env:
           GITHUB_SHA: ${{ github.sha }}
           GITHUB_RUN_ID: ${{ github.run_id }}
-          START_UTC: ${{ inputs.start_utc }}
-          END_UTC: ${{ inputs.end_utc }}
+          START_UTC: ${{ github.event_name == 'issue_comment' && '2021-01-01T00:00:00Z' || inputs.start_utc }}
+          END_UTC: ${{ github.event_name == 'issue_comment' && '2026-12-08T00:00:00Z' || inputs.end_utc }}
         run: |
           set -euo pipefail
           ARGS=(historical --start-utc "$START_UTC" --output-dir artifacts/mexc-historical-acquisition)
