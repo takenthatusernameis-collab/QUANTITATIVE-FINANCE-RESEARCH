@@ -600,6 +600,25 @@ def request_json_with_provenance(
     return payload, raw, enriched
 
 
+def funding_reconciliation_summary(coverage: list[dict[str, Any]]) -> dict[str, Any]:
+    """Summarize funding-page reconciliation independently of candle outcomes."""
+    failed_symbols: list[str] = []
+    reconciled_count = 0
+    for row in coverage:
+        source_complete = row.get("funding_source_status") in ("COMPLETED", "REUSED_VALIDATED")
+        file_present = bool(row.get("funding_file"))
+        pages_reconciled = row.get("funding_count_reconciliation") == "PASS"
+        if source_complete and file_present and pages_reconciled:
+            reconciled_count += 1
+        else:
+            failed_symbols.append(str(row.get("symbol", "UNKNOWN")))
+    return {
+        "funding_history_all_pages_reconciled": bool(coverage) and not failed_symbols,
+        "funding_symbols_with_all_pages_reconciled": reconciled_count,
+        "funding_reconciliation_failure_symbols": failed_symbols,
+    }
+
+
 def capture_validation_failure(
     output_dir: pathlib.Path,
     provenance_stream: Any,
@@ -1394,7 +1413,7 @@ def run_historical(args: argparse.Namespace) -> int:
         "perpetuals_with_funding_source_complete": sum(row.get("funding_source_status") in ("COMPLETED", "REUSED_VALIDATED") for row in coverage),
         "candle_rows_total": sum(int(row.get("candle_rows") or 0) for row in coverage),
         "funding_rows_total": sum(int(row.get("funding_rows") or 0) for row in coverage),
-        "funding_history_all_pages_reconciled": len(failed) == 0,
+        **funding_reconciliation_summary(coverage),
         "opening_time_known_count": sum(bool(row.get("opening_time_known")) for row in coverage),
         "historical_delisting_history": "NOT_ESTABLISHED_BY_CURRENT_REST_CATALOGUE",
         "historical_universe_acceptance": "NOT_ESTABLISHED",
