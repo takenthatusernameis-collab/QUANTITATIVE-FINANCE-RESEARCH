@@ -282,6 +282,9 @@ class MEXCClient:
                             delay = 3.0
                         time.sleep(delay)
                         continue
+                    message = f"{path}: HTTP {exc.code} persisted after bounded retries"
+                    self.failed_routes[route] = message
+                    raise RouteDisabledError(message) from exc
                 body = exc.read(1000).decode("utf-8", errors="replace") if exc.fp else ""
                 raise AcquisitionError(f"{path}: HTTP {exc.code}; {body[:500]!r}") from exc
             except (urllib.error.URLError, TimeoutError, OSError) as exc:
