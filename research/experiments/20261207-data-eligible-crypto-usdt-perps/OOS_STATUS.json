@@ -15,5 +15,9 @@
   "source_acceptance": "NOT_ESTABLISHED",
   "historical_universe_acceptance": "NOT_ESTABLISHED",
   "paper_simulation": "PROHIBITED",
-  "live_trading": "PROHIBITED"
+  "live_trading": "PROHIBITED",
+  "policy_status": "OPTIONAL_NOT_A_CURRENT_TASK",
+  "repository_policy_requirement": "NONE",
+  "raw_capture_workflow_required": false,
+  "explanation": "OOS validation is a research-development principle applied when it improves the intended claim; this future raw-only capture plan is not a mandated deterministic workflow. Continue with suitable existing historical data and other hypotheses. Revisit only if an agent independently justifies the cost and value of a genuinely independent holdout."
 }
