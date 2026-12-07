@@ -561,7 +561,58 @@ def write_gzip_csv(path: pathlib.Path, columns: list[str], rows: list[dict[str, 
         writer.writerows(rows)
 
 
-def acquisition_for_symbol(
+def request_json_with_provenance(
+    client: MEXCClient,
+    path: str,
+    params: dict[str, Any],
+    provenance_stream: Any,
+    context: dict[str, Any],
+) -> tuple[Any, bytes, dict[str, Any]]:
+    """Persist every attempt, including failed HTTP/network attempts, immediately."""
+    before = len(client.request_log)
+    try:
+        payload, raw, meta = client.get_json(path, params)
+    except Exception:
+        for attempt_meta in client.request_log[before:]:
+            provenance_stream.write(json.dumps({**attempt_meta, **context}, sort_keys=True) + "\n")
+        raise
+    enriched = {**meta, **context}
+    provenance_stream.write(json.dumps(enriched, sort_keys=True) + "\n")
+    return payload, raw, enriched
+
+
+def capture_validation_failure(
+    output_dir: pathlib.Path,
+    provenance_stream: Any,
+    raw: bytes,
+    context: dict[str, Any],
+    error: Exception,
+) -> dict[str, Any]:
+    """Retain a bounded raw sample plus hashes when a successful response fails validation."""
+    safe = symbol_filename(str(context["symbol"]))
+    identity = re.sub(r"[^A-Za-z0-9._-]+", "_", str(context.get("page") or context.get("window_start_epoch") or "response"))
+    relative = pathlib.Path("raw") / "validation_failures" / f"{safe}.{context['data_type']}.{identity}.bin"
+    stored = raw[:MAX_FAILURE_CAPTURE_BYTES]
+    target = output_dir / relative
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(stored)
+    record = {
+        "event": "validation_failure",
+        **context,
+        "error_class": type(error).__name__,
+        "error_excerpt": str(error)[:500],
+        "raw_response_bytes": len(raw),
+        "raw_response_sha256": sha256_hex(raw),
+        "capture_path": relative.as_posix(),
+        "capture_bytes": len(stored),
+        "capture_sha256": sha256_hex(stored),
+        "capture_truncated": len(stored) < len(raw),
+    }
+    provenance_stream.write(json.dumps(record, sort_keys=True) + "\n")
+    return record
+
+
+def acquire_candle_source(
     client: MEXCClient,
     instrument: dict[str, Any],
     start_epoch: int,
@@ -571,162 +622,312 @@ def acquisition_for_symbol(
 ) -> dict[str, Any]:
     symbol = instrument["symbol"]
     safe = symbol_filename(symbol)
-    if instrument["future_type"] != 1:
-        raise AcquisitionError(f"{symbol}: refusing to acquire a non-perpetual contract as a perpetual")
-
-    requested_start = start_epoch
     opening_ms = instrument.get("opening_time_ms")
     opening_known = isinstance(opening_ms, int) and opening_ms > 0
     partial_opening_day_excluded = False
+    effective_start = start_epoch
     if opening_known:
         opening_day = (opening_ms // 1000 // 86400) * 86400
         if opening_ms // 1000 != opening_day:
             partial_opening_day_excluded = True
             opening_day += 86400
-        requested_start = max(requested_start, opening_day)
-    effective_start = requested_start
+        effective_start = max(effective_start, opening_day)
 
     candle_by_time: dict[int, dict[str, Any]] = {}
     candle_requests = 0
-    cursor = effective_start
-    while cursor < end_epoch:
-        window_end = min(cursor + KLINE_CHUNK_DAYS * 86400, end_epoch)
-        encoded = urllib.parse.quote(symbol, safe="_")
-        payload, raw, meta = client.get_json(
-            f"/api/v1/contract/kline/{encoded}",
-            {"interval": "Day1", "start": cursor, "end": window_end - 1},
-        )
-        meta = {**meta, "data_type": "daily_kline", "symbol": symbol, "window_start_epoch": cursor, "window_end_exclusive_epoch": window_end, "response_sha256": sha256_hex(raw)}
-        provenance_stream.write(json.dumps(meta, sort_keys=True) + "\n")
-        rows = validate_kline_payload(payload, symbol, cursor, window_end)
-        if len(rows) >= KLINE_MAX_ROWS:
-            raise AcquisitionError(f"{symbol}: response reached the documented candle cap; reduce window size")
-        candle_requests += 1
-        for row in rows:
-            timestamp = row["time"]
-            prior = candle_by_time.get(timestamp)
-            if prior is not None and prior != row:
-                raise AcquisitionError(f"{symbol}: conflicting duplicate candle timestamp {timestamp}")
-            candle_by_time[timestamp] = row
-        cursor = window_end
-
-    candle_rows = [candle_by_time[key] for key in sorted(candle_by_time)]
     expected_days = max(0, (end_epoch - effective_start) // 86400)
-    missing_internal_days = 0
-    leading_days_before_first_bar = 0
-    trailing_days_after_last_bar = expected_days
-    if candle_rows:
-        first_time, last_time = candle_rows[0]["time"], candle_rows[-1]["time"]
-        leading_days_before_first_bar = max(0, (first_time - effective_start) // 86400)
-        trailing_days_after_last_bar = max(0, (end_epoch - (last_time + 86400)) // 86400)
-        expected_inside = (last_time - first_time) // 86400 + 1
-        missing_internal_days = max(0, expected_inside - len(candle_rows))
-    else:
-        first_time = last_time = None
-    if not candle_rows:
-        candle_status = "NO_ROWS_RETURNED"
-    elif missing_internal_days:
-        candle_status = "INTERNAL_GAPS_DETECTED"
-    elif opening_known and leading_days_before_first_bar:
-        candle_status = "LEADING_GAP_AFTER_KNOWN_OPENING"
-    elif opening_known:
-        candle_status = "CONTIGUOUS_FROM_KNOWN_START; TRAILING_STATUS_UNKNOWN"
-    else:
-        candle_status = "CONTIGUOUS_RETURNED_RANGE; REQUEST_BOUNDARIES_UNCLASSIFIED"
-    candle_path = output_dir / "candles" / f"{safe}.csv.gz"
-    write_gzip_csv(candle_path, KLINE_COLUMNS, candle_rows)
+    try:
+        cursor = effective_start
+        while cursor < end_epoch:
+            window_end = min(cursor + KLINE_CHUNK_DAYS * 86400, end_epoch)
+            encoded = urllib.parse.quote(symbol, safe="_")
+            context = {
+                "data_type": "daily_kline",
+                "symbol": symbol,
+                "window_start_epoch": cursor,
+                "window_end_exclusive_epoch": window_end,
+            }
+            payload, raw, _ = request_json_with_provenance(
+                client,
+                f"/api/v1/contract/kline/{encoded}",
+                {"interval": "Day1", "start": cursor, "end": window_end - 1},
+                provenance_stream,
+                context,
+            )
+            try:
+                rows = validate_kline_payload(payload, symbol, cursor, window_end)
+                if len(rows) >= KLINE_MAX_ROWS:
+                    raise AcquisitionError(f"{symbol}: response reached the documented candle cap; reduce window size")
+            except Exception as exc:
+                capture_validation_failure(output_dir, provenance_stream, raw, context, exc)
+                raise
+            candle_requests += 1
+            for row in rows:
+                timestamp = row["time"]
+                prior = candle_by_time.get(timestamp)
+                if prior is not None and prior != row:
+                    raise AcquisitionError(f"{symbol}: conflicting duplicate candle timestamp {timestamp}")
+                candle_by_time[timestamp] = row
+            cursor = window_end
 
-    funding_payload, funding_raw, funding_meta = client.get_json(
-        "/api/v1/contract/funding_rate/history",
-        {"symbol": symbol, "page_num": 1, "page_size": FUNDING_PAGE_SIZE},
-    )
-    funding_meta = {**funding_meta, "data_type": "funding_history", "symbol": symbol, "page": 1, "response_sha256": sha256_hex(funding_raw)}
-    provenance_stream.write(json.dumps(funding_meta, sort_keys=True) + "\n")
-    first_meta, first_rows = validate_funding_page(funding_payload, symbol, 1)
-    funding_requests = 1
-    all_funding_rows = list(first_rows)
-    expected_pages = first_meta["total_pages"]
-    if expected_pages == 0 and first_meta["total_count"] != 0:
-        raise AcquisitionError(f"{symbol}: total_pages=0 but total_count is non-zero")
-    if expected_pages == 0 and first_meta["total_count"] == 0:
-        pass
-    elif expected_pages < 1:
-        raise AcquisitionError(f"{symbol}: invalid funding total_pages={expected_pages}")
-    for page in range(2, expected_pages + 1):
-        payload, raw, meta = client.get_json(
-            "/api/v1/contract/funding_rate/history",
-            {"symbol": symbol, "page_num": page, "page_size": FUNDING_PAGE_SIZE},
-        )
-        meta = {**meta, "data_type": "funding_history", "symbol": symbol, "page": page, "response_sha256": sha256_hex(raw)}
-        provenance_stream.write(json.dumps(meta, sort_keys=True) + "\n")
-        page_meta, page_rows = validate_funding_page(payload, symbol, page)
-        if page_meta["total_count"] != first_meta["total_count"] or page_meta["total_pages"] != expected_pages:
-            raise AcquisitionError(f"{symbol}: funding pagination metadata changed during retrieval")
-        all_funding_rows.extend(page_rows)
-        funding_requests += 1
-    if len(all_funding_rows) != first_meta["total_count"]:
-        raise AcquisitionError(
-            f"{symbol}: funding row-count mismatch: collected {len(all_funding_rows)}, expected {first_meta['total_count']}"
-        )
-    funding_by_time: dict[int, dict[str, Any]] = {}
-    duplicate_funding = 0
-    for row in all_funding_rows:
-        ts = row["settle_time_ms"]
-        previous = funding_by_time.get(ts)
-        if previous is not None:
-            if previous["funding_rate"] != row["funding_rate"]:
-                raise AcquisitionError(f"{symbol}: conflicting duplicate funding timestamp {ts}")
-            duplicate_funding += 1
+        candle_rows = [candle_by_time[key] for key in sorted(candle_by_time)]
+        missing_internal_days = 0
+        leading_days_before_first_bar = 0
+        trailing_days_after_last_bar = expected_days
+        if candle_rows:
+            first_time, last_time = candle_rows[0]["time"], candle_rows[-1]["time"]
+            leading_days_before_first_bar = max(0, (first_time - effective_start) // 86400)
+            trailing_days_after_last_bar = max(0, (end_epoch - (last_time + 86400)) // 86400)
+            expected_inside = (last_time - first_time) // 86400 + 1
+            missing_internal_days = max(0, expected_inside - len(candle_rows))
         else:
-            funding_by_time[ts] = row
-    if duplicate_funding:
-        raise AcquisitionError(f"{symbol}: {duplicate_funding} duplicate funding settlement timestamps")
-    funding_rows = [funding_by_time[key] for key in sorted(funding_by_time)]
-    for row in funding_rows:
-        row["settle_time_utc"] = iso_utc(dt.datetime.fromtimestamp(row["settle_time_ms"] / 1000, tz=dt.timezone.utc))
-    funding_path = output_dir / "funding" / f"{safe}.csv.gz"
-    write_gzip_csv(funding_path, ["symbol", "settle_time_ms", "settle_time_utc", "funding_rate"], funding_rows)
+            first_time = last_time = None
+        if not candle_rows:
+            candle_status = "NO_ROWS_RETURNED"
+        elif missing_internal_days:
+            candle_status = "INTERNAL_GAPS_DETECTED"
+        elif opening_known and leading_days_before_first_bar:
+            candle_status = "LEADING_GAP_AFTER_KNOWN_OPENING"
+        elif opening_known:
+            candle_status = "CONTIGUOUS_FROM_KNOWN_START; TRAILING_STATUS_UNKNOWN"
+        else:
+            candle_status = "CONTIGUOUS_RETURNED_RANGE; REQUEST_BOUNDARIES_UNCLASSIFIED"
+        candle_path = output_dir / "candles" / f"{safe}.csv.gz"
+        write_gzip_csv(candle_path, KLINE_COLUMNS, candle_rows)
+        return {
+            "candle_source_status": "COMPLETED",
+            "candle_error_class": "",
+            "candle_error": "",
+            "effective_start_utc": iso_utc(dt.datetime.fromtimestamp(effective_start, tz=dt.timezone.utc)),
+            "opening_time_known": opening_known,
+            "partial_opening_day_excluded": partial_opening_day_excluded,
+            "candle_rows": len(candle_rows),
+            "candle_first_utc": iso_utc(dt.datetime.fromtimestamp(first_time, tz=dt.timezone.utc)) if first_time is not None else None,
+            "candle_last_utc": iso_utc(dt.datetime.fromtimestamp(last_time, tz=dt.timezone.utc)) if last_time is not None else None,
+            "candle_requested_days": expected_days,
+            "candle_missing_leading_days_before_first_bar": leading_days_before_first_bar,
+            "candle_missing_internal_days": missing_internal_days,
+            "candle_unobserved_trailing_days_after_last_bar": trailing_days_after_last_bar,
+            "candle_trailing_boundary_interpretation": "UNKNOWN; CURRENT STATE IS NOT A DELISTING TIMESTAMP",
+            "candle_coverage_status": candle_status,
+            "candle_requests": candle_requests,
+            "candle_file": str(candle_path.relative_to(output_dir)),
+            "candle_file_sha256": file_sha256(candle_path),
+            "fatal_access_restriction": False,
+        }
+    except FatalAccessError as exc:
+        return {
+            "candle_source_status": "FAILED_FATAL_ACCESS_RESTRICTION",
+            "candle_error_class": type(exc).__name__,
+            "candle_error": str(exc),
+            "effective_start_utc": iso_utc(dt.datetime.fromtimestamp(effective_start, tz=dt.timezone.utc)),
+            "opening_time_known": opening_known,
+            "partial_opening_day_excluded": partial_opening_day_excluded,
+            "candle_rows": 0, "candle_first_utc": None, "candle_last_utc": None,
+            "candle_requested_days": expected_days,
+            "candle_missing_leading_days_before_first_bar": 0,
+            "candle_missing_internal_days": 0,
+            "candle_unobserved_trailing_days_after_last_bar": expected_days,
+            "candle_trailing_boundary_interpretation": "UNKNOWN; CURRENT STATE IS NOT A DELISTING TIMESTAMP",
+            "candle_coverage_status": "FAILED_INCOMPLETE_REQUEST",
+            "candle_requests": candle_requests, "candle_file": "", "candle_file_sha256": "",
+            "fatal_access_restriction": True,
+        }
+    except Exception as exc:
+        return {
+            "candle_source_status": "FAILED",
+            "candle_error_class": type(exc).__name__,
+            "candle_error": str(exc)[:1000],
+            "effective_start_utc": iso_utc(dt.datetime.fromtimestamp(effective_start, tz=dt.timezone.utc)),
+            "opening_time_known": opening_known,
+            "partial_opening_day_excluded": partial_opening_day_excluded,
+            "candle_rows": 0, "candle_first_utc": None, "candle_last_utc": None,
+            "candle_requested_days": expected_days,
+            "candle_missing_leading_days_before_first_bar": 0,
+            "candle_missing_internal_days": 0,
+            "candle_unobserved_trailing_days_after_last_bar": expected_days,
+            "candle_trailing_boundary_interpretation": "UNKNOWN; CURRENT STATE IS NOT A DELISTING TIMESTAMP",
+            "candle_coverage_status": "FAILED_INCOMPLETE_REQUEST",
+            "candle_requests": candle_requests, "candle_file": "", "candle_file_sha256": "",
+            "fatal_access_restriction": False,
+        }
 
-    candle_hash = file_sha256(candle_path)
-    funding_hash = file_sha256(funding_path)
+
+def acquire_funding_source(
+    client: MEXCClient,
+    instrument: dict[str, Any],
+    output_dir: pathlib.Path,
+    provenance_stream: Any,
+) -> dict[str, Any]:
+    symbol = instrument["symbol"]
+    safe = symbol_filename(symbol)
+    funding_requests = 0
+    try:
+        context = {"data_type": "funding_history", "symbol": symbol, "page": 1}
+        funding_payload, funding_raw, _ = request_json_with_provenance(
+            client,
+            "/api/v1/contract/funding_rate/history",
+            {"symbol": symbol, "page_num": 1, "page_size": FUNDING_PAGE_SIZE},
+            provenance_stream,
+            context,
+        )
+        try:
+            first_meta, first_rows = validate_funding_page(funding_payload, symbol, 1)
+        except Exception as exc:
+            capture_validation_failure(output_dir, provenance_stream, funding_raw, context, exc)
+            raise
+        funding_requests = 1
+        all_funding_rows = list(first_rows)
+        expected_pages = first_meta["total_pages"]
+        if expected_pages == 0 and first_meta["total_count"] != 0:
+            raise AcquisitionError(f"{symbol}: total_pages=0 but total_count is non-zero")
+        if expected_pages > 0 and expected_pages < 1:
+            raise AcquisitionError(f"{symbol}: invalid funding total_pages={expected_pages}")
+        for page in range(2, expected_pages + 1):
+            context = {"data_type": "funding_history", "symbol": symbol, "page": page}
+            payload, raw, _ = request_json_with_provenance(
+                client,
+                "/api/v1/contract/funding_rate/history",
+                {"symbol": symbol, "page_num": page, "page_size": FUNDING_PAGE_SIZE},
+                provenance_stream,
+                context,
+            )
+            try:
+                page_meta, page_rows = validate_funding_page(payload, symbol, page)
+                if page_meta["total_count"] != first_meta["total_count"] or page_meta["total_pages"] != expected_pages:
+                    raise AcquisitionError(f"{symbol}: funding pagination metadata changed during retrieval")
+            except Exception as exc:
+                capture_validation_failure(output_dir, provenance_stream, raw, context, exc)
+                raise
+            all_funding_rows.extend(page_rows)
+            funding_requests += 1
+        if len(all_funding_rows) != first_meta["total_count"]:
+            raise AcquisitionError(
+                f"{symbol}: funding row-count mismatch: collected {len(all_funding_rows)}, expected {first_meta['total_count']}"
+            )
+        funding_by_time: dict[int, dict[str, Any]] = {}
+        duplicate_funding = 0
+        for row in all_funding_rows:
+            ts = row["settle_time_ms"]
+            previous = funding_by_time.get(ts)
+            if previous is not None:
+                if previous["funding_rate"] != row["funding_rate"]:
+                    raise AcquisitionError(f"{symbol}: conflicting duplicate funding timestamp {ts}")
+                duplicate_funding += 1
+            else:
+                funding_by_time[ts] = row
+        if duplicate_funding:
+            raise AcquisitionError(f"{symbol}: {duplicate_funding} duplicate funding settlement timestamps")
+        funding_rows = [funding_by_time[key] for key in sorted(funding_by_time)]
+        for row in funding_rows:
+            row["settle_time_utc"] = iso_utc(dt.datetime.fromtimestamp(row["settle_time_ms"] / 1000, tz=dt.timezone.utc))
+        funding_path = output_dir / "funding" / f"{safe}.csv.gz"
+        write_gzip_csv(funding_path, ["symbol", "settle_time_ms", "settle_time_utc", "funding_rate"], funding_rows)
+        return {
+            "funding_source_status": "COMPLETED",
+            "funding_error_class": "",
+            "funding_error": "",
+            "funding_rows": len(funding_rows),
+            "funding_total_count_reported": first_meta["total_count"],
+            "funding_total_pages_reported": expected_pages,
+            "funding_first_settle_utc": funding_rows[0]["settle_time_utc"] if funding_rows else None,
+            "funding_last_settle_utc": funding_rows[-1]["settle_time_utc"] if funding_rows else None,
+            "funding_requests": funding_requests,
+            "funding_duplicate_rows": duplicate_funding,
+            "funding_count_reconciliation": "PASS",
+            "funding_file": str(funding_path.relative_to(output_dir)),
+            "funding_file_sha256": file_sha256(funding_path),
+            "funding_availability_time": "NOT_PROVIDED_BY_ENDPOINT",
+            "fatal_access_restriction": False,
+        }
+    except FatalAccessError as exc:
+        return {
+            "funding_source_status": "FAILED_FATAL_ACCESS_RESTRICTION",
+            "funding_error_class": type(exc).__name__,
+            "funding_error": str(exc),
+            "funding_rows": 0, "funding_total_count_reported": None, "funding_total_pages_reported": None,
+            "funding_first_settle_utc": None, "funding_last_settle_utc": None,
+            "funding_requests": funding_requests, "funding_duplicate_rows": 0,
+            "funding_count_reconciliation": "NOT_ESTABLISHED",
+            "funding_file": "", "funding_file_sha256": "",
+            "funding_availability_time": "NOT_PROVIDED_BY_ENDPOINT",
+            "fatal_access_restriction": True,
+        }
+    except Exception as exc:
+        return {
+            "funding_source_status": "FAILED",
+            "funding_error_class": type(exc).__name__,
+            "funding_error": str(exc)[:1000],
+            "funding_rows": 0, "funding_total_count_reported": None, "funding_total_pages_reported": None,
+            "funding_first_settle_utc": None, "funding_last_settle_utc": None,
+            "funding_requests": funding_requests, "funding_duplicate_rows": 0,
+            "funding_count_reconciliation": "NOT_ESTABLISHED",
+            "funding_file": "", "funding_file_sha256": "",
+            "funding_availability_time": "NOT_PROVIDED_BY_ENDPOINT",
+            "fatal_access_restriction": False,
+        }
+
+
+def acquisition_for_symbol(
+    client: MEXCClient,
+    instrument: dict[str, Any],
+    start_epoch: int,
+    end_epoch: int,
+    output_dir: pathlib.Path,
+    provenance_stream: Any,
+    prior_candle: dict[str, Any] | None = None,
+    prior_funding: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    symbol = instrument["symbol"]
+    if instrument["future_type"] != 1:
+        raise AcquisitionError(f"{symbol}: refusing to acquire a non-perpetual contract as a perpetual")
+
+    candle = prior_candle if prior_candle is not None else acquire_candle_source(
+        client, instrument, start_epoch, end_epoch, output_dir, provenance_stream
+    )
+    fatal_access = bool(candle.get("fatal_access_restriction"))
+    if fatal_access:
+        funding = {
+            "funding_source_status": "NOT_ATTEMPTED_FATAL_ACCESS_RESTRICTION",
+            "funding_error_class": "",
+            "funding_error": "",
+            "funding_rows": 0, "funding_total_count_reported": None, "funding_total_pages_reported": None,
+            "funding_first_settle_utc": None, "funding_last_settle_utc": None,
+            "funding_requests": 0, "funding_duplicate_rows": 0,
+            "funding_count_reconciliation": "NOT_ESTABLISHED",
+            "funding_file": "", "funding_file_sha256": "",
+            "funding_availability_time": "NOT_PROVIDED_BY_ENDPOINT",
+            "fatal_access_restriction": True,
+        }
+    else:
+        funding = prior_funding if prior_funding is not None else acquire_funding_source(
+            client, instrument, output_dir, provenance_stream
+        )
+        fatal_access = bool(funding.get("fatal_access_restriction"))
+
+    candle_ok = candle.get("candle_source_status") in ("COMPLETED", "REUSED_VALIDATED")
+    funding_ok = funding.get("funding_source_status") in ("COMPLETED", "REUSED_VALIDATED")
+    if candle_ok and funding_ok:
+        instrument_status = "COMPLETED"
+    elif fatal_access:
+        instrument_status = "FAILED_FATAL_ACCESS_RESTRICTION"
+    else:
+        instrument_status = "PARTIAL_SOURCE_FAILURE"
+
     return {
         "symbol": symbol,
         "future_type": instrument["future_type"],
         "state_at_catalogue_snapshot": instrument["state"],
         "state_label_at_catalogue_snapshot": instrument["state_label"],
         "opening_time_utc": instrument["opening_time_utc"],
-        "opening_time_known": opening_known,
-        "partial_opening_day_excluded": partial_opening_day_excluded,
         "requested_start_utc": iso_utc(dt.datetime.fromtimestamp(start_epoch, tz=dt.timezone.utc)),
-        "effective_start_utc": iso_utc(dt.datetime.fromtimestamp(effective_start, tz=dt.timezone.utc)),
         "end_exclusive_utc": iso_utc(dt.datetime.fromtimestamp(end_epoch, tz=dt.timezone.utc)),
-        "candle_rows": len(candle_rows),
-        "candle_first_utc": iso_utc(dt.datetime.fromtimestamp(first_time, tz=dt.timezone.utc)) if first_time is not None else None,
-        "candle_last_utc": iso_utc(dt.datetime.fromtimestamp(last_time, tz=dt.timezone.utc)) if last_time is not None else None,
-        "candle_requested_days": expected_days,
-        "candle_missing_leading_days_before_first_bar": leading_days_before_first_bar,
-        "candle_missing_internal_days": missing_internal_days,
-        "candle_unobserved_trailing_days_after_last_bar": trailing_days_after_last_bar,
-        "candle_trailing_boundary_interpretation": "UNKNOWN; CURRENT STATE IS NOT A DELISTING TIMESTAMP",
-        "candle_coverage_status": candle_status,
-        "candle_requests": candle_requests,
-        "candle_file": str(candle_path.relative_to(output_dir)),
-        "candle_file_sha256": candle_hash,
-        "funding_rows": len(funding_rows),
-        "funding_total_count_reported": first_meta["total_count"],
-        "funding_total_pages_reported": expected_pages,
-        "funding_first_settle_utc": funding_rows[0]["settle_time_utc"] if funding_rows else None,
-        "funding_last_settle_utc": funding_rows[-1]["settle_time_utc"] if funding_rows else None,
-        "funding_requests": funding_requests,
-        "funding_duplicate_rows": duplicate_funding,
-        "funding_count_reconciliation": "PASS",
-        "funding_file": str(funding_path.relative_to(output_dir)),
-        "funding_file_sha256": funding_hash,
-        "funding_availability_time": "NOT_PROVIDED_BY_ENDPOINT",
+        **candle,
+        **funding,
+        "instrument_execution_status": instrument_status,
+        "fatal_access_restriction": fatal_access,
         "historical_eligibility": "OPENING_TIME_AND_CURRENT_STATUS_ONLY; DELISTING_HISTORY_UNRESOLVED",
-        "instrument_execution_status": "COMPLETED",
     }
-
 
 def run_snapshot(args: argparse.Namespace) -> int:
     output_dir = pathlib.Path(args.output_dir)
