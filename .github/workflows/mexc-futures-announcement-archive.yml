@@ -1,0 +1,89 @@
+name: MEXC Futures announcement archive
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'research/mexc_futures_announcement_index.py'
+      - 'research/test_mexc_futures_announcement_index.py'
+      - '.github/workflows/mexc-futures-announcement-archive.yml'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: qfr-mexc-data-collection
+  cancel-in-progress: false
+
+jobs:
+  announcement-index:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the exact triggering commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: true
+
+      - name: Run deterministic archive tests
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s research -p 'test_mexc_futures_announcement_index.py' -v
+
+      - name: Retrieve all reported pages from the public MEXC announcement index
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          python3 research/mexc_futures_announcement_index.py --language en-US --page-size 100 --output-dir artifacts/mexc-announcement-archive
+
+      - name: Upload raw API pages and normalized index evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mexc-futures-announcement-archive-${{ github.run_id }}
+          path: artifacts/mexc-announcement-archive/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Persist the complete announcement index and futures candidate set on main
+        if: success()
+        env:
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          ROOT="artifacts/mexc-announcement-archive"
+          test -s "$ROOT/manifest.json"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path('artifacts/mexc-announcement-archive/manifest.json').read_text(encoding='utf-8'))
+          assert manifest.get('complete_reported_pagination') is True
+          assert manifest.get('execution_status') == 'COMPLETED'
+          assert manifest.get('event_history_acceptance') == 'NOT_ESTABLISHED'
+          print('Reported pages:', manifest.get('pages_retrieved'))
+          print('Unique announcements:', manifest.get('records_unique_by_url'))
+          print('Futures title candidates:', manifest.get('futures_related_title_candidates'))
+          PY
+          SNAPSHOT_ID="$(python3 -c "import json; print(json.load(open('$ROOT/manifest.json', encoding='utf-8'))['retrieved_at_utc'].replace(':','').replace('-',''))")"
+          DEST="data/mexc/announcement_indexes/$SNAPSHOT_ID"
+          mkdir -p "$DEST"
+          cp "$ROOT/manifest.json" "$DEST/manifest.json"
+          cp "$ROOT/announcement_index.jsonl.gz" "$DEST/announcement_index.jsonl.gz"
+          cp "$ROOT/futures_announcement_candidates.jsonl.gz" "$DEST/futures_announcement_candidates.jsonl.gz"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$DEST"
+          if git diff --cached --quiet; then
+            echo "No new announcement archive files to commit."
+            exit 0
+          fi
+          git commit -m "data: archive MEXC Futures announcements $SNAPSHOT_ID"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
