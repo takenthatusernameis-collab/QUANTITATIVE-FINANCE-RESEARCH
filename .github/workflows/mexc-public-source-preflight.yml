@@ -67,4 +67,4 @@ jobs:
           name: mexc-public-source-preflight-${{ github.run_id }}
           path: artifacts/mexc-public-source-preflight/
           if-no-files-found: warn
-          retention-days: 7
+          retention-days: 30
