@@ -1007,8 +1007,9 @@ def load_resume_state(
     if not snapshot_manifest_path.is_file():
         raise AcquisitionError("prior artifact is missing catalogue_snapshot_manifest.json")
     snapshot_manifest = json.loads(snapshot_manifest_path.read_text(encoding="utf-8"))
-    if snapshot_manifest.get("source_commit_sha") != expected_source_commit:
-        raise AcquisitionError("prior catalogue snapshot was not produced by the expected source commit")
+    expected_snapshot_source_commit = manifest.get("catalogue_snapshot_source_commit_sha") or expected_source_commit
+    if snapshot_manifest.get("source_commit_sha") != expected_snapshot_source_commit:
+        raise AcquisitionError("prior catalogue snapshot source commit does not match the manifest's pinned catalogue lineage")
     snapshot_file = _verify_manifest_file(prior_dir, snapshot_manifest.get("snapshot_file"), "catalogue snapshot")
 
     snapshot_header: dict[str, Any] | None = None
@@ -1136,6 +1137,10 @@ def reuse_prior_source(
                 "candle_coverage_status", "candle_requests",
             )
             result = {key: prior_row.get(key) for key in keys}
+            for boolean_key in ("opening_time_known", "partial_opening_day_excluded"):
+                value = result.get(boolean_key)
+                if isinstance(value, str):
+                    result[boolean_key] = value.strip().lower() == "true"
             result.update({
                 "candle_source_status": "REUSED_VALIDATED",
                 "candle_error_class": "",
@@ -1396,6 +1401,9 @@ def run_historical(args: argparse.Namespace) -> int:
             "A completed source retrieval can still contain explicitly reported missing candle dates; this is not proof of complete historical market coverage.",
         ],
         "catalogue_snapshot_id": snapshot["snapshot_id"],
+        "catalogue_snapshot_source_commit_sha": json.loads(
+            (output_dir / "catalogue_snapshot_manifest.json").read_text(encoding="utf-8")
+        ).get("source_commit_sha"),
         "requests_logged": len(client.request_log),
         "source_requests_file": {
             "path": "source_requests.jsonl",
