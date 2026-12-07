@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "experiment_id": "MEXC-50D-TREND-VS-PERPETUAL-HODL-OOS-20261207",
+  "status": "OOS_PENDING",
+  "strategy_evaluation": "NOT_RUN",
+  "raw_oos_capture": "NOT_STARTED",
+  "reason": "The complete 2025-01-27 through 2026-12-07 strategy sample was already inspected and published. No untouched final holdout exists in the committed dataset.",
+  "next_permitted_step": "Implement and validate raw-only MEXC capture under OOS_PREREGISTRATION.json. Do not compute signals or portfolio performance during accumulation.",
+  "sealed_holdout": {
+    "start_utc": "2027-01-28T00:00:00Z",
+    "terminal_proxy_day_utc": "2027-07-27T00:00:00Z",
+    "intervals": 180,
+    "expected_symbols": 256
+  },
+  "source_acceptance": "NOT_ESTABLISHED",
+  "historical_universe_acceptance": "NOT_ESTABLISHED",
+  "paper_simulation": "PROHIBITED",
+  "live_trading": "PROHIBITED"
+}
