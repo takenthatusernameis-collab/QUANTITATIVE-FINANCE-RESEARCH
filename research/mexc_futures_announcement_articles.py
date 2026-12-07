@@ -384,12 +384,32 @@ def parse_article_html(
         # adjacent to an explicit Futures listing/delisting phrase.
         body_pair = re.search(
             r"\b([A-Z0-9\u3400-\u9fff]{2,40}(?:USDT|USDC|USD1))\b",
-            title + " " + article_text,
+            title + " " + main_article_text,
             re.IGNORECASE,
         )
         if body_pair and event_type:
             pairs = [{**normalize_pair(body_pair.group(1)), "pair_extraction_source": "EXPLICIT_PAIR_TEXT"}]
             pair_source = "EXPLICIT_ARTICLE_TEXT"
+    if not pairs and event_type == "LISTING":
+        # Some official pages spell out the base ticker and margin currency
+        # separately (e.g. "FLOAT USDT-M Futures"). Preserve that notation and
+        # derive only a reconciliation candidate, never an observed contract.
+        margin_match = re.search(
+            r"\b([A-Z0-9\u3400-\u9fff]{1,40})\s+(USDT|USDC|USD1)\s*[-–]\s*M\s+Futures?\b",
+            title + " " + main_article_text,
+            re.IGNORECASE,
+        )
+        if margin_match:
+            base = margin_match.group(1)
+            quote = margin_match.group(2).upper()
+            pairs = [{
+                "pair_as_published": f"{base} {quote}-M",
+                "base_asset": base,
+                "quote_asset": quote,
+                "candidate_mexc_symbol": f"{base}_{quote}",
+                "pair_extraction_source": "BASE_TICKER_AND_EXPLICIT_MARGIN_LABEL",
+            }]
+            pair_source = "EXPLICIT_ARTICLE_TEXT_MARGIN_LABEL"
 
     reasons: list[str] = []
     if not has_futures_tag:
