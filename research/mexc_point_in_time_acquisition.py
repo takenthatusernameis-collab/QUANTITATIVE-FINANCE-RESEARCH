@@ -650,14 +650,53 @@ def run_historical(args: argparse.Namespace) -> int:
 
     client = MEXCClient()
     snapshot, instruments = save_snapshot(client, output_dir, os.getenv("GITHUB_SHA"))
+    catalogue_manifest_path = output_dir / "manifest.json"
+    catalogue_manifest_copy = output_dir / "catalogue_snapshot_manifest.json"
+    catalogue_manifest_copy.write_text(catalogue_manifest_path.read_text(encoding="utf-8"), encoding="utf-8")
     perpetuals = [item for item in instruments if item["future_type"] == 1]
-    unclassified = [item["symbol"] for item in instruments if item["future_type"] not in FUTURE_TYPE_LABELS]
-    if unclassified:
-        raise AcquisitionError(
-            f"cannot claim a complete perpetual universe: futureType is missing/invalid for {len(unclassified)} catalogue rows"
-        )
-    if not perpetuals:
-        raise AcquisitionError("catalogue contains no records classified as perpetual contracts")
+    unclassified_items = [item for item in instruments if item["future_type"] not in FUTURE_TYPE_LABELS]
+    if unclassified_items or not perpetuals:
+        rows = []
+        for item in instruments:
+            rows.append({
+                "symbol": item["symbol"],
+                "future_type": item["future_type"],
+                "state_at_catalogue_snapshot": item["state"],
+                "state_label_at_catalogue_snapshot": item["state_label"],
+                "opening_time_utc": item["opening_time_utc"],
+                "instrument_execution_status": "NOT_ATTEMPTED_UNCLASSIFIED_CATALOGUE",
+                "error": "Perpetual eligibility cannot be determined without valid futureType classification for every catalogue row.",
+            })
+        coverage_path = output_dir / "coverage.csv"
+        fields = sorted({key for row in rows for key in row})
+        with coverage_path.open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore")
+            writer.writeheader()
+            writer.writerows(rows)
+        write_json(output_dir / "coverage.json", rows)
+        manifest = {
+            "schema_version": 1,
+            "task": "MEXC historical perpetual candles and funding acquisition",
+            "run_id": os.getenv("GITHUB_RUN_ID"),
+            "source_commit_sha": os.getenv("GITHUB_SHA"),
+            "retrieved_at_utc": iso_utc(utc_now()),
+            "base_url": BASE_URL,
+            "execution_status": "FAILED_CATALOGUE_CLASSIFICATION",
+            "source_acceptance": "NOT_ESTABLISHED",
+            "historical_universe_acceptance": "NOT_ESTABLISHED",
+            "perpetual_catalogue_count": len(perpetuals),
+            "unclassified_catalogue_symbols": [item["symbol"] for item in unclassified_items],
+            "catalogue_summary": snapshot["summary"],
+            "coverage_file": {"path": "coverage.csv", "sha256": file_sha256(coverage_path)},
+            "limitations": [
+                "No historical market-data request was attempted because catalogue futureType classification was incomplete.",
+                "The full catalogue snapshot and all unclassified rows were retained; no symbols were silently dropped.",
+                "Historical eligibility before the first retained catalogue snapshot remains unknown.",
+            ],
+        }
+        write_json(output_dir / "manifest.json", manifest)
+        print(json.dumps(manifest, indent=2, sort_keys=True))
+        return 1
     safe_names = [symbol_filename(item["symbol"]) for item in perpetuals]
     if len(safe_names) != len(set(safe_names)):
         raise AcquisitionError("symbol-to-filename normalization produced collisions")
