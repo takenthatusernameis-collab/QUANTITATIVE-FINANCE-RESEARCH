@@ -771,6 +771,14 @@ def current_status() -> dict[str, Any]:
                 "attempt": attempt,
                 "paper_simulation": "PROHIBITED",
             }
+        saved = json.loads((EXPERIMENT / "OOS_STATUS.json").read_text(encoding="utf-8")) if (EXPERIMENT / "OOS_STATUS.json").is_file() else {}
+        if saved.get("status") != "OOS_COMPLETED_ONCE":
+            return {
+                "status": "OOS_ATTEMPT_COMPLETED_STATUS_REPAIR_REQUIRED",
+                "attempt": attempt,
+                "paper_simulation": "PROHIBITED",
+            }
+        return saved
     if (EXPERIMENT / "OOS_STATUS.json").is_file():
         return json.loads((EXPERIMENT / "OOS_STATUS.json").read_text(encoding="utf-8"))
     return {
