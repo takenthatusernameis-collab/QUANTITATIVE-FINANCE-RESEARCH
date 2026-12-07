@@ -28,7 +28,7 @@ class FeatureAndTargetTests(unittest.TestCase):
         ranges = study.normalized_daily_ranges(bars)
         self.assertEqual(ranges[0], None)
         self.assertAlmostEqual(ranges[1], 0.4)
-        self.assertAlmostEqual(ranges[2], 0.2 / 11)
+        self.assertAlmostEqual(ranges[2], 2.0 / 11)
 
     def test_compression_windows_are_disjoint_and_exact_length(self):
         ranges = [None] + [float(value) for value in range(1, 66)]
