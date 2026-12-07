@@ -12,7 +12,7 @@ No model/backtest or workflow dispatch is authorized for this candidate. Do not 
 
 ## Candidate pipeline
 
-[research/CANDIDATE-PIPELINE.md](../research/CANDIDATE-PIPELINE.md) remains the durable inventory, not an assignment. The next action is comparative discovery and evidence-backed replenishment: the remaining SPF idea is parked for workbook access; BIS LBS and CFTC CDS/OAS are closed; other Treasury candidates are parked for explicit reasons. Do not automatically promote a parked candidate or manufacture reserves. Create a new bounded task only after comparing distinct candidates and verifying an authorized source route.
+[research/CANDIDATE-PIPELINE.md](../research/CANDIDATE-PIPELINE.md) remains the durable inventory, not an assignment. Comparative discovery added `CAND-2026-12-07-CFTC-COT-EQUITY-POSITIONING-VIX-VOL-01` as RESERVE only. The next action is a literature/registry multiplicity review and official historical COT publication-time feasibility audit. CFTC documents Tuesday position dates and a normal Friday 3:30 p.m. ET release, but its historical release-date list only covers the latest 13 months; do not assume a constant Friday lag. See [discovery report](../reports/sessions/2026-12-07/2026-12-07T010400Z_session-cot-vix-comparative-discovery.md). SPF remains parked for workbook access; BIS LBS, CFTC CDS/OAS and Z.1 remain closed. Do not automatically promote this reserve or reopen closed identities.
 
 ## Recently closed — reference only
 
