@@ -293,10 +293,10 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add \\
-            research/experiments/20261208-downside-shock-forward-rv3/RESULTS.json \\
-            research/experiments/20261208-downside-shock-forward-rv3/RESULTS.md \\
-            research/experiments/20261208-downside-shock-forward-rv3/EVENT_RESULTS.csv \\
+          git add \
+            research/experiments/20261208-downside-shock-forward-rv3/RESULTS.json \
+            research/experiments/20261208-downside-shock-forward-rv3/RESULTS.md \
+            research/experiments/20261208-downside-shock-forward-rv3/EVENT_RESULTS.csv \
             research/experiments/20261208-downside-shock-forward-rv3/PER_SYMBOL_RESULTS.csv
           if git diff --cached --quiet; then
             echo "Downside-shock outputs are already persisted."
@@ -319,10 +319,10 @@ jobs:
           done
           test "$pushed" -eq 1
           git fetch origin main
-          for path in \\
-            research/experiments/20261208-downside-shock-forward-rv3/RESULTS.json \\
-            research/experiments/20261208-downside-shock-forward-rv3/RESULTS.md \\
-            research/experiments/20261208-downside-shock-forward-rv3/EVENT_RESULTS.csv \\
+          for path in \
+            research/experiments/20261208-downside-shock-forward-rv3/RESULTS.json \
+            research/experiments/20261208-downside-shock-forward-rv3/RESULTS.md \
+            research/experiments/20261208-downside-shock-forward-rv3/EVENT_RESULTS.csv \
             research/experiments/20261208-downside-shock-forward-rv3/PER_SYMBOL_RESULTS.csv; do
             git cat-file -e "origin/main:$path"
           done
