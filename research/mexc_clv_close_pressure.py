@@ -539,7 +539,13 @@ def run_study(data_dir: Path = DEFAULT_DATA, output_dir: Path = DEFAULT_OUTPUT) 
 def write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
     if not rows:
         raise ValueError(f"cannot write an empty CSV: {path.name}")
-    columns = list(rows[0])
+    columns: list[str] = []
+    seen: set[str] = set()
+    for row in rows:
+        for column in row:
+            if column not in seen:
+                seen.add(column)
+                columns.append(column)
     with path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=columns, extrasaction="raise")
         writer.writeheader()
