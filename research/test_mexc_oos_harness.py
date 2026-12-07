@@ -1,4 +1,5 @@
 import datetime as dt
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -248,6 +249,16 @@ class OOSCalculationTests(unittest.TestCase):
             h.claim_one_time_evaluation(marker, "a" * 64, "b" * 64)
             with self.assertRaises(FileExistsError):
                 h.claim_one_time_evaluation(marker, "a" * 64, "b" * 64)
+
+
+    def test_pre_registration_pins_exact_harness_source_and_tests(self):
+        prereg = json.loads(h.PREREG.read_text(encoding="utf-8"))
+        h.validate_preregistration(prereg)
+        observed = h.verify_frozen_harness(prereg)
+        self.assertEqual(observed["frozen_harness_source_git_blob_sha1"],
+                         prereg["frozen_harness_source_git_blob_sha1"])
+        self.assertEqual(observed["frozen_harness_test_git_blob_sha1"],
+                         prereg["frozen_harness_test_git_blob_sha1"])
 
     def test_current_research_state_is_pending_not_paper(self):
         status = h.current_status()
