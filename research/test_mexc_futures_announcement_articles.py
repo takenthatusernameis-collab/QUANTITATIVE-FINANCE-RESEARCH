@@ -88,6 +88,26 @@ class MEXCFuturesAnnouncementArticleTests(unittest.TestCase):
         self.assertEqual(parsed["review_status"], "PRIMARY_SOURCE_EVENT_PARSED")
         self.assertEqual(parsed["pairs"][0]["candidate_mexc_symbol"], "KOR_USDT")
 
+    def test_related_article_stock_futures_footer_does_not_exclude_crypto_perpetual(self):
+        article = b"""
+        <html><body>
+        <h1>MEXC to List FLOAT USDT-M Futures on Nov 9, 2026, 12:30 (UTC)</h1>
+        <a>#Futures</a>
+        <p>MEXC will list FLOAT USDT-M Futures on Nov 9, 2026, 12:30 (UTC).</p>
+        <h3>Related Articles</h3>
+        <h4>First in Market: MEXC to List WULF and DECK Stock Futures</h4>
+        <a>#Stocks</a><a>#Futures</a>
+        </body></html>
+        """
+        parsed = parse_article_html(article, self.candidate(
+            "MEXC to List FLOAT USDT-M Futures on Nov 9, 2026, 12:30 (UTC)"
+        ))
+        self.assertEqual(parsed["review_status"], "PRIMARY_SOURCE_EVENT_PARSED")
+        self.assertTrue(parsed["article_category_futures_tag"])
+        self.assertFalse(parsed["article_category_stocks_tag"])
+        self.assertFalse(parsed["stock_product_mentioned"])
+        self.assertEqual(parsed["pairs"][0]["candidate_mexc_symbol"], "FLOAT_USDT")
+
     def test_stock_futures_article_is_excluded_even_with_futures_tag(self):
         article = b"""
         <html><body><h1>First in Market: MEXC to List NTSK and DXCM Stock Futures</h1>
