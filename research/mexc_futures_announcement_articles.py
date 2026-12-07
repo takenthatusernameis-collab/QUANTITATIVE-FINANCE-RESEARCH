@@ -216,7 +216,7 @@ def normalize_pair(pair_text: str) -> dict[str, str | None]:
 
 
 def table_event_rows(parser: ArticleHTMLParser, event_type: str) -> tuple[list[dict[str, Any]], list[str]]:
-    parsed_rows: list[dict[str, Any]] = []
+    parsed_by_key: dict[tuple[str | None, str | None, str | None], dict[str, Any]] = {}
     warnings: list[str] = []
     for row_index, row in enumerate(parser.table_rows):
         headers = [re.sub(r"\s+", " ", cell).strip().lower() for cell in row]
@@ -227,8 +227,11 @@ def table_event_rows(parser: ArticleHTMLParser, event_type: str) -> tuple[list[d
         if row_index + 1 >= len(parser.table_rows):
             continue
         for data_row in parser.table_rows[row_index + 1:]:
-            if data_row is row or not data_row:
-                continue
+            data_headers = [re.sub(r"\s+", " ", cell).strip().lower() for cell in data_row]
+            # MEXC pages may render the same responsive table more than once.
+            # Stop at the next table header instead of consuming unrelated rows.
+            if any(any(x in cell for x in ("futures pair", "trading pair", "perpetual pair")) for cell in data_headers):
+                break
             if len(data_row) <= max(pair_cols):
                 continue
             pair_value = data_row[pair_cols[0]].strip()
@@ -240,15 +243,24 @@ def table_event_rows(parser: ArticleHTMLParser, event_type: str) -> tuple[list[d
             precision = None
             if time_cols and len(data_row) > time_cols[0]:
                 event_time, precision = parse_event_timestamp(data_row[time_cols[0]])
-            parsed_rows.append({
-                **normalize_pair(pair_value),
+            normalized = normalize_pair(pair_value)
+            parsed = {
+                **normalized,
                 "event_time_utc": event_time,
                 "event_time_precision": precision,
                 "event_time_source": "EXPLICIT_TABLE_COLUMN" if event_time else None,
-            })
-        if parsed_rows:
-            return parsed_rows, warnings
-    return parsed_rows, warnings
+            }
+            key = (
+                normalized.get("candidate_mexc_symbol"),
+                event_time,
+                normalized.get("pair_as_published"),
+            )
+            previous = parsed_by_key.get(key)
+            if previous is not None and previous != parsed:
+                warnings.append(f"CONFLICTING_DUPLICATE_TABLE_PAIR:{pair_value}")
+                continue
+            parsed_by_key[key] = parsed
+    return list(parsed_by_key.values()), warnings
 
 
 def pairs_from_delisting_title(title: str) -> list[dict[str, Any]]:
@@ -434,16 +446,23 @@ def parse_article_html(
     else:
         status = "PRIMARY_SOURCE_EVENT_PARSED"
 
-    pair_records = []
+    pair_records_by_key: dict[tuple[str | None, str | None, str | None], dict[str, Any]] = {}
     for pair in pairs:
-        pair_records.append({
+        pair_record = {
             **pair,
             "event_type": event_type,
             "event_time_utc": event_time,
             "event_time_precision": event_precision,
             "event_time_source": event_time_source,
             "event_status": status,
-        })
+        }
+        pair_key = (
+            pair_record.get("candidate_mexc_symbol"),
+            pair_record.get("event_time_utc"),
+            pair_record.get("pair_as_published"),
+        )
+        pair_records_by_key.setdefault(pair_key, pair_record)
+    pair_records = list(pair_records_by_key.values())
     return {
         "article_url": candidate["url"],
         "article_title_from_index": title,
