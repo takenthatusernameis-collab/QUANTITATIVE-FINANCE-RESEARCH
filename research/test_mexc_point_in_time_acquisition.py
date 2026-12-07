@@ -672,12 +672,13 @@ class MEXCPointInTimeAcquisitionTests(unittest.TestCase):
                 "source_requests_file": descriptor(requests_path),
             })
 
-            result = run_historical(Namespace(
-                output_dir=str(output), start_utc="1970-01-02T00:00:00Z",
-                end_utc="1970-01-03T00:00:00Z", resume_from=str(prior),
-                resume_run_id="123", resume_source_commit="source-sha",
-                resume_script_sha256="a" * 64, resume_artifact_sha256="b" * 64,
-            ))
+            with patch.dict("os.environ", {"GITHUB_SHA": "recovery-code-sha", "GITHUB_RUN_ID": "456"}):
+                result = run_historical(Namespace(
+                    output_dir=str(output), start_utc="1970-01-02T00:00:00Z",
+                    end_utc="1970-01-03T00:00:00Z", resume_from=str(prior),
+                    resume_run_id="123", resume_source_commit="source-sha",
+                    resume_script_sha256="a" * 64, resume_artifact_sha256="b" * 64,
+                ))
             with (output / "coverage.csv").open("r", encoding="utf-8", newline="") as stream:
                 recovered = next(csv.DictReader(stream))
             recovered_manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
@@ -689,9 +690,26 @@ class MEXCPointInTimeAcquisitionTests(unittest.TestCase):
             self.assertEqual(recovered["funding_resume_disposition"], "REUSED_VALIDATED")
             self.assertEqual(recovered_manifest["parent_run_id"], "123")
             self.assertEqual(recovered_manifest["parent_artifact_sha256"], "b" * 64)
+            self.assertEqual(recovered_manifest["source_commit_sha"], "recovery-code-sha")
+            self.assertEqual(recovered_manifest["catalogue_snapshot_source_commit_sha"], "source-sha")
+            self.assertEqual(recovered_manifest["opening_time_known_count"], 0)
             self.assertEqual(recovered_manifest["requests_logged"], 0)
             self.assertTrue((output / recovered["candle_file"]).is_file())
             self.assertTrue((output / recovered["funding_file"]).is_file())
+
+            _, second_generation_instruments, second_generation_coverage, second_parent = load_resume_state(
+                output,
+                "456",
+                "recovery-code-sha",
+                recovered_manifest["script_sha256"],
+                "c" * 64,
+                86400,
+                172800,
+            )
+            self.assertEqual(len(second_generation_instruments), 1)
+            self.assertEqual(len(second_generation_coverage), 1)
+            self.assertEqual(second_parent["source_commit_sha"], "recovery-code-sha")
+            self.assertEqual(second_parent["catalogue_snapshot_id"], "snapshot-1")
 
 
     def test_recovery_workflow_is_locked_to_exact_owner_issue_and_parent(self):
