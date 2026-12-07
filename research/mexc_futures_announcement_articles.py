@@ -463,11 +463,13 @@ class ArticleClient:
             time.sleep(wait)
         request_started = iso_utc(dt.datetime.now(dt.timezone.utc))
         self.last_request_started = time.monotonic()
-        path = urllib.parse.quote(parsed.path, safe="/%:@!        request = urllib.request.Request(
-            url,
+        path = urllib.parse.quote(parsed.path, safe="/%:@-._~")
+        query = urllib.parse.quote(parsed.query, safe="=&;%/:@+-._~")
+        request_url = urllib.parse.urlunparse((parsed.scheme, parsed.netloc, path, parsed.params, query, ""))
+        request = urllib.request.Request(
+            request_url,
             headers={
-'()*+,;=-._~")
-        query = urllib.parse.quote(parsed.query, safe="=&;%/:@!                "Accept": "text/html,application/xhtml+xml",
+                "Accept": "text/html,application/xhtml+xml",
                 "Accept-Encoding": "identity",
                 "User-Agent": ARTICLE_USER_AGENT,
             },
