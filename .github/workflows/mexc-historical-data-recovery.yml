@@ -186,13 +186,13 @@ jobs:
 
       - name: Recover only missing or invalid per-source history
         env:
-          GITHUB_SHA: ${{ github.sha }}
           GITHUB_RUN_ID: ${{ github.run_id }}
           PRIOR_SOURCE_COMMIT: 20e224a6b21e98ce4969c16555fcac1d33ab2359
           PRIOR_SCRIPT_SHA256: 52517dab6ff3a4cbfd5ed360bbdf629aa6fe0401b38c52e68d12c1337097a748
           PRIOR_ARTIFACT_SHA256: 43a936f03b584f1a3ae1fedd1fcf4552f43a8930d125fd11bbb354806de837ca
         run: |
           set -euo pipefail
+          export GITHUB_SHA="$(git rev-parse HEAD)"
           python3 research/mexc_point_in_time_acquisition.py historical \
             --start-utc "2021-01-01T00:00:00Z" \
             --end-utc "2026-12-08T00:00:00Z" \
