@@ -899,7 +899,30 @@ def main(argv: list[str] | None = None) -> int:
     try:
         return int(args.func(args))
     except AcquisitionError as exc:
-        print(json.dumps({"execution_status": "FAILED", "error_class": type(exc).__name__, "error": str(exc)}, sort_keys=True))
+        failure = {
+            "schema_version": 1,
+            "task": (
+                "MEXC point-in-time perpetual universe snapshot"
+                if args.command == "snapshot"
+                else "MEXC historical perpetual candles and funding acquisition"
+            ),
+            "retrieved_at_utc": iso_utc(utc_now()),
+            "source_commit_sha": os.getenv("GITHUB_SHA"),
+            "run_id": os.getenv("GITHUB_RUN_ID"),
+            "base_url": BASE_URL,
+            "execution_status": "FAILED_BEFORE_COMPLETION",
+            "source_acceptance": "NOT_ESTABLISHED",
+            "historical_universe_acceptance": "NOT_ESTABLISHED",
+            "error_class": type(exc).__name__,
+            "error": str(exc),
+        }
+        try:
+            output_dir = pathlib.Path(args.output_dir)
+            output_dir.mkdir(parents=True, exist_ok=True)
+            write_json(output_dir / "manifest.json", failure)
+        except OSError as write_error:
+            failure["failure_manifest_write_error"] = str(write_error)
+        print(json.dumps(failure, indent=2, sort_keys=True))
         return 1
 
 
