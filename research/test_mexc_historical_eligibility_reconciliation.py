@@ -148,7 +148,7 @@ class MEXCHistoricalEligibilityReconciliationTests(unittest.TestCase):
         reconciled, intervals, coverage = reconcile_events(events, observations)
         relisting = next(row for row in reconciled if row["event_type"] == "LISTING")
         self.assertTrue(relisting["is_relisting_after_observed_delisting"])
-        self.assertEqual(relisting["opening_time_comparison"], "NOT_APPLICABLE_TO_RELISTING_OPENING_TIME")
+        self.assertEqual(relisting["opening_time_comparison"], "NOT_APPLICABLE_TO_RELISTING_ORIGINAL_OPENING_TIME")
         self.assertEqual(len(intervals), 2)
         self.assertEqual(intervals[0]["interval_status"], "LEFT_CENSORED_DELISTING_WITHOUT_OBSERVED_LISTING")
         self.assertEqual(intervals[1]["interval_status"], "RIGHT_CENSORED_NO_DELISTING_EVENT_IN_PROCESSED_SET")
