@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "experiment_id": "MEXC-50D-TREND-VS-PERPETUAL-HODL-OOS-20261207",
+  "status": "FROZEN_PREREGISTRATION_OOS_PENDING",
+  "frozen_harness_commit_sha": "PENDING_FINAL_IMPLEMENTATION_COMMIT",
+  "hypothesis": {
+    "primary": "On the exact frozen cohort, the 50-day time-series momentum long/short rule will produce higher net cumulative returns than a fixed 1x long perpetual-HODL sleeve over the sealed 180-interval sample.",
+    "falsification": "The primary hypothesis is falsified if the upper bound of the paired 95% moving-block bootstrap interval for cumulative net excess return is at or below zero.",
+    "inconclusive": "The interval overlaps zero, required source/data gates fail, or the pre-registered sample is incomplete.",
+    "secondary": "Compare the long/flat variant with perpetual HODL and report fold consistency, drawdown, turnover, funding, cost sensitivity and cross-sectional contribution concentration."
+  },
+  "frozen_baseline": {
+    "strategy_git_blob_sha1": "2600fc329ded5eff4f1dfead8b3fc02001cce0ad",
+    "manifest_git_blob_sha1": "bc72e39ddf082af838c317861c5818d746b50ead",
+    "candle_panel_sha256": "82e7b3f7599b90bcf178a72d66e098a03105c21ea1ffabfa5baff8adab0f9f24",
+    "funding_panel_sha256": "f9c5319a769870b6f6efe150bf21a9d96f84733acd9c6ec682720b52bc6c62ed",
+    "results_md_git_blob_sha1": "8cfaced1ecb85ac9c3cbd1fd1623c6716e09fc2b",
+    "results_json_git_blob_sha1": "029eda77843e927ca753218edc07539eb1bcf6f0",
+    "per_symbol_csv_git_blob_sha1": "e54d257ddf97c7ddaf21f2cf98fc0b8aac2bc5e6"
+  },
+  "frozen_cohort": {
+    "venue": "MEXC",
+    "product": "USDT-margined perpetual contracts",
+    "count": 256,
+    "membership_source": "data/mexc/strategy_inputs/20261207-data-eligible-crypto-usdt-perps/source_manifest.json",
+    "membership_rule": "Exact symbol set in the pinned 2026-12-07 source manifest; never add, replace, drop or rank contracts by outcome.",
+    "limitation": "Current-catalogue survivor cohort only; it is not an accepted or historically complete MEXC universe.",
+    "source_acceptance": "NOT_ESTABLISHED",
+    "historical_universe_acceptance": "NOT_ESTABLISHED"
+  },
+  "strategy_rules": {
+    "lookback_completed_daily_closes": 50,
+    "parameter_search": "NONE",
+    "trend_long_short": "Positive close-to-close momentum over the prior 50 completed daily bars => +1x long; otherwise -1x short.",
+    "trend_long_flat": "Positive close-to-close momentum over the prior 50 completed daily bars => +1x long; otherwise flat.",
+    "perpetual_hodl": "Fixed +1x long perpetual position on every cohort member over exactly the same execution timestamps and initial sleeve capital; this is not spot HODL.",
+    "sizing": "Equal initial capital sleeve per symbol; fixed contract quantity between signal changes; no cross-sectional or daily NAV rebalance.",
+    "capital": "Additive fixed-initial-capital accounting; each sleeve stops accruing after a 100% loss of its allocation. This is a conservative capital stop, not an exchange liquidation model.",
+    "funding": "Use funding only as a realized cash flow after its settlement event; never as a predictive feature. Retain source response receipt time as a conservative availability record. The endpoint settlement time is not itself a publication timestamp.",
+    "decision": "Use the latest completed daily close only after the recorded source response availability time.",
+    "execution": "Use the first completed one-minute public-price candle close strictly after the daily-close response receipt time, with an explicit timestamp and source receipt time. The proxy must be no more than 15 minutes after signal availability. If no qualifying proxy exists, reject the observation; do not backfill or substitute.",
+    "execution_limitation": "A timestamped one-minute close is a conservative public-price proxy, not a guaranteed executable fill. Report all delays and limitations.",
+    "cost_base_case": {
+      "taker_fee_bps_per_side": 8,
+      "slippage_bps_per_side": 5,
+      "classification": "Assumptions, not measured historical execution costs."
+    },
+    "slippage_sensitivity_bps_per_side": [
+      0,
+      2.5,
+      5,
+      10
+    ]
+  },
+  "chronological_partitions": {
+    "development_train": {
+      "start_utc": "2021-07-21T00:00:00Z",
+      "end_utc_exclusive": "2024-12-07T00:00:00Z",
+      "status": "EXPOSED_HISTORICAL_DEVELOPMENT",
+      "use": "Historical context only; no new model fitting or parameter selection."
+    },
+    "development_validation": {
+      "start_utc": "2024-12-07T00:00:00Z",
+      "end_utc_exclusive": "2026-12-08T00:00:00Z",
+      "status": "EXPOSED_EXPLORATORY_DATA_NOT_INDEPENDENT",
+      "use": "The already published exploratory 256-contract windows are not an untouched validation or test set. No tuning, reselection or confirmatory inference is allowed."
+    },
+    "final_test": {
+      "start_utc": "2027-01-28T00:00:00Z",
+      "terminal_proxy_day_utc": "2027-07-27T00:00:00Z",
+      "intervals": 180,
+      "status": "SEALED_NOT_YET_CAPTURED",
+      "use": "One-time confirmatory OOS evaluation after the entire raw-only block is complete and all gates pass."
+    },
+    "note": "The fixed strategy has no train-time fitting or validation-time hyperparameter selection. Earlier data partitions document chronology and exposure only; the final holdout is the sole confirmatory performance test."
+  },
+  "sealed_split": {
+    "raw_capture_start_utc": "2026-12-08T00:00:00Z",
+    "capture_end_inclusive_utc": "2027-07-27T00:00:00Z",
+    "warmup_daily_bars": {
+      "start_utc": "2026-12-08T00:00:00Z",
+      "end_inclusive_utc": "2027-01-27T00:00:00Z",
+      "count": 51,
+      "purpose": "50-day signal warm-up only; no strategy outputs or interim performance may be generated."
+    },
+    "final_oos_start_utc": "2027-01-28T00:00:00Z",
+    "final_oos_terminal_proxy_day_utc": "2027-07-27T00:00:00Z",
+    "intervals": 180,
+    "folds": [
+      {
+        "fold": "F1",
+        "start_utc": "2027-01-28T00:00:00Z",
+        "end_utc_exclusive": "2027-02-27T00:00:00Z"
+      },
+      {
+        "fold": "F2",
+        "start_utc": "2027-02-27T00:00:00Z",
+        "end_utc_exclusive": "2027-03-29T00:00:00Z"
+      },
+      {
+        "fold": "F3",
+        "start_utc": "2027-03-29T00:00:00Z",
+        "end_utc_exclusive": "2027-04-28T00:00:00Z"
+      },
+      {
+        "fold": "F4",
+        "start_utc": "2027-04-28T00:00:00Z",
+        "end_utc_exclusive": "2027-05-28T00:00:00Z"
+      },
+      {
+        "fold": "F5",
+        "start_utc": "2027-05-28T00:00:00Z",
+        "end_utc_exclusive": "2027-06-27T00:00:00Z"
+      },
+      {
+        "fold": "F6",
+        "start_utc": "2027-06-27T00:00:00Z",
+        "end_utc_exclusive": "2027-07-27T00:00:00Z"
+      }
+    ],
+    "embargo_purge": "Each strategy observation uses only 50 already completed daily closes and one next execution proxy. Target return intervals do not overlap across decisions except for the sequential holding interval itself; no random shuffling, label reuse or tuning is permitted. The final sealed block is evaluated once as one continuous sequence; the six 30-day folds are reporting diagnostics, not model-selection folds."
+  },
+  "raw_capture_contract": {
+    "mode": "RAW_MARKET_DATA_ONLY",
+    "strategy_outputs_during_capture": false,
+    "permitted_sources": "Official public MEXC Futures endpoints only; exact endpoint, request parameters, source response, request-start/receive UTC timestamps, status, response hashes and retry metadata must be retained.",
+    "files": {
+      "daily_candles.csv.gz": "symbol,time,open,high,low,close,available_at_utc; all 232 UTC daily bars from 2026-12-08 through 2027-07-27 for every fixed cohort member.",
+      "execution_proxies.csv.gz": "symbol,decision_day_utc,signal_available_at_utc,price_time_utc,price,price_available_at_utc; 181 execution-price observations per symbol, from 2027-01-28 through 2027-07-27.",
+      "funding_events.csv.gz": "symbol,settle_time_utc,funding_rate,available_at_utc; preserve settlement and source-receipt availability as separate timestamps."
+    },
+    "capture_manifest": "capture_manifest.json must pin this exact pre-registration SHA-256, source commit, exact 256 symbols, UTC capture bounds, file SHA-256 hashes, raw request provenance, per-source coverage, failed/zero-row counts and an explicit assertion that no signals, positions, portfolio P&L or strategy performance were produced.",
+    "missing_data": "No forward-fill, synthetic bar, silent exclusion or contract replacement. Any missed daily observation, unavailable execution proxy, unresolved contract lifecycle or source failure makes the fixed-cohort test incomplete/inconclusive; report it without shrinking the cohort.",
+    "funding_availability": "Funding observations are admissible only after settlement. Preserve actual capture receipt time; never backdate availability or use settlement as a predictive feature timestamp."
+  },
+  "metrics": {
+    "primary": "Net cumulative portfolio return difference (50-day long/short minus perpetual HODL) on identical dates, exact symbols, equal initial sleeves and costs.",
+    "risk": [
+      "CAGR",
+      "annualized volatility",
+      "Sharpe",
+      "Sortino",
+      "maximum drawdown",
+      "sleeve depletion"
+    ],
+    "implementation": [
+      "turnover",
+      "exposure",
+      "transaction costs",
+      "realized funding",
+      "execution-proxy delay"
+    ],
+    "robustness": [
+      "six 30-day fold metrics",
+      "0/2.5/5/10 bp slippage sensitivity",
+      "per-symbol outcome distribution",
+      "top-contributor concentration"
+    ],
+    "uncertainty": "Paired circular moving-block bootstrap of daily portfolio excess return; 30-day blocks, 2,000 replications, fixed seed 20261207; report the 95% interval.",
+    "multiplicity": "No parameter search. Asset-level statistics are descriptive, not 256 independent hypothesis tests. Disclose the prior BTC/ETH selection of the 50-day lookback."
+  },
+  "acceptance_criteria": {
+    "pass": [
+      "Exact frozen cohort and all 180 intervals are complete, hash-verified and have no unresolved missing bars or lifecycle exclusions.",
+      "All feature availability timestamps precede the selected execution-price timestamp; execution delay is at most 15 minutes.",
+      "Primary net cumulative excess return is positive and the lower bound of its paired 95% block-bootstrap interval is above zero.",
+      "At least four of six 30-day diagnostic folds have positive long/short excess return versus HODL.",
+      "Base-case result is reproducible byte-for-byte from pinned inputs and code; all cost, funding, exposure and concentration diagnostics are reported."
+    ],
+    "falsify": "The upper bound of the primary paired 95% interval is at or below zero.",
+    "otherwise": "INCONCLUSIVE; do not relax gates, alter strategy rules, replace symbols, extend the sample selectively or reuse the holdout."
+  },
+  "one_time_evaluation": {
+    "marker_path": "research/experiments/20261207-data-eligible-crypto-usdt-perps/FINAL_OOS_EVALUATION_ATTEMPT.json",
+    "policy": "Create an exclusive at-most-once marker before any final-holdout result is computed. Never delete, reset or reuse it. If evaluation is interrupted after the marker is created, preserve the attempt as interrupted and do not rerun without a new, independently justified experiment identity and new untouched data."
+  },
+  "boundaries": [
+    "No forward paper simulation, paper positions, paper-trade ledger, daily strategy decisions during collection, simulated account or live-updating simulated equity curve.",
+    "No live orders, private/account endpoints, credentials, capital deployment, alternate venues, VPNs, proxies, IP rotation or access-control bypass.",
+    "Do not modify the separate ChatGPT wake-up schedule or any external app automation.",
+    "Keep source acceptance and historical-universe acceptance NOT_ESTABLISHED unless separately proven."
+  ]
+}
