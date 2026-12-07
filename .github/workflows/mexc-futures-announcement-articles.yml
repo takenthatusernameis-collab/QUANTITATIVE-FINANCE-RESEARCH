@@ -6,6 +6,8 @@ on:
     paths:
       - 'research/mexc_futures_announcement_articles.py'
       - 'research/test_mexc_futures_announcement_articles.py'
+      - 'research/mexc_historical_eligibility_reconciliation.py'
+      - 'research/test_mexc_historical_eligibility_reconciliation.py'
       - '.github/workflows/mexc-futures-announcement-articles.yml'
   workflow_dispatch:
     inputs:
@@ -45,6 +47,7 @@ jobs:
           set -euo pipefail
           python3 -m unittest discover -s research -p 'test_mexc_futures_announcement_index.py' -v
           python3 -m unittest discover -s research -p 'test_mexc_futures_announcement_articles.py' -v
+          python3 -m unittest discover -s research -p 'test_mexc_historical_eligibility_reconciliation.py' -v
           python3 -m unittest discover -s research -p 'test_mexc_point_in_time_acquisition.py' -v
 
       - name: Fetch and parse a bounded sample of official MEXC listing and delisting articles
@@ -61,11 +64,21 @@ jobs:
             --max-articles "$MAX_ARTICLES" \
             --output-dir artifacts/mexc-announcement-articles
 
-      - name: Upload raw article HTML, parsed events and review coverage
+      - name: Reconcile parsed events with dated MEXC universe snapshots
+        run: |
+          set -euo pipefail
+          python3 research/mexc_historical_eligibility_reconciliation.py reconcile \
+            --events artifacts/mexc-announcement-articles/parsed_events.jsonl.gz \
+            --snapshots-dir data/mexc/universe_snapshots \
+            --output-dir artifacts/mexc-event-reconciliation
+
+      - name: Upload raw articles, parsed events and snapshot reconciliation
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: mexc-futures-article-audit-${{ github.run_id }}
-          path: artifacts/mexc-announcement-articles/
+          path: |
+            artifacts/mexc-announcement-articles/
+            artifacts/mexc-event-reconciliation/
           if-no-files-found: warn
           retention-days: 30
