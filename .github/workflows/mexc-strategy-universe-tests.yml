@@ -9,6 +9,9 @@ on:
       - "research/test_mexc_strategy_universe.py"
       - "research/mexc_oos_harness.py"
       - "research/test_mexc_oos_harness.py"
+      - "research/mexc_volatility_compression.py"
+      - "research/test_mexc_volatility_compression.py"
+      - "research/experiments/20261208-volatility-compression/PREREGISTRATION.json"
       - "data/mexc/strategy_inputs/20261207-data-eligible-crypto-usdt-perps/**"
       - "research/experiments/20261207-data-eligible-crypto-usdt-perps/**"
       - ".github/workflows/mexc-strategy-universe-tests.yml"
@@ -21,6 +24,9 @@ on:
       - "research/test_mexc_strategy_universe.py"
       - "research/mexc_oos_harness.py"
       - "research/test_mexc_oos_harness.py"
+      - "research/mexc_volatility_compression.py"
+      - "research/test_mexc_volatility_compression.py"
+      - "research/experiments/20261208-volatility-compression/PREREGISTRATION.json"
       - "data/mexc/strategy_inputs/20261207-data-eligible-crypto-usdt-perps/**"
       - "research/experiments/20261207-data-eligible-crypto-usdt-perps/**"
       - ".github/workflows/mexc-strategy-universe-tests.yml"
@@ -65,11 +71,15 @@ jobs:
             research/mexc_strategy_universe.py \
             research/test_mexc_strategy_universe.py \
             research/mexc_oos_harness.py \
-            research/test_mexc_oos_harness.py
+            research/test_mexc_oos_harness.py \
+            research/mexc_volatility_compression.py \
+            research/test_mexc_volatility_compression.py
           PYTHONPATH=research python3 -m unittest discover \
             -s research -p 'test_mexc_strategy_universe.py' -v
           PYTHONPATH=research python3 -m unittest discover \
             -s research -p 'test_mexc_oos_harness.py' -v
+          PYTHONPATH=research python3 -m unittest discover \
+            -s research -p 'test_mexc_volatility_compression.py' -v
           python3 research/mexc_oos_harness.py --status-only
 
       - name: Validate workflow YAML syntax
@@ -88,7 +98,7 @@ jobs:
               print(f"YAML parsed: {name}")
           PY
 
-      - name: Regenerate and compare the committed results byte-for-byte
+      - name: Regenerate and compare the committed trend results byte-for-byte
         run: |
           set -euo pipefail
           TEMP_OUT="$(mktemp -d)"
@@ -96,3 +106,111 @@ jobs:
           for name in RESULTS.json RESULTS.md PER_SYMBOL_RESULTS.csv; do
             cmp "research/experiments/20261207-data-eligible-crypto-usdt-perps/$name" "$TEMP_OUT/$name"
           done
+
+  volatility-compression:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the exact hypothesis commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Compile and run focused hypothesis tests
+        run: |
+          set -euo pipefail
+          python3 -m py_compile \
+            research/mexc_volatility_compression.py \
+            research/test_mexc_volatility_compression.py
+          PYTHONPATH=research python3 -m unittest discover \
+            -s research -p 'test_mexc_volatility_compression.py' -v
+
+      - name: Run the frozen offline historical study
+        run: |
+          set -euo pipefail
+          python3 research/mexc_volatility_compression.py
+
+      - name: Validate exact cohort, event count, chronology and outputs
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          folder = Path("research/experiments/20261208-volatility-compression")
+          result = json.loads((folder / "RESULTS.json").read_text(encoding="utf-8"))
+          assert result["data"]["symbols"] == 256
+          assert result["data"]["common_calendar_days"] == 731
+          assert result["design"]["events"] == 221
+          assert result["design"]["development_events"] == 154
+          assert result["design"]["holdout_events"] == 67
+          assert result["design"]["no_parameter_search"] is True
+          assert result["design"]["no_trading_or_portfolio_simulation"] is True
+          assert result["data"]["source_acceptance"] == "NOT_ESTABLISHED"
+          assert result["data"]["historical_universe_acceptance"] == "NOT_ESTABLISHED"
+          for name in ("RESULTS.md", "EVENT_RESULTS.csv", "PER_SYMBOL_RESULTS.csv"):
+              assert (folder / name).is_file() and (folder / name).stat().st_size > 0
+          print("Volatility-compression cohort, event schedule and output files validated.")
+          PY
+
+      - name: Independently regenerate and compare every output byte-for-byte
+        run: |
+          set -euo pipefail
+          TEMP_OUT="$(mktemp -d)"
+          python3 research/mexc_volatility_compression.py --output-dir "$TEMP_OUT"
+          for name in RESULTS.json RESULTS.md EVENT_RESULTS.csv PER_SYMBOL_RESULTS.csv; do
+            cmp "research/experiments/20261208-volatility-compression/$name" "$TEMP_OUT/$name"
+          done
+
+      - name: Commit only the new deterministic research outputs
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            research/experiments/20261208-volatility-compression/RESULTS.json \
+            research/experiments/20261208-volatility-compression/RESULTS.md \
+            research/experiments/20261208-volatility-compression/EVENT_RESULTS.csv \
+            research/experiments/20261208-volatility-compression/PER_SYMBOL_RESULTS.csv
+          if git diff --cached --quiet; then
+            echo "Results are already persisted byte-for-byte."
+            exit 0
+          fi
+          git commit -m "research: persist MEXC volatility-compression results"
+          pushed=0
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              sleep 2
+              continue
+            fi
+            if git push origin HEAD:main; then
+              pushed=1
+              break
+            fi
+            sleep 2
+          done
+          test "$pushed" -eq 1
+          git fetch origin main
+          for path in \
+            research/experiments/20261208-volatility-compression/RESULTS.json \
+            research/experiments/20261208-volatility-compression/RESULTS.md \
+            research/experiments/20261208-volatility-compression/EVENT_RESULTS.csv \
+            research/experiments/20261208-volatility-compression/PER_SYMBOL_RESULTS.csv; do
+            git cat-file -e "origin/main:$path"
+          done
+          echo "## MEXC volatility compression" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Offline only; no new market-data requests or paper simulation." >> "$GITHUB_STEP_SUMMARY"
+          echo "- 256 fixed cohort members; 221 three-day non-overlapping events." >> "$GITHUB_STEP_SUMMARY"
+          echo "- 154 descriptive development events; 67 descriptive chronological holdout events." >> "$GITHUB_STEP_SUMMARY"
+          echo "- Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED." >> "$GITHUB_STEP_SUMMARY"
