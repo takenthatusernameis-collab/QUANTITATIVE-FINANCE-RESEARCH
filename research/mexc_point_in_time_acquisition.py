@@ -569,14 +569,16 @@ def request_json_with_provenance(
     context: dict[str, Any],
 ) -> tuple[Any, bytes, dict[str, Any]]:
     """Persist every attempt, including failed HTTP/network attempts, immediately."""
-    request_log = getattr(client, "request_log", [])
-    before = len(request_log)
+    request_log = getattr(client, "request_log", None)
+    if not isinstance(request_log, list):
+        request_log = None
+    before = len(request_log) if request_log is not None else 0
     try:
         payload, raw, meta = client.get_json(path, params)
     except Exception as exc:
-        failed_attempts = request_log[before:] if isinstance(request_log, list) else []
-        if failed_attempts:
-            for attempt_meta in failed_attempts:
+        attempts = request_log[before:] if request_log is not None else []
+        if attempts:
+            for attempt_meta in attempts:
                 provenance_stream.write(json.dumps({**attempt_meta, **context}, sort_keys=True) + "\n")
         else:
             provenance_stream.write(json.dumps({
@@ -584,8 +586,17 @@ def request_json_with_provenance(
                 "error_class": type(exc).__name__, "error_excerpt": str(exc)[:500],
             }, sort_keys=True) + "\n")
         raise
+    attempts = request_log[before:] if request_log is not None else []
+    if attempts:
+        # The request log already contains every retry, including the returned
+        # success. Write each once; do not append the final metadata a second time.
+        for attempt_meta in attempts:
+            provenance_stream.write(json.dumps({**attempt_meta, **context}, sort_keys=True) + "\n")
+    else:
+        # Support simple test clients/transports that return metadata but do not
+        # expose a per-attempt request log.
+        provenance_stream.write(json.dumps({**meta, **context}, sort_keys=True) + "\n")
     enriched = {**meta, **context}
-    provenance_stream.write(json.dumps(enriched, sort_keys=True) + "\n")
     return payload, raw, enriched
 
 
