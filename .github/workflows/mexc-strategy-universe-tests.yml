@@ -1,0 +1,68 @@
+name: MEXC strategy universe deterministic tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "research/build_mexc_strategy_universe_inputs.py"
+      - "research/mexc_strategy_universe.py"
+      - "research/test_mexc_strategy_universe.py"
+      - "data/mexc/strategy_inputs/20261207-data-eligible-crypto-usdt-perps/**"
+      - "research/experiments/20261207-data-eligible-crypto-usdt-perps/**"
+      - ".github/workflows/mexc-strategy-universe-tests.yml"
+      - ".github/workflows/mexc-256-trend-vs-hodl-repair.yml"
+  pull_request:
+    paths:
+      - "research/build_mexc_strategy_universe_inputs.py"
+      - "research/mexc_strategy_universe.py"
+      - "research/test_mexc_strategy_universe.py"
+      - "data/mexc/strategy_inputs/20261207-data-eligible-crypto-usdt-perps/**"
+      - "research/experiments/20261207-data-eligible-crypto-usdt-perps/**"
+      - ".github/workflows/mexc-strategy-universe-tests.yml"
+      - ".github/workflows/mexc-256-trend-vs-hodl-repair.yml"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: mexc-strategy-universe-tests-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deterministic:
+    if: hashFiles('data/mexc/strategy_inputs/20261207-data-eligible-crypto-usdt-perps/source_manifest.json') != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out exact tested commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Compile strategy and run deterministic tests
+        run: |
+          set -euo pipefail
+          python3 -m py_compile \
+            research/build_mexc_strategy_universe_inputs.py \
+            research/mexc_strategy_universe.py \
+            research/test_mexc_strategy_universe.py
+          PYTHONPATH=research python3 -m unittest discover \
+            -s research -p 'test_mexc_strategy_universe.py' -v
+
+      - name: Validate workflow YAML syntax
+        run: |
+          set -euo pipefail
+          ruby -e 'require "yaml"; YAML.load_file(".github/workflows/mexc-256-trend-vs-hodl-repair.yml")'
+          ruby -e 'require "yaml"; YAML.load_file(".github/workflows/mexc-strategy-universe-tests.yml")'
+
+      - name: Regenerate and compare the committed results
+        run: |
+          set -euo pipefail
+          TEMP_OUT="$(mktemp -d)"
+          python3 research/mexc_strategy_universe.py --output-dir "$TEMP_OUT"
+          for name in RESULTS.json RESULTS.md PER_SYMBOL_RESULTS.csv; do
+            cmp "research/experiments/20261207-data-eligible-crypto-usdt-perps/$name" "$TEMP_OUT/$name"
+          done
