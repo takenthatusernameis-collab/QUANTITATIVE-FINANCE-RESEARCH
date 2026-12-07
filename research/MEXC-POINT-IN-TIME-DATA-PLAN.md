@@ -1,6 +1,6 @@
 # MEXC point-in-time perpetual universe and historical data pipeline
 
-Status: implementation in progress  
+Status: implementation complete; event-history backfill executed; historical candles/funding acquisition pending; source and historical-universe acceptance NOT_ESTABLISHED
 Scope: read-only MEXC public market data; perpetual contracts only  
 Canonical branch: `main`
 
@@ -105,3 +105,17 @@ Source acceptance and historical-universe acceptance are distinct from execution
 - No arbitrary top-N, volume, market-cap or familiar-symbol filters.
 - No modifications to the separate ChatGPT wake-up schedule or any external automation.
 - No strategy backtest until the point-in-time universe, source-availability timing and relevant data coverage gates pass.
+
+
+## Verified execution checkpoint — 2026-12-07
+
+The implementation and full announcement-event backfill have been run and checked. The backfill workflow [47870297637](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/47870297637) completed successfully; its sole job passed the deterministic acquisition, parser, reconciliation and catalogue tests. The resulting evidence was committed to `main` as [`3094c70`](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/commit/3094c70aab192ab6f90eec959d902ab690844e3f).
+
+- All 3,178 committed listing/delisting candidate articles were fetched and parsed; 0 article fetches failed.
+- Article coverage: 703 `PRIMARY_SOURCE_EVENT_PARSED`, 258 `EXCLUDED_STOCK_FUTURES`, and 2,217 `REVIEW_REQUIRED`.
+- Reconciliation: 1,392 input pair-event records; 1,388 after deduplication; 1,101 distinct symbols; 1,142 derived interval rows.
+- Interval status: 245 bounded interval rows (244 symbols), 718 left-censored rows and 179 right-censored rows. One symbol has an ambiguous event sequence; no sequence-conflict symbols were reported.
+- Snapshot directionality remains weak for historical confirmation: 141 listing events matched a post-event perpetual snapshot, 0 delisting events matched a pre-event snapshot, and 1,234 event records had no relevant retained snapshot.
+- The run's manifest explicitly records both `source_acceptance` and `historical_universe_acceptance` as `NOT_ESTABLISHED`. Do not treat successful article retrieval or derived intervals as a complete historical universe.
+
+The separate full-universe candle/funding workflow has **not** been run. The next agent task is recorded in [issue #undefined](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/37); it specifies the initial daily-candle window 2021-01-01 inclusive to 2026-12-08 exclusive and requires all funding pages, independent validation and explicit limitations. The existing workflow is manual and must remain separate from the event-history backfill.
