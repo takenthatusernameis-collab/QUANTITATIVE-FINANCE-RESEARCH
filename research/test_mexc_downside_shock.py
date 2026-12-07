@@ -118,10 +118,12 @@ class CalendarTests(unittest.TestCase):
         def bars(closes):
             return [{"time": i * 86400, "open": v, "high": v * 1.01, "low": v * 0.99, "close": v}
                     for i, v in enumerate(closes)]
-        a = bars([10, 11, 12, 13])
-        b = [row for row in bars([20, 21, 22, 23]) if row["time"] != 86400]
+        symbols = [f"S{i:03d}" for i in range(256)]
+        candles = {symbol: bars([10 + i, 11 + i, 12 + i, 13 + i])
+                   for i, symbol in enumerate(symbols)}
+        candles[symbols[0]] = [row for row in candles[symbols[0]] if row["time"] != 86400]
         with self.assertRaisesRegex(ValueError, "missing timestamp"):
-            study.align_common_calendar({"A": a, "B": b}, ["A", "B"])
+            study.align_common_calendar(candles, symbols)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
