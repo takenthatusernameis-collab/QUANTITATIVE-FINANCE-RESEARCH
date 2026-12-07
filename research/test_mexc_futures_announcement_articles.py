@@ -37,6 +37,29 @@ class MEXCFuturesAnnouncementArticleTests(unittest.TestCase):
         self.assertEqual(parsed["pairs"][0]["candidate_mexc_symbol"], "RITUAL_USDT")
         self.assertEqual(parsed["article_published_at_utc"], "2026-12-02T11:55:00Z")
 
+    def test_duplicate_responsive_tables_emit_one_pair_event(self):
+        article = b"""
+        <html><body>
+        <h1>MEXC to List KIMCHIUSDT USDT-M Futures on Oct 21, 2026, 15:45 (UTC)</h1>
+        <a>#Futures</a>
+        <p>USDT-M Perpetual Futures listing.</p>
+        <table>
+          <tr><th>Futures Pair</th><th>Listing Time</th></tr>
+          <tr><td>KIMCHIUSDT</td><td>Oct 21, 2026, 15:45 (UTC)</td></tr>
+        </table>
+        <table>
+          <tr><th>Futures Pair</th><th>Listing Time</th></tr>
+          <tr><td>KIMCHIUSDT</td><td>Oct 21, 2026, 15:45 (UTC)</td></tr>
+        </table>
+        </body></html>
+        """
+        parsed = parse_article_html(article, self.candidate(
+            "MEXC to List KIMCHIUSDT USDT-M Futures on Oct 21, 2026, 15:45 (UTC)"
+        ))
+        self.assertEqual(parsed["review_status"], "PRIMARY_SOURCE_EVENT_PARSED")
+        self.assertEqual(len(parsed["pairs"]), 1)
+        self.assertEqual(parsed["pairs"][0]["candidate_mexc_symbol"], "KIMCHI_USDT")
+
     def test_listing_table_extracts_pair_and_labelled_launch_time(self):
         article = b"""
         <html><body>
