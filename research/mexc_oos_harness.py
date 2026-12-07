@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import bisect
 import csv
 import datetime as dt
 import gzip
@@ -172,8 +173,8 @@ def validate_execution_pair(signal_available: str, price_time: str, price_availa
     available = parse_utc(price_available)
     if execution <= signal:
         raise ValueError("execution proxy must be strictly later than signal availability")
-    if available < execution:
-        raise ValueError("execution-price observation cannot be available before its timestamp")
+    if available > execution:
+        raise ValueError("execution cannot precede source availability")
     if (execution - signal).total_seconds() > max_delay:
         raise ValueError("execution proxy exceeds the frozen 15-minute delay limit")
 
@@ -340,6 +341,12 @@ def simulate_symbol_oos(bars: dict[dt.date, dict[str, Any]],
                         mode: str, slippage_bps: float) -> tuple[list[float], dict[str, Any]]:
     days = date_range(SAMPLE_START, SAMPLE_END)
     per_side = FEE_PER_SIDE + slippage_bps / 10000.0
+    proxy_times = [proxies[day]["time"] for day in days]
+    funding_by_interval = [0.0] * INTERVALS
+    for settled, rate in funding:
+        interval_index = bisect.bisect_left(proxy_times, settled) - 1
+        if 0 <= interval_index < INTERVALS:
+            funding_by_interval[interval_index] += rate
     qty = 0.0
     previous_target: float | None = None
     nav = 1.0
@@ -365,8 +372,7 @@ def simulate_symbol_oos(bars: dict[dt.date, dict[str, Any]],
             previous_target = target
             switches += 1
         gross_price_pnl = qty * (price1 - price0)
-        rate_sum = sum(rate for settled, rate in funding if p0["time"] < settled <= p1["time"])
-        realized_funding = -(qty * price0) * rate_sum
+        realized_funding = -(qty * price0) * funding_by_interval[index]
         funding_cash += realized_funding
         daily = gross_price_pnl + realized_funding - trade_cost
         if nav + daily <= 0:
@@ -529,7 +535,7 @@ def evaluate(capture: dict[str, Any], root: Path = ROOT) -> dict[str, Any]:
             mode_results[mode] = metrics(aggregate)
         cost_sensitivity[str(bps)] = mode_results
     contributors = sorted(
-        ((symbol, sum(result["trend_ls"]["metrics"]["total_return"] for _ in (0,))) for symbol, result in all_symbol_results.items()),
+        ((symbol, result["trend_ls"]["metrics"]["total_return"]) for symbol, result in all_symbol_results.items()),
         key=lambda item: item[1], reverse=True,
     )
     positive_total = sum(max(0.0, item[1]) for item in contributors)
@@ -566,15 +572,80 @@ def evaluate(capture: dict[str, Any], root: Path = ROOT) -> dict[str, Any]:
     report_dir = EXPERIMENT
     report_dir.mkdir(parents=True, exist_ok=True)
     (report_dir / "OOS_RESULTS.json").write_text(json.dumps(result, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+    attempt_record = json.loads(ATTEMPT.read_text(encoding="utf-8"))
+    attempt_record["state"] = "COMPLETED"
+    ATTEMPT.write_text(json.dumps(attempt_record, sort_keys=True, indent=2) + "\n", encoding="utf-8")
     (report_dir / "OOS_STATUS.json").write_text(json.dumps({
         "status": "OOS_COMPLETED_ONCE",
-        "evaluation_attempt": "ATTEMPT_STARTED",
+        "evaluation_attempt": "COMPLETED",
         "result": "OOS_RESULTS.json",
         "source_acceptance": "NOT_ESTABLISHED",
         "historical_universe_acceptance": "NOT_ESTABLISHED",
     }, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+    (report_dir / "OOS_RESULTS.md").write_text(render_markdown(result), encoding="utf-8")
     return result
 
+
+
+def render_markdown(result: dict[str, Any]) -> str:
+    lines = [
+        "# Frozen MEXC 50-day trend versus perpetual HODL — OOS",
+        "",
+        "**Disposition:** one-time OOS result; the cohort and source limitations remain unresolved.",
+        "",
+        f"- Sample: {result['sample']['start_utc']} through terminal proxy {result['sample']['terminal_proxy_day_utc']}",
+        f"- Intervals: {result['sample']['intervals']}",
+        f"- Exact fixed cohort: {result['cohort']['symbols']} current-catalogue survivors",
+        f"- Pre-registration SHA-256: {result['preregistration_sha256']}",
+        f"- Raw capture manifest SHA-256: {result['capture_manifest_sha256']}",
+        "",
+        "## Portfolio results",
+        "",
+        "| Strategy | Net return | CAGR | Volatility | Sharpe | Sortino | Max drawdown |",
+        "|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    for mode, details in result["portfolio"].items():
+        m = details["metrics"]
+        lines.append(
+            f"| {mode} | {m['total_return']:.2%} | {m['cagr']:.2%} | "
+            f"{m['annualized_volatility']:.2%} | {m['sharpe_rf_zero'] if m['sharpe_rf_zero'] is not None else 'n/a'} | "
+            f"{m['sortino_target_zero'] if m['sortino_target_zero'] is not None else 'n/a'} | {m['max_drawdown']:.2%} |"
+        )
+    lines += ["", "## Paired excess-return uncertainty", ""]
+    for key, ci in result["paired_excess_ci"].items():
+        lines.append(
+            f"- {key}: observed excess {ci['observed_cumulative_excess']:.2%}; "
+            f"95% interval [{ci['ci_95_lower']:.2%}, {ci['ci_95_upper']:.2%}] "
+            f"using {ci['replications']} circular moving-block draws."
+        )
+    lines += ["", "## Fold diagnostics", "", "| Fold | Start | End (exclusive) | " + " | ".join(result["portfolio"].keys()) + " |", "|---|---|---| " + " | ".join(["---:"] * len(result["portfolio"])) + " |"]
+    for fold in result["folds"]:
+        values = [f"{fold['strategies'][mode]['total_return']:.2%}" for mode in result["portfolio"]]
+        lines.append(f"| {fold['fold']} | {fold['start_utc']} | {fold['end_utc_exclusive']} | " + " | ".join(values) + " |")
+    lines += ["", "## Cost and exposure diagnostics", ""]
+    for mode, diag in result["portfolio"].items():
+        d = diag["diagnostics"]
+        lines.append(
+            f"- {mode}: turnover {d['total_turnover_fraction_initial_portfolio']:.3f}x; "
+            f"transaction costs {d['transaction_cost_fraction_initial_portfolio']:.3%}; "
+            f"realized funding {d['realized_funding_fraction_initial_portfolio']:.3%}; "
+            f"depleted sleeves {d['depleted_sleeves']}."
+        )
+    lines += ["", "## Cost sensitivity", "", "| Slippage (bp/side) | HODL | Trend L/S | Trend L/F |", "|---:|---:|---:|---:|"]
+    for bps, rows in result["cost_sensitivity_slippage_bps_per_side"].items():
+        lines.append(
+            f"| {bps} | {rows['hodl']['total_return']:.2%} | "
+            f"{rows['trend_ls']['total_return']:.2%} | {rows['trend_lf']['total_return']:.2%} |"
+        )
+    lines += ["", "## Limitations", ""]
+    lines.extend(f"- {item}" for item in result["limitations"])
+    lines += [
+        "",
+        "Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED. "
+        "This result cannot be generalized to a complete historical MEXC universe.",
+        "",
+    ]
+    return "\n".join(lines)
 
 def current_status() -> dict[str, Any]:
     return {
