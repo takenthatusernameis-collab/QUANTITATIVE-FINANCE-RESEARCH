@@ -939,9 +939,265 @@ def run_snapshot(args: argparse.Namespace) -> int:
     return 0 if manifest["catalogue_integrity"] == "PASS" else 1
 
 
+def _artifact_file(root: pathlib.Path, relative: str) -> pathlib.Path:
+    candidate = pathlib.PurePosixPath(relative)
+    if candidate.is_absolute() or ".." in candidate.parts or not candidate.parts:
+        raise AcquisitionError(f"unsafe prior-artifact path: {relative!r}")
+    path = root.joinpath(*candidate.parts)
+    try:
+        path.resolve().relative_to(root.resolve())
+    except ValueError as exc:
+        raise AcquisitionError(f"prior-artifact path escapes its root: {relative!r}") from exc
+    return path
+
+
+def _verify_manifest_file(root: pathlib.Path, descriptor: dict[str, Any], label: str) -> pathlib.Path:
+    if not isinstance(descriptor, dict):
+        raise AcquisitionError(f"prior manifest is missing {label} file metadata")
+    path = _artifact_file(root, str(descriptor.get("path", "")))
+    if not path.is_file():
+        raise AcquisitionError(f"prior artifact is missing {label}: {descriptor.get('path')!r}")
+    if path.stat().st_size != as_int(descriptor.get("bytes"), f"{label}.bytes"):
+        raise AcquisitionError(f"prior {label} byte count mismatch")
+    expected = str(descriptor.get("sha256", "")).lower()
+    if not re.fullmatch(r"[0-9a-f]{64}", expected) or file_sha256(path) != expected:
+        raise AcquisitionError(f"prior {label} SHA-256 mismatch")
+    return path
+
+
+def load_resume_state(
+    prior_dir: pathlib.Path,
+    expected_run_id: str,
+    expected_source_commit: str,
+    expected_script_sha256: str,
+    expected_artifact_sha256: str,
+    start_epoch: int,
+    end_epoch: int,
+) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, dict[str, Any]], dict[str, Any]]:
+    """Validate the prior run and pin recovery to its exact point-in-time catalogue."""
+    manifest_path = prior_dir / "manifest.json"
+    if not manifest_path.is_file():
+        raise AcquisitionError("prior artifact is missing manifest.json")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if str(manifest.get("run_id")) != str(expected_run_id):
+        raise AcquisitionError("prior run ID does not match the explicitly requested recovery parent")
+    if manifest.get("source_commit_sha") != expected_source_commit:
+        raise AcquisitionError("prior source commit does not match the explicitly requested recovery parent")
+    if manifest.get("script_sha256") != expected_script_sha256:
+        raise AcquisitionError("prior acquisition script SHA-256 does not match the expected source version")
+    if manifest.get("requested_start_utc") != iso_utc(dt.datetime.fromtimestamp(start_epoch, tz=dt.timezone.utc)):
+        raise AcquisitionError("prior candle start does not match the recovery request")
+    if manifest.get("requested_end_exclusive_utc") != iso_utc(dt.datetime.fromtimestamp(end_epoch, tz=dt.timezone.utc)):
+        raise AcquisitionError("prior candle end does not match the recovery request")
+    artifact_hash = str(expected_artifact_sha256).lower()
+    if not re.fullmatch(r"[0-9a-f]{64}", artifact_hash):
+        raise AcquisitionError("expected prior artifact SHA-256 must be a 64-character hexadecimal digest")
+
+    _verify_manifest_file(prior_dir, manifest.get("coverage_file"), "coverage.csv")
+    _verify_manifest_file(prior_dir, manifest.get("source_requests_file"), "source_requests.jsonl")
+    snapshot_manifest_path = prior_dir / "catalogue_snapshot_manifest.json"
+    if not snapshot_manifest_path.is_file():
+        raise AcquisitionError("prior artifact is missing catalogue_snapshot_manifest.json")
+    snapshot_manifest = json.loads(snapshot_manifest_path.read_text(encoding="utf-8"))
+    if snapshot_manifest.get("source_commit_sha") != expected_source_commit:
+        raise AcquisitionError("prior catalogue snapshot was not produced by the expected source commit")
+    snapshot_file = _verify_manifest_file(prior_dir, snapshot_manifest.get("snapshot_file"), "catalogue snapshot")
+
+    snapshot_header: dict[str, Any] | None = None
+    instruments: list[dict[str, Any]] = []
+    with gzip.open(snapshot_file, "rt", encoding="utf-8") as stream:
+        for line_number, line in enumerate(stream, start=1):
+            if not line.strip():
+                continue
+            record = json.loads(line)
+            if line_number == 1:
+                if record.get("record_type") != "snapshot_header":
+                    raise AcquisitionError("prior catalogue snapshot does not begin with a snapshot header")
+                snapshot_header = record
+            elif record.get("record_type") == "instrument":
+                instruments.append(record)
+            else:
+                raise AcquisitionError(f"unexpected prior catalogue record at line {line_number}")
+    if snapshot_header is None:
+        raise AcquisitionError("prior catalogue snapshot is empty")
+    if snapshot_header.get("snapshot_id") != manifest.get("catalogue_snapshot_id"):
+        raise AcquisitionError("prior acquisition manifest and catalogue snapshot IDs do not match")
+    summary = snapshot_header.get("summary", {})
+    if summary.get("future_type_unknown_records") != 0:
+        raise AcquisitionError("prior catalogue contains unclassified contract types")
+    perpetuals = [row for row in instruments if row.get("future_type") == 1]
+    symbols = [str(row.get("symbol", "")) for row in perpetuals]
+    if not symbols or len(symbols) != len(set(symbols)) or len(perpetuals) != summary.get("perpetual_records"):
+        raise AcquisitionError("prior catalogue perpetual rows are empty, duplicated or inconsistent")
+
+    coverage_path = prior_dir / "coverage.csv"
+    with coverage_path.open("r", encoding="utf-8", newline="") as stream:
+        coverage_rows = list(csv.DictReader(stream))
+    coverage_symbols = [str(row.get("symbol", "")) for row in coverage_rows]
+    if len(coverage_rows) != len(perpetuals) or len(coverage_symbols) != len(set(coverage_symbols)):
+        raise AcquisitionError("prior coverage does not contain exactly one unique row per perpetual")
+    if set(coverage_symbols) != set(symbols):
+        raise AcquisitionError("prior coverage symbols do not reconcile exactly to the pinned perpetual catalogue")
+    coverage_by_symbol = {row["symbol"]: row for row in coverage_rows}
+    prior_info = {
+        "run_id": str(expected_run_id),
+        "source_commit_sha": expected_source_commit,
+        "script_sha256": expected_script_sha256,
+        "artifact_sha256": artifact_hash,
+        "manifest_sha256": file_sha256(manifest_path),
+        "catalogue_snapshot_id": snapshot_header["snapshot_id"],
+        "perpetual_count": len(perpetuals),
+        "reused_candle_sources": 0,
+        "reused_funding_sources": 0,
+        "rejected_candle_sources": 0,
+        "rejected_funding_sources": 0,
+    }
+    return snapshot_header, perpetuals, coverage_by_symbol, prior_info
+
+
+def reuse_prior_source(
+    prior_dir: pathlib.Path,
+    output_dir: pathlib.Path,
+    prior_row: dict[str, Any],
+    instrument: dict[str, Any],
+    prefix: str,
+    start_epoch: int,
+    end_epoch: int,
+) -> tuple[dict[str, Any] | None, str]:
+    """Reuse only a fully completed source with a valid hash and independently parsed contents."""
+    symbol = instrument["symbol"]
+    source_status = prior_row.get(f"{prefix}_source_status")
+    if not source_status and prior_row.get("instrument_execution_status") == "COMPLETED":
+        source_status = "COMPLETED"
+    if source_status not in ("COMPLETED", "REUSED_VALIDATED"):
+        return None, f"NOT_REUSABLE_PRIOR_STATUS:{source_status or prior_row.get('instrument_execution_status') or 'UNKNOWN'}"
+
+    relative = str(prior_row.get(f"{prefix}_file") or "")
+    expected_hash = str(prior_row.get(f"{prefix}_file_sha256") or "").lower()
+    expected_folder = "candles" if prefix == "candle" else "funding"
+    try:
+        path = _artifact_file(prior_dir, relative)
+        if not relative.startswith(expected_folder + "/") or not path.is_file():
+            raise AcquisitionError("prior source file missing or stored outside its expected directory")
+        if not re.fullmatch(r"[0-9a-f]{64}", expected_hash) or file_sha256(path) != expected_hash:
+            raise AcquisitionError("prior source file SHA-256 mismatch")
+        if prefix == "candle":
+            effective_start = parse_utc(
+                str(prior_row.get("effective_start_utc") or prior_row.get("requested_start_utc")),
+                midnight_required=True,
+            )
+            previous_times: list[int] = []
+            rows_count = 0
+            with gzip.open(path, "rt", encoding="utf-8", newline="") as stream:
+                reader = csv.DictReader(stream)
+                if reader.fieldnames != KLINE_COLUMNS:
+                    raise AcquisitionError("prior candle file has an unexpected schema")
+                for row in reader:
+                    timestamp = as_int(row.get("time"), f"{symbol}.prior.time")
+                    if timestamp < int(effective_start.timestamp()) or timestamp >= end_epoch or timestamp % 86400:
+                        raise AcquisitionError("prior candle timestamp is outside the recovery window or not UTC-midnight aligned")
+                    if previous_times and timestamp <= previous_times[-1]:
+                        raise AcquisitionError("prior candle timestamps are duplicate or out of order")
+                    values = {key: as_finite_float(row.get(key), f"{symbol}.prior.{key}") for key in ("open", "high", "low", "close", "vol")}
+                    if min(values["open"], values["high"], values["low"], values["close"]) <= 0 or values["vol"] < 0:
+                        raise AcquisitionError("prior candle contains non-positive OHLC or negative volume")
+                    if values["high"] < max(values["open"], values["close"], values["low"]):
+                        raise AcquisitionError("prior candle violates the strict high invariant")
+                    if values["low"] > min(values["open"], values["close"], values["high"]):
+                        raise AcquisitionError("prior candle violates the strict low invariant")
+                    if row.get("amount") not in (None, ""):
+                        as_finite_float(row["amount"], f"{symbol}.prior.amount")
+                    previous_times.append(timestamp)
+                    rows_count += 1
+            if rows_count != as_int(prior_row.get("candle_rows"), f"{symbol}.prior.candle_rows"):
+                raise AcquisitionError("prior candle file row count does not match coverage")
+            expected_first = prior_row.get("candle_first_utc") or ""
+            expected_last = prior_row.get("candle_last_utc") or ""
+            actual_first = iso_utc(dt.datetime.fromtimestamp(previous_times[0], tz=dt.timezone.utc)) if previous_times else ""
+            actual_last = iso_utc(dt.datetime.fromtimestamp(previous_times[-1], tz=dt.timezone.utc)) if previous_times else ""
+            if actual_first != expected_first or actual_last != expected_last:
+                raise AcquisitionError("prior candle first/last timestamps do not match coverage")
+            destination = output_dir / "candles" / f"{symbol_filename(symbol)}.csv.gz"
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, destination)
+            keys = (
+                "effective_start_utc", "opening_time_known", "partial_opening_day_excluded",
+                "candle_rows", "candle_first_utc", "candle_last_utc", "candle_requested_days",
+                "candle_missing_leading_days_before_first_bar", "candle_missing_internal_days",
+                "candle_unobserved_trailing_days_after_last_bar", "candle_trailing_boundary_interpretation",
+                "candle_coverage_status", "candle_requests",
+            )
+            result = {key: prior_row.get(key) for key in keys}
+            result.update({
+                "candle_source_status": "REUSED_VALIDATED",
+                "candle_error_class": "",
+                "candle_error": "",
+                "candle_file": str(destination.relative_to(output_dir)),
+                "candle_file_sha256": file_sha256(destination),
+                "fatal_access_restriction": False,
+            })
+            return result, "REUSED_VALIDATED"
+
+        if prior_row.get("funding_count_reconciliation") != "PASS" or as_int(
+            prior_row.get("funding_duplicate_rows", 0), f"{symbol}.prior.funding_duplicate_rows"
+        ) != 0:
+            raise AcquisitionError("prior funding pagination or duplicate-row reconciliation did not pass")
+        total_count = as_int(prior_row.get("funding_total_count_reported"), f"{symbol}.prior.funding_total_count_reported")
+        total_pages = as_int(prior_row.get("funding_total_pages_reported"), f"{symbol}.prior.funding_total_pages_reported")
+        if total_count < 0 or total_pages != (math.ceil(total_count / FUNDING_PAGE_SIZE) if total_count else 0):
+            raise AcquisitionError("prior funding page totals are inconsistent with the documented page size")
+        previous_times: list[int] = []
+        rows_count = 0
+        with gzip.open(path, "rt", encoding="utf-8", newline="") as stream:
+            reader = csv.DictReader(stream)
+            expected_columns = ["symbol", "settle_time_ms", "settle_time_utc", "funding_rate"]
+            if reader.fieldnames != expected_columns:
+                raise AcquisitionError("prior funding file has an unexpected schema")
+            for row in reader:
+                if row.get("symbol") != symbol:
+                    raise AcquisitionError("prior funding file contains a different symbol")
+                timestamp = as_int(row.get("settle_time_ms"), f"{symbol}.prior.settle_time_ms")
+                timestamp_utc = iso_utc(dt.datetime.fromtimestamp(timestamp / 1000, tz=dt.timezone.utc))
+                if row.get("settle_time_utc") != timestamp_utc:
+                    raise AcquisitionError("prior funding settlement timestamp and UTC text disagree")
+                if previous_times and timestamp <= previous_times[-1]:
+                    raise AcquisitionError("prior funding timestamps are duplicate or out of order")
+                as_finite_float(row.get("funding_rate"), f"{symbol}.prior.funding_rate")
+                previous_times.append(timestamp)
+                rows_count += 1
+        if rows_count != total_count or rows_count != as_int(prior_row.get("funding_rows"), f"{symbol}.prior.funding_rows"):
+            raise AcquisitionError("prior funding file row count does not match pagination metadata")
+        actual_first = iso_utc(dt.datetime.fromtimestamp(previous_times[0] / 1000, tz=dt.timezone.utc)) if previous_times else None
+        actual_last = iso_utc(dt.datetime.fromtimestamp(previous_times[-1] / 1000, tz=dt.timezone.utc)) if previous_times else None
+        if actual_first != prior_row.get("funding_first_settle_utc") or actual_last != prior_row.get("funding_last_settle_utc"):
+            raise AcquisitionError("prior funding first/last settlements do not match coverage")
+        destination = output_dir / "funding" / f"{symbol_filename(symbol)}.csv.gz"
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, destination)
+        keys = (
+            "funding_rows", "funding_total_count_reported", "funding_total_pages_reported",
+            "funding_first_settle_utc", "funding_last_settle_utc", "funding_requests",
+            "funding_duplicate_rows", "funding_count_reconciliation", "funding_availability_time",
+        )
+        result = {key: prior_row.get(key) for key in keys}
+        result.update({
+            "funding_source_status": "REUSED_VALIDATED",
+            "funding_error_class": "",
+            "funding_error": "",
+            "funding_file": str(destination.relative_to(output_dir)),
+            "funding_file_sha256": file_sha256(destination),
+            "fatal_access_restriction": False,
+        })
+        return result, "REUSED_VALIDATED"
+    except (OSError, EOFError, ValueError, AcquisitionError, KeyError) as exc:
+        return None, f"REJECTED_PRIOR_SOURCE:{type(exc).__name__}:{str(exc)[:300]}"
+
+
 def run_historical(args: argparse.Namespace) -> int:
     output_dir = pathlib.Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
+    if any(output_dir.iterdir()):
+        raise AcquisitionError(f"output directory must be empty to prevent mixed or duplicate recovery outputs: {output_dir}")
     start = parse_utc(args.start_utc, midnight_required=True)
     end = parse_utc(args.end_utc, midnight_required=True) if args.end_utc else day_floor(utc_now())
     if start >= end:
@@ -949,54 +1205,81 @@ def run_historical(args: argparse.Namespace) -> int:
     start_epoch, end_epoch = int(start.timestamp()), int(end.timestamp())
 
     client = MEXCClient()
-    snapshot, instruments = save_snapshot(client, output_dir, os.getenv("GITHUB_SHA"))
-    catalogue_manifest_path = output_dir / "manifest.json"
-    catalogue_manifest_copy = output_dir / "catalogue_snapshot_manifest.json"
-    catalogue_manifest_copy.write_text(catalogue_manifest_path.read_text(encoding="utf-8"), encoding="utf-8")
-    perpetuals = [item for item in instruments if item["future_type"] == 1]
-    unclassified_items = [item for item in instruments if item["future_type"] not in FUTURE_TYPE_LABELS]
-    if unclassified_items or not perpetuals:
-        rows = []
-        for item in instruments:
-            rows.append({
+    prior_coverage: dict[str, dict[str, Any]] = {}
+    resume_info: dict[str, Any] | None = None
+    if args.resume_from:
+        required = (args.resume_run_id, args.resume_source_commit, args.resume_script_sha256, args.resume_artifact_sha256)
+        if any(not value for value in required):
+            raise AcquisitionError("resumption requires exact prior run ID, source commit, script SHA-256 and artifact SHA-256")
+        prior_dir = pathlib.Path(args.resume_from)
+        snapshot, instruments, prior_coverage, resume_info = load_resume_state(
+            prior_dir,
+            str(args.resume_run_id),
+            str(args.resume_source_commit),
+            str(args.resume_script_sha256),
+            str(args.resume_artifact_sha256),
+            start_epoch,
+            end_epoch,
+        )
+        shutil.copy2(prior_dir / "catalogue_snapshot.jsonl.gz", output_dir / "catalogue_snapshot.jsonl.gz")
+        shutil.copy2(prior_dir / "catalogue_snapshot_manifest.json", output_dir / "catalogue_snapshot_manifest.json")
+        raw_dir = prior_dir / "raw"
+        if raw_dir.is_dir():
+            shutil.copytree(raw_dir, output_dir / "raw", dirs_exist_ok=True)
+        perpetuals = instruments
+    else:
+        snapshot, instruments = save_snapshot(client, output_dir, os.getenv("GITHUB_SHA"))
+        catalogue_manifest_path = output_dir / "manifest.json"
+        (output_dir / "catalogue_snapshot_manifest.json").write_text(
+            catalogue_manifest_path.read_text(encoding="utf-8"), encoding="utf-8"
+        )
+        perpetuals = [item for item in instruments if item["future_type"] == 1]
+        unclassified_items = [item for item in instruments if item["future_type"] not in FUTURE_TYPE_LABELS]
+        if unclassified_items or not perpetuals:
+            rows = [{
                 "symbol": item["symbol"],
                 "future_type": item["future_type"],
                 "state_at_catalogue_snapshot": item["state"],
                 "state_label_at_catalogue_snapshot": item["state_label"],
                 "opening_time_utc": item["opening_time_utc"],
                 "instrument_execution_status": "NOT_ATTEMPTED_UNCLASSIFIED_CATALOGUE",
+                "candle_source_status": "NOT_ATTEMPTED_UNCLASSIFIED_CATALOGUE",
+                "funding_source_status": "NOT_ATTEMPTED_UNCLASSIFIED_CATALOGUE",
                 "error": "Perpetual eligibility cannot be determined without valid futureType classification for every catalogue row.",
-            })
-        coverage_path = output_dir / "coverage.csv"
-        fields = sorted({key for row in rows for key in row})
-        with coverage_path.open("w", encoding="utf-8", newline="") as stream:
-            writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore")
-            writer.writeheader()
-            writer.writerows(rows)
-        write_json(output_dir / "coverage.json", rows)
-        manifest = {
-            "schema_version": 1,
-            "task": "MEXC historical perpetual candles and funding acquisition",
-            "run_id": os.getenv("GITHUB_RUN_ID"),
-            "source_commit_sha": os.getenv("GITHUB_SHA"),
-            "retrieved_at_utc": iso_utc(utc_now()),
-            "base_url": BASE_URL,
-            "execution_status": "FAILED_CATALOGUE_CLASSIFICATION",
-            "source_acceptance": "NOT_ESTABLISHED",
-            "historical_universe_acceptance": "NOT_ESTABLISHED",
-            "perpetual_catalogue_count": len(perpetuals),
-            "unclassified_catalogue_symbols": [item["symbol"] for item in unclassified_items],
-            "catalogue_summary": snapshot["summary"],
-            "coverage_file": {"path": "coverage.csv", "sha256": file_sha256(coverage_path)},
-            "limitations": [
-                "No historical market-data request was attempted because catalogue futureType classification was incomplete.",
-                "The full catalogue snapshot and all unclassified rows were retained; no symbols were silently dropped.",
-                "Historical eligibility before the first retained catalogue snapshot remains unknown.",
-            ],
-        }
-        write_json(output_dir / "manifest.json", manifest)
-        print(json.dumps(manifest, indent=2, sort_keys=True))
-        return 1
+            } for item in instruments]
+            coverage_path = output_dir / "coverage.csv"
+            fields = sorted({key for row in rows for key in row})
+            with coverage_path.open("w", encoding="utf-8", newline="") as stream:
+                writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore")
+                writer.writeheader()
+                writer.writerows(rows)
+            write_json(output_dir / "coverage.json", rows)
+            manifest = {
+                "schema_version": 1,
+                "task": "MEXC historical perpetual candles and funding acquisition",
+                "run_id": os.getenv("GITHUB_RUN_ID"),
+                "source_commit_sha": os.getenv("GITHUB_SHA"),
+                "retrieved_at_utc": iso_utc(utc_now()),
+                "base_url": BASE_URL,
+                "execution_status": "FAILED_CATALOGUE_CLASSIFICATION",
+                "source_acceptance": "NOT_ESTABLISHED",
+                "historical_universe_acceptance": "NOT_ESTABLISHED",
+                "perpetual_catalogue_count": len(perpetuals),
+                "unclassified_catalogue_symbols": [item["symbol"] for item in unclassified_items],
+                "catalogue_summary": snapshot["summary"],
+                "coverage_file": {"path": "coverage.csv", "sha256": file_sha256(coverage_path)},
+                "limitations": [
+                    "No historical market-data request was attempted because catalogue futureType classification was incomplete.",
+                    "The full catalogue snapshot and all unclassified rows were retained; no symbols were silently dropped.",
+                    "Historical eligibility before the first retained catalogue snapshot remains unknown.",
+                ],
+            }
+            write_json(output_dir / "manifest.json", manifest)
+            print(json.dumps(manifest, indent=2, sort_keys=True))
+            return 1
+
+    if not perpetuals or any(item.get("future_type") != 1 for item in perpetuals):
+        raise AcquisitionError("recovery catalogue includes no perpetuals or an unclassified/non-perpetual row")
     safe_names = [symbol_filename(item["symbol"]) for item in perpetuals]
     if len(safe_names) != len(set(safe_names)):
         raise AcquisitionError("symbol-to-filename normalization produced collisions")
@@ -1006,22 +1289,39 @@ def run_historical(args: argparse.Namespace) -> int:
     coverage: list[dict[str, Any]] = []
     with provenance_path.open("w", encoding="utf-8") as provenance:
         for index, instrument in enumerate(perpetuals, start=1):
-            try:
-                item_coverage = acquisition_for_symbol(
-                    client, instrument, start_epoch, end_epoch, output_dir, provenance
+            symbol = instrument["symbol"]
+            prior_row = prior_coverage.get(symbol, {})
+            if resume_info is not None and not prior_row:
+                raise AcquisitionError(f"prior coverage is missing pinned catalogue symbol {symbol}")
+            if resume_info is not None:
+                prior_candle, candle_disposition = reuse_prior_source(
+                    pathlib.Path(args.resume_from), output_dir, prior_row, instrument, "candle", start_epoch, end_epoch
                 )
-            except FatalAccessError as exc:
-                item_coverage = {
-                    "symbol": instrument["symbol"],
-                    "future_type": instrument["future_type"],
-                    "state_at_catalogue_snapshot": instrument["state"],
-                    "state_label_at_catalogue_snapshot": instrument["state_label"],
-                    "opening_time_utc": instrument["opening_time_utc"],
-                    "instrument_execution_status": "FAILED_FATAL_ACCESS_RESTRICTION",
-                    "error_class": type(exc).__name__,
-                    "error": str(exc),
-                }
-                coverage.append(item_coverage)
+                prior_funding, funding_disposition = reuse_prior_source(
+                    pathlib.Path(args.resume_from), output_dir, prior_row, instrument, "funding", start_epoch, end_epoch
+                )
+                resume_info["reused_candle_sources"] += prior_candle is not None
+                resume_info["reused_funding_sources"] += prior_funding is not None
+                resume_info["rejected_candle_sources"] += candle_disposition.startswith("REJECTED_PRIOR_SOURCE:")
+                resume_info["rejected_funding_sources"] += funding_disposition.startswith("REJECTED_PRIOR_SOURCE:")
+            else:
+                prior_candle = prior_funding = None
+                candle_disposition = funding_disposition = "NOT_APPLICABLE"
+            item_coverage = acquisition_for_symbol(
+                client, instrument, start_epoch, end_epoch, output_dir, provenance,
+                prior_candle=prior_candle, prior_funding=prior_funding,
+            )
+            item_coverage["candle_resume_disposition"] = candle_disposition
+            item_coverage["funding_resume_disposition"] = funding_disposition
+            coverage.append(item_coverage)
+            print(json.dumps({
+                "progress": f"{index}/{len(perpetuals)}",
+                "symbol": symbol,
+                "status": item_coverage["instrument_execution_status"],
+                "candle_source": item_coverage.get("candle_source_status"),
+                "funding_source": item_coverage.get("funding_source_status"),
+            }, sort_keys=True), flush=True)
+            if item_coverage.get("fatal_access_restriction"):
                 for remaining in perpetuals[index:]:
                     coverage.append({
                         "symbol": remaining["symbol"],
@@ -1030,47 +1330,15 @@ def run_historical(args: argparse.Namespace) -> int:
                         "state_label_at_catalogue_snapshot": remaining["state_label"],
                         "opening_time_utc": remaining["opening_time_utc"],
                         "instrument_execution_status": "NOT_ATTEMPTED_AFTER_FATAL_ACCESS_RESTRICTION",
+                        "candle_source_status": "NOT_ATTEMPTED_AFTER_FATAL_ACCESS_RESTRICTION",
+                        "funding_source_status": "NOT_ATTEMPTED_AFTER_FATAL_ACCESS_RESTRICTION",
+                        "candle_resume_disposition": "NOT_ATTEMPTED",
+                        "funding_resume_disposition": "NOT_ATTEMPTED",
                     })
                 break
-            except RouteDisabledError as exc:
-                item_coverage = {
-                    "symbol": instrument["symbol"],
-                    "future_type": instrument["future_type"],
-                    "state_at_catalogue_snapshot": instrument["state"],
-                    "state_label_at_catalogue_snapshot": instrument["state_label"],
-                    "opening_time_utc": instrument["opening_time_utc"],
-                    "instrument_execution_status": "FAILED_ROUTE_DISABLED",
-                    "error_class": type(exc).__name__,
-                    "error": str(exc),
-                }
-                coverage.append(item_coverage)
-                for remaining in perpetuals[index:]:
-                    coverage.append({
-                        "symbol": remaining["symbol"],
-                        "future_type": remaining["future_type"],
-                        "state_at_catalogue_snapshot": remaining["state"],
-                        "state_label_at_catalogue_snapshot": remaining["state_label"],
-                        "opening_time_utc": remaining["opening_time_utc"],
-                        "instrument_execution_status": "NOT_ATTEMPTED_AFTER_ROUTE_DISABLED",
-                    })
-                break
-            except Exception as exc:
-                item_coverage = {
-                    "symbol": instrument["symbol"],
-                    "future_type": instrument["future_type"],
-                    "state_at_catalogue_snapshot": instrument["state"],
-                    "state_label_at_catalogue_snapshot": instrument["state_label"],
-                    "opening_time_utc": instrument["opening_time_utc"],
-                    "instrument_execution_status": "FAILED",
-                    "error_class": type(exc).__name__,
-                    "error": str(exc),
-                }
-            coverage.append(item_coverage)
-            print(json.dumps({
-                "progress": f"{index}/{len(perpetuals)}",
-                "symbol": instrument["symbol"],
-                "status": item_coverage["instrument_execution_status"],
-            }, sort_keys=True), flush=True)
+
+    if len(coverage) != len(perpetuals) or len({row["symbol"] for row in coverage}) != len(perpetuals):
+        raise AcquisitionError("final coverage does not contain exactly one row for every pinned perpetual")
 
     coverage_path = output_dir / "coverage.csv"
     fieldnames = sorted({key for row in coverage for key in row})
@@ -1080,10 +1348,14 @@ def run_historical(args: argparse.Namespace) -> int:
         writer.writerows(coverage)
     write_json(output_dir / "coverage.json", coverage)
 
-    successful = [row for row in coverage if row.get("instrument_execution_status") == "COMPLETED"]
-    failed = [row for row in coverage if row.get("instrument_execution_status") != "COMPLETED"]
+    successful = [
+        row for row in coverage
+        if row.get("candle_source_status") in ("COMPLETED", "REUSED_VALIDATED")
+        and row.get("funding_source_status") in ("COMPLETED", "REUSED_VALIDATED")
+    ]
+    failed = [row for row in coverage if row not in successful]
     manifest = {
-        "schema_version": 1,
+        "schema_version": 2,
         "task": "MEXC historical perpetual candles and funding acquisition",
         "run_id": os.getenv("GITHUB_RUN_ID"),
         "source_commit_sha": os.getenv("GITHUB_SHA"),
@@ -1094,8 +1366,10 @@ def run_historical(args: argparse.Namespace) -> int:
         "perpetual_catalogue_count": len(perpetuals),
         "perpetuals_completed": len(successful),
         "perpetuals_failed": len(failed),
-        "candle_rows_total": sum(int(row.get("candle_rows", 0)) for row in coverage),
-        "funding_rows_total": sum(int(row.get("funding_rows", 0)) for row in coverage),
+        "perpetuals_with_candle_source_complete": sum(row.get("candle_source_status") in ("COMPLETED", "REUSED_VALIDATED") for row in coverage),
+        "perpetuals_with_funding_source_complete": sum(row.get("funding_source_status") in ("COMPLETED", "REUSED_VALIDATED") for row in coverage),
+        "candle_rows_total": sum(int(row.get("candle_rows") or 0) for row in coverage),
+        "funding_rows_total": sum(int(row.get("funding_rows") or 0) for row in coverage),
         "funding_history_all_pages_reconciled": len(failed) == 0,
         "opening_time_known_count": sum(bool(row.get("opening_time_known")) for row in coverage),
         "historical_delisting_history": "NOT_ESTABLISHED_BY_CURRENT_REST_CATALOGUE",
@@ -1111,6 +1385,7 @@ def run_historical(args: argparse.Namespace) -> int:
             "Internal candle gaps, gaps after a known opening time, and trailing unobserved days are reported separately; trailing days cannot be labelled delisted without dated primary-source status evidence.",
             "The current contract catalogue may not enumerate every previously delisted contract; older symbols require dated MEXC primary-source evidence.",
             "The raw time-series files are distributed as a bounded-retention GitHub Actions artifact; only compact manifests and coverage reports are committed.",
+            "A completed source retrieval can still contain explicitly reported missing candle dates; this is not proof of complete historical market coverage.",
         ],
         "catalogue_snapshot_id": snapshot["snapshot_id"],
         "requests_logged": len(client.request_log),
@@ -1128,19 +1403,28 @@ def run_historical(args: argparse.Namespace) -> int:
         "coverage_summary": {
             "perpetuals_total": len(perpetuals),
             "completed": len(successful),
-            "failed": len(failed),
-            "candle_rows": sum(int(row.get("candle_rows", 0)) for row in coverage),
-            "funding_rows": sum(int(row.get("funding_rows", 0)) for row in coverage),
-            "candle_symbols_with_internal_gaps": sum(row.get("candle_coverage_status") == "INTERNAL_GAPS_DETECTED" for row in successful),
-            "candle_symbols_with_leading_gaps_after_known_opening": sum(row.get("candle_coverage_status") == "LEADING_GAP_AFTER_KNOWN_OPENING" for row in successful),
-            "candle_symbols_without_rows": sum(row.get("candle_coverage_status") == "NO_ROWS_RETURNED" for row in successful),
+            "failed_or_partial": len(failed),
+            "candle_sources_complete": sum(row.get("candle_source_status") in ("COMPLETED", "REUSED_VALIDATED") for row in coverage),
+            "funding_sources_complete": sum(row.get("funding_source_status") in ("COMPLETED", "REUSED_VALIDATED") for row in coverage),
+            "candle_rows": sum(int(row.get("candle_rows") or 0) for row in coverage),
+            "funding_rows": sum(int(row.get("funding_rows") or 0) for row in coverage),
+            "candle_symbols_with_internal_gaps": sum(row.get("candle_coverage_status") == "INTERNAL_GAPS_DETECTED" for row in coverage),
+            "candle_symbols_with_leading_gaps_after_known_opening": sum(row.get("candle_coverage_status") == "LEADING_GAP_AFTER_KNOWN_OPENING" for row in coverage),
+            "candle_symbols_without_rows": sum(row.get("candle_coverage_status") == "NO_ROWS_RETURNED" for row in coverage),
+            "candle_symbols_with_source_failure": sum(row.get("candle_source_status") not in ("COMPLETED", "REUSED_VALIDATED") for row in coverage),
+            "funding_symbols_with_source_failure": sum(row.get("funding_source_status") not in ("COMPLETED", "REUSED_VALIDATED") for row in coverage),
         },
         "script_sha256": file_sha256(pathlib.Path(__file__)),
     }
+    if resume_info is not None:
+        manifest["parent_run_id"] = resume_info["run_id"]
+        manifest["parent_source_commit_sha"] = resume_info["source_commit_sha"]
+        manifest["parent_artifact_sha256"] = resume_info["artifact_sha256"]
+        manifest["parent_manifest_sha256"] = resume_info["manifest_sha256"]
+        manifest["resume_summary"] = resume_info
     write_json(output_dir / "manifest.json", manifest)
     print(json.dumps(manifest, indent=2, sort_keys=True))
     return 0 if not failed else 1
-
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
