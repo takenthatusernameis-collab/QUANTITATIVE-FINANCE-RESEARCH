@@ -270,24 +270,50 @@ jobs:
         run: |
           set -euo pipefail
           ROOT="artifacts/mexc-historical-recovery-$RUN_ID"
-          test -s "$ROOT/manifest.json"
           DEST="data/mexc/acquisition_recoveries/$RUN_ID"
+          MARKER="data/mexc/recovery_dispatches/47891620454.json"
+          test -s "$ROOT/manifest.json"
+          for NAME in manifest.json coverage.csv coverage.json source_requests.jsonl catalogue_snapshot_manifest.json; do
+            test -s "$ROOT/$NAME"
+          done
           mkdir -p "$DEST"
           for NAME in manifest.json coverage.csv coverage.json source_requests.jsonl catalogue_snapshot_manifest.json; do
-            if [[ -s "$ROOT/$NAME" ]]; then
-              cp "$ROOT/$NAME" "$DEST/$NAME"
-            fi
+            cp "$ROOT/$NAME" "$DEST/$NAME"
           done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "$DEST"
-          git commit -m "data: persist MEXC historical recovery $RUN_ID"
+          verify_consumed_marker() {
+            local marker_file="$RUNNER_TEMP/mexc-recovery-marker.json"
+            git show "origin/main:$MARKER" > "$marker_file"
+            python3 - "$RUN_ID" "$marker_file" <<'PY'
+          import json, pathlib, sys
+          run_id, marker_path = sys.argv[1:]
+          marker = json.loads(pathlib.Path(marker_path).read_text(encoding="utf-8"))
+          assert marker.get("state") == "CONSUMED_BEFORE_RECOVERY_REQUESTS", marker
+          assert marker.get("parent_run_id") == "47891620454", marker
+          assert marker.get("recovery_run_id") == run_id, marker
+          PY
+          }
           pushed=0
           for attempt in 1 2 3; do
             git fetch origin main
-            if git cat-file -e "origin/main:$MARKER" 2>/dev/null; then
-              echo "Recovery input was already consumed by another run; refusing duplicate acquisition."
-              exit 1
+            verify_consumed_marker
+            if git cat-file -e "origin/main:$DEST/manifest.json" 2>/dev/null; then
+              existing="$RUNNER_TEMP/existing-recovery-manifest.json"
+              git show "origin/main:$DEST/manifest.json" > "$existing"
+              python3 - "$RUN_ID" "$existing" <<'PY'
+          import json, pathlib, sys
+          run_id, manifest_path = sys.argv[1:]
+          manifest = json.loads(pathlib.Path(manifest_path).read_text(encoding="utf-8"))
+          assert str(manifest.get("run_id")) == run_id, manifest
+          assert str(manifest.get("parent_run_id")) == "47891620454", manifest
+          PY
+              echo "This recovery's compact evidence is already committed; persistence is idempotently complete."
+              exit 0
+            fi
+            git add "$DEST"
+            if ! git diff --cached --quiet; then
+              git commit -m "data: persist MEXC historical recovery $RUN_ID"
             fi
             if ! git rebase origin/main; then
               git rebase --abort || true
