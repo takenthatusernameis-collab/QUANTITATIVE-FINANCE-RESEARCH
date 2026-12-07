@@ -94,7 +94,7 @@ Source acceptance and historical-universe acceptance are distinct from execution
 4. Run the snapshot workflow from its code push; inspect job steps, raw evidence and persisted snapshot.
 5. Verify the collector tests and workflow YAML; inspect the latest Actions run and resulting manifest/coverage summary.
 6. Run a bounded article sample, inspect raw HTML, parser review reasons, pair normalization, event timestamps and snapshot directionality before scaling.
-7. Only after the sample passes, use the manual article-audit workflow inputs to process the full listing/delisting candidate set in a bounded run; preserve raw HTML as an artifact and persist compact parsed evidence only with manifest hashes and source URLs.
+7. Only after the sample passes, trigger the owner-only issue-comment bridge on the dedicated MEXC backfill issue with the exact command `/mexc-announcement-backfill`; the bridge processes the complete committed listing/delisting candidate set, retains raw HTML as a 30-day artifact, and commits compact parsed evidence, reconciliation ledgers and manifest hashes to `data/mexc/announcement_event_audits/`.
 8. Do not launch the full-universe candle/funding backfill automatically. It is a separate large public-data collection run and requires its explicit manual workflow inputs.
 
 ## Explicit non-goals
