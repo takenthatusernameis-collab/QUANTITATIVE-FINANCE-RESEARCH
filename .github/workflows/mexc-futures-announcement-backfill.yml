@@ -1,0 +1,167 @@
+name: MEXC full announcement event-history backfill
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+concurrency:
+  group: qfr-mexc-data-collection
+  cancel-in-progress: false
+
+jobs:
+  full-event-history:
+    if: >-
+      ${{ github.event.issue.pull_request == null &&
+          github.event.issue.title == 'MEXC announcement backfill dispatch' &&
+          github.event.comment.author_association == 'OWNER' &&
+          github.event.comment.body == '/mexc-announcement-backfill' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the exact triggering commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: true
+
+      - name: Count the complete committed listing and delisting candidate set
+        id: candidates
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import gzip
+          import json
+          from pathlib import Path
+
+          path = Path("data/mexc/announcement_indexes/20261207T160834Z/futures_announcement_candidates.jsonl.gz")
+          if not path.is_file():
+              raise SystemExit(f"Committed candidate archive missing: {path}")
+          count = 0
+          with gzip.open(path, "rt", encoding="utf-8") as stream:
+              for line in stream:
+                  if not line.strip():
+                      continue
+                  row = json.loads(line)
+                  if row.get("record_type") == "candidate" and row.get("candidate_type") in {
+                      "POSSIBLE_FUTURES_LISTING", "POSSIBLE_FUTURES_DELISTING"
+                  }:
+                      count += 1
+          if count < 1 or count > 5000:
+              raise SystemExit(f"Candidate count outside safe bound: {count}")
+          print(f"max_articles={count}")
+          print(f"candidate_count={count}")
+          PY
+
+      - name: Run deterministic acquisition, parser, reconciliation and catalogue tests
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s research -p 'test_mexc_futures_announcement_index.py' -v
+          python3 -m unittest discover -s research -p 'test_mexc_futures_announcement_articles.py' -v
+          python3 -m unittest discover -s research -p 'test_mexc_historical_eligibility_reconciliation.py' -v
+          python3 -m unittest discover -s research -p 'test_mexc_point_in_time_acquisition.py' -v
+
+      - name: Fetch and parse every committed listing and delisting candidate article
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          MAX_ARTICLES: ${{ steps.candidates.outputs.max_articles }}
+        run: |
+          set -euo pipefail
+          test -s data/mexc/announcement_indexes/20261207T160834Z/futures_announcement_candidates.jsonl.gz
+          python3 research/mexc_futures_announcement_articles.py articles \
+            --candidates data/mexc/announcement_indexes/20261207T160834Z/futures_announcement_candidates.jsonl.gz \
+            --max-articles "$MAX_ARTICLES" \
+            --output-dir artifacts/mexc-announcement-articles
+
+      - name: Reconcile all parsed events with dated MEXC perpetual snapshots
+        run: |
+          set -euo pipefail
+          python3 research/mexc_historical_eligibility_reconciliation.py reconcile \
+            --events artifacts/mexc-announcement-articles/parsed_events.jsonl.gz \
+            --snapshots-dir data/mexc/universe_snapshots \
+            --output-dir artifacts/mexc-event-reconciliation
+
+      - name: Validate complete article processing and write durable compact outputs
+        env:
+          EXPECTED_ARTICLES: ${{ steps.candidates.outputs.max_articles }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          article = json.loads(Path("artifacts/mexc-announcement-articles/manifest.json").read_text(encoding="utf-8"))
+          reconciliation = json.loads(Path("artifacts/mexc-event-reconciliation/manifest.json").read_text(encoding="utf-8"))
+          expected = int(__import__("os").environ["EXPECTED_ARTICLES"])
+          assert article.get("articles_requested") == expected, article
+          assert article.get("articles_fetched_and_parsed") == expected, article
+          assert article.get("articles_failed") == 0, article
+          assert article.get("execution_status") == "COMPLETED", article
+          assert reconciliation.get("execution_status") == "COMPLETED", reconciliation
+          assert reconciliation.get("deduplicated_pair_events") >= 0, reconciliation
+          assert reconciliation.get("event_history_acceptance") == "NOT_ESTABLISHED", reconciliation
+          assert reconciliation.get("historical_universe_acceptance") == "NOT_ESTABLISHED", reconciliation
+          print("All requested candidate articles processed:", expected)
+          print("Confirmed pair events:", reconciliation.get("deduplicated_pair_events"))
+          print("Distinct symbols:", reconciliation.get("distinct_symbols"))
+          print("Eligibility intervals:", reconciliation.get("eligibility_intervals_derived"))
+          print("Snapshot reconciliation:", json.dumps(reconciliation.get("snapshot_reconciliation"), sort_keys=True))
+          PY
+
+      - name: Upload raw article HTML and full parsed audit evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mexc-full-announcement-event-history-${{ github.run_id }}
+          path: |
+            artifacts/mexc-announcement-articles/
+            artifacts/mexc-event-reconciliation/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Commit compact event history, interval ledger and provenance to main
+        if: success()
+        env:
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          ROOT_ART="artifacts/mexc-announcement-articles"
+          ROOT_REC="artifacts/mexc-event-reconciliation"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          article = json.loads(Path("artifacts/mexc-announcement-articles/manifest.json").read_text(encoding="utf-8"))
+          reconciliation = json.loads(Path("artifacts/mexc-event-reconciliation/manifest.json").read_text(encoding="utf-8"))
+          assert article["articles_failed"] == 0
+          assert article["articles_fetched_and_parsed"] == article["candidate_listing_delisting_available"]
+          assert reconciliation["execution_status"] == "COMPLETED"
+          PY
+          STAMP="$(python3 - <<'PY'
+          import json
+          from pathlib import Path
+          value=json.loads(Path('artifacts/mexc-announcement-articles/manifest.json').read_text(encoding='utf-8'))['retrieved_at_utc']
+          print(value.replace(':','').replace('-',''))
+          PY
+          )"
+          DEST="data/mexc/announcement_event_audits/$STAMP"
+          mkdir -p "$DEST"
+          cp "$ROOT_ART/manifest.json" "$DEST/article_manifest.json"
+          cp "$ROOT_ART/parsed_events.jsonl.gz" "$DEST/parsed_events.jsonl.gz"
+          cp "$ROOT_ART/article_coverage.csv" "$DEST/article_coverage.csv"
+          cp "$ROOT_REC/manifest.json" "$DEST/reconciliation_manifest.json"
+          cp "$ROOT_REC/reconciled_pair_events.jsonl.gz" "$DEST/reconciled_pair_events.jsonl.gz"
+          cp "$ROOT_REC/eligibility_intervals.jsonl.gz" "$DEST/eligibility_intervals.jsonl.gz"
+          cp "$ROOT_REC/symbol_coverage.csv" "$DEST/symbol_coverage.csv"
+          cp "$ROOT_REC/unresolved_articles.jsonl.gz" "$DEST/unresolved_articles.jsonl.gz"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$DEST"
+          git commit -m "data: archive MEXC Futures event history $STAMP"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
