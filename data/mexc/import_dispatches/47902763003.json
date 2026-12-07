@@ -1,0 +1,13 @@
+{
+  "artifact_id": "16097339015",
+  "artifact_sha256": "901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6",
+  "dispatch_actor": "takenthatusernameis-collab",
+  "dispatch_command": "/mexc-recovery-strategy-import",
+  "dispatch_comment_created_at": "2026-12-07T21:16:15Z",
+  "dispatch_comment_id": "7496378887",
+  "dispatch_issue_number": 44,
+  "dispatch_run_id": "47920976293",
+  "recovery_run_id": "47902763003",
+  "schema_version": 1,
+  "state": "CONSUMED_BEFORE_ARTIFACT_DOWNLOAD"
+}
