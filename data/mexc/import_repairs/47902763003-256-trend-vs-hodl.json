@@ -1,0 +1,14 @@
+{
+  "artifact_id": "16097339015",
+  "artifact_sha256": "901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6",
+  "author_association": "OWNER",
+  "previous_import_run_id": "47920976293",
+  "recovery_run_id": "47902763003",
+  "repair_actor": "takenthatusernameis-collab",
+  "repair_comment_created_at": "2026-12-07T21:21:17Z",
+  "repair_comment_id": "7496506321",
+  "repair_issue_number": 45,
+  "repair_run_id": "47921929641",
+  "schema_version": 1,
+  "state": "REPAIR_AUTHORIZATION_CONSUMED_BEFORE_ARTIFACT_DOWNLOAD"
+}
