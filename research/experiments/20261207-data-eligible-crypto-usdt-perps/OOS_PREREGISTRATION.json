@@ -38,7 +38,7 @@
     "capital": "Additive fixed-initial-capital accounting; each sleeve stops accruing after a 100% loss of its allocation. This is a conservative capital stop, not an exchange liquidation model.",
     "funding": "Use funding only as a realized cash flow after its settlement event; never as a predictive feature. Retain source response receipt time as a conservative availability record. The endpoint settlement time is not itself a publication timestamp.",
     "decision": "Use the latest completed daily close only after the recorded source response availability time.",
-    "execution": "Use the first completed one-minute public-price candle close strictly after the daily-close response receipt time, with an explicit timestamp and source receipt time. The proxy must be no more than 15 minutes after signal availability. If no qualifying proxy exists, reject the observation; do not backfill or substitute.",
+    "execution": "After a completed daily close response is received, use the first fresh official public MEXC price observation captured thereafter. Set price_time_utc to the response-receipt/execution proxy timestamp, preserve the exchange observation timestamp separately, and require the observation to be no more than 60 seconds old at receipt. Require execution/receipt strictly after daily-close availability and within 15 minutes; if unavailable, reject the fixed-cohort sample rather than backfilling.",
     "execution_limitation": "A timestamped one-minute close is a conservative public-price proxy, not a guaranteed executable fill. Report all delays and limitations.",
     "cost_base_case": {
       "taker_fee_bps_per_side": 8,
@@ -126,10 +126,10 @@
     "permitted_sources": "Official public MEXC Futures endpoints only; exact endpoint, request parameters, source response, request-start/receive UTC timestamps, status, response hashes and retry metadata must be retained.",
     "files": {
       "daily_candles.csv.gz": "symbol,time,open,high,low,close,available_at_utc; all 232 UTC daily bars from 2026-12-08 through 2027-07-27 for every fixed cohort member.",
-      "execution_proxies.csv.gz": "symbol,decision_day_utc,signal_available_at_utc,price_time_utc,price,price_available_at_utc; 181 execution-price observations per symbol, from 2027-01-28 through 2027-07-27.",
+      "execution_proxies.csv.gz": "symbol,decision_day_utc,signal_available_at_utc,price_observation_time_utc,price_time_utc,price,price_available_at_utc; 181 execution-price observations per symbol, from 2027-01-28 through 2027-07-27. price_time_utc is the actual response-receipt/execution proxy timestamp; price_available_at_utc must be no later than it, and price_observation_time_utc must be within 60 seconds before receipt.",
       "funding_events.csv.gz": "symbol,settle_time_utc,funding_rate,available_at_utc; preserve settlement and source-receipt availability as separate timestamps."
     },
-    "capture_manifest": "capture_manifest.json must pin this exact pre-registration SHA-256, source commit, exact 256 symbols, UTC capture bounds, file SHA-256 hashes, raw request provenance, per-source coverage, failed/zero-row counts and an explicit assertion that no signals, positions, portfolio P&L or strategy performance were produced.",
+    "capture_manifest": "capture_manifest.json must pin this exact pre-registration SHA-256, source commit, exact 256 symbols, UTC capture bounds, file SHA-256 hashes, raw request provenance, per-source coverage, failed/zero-row counts and an explicit assertion that no signals, positions, portfolio P&L or strategy performance were produced. It must include lifecycle_status_by_symbol for the exact cohort and all members must be ACTIVE_THROUGH_HOLDOUT; any delisting or unresolved lifecycle makes this fixed-cohort test incomplete rather than permitting silent removal.",
     "missing_data": "No forward-fill, synthetic bar, silent exclusion or contract replacement. Any missed daily observation, unavailable execution proxy, unresolved contract lifecycle or source failure makes the fixed-cohort test incomplete/inconclusive; report it without shrinking the cohort.",
     "funding_availability": "Funding observations are admissible only after settlement. Preserve actual capture receipt time; never backdate availability or use settlement as a predictive feature timestamp."
   },
@@ -179,5 +179,6 @@
     "No live orders, private/account endpoints, credentials, capital deployment, alternate venues, VPNs, proxies, IP rotation or access-control bypass.",
     "Do not modify the separate ChatGPT wake-up schedule or any external app automation.",
     "Keep source acceptance and historical-universe acceptance NOT_ESTABLISHED unless separately proven."
-  ]
+  ],
+  "evaluation_status": "OOS_PENDING"
 }
