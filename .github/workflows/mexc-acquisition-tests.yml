@@ -36,6 +36,9 @@ jobs:
       - name: Compile acquisition code
         run: python3 -m py_compile research/mexc_point_in_time_acquisition.py research/test_mexc_point_in_time_acquisition.py
 
+      - name: Validate the one-time recovery workflow YAML syntax
+        run: ruby -e 'require "yaml"; YAML.load_file(".github/workflows/mexc-historical-data-recovery.yml")'
+
       - name: Run deterministic acquisition tests
         run: python3 -m unittest discover -s research -p 'test_mexc_point_in_time_acquisition.py' -v
 
