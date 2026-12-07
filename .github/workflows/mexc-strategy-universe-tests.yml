@@ -228,17 +228,7 @@ jobs:
 
   downside-shock:
     needs: deterministic
-    if: >-
-      github.event_name == 'push' &&
-      github.ref == 'refs/heads/main' &&
-      (
-        contains(github.event.head_commit.added, 'research/mexc_downside_shock.py') ||
-        contains(github.event.head_commit.modified, 'research/mexc_downside_shock.py') ||
-        contains(github.event.head_commit.added, 'research/test_mexc_downside_shock.py') ||
-        contains(github.event.head_commit.modified, 'research/test_mexc_downside_shock.py') ||
-        contains(github.event.head_commit.added, 'research/experiments/20261208-downside-shock-forward-rv3/PREREGISTRATION.json') ||
-        contains(github.event.head_commit.modified, 'research/experiments/20261208-downside-shock-forward-rv3/PREREGISTRATION.json')
-      )
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
