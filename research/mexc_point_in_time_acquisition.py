@@ -550,13 +550,27 @@ def acquisition_for_symbol(
 
     candle_rows = [candle_by_time[key] for key in sorted(candle_by_time)]
     expected_days = max(0, (end_epoch - effective_start) // 86400)
-    missing_days = 0
+    missing_internal_days = 0
+    leading_days_before_first_bar = 0
+    trailing_days_after_last_bar = expected_days
     if candle_rows:
         first_time, last_time = candle_rows[0]["time"], candle_rows[-1]["time"]
+        leading_days_before_first_bar = max(0, (first_time - effective_start) // 86400)
+        trailing_days_after_last_bar = max(0, (end_epoch - (last_time + 86400)) // 86400)
         expected_inside = (last_time - first_time) // 86400 + 1
-        missing_days = max(0, expected_inside - len(candle_rows))
+        missing_internal_days = max(0, expected_inside - len(candle_rows))
     else:
         first_time = last_time = None
+    if not candle_rows:
+        candle_status = "NO_ROWS_RETURNED"
+    elif missing_internal_days:
+        candle_status = "INTERNAL_GAPS_DETECTED"
+    elif opening_known and leading_days_before_first_bar:
+        candle_status = "LEADING_GAP_AFTER_KNOWN_OPENING"
+    elif opening_known:
+        candle_status = "CONTIGUOUS_FROM_KNOWN_START; TRAILING_STATUS_UNKNOWN"
+    else:
+        candle_status = "CONTIGUOUS_RETURNED_RANGE; REQUEST_BOUNDARIES_UNCLASSIFIED"
     candle_path = output_dir / "candles" / f"{safe}.csv.gz"
     write_gzip_csv(candle_path, KLINE_COLUMNS, candle_rows)
 
@@ -613,7 +627,6 @@ def acquisition_for_symbol(
 
     candle_hash = file_sha256(candle_path)
     funding_hash = file_sha256(funding_path)
-    candle_status = "NO_ROWS_RETURNED" if not candle_rows else ("GAPS_DETECTED" if missing_days else "CONTIGUOUS_WITHIN_RETURNED_RANGE")
     return {
         "symbol": symbol,
         "future_type": instrument["future_type"],
@@ -628,7 +641,11 @@ def acquisition_for_symbol(
         "candle_rows": len(candle_rows),
         "candle_first_utc": iso_utc(dt.datetime.fromtimestamp(first_time, tz=dt.timezone.utc)) if first_time is not None else None,
         "candle_last_utc": iso_utc(dt.datetime.fromtimestamp(last_time, tz=dt.timezone.utc)) if last_time is not None else None,
-        "candle_missing_days_inside_returned_range": missing_days,
+        "candle_requested_days": expected_days,
+        "candle_missing_leading_days_before_first_bar": leading_days_before_first_bar,
+        "candle_missing_internal_days": missing_internal_days,
+        "candle_unobserved_trailing_days_after_last_bar": trailing_days_after_last_bar,
+        "candle_trailing_boundary_interpretation": "UNKNOWN; CURRENT STATE IS NOT A DELISTING TIMESTAMP",
         "candle_coverage_status": candle_status,
         "candle_requests": candle_requests,
         "candle_file": str(candle_path.relative_to(output_dir)),
@@ -828,7 +845,7 @@ def run_historical(args: argparse.Namespace) -> int:
             "Daily catalogue snapshots begin when the ledger workflow is first run; pre-ledger eligibility is left-censored.",
             "Opening time is retained only when returned in the REST record and does not establish a delisting timestamp.",
             "Funding settleTime is an event timestamp; the endpoint does not expose publication/availability time.",
-            "Candle continuity is checked only between the first and last returned bars; a missing interval is not silently filled.",
+            "Internal candle gaps, gaps after a known opening time, and trailing unobserved days are reported separately; trailing days cannot be labelled delisted without dated primary-source status evidence.",
             "The current contract catalogue may not enumerate every previously delisted contract; older symbols require dated MEXC primary-source evidence.",
             "The raw time-series files are distributed as a bounded-retention GitHub Actions artifact; only compact manifests and coverage reports are committed.",
         ],
@@ -851,7 +868,8 @@ def run_historical(args: argparse.Namespace) -> int:
             "failed": len(failed),
             "candle_rows": sum(int(row.get("candle_rows", 0)) for row in coverage),
             "funding_rows": sum(int(row.get("funding_rows", 0)) for row in coverage),
-            "candle_symbols_with_gaps": sum(row.get("candle_coverage_status") == "GAPS_DETECTED" for row in successful),
+            "candle_symbols_with_internal_gaps": sum(row.get("candle_coverage_status") == "INTERNAL_GAPS_DETECTED" for row in successful),
+            "candle_symbols_with_leading_gaps_after_known_opening": sum(row.get("candle_coverage_status") == "LEADING_GAP_AFTER_KNOWN_OPENING" for row in successful),
             "candle_symbols_without_rows": sum(row.get("candle_coverage_status") == "NO_ROWS_RETURNED" for row in successful),
         },
         "script_sha256": file_sha256(pathlib.Path(__file__)),
