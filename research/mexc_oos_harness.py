@@ -555,6 +555,8 @@ def claim_one_time_evaluation(path: Path, prereg_sha256: str, capture_sha256: st
 
 def evaluate(capture: dict[str, Any], root: Path = ROOT) -> dict[str, Any]:
     prereg_bytes = PREREG.read_bytes()
+    if (EXPERIMENT / "OOS_RESULTS.json").exists() or (EXPERIMENT / "OOS_RESULTS.md").exists():
+        raise ValueError("final OOS result already exists; one-time evaluation must never be repeated")
     claim_one_time_evaluation(ATTEMPT, sha256_bytes(prereg_bytes), capture["manifest_sha256"])
     symbols = capture["symbols"]
     all_symbol_results: dict[str, dict[str, Any]] = {}
@@ -581,6 +583,9 @@ def evaluate(capture: dict[str, Any], root: Path = ROOT) -> dict[str, Any]:
             "transaction_cost_fraction_initial_portfolio": sum(x["transaction_cost_fraction_initial_sleeve"] for x in diag_rows) / len(symbols),
             "realized_funding_fraction_initial_portfolio": sum(x["realized_funding_fraction_initial_sleeve"] for x in diag_rows) / len(symbols),
             "depleted_sleeves": sum(bool(x["equity_depleted"]) for x in diag_rows),
+            "mean_long_intervals_per_symbol": statistics.mean(x["long_intervals"] for x in diag_rows),
+            "mean_short_intervals_per_symbol": statistics.mean(x["short_intervals"] for x in diag_rows),
+            "mean_flat_intervals_per_symbol": statistics.mean(x["flat_intervals"] for x in diag_rows),
         }
     folds = []
     for fold in expected_folds():
@@ -625,11 +630,32 @@ def evaluate(capture: dict[str, Any], root: Path = ROOT) -> dict[str, Any]:
         key=lambda item: item[1], reverse=True,
     )
     positive_total = sum(max(0.0, item[1]) for item in contributors)
+    ls_excess_by_symbol = [
+        all_symbol_results[symbol]["trend_ls"]["metrics"]["total_return"] -
+        all_symbol_results[symbol]["hodl"]["metrics"]["total_return"]
+        for symbol in symbols
+    ]
+    lf_excess_by_symbol = [
+        all_symbol_results[symbol]["trend_lf"]["metrics"]["total_return"] -
+        all_symbol_results[symbol]["hodl"]["metrics"]["total_return"]
+        for symbol in symbols
+    ]
+    cross_sectional = {
+        "symbols": len(symbols),
+        "trend_long_short_beats_hodl_count": sum(value > 0 for value in ls_excess_by_symbol),
+        "trend_long_short_beats_hodl_fraction": sum(value > 0 for value in ls_excess_by_symbol) / len(symbols),
+        "trend_long_short_mean_excess_vs_hodl": statistics.mean(ls_excess_by_symbol),
+        "trend_long_short_median_excess_vs_hodl": statistics.median(ls_excess_by_symbol),
+        "trend_long_flat_beats_hodl_count": sum(value > 0 for value in lf_excess_by_symbol),
+        "trend_long_flat_mean_excess_vs_hodl": statistics.mean(lf_excess_by_symbol),
+        "trend_long_flat_median_excess_vs_hodl": statistics.median(lf_excess_by_symbol),
+    }
     result = {
         "schema_version": 1,
         "status": "OOS_COMPLETED_ONCE",
         "hypothesis_disposition": disposition,
         "folds_beating_hodl": folds_beating_hodl,
+        "cross_sectional_vs_hodl": cross_sectional,
         "experiment_id": "MEXC-50D-TREND-VS-PERPETUAL-HODL-OOS-20261207",
         "preregistration_sha256": sha256_bytes(prereg_bytes),
         "capture_manifest_sha256": capture["manifest_sha256"],
