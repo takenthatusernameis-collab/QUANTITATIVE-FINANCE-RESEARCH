@@ -21,6 +21,7 @@ from mexc_point_in_time_acquisition import (
     parse_utc,
     reuse_prior_source,
     load_resume_state,
+    run_historical,
     symbol_filename,
     validate_funding_page,
     validate_kline_payload,
