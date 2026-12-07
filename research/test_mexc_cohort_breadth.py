@@ -24,8 +24,7 @@ class CohortConstructionTests(unittest.TestCase):
         symbols = [f"S{i:03d}" for i in range(256)]
         for symbol in symbols:
             aligned[symbol] = bars_from_closes([100.0] + [100.0 * math.exp(sum(values[1:i+1])) for i in range(1, 8)])
-        _, mean, _, _ = study.cohort_series(aligned, symbols, 8)
-        _, breadth, _, momentum, volatility = study.cohort_series(aligned, symbols, 8)
+        breadth, mean, momentum, volatility = study.cohort_series(aligned, symbols, 8)
         t = 6
         expected = sum(mean[t-5:t])
         self.assertAlmostEqual(momentum[t], expected)
@@ -74,7 +73,7 @@ class TimingTests(unittest.TestCase):
         breadth = [None] + [0.4 + (i % 7) / 100 for i in range(1, 731)]
         momentum = [None] * 731
         volatility = [None] * 731
-        for t in range(5, 731):
+        for t in range(6, 731):
             momentum[t] = sum(mean[t-5:t])
             volatility[t] = math.sqrt(sum(x*x for x in mean[t-5:t]))
         # Build valid predictor series with sufficient historical variation.
