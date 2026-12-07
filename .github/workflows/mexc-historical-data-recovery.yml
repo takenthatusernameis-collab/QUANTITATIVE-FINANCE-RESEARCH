@@ -3,25 +3,31 @@ name: MEXC historical data recovery — parent run 47891620454
 on:
   issue_comment:
     types: [created]
+  push:
+    branches: [main]
+    paths:
+      - "data/mexc/recovery_wakeups/47891620454.json"
 
 permissions: {}
 
 concurrency:
-  group: qfr-mexc-recovery-parent-47891620454
+  group: qfr-mexc-recovery-parent-47891620454-${{ github.event_name }}
   cancel-in-progress: false
 
 jobs:
   recover:
     if: >-
       ${{ github.ref == 'refs/heads/main' &&
-          github.event_name == 'issue_comment' &&
-          github.event.issue.number == 41 &&
-          github.event.issue.state == 'open' &&
-          github.event.issue.pull_request == null &&
-          github.event.issue.title == 'MEXC historical data recovery dispatch — parent run 47891620454' &&
-          github.event.comment.author_association == 'OWNER' &&
-          github.event.comment.user.login == 'takenthatusernameis-collab' &&
-          github.event.comment.body == '/mexc-historical-data-recovery-47891620454' }}
+          ((github.event_name == 'issue_comment' &&
+            github.event.issue.number == 41 &&
+            github.event.issue.state == 'open' &&
+            github.event.issue.pull_request == null &&
+            github.event.issue.title == 'MEXC historical data recovery dispatch — parent run 47891620454' &&
+            github.event.comment.author_association == 'OWNER' &&
+            github.event.comment.user.login == 'takenthatusernameis-collab' &&
+            github.event.comment.body == '/mexc-historical-data-recovery-47891620454') ||
+           (github.event_name == 'push' &&
+            github.event.head_commit.message == 'ops: wake accepted one-time MEXC recovery input 47891620454')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
     permissions:
@@ -35,6 +41,42 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: true
+
+      - name: Verify the original owner authorization before a queue wake-up
+        if: ${{ github.event_name == 'push' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          EXPECTED_COMMENT_ID: "7493238038"
+          EXPECTED_RUN_ID: "47899663141"
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, pathlib
+          request = json.loads(pathlib.Path("data/mexc/recovery_wakeups/47891620454.json").read_text())
+          expected = {
+              "schema_version": 1,
+              "parent_run_id": "47891620454",
+              "issue_number": 41,
+              "comment_id": 7493238038,
+              "original_run_id": 47899663141,
+              "purpose": "WAKE_ALREADY_AUTHORIZED_UNSTARTED_RUN_ONLY",
+          }
+          if request != expected:
+              raise SystemExit(f"recovery wake request mismatch: {request!r}")
+          PY
+          ISSUE_JSON="$(gh api "repos/$GH_REPOSITORY/issues/41")"
+          test "$(jq -r '.state' <<<"$ISSUE_JSON")" = "open"
+          test "$(jq -r '.title' <<<"$ISSUE_JSON")" = "MEXC historical data recovery dispatch — parent run 47891620454"
+          COMMENT_JSON="$(gh api "repos/$GH_REPOSITORY/issues/comments/$EXPECTED_COMMENT_ID")"
+          test "$(jq -r '.user.login' <<<"$COMMENT_JSON")" = "takenthatusernameis-collab"
+          test "$(jq -r '.author_association' <<<"$COMMENT_JSON")" = "OWNER"
+          test "$(jq -r '.body' <<<"$COMMENT_JSON")" = "/mexc-historical-data-recovery-47891620454"
+          RUN_JSON="$(gh api "repos/$GH_REPOSITORY/actions/runs/$EXPECTED_RUN_ID")"
+          test "$(jq -r '.status' <<<"$RUN_JSON")" = "queued"
+          JOB_COUNT="$(gh api "repos/$GH_REPOSITORY/actions/runs/$EXPECTED_RUN_ID/jobs" --jq '.jobs | length')"
+          test "$JOB_COUNT" -eq 0
+          test ! -e "data/mexc/recovery_dispatches/47891620454.json"
 
       - name: Re-run deterministic tests before recovery
         run: |
@@ -168,7 +210,16 @@ jobs:
           pushed=0
           for attempt in 1 2 3; do
             git fetch origin main
-            if git rebase origin/main && git push origin HEAD:main; then
+            if git cat-file -e "origin/main:$MARKER" 2>/dev/null; then
+              echo "Recovery input was already consumed by another run; refusing duplicate acquisition."
+              exit 1
+            fi
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              sleep 2
+              continue
+            fi
+            if git push origin HEAD:main; then
               pushed=1
               break
             fi
@@ -234,7 +285,16 @@ jobs:
           pushed=0
           for attempt in 1 2 3; do
             git fetch origin main
-            if git rebase origin/main && git push origin HEAD:main; then
+            if git cat-file -e "origin/main:$MARKER" 2>/dev/null; then
+              echo "Recovery input was already consumed by another run; refusing duplicate acquisition."
+              exit 1
+            fi
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              sleep 2
+              continue
+            fi
+            if git push origin HEAD:main; then
               pushed=1
               break
             fi
