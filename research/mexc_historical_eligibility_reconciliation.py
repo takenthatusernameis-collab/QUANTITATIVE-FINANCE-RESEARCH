@@ -214,18 +214,54 @@ def reconcile_events(
     for event in deduped:
         symbol = event["symbol"]
         observations = observations_by_symbol.get(symbol, [])
-        if not observations:
-            snapshot_status = "NO_MATCH_IN_RETAINED_SNAPSHOTS"
-            latest = None
-        else:
-            future_types = {row.get("future_type") for row in observations}
-            if future_types == {1}:
-                snapshot_status = "MATCHED_PERPETUAL_IN_RETAINED_SNAPSHOTS"
-            elif 1 in future_types and len(future_types) > 1:
-                snapshot_status = "SNAPSHOT_PRODUCT_TYPE_CHANGED_OR_CONFLICTING"
+        event_time = parse_utc(event["event_time_utc"])
+        pre_event = [
+            row for row in observations
+            if parse_utc(row["observed_at_utc"]) < event_time
+        ]
+        post_event = [
+            row for row in observations
+            if parse_utc(row["observed_at_utc"]) >= event_time
+        ]
+        if event["event_type"] == "LISTING":
+            relevant = post_event
+            if relevant:
+                future_types = {row.get("future_type") for row in relevant}
+                snapshot_side = "POST_EVENT"
+                if future_types == {1}:
+                    snapshot_status = "MATCHED_PERPETUAL_AFTER_LISTING_EVENT"
+                elif 1 in future_types:
+                    snapshot_status = "MIXED_PRODUCT_TYPES_AFTER_LISTING_EVENT"
+                else:
+                    snapshot_status = "PRODUCT_TYPE_CONFLICT_AFTER_LISTING_EVENT"
+            elif pre_event:
+                relevant = []
+                snapshot_side = "PRE_EVENT_ONLY"
+                snapshot_status = "PRE_EVENT_SNAPSHOT_ONLY_NOT_CONFIRMING_LISTING"
             else:
-                snapshot_status = "SNAPSHOT_PRODUCT_TYPE_CONFLICT"
-            latest = observations[-1]
+                relevant = []
+                snapshot_side = "NO_EVENT_SIDE_OBSERVATION"
+                snapshot_status = "NO_MATCH_IN_RETAINED_SNAPSHOTS"
+        else:
+            relevant = pre_event
+            if relevant:
+                future_types = {row.get("future_type") for row in relevant}
+                snapshot_side = "PRE_EVENT"
+                if future_types == {1}:
+                    snapshot_status = "MATCHED_PERPETUAL_BEFORE_DELISTING_EVENT"
+                elif 1 in future_types:
+                    snapshot_status = "MIXED_PRODUCT_TYPES_BEFORE_DELISTING_EVENT"
+                else:
+                    snapshot_status = "PRODUCT_TYPE_CONFLICT_BEFORE_DELISTING_EVENT"
+            elif post_event:
+                relevant = []
+                snapshot_side = "POST_EVENT_ONLY"
+                snapshot_status = "POST_EVENT_SNAPSHOT_ONLY_NOT_CONFIRMING_DELISTING"
+            else:
+                relevant = []
+                snapshot_side = "NO_EVENT_SIDE_OBSERVATION"
+                snapshot_status = "NO_MATCH_IN_RETAINED_SNAPSHOTS"
+        latest = observations[-1] if observations else None
         prior_delisting = (
             event["event_type"] == "LISTING"
             and any(
@@ -246,12 +282,14 @@ def reconcile_events(
                 "opening_time_delta_seconds": None,
             }
         else:
-            opening = compare_opening_time(event, observations)
+            opening = compare_opening_time(event, relevant)
         row = {
             "is_relisting_after_observed_delisting": prior_delisting,
             **event,
             "snapshot_reconciliation": snapshot_status,
+            "snapshot_evidence_side": snapshot_side,
             "snapshot_observation_count": len(observations),
+            "event_relevant_snapshot_count": len(relevant),
             "latest_snapshot_id": latest.get("snapshot_id") if latest else None,
             "latest_snapshot_observed_at_utc": latest.get("observed_at_utc") if latest else None,
             "latest_snapshot_state": latest.get("state") if latest else None,
@@ -382,9 +420,12 @@ def run_reconcile(args: argparse.Namespace) -> int:
         writer.writeheader()
         writer.writerows(coverage)
 
-    snapshot_matches = sum(row["snapshot_reconciliation"] == "MATCHED_PERPETUAL_IN_RETAINED_SNAPSHOTS" for row in reconciled)
+    listing_snapshot_matches = sum(row["snapshot_reconciliation"] == "MATCHED_PERPETUAL_AFTER_LISTING_EVENT" for row in reconciled)
+    delisting_snapshot_matches = sum(row["snapshot_reconciliation"] == "MATCHED_PERPETUAL_BEFORE_DELISTING_EVENT" for row in reconciled)
+    post_event_only_delistings = sum(row["snapshot_reconciliation"] == "POST_EVENT_SNAPSHOT_ONLY_NOT_CONFIRMING_DELISTING" for row in reconciled)
+    pre_event_only_listings = sum(row["snapshot_reconciliation"] == "PRE_EVENT_SNAPSHOT_ONLY_NOT_CONFIRMING_LISTING" for row in reconciled)
     snapshot_misses = sum(row["snapshot_reconciliation"] == "NO_MATCH_IN_RETAINED_SNAPSHOTS" for row in reconciled)
-    product_conflicts = sum(row["snapshot_reconciliation"] == "SNAPSHOT_PRODUCT_TYPE_CONFLICT" for row in reconciled)
+    product_conflicts = sum("PRODUCT_TYPE_CONFLICT" in row["snapshot_reconciliation"] or "MIXED_PRODUCT_TYPES" in row["snapshot_reconciliation"] for row in reconciled)
     opening_matches = sum(row["opening_time_comparison"] == "MATCH_WITHIN_60_SECONDS" for row in reconciled)
     opening_close = sum(row["opening_time_comparison"] == "CLOSE_WITHIN_1_HOUR" for row in reconciled)
     opening_disagreement = sum(row["opening_time_comparison"] == "DISAGREEMENT_OVER_1_HOUR" for row in reconciled)
@@ -418,8 +459,11 @@ def run_reconcile(args: argparse.Namespace) -> int:
             for event in reconciled
         ) for row in coverage),
         "snapshot_reconciliation": {
-            "matched_perpetual_observations": snapshot_matches,
-            "no_match_in_retained_snapshots": snapshot_misses,
+            "listing_events_matched_by_post_event_perpetual_snapshot": listing_snapshot_matches,
+            "delisting_events_matched_by_pre_event_perpetual_snapshot": delisting_snapshot_matches,
+            "post_event_snapshot_only_for_delisting": post_event_only_delistings,
+            "pre_event_snapshot_only_for_listing": pre_event_only_listings,
+            "event_records_without_relevant_snapshot": snapshot_misses,
             "product_type_conflicts": product_conflicts,
         },
         "opening_time_comparison": {
