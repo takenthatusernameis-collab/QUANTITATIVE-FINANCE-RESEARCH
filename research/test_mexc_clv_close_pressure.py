@@ -1,4 +1,7 @@
+import csv
 import datetime as dt
+import tempfile
+from pathlib import Path
 import math
 import unittest
 
@@ -109,6 +112,21 @@ class TimingAndAccountingTests(unittest.TestCase):
             s.moving_block_bootstrap(values, "mean")["replications"],
             2000,
         )
+
+
+    def test_csv_writer_preserves_fields_added_only_by_later_events(self):
+        rows = [
+            {"event": 1, "net_pnl": 0.01},
+            {"event": 2, "net_pnl": -0.02, "terminal_flatten_cost": 0.001},
+        ]
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "events.csv"
+            s.write_csv(path, rows)
+            with path.open(newline="", encoding="utf-8") as handle:
+                parsed = list(csv.DictReader(handle))
+        self.assertEqual(len(parsed), 2)
+        self.assertEqual(parsed[0]["terminal_flatten_cost"], "")
+        self.assertEqual(parsed[1]["terminal_flatten_cost"], "0.001")
 
     def test_metrics_use_fixed_initial_capital_additive_pnl(self):
         result = s.performance_metrics([0.01, -0.005, 0.002])
