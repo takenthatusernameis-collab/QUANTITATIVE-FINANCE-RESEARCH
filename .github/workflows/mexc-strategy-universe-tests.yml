@@ -84,7 +84,7 @@ jobs:
             research/mexc_volatility_compression.py \
             research/test_mexc_volatility_compression.py \
             research/mexc_downside_shock.py \
-            research/test_mexc_downside_shock.py
+            research/test_mexc_downside_shock.py \
             research/mexc_cohort_breadth.py \
             research/test_mexc_cohort_breadth.py
           PYTHONPATH=research python3 -m unittest discover \
@@ -108,7 +108,6 @@ jobs:
           for name in [
               ".github/workflows/mexc-256-trend-vs-hodl-repair.yml",
               ".github/workflows/mexc-256-trend-vs-hodl-repair-v2.yml",
-              ".github/workflows/mexc-strategy-universe-tests.yml",
               ".github/workflows/mexc-strategy-universe-tests.yml",
           ]:
               with Path(name).open(encoding="utf-8") as handle:
