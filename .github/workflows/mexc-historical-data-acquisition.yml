@@ -33,6 +33,7 @@ jobs:
             github.event.issue.pull_request == null &&
             github.event.issue.title == 'MEXC historical data acquisition dispatch' &&
             github.event.comment.author_association == 'OWNER' &&
+            github.event.comment.user.login == 'takenthatusernameis-collab' &&
             github.event.comment.body == '/mexc-historical-data-acquisition')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
