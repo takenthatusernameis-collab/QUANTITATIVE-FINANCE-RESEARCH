@@ -1,0 +1,314 @@
+name: MEXC 256-contract trend versus HODL artifact repair
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+concurrency:
+  group: qfr-mexc-256-trend-hodl-repair-v2-47902763003
+  cancel-in-progress: false
+
+jobs:
+  import-and-research:
+    if: >-
+      ${{ github.ref == 'refs/heads/main' &&
+          github.event.issue.number == 46 &&
+          github.event.issue.pull_request == null &&
+          github.event.issue.state == 'open' &&
+          github.event.issue.title == 'MEXC 256-contract trend vs HODL panel — offline recovery repair v2 (artifact 16097339015)' &&
+          github.event.comment.author_association == 'OWNER' &&
+          github.event.comment.user.login == 'takenthatusernameis-collab' &&
+          github.event.comment.body == '/mexc-256-trend-vs-hodl-repair-v2' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: write
+      issues: write
+    steps:
+      - name: Check out canonical main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Consume this separate repair authorization before downloading the artifact
+        env:
+          RUN_ID: ${{ github.run_id }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          COMMENT_CREATED_AT: ${{ github.event.comment.created_at }}
+          DISPATCH_ACTOR: ${{ github.event.comment.user.login }}
+          DISPATCH_ASSOCIATION: ${{ github.event.comment.author_association }}
+        run: |
+          set -euo pipefail
+          MARKER="data/mexc/import_repairs/47902763003-256-trend-vs-hodl-v2.json"
+          git fetch origin main
+          git checkout -B "mexc-panel-repair-$RUN_ID" origin/main
+          test ! -e "$MARKER"
+
+          # This second repair is valid only after the first command was consumed.
+          git show "origin/main:data/mexc/import_dispatches/47902763003.json" > "$RUNNER_TEMP/first-import-marker.json"
+          python3 - "$RUNNER_TEMP/first-import-marker.json" <<'PY'
+          import json, pathlib, sys
+          marker=json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+          assert marker["dispatch_run_id"] == "47920976293", marker
+          assert marker["dispatch_issue_number"] == 44, marker
+          assert marker["artifact_id"] == "16097339015", marker
+          assert marker["artifact_sha256"] == "901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6", marker
+          assert marker["state"] == "CONSUMED_BEFORE_ARTIFACT_DOWNLOAD", marker
+          PY
+
+          # V2 repair is authorized only after the distinct first repair marker is on main.
+          git show "origin/main:data/mexc/import_repairs/47902763003-256-trend-vs-hodl.json" > "$RUNNER_TEMP/first-repair-marker.json"
+          python3 - "$RUNNER_TEMP/first-repair-marker.json" <<'PY'
+          import json, pathlib, sys
+          marker=json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+          assert marker["repair_run_id"] == "47921929641", marker
+          assert marker["repair_issue_number"] == 45, marker
+          assert marker["artifact_id"] == "16097339015", marker
+          assert marker["artifact_sha256"] == "901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6", marker
+          assert marker["state"] == "REPAIR_AUTHORIZATION_CONSUMED_BEFORE_ARTIFACT_DOWNLOAD", marker
+          PY
+
+          python3 - "$RUN_ID" "$COMMENT_ID" "$COMMENT_CREATED_AT" "$DISPATCH_ACTOR" "$DISPATCH_ASSOCIATION" "$MARKER" <<'PY'
+          import json, pathlib, sys
+          run_id, comment_id, created, actor, association, path=sys.argv[1:]
+          assert actor == "takenthatusernameis-collab" and association == "OWNER"
+          marker={
+              "schema_version":1,
+              "recovery_run_id":"47902763003",
+              "previous_import_run_id":"47920976293",
+              "repair_run_id":run_id,
+              "repair_issue_number":46,
+              "repair_comment_id":comment_id,
+              "repair_comment_created_at":created,
+              "repair_actor":actor,
+              "author_association":association,
+              "artifact_id":"16097339015",
+              "artifact_sha256":"901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6",
+              "state":"REPAIR_V2_AUTHORIZATION_CONSUMED_BEFORE_ARTIFACT_DOWNLOAD"
+          }
+          pathlib.Path(path).parent.mkdir(parents=True,exist_ok=True)
+          pathlib.Path(path).write_text(json.dumps(marker,sort_keys=True,indent=2)+"\n",encoding="utf-8")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$MARKER"
+          git commit -m "ops: consume separate MEXC panel repair v2 authorization 47902763003"
+          pushed=0
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if git cat-file -e "origin/main:$MARKER" 2>/dev/null; then
+              echo "The panel repair authorization is already consumed; refusing duplicate work."
+              exit 1
+            fi
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              sleep 2
+              continue
+            fi
+            if git push origin HEAD:main; then
+              pushed=1
+              break
+            fi
+            sleep 2
+          done
+          test "$pushed" -eq 1
+          git fetch origin main
+          git show "origin/main:$MARKER" > "$RUNNER_TEMP/verified-repair-marker.json"
+          python3 - "$RUN_ID" "$RUNNER_TEMP/verified-repair-marker.json" <<'PY'
+          import json, pathlib, sys
+          run_id,path=sys.argv[1:]
+          m=json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+          assert m["repair_run_id"] == run_id
+          assert m["state"] == "REPAIR_V2_AUTHORIZATION_CONSUMED_BEFORE_ARTIFACT_DOWNLOAD"
+          PY
+
+      - name: Close the exact one-time repair issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh api --method PATCH "repos/$GH_REPOSITORY/issues/46" -f state=closed -f state_reason=completed >/dev/null
+          test "$(gh api "repos/$GH_REPOSITORY/issues/46" --jq .state)" = "closed"
+
+      - name: Download only the original recovery artifact and verify its digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          curl --fail --silent --show-error --location --retry 2 --retry-delay 2 \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/$GH_REPOSITORY/actions/artifacts/16097339015/zip" \
+            --output artifacts/mexc-recovery-47902763003.zip
+          echo "901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6  artifacts/mexc-recovery-47902763003.zip" | sha256sum --check
+          unzip -t artifacts/mexc-recovery-47902763003.zip
+
+      - name: Materialize research code from the pinned bootstrap sources
+        run: |
+          set -euo pipefail
+          mkdir -p research
+          cat research/bootstrap/mexc_strategy_universe.py.xz.part1 research/bootstrap/mexc_strategy_universe.py.xz.part2 > "$RUNNER_TEMP/mexc_strategy_universe.py.xz"
+          xz -dc research/bootstrap/build_mexc_strategy_universe_inputs.py.xz > research/build_mexc_strategy_universe_inputs.py
+          xz -dc "$RUNNER_TEMP/mexc_strategy_universe.py.xz" > research/mexc_strategy_universe.py
+          xz -dc research/bootstrap/test_mexc_strategy_universe.py.xz > research/test_mexc_strategy_universe.py
+          python3 -m py_compile research/build_mexc_strategy_universe_inputs.py research/mexc_strategy_universe.py research/test_mexc_strategy_universe.py
+
+      - name: Verify and persist the five compact recovery evidence files
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, pathlib, stat, zipfile
+          expected={
+              "manifest.json":"dd7a81d5c30b958365487774faf03f194a47aa3175448e00ed80a409278845af",
+              "coverage.csv":"e797a7f7fc9771ead9ab5e5cb99683d51f6cfa4af153da2c25b6f3cffbe2664f",
+              "coverage.json":"2aa675c06b6ab9ec93056cbe99e5f65792bd94b0ad4d87f1259db798089d2bb2",
+              "source_requests.jsonl":"8c520f394a84461e77cfef78b255aaf637c7ed76493e493568277007d3a5b8fb",
+              "catalogue_snapshot_manifest.json":"343faa6e4f5cc1f534f2bcf686ed3f4bbed4e380fa0c0c4a12aaa4b7ef26fae0"
+          }
+          archive=zipfile.ZipFile("artifacts/mexc-recovery-47902763003.zip")
+          names=archive.namelist()
+          assert len(names)==2376 and len(set(names))==2376
+          for name in names:
+              p=pathlib.PurePosixPath(name)
+              assert not p.is_absolute() and ".." not in p.parts, name
+              mode=archive.getinfo(name).external_attr >> 16
+              assert not stat.S_ISLNK(mode), name
+          destination=pathlib.Path("data/mexc/acquisition_recoveries/47902763003")
+          destination.mkdir(parents=True,exist_ok=True)
+          for name,digest in expected.items():
+              payload=archive.read(name)
+              assert hashlib.sha256(payload).hexdigest()==digest,name
+              (destination/name).write_bytes(payload)
+          print("Verified 2,376 unique safe ZIP members and all five compact metadata hashes.")
+          PY
+
+      - name: Build every asset passing the fixed data-quality gates
+        run: |
+          set -euo pipefail
+          python3 research/build_mexc_strategy_universe_inputs.py \
+            --artifact artifacts/mexc-recovery-47902763003.zip \
+            --output-dir data/mexc/strategy_inputs/20261207-data-eligible-crypto-usdt-perps
+
+      - name: Run 50-day trend versus perpetual HODL across the complete eligible cohort
+        run: |
+          set -euo pipefail
+          python3 research/mexc_strategy_universe.py \
+            --data-dir data/mexc/strategy_inputs/20261207-data-eligible-crypto-usdt-perps \
+            --output-dir research/experiments/20261207-data-eligible-crypto-usdt-perps
+
+      - name: Compile and run deterministic strategy tests
+        run: |
+          set -euo pipefail
+          python3 -m py_compile research/build_mexc_strategy_universe_inputs.py research/mexc_strategy_universe.py research/test_mexc_strategy_universe.py
+          PYTHONPATH=research python3 -m unittest discover -s research -p 'test_mexc_strategy_universe.py' -v
+
+      - name: Rebuild input panels and strategy results byte-for-byte
+        run: |
+          set -euo pipefail
+          python3 research/build_mexc_strategy_universe_inputs.py \
+            --artifact artifacts/mexc-recovery-47902763003.zip \
+            --output-dir /tmp/qfr-panel-rebuild
+          for name in candles_panel.csv.gz funding_panel.csv.gz source_manifest.json; do
+            cmp "data/mexc/strategy_inputs/20261207-data-eligible-crypto-usdt-perps/$name" "/tmp/qfr-panel-rebuild/$name"
+          done
+          python3 research/mexc_strategy_universe.py \
+            --data-dir /tmp/qfr-panel-rebuild \
+            --output-dir /tmp/qfr-strategy-rebuild
+          for name in RESULTS.json RESULTS.md PER_SYMBOL_RESULTS.csv; do
+            cmp "research/experiments/20261207-data-eligible-crypto-usdt-perps/$name" "/tmp/qfr-strategy-rebuild/$name"
+          done
+          python3 - <<'PY'
+          import json, pathlib
+          p=pathlib.Path("research/experiments/20261207-data-eligible-crypto-usdt-perps/RESULTS.json")
+          r=json.loads(p.read_text(encoding="utf-8"))
+          assert r["data_selection"]["eligible"] == 256
+          assert r["portfolio_results"]["common_funding_inclusive"]["50d_trend_long_short"]["metrics"]["max_drawdown"] < 0
+          assert r["cross_sectional_summary"]["common_funding_inclusive"]["symbols"] == 256
+          print("256-contract result structure validated.")
+          PY
+
+      - name: Verify repair marker and persist code, data panel and HODL comparison
+        env:
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          MARKER="data/mexc/import_repairs/47902763003-256-trend-vs-hodl-v2.json"
+          git fetch origin main
+          git show "origin/main:$MARKER" > "$RUNNER_TEMP/marker.json"
+          python3 - "$RUN_ID" "$RUNNER_TEMP/marker.json" <<'PY'
+          import json, pathlib, sys
+          run_id,path=sys.argv[1:]
+          m=json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+          assert m["repair_run_id"] == run_id
+          assert m["state"] == "REPAIR_V2_AUTHORIZATION_CONSUMED_BEFORE_ARTIFACT_DOWNLOAD"
+          PY
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            data/mexc/acquisition_recoveries/47902763003/manifest.json \
+            data/mexc/acquisition_recoveries/47902763003/coverage.csv \
+            data/mexc/acquisition_recoveries/47902763003/coverage.json \
+            data/mexc/acquisition_recoveries/47902763003/source_requests.jsonl \
+            data/mexc/acquisition_recoveries/47902763003/catalogue_snapshot_manifest.json \
+            data/mexc/strategy_inputs/20261207-data-eligible-crypto-usdt-perps \
+            research/experiments/20261207-data-eligible-crypto-usdt-perps \
+            research/build_mexc_strategy_universe_inputs.py \
+            research/mexc_strategy_universe.py \
+            research/test_mexc_strategy_universe.py
+          if git ls-files research/bootstrap | grep -q .; then
+            git ls-files -z research/bootstrap | xargs -0 -r git rm -f
+          fi
+          git -c core.whitespace=cr-at-eol diff --cached --check
+          git commit -m "research: persist 256-contract MEXC trend versus HODL results"
+          pushed=0
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              sleep 2
+              continue
+            fi
+            if git push origin HEAD:main; then
+              pushed=1
+              break
+            fi
+            sleep 2
+          done
+          test "$pushed" -eq 1
+          git fetch origin main
+          for path in \
+            data/mexc/acquisition_recoveries/47902763003/manifest.json \
+            data/mexc/acquisition_recoveries/47902763003/coverage.csv \
+            data/mexc/acquisition_recoveries/47902763003/coverage.json \
+            data/mexc/acquisition_recoveries/47902763003/source_requests.jsonl \
+            data/mexc/acquisition_recoveries/47902763003/catalogue_snapshot_manifest.json \
+            data/mexc/strategy_inputs/20261207-data-eligible-crypto-usdt-perps/candles_panel.csv.gz \
+            data/mexc/strategy_inputs/20261207-data-eligible-crypto-usdt-perps/funding_panel.csv.gz \
+            data/mexc/strategy_inputs/20261207-data-eligible-crypto-usdt-perps/source_manifest.json \
+            research/experiments/20261207-data-eligible-crypto-usdt-perps/RESULTS.json \
+            research/experiments/20261207-data-eligible-crypto-usdt-perps/RESULTS.md \
+            research/experiments/20261207-data-eligible-crypto-usdt-perps/PER_SYMBOL_RESULTS.csv \
+            research/build_mexc_strategy_universe_inputs.py \
+            research/mexc_strategy_universe.py \
+            research/test_mexc_strategy_universe.py; do
+            git cat-file -e "origin/main:$path"
+          done
+          {
+            echo "## MEXC 256-contract trend versus HODL"
+            echo "- Contracts passing fixed data-only eligibility gates: 256"
+            echo "- All cohort members were selected without performance or volume ranking."
+            echo "- Price-only and funding-inclusive HODL benchmarks use the same positions and sample dates as the trend rules."
+            echo "- 17 deterministic tests passed; generated panels, result JSON, Markdown and per-symbol CSV reproduced byte-for-byte."
+            echo "- No new MEXC request was made."
+            echo "- Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED."
+          } >> "$GITHUB_STEP_SUMMARY"

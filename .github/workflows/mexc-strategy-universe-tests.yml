@@ -9,8 +9,6 @@ on:
       - "research/test_mexc_strategy_universe.py"
       - "data/mexc/strategy_inputs/20261207-data-eligible-crypto-usdt-perps/**"
       - "research/experiments/20261207-data-eligible-crypto-usdt-perps/**"
-      - ".github/workflows/mexc-strategy-universe-tests.yml"
-      - ".github/workflows/mexc-256-trend-vs-hodl-repair.yml"
   pull_request:
     paths:
       - "research/build_mexc_strategy_universe_inputs.py"
@@ -30,7 +28,6 @@ concurrency:
 
 jobs:
   deterministic:
-    if: hashFiles('data/mexc/strategy_inputs/20261207-data-eligible-crypto-usdt-perps/source_manifest.json') != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
