@@ -140,6 +140,7 @@ class OOSDataQualityTests(unittest.TestCase):
                     "symbol": symbol,
                     "decision_day_utc": h.day_text(day),
                     "signal_available_at_utc": h.utc_text(signal),
+                    "price_observation_time_utc": h.utc_text(price_time),
                     "price_time_utc": h.utc_text(price_time),
                     "price": "101",
                     "price_available_at_utc": h.utc_text(price_time),
