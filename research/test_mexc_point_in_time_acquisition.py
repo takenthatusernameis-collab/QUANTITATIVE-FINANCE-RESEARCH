@@ -6,6 +6,8 @@ import json
 import pathlib
 import tempfile
 import unittest
+import urllib.error
+from unittest.mock import patch
 
 from mexc_point_in_time_acquisition import (
     AcquisitionError,
@@ -17,9 +19,13 @@ from mexc_point_in_time_acquisition import (
     main,
     opening_time_info,
     parse_utc,
+    reuse_prior_source,
+    load_resume_state,
     symbol_filename,
     validate_funding_page,
     validate_kline_payload,
+    write_gzip_csv,
+    write_json,
     write_snapshot_jsonl,
 )
 
@@ -345,6 +351,237 @@ class MEXCPointInTimeAcquisitionTests(unittest.TestCase):
         self.assertEqual(len(funding_rows), 1001)
         self.assertEqual(coverage["state_label_at_catalogue_snapshot"], "COMPLETED")
         self.assertEqual(len(provenance.getvalue().splitlines()), 5)
+
+
+    def test_bad_candle_payload_does_not_prevent_valid_funding_retrieval(self):
+        class FakeClient:
+            def __init__(self):
+                self.request_log = []
+
+            def get_json(self, path, params=None):
+                params = params or {}
+                if path.startswith("/api/v1/contract/kline/"):
+                    payload = {
+                        "success": True, "code": 0,
+                        "data": {
+                            "time": [86400], "open": [10], "high": [9], "low": [8],
+                            "close": [9], "vol": [5], "amount": [45],
+                        },
+                    }
+                elif path == "/api/v1/contract/funding_rate/history":
+                    payload = {
+                        "success": True, "code": 0,
+                        "data": {"pageSize": 1000, "totalCount": 0, "totalPage": 0,
+                                 "currentPage": 1, "resultList": []},
+                    }
+                else:
+                    raise AssertionError(path)
+                raw = json.dumps(payload, sort_keys=True).encode()
+                meta = {
+                    "event": "request_attempt", "outcome": "SUCCESS",
+                    "url": "https://api.mexc.com" + path, "http_status": 200,
+                    "response_sha256": "test", "response_bytes": len(raw), "attempt": 1,
+                }
+                self.request_log.append(meta)
+                return payload, raw, meta
+
+        instrument = {
+            "symbol": "A_USDT", "future_type": 1, "state": 0, "state_label": "ENABLED",
+            "opening_time_ms": None, "opening_time_utc": None,
+        }
+        with tempfile.TemporaryDirectory() as temp_dir:
+            output = pathlib.Path(temp_dir)
+            provenance = io.StringIO()
+            coverage = acquisition_for_symbol(
+                FakeClient(), instrument, 86400, 172800, output, provenance
+            )
+            self.assertEqual(coverage["candle_source_status"], "FAILED")
+            self.assertIn("inconsistent candle high", coverage["candle_error"])
+            self.assertEqual(coverage["funding_source_status"], "COMPLETED")
+            self.assertEqual(coverage["instrument_execution_status"], "PARTIAL_SOURCE_FAILURE")
+            self.assertFalse(coverage["candle_file"])
+            self.assertTrue((output / coverage["funding_file"]).is_file())
+            captured = list((output / "raw" / "validation_failures").glob("*.bin"))
+            self.assertEqual(len(captured), 1)
+            events = [json.loads(line) for line in provenance.getvalue().splitlines()]
+            self.assertTrue(any(event.get("event") == "validation_failure" for event in events))
+
+    def test_funding_failure_preserves_candles_and_does_not_block_next_symbol(self):
+        class FakeClient:
+            def __init__(self):
+                self.request_log = []
+
+            def get_json(self, path, params=None):
+                params = params or {}
+                symbol = params.get("symbol", "A_USDT")
+                if path.startswith("/api/v1/contract/kline/"):
+                    payload = {
+                        "success": True, "code": 0,
+                        "data": {
+                            "time": [86400], "open": [10], "high": [12], "low": [9],
+                            "close": [11], "vol": [5], "amount": [55],
+                        },
+                    }
+                elif path == "/api/v1/contract/funding_rate/history":
+                    if symbol == "A_USDT":
+                        meta = {
+                            "event": "request_attempt", "outcome": "FAILED",
+                            "url": "https://api.mexc.com" + path, "http_status": 500,
+                            "response_body_sha256": "failure", "attempt": 2,
+                        }
+                        self.request_log.append(meta)
+                        raise AcquisitionError("HTTP 500 after bounded retries")
+                    payload = {
+                        "success": True, "code": 0,
+                        "data": {"pageSize": 1000, "totalCount": 0, "totalPage": 0,
+                                 "currentPage": 1, "resultList": []},
+                    }
+                else:
+                    raise AssertionError(path)
+                raw = json.dumps(payload, sort_keys=True).encode()
+                meta = {
+                    "event": "request_attempt", "outcome": "SUCCESS",
+                    "url": "https://api.mexc.com" + path, "http_status": 200,
+                    "response_sha256": "test", "response_bytes": len(raw), "attempt": 1,
+                }
+                self.request_log.append(meta)
+                return payload, raw, meta
+
+        client = FakeClient()
+        instruments = [
+            {"symbol": symbol, "future_type": 1, "state": 0, "state_label": "ENABLED",
+             "opening_time_ms": None, "opening_time_utc": None}
+            for symbol in ("A_USDT", "B_USDT")
+        ]
+        with tempfile.TemporaryDirectory() as temp_dir:
+            output = pathlib.Path(temp_dir)
+            first = acquisition_for_symbol(client, instruments[0], 86400, 172800, output, io.StringIO())
+            second = acquisition_for_symbol(client, instruments[1], 86400, 172800, output, io.StringIO())
+            self.assertEqual(first["candle_source_status"], "COMPLETED")
+            self.assertEqual(first["funding_source_status"], "FAILED")
+            self.assertTrue((output / first["candle_file"]).is_file())
+            self.assertEqual(second["instrument_execution_status"], "COMPLETED")
+            self.assertEqual(second["candle_source_status"], "COMPLETED")
+            self.assertEqual(second["funding_source_status"], "COMPLETED")
+
+    def test_http_500_attempt_is_logged_and_does_not_disable_route(self):
+        url = "https://api.mexc.com/api/v1/contract/funding_rate/history?symbol=A_USDT"
+        error = urllib.error.HTTPError(
+            url, 500, "Internal Server Error", {"Retry-After": "0"},
+            io.BytesIO(b"temporary upstream failure"),
+        )
+
+        class FakeResponse(io.BytesIO):
+            status = 200
+            headers = {"Content-Type": "application/json", "Date": "Mon, 07 Dec 2026 18:00:00 GMT"}
+
+            def geturl(self):
+                return url
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, exc_type, exc_value, traceback):
+                self.close()
+
+        response_body = json.dumps({"success": True, "code": 0, "data": {}}).encode()
+        client = MEXCClient()
+        with patch("mexc_point_in_time_acquisition.urllib.request.urlopen",
+                   side_effect=[error, FakeResponse(response_body)]), \
+             patch("mexc_point_in_time_acquisition.time.sleep"):
+            payload, _, _ = client.get_json("/api/v1/contract/funding_rate/history", {"symbol": "A_USDT"})
+        self.assertTrue(payload["success"])
+        self.assertEqual(len(client.request_log), 2)
+        self.assertEqual(client.request_log[0]["http_status"], 500)
+        self.assertEqual(client.request_log[0]["retry_after"], "0")
+        self.assertEqual(client.request_log[0]["outcome"], "FAILED")
+        self.assertEqual(client.request_log[1]["outcome"], "SUCCESS")
+        self.assertFalse(client.failed_routes)
+
+    def test_resume_loader_rejects_mismatched_parent_and_corrupt_coverage(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = pathlib.Path(temp_dir)
+            instrument = {
+                "symbol": "A_USDT", "future_type": 1, "future_type_label": "PERPETUAL",
+                "state": 0, "state_label": "ENABLED", "opening_time_ms": None,
+                "opening_time_utc": None, "raw_fields": {"symbol": "A_USDT"},
+            }
+            snapshot = {
+                "snapshot_id": "snapshot-1", "observed_at_utc": "2026-12-07T00:00:00Z",
+                "source_commit_sha": "source-sha", "summary": {
+                    "future_type_unknown_records": 0, "perpetual_records": 1,
+                }, "instruments": [instrument],
+            }
+            snapshot_path = root / "catalogue_snapshot.jsonl.gz"
+            write_snapshot_jsonl(snapshot_path, snapshot)
+            snapshot_manifest = {
+                "source_commit_sha": "source-sha",
+                "snapshot_file": {
+                    "path": "catalogue_snapshot.jsonl.gz",
+                    "bytes": snapshot_path.stat().st_size,
+                    "sha256": __import__("hashlib").sha256(snapshot_path.read_bytes()).hexdigest(),
+                },
+            }
+            write_json(root / "catalogue_snapshot_manifest.json", snapshot_manifest)
+            coverage_path = root / "coverage.csv"
+            with coverage_path.open("w", encoding="utf-8", newline="") as stream:
+                writer = csv.DictWriter(stream, fieldnames=["symbol", "instrument_execution_status"])
+                writer.writeheader()
+                writer.writerow({"symbol": "A_USDT", "instrument_execution_status": "FAILED"})
+            requests_path = root / "source_requests.jsonl"
+            requests_path.write_text("", encoding="utf-8")
+            descriptor = lambda path: {
+                "path": path.name, "bytes": path.stat().st_size,
+                "sha256": __import__("hashlib").sha256(path.read_bytes()).hexdigest(),
+            }
+            write_json(root / "manifest.json", {
+                "run_id": "123", "source_commit_sha": "source-sha",
+                "script_sha256": "a" * 64,
+                "requested_start_utc": "1970-01-02T00:00:00Z",
+                "requested_end_exclusive_utc": "1970-01-03T00:00:00Z",
+                "catalogue_snapshot_id": "snapshot-1",
+                "coverage_file": descriptor(coverage_path),
+                "source_requests_file": descriptor(requests_path),
+            })
+            with self.assertRaises(AcquisitionError):
+                load_resume_state(
+                    root, "123", "different-source", "a" * 64, "b" * 64, 86400, 172800
+                )
+            loaded = load_resume_state(
+                root, "123", "source-sha", "a" * 64, "b" * 64, 86400, 172800
+            )
+            self.assertEqual(len(loaded[1]), 1)
+            self.assertIn("A_USDT", loaded[2])
+            coverage_path.write_text("symbol\nA_USDT\nCORRUPTED\n", encoding="utf-8")
+            with self.assertRaises(AcquisitionError):
+                load_resume_state(
+                    root, "123", "source-sha", "a" * 64, "b" * 64, 86400, 172800
+                )
+
+    def test_resume_source_rejects_hash_mismatch_instead_of_reusing(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = pathlib.Path(temp_dir)
+            output = root / "recovery"
+            output.mkdir()
+            source = root / "prior" / "candles" / "A_USDT.csv.gz"
+            source.parent.mkdir(parents=True)
+            write_gzip_csv(source, ["time", "open", "high", "low", "close", "vol", "amount"], [{
+                "time": 86400, "open": 10, "high": 12, "low": 9, "close": 11, "vol": 2, "amount": 20,
+            }])
+            row = {
+                "symbol": "A_USDT", "instrument_execution_status": "PARTIAL_SOURCE_FAILURE",
+                "candle_source_status": "COMPLETED", "candle_file": "candles/A_USDT.csv.gz",
+                "candle_file_sha256": "0" * 64, "effective_start_utc": "1970-01-02T00:00:00Z",
+                "candle_rows": 1, "candle_first_utc": "1970-01-02T00:00:00Z",
+                "candle_last_utc": "1970-01-02T00:00:00Z",
+            }
+            instrument = {"symbol": "A_USDT"}
+            reused, disposition = reuse_prior_source(
+                root / "prior", output, row, instrument, "candle", 86400, 172800
+            )
+            self.assertIsNone(reused)
+            self.assertIn("REJECTED_PRIOR_SOURCE", disposition)
+            self.assertFalse((output / "candles" / "A_USDT.csv.gz").exists())
 
 
 if __name__ == "__main__":
