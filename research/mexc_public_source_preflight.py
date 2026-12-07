@@ -19,7 +19,7 @@ import urllib.parse
 import urllib.request
 from typing import Any
 
-BASE_URL = "https://contract.mexc.com"
+BASE_URL = "https://api.mexc.com"
 USER_AGENT = "QFR-MEXC-ReadOnly-Source-Preflight/1.0"
 TIMEOUT_SECONDS = 18
 MAX_RESPONSE_BYTES = 12 * 1024 * 1024
@@ -127,6 +127,16 @@ def validate_funding_payload(payload: Any, symbol: str) -> dict[str, Any]:
     }
 
 
+def validate_effective_url(requested_url: str, effective_url: str) -> None:
+    requested_host = urllib.parse.urlparse(requested_url).hostname
+    effective_host = urllib.parse.urlparse(effective_url).hostname
+    if not requested_host or effective_host != requested_host:
+        raise ProbeError(
+            f"unexpected endpoint redirect: requested host={requested_host!r}, "
+            f"effective host={effective_host!r}"
+        )
+
+
 def request_json(path: str, params: dict[str, Any] | None = None) -> tuple[dict[str, Any], bytes, dict[str, Any]]:
     query = urllib.parse.urlencode(params or {})
     url = f"{BASE_URL}{path}" + (f"?{query}" if query else "")
@@ -141,6 +151,8 @@ def request_json(path: str, params: dict[str, Any] | None = None) -> tuple[dict[
         )
         try:
             with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+                effective_url = response.geturl()
+                validate_effective_url(url, effective_url)
                 raw = response.read(MAX_RESPONSE_BYTES + 1)
                 if len(raw) > MAX_RESPONSE_BYTES:
                     raise ProbeError(f"{path}: response exceeded {MAX_RESPONSE_BYTES} bytes")
@@ -151,6 +163,7 @@ def request_json(path: str, params: dict[str, Any] | None = None) -> tuple[dict[
                     raise ProbeError(f"{path}: invalid UTF-8 JSON response: {exc}") from exc
                 meta = {
                     "url": url,
+                    "effective_url": effective_url,
                     "http_status": response.status,
                     "content_type": response.headers.get("Content-Type"),
                     "server_date": response.headers.get("Date"),
