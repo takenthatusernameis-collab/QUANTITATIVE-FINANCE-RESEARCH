@@ -42,13 +42,18 @@ A substantive cycle changes the evidence, implementation or experiment meaningfu
 
 Classify failures before retrying: access/transport, rate limit, endpoint/schema, catalogue/pagination, data quality, implementation, compute, experiment or validation. Retry only transient failures with a bounded delay and a material reason. After two unchanged failures on the same route, stop that route. Respect MEXC's `Retry-After` guidance for HTTP 429. Stop on access-denied or legal/terms restrictions (including HTTP 401, 403 or 451); do not bypass them.
 
-## Backtest and simulation standards
+## Historical backtesting and out-of-sample standards
 
-- All observations must be available at the simulated decision time. Targets begin strictly after the information cut-off. Use chronological, point-in-time splits and a genuinely untouched final holdout.
-- For any trading hypothesis, model the costs and constraints relevant to the specific MEXC product: trading fees, bid/ask spread, slippage, order-book depth, market impact, funding, turnover, latency, minimum order size, leverage, margin and liquidation risk. Use measured or defensibly bounded inputs; disclose uncertainty. Do not present gross returns as net results.
+- **Research activity is historical backtesting only.** Do not build, schedule or run forward paper simulations, paper portfolios, paper positions, paper-trade ledgers, live-updating simulated equity curves or daily strategy decision loops. Do not describe a prospective paper run as OOS validation. Market-data acquisition and immutable source-data capture are permitted when they serve a preregistered historical/OOS backtest; those jobs must not calculate trading signals, update positions or simulate portfolio P&L.
+- Every strategy experiment must be preregistered before its evaluation sample is inspected. Freeze the hypothesis, instrument universe, sample dates, information cut-offs, signal and execution rules, parameter search space, benchmarks, cost assumptions, missing-data policy, metrics and acceptance/falsification criteria.
+- Use chronological point-in-time train, validation and final test partitions. No random shuffling of time series. Fit transformations and select features/parameters only on training data; use validation data for model selection; open the final holdout only after the entire strategy, code, universe, configuration and cost model are frozen. Use expanding/rolling walk-forward evaluation where appropriate, and purge/embargo overlapping forward labels or holding periods. Report fold-level and aggregate OOS results.
+- Never relabel a previously inspected period as an untouched holdout. The published 256-contract 50-day trend-versus-HODL study inspected its full reported windows and is exploratory evidence, not an untouched OOS result. Splitting or rerunning those same reported dates cannot make them independent again. Use genuinely unseen observations for a confirmatory OOS test; if none exist yet, report that OOS validation is pending rather than manufacturing it.
+- A sealed future date block may be collected as raw public market data and then evaluated once in a batch historical backtest after the block is complete. During collection, do not calculate strategy signals, maintain simulated positions, mark a paper portfolio or inspect interim strategy performance. The collection process is not a paper simulation.
+- All observations must have been available at the simulated decision time. Targets begin strictly after the information cut-off. Preserve point-in-time instrument membership, listing/delisting lifecycle and source provenance; do not forward-fill missing returns or silently replace failed/delisted instruments. State clearly when the available cohort is survivor-biased or the historical universe is not accepted.
+- For any trading hypothesis, model costs and constraints relevant to the specific MEXC product: trading fees, bid/ask spread, slippage, order-book depth, market impact, funding, turnover, latency, minimum order size, leverage, margin and liquidation risk. Use measured or defensibly bounded inputs; disclose uncertainty. Do not present gross returns as net results.
 - Keep forecasts distinct from executable strategy returns. A prediction metric alone does not establish tradability.
 - For perpetuals, include funding only as a realized cash flow after the settlement event; a settlement timestamp is not a funding publication/availability timestamp. Do not use funding as a predictive feature unless its actual availability time is established.
-- Use paper simulation or research backtests only. Never submit live orders, deploy capital or create/modify trading credentials.
+- Never submit live orders, deploy capital or create/modify trading credentials.
 
 ## Antifragile software-factory loop
 
@@ -90,7 +95,7 @@ Use the lightest effective tool: prose for judgement and handoffs; code/tests fo
 
 - Instrument identity and native market data: MEXC-authoritative. Universe-selected/cross-sectional conclusions require an accepted point-in-time MEXC universe; fixed-symbol/pair studies require direct MEXC instrument and observation evidence and must remain narrowly scoped.
 - Market venue and asset identifiers: MEXC-authoritative; no silent cross-venue substitutions.
-- Activity: research, backtesting and paper simulation only; no live trading or capital deployment.
+- Activity: historical strategy backtesting with chronological out-of-sample evaluation only; no forward paper simulation, paper portfolios, paper positions, live trading or capital deployment.
 - Scientific integrity: no fabricated results, weakened admission gates, look-ahead, holdout leakage or unreported exclusions.
 - Security and compliance: no secrets in the repository and no bypass of access controls, legal restrictions or terms.
 - External automation: this README does not authorize changes to ChatGPT/app schedules, prompts, connected services, permissions, secrets or other external systems. Do not modify the separate scheduled wake-up automation without explicit authorization.
