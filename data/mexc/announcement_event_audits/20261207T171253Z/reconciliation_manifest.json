@@ -1,0 +1,107 @@
+{
+  "confirmed_pair_events_input": 1392,
+  "deduplicated_pair_events": 1388,
+  "distinct_symbols": 1101,
+  "eligibility_intervals_derived": 1142,
+  "event_history_acceptance": "NOT_ESTABLISHED",
+  "event_sequence_ambiguous_symbols": 1,
+  "event_sequence_conflict_symbols": 0,
+  "events_input": {
+    "path": "artifacts/mexc-announcement-articles/parsed_events.jsonl.gz",
+    "sha256": "3a5c658341c7da78932971d3cc2bf0b01e20713bedd8590a3ac683e203e47179"
+  },
+  "execution_status": "COMPLETED",
+  "historical_universe_acceptance": "NOT_ESTABLISHED",
+  "interval_status_counts": {
+    "BOUNDED_BY_ANNOUNCEMENT_EVENTS": 245,
+    "LEFT_CENSORED_DELISTING_WITHOUT_OBSERVED_LISTING": 718,
+    "RIGHT_CENSORED_NO_DELISTING_EVENT_IN_PROCESSED_SET": 179
+  },
+  "left_censored_symbols": 694,
+  "limitations": [
+    "The announcement API reports a finite index, not a formal guarantee of a complete historical listing/delisting archive.",
+    "Only article-level records passed the explicit Futures/product/pair/event-time parser.",
+    "A no-match in retained current catalogue snapshots does not prove that a contract never existed or was delisted.",
+    "A current snapshot match does not prove the instrument was eligible at every earlier historical time.",
+    "An absent delisting announcement yields a right-censored interval, not proof that the contract remains listed.",
+    "A delisting without an observed listing yields a left-censored interval, not a fabricated opening time.",
+    "OpeningTime comparisons are corroboration only; discrepancies require manual investigation.",
+    "This is event/snapshot reconciliation, not an accepted complete historical asset universe."
+  ],
+  "opening_time_comparison": {
+    "close_within_1_hour": 23,
+    "disagreements_over_1_hour": 1,
+    "matches_within_60_seconds": 101
+  },
+  "outputs": {
+    "eligibility_intervals": {
+      "bytes": 45150,
+      "path": "eligibility_intervals.jsonl.gz",
+      "sha256": "a90207951998d401a87e21bb74bacdb25d4232713067afe841100b04bd148a4b"
+    },
+    "reconciled_events": {
+      "bytes": 147743,
+      "path": "reconciled_pair_events.jsonl.gz",
+      "sha256": "110297387d02b0f9e4016c34b6ad9c9ddb0649c8ce748a7f13de5ecd9ca2e8d4"
+    },
+    "symbol_coverage": {
+      "bytes": 163053,
+      "path": "symbol_coverage.csv",
+      "sha256": "665c21f96a6a36cdfaff6d23456b38caf4d47e902554a02896c24b6957afa5b9"
+    },
+    "unresolved_articles": {
+      "bytes": 96829,
+      "path": "unresolved_articles.jsonl.gz",
+      "sha256": "eaa5942026af41905050155d000d7645677b6012699294df1f5a932a5f9ed903"
+    }
+  },
+  "retrieved_at_utc": "2026-12-07T17:12:54Z",
+  "right_censored_symbols": 179,
+  "schema_version": 1,
+  "snapshot_file_count": 4,
+  "snapshot_inputs": [
+    {
+      "instrument_records": 1184,
+      "observed_at_utc": "2026-12-07T15:53:14Z",
+      "path": "data/mexc/universe_snapshots/20261207T155314Z.jsonl.gz",
+      "sha256": "8a5bfe5a4d119a0eb44f83b8f7c6d908308a2fd577a856d338601ea0077628af",
+      "snapshot_id": "20261207T155314Z"
+    },
+    {
+      "instrument_records": 1184,
+      "observed_at_utc": "2026-12-07T15:55:01Z",
+      "path": "data/mexc/universe_snapshots/20261207T155501Z.jsonl.gz",
+      "sha256": "5b5349d93d546c24b81cb1520afd600a352d5574f1556683b1e0e5fd2b8869f0",
+      "snapshot_id": "20261207T155501Z"
+    },
+    {
+      "instrument_records": 1184,
+      "observed_at_utc": "2026-12-07T15:55:12Z",
+      "path": "data/mexc/universe_snapshots/20261207T155512Z.jsonl.gz",
+      "sha256": "4827225eaca13c41ee3e3f1cef336dbf9ca15d3eae1bb6a77935467cfc4d84ff",
+      "snapshot_id": "20261207T155512Z"
+    },
+    {
+      "instrument_records": 1184,
+      "observed_at_utc": "2026-12-07T15:56:26Z",
+      "path": "data/mexc/universe_snapshots/20261207T155626Z.jsonl.gz",
+      "sha256": "287e08e860932c73b6ae5f86d4cfaaf4b8dc3b0db4ee88e0390aa81f1adbd0c5",
+      "snapshot_id": "20261207T155626Z"
+    }
+  ],
+  "snapshot_reconciliation": {
+    "delisting_events_matched_by_pre_event_perpetual_snapshot": 0,
+    "event_records_without_relevant_snapshot": 1234,
+    "listing_events_matched_by_post_event_perpetual_snapshot": 141,
+    "post_event_snapshot_only_for_delisting": 13,
+    "pre_event_snapshot_only_for_listing": 0,
+    "product_type_conflicts": 0
+  },
+  "source_acceptance": "NOT_ESTABLISHED",
+  "source_commit_sha": "dbf975d7bd2cdeab33dfa9bdc8435b6a129aec6a",
+  "symbols_with_bounded_intervals": 244,
+  "symbols_with_observed_relisting_events": 7,
+  "task": "MEXC historical eligibility event and snapshot reconciliation",
+  "unresolved_or_review_articles": 2475,
+  "workflow_run_id": "47870297637"
+}
