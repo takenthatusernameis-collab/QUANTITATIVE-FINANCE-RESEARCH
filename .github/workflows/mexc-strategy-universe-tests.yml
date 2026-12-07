@@ -12,6 +12,9 @@ on:
       - "research/mexc_volatility_compression.py"
       - "research/test_mexc_volatility_compression.py"
       - "research/mexc_downside_shock.py"
+      - "research/mexc_cohort_breadth.py"
+      - "research/test_mexc_cohort_breadth.py"
+      - "research/experiments/20261208-cohort-breadth-forward-rv3/PREREGISTRATION.json"
       - "research/test_mexc_downside_shock.py"
       - "research/experiments/20261208-downside-shock-forward-rv3/PREREGISTRATION.json"
       - "research/mexc_downside_shock.py"
@@ -82,6 +85,8 @@ jobs:
             research/test_mexc_volatility_compression.py \
             research/mexc_downside_shock.py \
             research/test_mexc_downside_shock.py
+            research/mexc_cohort_breadth.py \
+            research/test_mexc_cohort_breadth.py
           PYTHONPATH=research python3 -m unittest discover \
             -s research -p 'test_mexc_strategy_universe.py' -v
           PYTHONPATH=research python3 -m unittest discover \
@@ -90,6 +95,8 @@ jobs:
             -s research -p 'test_mexc_volatility_compression.py' -v
           PYTHONPATH=research python3 -m unittest discover \
             -s research -p 'test_mexc_downside_shock.py' -v
+          PYTHONPATH=research python3 -m unittest discover \
+            -s research -p 'test_mexc_cohort_breadth.py' -v
           python3 research/mexc_oos_harness.py --status-only
 
       - name: Validate workflow YAML syntax
@@ -329,4 +336,108 @@ jobs:
           echo "## MEXC downside-shock conditional volatility" >> "$GITHUB_STEP_SUMMARY"
           echo "- Offline historical analysis only; no new MEXC requests or simulated trading." >> "$GITHUB_STEP_SUMMARY"
           echo "- 256 fixed cohort symbols; 221 scheduled events retained including invalid regression events." >> "$GITHUB_STEP_SUMMARY"
+          echo "- Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED." >> "$GITHUB_STEP_SUMMARY"
+
+
+  cohort-breadth:
+    needs: deterministic
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the exact hypothesis commit
+        uses: actions/checkout@v7
+        with:
+          ref: \${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Compile and run focused hypothesis tests
+        run: |
+          set -euo pipefail
+          python3 -m py_compile research/mexc_cohort_breadth.py research/test_mexc_cohort_breadth.py
+          PYTHONPATH=research python3 -m unittest discover -s research -p 'test_mexc_cohort_breadth.py' -v
+
+      - name: Run frozen offline historical study
+        run: |
+          set -euo pipefail
+          python3 research/mexc_cohort_breadth.py
+
+      - name: Validate frozen cohort, event accounting and outputs
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          folder = Path("research/experiments/20261208-cohort-breadth-forward-rv3")
+          result = json.loads((folder / "RESULTS.json").read_text(encoding="utf-8"))
+          assert result["data"]["symbols"] == 256
+          assert result["data"]["common_calendar_days"] == 731
+          assert result["design"]["scheduled_events"] == 221
+          assert result["design"]["valid_events"] + result["design"]["invalid_events"] == 221
+          assert result["design"]["development_events"] + result["design"]["holdout_events"] == result["design"]["valid_events"]
+          assert result["design"]["no_parameter_search"] is True
+          assert result["design"]["no_trading_or_portfolio_simulation"] is True
+          assert result["data"]["source_acceptance"] == "NOT_ESTABLISHED"
+          assert result["data"]["historical_universe_acceptance"] == "NOT_ESTABLISHED"
+          for name in ("RESULTS.md", "EVENT_RESULTS.csv"):
+              assert (folder / name).is_file() and (folder / name).stat().st_size > 0
+          print("Cohort breadth frozen design and evidence outputs validated.")
+          PY
+
+      - name: Independently regenerate and compare every output byte-for-byte
+        run: |
+          set -euo pipefail
+          TEMP_OUT="$(mktemp -d)"
+          python3 research/mexc_cohort_breadth.py --output-dir "$TEMP_OUT"
+          for name in RESULTS.json RESULTS.md EVENT_RESULTS.csv; do
+            cmp "research/experiments/20261208-cohort-breadth-forward-rv3/$name" "$TEMP_OUT/$name"
+          done
+
+      - name: Commit only cohort-breadth historical outputs
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            research/experiments/20261208-cohort-breadth-forward-rv3/RESULTS.json \
+            research/experiments/20261208-cohort-breadth-forward-rv3/RESULTS.md \
+            research/experiments/20261208-cohort-breadth-forward-rv3/EVENT_RESULTS.csv
+          if git diff --cached --quiet; then
+            echo "Cohort-breadth outputs are already persisted."
+            exit 0
+          fi
+          git commit -m "research: persist MEXC cohort breadth results"
+          pushed=0
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              sleep 2
+              continue
+            fi
+            if git push origin HEAD:main; then
+              pushed=1
+              break
+            fi
+            sleep 2
+          done
+          test "$pushed" -eq 1
+          git fetch origin main
+          for path in \
+            research/experiments/20261208-cohort-breadth-forward-rv3/RESULTS.json \
+            research/experiments/20261208-cohort-breadth-forward-rv3/RESULTS.md \
+            research/experiments/20261208-cohort-breadth-forward-rv3/EVENT_RESULTS.csv; do
+            git cat-file -e "origin/main:$path"
+          done
+          echo "## MEXC cohort breadth" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Offline historical analysis only; no new MEXC requests or simulated trading." >> "$GITHUB_STEP_SUMMARY"
+          echo "- Fixed 256-symbol cohort; 221 scheduled non-overlapping events." >> "$GITHUB_STEP_SUMMARY"
           echo "- Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED." >> "$GITHUB_STEP_SUMMARY"
