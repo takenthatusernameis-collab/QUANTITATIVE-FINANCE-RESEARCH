@@ -98,7 +98,9 @@ class MEXCHistoricalEligibilityReconciliationTests(unittest.TestCase):
         self.assertIsNone(intervals[0]["interval_start_utc"])
         self.assertEqual(intervals[0]["interval_end_utc"], "2026-11-07T06:00:00Z")
         self.assertTrue(intervals[0]["left_censored"])
-        self.assertEqual(coverage[0]["sequence_status"], "CONFLICTS")
+        self.assertEqual(coverage[0]["sequence_status"], "LEFT_CENSORED")
+        self.assertEqual(coverage[0]["sequence_issues"], "")
+        self.assertIn("LEFT_CENSORED_DELISTING_WITHOUT_OBSERVED_LISTING", coverage[0]["sequence_notes"])
 
     def test_listing_without_observed_delisting_is_right_censored(self):
         events = [self.event("ABC_USDT", "LISTING", "2026-11-01T12:00:00Z")]
@@ -116,16 +118,41 @@ class MEXCHistoricalEligibilityReconciliationTests(unittest.TestCase):
         self.assertEqual(len(intervals), 1)
         self.assertEqual(coverage[0]["distinct_events"], 1)
 
-    def test_duplicate_listing_before_delisting_is_flagged_as_sequence_conflict(self):
+    def test_multiple_listings_without_intervening_delisting_are_ambiguous_not_contradictory(self):
         events = [
             self.event("ABC_USDT", "LISTING", "2026-11-01T12:00:00Z"),
             self.event("ABC_USDT", "LISTING", "2026-11-02T12:00:00Z"),
         ]
         _, intervals, coverage = reconcile_events(events, {})
-        self.assertEqual(coverage[0]["sequence_status"], "CONFLICTS")
-        self.assertIn("LISTING_WHILE_ALREADY_OPEN", coverage[0]["sequence_issues"])
+        self.assertEqual(coverage[0]["sequence_status"], "AMBIGUOUS_EVENT_SEQUENCE")
+        self.assertEqual(coverage[0]["sequence_issues"], "")
+        self.assertIn("MULTIPLE_LISTINGS_WITHOUT_INTERVENING_DELISTING", coverage[0]["sequence_notes"])
         self.assertEqual(len(intervals), 1)
         self.assertTrue(intervals[0]["right_censored"])
+
+    def test_relisting_after_observed_delisting_does_not_compare_original_opening_time(self):
+        observations = {
+            "ABC_USDT": [{
+                "snapshot_id": "snap",
+                "observed_at_utc": "2026-12-07T16:00:00Z",
+                "future_type": 1,
+                "state": 0,
+                "state_label": "ENABLED",
+                "opening_time_utc": "2025-11-01T12:00:00Z",
+            }]
+        }
+        events = [
+            self.event("ABC_USDT", "DELISTING", "2026-11-15T07:00:00Z"),
+            self.event("ABC_USDT", "LISTING", "2026-12-02T12:00:00Z"),
+        ]
+        reconciled, intervals, coverage = reconcile_events(events, observations)
+        relisting = next(row for row in reconciled if row["event_type"] == "LISTING")
+        self.assertTrue(relisting["is_relisting_after_observed_delisting"])
+        self.assertEqual(relisting["opening_time_comparison"], "NOT_APPLICABLE_TO_RELISTING_OPENING_TIME")
+        self.assertEqual(len(intervals), 2)
+        self.assertEqual(intervals[0]["interval_status"], "LEFT_CENSORED_DELISTING_WITHOUT_OBSERVED_LISTING")
+        self.assertEqual(intervals[1]["interval_status"], "RIGHT_CENSORED_NO_DELISTING_EVENT_IN_PROCESSED_SET")
+        self.assertEqual(coverage[0]["sequence_status"], "CENSORED_BOTH_SIDES")
 
     def test_current_snapshot_confirms_perpetual_and_opening_time_match(self):
         with tempfile.TemporaryDirectory() as temp_dir:
