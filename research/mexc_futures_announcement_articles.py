@@ -355,15 +355,17 @@ def parse_article_html(
     parser.feed(text)
     title = candidate["title"]
     article_text = parser.text
+    # Footer related-article cards are not part of this announcement's classification.
+    main_article_text = re.split(r"\bRelated Articles\b", article_text, maxsplit=1, flags=re.IGNORECASE)[0]
     # The MEXC article category labels are rendered as visible #Futures / #Stocks text.
-    has_futures_tag = bool(FUTURES_TAG_RE.search(article_text))
-    has_stocks_tag = bool(STOCKS_TAG_RE.search(article_text))
-    stock_product = bool(STOCK_PRODUCT_RE.search(title + " " + article_text))
+    has_futures_tag = bool(FUTURES_TAG_RE.search(main_article_text))
+    has_stocks_tag = bool(STOCKS_TAG_RE.search(main_article_text))
+    stock_product = bool(STOCK_PRODUCT_RE.search(title + " " + main_article_text))
     event_type = extract_event_type(candidate)
-    perpetual_product = bool(PERPETUAL_RE.search(title + " " + article_text))
+    perpetual_product = bool(PERPETUAL_RE.search(title + " " + main_article_text))
     table_rows, table_warnings = table_event_rows(parser, event_type or "")
     event_time, event_precision, event_time_source = select_event_timestamp(
-        article_text, title, table_rows, event_type or ""
+        main_article_text, title, table_rows, event_type or ""
     )
 
     if event_type == "DELISTING":
@@ -442,7 +444,7 @@ def parse_article_html(
         "table_rows_extracted": len(parser.table_rows),
         "parser_warnings": table_warnings,
         "article_text_sha256": sha256_hex(article_html),
-        "article_body_excerpt": article_text[:1200],
+        "article_body_excerpt": main_article_text[:1200],
     }
 
 
