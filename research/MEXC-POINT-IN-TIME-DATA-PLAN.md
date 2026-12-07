@@ -1,0 +1,99 @@
+# MEXC point-in-time perpetual universe and historical data pipeline
+
+Status: implementation in progress  
+Scope: read-only MEXC public market data; perpetual contracts only  
+Canonical branch: `main`
+
+## Objective
+
+Create a reproducible data foundation that preserves point-in-time MEXC perpetual-contract membership observations, downloads available historical daily candles and funding records for every contract exposed by MEXC's current contract catalogue, and reports what is and is not proven. It must not infer a complete historical asset universe from today's surviving contracts.
+
+## Evidence-backed API contract
+
+Official references, reviewed 2026-12-07:
+
+- [MEXC Futures REST contract API](https://mexcdevelop.github.io/apidocs/contract_v1_en/): public market endpoints do not require authentication. `GET /api/v1/contract/detail` returns the contract catalogue as a list; the documented response includes symbol, base/quote/settlement currencies, contract sizing, fee fields and `state`. The documented state codes are 0 enabled, 1 delivery, 2 completed, 3 offline and 4 pause. The REST documentation does not specify a historical listing/delisting archive or a paginated catalogue.
+- [MEXC Futures contract-data specification](https://www.mexc.com/zh-hans/api-docs/futures/websocket-api/contract-data): the contract record specifies `futureType` (1 perpetual, 2 daily) and `openingTime` in milliseconds, in addition to contract status. Treat these as optional REST response fields until their presence is empirically verified in the REST catalogue; preserve unknowns instead of guessing.
+- [MEXC K-line endpoint](https://mexcdevelop.github.io/apidocs/contract_v1_en/): `GET /api/v1/contract/kline/{symbol}`, with interval, start and end in seconds. A single request returns at most 2,000 records. The acquisition must use disjoint bounded time windows and reconcile every returned timestamp.
+- [MEXC funding history endpoint](https://mexcdevelop.github.io/apidocs/contract_v1_en/): `GET /api/v1/contract/funding_rate/history` uses `symbol`, `page_num` and `page_size`; maximum page size is 1,000. Response metadata includes totalCount, totalPage and currentPage. The endpoint exposes settleTime and fundingRate; it does not document an observation-publication timestamp.
+
+The Futures API host is `https://api.mexc.com`. Do not use the retired `contract.mexc.com` hostname.
+
+## Architecture
+
+### A. Daily point-in-time universe ledger
+
+A daily, UTC-scheduled GitHub Actions workflow will:
+
+1. Query the public server-time endpoint and the official REST contract catalogue.
+2. Persist the exact raw catalogue response as a short-lived evidence artifact and compute its SHA-256 digest.
+3. Validate a non-empty list, required instrument identity fields, unique symbols, state-code domain and futureType classification coverage.
+4. Preserve every returned contract record. Identify perpetuals from `futureType == 1`; do not restrict the historical ledger to state 0, do not filter on `apiAllowed`, hidden status, turnover or market capitalization.
+5. Record the observed timestamp, server Date header, request URL, status, content type, row counts, state counts, futureType counts, missing optional/required fields and raw response hash.
+6. Write an append-only, normalized snapshot under `data/mexc/universe_snapshots/` on `main`. Never overwrite a prior observation. Use a UTC timestamp in the filename so manual and scheduled observations remain distinct.
+7. Emit a snapshot manifest and reason-level coverage report.
+
+A snapshot proves what the API returned at that observation time. Changes between daily observations are interval-censored: if a status transition is first seen on day D2 after being absent on D1, the exact transition time is unknown within (D1, D2]. Retain both observations.
+
+### B. Historical market-data acquisition
+
+A manually dispatched workflow will take explicit UTC start and end bounds and:
+
+1. Obtain a fresh full contract catalogue and select all records classified as perpetual (`futureType == 1`), irrespective of current state. Preserve non-perpetual and unclassified records in the catalogue reconciliation report, but do not query them as perpetuals.
+2. Use `openingTime` as a lower bound only when the field is present, valid and in milliseconds. If absent or invalid, use the requested start bound but flag listing-time uncertainty. Never treat a first candle as proof of the official listing time.
+3. Fetch daily `Day1` candles in disjoint 1,800-day windows (below MEXC's 2,000-record request cap). Validate aligned OHLCV arrays, numeric finite values, increasing unique timestamps, timestamp bounds, OHLC price inequalities, duplicate conflicts and expected daily intervals. Do not silently fill missing bars.
+4. Fetch every funding-history page at page size 1,000. Verify stable totalCount/totalPage metadata across pages, currentPage, symbol identity, record schema, unique settleTime values and final row count. Sort records chronologically after retrieval; preserve conflicts and report them as failures.
+5. Save per-symbol compressed CSV files for candles and funding, a request-provenance JSONL, a per-instrument coverage table, an overall manifest and an explicit limitations report as a workflow artifact.
+6. Persist the compact manifest and coverage summary under `data/mexc/acquisition_manifests/` on `main`. Preserve the larger historical data files in the Actions artifact; document artifact retention so no one mistakes temporary artifact storage for a permanent historical archive.
+
+Use a conservative shared request pace below MEXC's documented public endpoint rate limits, bounded retries only for transient failures, a maximum response size, no concurrency burst, and a hard workflow timeout. HTTP 401/403/451 or terms/access restrictions are terminal and must never be bypassed.
+
+### C. Point-in-time eligibility and source acceptance
+
+Maintain separate concepts:
+
+- **Observed catalogue membership:** instrument appears in a dated official MEXC catalogue snapshot.
+- **Observed contract status:** status returned by MEXC at that snapshot.
+- **Exchange-reported opening time:** optional MEXC `openingTime`, only if present and valid.
+- **Observed status transition:** the first snapshot showing a changed state, with an interval-censored transition time.
+- **Historical eligibility before the first retained snapshot:** unknown unless separately evidenced by a dated official MEXC listing/delisting record or an earlier archived MEXC catalogue snapshot.
+
+The current REST catalogue is not itself a historical delisting archive. A first candle, current active state or current catalogue presence cannot establish historical eligibility across the entire sample. A source may pass API execution and schema checks while historical-universe acceptance remains `NOT_ESTABLISHED`.
+
+Funding `settleTime` is an event timestamp, not proof of when the observation became available to a strategy. Do not use the funding series for a timing-sensitive backtest until availability timing is established or a defensible conservative lag is preregistered.
+
+### D. Acceptance gates
+
+| Gate | Pass condition | Failure disposition |
+|---|---|---|
+| Catalogue execution | Official host, HTTP 200, successful API envelope | Record bounded failure; no alternate-domain bypass |
+| Catalogue integrity | Non-empty list, unique symbols, valid identity/status fields | Reject snapshot as incomplete |
+| Perpetual classification | `futureType` is present and valid for every catalogue row, or classification is explicitly marked unresolved | Do not infer the full perpetual universe |
+| Snapshot persistence | Append-only dated normalized snapshot, raw response digest and manifest | Persistence failure, not source failure |
+| Opening-time audit | Coverage count and units validated; unknowns reason-coded | Historical listing boundary remains unknown |
+| Candle pagination | Every requested window bounded to 1,800 days; all returned rows validated and reconciled | Mark the affected symbol/window incomplete |
+| Funding pagination | All reported pages retrieved; stable metadata and exact count reconciliation | Mark the affected symbol history incomplete |
+| Timestamp integrity | UTC conversions, monotonicity, uniqueness and bounds validated | Reject affected series |
+| Coverage report | Every perpetual catalogue record appears exactly once, including zero-row and failed cases | Reject acquisition manifest |
+| Historical eligibility | Listing/opening and delisting/status evidence covers the tested dates without survivorship inference | Keep universe acceptance `NOT_ESTABLISHED` |
+| Reproducibility | Commit SHA, raw hashes, request metadata, parameters and per-symbol outputs recorded | Do not accept the acquisition as reproducible |
+
+Source acceptance and historical-universe acceptance are distinct from execution success. This task does not admit a trading hypothesis or authorize live trading.
+
+## Implementation sequence
+
+1. Add the acquisition contract, schema validators, stable pagination and deterministic tests.
+2. Add the daily snapshot workflow with append-only persistence on `main`.
+3. Add a manually triggered full historical acquisition workflow with bounded timeouts and compressed artifacts.
+4. Run the snapshot workflow from its code push; inspect job steps, raw evidence and persisted snapshot.
+5. Verify the collector tests and workflow YAML; inspect the latest Actions run and resulting manifest/coverage summary.
+6. Do not launch the full-universe historical backfill automatically. It is a large public-data collection run; use the explicit manual workflow inputs when the code and endpoint behavior have passed validation.
+
+## Explicit non-goals
+
+- No live orders, account endpoints, API keys, trading credentials or capital deployment.
+- No proxies, VPNs, IP rotation, alternate identities or bypass of access restrictions.
+- No cross-exchange market-data substitutions or externally inferred asset-universe membership.
+- No arbitrary top-N, volume, market-cap or familiar-symbol filters.
+- No modifications to the separate ChatGPT wake-up schedule or any external automation.
+- No strategy backtest until the point-in-time universe, source-availability timing and relevant data coverage gates pass.
