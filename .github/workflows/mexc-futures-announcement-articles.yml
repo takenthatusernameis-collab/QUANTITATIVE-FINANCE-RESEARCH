@@ -1,0 +1,71 @@
+name: MEXC Futures article-level event audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'research/mexc_futures_announcement_articles.py'
+      - 'research/test_mexc_futures_announcement_articles.py'
+      - '.github/workflows/mexc-futures-announcement-articles.yml'
+  workflow_dispatch:
+    inputs:
+      max_articles:
+        description: Bounded number of recent listing/delisting candidate articles to fetch
+        required: true
+        default: '50'
+        type: string
+      candidates_path:
+        description: Committed gzip JSONL candidate archive on main
+        required: true
+        default: 'data/mexc/announcement_indexes/20261207T160834Z/futures_announcement_candidates.jsonl.gz'
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: qfr-mexc-data-collection
+  cancel-in-progress: false
+
+jobs:
+  article-event-audit:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the exact triggering commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Run deterministic parser and source-acquisition tests
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s research -p 'test_mexc_futures_announcement_index.py' -v
+          python3 -m unittest discover -s research -p 'test_mexc_futures_announcement_articles.py' -v
+          python3 -m unittest discover -s research -p 'test_mexc_point_in_time_acquisition.py' -v
+
+      - name: Fetch and parse a bounded sample of official MEXC listing and delisting articles
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          MAX_ARTICLES: ${{ inputs.max_articles || '50' }}
+          CANDIDATES_PATH: ${{ inputs.candidates_path || 'data/mexc/announcement_indexes/20261207T160834Z/futures_announcement_candidates.jsonl.gz' }}
+        run: |
+          set -euo pipefail
+          test -s "$CANDIDATES_PATH"
+          python3 research/mexc_futures_announcement_articles.py articles \
+            --candidates "$CANDIDATES_PATH" \
+            --max-articles "$MAX_ARTICLES" \
+            --output-dir artifacts/mexc-announcement-articles
+
+      - name: Upload raw article HTML, parsed events and review coverage
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mexc-futures-article-audit-${{ github.run_id }}
+          path: artifacts/mexc-announcement-articles/
+          if-no-files-found: warn
+          retention-days: 30
