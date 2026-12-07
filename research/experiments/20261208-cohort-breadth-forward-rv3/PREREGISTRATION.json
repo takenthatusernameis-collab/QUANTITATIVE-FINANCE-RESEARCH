@@ -1,6 +1,6 @@
 {
   "task_id": "MEXC-COHORT-BREADTH-FORWARD-RV3-2026-12-08",
-  "frozen_at_utc": "2026-12-08T01:00:00Z",
+  "frozen_at_utc": "2026-12-07T23:41:00Z",
   "hypothesis": "Higher positive cross-sectional breadth predicts a stronger next-three-day equal-weight cohort log return after controlling for the signal-day equal-weight return, prior five-day cohort momentum, and prior five-day cohort volatility.",
   "estimand": "OLS coefficient on prior-60-day standardized positive breadth in a time-series regression of non-overlapping next-three-day equal-weight cohort log returns.",
   "data": {
