@@ -174,9 +174,59 @@ class MEXCHistoricalEligibilityReconciliationTests(unittest.TestCase):
             observations, _, _ = load_snapshots(directory)
         event = self.event("ABC_USDT", "LISTING", "2026-11-01T12:00:00Z")
         reconciled, _, _ = reconcile_events([event], observations)
-        self.assertEqual(reconciled[0]["snapshot_reconciliation"], "MATCHED_PERPETUAL_IN_RETAINED_SNAPSHOTS")
+        self.assertEqual(reconciled[0]["snapshot_reconciliation"], "MATCHED_PERPETUAL_AFTER_LISTING_EVENT")
+        self.assertEqual(reconciled[0]["snapshot_evidence_side"], "POST_EVENT")
         self.assertEqual(reconciled[0]["opening_time_comparison"], "MATCH_WITHIN_60_SECONDS")
         self.assertEqual(reconciled[0]["latest_snapshot_state_label"], "ENABLED")
+
+    def test_delisting_requires_a_pre_event_snapshot(self):
+        observations = {
+            "ABC_USDT": [{
+                "snapshot_id": "after",
+                "observed_at_utc": "2026-12-07T16:00:00Z",
+                "future_type": 1,
+                "state": 0,
+                "state_label": "ENABLED",
+                "opening_time_utc": "2026-11-01T12:00:00Z",
+            }]
+        }
+        event = self.event("ABC_USDT", "DELISTING", "2026-11-07T06:00:00Z")
+        reconciled, _, _ = reconcile_events([event], observations)
+        self.assertEqual(reconciled[0]["snapshot_reconciliation"], "POST_EVENT_SNAPSHOT_ONLY_NOT_CONFIRMING_DELISTING")
+        self.assertEqual(reconciled[0]["snapshot_evidence_side"], "POST_EVENT")
+        self.assertEqual(reconciled[0]["event_relevant_snapshot_count"], 0)
+
+    def test_pre_event_perpetual_snapshot_corroborates_delisting(self):
+        observations = {
+            "ABC_USDT": [{
+                "snapshot_id": "before",
+                "observed_at_utc": "2026-11-06T16:00:00Z",
+                "future_type": 1,
+                "state": 0,
+                "state_label": "ENABLED",
+                "opening_time_utc": "2026-11-01T12:00:00Z",
+            }]
+        }
+        event = self.event("ABC_USDT", "DELISTING", "2026-11-07T06:00:00Z")
+        reconciled, _, _ = reconcile_events([event], observations)
+        self.assertEqual(reconciled[0]["snapshot_reconciliation"], "MATCHED_PERPETUAL_BEFORE_DELISTING_EVENT")
+        self.assertEqual(reconciled[0]["snapshot_evidence_side"], "PRE_EVENT")
+
+    def test_pre_event_snapshot_does_not_confirm_a_later_listing(self):
+        observations = {
+            "ABC_USDT": [{
+                "snapshot_id": "before",
+                "observed_at_utc": "2026-10-30T16:00:00Z",
+                "future_type": 1,
+                "state": 0,
+                "state_label": "ENABLED",
+                "opening_time_utc": "2026-10-01T12:00:00Z",
+            }]
+        }
+        event = self.event("ABC_USDT", "LISTING", "2026-11-01T12:00:00Z")
+        reconciled, _, _ = reconcile_events([event], observations)
+        self.assertEqual(reconciled[0]["snapshot_reconciliation"], "PRE_EVENT_SNAPSHOT_ONLY_NOT_CONFIRMING_LISTING")
+        self.assertEqual(reconciled[0]["snapshot_evidence_side"], "PRE_EVENT_ONLY")
 
     def test_opening_time_disagreement_is_reported_not_rewritten(self):
         observations = {
