@@ -226,11 +226,29 @@ def reconcile_events(
             else:
                 snapshot_status = "SNAPSHOT_PRODUCT_TYPE_CONFLICT"
             latest = observations[-1]
-        opening = compare_opening_time(event, observations) if event["event_type"] == "LISTING" else {
-            "opening_time_comparison": "NOT_APPLICABLE_TO_DELISTING_EVENT",
-            "opening_time_delta_seconds": None,
-        }
+        prior_delisting = (
+            event["event_type"] == "LISTING"
+            and any(
+                other["symbol"] == symbol
+                and other["event_type"] == "DELISTING"
+                and parse_utc(other["event_time_utc"]) < parse_utc(event["event_time_utc"])
+                for other in deduped
+            )
+        )
+        if event["event_type"] != "LISTING":
+            opening = {
+                "opening_time_comparison": "NOT_APPLICABLE_TO_DELISTING_EVENT",
+                "opening_time_delta_seconds": None,
+            }
+        elif prior_delisting:
+            opening = {
+                "opening_time_comparison": "NOT_APPLICABLE_TO_RELISTING_ORIGINAL_OPENING_TIME",
+                "opening_time_delta_seconds": None,
+            }
+        else:
+            opening = compare_opening_time(event, observations)
         row = {
+            "is_relisting_after_observed_delisting": prior_delisting,
             **event,
             "snapshot_reconciliation": snapshot_status,
             "snapshot_observation_count": len(observations),
@@ -251,11 +269,14 @@ def reconcile_events(
         symbol_events.sort(key=lambda row: (parse_utc(row["event_time_utc"]), row["event_type"]))
         open_listing: dict[str, Any] | None = None
         sequence_issues: list[str] = []
+        sequence_notes: list[str] = []
         symbol_intervals: list[dict[str, Any]] = []
         for event in symbol_events:
             if event["event_type"] == "LISTING":
                 if open_listing is not None:
-                    sequence_issues.append(f"LISTING_WHILE_ALREADY_OPEN at {event['event_time_utc']}")
+                    sequence_notes.append(
+                        f"MULTIPLE_LISTINGS_WITHOUT_INTERVENING_DELISTING at {event['event_time_utc']}"
+                    )
                     continue
                 open_listing = event
             elif event["event_type"] == "DELISTING":
@@ -270,7 +291,9 @@ def reconcile_events(
                         "listing_source_urls": [],
                         "delisting_source_urls": event["source_urls"],
                     })
-                    sequence_issues.append(f"DELISTING_WITHOUT_OBSERVED_LISTING at {event['event_time_utc']}")
+                    sequence_notes.append(
+                        f"LEFT_CENSORED_DELISTING_WITHOUT_OBSERVED_LISTING at {event['event_time_utc']}"
+                    )
                     continue
                 if parse_utc(event["event_time_utc"]) <= parse_utc(open_listing["event_time_utc"]):
                     sequence_issues.append(f"DELISTING_NOT_AFTER_LISTING at {event['event_time_utc']}")
@@ -300,14 +323,34 @@ def reconcile_events(
         intervals.extend(symbol_intervals)
         latest = symbol_events[-1]
         observations = observations_by_symbol.get(symbol, [])
+        statuses = {row["interval_status"] for row in symbol_intervals}
+        if sequence_issues:
+            sequence_status = "CONFLICTS"
+        elif "MULTIPLE_LISTINGS_WITHOUT_INTERVENING_DELISTING" in " ".join(sequence_notes):
+            sequence_status = "AMBIGUOUS_EVENT_SEQUENCE"
+        elif (
+            "LEFT_CENSORED_DELISTING_WITHOUT_OBSERVED_LISTING" in statuses
+            and "RIGHT_CENSORED_NO_DELISTING_EVENT_IN_PROCESSED_SET" in statuses
+        ):
+            sequence_status = "CENSORED_BOTH_SIDES"
+        elif "LEFT_CENSORED_DELISTING_WITHOUT_OBSERVED_LISTING" in statuses:
+            sequence_status = "LEFT_CENSORED"
+        elif "RIGHT_CENSORED_NO_DELISTING_EVENT_IN_PROCESSED_SET" in statuses:
+            sequence_status = "RIGHT_CENSORED"
+        else:
+            sequence_status = "CONSISTENT_WITHIN_OBSERVED_EVENTS"
         coverage.append({
             "symbol": symbol,
             "distinct_events": len(symbol_events),
             "listing_events": sum(row["event_type"] == "LISTING" for row in symbol_events),
             "delisting_events": sum(row["event_type"] == "DELISTING" for row in symbol_events),
             "eligibility_intervals_derived": len(symbol_intervals),
-            "sequence_status": "CONFLICTS" if sequence_issues else "CONSISTENT_WITHIN_OBSERVED_EVENTS",
+            "sequence_status": sequence_status,
             "sequence_issues": "; ".join(sequence_issues),
+            "sequence_notes": "; ".join(sequence_notes),
+            "left_censored_intervals": sum(row.get("left_censored") is True for row in symbol_intervals),
+            "right_censored_intervals": sum(row.get("right_censored") is True for row in symbol_intervals),
+            "bounded_intervals": sum(row["interval_status"] == "BOUNDED_BY_ANNOUNCEMENT_EVENTS" for row in symbol_intervals),
             "snapshot_observation_count": len(observations),
             "latest_snapshot_reconciliation": latest["snapshot_reconciliation"],
             "latest_snapshot_state": latest["latest_snapshot_state"],
@@ -366,6 +409,14 @@ def run_reconcile(args: argparse.Namespace) -> int:
             )
         },
         "event_sequence_conflict_symbols": sum(row["sequence_status"] == "CONFLICTS" for row in coverage),
+        "event_sequence_ambiguous_symbols": sum(row["sequence_status"] == "AMBIGUOUS_EVENT_SEQUENCE" for row in coverage),
+        "left_censored_symbols": sum(row["sequence_status"] in ("LEFT_CENSORED", "CENSORED_BOTH_SIDES") for row in coverage),
+        "right_censored_symbols": sum(row["sequence_status"] in ("RIGHT_CENSORED", "CENSORED_BOTH_SIDES") for row in coverage),
+        "symbols_with_bounded_intervals": sum(row["bounded_intervals"] > 0 for row in coverage),
+        "symbols_with_observed_relisting_events": sum(any(
+            event["symbol"] == row["symbol"] and event["is_relisting_after_observed_delisting"]
+            for event in reconciled
+        ) for row in coverage),
         "snapshot_reconciliation": {
             "matched_perpetual_observations": snapshot_matches,
             "no_match_in_retained_snapshots": snapshot_misses,
