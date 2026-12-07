@@ -13,7 +13,7 @@ concurrency:
 jobs:
   import:
     if: >-
-      \${{ github.event.repository.default_branch == 'main' &&
+      ${{ github.event.repository.default_branch == 'main' &&
           github.event.issue.number == 44 &&
           github.event.issue.pull_request == null &&
           github.event.issue.state == 'open' &&
@@ -37,10 +37,10 @@ jobs:
 
       - name: Atomically consume the exact owner command before artifact download
         env:
-          RUN_ID: \${{ github.run_id }}
-          COMMENT_ID: \${{ github.event.comment.id }}
-          COMMENT_CREATED_AT: \${{ github.event.comment.created_at }}
-          DISPATCH_ACTOR: \${{ github.event.comment.user.login }}
+          RUN_ID: ${{ github.run_id }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          COMMENT_CREATED_AT: ${{ github.event.comment.created_at }}
+          DISPATCH_ACTOR: ${{ github.event.comment.user.login }}
           DISPATCH_COMMAND: /mexc-recovery-strategy-import
         run: |
           set -euo pipefail
@@ -97,16 +97,16 @@ jobs:
 
       - name: Close the consumed control issue before artifact access
         env:
-          GH_TOKEN: \${{ github.token }}
-          GH_REPOSITORY: \${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
           gh api --method PATCH "repos/$GH_REPOSITORY/issues/44" -f state=closed -f state_reason=completed
 
       - name: Download only the fixed recovery artifact and verify its ZIP digest
         env:
-          GH_TOKEN: \${{ github.token }}
-          GH_REPOSITORY: \${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
           mkdir -p artifacts
@@ -142,7 +142,7 @@ jobs:
 
       - name: Verify the consumed marker and publish compact evidence plus panel
         env:
-          RUN_ID: \${{ github.run_id }}
+          RUN_ID: ${{ github.run_id }}
         run: |
           set -euo pipefail
           MARKER="data/mexc/import_dispatches/47902763003.json"
