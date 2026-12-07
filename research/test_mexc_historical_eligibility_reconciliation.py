@@ -175,7 +175,7 @@ class MEXCHistoricalEligibilityReconciliationTests(unittest.TestCase):
         event = self.event("ABC_USDT", "LISTING", "2026-11-01T12:00:00Z")
         reconciled, _, _ = reconcile_events([event], observations)
         self.assertEqual(reconciled[0]["snapshot_reconciliation"], "MATCHED_PERPETUAL_AFTER_LISTING_EVENT")
-        self.assertEqual(reconciled[0]["snapshot_evidence_side"], "POST_EVENT")
+        self.assertEqual(reconciled[0]["snapshot_evidence_side"], "POST_EVENT_ONLY")
         self.assertEqual(reconciled[0]["opening_time_comparison"], "MATCH_WITHIN_60_SECONDS")
         self.assertEqual(reconciled[0]["latest_snapshot_state_label"], "ENABLED")
 
@@ -263,7 +263,7 @@ class MEXCHistoricalEligibilityReconciliationTests(unittest.TestCase):
         }
         event = self.event("ABC_USDT", "LISTING", "2026-11-01T12:00:00Z")
         reconciled, _, _ = reconcile_events([event], observations)
-        self.assertEqual(reconciled[0]["snapshot_reconciliation"], "SNAPSHOT_PRODUCT_TYPE_CONFLICT")
+        self.assertEqual(reconciled[0]["snapshot_reconciliation"], "PRODUCT_TYPE_CONFLICT_AFTER_LISTING_EVENT")
 
     def test_loads_article_events_and_keeps_stock_excluded_in_review_queue(self):
         with tempfile.TemporaryDirectory() as temp_dir:
