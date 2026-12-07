@@ -74,7 +74,7 @@ class MEXCPointInTimeAcquisitionTests(unittest.TestCase):
         row = {"openingTime": 1760440200000}
         millis, timestamp = opening_time_info(row)
         self.assertEqual(millis, 1760440200000)
-        self.assertEqual(timestamp, "2025-10-14T03:10:00Z")
+        self.assertEqual(timestamp, "2025-10-14T11:10:00Z")
 
     def test_missing_or_invalid_opening_time_is_unknown(self):
         self.assertEqual(opening_time_info({}), (None, None))
