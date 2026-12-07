@@ -273,11 +273,13 @@ def run_study(data_dir: Path = DEFAULT_DATA, output_dir: Path = DEFAULT_OUTPUT) 
         raise ValueError("preregistered cohort count changed")
     if prereg.get("feature_and_target", {}).get("formula") != "(2 * close - high - low) / (high - low)":
         raise ValueError("preregistered CLV formula changed")
-    if prereg.get("feature_and_target", {}).get("signal_frequency") != "Every 3 calendar days":
+    if prereg.get("feature_and_target", {}).get("signal_frequency") != "Every three days; the next entry coincides with the previous three-day position's exit, so target holding intervals do not overlap.":
         raise ValueError("preregistered signal frequency changed")
-    if prereg.get("portfolio", {}).get("long_symbols_per_event") != 51 or prereg.get("portfolio", {}).get("short_symbols_per_event") != 51:
-        raise ValueError("preregistered bucket sizes changed")
-    if prereg.get("costs", {}).get("taker_fee_bps_per_side") != 8:
+    if not prereg.get("portfolio", {}).get("long_bucket", "").startswith("Exactly 51 highest-CLV"):
+        raise ValueError("preregistered long bucket changed")
+    if not prereg.get("portfolio", {}).get("short_bucket", "").startswith("Exactly 51 lowest-CLV"):
+        raise ValueError("preregistered short bucket changed")
+    if prereg.get("costs_and_funding", {}).get("taker_fee_bps_per_side") != 8:
         raise ValueError("preregistered fee assumption changed")
     candles, funding, manifest = load_panels(data_dir)
     symbols, aligned, funding, common_times, funded_start_index = _align_panels(candles, funding, manifest)
