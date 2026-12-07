@@ -19,6 +19,7 @@ from mexc_point_in_time_acquisition import (
     main,
     opening_time_info,
     parse_utc,
+    request_json_with_provenance,
     reuse_prior_source,
     load_resume_state,
     run_historical,
@@ -32,6 +33,59 @@ from mexc_point_in_time_acquisition import (
 
 
 class MEXCPointInTimeAcquisitionTests(unittest.TestCase):
+    def test_request_provenance_logs_failed_then_successful_retry_once(self):
+        class FakeClient:
+            def __init__(self):
+                self.request_log = []
+
+            def get_json(self, path, params):
+                failed = {
+                    "event": "request_attempt", "outcome": "FAILED",
+                    "http_status": 500, "attempt": 1, "url": "https://api.mexc.com" + path,
+                }
+                succeeded = {
+                    "event": "request_attempt", "outcome": "SUCCESS",
+                    "http_status": 200, "attempt": 2, "url": "https://api.mexc.com" + path,
+                }
+                self.request_log.extend([failed, succeeded])
+                payload = {"success": True, "code": 0, "data": {"ok": True}}
+                raw = json.dumps(payload, sort_keys=True).encode()
+                return payload, raw, succeeded
+
+        client = FakeClient()
+        provenance = io.StringIO()
+        payload, raw, returned_meta = request_json_with_provenance(
+            client, "/api/v1/contract/funding_rate/history",
+            {"symbol": "A_USDT"}, provenance,
+            {"symbol": "A_USDT", "data_type": "funding", "page": 1},
+        )
+        events = [json.loads(line) for line in provenance.getvalue().splitlines()]
+        self.assertTrue(payload["success"])
+        self.assertTrue(raw)
+        self.assertEqual(returned_meta["symbol"], "A_USDT")
+        self.assertEqual([event["outcome"] for event in events], ["FAILED", "SUCCESS"])
+        self.assertEqual([event["attempt"] for event in events], [1, 2])
+        self.assertEqual([event["symbol"] for event in events], ["A_USDT", "A_USDT"])
+        self.assertEqual(sum(event["attempt"] == 2 for event in events), 1)
+
+    def test_request_provenance_success_falls_back_when_client_has_no_log(self):
+        class FakeClient:
+            def get_json(self, path, params):
+                payload = {"success": True, "code": 0, "data": []}
+                raw = json.dumps(payload).encode()
+                meta = {"event": "request_attempt", "outcome": "SUCCESS", "attempt": 1}
+                return payload, raw, meta
+
+        provenance = io.StringIO()
+        request_json_with_provenance(
+            FakeClient(), "/api/v1/contract/detail", {}, provenance,
+            {"source": "catalogue"},
+        )
+        events = [json.loads(line) for line in provenance.getvalue().splitlines()]
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0]["event"], "request_attempt")
+        self.assertEqual(events[0]["source"], "catalogue")
+
     def contract(self, symbol, future_type=1, state=0, **extra):
         return {
             "symbol": symbol,
