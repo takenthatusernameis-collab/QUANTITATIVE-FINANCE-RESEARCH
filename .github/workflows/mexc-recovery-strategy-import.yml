@@ -1,0 +1,191 @@
+name: MEXC recovery artifact import and 256-contract HODL panel
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+concurrency:
+  group: qfr-mexc-recovery-strategy-import-47902763003
+  cancel-in-progress: false
+
+jobs:
+  import:
+    if: >-
+      \${{ github.event.repository.default_branch == 'main' &&
+          github.event.issue.number == 44 &&
+          github.event.issue.pull_request == null &&
+          github.event.issue.state == 'open' &&
+          github.event.issue.title == 'MEXC recovery evidence + 256-contract strategy panel import — artifact 16097339015' &&
+          github.event.comment.author_association == 'OWNER' &&
+          github.event.comment.user.login == 'takenthatusernameis-collab' &&
+          github.event.comment.body == '/mexc-recovery-strategy-import' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: write
+      issues: write
+    steps:
+      - name: Check out main with history
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Atomically consume the exact owner command before artifact download
+        env:
+          RUN_ID: \${{ github.run_id }}
+          COMMENT_ID: \${{ github.event.comment.id }}
+          COMMENT_CREATED_AT: \${{ github.event.comment.created_at }}
+          DISPATCH_ACTOR: \${{ github.event.comment.user.login }}
+          DISPATCH_COMMAND: /mexc-recovery-strategy-import
+        run: |
+          set -euo pipefail
+          MARKER="data/mexc/import_dispatches/47902763003.json"
+          git fetch origin main
+          git checkout -B "recovery-import-$RUN_ID" origin/main
+          test ! -e "$MARKER"
+          mkdir -p "$(dirname "$MARKER")"
+          python3 - <<'PY'
+          import json, os, pathlib
+          marker = {
+              "schema_version": 1,
+              "recovery_run_id": "47902763003",
+              "artifact_id": "16097339015",
+              "artifact_sha256": "901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6",
+              "dispatch_run_id": os.environ["RUN_ID"],
+              "dispatch_issue_number": 44,
+              "dispatch_comment_id": os.environ["COMMENT_ID"],
+              "dispatch_comment_created_at": os.environ["COMMENT_CREATED_AT"],
+              "dispatch_actor": os.environ["DISPATCH_ACTOR"],
+              "dispatch_command": os.environ["DISPATCH_COMMAND"],
+              "state": "CONSUMED_BEFORE_ARTIFACT_DOWNLOAD",
+          }
+          pathlib.Path("data/mexc/import_dispatches/47902763003.json").write_text(
+              json.dumps(marker, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+          )
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$MARKER"
+          git commit -m "ops: consume one-time recovery artifact import 47902763003"
+          pushed=0
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if git cat-file -e "origin/main:$MARKER" 2>/dev/null; then
+              echo "Import authorization already consumed; refusing duplicate import."
+              exit 1
+            fi
+            git rebase origin/main
+            if git push origin HEAD:main; then pushed=1; break; fi
+            sleep 2
+          done
+          test "$pushed" -eq 1
+          git fetch origin main
+          git show "origin/main:$MARKER" > "$RUNNER_TEMP/consumed-marker.json"
+          python3 - "$RUN_ID" "$RUNNER_TEMP/consumed-marker.json" <<'PY'
+          import json, pathlib, sys
+          run_id, path = sys.argv[1:]
+          m=json.loads(pathlib.Path(path).read_text())
+          assert m["dispatch_run_id"] == run_id
+          assert m["state"] == "CONSUMED_BEFORE_ARTIFACT_DOWNLOAD"
+          assert m["artifact_id"] == "16097339015"
+          PY
+
+      - name: Close the consumed control issue before artifact access
+        env:
+          GH_TOKEN: \${{ github.token }}
+          GH_REPOSITORY: \${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh api --method PATCH "repos/$GH_REPOSITORY/issues/44" -f state=closed -f state_reason=completed
+
+      - name: Download only the fixed recovery artifact and verify its ZIP digest
+        env:
+          GH_TOKEN: \${{ github.token }}
+          GH_REPOSITORY: \${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          curl --fail --location --retry 2 --retry-delay 2 \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/$GH_REPOSITORY/actions/artifacts/16097339015/zip" \
+            --output artifacts/mexc-recovery-47902763003.zip
+          echo "901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6  artifacts/mexc-recovery-47902763003.zip" | sha256sum --check
+          unzip -t artifacts/mexc-recovery-47902763003.zip
+
+      - name: Run the offline importer and generate the fixed panel
+        run: |
+          set -euo pipefail
+          python3 -m py_compile research/qfr_recovery_strategy_import.py research/test_qfr_recovery_strategy_import.py
+          PYTHONPATH=research python3 research/qfr_recovery_strategy_import.py \
+            --archive artifacts/mexc-recovery-47902763003.zip --repo-root .
+
+      - name: Run deterministic tests and verify byte-identical regeneration
+        run: |
+          set -euo pipefail
+          PYTHONPATH=research python3 -m unittest research.test_qfr_recovery_strategy_import -v
+          mkdir -p /tmp/qfr-regenerated
+          PYTHONPATH=research python3 research/qfr_recovery_strategy_import.py \
+            --archive artifacts/mexc-recovery-47902763003.zip --repo-root /tmp/qfr-regenerated
+          diff -ru \
+            research/experiments/20261207-mexc-usdt-256-panel \
+            /tmp/qfr-regenerated/research/experiments/20261207-mexc-usdt-256-panel
+          diff -ru \
+            data/mexc/acquisition_recoveries/47902763003 \
+            /tmp/qfr-regenerated/data/mexc/acquisition_recoveries/47902763003
+
+      - name: Verify the consumed marker and publish compact evidence plus panel
+        env:
+          RUN_ID: \${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          MARKER="data/mexc/import_dispatches/47902763003.json"
+          git fetch origin main
+          git show "origin/main:$MARKER" > "$RUNNER_TEMP/marker.json"
+          python3 - "$RUN_ID" "$RUNNER_TEMP/marker.json" <<'PY'
+          import json, pathlib, sys
+          run_id, path=sys.argv[1:]
+          m=json.loads(pathlib.Path(path).read_text())
+          assert m["dispatch_run_id"] == run_id
+          assert m["state"] == "CONSUMED_BEFORE_ARTIFACT_DOWNLOAD"
+          PY
+          git add \
+            data/mexc/acquisition_recoveries/47902763003/manifest.json \
+            data/mexc/acquisition_recoveries/47902763003/coverage.csv \
+            data/mexc/acquisition_recoveries/47902763003/coverage.json \
+            data/mexc/acquisition_recoveries/47902763003/source_requests.jsonl \
+            data/mexc/acquisition_recoveries/47902763003/catalogue_snapshot_manifest.json \
+            research/experiments/20261207-mexc-usdt-256-panel
+          git diff --cached --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: persist verified MEXC recovery evidence and 256-contract HODL panel"
+          pushed=0
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then pushed=1; break; fi
+            sleep 2
+          done
+          test "$pushed" -eq 1
+          git fetch origin main
+          for path in \
+            data/mexc/acquisition_recoveries/47902763003/manifest.json \
+            data/mexc/acquisition_recoveries/47902763003/coverage.csv \
+            data/mexc/acquisition_recoveries/47902763003/coverage.json \
+            data/mexc/acquisition_recoveries/47902763003/source_requests.jsonl \
+            data/mexc/acquisition_recoveries/47902763003/catalogue_snapshot_manifest.json \
+            research/experiments/20261207-mexc-usdt-256-panel/panel.csv \
+            research/experiments/20261207-mexc-usdt-256-panel/panel.json \
+            research/experiments/20261207-mexc-usdt-256-panel/hodl_summary.json \
+            research/experiments/20261207-mexc-usdt-256-panel/all_symbol_hodl_50d.csv \
+            research/experiments/20261207-mexc-usdt-256-panel/HODL-50D.md; do
+            git cat-file -e "origin/main:$path"
+          done
+          echo "Evidence and panel are present on main."
