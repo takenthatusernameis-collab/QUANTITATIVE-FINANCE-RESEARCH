@@ -577,15 +577,15 @@ def request_json_with_provenance(
         failed_attempts = request_log[before:] if isinstance(request_log, list) else []
         if failed_attempts:
             for attempt_meta in failed_attempts:
-                provenance_stream.write(json.dumps({**attempt_meta, **context}, sort_keys=True) + "\\n")
+                provenance_stream.write(json.dumps({**attempt_meta, **context}, sort_keys=True) + "\n")
         else:
             provenance_stream.write(json.dumps({
                 "event": "request_failure", **context,
                 "error_class": type(exc).__name__, "error_excerpt": str(exc)[:500],
-            }, sort_keys=True) + "\\n")
+            }, sort_keys=True) + "\n")
         raise
     enriched = {**meta, **context}
-    provenance_stream.write(json.dumps(enriched, sort_keys=True) + "\\n")
+    provenance_stream.write(json.dumps(enriched, sort_keys=True) + "\n")
     return payload, raw, enriched
 
 
