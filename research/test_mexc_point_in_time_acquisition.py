@@ -68,6 +68,18 @@ class MEXCPointInTimeAcquisitionTests(unittest.TestCase):
         self.assertEqual([event["symbol"] for event in events], ["A_USDT", "A_USDT"])
         self.assertEqual(sum(event["attempt"] == 2 for event in events), 1)
 
+    def test_recovery_workflow_persist_step_accepts_its_consumed_marker(self):
+        workflow_path = pathlib.Path(".github/workflows/mexc-historical-data-recovery.yml")
+        workflow = workflow_path.read_text(encoding="utf-8")
+        self.assertIn('MARKER="data/mexc/recovery_dispatches/47891620454.json"', workflow)
+        self.assertIn("verify_consumed_marker", workflow)
+        self.assertIn('marker.get("recovery_run_id") == run_id', workflow)
+        persist = workflow.split("- name: Persist compact recovery evidence on main", 1)[1]
+        persist = persist.split("\n      - name:", 1)[0]
+        self.assertIn('git show "origin/main:$MARKER"', persist)
+        self.assertNotIn("refusing duplicate acquisition", persist)
+        self.assertIn("idempotently complete", persist)
+
     def test_request_provenance_success_falls_back_when_client_has_no_log(self):
         class FakeClient:
             def get_json(self, path, params):
