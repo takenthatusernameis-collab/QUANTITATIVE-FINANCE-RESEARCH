@@ -30,7 +30,7 @@ A daily, UTC-scheduled GitHub Actions workflow will:
 3. Validate a non-empty list, required instrument identity fields, unique symbols, state-code domain and futureType classification coverage.
 4. Preserve every returned contract record. Identify perpetuals from `futureType == 1`; do not restrict the historical ledger to state 0, do not filter on `apiAllowed`, hidden status, turnover or market capitalization.
 5. Record the observed timestamp, server Date header, request URL, status, content type, row counts, state counts, futureType counts, missing optional/required fields and raw response hash.
-6. Write an append-only, normalized snapshot under `data/mexc/universe_snapshots/` on `main`. Never overwrite a prior observation. Use a UTC timestamp in the filename so manual and scheduled observations remain distinct.
+6. Write an append-only deterministic gzip-compressed JSONL snapshot under `data/mexc/universe_snapshots/` on `main`, with one metadata header and one row per instrument. Each row retains normalized fields and the complete original API record so unknown fields remain auditable. Never overwrite a prior observation. Use a UTC timestamp in the filename so manual and scheduled observations remain distinct.
 7. Emit a snapshot manifest and reason-level coverage report.
 
 A snapshot proves what the API returned at that observation time. Changes between daily observations are interval-censored: if a status transition is first seen on day D2 after being absent on D1, the exact transition time is unknown within (D1, D2]. Retain both observations.
