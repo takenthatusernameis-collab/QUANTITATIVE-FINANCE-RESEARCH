@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "experiment_id": "MEXC-DOWNSIDE-SHOCK-FORWARD-RV3-20261208",
+  "status": "FROZEN_BEFORE_OUTCOME_COMPUTATION",
+  "hypothesis": {
+    "statement": "Across the exact 256-contract MEXC data-eligible current-catalogue cohort, a negative completed daily return predicts higher forward three-day realized volatility than an equally large positive return, conditional on the absolute signal-day move and trailing five-day realized volatility.",
+    "mechanism": "Downside volatility asymmetry: negative shocks may be followed by greater short-horizon realized volatility than positive shocks of comparable magnitude, beyond the volatility state visible through the trailing five-day window.",
+    "null": "After conditioning on absolute signal-day return and prior five-day realized volatility, the downside indicator has no positive cross-sectional association with forward three-day realized volatility.",
+    "expected_direction": "Positive event-average beta_down in the prespecified cross-sectional OLS model."
+  },
+  "data": {
+    "venue": "MEXC",
+    "product": "USDT-margined perpetual contracts",
+    "cohort_count": 256,
+    "membership": "Exact sorted symbol set in the pinned 2026-12-07 data-quality source manifest; selection was performance-independent and based on instrument/data-quality criteria.",
+    "source_artifact_id": 16097339015,
+    "source_artifact_sha256": "901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6",
+    "source_manifest_git_blob_sha1": "bc72e39ddf082af838c317861c5818d746b50ead",
+    "source_manifest_sha256": "f481853abf61364959b835c7ea42c8d69760b1f1b5d137e2ee532b7088ce7c5f",
+    "candles_panel_sha256": "82e7b3f7599b90bcf178a72d66e098a03105c21ea1ffabfa5baff8adab0f9f24",
+    "common_daily_start_utc": "2024-12-07T00:00:00Z",
+    "common_daily_end_utc": "2026-12-07T00:00:00Z",
+    "common_daily_bars": 731,
+    "input_policy": "Use the existing hash-verifying load_panels function and the exact pinned local MEXC candle/funding panels. Do not fetch, replace or augment data from another source.",
+    "coverage_limitation": "Current-catalogue survivor cohort, not an accepted or historically complete MEXC universe. MEXC source acceptance and historical-universe acceptance remain NOT_ESTABLISHED."
+  },
+  "features_and_target": {
+    "daily_log_return": "r[t] = log(close[t] / close[t-1]) using completed daily closes.",
+    "downside_indicator": "down[t] = 1 when r[t] < 0; otherwise 0, including an exactly zero return.",
+    "absolute_signal_move": "abs_move[t] = abs(r[t]).",
+    "prior_realized_volatility": "prior_RV5[t] = sqrt(sum(r[d]^2 for d=t-4..t)), including the completed signal-day return.",
+    "forward_realized_volatility": "forward_RV3[t] = sqrt(sum(r[d]^2 for d=t+1..t+3)); all three close-to-close returns begin strictly after the signal-day close.",
+    "information_cutoff": "Features may use completed OHLC bars through t only. No target return or price may enter any feature or cohort selection."
+  },
+  "sampling": {
+    "calendar": "Require the identical complete 731-day UTC calendar across all 256 pinned symbols; reject any missing daily bar and do not impute or silently drop a symbol/event.",
+    "schedule": "Preserve the exact preceding volatility-compression RV3 event schedule for comparability: signal indices 65, 68, 71, ... through 725, i.e. every three common daily bars.",
+    "expected_event_count": 221,
+    "first_signal_day_utc": "2025-02-10T00:00:00Z",
+    "last_signal_day_utc": "2026-12-02T00:00:00Z",
+    "cohort_rule": "Every scheduled event contains all 256 symbols. Retain every event row in outputs, including any regression-invalid event with a specific reason."
+  },
+  "primary_model": {
+    "formula": "log1p(forward_RV3) = intercept + beta_down * down + beta_abs * zscore(abs_move) + beta_prior * zscore(prior_RV5) + error.",
+    "estimation": "Separate cross-sectional ordinary least squares at each event. Standardize abs_move and prior_RV5 within that event using population standard deviation; keep down binary and unstandardized.",
+    "primary_statistic": "Arithmetic mean of beta_down over all valid scheduled events.",
+    "interpretation": "A positive beta_down means negative-return symbols have higher conditional expected log1p(forward_RV3) than non-negative-return symbols at the same standardized absolute move and prior_RV5. It is an association, not a causal effect.",
+    "invalid_event_rule": "Mark an event invalid, retain it in the event file and state the reason if either continuous predictor has zero variance, the downside indicator has only one class, the design matrix is rank deficient, or values are non-finite. Do not change the model or remove any symbol to make an event fit.",
+    "numerics": "Use a deterministic dependency-free least-squares solver with explicit rank detection; no parameter tuning."
+  },
+  "secondary_statistics": {
+    "raw_sign_comparison": "Report downside and non-negative-return sample counts, means and medians of forward_RV3; report downside-minus-nonnegative differences both pooled across all symbol-event observations and averaged across events.",
+    "absolute_move_quintiles": "Within each event, sort by (abs_move ascending, symbol ascending), split the 256 symbols into five contiguous groups using floor(q*256/5) boundaries (sizes 51, 51, 51, 51, 52), and report downside/nonnegative counts, means, medians and downside-minus-nonnegative differences within every group.",
+    "coverage": "Report event-level and pooled sign/quintile coverage. Empty cells remain empty/null; never impute.",
+    "stability": "Report beta_down distribution, median, population standard deviation, min/max and positive fraction across all valid events and separately across chronological development/holdout segments."
+  },
+  "chronological_assessment": {
+    "split": "Sort valid event coefficients chronologically; use the first floor(70% * valid_event_count) as descriptive development and the remainder as descriptive chronological holdout.",
+    "fitting": "No model fitting, feature selection or tuning across events; the same fixed regression is estimated independently within each event.",
+    "exposure": "The source panel has already been used for trend/HODL, CLV and volatility-compression studies. This is hypothesis-specific exploratory chronological assessment, not pristine untouched OOS market history or independent confirmation."
+  },
+  "uncertainty": {
+    "method": "Circular moving-block bootstrap over the chronological valid event beta_down series.",
+    "block_length_events": 5,
+    "replications": 2000,
+    "seed": 20261209,
+    "interval": "95% percentile interval for the mean beta_down.",
+    "role": "Descriptive uncertainty only; not a mandatory pass/fail or strategy-promotion threshold."
+  },
+  "limitations": [
+    "The 256 instruments are current-catalogue survivors selected by available history/data quality; historical listing/delisting completeness and historical-universe acceptance are not established.",
+    "The same pinned panel has prior repository research exposure; a chronological holdout is not pristine unseen market data.",
+    "Daily close-to-close RV3 is an OHLC-derived proxy, not intraday realized volatility.",
+    "The downside coefficient is a conditional cross-sectional association and does not establish causality or tradable profitability.",
+    "The model uses a cohort-relative cross-section and may be sensitive to survivor-cohort composition; do not generalize to all historical MEXC contracts."
+  ],
+  "boundaries": [
+    "Offline historical analysis only; no new MEXC requests or other-venue data.",
+    "No strategy P&L, portfolio construction, funding predictor, execution-cost model or trading simulation is required.",
+    "No paper positions, mock trading, trade ledger, simulated account, forward paper simulation, live-updating simulated equity, live orders or capital deployment.",
+    "No parameter search, horizon changes, alternate feature windows, threshold optimization or post-result model changes.",
+    "Negative or inconclusive results are valid outcomes.",
+    "Keep source acceptance and historical-universe acceptance NOT_ESTABLISHED.",
+    "Do not modify prior experiments or ChatGPT/app schedules, prompts, connected services, permissions or secrets."
+  ]
+}
