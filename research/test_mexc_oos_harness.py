@@ -149,7 +149,7 @@ class OOSDataQualityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "execution proxy coverage incomplete"):
             h.validate_execution_rows(rows, symbols, daily)
 
-    def test_execution_proxy_cannot_use_an_earlier_bar_close(self):
+    def test_execution_proxy_cannot_precede_source_receipt(self):
         symbols = ["A_USDT"]
         daily = h.validate_daily_rows(self.daily_rows(symbols), symbols)
         day = h.SAMPLE_START
@@ -158,13 +158,41 @@ class OOSDataQualityTests(unittest.TestCase):
             "symbol": "A_USDT",
             "decision_day_utc": h.day_text(day),
             "signal_available_at_utc": h.utc_text(signal),
-            "price_observation_time_utc": h.utc_text(signal - dt.timedelta(minutes=1)),
-            "price_time_utc": h.utc_text(signal - dt.timedelta(minutes=1)),
+            "price_observation_time_utc": h.utc_text(signal + dt.timedelta(minutes=1)),
+            "price_time_utc": h.utc_text(signal + dt.timedelta(minutes=1)),
             "price": "101",
-            "price_available_at_utc": h.utc_text(signal),
+            "price_available_at_utc": h.utc_text(signal + dt.timedelta(minutes=2)),
         }]
         with self.assertRaisesRegex(ValueError, "cannot precede source availability"):
             h.validate_execution_rows(rows, symbols, daily)
+
+
+    def test_stale_price_observation_is_rejected(self):
+        symbols = ["A_USDT"]
+        daily = h.validate_daily_rows(self.daily_rows(symbols), symbols)
+        rows = []
+        for day in h.date_range(h.SAMPLE_START, h.SAMPLE_END):
+            signal = daily["A_USDT"][day - dt.timedelta(days=1)]["available_at"]
+            observation = signal + dt.timedelta(seconds=1)
+            receipt = signal + dt.timedelta(seconds=62)
+            rows.append({
+                "symbol": "A_USDT",
+                "decision_day_utc": h.day_text(day),
+                "signal_available_at_utc": h.utc_text(signal),
+                "price_observation_time_utc": h.utc_text(observation),
+                "price_time_utc": h.utc_text(receipt),
+                "price": "101",
+                "price_available_at_utc": h.utc_text(receipt),
+            })
+        with self.assertRaisesRegex(ValueError, "stale or future-dated"):
+            h.validate_execution_rows(rows, symbols, daily)
+
+    def test_daily_rows_out_of_order_are_rejected(self):
+        symbols = ["A_USDT", "B_USDT"]
+        rows = self.daily_rows(symbols)
+        rows[0], rows[1] = rows[1], rows[0]
+        with self.assertRaisesRegex(ValueError, "not increasing"):
+            h.validate_daily_rows(rows, symbols)
 
     def test_funding_events_must_be_unique_and_available_after_settlement(self):
         valid = [{
