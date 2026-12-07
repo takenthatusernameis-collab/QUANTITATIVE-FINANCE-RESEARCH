@@ -694,5 +694,29 @@ class MEXCPointInTimeAcquisitionTests(unittest.TestCase):
             self.assertTrue((output / recovered["funding_file"]).is_file())
 
 
+    def test_recovery_workflow_is_locked_to_exact_owner_issue_and_parent(self):
+        repository_root = pathlib.Path(__file__).resolve().parents[1]
+        workflow_path = repository_root / ".github" / "workflows" / "mexc-historical-data-recovery.yml"
+        workflow = workflow_path.read_text(encoding="utf-8")
+        required = (
+            "github.event.issue.number == 41",
+            "github.event.issue.title == 'MEXC historical data recovery dispatch — parent run 47891620454'",
+            "github.event.comment.author_association == 'OWNER'",
+            "github.event.comment.user.login == 'takenthatusernameis-collab'",
+            "github.event.comment.body == '/mexc-historical-data-recovery-47891620454'",
+            "47891620454",
+            "16093330893",
+            "43a936f03b584f1a3ae1fedd1fcf4552f43a8930d125fd11bbb354806de837ca",
+            "data/mexc/recovery_dispatches/47891620454.json",
+            "state\":\"closed",
+            "2021-01-01T00:00:00Z",
+            "2026-12-08T00:00:00Z",
+        )
+        for expected in required:
+            self.assertIn(expected, workflow)
+        self.assertNotIn("workflow_dispatch:", workflow)
+        self.assertNotIn("/mexc-historical-data-acquisition", workflow)
+
+
 if __name__ == "__main__":
     unittest.main()
