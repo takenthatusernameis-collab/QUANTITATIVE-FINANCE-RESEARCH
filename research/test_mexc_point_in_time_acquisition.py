@@ -336,7 +336,7 @@ class MEXCPointInTimeAcquisitionTests(unittest.TestCase):
         self.assertEqual(coverage["candle_requests"], 3)
         self.assertEqual(coverage["candle_rows"], 3)
         self.assertEqual(coverage["candle_missing_internal_days"], (KLINE_CHUNK_DAYS * 2 + 1) - 3)
-        self.assertEqual(coverage["candle_unobserved_trailing_days"], 1)
+        self.assertEqual(coverage["candle_unobserved_trailing_days_after_last_bar"], 1)
         self.assertEqual(coverage["candle_coverage_status"], "INTERNAL_GAPS_DETECTED")
         self.assertEqual(coverage["funding_requests"], 2)
         self.assertEqual(coverage["funding_total_pages_reported"], 2)
