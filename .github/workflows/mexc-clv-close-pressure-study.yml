@@ -1,0 +1,105 @@
+name: MEXC CLV close-pressure historical hypothesis
+on:
+  push:
+    branches: [main]
+    paths:
+      - "research/mexc_clv_close_pressure.py"
+      - "research/test_mexc_clv_close_pressure.py"
+      - "research/experiments/20261208-clv-close-pressure/PREREGISTRATION.json"
+      - ".github/workflows/mexc-clv-close-pressure-study.yml"
+      - "data/mexc/strategy_inputs/20261207-data-eligible-crypto-usdt-perps/**"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: mexc-clv-close-pressure-study
+  cancel-in-progress: false
+
+jobs:
+  historical-study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - name: Check out exact triggering commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Compile study and tests
+        run: |
+          set -euo pipefail
+          python3 -m py_compile \
+            research/mexc_strategy_universe.py \
+            research/mexc_clv_close_pressure.py \
+            research/test_mexc_clv_close_pressure.py
+
+      - name: Run deterministic hypothesis tests
+        run: |
+          set -euo pipefail
+          PYTHONPATH=research python3 -m unittest discover \
+            -s research -p 'test_mexc_clv_close_pressure.py' -v
+
+      - name: Run frozen historical study on committed MEXC panels
+        run: |
+          set -euo pipefail
+          python3 research/mexc_clv_close_pressure.py
+
+      - name: Validate report completeness and frozen cohort
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          folder = Path("research/experiments/20261208-clv-close-pressure")
+          result = json.loads((folder / "RESULTS.json").read_text(encoding="utf-8"))
+          assert result["data"]["symbols"] == 256
+          assert result["design"]["signals"] == 179
+          assert result["design"]["development_events"] == 125
+          assert result["design"]["holdout_events"] == 54
+          assert result["design"]["no_parameter_search"] is True
+          assert result["data"]["source_acceptance"] == "NOT_ESTABLISHED"
+          assert result["data"]["historical_universe_acceptance"] == "NOT_ESTABLISHED"
+          assert result["results_by_slippage_bps_per_side"]["5"]["holdout"]["events"] == 54
+          for name in ("RESULTS.md", "EVENT_RESULTS.csv", "PER_SYMBOL_RESULTS.csv"):
+              assert (folder / name).is_file() and (folder / name).stat().st_size > 0
+          print("CLV historical study outputs validated")
+          PY
+
+      - name: Persist deterministic study outputs to main
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            research/experiments/20261208-clv-close-pressure/RESULTS.json \
+            research/experiments/20261208-clv-close-pressure/RESULTS.md \
+            research/experiments/20261208-clv-close-pressure/EVENT_RESULTS.csv \
+            research/experiments/20261208-clv-close-pressure/PER_SYMBOL_RESULTS.csv
+          if git diff --cached --quiet; then
+            echo "Results are already persisted byte-for-byte."
+            exit 0
+          fi
+          git commit -m "research: persist MEXC CLV close-pressure results"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if ! git merge-base --is-ancestor origin/main HEAD; then
+              git rebase origin/main
+            fi
+            if git push origin HEAD:main; then
+              echo "Study results committed to main."
+              exit 0
+            fi
+            git fetch origin main
+            git rebase origin/main
+          done
+          echo "Unable to persist study outputs after bounded fast-forward retries." >&2
+          exit 1
