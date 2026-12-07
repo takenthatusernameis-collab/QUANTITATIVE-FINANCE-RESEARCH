@@ -269,7 +269,10 @@ def validate_execution_rows(rows: list[dict[str, str]], symbols: list[str],
         validate_execution_pair(row["signal_available_at_utc"], row["price_time_utc"],
                                 row["price_available_at_utc"])
         observation = parse_utc(row["price_observation_time_utc"])
+        signal = parse_utc(row["signal_available_at_utc"])
         receipt = parse_utc(row["price_available_at_utc"])
+        if observation <= signal:
+            raise ValueError(f"execution price observation predates signal availability: {symbol} {day}")
         if observation > receipt or (receipt - observation).total_seconds() > 60:
             raise ValueError(f"execution price observation is stale or future-dated: {symbol} {day}")
         price = float(row["price"])
@@ -349,11 +352,14 @@ def load_and_validate_capture(capture_dir: Path, prereg_path: Path = PREREG) -> 
         raise ValueError("capture lacks exact per-symbol lifecycle reconciliation")
     if any(value != "ACTIVE_THROUGH_HOLDOUT" for value in lifecycle.values()):
         raise ValueError("fixed cohort lifecycle is unresolved or a member did not remain active through the test")
-    if not isinstance(manifest.get("source_commit_sha"), str) or len(manifest["source_commit_sha"]) != 40:
+    source_commit = manifest.get("source_commit_sha", "")
+    if not isinstance(source_commit, str) or len(source_commit) != 40 or any(ch not in "0123456789abcdef" for ch in source_commit):
         raise ValueError("capture source commit is missing or malformed")
     provenance_path = verify_file_record(capture_dir, manifest, "request_provenance.jsonl.gz")
+    provenance_count = 0
     with gzip.open(provenance_path, "rt", encoding="utf-8") as provenance:
         for line_number, line in enumerate(provenance, 1):
+            provenance_count += 1
             item = json.loads(line)
             for field in ("url", "request_started_at_utc", "response_received_at_utc",
                           "http_status", "response_sha256"):
@@ -370,6 +376,8 @@ def load_and_validate_capture(capture_dir: Path, prereg_path: Path = PREREG) -> 
                 raise ValueError(f"request provenance response hash is malformed at line {line_number}")
             if parse_utc(item["response_received_at_utc"]) < parse_utc(item["request_started_at_utc"]):
                 raise ValueError(f"request provenance timestamps are reversed at line {line_number}")
+    if provenance_count == 0:
+        raise ValueError("raw capture has no request provenance records")
     candle_path = verify_file_record(capture_dir, manifest, "daily_candles.csv.gz")
     proxy_path = verify_file_record(capture_dir, manifest, "execution_proxies.csv.gz")
     funding_path = verify_file_record(capture_dir, manifest, "funding_events.csv.gz")
