@@ -1,6 +1,6 @@
 # MEXC cross-sectional salience-factor replication — results
 
-**Task:** \`MEXC-SALIENCE-REPLICATION-2026-12-09\`  
+**Task:** `MEXC-SALIENCE-REPLICATION-2026-12-09`  
 **Decision:** **INCONCLUSIVE — NOT ADVANCED**  
 **Data mode:** offline replay of pinned MEXC recovery artifact; no new MEXC requests.
 
@@ -12,19 +12,19 @@ The development/validation reversal, weak precision, short validation sample and
 
 ## Input integrity and scope
 
-- Recovery artifact \`16097339015\`, run \`47902763003\`; ZIP SHA-256 \`901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6\`.
-- Coverage CSV SHA-256: \`e797a7f7fc9771ead9ab5e5cb99683d51f6cfa4af153da2c25b6f3cffbe2664f\`.
+- Recovery artifact `16097339015`, run `47902763003`; ZIP SHA-256 `901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6`.
+- Coverage CSV SHA-256: `e797a7f7fc9771ead9ab5e5cb99683d51f6cfa4af153da2c25b6f3cffbe2664f`.
 - All 512 selected per-symbol compressed candle/funding members matched their coverage SHA-256 values.
-- Exact pinned cohort: 256 symbols; sorted symbol-set SHA-256 \`79cf56bd20e48e99a48d34aa091769205cc78d4f531b975edb1740bf6c0ae9f0\`.
+- Exact pinned cohort: 256 symbols; sorted symbol-set SHA-256 `79cf56bd20e48e99a48d34aa091769205cc78d4f531b975edb1740bf6c0ae9f0`.
 - 347,594 candle rows and 679,301 funding rows; common daily calendar 2024-12-07 through 2026-12-07 (731 bars).
 - Compact-panel byte hashes were not recomputed because the study used the original pinned recovery archive, not the derived compact panels. The archive digest, coverage digest and every selected raw member digest were independently verified.
-- Source acceptance and historical-universe acceptance remain \`NOT_ESTABLISHED\`. This is a fixed current-catalogue survivor cohort, not a historically representative MEXC universe.
+- Source acceptance and historical-universe acceptance remain `NOT_ESTABLISHED`. This is a fixed current-catalogue survivor cohort, not a historically representative MEXC universe.
 - Common funding coverage begins 2025-06-16 16:00 UTC. The first 23/58 development holding intervals precede that common start and cannot be treated as zero-funding intervals. Full-development figures are therefore labelled incomplete for funding; a 35-observation fully funded development subset is reported separately. All 19 validation intervals fall inside common funding coverage.
 
 ## Frozen method
 
 - Published behavioral salience factor replication; fixed 30-day window, theta 0.1 and delta 0.7. No parameter grid, alternate benchmark or post-validation tuning.
-- Daily simple return for each contract; equal-weighted 256-contract cohort reference return each day; salience \`abs(r_i-r_bar)/(abs(r_i)+abs(r_bar)+0.1)\`; descending daily salience ranks; normalized \`0.7**rank\` weights; \`ST = weighted_mean(return) - mean(return)\`.
+- Daily simple return for each contract; equal-weighted 256-contract cohort reference return each day; salience `abs(r_i-r_bar)/(abs(r_i)+abs(r_bar)+0.1)`; descending daily salience ranks; normalized `0.7**rank` weights; `ST = weighted_mean(return) - mean(return)`.
 - At each weekly close, long the lowest-ST 64 and short the highest-ST 64, equal-dollar weighted; 1x long, 1x short, 2x gross.
 - Signal at close t, enter next open t+1, exit open t+8; seven open-to-open intervals. Fixed schedule begins t=30, every seven bars.
 - Development: first 438 bars (58 weekly observations). Fully funded development subset: 35 observations from the first common funding window onward. Exploratory validation: next 146 bars, 19 complete weekly observations. The boundary-crossing interval was omitted. The final 147 bars were not read for outcomes.
@@ -68,10 +68,10 @@ The apparent positive fully funded development result does not persist in valida
 
 ## Reproducibility
 
-- Implementation Git blob SHA-1: \`3794d4a2fb49d58547f9601ed4f6e594fab747ef\`.
-- Test-suite Git blob SHA-1: \`e085dbb401788b2b13d7293c7eb5052749aa67ab\`.
-- Results JSON SHA-256: \`7c7917d4a1eb205ff7d2cb8e1323a68e22beebb16c75e3b99f635963f48dd713\`.
-- Validation CSV SHA-256: \`d831d32951b5eb76ca06b30cb935492579ee9595bc2476f7356d9e0c5a6fcee4\`.
+- Implementation Git blob SHA-1: `3794d4a2fb49d58547f9601ed4f6e594fab747ef`.
+- Test-suite Git blob SHA-1: `e085dbb401788b2b13d7293c7eb5052749aa67ab`.
+- Results JSON SHA-256: `7c7917d4a1eb205ff7d2cb8e1323a68e22beebb16c75e3b99f635963f48dd713`.
+- Validation CSV SHA-256: `d831d32951b5eb76ca06b30cb935492579ee9595bc2476f7356d9e0c5a6fcee4`.
 - Two independent full regenerations produced byte-identical results JSON and validation CSV.
 - Nine deterministic tests passed: exact source/cohort integrity; 30-day signal causality; finite signal; deterministic ties and 64/64 quartiles; schedule and split boundaries; strict funding event boundaries; final-147-bar non-use; monotonic transaction-cost effect; deterministic bootstrap metrics.
 
