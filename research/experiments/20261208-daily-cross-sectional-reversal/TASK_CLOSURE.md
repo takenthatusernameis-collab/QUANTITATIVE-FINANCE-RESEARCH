@@ -24,6 +24,7 @@ Reject this specified one-day reversal replication for the pinned 256-contract c
 
 ## Evidence
 
+The offline implementation, 14-test suite, machine-readable result file, source manifest and daily validation CSV were generated and byte-reproducibility checked in the execution workspace. They have not yet been persisted as individual repository files; the reproducibility bundle is available from the execution attachment.
+
 - [Full results](RESULTS.md)
-- [Reproducibility archive](REPRODUCIBILITY.zip)
 - [Next task](../../tasks/MEXC-50D-CROSS-SECTIONAL-MOMENTUM-2026-12-09.md)
