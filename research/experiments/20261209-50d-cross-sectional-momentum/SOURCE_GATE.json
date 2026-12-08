@@ -1,0 +1,22 @@
+{
+  "calendar": "2024-12-07 through 2026-12-07 UTC, 731 bars each",
+  "candle_rows": 347594,
+  "catalogue_snapshot_sha256": "8b6aee4664dcf624119e179942233de3975dad40b55e62af5b0784a22c17ac50",
+  "coverage_sha256": "e797a7f7fc9771ead9ab5e5cb99683d51f6cfa4af153da2c25b6f3cffbe2664f",
+  "funding_first_common_utc": "2025-06-16T16:00:00Z",
+  "funding_page_count_metadata_reconciled": 256,
+  "funding_publication_availability": "NOT_PROVIDED",
+  "funding_request_logs_present_and_checked": 47,
+  "funding_rows": 679301,
+  "historical_universe_acceptance": "NOT_ESTABLISHED",
+  "raw_contract_records": 1184,
+  "raw_contract_sha256": "53ad457038f46ef703fd1dbcb0f327ac342645cd59233d839ae688c29b257f51",
+  "reused_validated_funding_sources": 209,
+  "selected_contract_identity_checks": 256,
+  "selected_raw_members_verified": 512,
+  "source_acceptance": "NOT_ESTABLISHED",
+  "status": "PASS",
+  "symbol_sha256": "79cf56bd20e48e99a48d34aa091769205cc78d4f531b975edb1740bf6c0ae9f0",
+  "symbols": 256,
+  "zip_sha256": "901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6"
+}
