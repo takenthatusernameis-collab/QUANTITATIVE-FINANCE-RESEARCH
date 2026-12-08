@@ -33,7 +33,7 @@ The original two candle failures were caused by OHLC inequality violations in si
 
 There are 22 instruments with internal calendar gaps and 55 with leading gaps after a reported opening time. Calendar gaps are diagnostics, not blanket exclusions: equity/ETF and other assets may have non-24/7 sessions. Among the 85 warm-up-insufficient cases, 70 have contiguous returned history from the observed start and 15 have a leading gap after known opening. Eleven symbols have no rows. The 15 leading-gap and 11 no-history cases need targeted follow-up; they must not be hidden with synthetic bars.
 
-Funding files exist for all 1,184 symbols. Every per-symbol coverage row reports funding_count_reconciliation=PASS and has a file/status. However, the top-level manifest says funding_history_all_pages_reconciled=false. This aggregate-versus-row inconsistency remains unresolved and prevents declaring the funding panel accepted.
+Funding reconciliation was independently recomputed from the pinned ZIP. All 1,184 per-symbol rows have a funding file present in the archive, source status COMPLETED or REUSED_VALIDATED, funding_count_reconciliation=PASS, funding_rows equal to funding_total_count_reported, and zero duplicate rows. The acquisition manifest nevertheless declares funding_history_all_pages_reconciled=false. This is a stale/inconsistent aggregate flag, not a per-symbol data failure. Preserve the original immutable manifest and publish a derived reconciliation record with the recomputed aggregate PASS; the original manifest-generation path still needs a regression test.
 
 ## Disposition
 
@@ -42,6 +42,6 @@ Funding files exist for all 1,184 symbols. Every per-symbol coverage row reports
 - Keep calendar gaps explicit and interpret them against product sessions.
 - Quarantine malformed bars individually; never repair or interpolate prices.
 - Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED; the current catalogue is not a delisting archive.
-- Do not create the reusable data-completion skill until the 15 leading-gap cases, 11 no-history cases and funding aggregate-manifest inconsistency are resolved and independently verified.
+- Do not create the reusable data-completion skill until the 15 leading-gap cases and 11 no-history cases are classified with current MEXC evidence, and the manifest aggregation bug is fixed with a regression test.
 
 The app's scheduled automation was not changed. Only repository documentation and reproducible audit code were updated.
