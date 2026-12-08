@@ -955,7 +955,8 @@ def acquire_candle_source(
         return {
             "candle_source_status": "FAILED",
             "candle_validation_status": (
-                "PARTIAL_ROW_QUARANTINE_AND_STRUCTURAL_FAILURE"
+                "ALL_ROWS_QUARANTINED" if quarantined_rows and not candle_by_time
+                else "PARTIAL_ROW_QUARANTINE_AND_STRUCTURAL_FAILURE"
                 if quarantined_rows else "FAILED"
             ),
             "candle_error_class": type(exc).__name__,
