@@ -14,7 +14,7 @@ Finish the at-most-once owner-only workflow repair, authorize exactly one fresh 
 
 - Cycle A implementation is proposed in [PR #57](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/pull/57).
 - Branch: `agent/mexc-at-most-once-guard-20261208`.
-- Head: `a5c462b46872af05719b436c8c86953857f3149d`.
+- Latest branch head at handoff: `dcee55010334de96fbd267f574c8559eaddbf761`.
 - New helper: `research/mexc_dispatch_guard.py`.
 - New deterministic tests: `research/test_mexc_dispatch_guard.py`.
 - The workflow's issue-number allowlist is deliberately sentinel `0`; it cannot match a real issue. Do not create a control issue or post a command until Cycle A is independently reviewed, tested and merged.
