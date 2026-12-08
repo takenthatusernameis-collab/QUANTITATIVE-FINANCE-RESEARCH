@@ -101,5 +101,27 @@ class DispatchGuardTests(unittest.TestCase):
                                    start_utc="2021-01-01T00:00:00Z",end_utc="2026-12-09T00:00:00Z")
 
 
+    def test_workflow_fails_closed_until_cycle_b_authorization_is_pinned(self):
+        workflow = pathlib.Path(".github/workflows/mexc-historical-data-acquisition.yml").read_text(encoding="utf-8")
+        self.assertIn("github.event.issue.number == 0", workflow)
+        self.assertIn("github.ref == 'refs/heads/main'", workflow)
+        self.assertIn("github.event.issue.state == 'open'", workflow)
+        self.assertIn("github.event.issue.pull_request == null", workflow)
+        self.assertIn("github.event.issue.title == 'MEXC historical data acquisition dispatch — 2026-12-09 window'", workflow)
+        self.assertIn("github.event.comment.author_association == 'OWNER'", workflow)
+        self.assertIn("github.event.comment.user.login == 'takenthatusernameis-collab'", workflow)
+        self.assertIn("github.event.comment.body == '/mexc-historical-data-acquisition'", workflow)
+        self.assertNotIn("workflow_dispatch:", workflow)
+        self.assertIn("contents: write", workflow)
+        self.assertIn("issues: write", workflow)
+        consume = workflow.index("Consume authorization exactly once before any MEXC request")
+        acquire = workflow.index("Acquire paginated candles and all funding history")
+        self.assertLess(consume, acquire)
+        self.assertIn("git push origin HEAD:main", workflow)
+        self.assertIn("issue_is_closed", workflow)
+        self.assertIn("verify_consumed_marker", workflow)
+        self.assertIn("2026-12-09T00:00:00Z", workflow)
+
+
 if __name__ == "__main__":
     unittest.main()
