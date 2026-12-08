@@ -1,0 +1,103 @@
+{
+  "task_id": "MEXC-AMIHUD-LIQUIDITY-PREMIUM-2026-12-10",
+  "status": "FROZEN_BEFORE_OUTCOME_COMPUTATION",
+  "source_gate": {
+    "status": "PASS_WITH_DOCUMENTATION_LIMITATION",
+    "artifact_id": 16097339015,
+    "artifact_sha256": "901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6",
+    "coverage_sha256": "e797a7f7fc9771ead9ab5e5cb99683d51f6cfa4af153da2c25b6f3cffbe2664f",
+    "symbol_set_sha256": "79cf56bd20e48e99a48d34aa091769205cc78d4f531b975edb1740bf6c0ae9f0",
+    "symbol_count": 256,
+    "bars_per_symbol": 731,
+    "total_symbol_bars": 187136,
+    "amount_unit": "USDT traded notional, supported by official Futures amount/volume semantics and complete contractSize/OHLC dimensional reconciliation; REST response table omits an explicit denomination label",
+    "implied_vwap_inside_ohlc": 187136,
+    "invalid_amount_or_volume_rows": 0,
+    "outlier_close_relative_rows_over_20pct": 213,
+    "outlier_handling": "retained; all implied VWAPs remain inside each bar's low/high"
+  },
+  "hypothesis": {
+    "statement": "Across the exact pinned 256-contract MEXC USDT perpetual current-catalogue survivor cohort, higher trailing 30-day Amihud-style illiquidity predicts higher subsequent seven-day open-to-open returns.",
+    "mechanism": "Liquidity-risk compensation / limits to arbitrage: contracts with higher price impact per unit of quote turnover may require a higher subsequent return premium.",
+    "null": "The long-high-illiquidity minus short-low-illiquidity return is not positive after funding and declared costs, or does not exceed the equal-weight cohort benchmark.",
+    "direction": "Long highest 64 trailing illiquidity; short lowest 64.",
+    "claim_scope": "Exploratory single-venue replication in the pinned current-catalogue survivor cohort; not a novel anomaly claim or representative historical MEXC-universe result."
+  },
+  "data": {
+    "calendar_start_utc": "2024-12-07T00:00:00Z",
+    "calendar_end_utc": "2026-12-07T00:00:00Z",
+    "symbols": 256,
+    "daily_bars_per_symbol": 731,
+    "price_fields": ["open", "high", "low", "close"],
+    "turnover_field": "amount",
+    "contract_scaling": "raw catalogue contractSize",
+    "cohort_membership": "fixed, performance-independent data-quality cohort from the pinned recovery artifact"
+  },
+  "signal": {
+    "daily_return": "close_t / close_t_minus_1 - 1",
+    "daily_illiq": "abs(daily_return) / amount",
+    "lookback_observations": 30,
+    "aggregation": "arithmetic mean of the prior 30 completed daily ILLIQ values, including the signal-day close",
+    "winsorization": false,
+    "normalization": "none",
+    "parameter_search": false,
+    "ranking": "all 256 symbols; ascending symbol order breaks exact ties",
+    "long": "highest 64 ILLIQ values, equal dollar weights",
+    "short": "lowest 64 ILLIQ values, equal dollar weights",
+    "gross_exposure": 2.0,
+    "net_exposure": 0.0
+  },
+  "timing": {
+    "signal": "completed close t",
+    "entry": "next daily open t+1",
+    "exit": "daily open t+8",
+    "holding_intervals": 7,
+    "schedule": "t=30, then every 7 bars",
+    "development_bars": 438,
+    "exploratory_validation_bars": 146,
+    "omit_boundary_crossing_intervals": true,
+    "final_147_bars_read_for_outcomes": false,
+    "validation_is_pristine_oos": false
+  },
+  "funding_and_costs": {
+    "funding": "realized settlement events strictly inside open-position interval; positive rates debit longs and credit shorts",
+    "funding_notional_proxy": "daily open",
+    "funding_availability": "unknown; settlement time is not publication time",
+    "common_funding_start_utc": "2025-06-16T16:00:00Z",
+    "first_23_development_intervals": "funding-incomplete; report price-and-cost-only, never assume zero funding",
+    "fully_funded_development_intervals": 35,
+    "fees_bps_per_traded_notional_side": 8,
+    "slippage_bps_per_side": [0, 2.5, 5, 10],
+    "charge_entry_rebalance_and_terminal_close": true,
+    "costs_are_assumptions_not_observed_fills": true
+  },
+  "controls": [
+    "long-only highest-ILLIQ 64",
+    "short-only lowest-ILLIQ 64",
+    "1x equal-weight 256-contract weekly rebalanced cohort",
+    "passive equal-weight price-only HODL"
+  ],
+  "metrics": [
+    "net cumulative additive initial-NAV return",
+    "annualized arithmetic mean",
+    "annualized volatility",
+    "weekly Sharpe",
+    "additive NAV maximum drawdown",
+    "weekly win rate",
+    "gross and net exposure",
+    "turnover",
+    "fees and slippage",
+    "funding and price attribution by leg",
+    "HAC/Newey-West lag 2",
+    "circular block bootstrap length 2, 5000 replicates, seed 20261210"
+  ],
+  "decision_rule": "ADVANCE only if exploratory validation is economically positive after costs, consistent with the fully funded development subset, not dominated by one leg or benchmark exposure, and uncertainty is sufficiently bounded. Otherwise REJECT or INCONCLUSIVE. No validation tuning or subgroup search.",
+  "prohibitions": [
+    "No new MEXC requests",
+    "No Spot API substitution",
+    "No silent row or symbol exclusions",
+    "No winsorization or parameter grid",
+    "No live orders, capital deployment, forward paper trading or future data capture",
+    "No changes to external automation"
+  ]
+}
