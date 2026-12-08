@@ -8,6 +8,9 @@ on:
       - "research/test_mexc_point_in_time_acquisition.py"
       - "research/mexc_data_completion.py"
       - "research/test_mexc_data_completion.py"
+      - "research/mexc_dispatch_guard.py"
+      - "research/test_mexc_dispatch_guard.py"
+      - ".github/workflows/mexc-historical-data-acquisition.yml"
       - ".github/workflows/mexc-acquisition-tests.yml"
       - ".github/workflows/mexc-historical-data-recovery.yml"
       - "data/mexc/recovery_wakeups/47891620454.json"
@@ -15,6 +18,9 @@ on:
     paths:
       - "research/mexc_point_in_time_acquisition.py"
       - "research/test_mexc_point_in_time_acquisition.py"
+      - "research/mexc_dispatch_guard.py"
+      - "research/test_mexc_dispatch_guard.py"
+      - ".github/workflows/mexc-historical-data-acquisition.yml"
       - ".github/workflows/mexc-acquisition-tests.yml"
       - ".github/workflows/mexc-historical-data-recovery.yml"
       - "data/mexc/recovery_wakeups/47891620454.json"
@@ -39,11 +45,17 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
 
-      - name: Compile acquisition code
-        run: python3 -m py_compile research/mexc_point_in_time_acquisition.py research/test_mexc_point_in_time_acquisition.py
+      - name: Compile acquisition and dispatch guard code
+        run: python3 -m py_compile research/mexc_point_in_time_acquisition.py research/test_mexc_point_in_time_acquisition.py research/mexc_dispatch_guard.py research/test_mexc_dispatch_guard.py
+
+      - name: Validate MEXC acquisition workflow YAML syntax
+        run: ruby -e 'require "yaml"; YAML.load_file(".github/workflows/mexc-historical-data-acquisition.yml")'
 
       - name: Validate the one-time recovery workflow YAML syntax
         run: ruby -e 'require "yaml"; YAML.load_file(".github/workflows/mexc-historical-data-recovery.yml")'
+
+      - name: Run deterministic at-most-once dispatch guard tests
+        run: PYTHONPATH=research python3 -m unittest discover -s research -p 'test_mexc_dispatch_guard.py' -v
 
       - name: Run deterministic acquisition tests
         run: python3 -m unittest discover -s research -p 'test_mexc_point_in_time_acquisition.py' -v
