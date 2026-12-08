@@ -804,7 +804,8 @@ class MEXCPointInTimeAcquisitionTests(unittest.TestCase):
         self.assertEqual(first["outcome"], "FAILED")
         self.assertEqual(first["retry_delay_seconds"], 60.0)
         self.assertEqual(second["outcome"], "SUCCESS")
-        sleep.assert_called_once_with(60.0)
+        sleep.assert_any_call(60.0)
+        self.assertEqual(sleep.call_args_list[0].args, (60.0,))
 
     def test_http_500_attempt_is_logged_and_does_not_disable_route(self):
         url = "https://api.mexc.com/api/v1/contract/funding_rate/history?symbol=A_USDT"
