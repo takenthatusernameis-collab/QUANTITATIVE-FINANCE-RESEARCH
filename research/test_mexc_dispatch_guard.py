@@ -143,6 +143,9 @@ class DispatchGuardTests(unittest.TestCase):
         self.assertIn("git push origin HEAD:main", workflow)
         self.assertIn("issue_is_closed", workflow)
         self.assertIn("verify_consumed_marker", workflow)
+        self.assertIn("origin/main:{marker_path.as_posix()}", workflow)
+        self.assertIn("GITHUB_EVENT_NAME", workflow)
+        self.assertIn("GITHUB_REF", workflow)
         self.assertIn("2026-12-09T00:00:00Z", workflow)
 
 
