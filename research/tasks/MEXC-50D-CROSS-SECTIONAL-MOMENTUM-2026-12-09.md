@@ -1,7 +1,7 @@
 # MEXC 50-day cross-sectional momentum long/short replication — 9 December 2026
 
 **Task ID:** `MEXC-50D-CROSS-SECTIONAL-MOMENTUM-2026-12-09`  
-**Status:** READY FOR NEXT AGENT — frozen exploratory replication  
+**Status:** COMPLETED — frozen replication rejected for the pinned 256-contract survivor cohort  
 **Difficulty:** MEDIUM  
 **Timebox:** 4 substantive cycles; hard deadline 14 December 2026, 04:55 UTC  
 **Data mode:** offline replay of pinned MEXC recovery artifact only  
@@ -77,3 +77,14 @@ Advance only if the validation return is positive after costs, development direc
 6. Do not reopen the rejected one-day reversal task or tune its specification. Continue independent research if this task is blocked.
 
 No API credentials, private endpoints, live orders, paper-trading loop, capital deployment or future-data capture are authorized.
+
+
+## Completion record — 2026-12-08
+
+The pinned source gate passed for the exact 256-contract current-catalogue survivor cohort. The frozen daily 50-day momentum replay was executed and persisted under [the experiment results directory](../experiments/20261209-50d-cross-sectional-momentum/RESULTS.md).
+
+At 8 bp fee plus 5 bp slippage per traded side, exploratory validation additive net return was -35.70% of initial NAV across 144 daily intervals. The fully funded development subset was also negative; both long and short legs were net-negative in validation; and the portfolio underperformed the 1x daily-rebalanced cohort benchmark. The rule is rejected for this fixed cohort and must not be tuned or reopened under this identity.
+
+The validation period is exploratory, not pristine OOS. Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED. No outcomes from the final 147 bars were used.
+
+The next task is [independent implementation and accounting audit](MEXC-50D-CROSS-SECTIONAL-MOMENTUM-INDEPENDENT-AUDIT-2026-12-09.md).
