@@ -21,10 +21,10 @@ Finish the MEXC data-completion gap after adopting an all-category research univ
 - After conservative salvage: 1,088 ready for 35-bar warm-up; 85 warm-up-insufficient; 11 no candle history.
 - 22 internal-gap symbols and 55 leading-gap-after-opening symbols remain explicit diagnostics.
 - The two original OHLC failures are salvaged from exact captured raw responses: 232 valid/5 quarantined bars for ANTHROPIC_USDT; 261 valid/1 quarantined for SNDKSTOCK_USDT.
-- All 1,184 per-symbol funding rows report PASS and file presence, but manifest-level funding_history_all_pages_reconciled is false.
+- All 1,184 per-symbol funding rows have a file present, COMPLETED/REUSED_VALIDATED status, PASS reconciliation, reported count equality and zero duplicates; the source manifest's aggregate flag is nevertheless false. The row-level audit proves the aggregate should be true, so treat this as a stale manifest-generation defect and add a regression test.
 
 ## Required work
-1. Reconcile the manifest-level funding flag against every per-symbol row, file presence, source status, duplicate count, totalCount, totalPage and request log. Fix the aggregation or underlying evidence; do not overwrite the flag blindly.
+1. Fix the manifest-generation defect: the pinned archive has 1,184/1,184 per-symbol funding files with source-complete status, PASS reconciliation, row count equal to totalCount and zero duplicates, but the manifest aggregate is false. Add a regression test that recomputes the aggregate from final coverage rows and archive file presence. Preserve the original immutable artifact; publish a derived corrected audit record.
 2. Investigate the 15 instruments with LEADING_GAP_AFTER_KNOWN_OPENING and fewer than 35 bars, plus 11 NO_ROWS_RETURNED instruments. Use exact MEXC symbol identity, openingTime, raw provenance and bounded targeted retries via official https://api.mexc.com only. Respect rate limits. Classify each as new listing/warm-up, expected no-trade, API/data defect or unresolved.
 3. Integrate row-level OHLC quarantine into the acquisition pipeline. Preserve raw hashes and exact six-row quarantine. Do not repair/interpolate OHLC. Keep strict failure for malformed envelopes, misaligned arrays, duplicate/out-of-order timestamps or invalid time bounds.
 4. Distinguish expected market-session gaps from missing source observations using product/session metadata where available.
