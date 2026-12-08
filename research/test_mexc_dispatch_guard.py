@@ -127,6 +127,8 @@ class MEXCDispatchGuardTests(unittest.TestCase):
         marker = self.invoke()
         validate_persisted_marker(marker, issue_number=ISSUE_NUMBER,
                                   issue_title=ISSUE_TITLE, command=COMMAND, run_id="12345")
+        validate_persisted_marker(marker, issue_number=ISSUE_NUMBER,
+                                  issue_title=ISSUE_TITLE, command=COMMAND, run_id="12345")  # idempotent revalidation
         for field, value in [("issue_number", 9), ("issue_title", "wrong"),
                              ("command", "/wrong"), ("run_id", "other"),
                              ("state", "NOT_CONSUMED")]:
