@@ -134,3 +134,8 @@ No new MEXC requests, alternate-venue data, future-data capture, paper/mock trad
 ## Handoff
 
 Commit the reproducible implementation, tests, machine-readable outputs and concise report. Update the hypothesis registry if one exists and the active queue/README only as required by the repository's operating contract. Record the exact terminal disposition and one next evidence-led question. Do not automatically start another parameter variation.
+
+
+## Independent prior-study audit addendum — 2026-12-08
+
+The independent audit of the earlier 50-day trend/HODL screen found that its generic funding interval helper assigns settlement events exactly at the right-hand daily open to the preceding interval. That is not the strict-open interval required by this task. Do not copy that endpoint convention. For every funding event, include it only when `entry_open_timestamp < settleTime < exit_open_timestamp`. Events exactly at entry or exit are excluded. Add deterministic tests for both boundaries, an interior event, and events outside the interval. Keep the existing daily-open notional proxy and explicitly retain the limitation that settleTime is not publication/availability time. See [the independent audit](../experiments/20261207-data-eligible-crypto-usdt-perps/INDEPENDENT_AUDIT.md) for the quantified counterexample.
