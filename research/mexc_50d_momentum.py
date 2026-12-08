@@ -56,8 +56,11 @@ def funding_pnl(weights, opens, funding, entry, exit_):
 
 def one_interval(target, prev_w, prev_entry, entry, exit_, opens, funding, slip, use_funding=True):
  drift=np.zeros_like(target) if prev_entry is None else prev_w*(opens[entry]/opens[prev_entry])
- long_turnover=float(np.abs(np.maximum(target,0)-np.maximum(drift,0)).sum())
- short_turnover=float(np.abs(np.minimum(target,0)-np.minimum(drift,0)).sum())
+ # Frozen task charges a full close plus a full open at every daily roll.
+ # Each leg has 1.0x target gross: 1.0x exit + 1.0x entry = 2.0x leg turnover.
+ # Combined long/short turnover is therefore 4.0x initial NAV per interval.
+ long_turnover=2.0*float(np.maximum(target,0).sum())
+ short_turnover=2.0*float(-np.minimum(target,0).sum())
  turnover=long_turnover+short_turnover
  price=opens[exit_]/opens[entry]-1.0
  p_long=float(np.dot(np.maximum(target,0),price)); p_short=float(np.dot(np.minimum(target,0),price))
@@ -85,15 +88,8 @@ def run_series(name, indices, symbols, opens, closes, funding, slip, funded):
    rec['price_long']=hodl_pnl; rec['price_short']=0.; rec['price']=hodl_pnl
    rec['turnover']=0.; rec['fee']=rec['fee_long']=rec['fee_short']=0.; rec['slippage']=rec['slippage_long']=rec['slippage_short']=0.; rec['funding']=rec['funding_long']=rec['funding_short']=0.; rec['net']=hodl_pnl
   records.append(rec); prev_w=target.copy(); prev_entry=entry
- if records and name!='HODL':
-  last=records[-1]; drift=prev_w*(opens[last['exit_index']]/opens[prev_entry])
-  close_long=float(np.maximum(drift,0).sum()); close_short=float(-np.minimum(drift,0).sum()); close_turn=close_long+close_short
-  fee_long=close_long*FEE_BPS/10000.; fee_short=close_short*FEE_BPS/10000.
-  slip_long=close_long*slip/10000.; slip_short=close_short*slip/10000.
-  fee=fee_long+fee_short; slipcost=slip_long+slip_short
-  last['terminal_close_turnover']=close_turn; last['terminal_close_fee']=fee; last['terminal_close_slippage']=slipcost
-  last['turnover']+=close_turn; last['long_turnover']+=close_long; last['short_turnover']+=close_short
-  last['fee']+=fee; last['slippage']+=slipcost; last['fee_long']+=fee_long; last['fee_short']+=fee_short; last['slippage_long']+=slip_long; last['slippage_short']+=slip_short; last['net']-=fee+slipcost
+ # Each interval already includes its own entry and exit turnover; do not
+ # add a second terminal close (that would double-count the final exit).
  return records
 
 def bootstrap_ci(x, reps=5000, block=7, seed=SEED):
