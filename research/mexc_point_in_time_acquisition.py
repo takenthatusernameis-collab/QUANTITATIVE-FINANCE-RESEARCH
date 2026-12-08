@@ -1348,6 +1348,87 @@ def reuse_prior_source(
             destination = output_dir / "candles" / f"{symbol_filename(symbol)}.csv.gz"
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(path, destination)
+
+            quarantine_count = as_int(
+                prior_row.get("candle_quarantined_rows", 0),
+                f"{symbol}.prior.candle_quarantined_rows",
+            )
+            quarantine_metadata: dict[str, Any] = {
+                "candle_validation_status": prior_row.get("candle_validation_status") or "PASS",
+                "candle_quarantined_rows": quarantine_count,
+                "candle_quarantine_file": "",
+                "candle_quarantine_file_sha256": "",
+                "candle_quarantine_reason_counts": prior_row.get("candle_quarantine_reason_counts") or "{}",
+                "candle_raw_validation_captures": prior_row.get("candle_raw_validation_captures") or "[]",
+            }
+            if quarantine_count:
+                quarantine_relative = str(prior_row.get("candle_quarantine_file") or "")
+                quarantine_hash = str(prior_row.get("candle_quarantine_file_sha256") or "").lower()
+                if not quarantine_relative.startswith("quarantine/"):
+                    raise AcquisitionError("prior candle quarantine file is missing or stored outside quarantine/")
+                quarantine_source = _artifact_file(prior_dir, quarantine_relative)
+                if (
+                    not quarantine_source.is_file()
+                    or not re.fullmatch(r"[0-9a-f]{64}", quarantine_hash)
+                    or file_sha256(quarantine_source) != quarantine_hash
+                ):
+                    raise AcquisitionError("prior candle quarantine file is missing or its SHA-256 does not match")
+                quarantined_records = []
+                with quarantine_source.open("r", encoding="utf-8") as stream:
+                    for line_number, line in enumerate(stream, start=1):
+                        if not line.strip():
+                            continue
+                        record = json.loads(line)
+                        if not isinstance(record, dict) or record.get("symbol") != symbol:
+                            raise AcquisitionError("prior candle quarantine contains an invalid or mismatched symbol")
+                        timestamp = as_int(record.get("time"), f"{symbol}.prior.quarantine.time[{line_number}]")
+                        if timestamp < int(effective_start.timestamp()) or timestamp >= end_epoch or timestamp % 86400:
+                            raise AcquisitionError("prior quarantined candle timestamp is outside the recovery window")
+                        if not record.get("reason") or not isinstance(record.get("raw_ohlcv"), dict):
+                            raise AcquisitionError("prior candle quarantine record is missing reason-coded raw OHLCV evidence")
+                        quarantined_records.append(record)
+                if len(quarantined_records) != quarantine_count:
+                    raise AcquisitionError("prior candle quarantine row count does not match coverage")
+                reason_counts = json.loads(str(quarantine_metadata["candle_quarantine_reason_counts"]))
+                if not isinstance(reason_counts, dict) or sum(as_int(value, "quarantine.reason_count") for value in reason_counts.values()) != quarantine_count:
+                    raise AcquisitionError("prior candle quarantine reason counts do not reconcile")
+
+                raw_captures = json.loads(str(quarantine_metadata["candle_raw_validation_captures"]))
+                if not isinstance(raw_captures, list) or not raw_captures:
+                    raise AcquisitionError("prior candle quarantine is missing raw-response capture references")
+                captured_rows = 0
+                for capture in raw_captures:
+                    if not isinstance(capture, dict):
+                        raise AcquisitionError("prior raw-validation capture reference is malformed")
+                    capture_relative = str(capture.get("capture_path") or "")
+                    capture_hash = str(capture.get("capture_sha256") or "").lower()
+                    if not capture_relative.startswith("raw/validation_failures/"):
+                        raise AcquisitionError("prior raw-validation capture is stored outside the validation-failure directory")
+                    capture_source = _artifact_file(prior_dir, capture_relative)
+                    if (
+                        not capture_source.is_file()
+                        or not re.fullmatch(r"[0-9a-f]{64}", capture_hash)
+                        or file_sha256(capture_source) != capture_hash
+                    ):
+                        raise AcquisitionError("prior raw-validation capture is missing or its SHA-256 does not match")
+                    capture_destination = output_dir / capture_relative
+                    capture_destination.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(capture_source, capture_destination)
+                    if file_sha256(capture_destination) != capture_hash:
+                        raise AcquisitionError("copied raw-validation capture failed its SHA-256 check")
+                    captured_rows += as_int(capture.get("quarantined_row_count"), "capture.quarantined_row_count")
+                if captured_rows != quarantine_count:
+                    raise AcquisitionError("prior raw-response captures do not reconcile to quarantined candle rows")
+
+                quarantine_destination = output_dir / quarantine_relative
+                quarantine_destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(quarantine_source, quarantine_destination)
+                quarantine_metadata.update({
+                    "candle_quarantine_file": str(quarantine_destination.relative_to(output_dir)),
+                    "candle_quarantine_file_sha256": file_sha256(quarantine_destination),
+                    "candle_raw_validation_captures": json.dumps(raw_captures, sort_keys=True),
+                })
+
             keys = (
                 "effective_start_utc", "opening_time_known", "partial_opening_day_excluded",
                 "candle_rows", "candle_first_utc", "candle_last_utc", "candle_requested_days",
@@ -1356,6 +1437,7 @@ def reuse_prior_source(
                 "candle_coverage_status", "candle_requests",
             )
             result = {key: prior_row.get(key) for key in keys}
+            result.update(quarantine_metadata)
             for boolean_key in ("opening_time_known", "partial_opening_day_excluded"):
                 value = result.get(boolean_key)
                 if isinstance(value, str):
