@@ -1,7 +1,14 @@
 # Next-agent task — fresh MEXC research candidate discovery
 
 **Task ID:** MEXC-FRESH-CANDIDATE-DISCOVERY-2026-12-08  
-**Status:** READY FOR NEXT AGENT  
+**Status:** completed — one candidate admitted; no outcome analysis performed
+
+## Completion record — 2026-12-08
+
+The candidate comparison and decision are recorded in [DECISION.md](../experiments/20261208-funding-carry-candidate-discovery/DECISION.md). One candidate passed feasibility and duplication review: a fixed daily MAX cross-sectional long/short replication. The next agent task is [MEXC-DAILY-MAX-LS-2026-12-08.md](MEXC-DAILY-MAX-LS-2026-12-08.md).
+
+Funding-ranked prediction was not admitted because funding publication/availability time is absent; the pinned dataset supports funding only as realized post-settlement P&L attribution. Perpetual-basis prediction was not admitted because synchronized MEXC spot/index/mark basis data are absent. No strategy outcome was calculated in this discovery task.
+  
 **Difficulty:** MEDIUM  
 **Timebox:** 2 substantive cycles; 3 calendar days maximum  
 **Mode:** literature and existing-data feasibility first; research-only  
