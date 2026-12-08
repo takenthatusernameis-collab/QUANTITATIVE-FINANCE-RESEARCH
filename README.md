@@ -35,7 +35,7 @@ A screened static reference library of 49 GitHub quant-research skills from [ml4
 9. Keep MEXC product mechanics distinct. A current perpetual catalogue observation proves only current membership. It does not prove historical listing/delisting coverage. For studies selecting instruments historically, establish point-in-time listing/state, delistings and contract changes; today's surviving list is not a substitute. Keep historical-universe acceptance `NOT_ESTABLISHED` until primary evidence supports it.
 10. Report catalogue count, all-category coverage, quote/settlement counts, readiness tiers and reason-level exclusions. If catalogue pagination, instrument identity or historical membership cannot be verified, mark the relevant source/universe as not accepted; do not silently shrink it.
 
-The all-category readiness audit and unresolved data-validation follow-up are tracked in [the 2026-12-08 MEXC data-readiness report](reports/sessions/2026-12-08/2026-12-08T125000Z_mexc_all_category_data_readiness.md) and [the next-agent task](research/tasks/MEXC-ALL-CATEGORY-DATA-COMPLETION-2026-12-08.md). The reusable MEXC data-completion skill is deliberately deferred until the remaining source/manifest inconsistencies are resolved and independently verified.
+The all-category readiness audit and remaining validation gates are tracked in [the 2026-12-08 MEXC data-readiness report](reports/sessions/2026-12-08/2026-12-08T125000Z_mexc_all_category_data_readiness.md) and [the next-agent task](research/tasks/MEXC-ALL-CATEGORY-DATA-COMPLETION-2026-12-08.md). The reusable MEXC data-workflows skill at [.agents/skills/mexc-data-workflows/SKILL.md](.agents/skills/mexc-data-workflows/SKILL.md) is present but explicitly PROVISIONAL: production collector hardening is tested, while classification of 15 leading-history gaps and a newly generated historical-artifact audit remain open.
 
 ## The research cycle
 
@@ -60,7 +60,7 @@ Use the earlier of the cycle cap or elapsed-time limit:
 
 A substantive cycle changes the evidence, implementation or experiment meaningfully. Tool calls, formatting and unchanged retries do not earn extra cycles. Never reset a timebox automatically or weaken a gate to meet a deadline. At expiry, close or park only that candidate as `INCONCLUSIVE/INFEASIBLE` when feasibility remains unresolved, record its re-entry condition, and move to the next eligible candidate.
 
-Classify failures before retrying: access/transport, rate limit, endpoint/schema, catalogue/pagination, data quality, implementation, compute, experiment or validation. Retry only transient failures with a bounded delay and a material reason. After two unchanged failures on the same route, stop that route. Respect MEXC's `Retry-After` guidance for HTTP 429. Stop on access-denied or legal/terms restrictions (including HTTP 401, 403 or 451); do not bypass them.
+Match the tested Trend Quality MEXC client baseline: 1.5-second client-locked request pacing, four retries after the initial attempt, exponential backoff starting at 60 seconds for HTTP 429 and 3 seconds for other transient errors, and Retry-After seconds/HTTP-date support without shortening a longer server delay. Record every attempt and selected delay. Retry only transient transport failures/timeouts, HTTP 429 and server errors; fail closed on 401/403/451 or legal/access restrictions. Do not retry malformed successful payloads as if they were transient, and never bypass MEXC access controls.
 
 ## Historical research, OOS discipline and simulation restraint
 
