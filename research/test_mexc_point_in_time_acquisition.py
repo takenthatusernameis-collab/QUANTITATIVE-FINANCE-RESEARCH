@@ -12,6 +12,8 @@ from unittest.mock import patch
 from mexc_point_in_time_acquisition import (
     AcquisitionError,
     KLINE_CHUNK_DAYS,
+    KLINE_COLUMNS,
+    MIN_REQUEST_INTERVAL_SECONDS,
     MEXCClient,
     acquisition_for_symbol,
     day_floor,
@@ -587,6 +589,68 @@ class MEXCPointInTimeAcquisitionTests(unittest.TestCase):
             and event.get("validation_severity") == "ROW_LEVEL_QUARANTINE"
             for event in events
         ))
+
+    def test_mexc_client_serializes_concurrent_request_starts(self):
+        import threading
+
+        clock = [100.0]
+        clock_lock = threading.Lock()
+        sleep_calls = []
+        calls = []
+
+        def fake_monotonic():
+            with clock_lock:
+                return clock[0]
+
+        def fake_sleep(seconds):
+            with clock_lock:
+                sleep_calls.append(seconds)
+                clock[0] += seconds
+
+        class FakeResponse(io.BytesIO):
+            status = 200
+            headers = {"Content-Type": "application/json"}
+
+            def __init__(self, body, url):
+                super().__init__(body)
+                self.url = url
+
+            def geturl(self):
+                return self.url
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, exc_type, exc_value, traceback):
+                self.close()
+
+        response_body = json.dumps({"success": True, "code": 0, "data": {}}).encode()
+
+        def fake_urlopen(request, timeout):
+            with clock_lock:
+                calls.append(request.full_url)
+            return FakeResponse(response_body, request.full_url)
+
+        client = MEXCClient()
+        self.assertEqual(MIN_REQUEST_INTERVAL_SECONDS, 1.5)
+        threads = [
+            threading.Thread(
+                target=client.get_json,
+                args=("/api/v1/contract/funding_rate/history", {"symbol": symbol}),
+            )
+            for symbol in ("A_USDT", "B_USDT")
+        ]
+        with patch("mexc_point_in_time_acquisition.time.monotonic", side_effect=fake_monotonic), \
+             patch("mexc_point_in_time_acquisition.time.sleep", side_effect=fake_sleep), \
+             patch("mexc_point_in_time_acquisition.urllib.request.urlopen", side_effect=fake_urlopen):
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join(timeout=3)
+        self.assertTrue(all(not thread.is_alive() for thread in threads))
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(len(client.request_log), 2)
+        self.assertEqual(sleep_calls, [1.5])
 
     def test_retry_after_accepts_seconds_and_http_dates_with_bounded_backoff(self):
         now = dt.datetime(2026, 12, 8, 12, 0, tzinfo=dt.timezone.utc)
