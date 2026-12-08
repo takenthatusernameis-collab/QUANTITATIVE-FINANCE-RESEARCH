@@ -763,6 +763,49 @@ class MEXCPointInTimeAcquisitionTests(unittest.TestCase):
             self.assertEqual(second["candle_source_status"], "COMPLETED")
             self.assertEqual(second["funding_source_status"], "COMPLETED")
 
+    def test_mexc_application_510_is_logged_and_retried_like_rate_limit(self):
+        url = "https://api.mexc.com/api/v1/contract/funding_rate/history?symbol=A_USDT"
+
+        class FakeResponse(io.BytesIO):
+            status = 200
+            headers = {"Content-Type": "application/json", "Date": "Tue, 08 Dec 2026 12:00:00 GMT"}
+
+            def __init__(self, body):
+                super().__init__(body)
+
+            def geturl(self):
+                return url
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, exc_type, exc_value, traceback):
+                self.close()
+
+        limited = json.dumps({
+            "success": False, "code": 510, "message": "rate limited", "data": {}
+        }).encode()
+        accepted = json.dumps({
+            "success": True, "code": 0, "data": {"ok": True}
+        }).encode()
+        client = MEXCClient()
+        with patch("mexc_point_in_time_acquisition.urllib.request.urlopen",
+                   side_effect=[FakeResponse(limited), FakeResponse(accepted)]), \
+             patch("mexc_point_in_time_acquisition.time.sleep") as sleep:
+            payload, _, _ = client.get_json(
+                "/api/v1/contract/funding_rate/history", {"symbol": "A_USDT"}
+            )
+        self.assertTrue(payload["success"])
+        self.assertEqual(len(client.request_log), 2)
+        first, second = client.request_log
+        self.assertEqual(first["http_status"], 200)
+        self.assertEqual(first["mexc_response_code"], "510")
+        self.assertEqual(first["error_class"], "MEXC_RATE_LIMIT_RESPONSE")
+        self.assertEqual(first["outcome"], "FAILED")
+        self.assertEqual(first["retry_delay_seconds"], 60.0)
+        self.assertEqual(second["outcome"], "SUCCESS")
+        sleep.assert_called_once_with(60.0)
+
     def test_http_500_attempt_is_logged_and_does_not_disable_route(self):
         url = "https://api.mexc.com/api/v1/contract/funding_rate/history?symbol=A_USDT"
         error = urllib.error.HTTPError(
