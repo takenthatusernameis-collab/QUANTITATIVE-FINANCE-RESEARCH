@@ -8,7 +8,7 @@ from mexc_dispatch_guard import (
 )
 
 OWNER = "takenthatusernameis-collab"
-ISSUE_NUMBER = 0  # fail-closed until Cycle B creates and pins a fresh issue
+ISSUE_NUMBER = 59  # one-time control issue, consumed by the fixed acquisition window
 ISSUE_TITLE = "MEXC historical data acquisition dispatch — 2021-01-01 to 2026-12-09"
 COMMAND = "/mexc-historical-data-acquisition-2021-01-01-2026-12-09"
 SHA = "a" * 40
@@ -148,7 +148,7 @@ class MEXCDispatchGuardTests(unittest.TestCase):
         self.assertIn("github.event.comment.author_association == 'OWNER'", workflow)
         self.assertIn("github.event.comment.user.login == 'takenthatusernameis-collab'", workflow)
         self.assertIn("github.event.comment.body == '/mexc-historical-data-acquisition-2021-01-01-2026-12-09'", workflow)
-        self.assertIn("CONTROL_ISSUE_NUMBER: '0'", workflow)
+        self.assertIn("CONTROL_ISSUE_NUMBER: '59'", workflow)
         self.assertIn("2021-01-01T00:00:00Z", workflow)
         self.assertIn("2026-12-09T00:00:00Z", workflow)
         self.assertLess(workflow.index("consume"), workflow.index("Acquire paginated candles"))
