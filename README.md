@@ -60,7 +60,7 @@ Use the earlier of the cycle cap or elapsed-time limit:
 
 A substantive cycle changes the evidence, implementation or experiment meaningfully. Tool calls, formatting and unchanged retries do not earn extra cycles. Never reset a timebox automatically or weaken a gate to meet a deadline. At expiry, close or park only that candidate as `INCONCLUSIVE/INFEASIBLE` when feasibility remains unresolved, record its re-entry condition, and move to the next eligible candidate.
 
-Match the tested Trend Quality MEXC client baseline: 1.5-second client-locked request pacing, four retries after the initial attempt, exponential backoff starting at 60 seconds for HTTP 429 and 3 seconds for other transient errors, and Retry-After seconds/HTTP-date support without shortening a longer server delay. Record every attempt and selected delay. Retry only transient transport failures/timeouts, HTTP 429 and server errors; fail closed on 401/403/451 or legal/access restrictions. Do not retry malformed successful payloads as if they were transient, and never bypass MEXC access controls.
+Match the tested Trend Quality MEXC client baseline: 1.5-second client-locked request pacing, four retries after the initial attempt, exponential backoff starting at 60 seconds for HTTP 429 and 3 seconds for other transient errors, and Retry-After seconds/HTTP-date support without shortening a longer server delay. Record every attempt and selected delay. Retry only transient transport failures/timeouts, HTTP 429, server errors and MEXC application response code 510; fail closed on 401/403/451 or legal/access restrictions. Do not retry malformed successful payloads as if they were transient, and never bypass MEXC access controls.
 
 ## Historical research, OOS discipline and simulation restraint
 
