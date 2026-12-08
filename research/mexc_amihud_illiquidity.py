@@ -326,6 +326,21 @@ def main():
     weekly_df = pd.DataFrame(weekly)
     weekly_df.to_csv(OUT / "WEEKLY_RESULTS.csv", index=False, float_format="%.12f")
 
+    report_keys = [
+        "n", "net_cumulative", "annualized_arithmetic_mean", "annualized_volatility",
+        "weekly_sharpe", "max_drawdown_additive", "weekly_win_rate", "hac_lag2_p_two_sided",
+        "hac_mean_ci95_weekly", "circular_block2_5000_seed20261210_ci95_weekly_mean",
+        "price_total", "long_price_total", "short_price_total", "funding_total",
+        "funding_long_total", "funding_short_total", "fees_total", "slippage_total",
+        "turnover_total_incl_close", "gross_exposure_mean", "net_exposure_mean",
+        "mean_long_count", "mean_short_count", "max_single_name_weight",
+        "long_fees_total", "short_fees_total", "long_slippage_total", "short_slippage_total",
+    ]
+    reported_results = {k: {kk: vv for kk, vv in row.items() if kk in report_keys} for k, row in results.items()}
+    cost_sensitivity = {
+        k: row["net_cumulative"] for k, row in results.items()
+        if k.startswith("LS_") and ("development_fully_funded" in k or "validation_exploratory" in k)
+    }
     payload = {
         "task_id": "MEXC-AMIHUD-LIQUIDITY-PREMIUM-2026-12-10",
         "input": counts,
@@ -359,7 +374,7 @@ def main():
             "bootstrap": {"type": "circular block", "block_length": 2, "replicates": 5000, "seed": 20261210},
             "hac_lag": 2,
         },
-        "results": results,
+        "results": reported_results,\n        "cost_sensitivity_net_cumulative": cost_sensitivity,
         "passive_equal_weight_hodl_price_only": hodl,
         "limitations": [
             "current-catalogue survivor cohort, not a historically accepted MEXC universe",
