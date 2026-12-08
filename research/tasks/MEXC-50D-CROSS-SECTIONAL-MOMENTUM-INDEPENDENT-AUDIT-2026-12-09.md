@@ -53,6 +53,14 @@ Expected reference values at 8 bp fee + 5 bp slippage per traded side:
 
 These are comparison targets, not acceptance thresholds. A real independent discrepancy must be investigated and corrected if warranted.
 
+## Known reconciliation flags to resolve first
+
+1. **Turnover specification mismatch.** The frozen parent task states that a 2.0x-gross one-day book incurs 4.0x initial-NAV turnover per interval (2.0x open plus 2.0x close). The implementation instead computes drift-aware long/short turnover as the absolute change from prior drifted weights to new target weights; the published validation mean turnover is 0.545x, including terminal close. Determine whether the intended daily roll is a full flatten/re-open or a netted rebalance. Reconcile this against the exact frozen specification, quantify fees and slippage under the correct interpretation, and update the decision evidence if the cost model changes. Do not select the cheaper interpretation simply because it preserves a more attractive result.
+2. **Validation-series checksum.** The committed source manifest records validation_series_sha256 as 777cdba1b8f5be59a165c2515a8c94210369562b189899d3517a89179f1e8a3a. An independent 13-column, six-decimal serialization generated during the preceding audit had the same byte length as the committed CSV (18,176 bytes) but SHA-256 b489b69a6a8c077fc90cf65e8c1fb871d71ab4c8992c418308ecab984df877f4. Reconstruct the committed series exactly, compare every row, and explain whether this is only a serialization/version issue or a data/calculation discrepancy. Do not assert the manifest hash matches until verified.
+3. **Funding timestamp units.** Raw archive funding settlement fields are Unix milliseconds, while the replay calendar timestamps are nanoseconds. Confirm conversion is applied consistently before event-boundary comparisons and preserve strict entry < settlement < exit semantics.
+
+These flags are audit questions, not evidence that the final economic decision is necessarily different. Preserve the final segment exclusion and the cohort/validation limitations.
+
 ## Boundaries and deliverable
 
 - Do not tune any signal, horizon, sort width, weighting, cost or sample split.
