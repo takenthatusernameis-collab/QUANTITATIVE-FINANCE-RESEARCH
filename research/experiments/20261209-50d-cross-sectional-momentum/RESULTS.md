@@ -90,6 +90,6 @@ Reject this frozen replication for this cohort. Validation is negative at every 
 
 The 256 symbols are a current-catalogue survivor cohort, not a historically accepted MEXC universe. Funding settlement timestamps are not publication timestamps. Fees/slippage are assumptions; daily OHLC does not establish historical fills, depth, impact, margin or liquidation behavior.
 
-Full machine-readable metrics and cost scenarios: `RESULTS_FULL.json.gz`. Compact metrics: `RESULTS.json`. Main-strategy daily validation series with exact signal/entry/exit dates and leg-level attribution: `VALIDATION_DAILY.csv.gz`.
+Full machine-readable metrics and cost scenarios: `RESULTS_FULL.json.gz`. Compact metrics: `RESULTS.json`. Main-strategy daily validation series with exact signal/entry/exit dates and leg-level attribution: `VALIDATION_DAILY.csv`.
 
 Seven deterministic tests passed. Two full replays were byte-identical for result JSON, daily CSV and source manifest. No new MEXC requests, final-segment outcomes, paper trading, live orders, capital deployment, future-data capture, workflow or scheduler changes occurred.
