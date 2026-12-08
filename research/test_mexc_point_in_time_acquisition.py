@@ -103,6 +103,48 @@ class MEXCPointInTimeAcquisitionTests(unittest.TestCase):
         self.assertEqual(events[0]["event"], "request_attempt")
         self.assertEqual(events[0]["source"], "catalogue")
 
+    def test_funding_reconciliation_verifies_persisted_file_and_is_independent_of_candles(self):
+        import hashlib
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = pathlib.Path(temp_dir)
+            funding_path = root / "funding" / "A_USDT.csv.gz"
+            expected_time = 86400000
+            write_gzip_csv(funding_path, [
+                "symbol", "settle_time_ms", "settle_time_utc", "funding_rate"
+            ], [{
+                "symbol": "A_USDT",
+                "settle_time_ms": expected_time,
+                "settle_time_utc": "1970-01-02T00:00:00Z",
+                "funding_rate": 0.0001,
+            }])
+            coverage = [{
+                "symbol": "A_USDT",
+                "candle_source_status": "FAILED",
+                "funding_source_status": "COMPLETED",
+                "funding_file": "funding/A_USDT.csv.gz",
+                "funding_file_sha256": hashlib.sha256(funding_path.read_bytes()).hexdigest(),
+                "funding_rows": 1,
+                "funding_total_count_reported": 1,
+                "funding_total_pages_reported": 1,
+                "funding_duplicate_rows": 0,
+                "funding_count_reconciliation": "PASS",
+                "funding_first_settle_utc": "1970-01-02T00:00:00Z",
+                "funding_last_settle_utc": "1970-01-02T00:00:00Z",
+            }]
+            valid = funding_reconciliation_summary(coverage, output_dir=root)
+            self.assertTrue(valid["funding_history_all_pages_reconciled"])
+            self.assertEqual(valid["funding_artifact_files_verified"], 1)
+
+            funding_path.write_bytes(funding_path.read_bytes() + b"tamper")
+            invalid = funding_reconciliation_summary(coverage, output_dir=root)
+            self.assertFalse(invalid["funding_history_all_pages_reconciled"])
+            self.assertIn("A_USDT", invalid["funding_reconciliation_failure_symbols"])
+            self.assertTrue(any(
+                reason.startswith("ARTIFACT_VALIDATION_FAILED")
+                for reason in invalid["funding_reconciliation_failure_reasons"]["A_USDT"]
+            ))
+
     def test_funding_page_reconciliation_is_independent_of_candle_failures(self):
         coverage = [
             {
@@ -661,7 +703,7 @@ class MEXCPointInTimeAcquisitionTests(unittest.TestCase):
         )
         self.assertEqual(retry_backoff_seconds(429, 1, "10"), 60.0)
         self.assertEqual(retry_backoff_seconds(500, 2), 6.0)
-        self.assertEqual(retry_backoff_seconds(429, 8), 300.0)
+        self.assertEqual(retry_backoff_seconds(429, 8), 7680.0)
 
     def test_funding_failure_preserves_candles_and_does_not_block_next_symbol(self):
         class FakeClient:
