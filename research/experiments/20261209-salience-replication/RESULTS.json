@@ -1,0 +1,105 @@
+{
+  "task_id": "MEXC-SALIENCE-REPLICATION-2026-12-09",
+  "decision": "INCONCLUSIVE_NOT_ADVANCED",
+  "input": {
+    "artifact_id": 16097339015,
+    "artifact_sha256": "901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6",
+    "coverage_sha256": "e797a7f7fc9771ead9ab5e5cb99683d51f6cfa4af153da2c25b6f3cffbe2664f",
+    "cohort_n": 256,
+    "cohort_sha256": "79cf56bd20e48e99a48d34aa091769205cc78d4f531b975edb1740bf6c0ae9f0",
+    "candle_rows": 347594,
+    "funding_rows": 679301,
+    "raw_member_files_verified": 512,
+    "calendar": "2024-12-07/2026-12-07 UTC, 731 daily bars",
+    "source_acceptance": "NOT_ESTABLISHED",
+    "historical_universe_acceptance": "NOT_ESTABLISHED",
+    "compact_panel_hashes_recomputed": false
+  },
+  "method": {
+    "lookback_days": 30,
+    "theta": 0.1,
+    "delta": 0.7,
+    "reference": "equal-weight mean daily simple return across pinned 256-contract cohort",
+    "direction": "long lowest ST quartile, short highest ST quartile",
+    "leg_size": 64,
+    "gross_exposure": 2.0,
+    "signal_execution": "close t; enter open t+1; exit open t+8",
+    "fee_bps_per_side": 8,
+    "slippage_bps_per_side": [0, 2.5, 5, 10],
+    "funding": "exact settlement events strictly inside open-position interval; daily-open notional proxy",
+    "development_observations": 58,
+    "development_fully_funded_observations": 35,
+    "development_funding_incomplete_observations": 23,
+    "common_funding_start_utc": "2025-06-16T16:00:00Z",
+    "validation_observations": 19,
+    "final_147_bars_read_for_outcomes": false,
+    "hac_lag": 2,
+    "circular_block_bootstrap": {"block_length": 2, "replicates": 5000, "seed": 20261209}
+  },
+  "development_5bp": {
+    "full_58_observations_funding_incomplete": {
+      "net_cumulative_pct_including_zero_for_unobserved_funding": 5.7527,
+      "interpretation": "not fully net-costed; do not treat as complete net return"
+    },
+    "fully_funded_35_observations": {
+      "net_cumulative_pct": 13.8028,
+      "annualized_arithmetic_mean_pct": 20.5633,
+      "annualized_volatility_pct": 18.3450,
+      "weekly_sharpe": 1.1209,
+      "max_drawdown_additive_pct": -13.9332,
+      "weekly_win_rate_pct": 51.4286,
+      "hac_p_two_sided": 0.3875,
+      "hac_mean_ci95_weekly_pct": [-0.5002, 1.2889],
+      "block_bootstrap_ci95_weekly_mean_pct": [-0.3917, 1.2408]
+    }
+  },
+  "validation_5bp": {
+    "long_short": {
+      "n": 19,
+      "net_cumulative_pct": -2.3057,
+      "annualized_arithmetic_mean_pct": -6.3278,
+      "annualized_volatility_pct": 21.7614,
+      "weekly_sharpe": -0.2908,
+      "max_drawdown_additive_pct": -11.9521,
+      "weekly_win_rate_pct": 36.8421,
+      "hac_p_two_sided": 0.8053,
+      "hac_mean_ci95_weekly_pct": [-1.0861, 0.8434],
+      "block_bootstrap_ci95_weekly_mean_pct": [-1.3604, 1.0872],
+      "gross_price_contribution_pct": 3.2693,
+      "net_funding_pct": -1.7211,
+      "fees_including_terminal_close_pct": 2.3716,
+      "slippage_including_terminal_close_pct": 1.4823,
+      "total_turnover_including_close": 29.6454
+    },
+    "long_only_low_salience_net_pct": 0.2254,
+    "short_only_high_salience_net_pct": -2.5311,
+    "equal_weight_rebalanced_cohort_net_pct": 3.6506,
+    "passive_equal_weight_hodl_price_only_net_pct": -7.6214
+  },
+  "validation_cost_sensitivity_long_short_net_pct": {
+    "0": -0.8235,
+    "2.5": -1.5646,
+    "5": -2.3057,
+    "10": -3.7880
+  },
+  "fully_funded_development_cost_sensitivity_long_short_net_pct": {
+    "0": 16.3340,
+    "2.5": 15.0690,
+    "5": 13.8028,
+    "10": 11.2710
+  },
+  "implementation_git_blob_sha1": "3794d4a2fb49d58547f9601ed4f6e594fab747ef",
+  "tests_git_blob_sha1": "e085dbb401788b2b13d7293c7eb5052749aa67ab",
+  "validation_csv_sha256": "645f152c6dce87d35727ab22054f2b48fe99d62ec1792d0c5449eb14c035c82a",
+  "tests_passed": 9,
+  "full_regeneration_byte_identical": true,
+  "limitations": [
+    "current-catalogue survivor cohort, not a historically complete MEXC universe",
+    "validation segment previously exposed by earlier research; exploratory only",
+    "first 23 development intervals lack common funding history; full-development net is not fully costed",
+    "funding publication availability unknown",
+    "daily-open notional funding proxy",
+    "fee and slippage assumptions are not verified historical fills",
+    "no order-book depth, spread, market impact, borrow availability, margin or liquidation model"
+  ]
+}
