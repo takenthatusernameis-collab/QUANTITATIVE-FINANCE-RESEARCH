@@ -51,6 +51,17 @@ jobs:
       - name: Validate MEXC acquisition workflow YAML syntax
         run: ruby -e 'require "yaml"; YAML.load_file(".github/workflows/mexc-historical-data-acquisition.yml")'
 
+      - name: Validate MEXC acquisition workflow shell syntax
+        run: |
+          ruby -ryaml -ropen3 -e '
+            workflow = YAML.load_file(".github/workflows/mexc-historical-data-acquisition.yml")
+            workflow.fetch("jobs").values.flat_map { |job| job.fetch("steps", []) }.each_with_index do |step, index|
+              next unless step["run"]
+              _out, err, status = Open3.capture3("bash", "-n", stdin_data: step["run"])
+              abort("shell syntax error in acquisition step #{index}: #{err}") unless status.success?
+            end
+          '
+
       - name: Validate the one-time recovery workflow YAML syntax
         run: ruby -e 'require "yaml"; YAML.load_file(".github/workflows/mexc-historical-data-recovery.yml")'
 
