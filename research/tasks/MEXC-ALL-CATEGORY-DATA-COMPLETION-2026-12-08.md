@@ -1,6 +1,6 @@
 # Next-agent task — finish all-category MEXC data-completion validation
 
-Status READY. Difficulty MEDIUM. Timebox 3 substantive cycles / 4 calendar days.
+Status READY. Difficulty MEDIUM. Timebox 2 substantive cycles / 3 calendar days.
 
 ## Objective
 Finish the MEXC data-completion gap after adopting an all-category research universe. Only after every remaining data-quality issue is resolved or conclusively classified, independently tested and published may the next agent create the reusable MEXC data-completion quantitative skill.
@@ -23,6 +23,13 @@ Finish the MEXC data-completion gap after adopting an all-category research univ
 - The two original OHLC failures are salvaged from exact captured raw responses: 232 valid/5 quarantined bars for ANTHROPIC_USDT; 261 valid/1 quarantined for SNDKSTOCK_USDT.
 - All 1,184 per-symbol funding rows have a file present, COMPLETED/REUSED_VALIDATED status, PASS reconciliation, reported count equality and zero duplicates. The original false manifest flag came from source commit d3f4b3c, where it was incorrectly tied to all-data failures (including candle failures). Current main has already corrected this with funding_reconciliation_summary(coverage), independent of candle outcomes; the existing test test_funding_page_reconciliation_is_independent_of_candle_failures covers it. Verify the corrected aggregate on a newly generated artifact.
 - Trend Quality run 48026109865 (Dec 8) checked 1,171 cross-margin/API-eligible perpetuals with zero API failures, zero missing tickers and zero missing latest bars. Two current no-trade symbols were explicitly recognized: CARTSTOCK_USDT and RRCSTOCK_USDT. The 13 difference from the 1,184 catalogue is 8 apiAllowed=false and 5 isolated-only contracts; retain all 13 in the factory research catalogue but mark execution eligibility separately.
+
+## Work already completed in the preceding cycle
+
+- README now specifies all MEXC categories and quote/settlement denominations as the default research scope for the declared product type; API/margin execution eligibility is separate.
+- Added all-category readiness reproducer and tests; CI run 48046516232 passed 35 existing acquisition tests, 5 new readiness tests, exact artifact SHA verification, and pinned-artifact reproduction.
+- The two OHLC validation failures were recovered by quarantining six bad rows while preserving 493 valid rows.
+- Funding aggregate discrepancy was traced to legacy source commit d3f4b3c; current main uses the independent funding reconciliation helper and has a regression test.
 
 ## Required work
 1. Verify on a newly generated artifact that current main's funding_reconciliation_summary produces a true aggregate when all per-symbol funding files reconcile, even if unrelated candle rows fail validation. Preserve the old artifact and its historical manifest.
