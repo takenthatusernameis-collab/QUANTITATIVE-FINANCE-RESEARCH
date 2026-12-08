@@ -2,7 +2,7 @@
 
 **ID:** `MEXC-INSTITUTIONAL-LS-2026-12-08`  
 **Priority:** HIGH  
-**Status:** ready for next agent  
+**Status:** completed — two candidates tested; both inconclusive and not advanced  
 **Parent:** institutional long/short preference and MOCA pair-data audit  
 **Data mode:** offline, historical-only; no new MEXC requests  
 **Target branch:** `main`
@@ -108,3 +108,14 @@ Even a positive exploratory result is not a deployment signal. A further indepen
 ## Handoff on completion
 
 Update the experiment results, tests, and this task's completion status. Provide the next agent with one evidence-led question, not an automatic parameter sweep. If neither candidate survives, explain which evidence would distinguish a genuinely weak effect from insufficient validation power and move to a materially different hypothesis rather than repeatedly varying these two recipes.
+
+
+## Execution result (2026-12-08)
+
+The fixed 256-contract comparison was executed offline from recovery artifact 16097339015. The artifact SHA-256 was verified as 901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6; the ZIP integrity check passed with 2,376 unique members. All 512 per-symbol candle/funding gzip members matched the SHA-256 values in coverage. The deterministic cohort digest was 79cf56bd20e48e99a48d34aa091769205cc78d4f531b975edb1740bf6c0ae9f0. The calculation used 347,594 candle rows and 679,301 funding rows.
+
+The compact-panel SHA-256 values in the source manifest were preserved, but the compact panel bytes were not independently rehashed in this runtime. This deviation is disclosed in the results report; the analysis instead used the original artifact after verifying its archive and every raw per-symbol member hash.
+
+At 5 bps slippage, 20-observation exploratory validation net cumulative returns were -12.31% for 6–1 momentum and -12.86% for BAB. Both were negative before slippage. Momentum had a -0.241 cohort-proxy beta; BAB was cohort-proxy beta-neutral with +0.720x mean dollar net exposure and a 2.0x gross cap. The equal-weight rebalanced cohort benchmark returned -6.78%. HAC p-values were 0.385 and 0.398; Holm-adjusted p-values were 0.771. Two-week circular block-bootstrap confidence intervals included zero. Both candidates and the comparison are INCONCLUSIVE and NOT ADVANCED; the 20-week validation sample is low-power.
+
+Nine deterministic tests passed. Two independent full regenerations produced byte-identical result and weekly-output files. The final 147 bars were not accessed by the strategy outcome engine. See the experiment results and next-agent task committed alongside this status update.

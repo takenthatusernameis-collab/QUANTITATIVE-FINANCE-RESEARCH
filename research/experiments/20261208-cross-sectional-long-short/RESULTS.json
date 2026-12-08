@@ -1,0 +1,126 @@
+{
+  "experiment_id": "MEXC-INSTITUTIONAL-LS-2026-12-08",
+  "input": {
+    "artifact_id": 16097339015,
+    "artifact_sha256": "901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6",
+    "coverage_sha256": "e797a7f7fc9771ead9ab5e5cb99683d51f6cfa4af153da2c25b6f3cffbe2664f",
+    "cohort_n": 256,
+    "cohort_sha256": "79cf56bd20e48e99a48d34aa091769205cc78d4f531b975edb1740bf6c0ae9f0",
+    "candle_rows": 347594,
+    "funding_rows": 679301,
+    "raw_member_files_verified": 512,
+    "calendar": "2024-12-07/2026-12-07 UTC",
+    "development_observations": 41,
+    "validation_observations": 20,
+    "compact_panel_hashes_recomputed": false,
+    "source_acceptance": "NOT_ESTABLISHED",
+    "historical_universe_acceptance": "NOT_ESTABLISHED"
+  },
+  "assumptions": {
+    "fee_bps_per_side": 8,
+    "slippage_bps_per_side": [
+      0,
+      2.5,
+      5,
+      10
+    ],
+    "funding": "settlement cashflow; daily-open notional proxy",
+    "validation": "exploratory; final 147 bars not read"
+  },
+  "validation_5bps": {
+    "MOM": {
+      "net_cumulative_pct": -12.3085,
+      "annualized_mean_pct": -32.0901,
+      "annualized_vol_pct": 25.2502,
+      "sharpe": -1.2709,
+      "max_drawdown_pct": -17.5509,
+      "win_rate_pct": 55,
+      "hac_p": 0.3853,
+      "hac_ci_weekly_pct": [
+        -2.0048,
+        0.774
+      ],
+      "block_bootstrap_ci_weekly_pct": [
+        -2.184,
+        0.7366
+      ],
+      "mean_proxy_beta": -0.2407
+    },
+    "BAB": {
+      "net_cumulative_pct": -12.8622,
+      "annualized_mean_pct": -33.5335,
+      "annualized_vol_pct": 22.6933,
+      "sharpe": -1.4777,
+      "max_drawdown_pct": -17.9566,
+      "win_rate_pct": 40,
+      "hac_p": 0.3982,
+      "hac_ci_weekly_pct": [
+        -2.1352,
+        0.849
+      ],
+      "block_bootstrap_ci_weekly_pct": [
+        -2.0698,
+        0.6732
+      ],
+      "mean_proxy_beta": 0,
+      "mean_dollar_net_exposure": 0.7198,
+      "mean_gross_exposure": 2,
+      "theoretical_uncapped_gross": 2.3283,
+      "mean_low_beta": 0.6324,
+      "mean_high_beta": 1.3432
+    },
+    "MOM_LONG": {
+      "net_cumulative_pct": -11.39,
+      "sharpe": -0.6303
+    },
+    "MOM_SHORT": {
+      "net_cumulative_pct": -0.92,
+      "sharpe": -0.0413
+    },
+    "COHORT_EQ_REBALANCED": {
+      "net_cumulative_pct": -6.7762,
+      "sharpe": -0.3316
+    },
+    "COHORT_HODL_PRICE_ONLY": {
+      "net_cumulative_pct": -17.7669,
+      "sharpe": -0.8839
+    }
+  },
+  "cost_sensitivity_pct": {
+    "MOM": {
+      "0": -11.27,
+      "5": -12.31,
+      "10": -13.35,
+      "2.5": -11.79
+    },
+    "BAB": {
+      "0": -12.21,
+      "5": -12.86,
+      "10": -13.52,
+      "2.5": -12.53
+    }
+  },
+  "holm_adjusted_p": {
+    "MOM": 0.770615,
+    "BAB": 0.770615
+  },
+  "tests": {
+    "passed": 9,
+    "full_regeneration_byte_identical": true,
+    "results_sha256": "df5015f1fd56281f46ffe679d5f5d81e86564fb20fdd5a23dd09f450d49432ed",
+    "weekly_output_sha256": "5b9048d42e0608dc4d1d8297639547c3a12a960e3d10175a16da82db2e7564c8"
+  },
+  "decisions": {
+    "MOM": "INCONCLUSIVE_NOT_ADVANCED",
+    "BAB": "INCONCLUSIVE_NOT_ADVANCED",
+    "comparison": "INCONCLUSIVE"
+  },
+  "limitations": [
+    "current-catalogue survivor cohort",
+    "compact-panel byte hashes not rehashed; all raw per-symbol member hashes verified",
+    "funding publication availability unknown",
+    "daily-open funding notional proxy",
+    "no spread/depth/market-impact/fill/borrow/liquidation data",
+    "20-week validation is low power and previously exposed"
+  ]
+}
