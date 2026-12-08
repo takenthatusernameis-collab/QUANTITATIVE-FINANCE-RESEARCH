@@ -1,0 +1,135 @@
+{
+  "data": {
+    "calendar_end_utc": "2026-12-07T00:00:00Z",
+    "calendar_start_utc": "2024-12-07T00:00:00Z",
+    "candles_panel_sha256": "82e7b3f7599b90bcf178a72d66e098a03105c21ea1ffabfa5baff8adab0f9f24",
+    "common_calendar_days": 731,
+    "historical_universe_acceptance": "NOT_ESTABLISHED",
+    "membership_scope": "fixed current-catalogue survivor cohort; not historically complete",
+    "prior_repository_exposure": true,
+    "source_acceptance": "NOT_ESTABLISHED",
+    "source_manifest_sha256": "f481853abf61364959b835c7ea42c8d69760b1f1b5d137e2ee532b7088ce7c5f",
+    "symbols": 256,
+    "venue": "MEXC"
+  },
+  "design": {
+    "development_events": 154,
+    "development_fraction": 0.7,
+    "first_signal_index": 66,
+    "holdout_events": 67,
+    "invalid_events": 0,
+    "invalid_reasons": {},
+    "last_signal_index": 726,
+    "no_parameter_search": true,
+    "no_trading_or_portfolio_simulation": true,
+    "non_overlapping_events": true,
+    "scheduled_events": 221,
+    "signal_step_days": 3,
+    "standardization_window_days": 60,
+    "target_horizon_days": 3,
+    "valid_events": 221
+  },
+  "disposition": "EXPLORATORY_AGGREGATE_MARKET_VOLATILITY_FORECAST_DIAGNOSTIC",
+  "holdout_forecast": {
+    "baseline_model": {
+      "events": 67,
+      "mae": 0.02783691981960136,
+      "mean_squared_error": 0.0010973513992057415,
+      "rmse": 0.03312629467969126
+    },
+    "full_model": {
+      "events": 67,
+      "mae": 0.027841191210091445,
+      "mean_squared_error": 0.0010978705954542165,
+      "rmse": 0.03313413037117794
+    },
+    "mean_paired_squared_error_improvement_baseline_minus_full": -5.191962484751411e-07,
+    "paired_block_bootstrap": {
+      "block_length_events": 5,
+      "mean_loss_improvement_95_percentile_interval": [
+        -1.6424809760862815e-06,
+        6.205632054724215e-07
+      ],
+      "method": "paired circular five-event block bootstrap of baseline-minus-full squared error",
+      "replications": 2000,
+      "seed": 20261212
+    },
+    "paired_squared_error_improvement_total": -3.4786148647834454e-05
+  },
+  "hypothesis": "Higher cross-sectional dispersion of constituent daily log returns predicts higher next-three-day realized volatility of the equal-weight cohort return, conditional on the same-day cohort return and prior five-day cohort momentum and volatility.",
+  "limitations": [
+    "256 instruments are a current-catalogue survivor cohort; historical MEXC universe acceptance is not established.",
+    "Panel has prior repository exposure; chronological holdout is hypothesis-specific exploratory validation, not pristine untouched OOS.",
+    "This is an aggregate association/forecast diagnostic, not causation, profitability or a trading strategy.",
+    "Forward market RV3 is the square-root sum of squares of the next three equal-weight cohort daily returns; it is not average constituent volatility.",
+    "No funding feature, execution costs, portfolio construction or trading simulation is included."
+  ],
+  "models": {
+    "baseline": "log1p(forward_market_RV3) = intercept + beta_cohort_return*z_cohort_return + beta_prior_momentum*z_prior_momentum + beta_prior_volatility*z_prior_volatility",
+    "development_descriptive": {
+      "beta_dispersion": -7.658866770653361e-05,
+      "coefficients": {
+        "beta_cohort_return": -0.0016508578917256564,
+        "beta_dispersion": -7.658866770653361e-05,
+        "beta_prior_momentum": -0.004107576133658019,
+        "beta_prior_volatility": 0.0022009404261374706,
+        "intercept": 0.05961620353931585
+      },
+      "events": 154,
+      "status": "ESTIMATED"
+    },
+    "development_fitted_baseline_coefficients": {
+      "beta_cohort_return": -0.0016668530981028375,
+      "beta_prior_momentum": -0.0041197418033121986,
+      "beta_prior_volatility": 0.0021911481719657016,
+      "intercept": 0.059614104799960356
+    },
+    "development_fitted_full_coefficients": {
+      "beta_cohort_return": -0.0016508578917256564,
+      "beta_dispersion": -7.658866770653361e-05,
+      "beta_prior_momentum": -0.004107576133658019,
+      "beta_prior_volatility": 0.0022009404261374706,
+      "intercept": 0.05961620353931585
+    },
+    "full": "log1p(forward_market_RV3) = intercept + beta_dispersion*z_dispersion + beta_cohort_return*z_cohort_return + beta_prior_momentum*z_prior_momentum + beta_prior_volatility*z_prior_volatility",
+    "full_sample_descriptive": {
+      "beta_dispersion": 0.0006731187759311986,
+      "coefficients": {
+        "beta_cohort_return": -5.157737013884889e-05,
+        "beta_dispersion": 0.0006731187759311986,
+        "beta_prior_momentum": -0.0025610374127045046,
+        "beta_prior_volatility": 0.001905146342518078,
+        "intercept": 0.054552500061823044
+      },
+      "events": 221,
+      "status": "ESTIMATED"
+    },
+    "holdout_only_descriptive": {
+      "beta_dispersion": 0.001629910088125379,
+      "coefficients": {
+        "beta_cohort_return": 0.00314469399897625,
+        "beta_dispersion": 0.001629910088125379,
+        "beta_prior_momentum": -0.002008681955017582,
+        "beta_prior_volatility": 0.001737296448183135,
+        "intercept": 0.04363116445626615
+      },
+      "events": 67,
+      "status": "ESTIMATED"
+    },
+    "primary_parameter": "beta_dispersion"
+  },
+  "study": "MEXC cross-sectional dispersion and forward market RV3",
+  "uncertainty": {
+    "full_sample_beta_dispersion": {
+      "beta_dispersion_95_percentile_interval": [
+        -0.0027269535325951917,
+        0.0040816074461059925
+      ],
+      "block_length_events": 5,
+      "method": "circular moving-block bootstrap over chronological event rows",
+      "replications": 2000,
+      "seed": 20261211,
+      "successful_replications": 2000
+    }
+  }
+}
