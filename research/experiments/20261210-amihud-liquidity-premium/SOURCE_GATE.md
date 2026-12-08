@@ -9,6 +9,9 @@
 - Recovery artifact: `16097339015`; ZIP SHA-256 `901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6`.
 - Coverage CSV SHA-256: `e797a7f7fc9771ead9ab5e5cb99683d51f6cfa4af153da2c25b6f3cffbe2664f`.
 - Sorted 256-symbol digest: `79cf56bd20e48e99a48d34aa091769205cc78d4f531b975edb1740bf6c0ae9f0`.
+- Catalogue manifest SHA-256: `343faa6e4f5cc1f534f2bcf686ed3f4bbed4e380fa0c0c4a12aaa4b7ef26fae0`.
+- Raw `contract_detail.json` SHA-256: `53ad457038f46ef703fd1dbcb0f327ac342645cd59233d839ae688c29b257f51`; compressed catalogue snapshot SHA-256: `8b6aee4664dcf624119e179942233de3975dad40b55e62af5b0784a22c17ac50`.
+- All 1,184 raw contract records and 1,184 snapshot records were reconciled by exact symbol, base/quote/settlement coin, product type and contractSize (numeric tolerance `1e-12`).
 - Every selected candle member's compressed-file SHA-256 matched its row in the pinned coverage file.
 - Every symbol matched exactly one raw catalogue instrument record: `futureType == 1`, `quoteCoin == USDT`, `settleCoin == USDT`, positive `contractSize`. The raw original contract record was used; no ticker-name inference.
 - Fixed signal calendar: 731 daily bars per symbol, 2024-12-07 through 2026-12-07 inclusive; 187,136 symbol-bars.
