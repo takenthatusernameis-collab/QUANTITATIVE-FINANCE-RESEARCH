@@ -120,3 +120,8 @@ Use the lightest effective tool: prose for judgement and handoffs; code/tests fo
 - Scientific integrity: no fabricated results, weakened admission gates, look-ahead, holdout leakage or unreported exclusions.
 - Security and compliance: no secrets in the repository and no bypass of access controls, legal restrictions or terms.
 - External automation: this README does not authorize changes to ChatGPT/app schedules, prompts, connected services, permissions, secrets or other external systems. Do not modify the separate scheduled wake-up automation without explicit authorization.
+
+
+## Latest independent audit and next-agent guard — 2026-12-08
+
+The prior 256-contract trend-versus-perpetual-HODL screen has an independent audit at [INDEPENDENT_AUDIT.md](research/experiments/20261207-data-eligible-crypto-usdt-perps/INDEPENDENT_AUDIT.md). Its price-only arithmetic and published-convention results were independently reproduced. The audit found a funding endpoint discrepancy: the old helper includes events exactly at the right-hand daily open, whereas its task required strictly interior settlements. Excluding those boundary events makes the funding-inclusive portfolio slightly worse and does not change the exploratory-only disposition. Do not copy the old endpoint convention. The admitted [MEXC Daily MAX Cross-Sectional Long/Short task](research/tasks/MEXC-DAILY-MAX-LS-2026-12-08.md) now contains an explicit addendum requiring strict entry/exit endpoint exclusion and deterministic boundary tests. This is a research-only historical replication on pinned offline data; source and historical-universe acceptance remain NOT_ESTABLISHED.
