@@ -1,3 +1,9 @@
+# AUDIT UPDATE — ORIGINAL COST RESULTS SUPERSEDED
+
+The independent audit found that the original replay used drift-netted turnover (~0.545x mean) despite the frozen task requiring full open plus full close turnover (4.0x per 2.0x-gross long/short interval). The source implementation and deterministic turnover tests have been corrected. The strategy remains rejected for this fixed cohort; corrected independent validation net at 8 bp fee + 5 bp slippage is -1.0038059514 initial-NAV units over 144 observations. See [the audit report](../../../reports/sessions/2026-12-08/2026-12-08T094500Z_session-momentum-independent-audit-turnover-correction.md) and [the corrected publication task](../../../tasks/MEXC-50D-MOMENTUM-CORRECTED-AUDIT-PUBLICATION-2026-12-08.md). The daily CSV and compressed full metrics remain stale until regenerated.
+
+---
+
 # Task closure — MEXC 50-day cross-sectional momentum
 
 **Task:** `MEXC-50D-CROSS-SECTIONAL-MOMENTUM-2026-12-09`  
