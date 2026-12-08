@@ -86,7 +86,7 @@ jobs:
         if: always() && steps.acquire.outputs.started == 'true'
         env:
           RUN_ID: ${{ github.run_id }}
-          CONTROL_ISSUE_NUMBER: '0'
+          CONTROL_ISSUE_NUMBER: '59'
           CONTROL_ISSUE_TITLE: 'MEXC historical data acquisition dispatch — 2021-01-01 to 2026-12-09'
           CONTROL_COMMAND: '/mexc-historical-data-acquisition-2021-01-01-2026-12-09'
         run: |
