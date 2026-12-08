@@ -123,8 +123,11 @@ def consume_from_environment() -> None:
 
     def marker_exists() -> bool:
         _run(["git", "fetch", "origin", "main"])
-        return marker_path.exists() or _run(["git", "cat-file", "-e",
-                                             f"origin/main:{MARKER_PATH}"], capture=False) == ""
+        if marker_path.exists():
+            return True
+        result = subprocess.run(["git", "cat-file", "-e", f"origin/main:{MARKER_PATH}"],
+                                check=False, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        return result.returncode == 0
 
     def commit_marker(marker: dict) -> dict:
         marker_path.parent.mkdir(parents=True, exist_ok=True)
@@ -141,7 +144,9 @@ def consume_from_environment() -> None:
         _run(["git", "fetch", "origin", "main"], capture=False)
         remote_sha = _run(["git", "rev-parse", "origin/main"])
         if remote_sha == commit_sha:
-            _run(["git", "show", f"origin/main:{MARKER_PATH}"])
+            remote_marker = json.loads(_run(["git", "show", f"origin/main:{MARKER_PATH}"]))
+            if remote_marker != marker:
+                raise DispatchGuardError("committed marker content differs from authorized identity")
         return {"commit_sha": commit_sha, "parent_sha": parent_sha,
                 "remote_main_sha": remote_sha}
 
