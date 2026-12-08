@@ -748,6 +748,7 @@ def funding_reconciliation_summary(
                 if expected_rows < 0:
                     raise AcquisitionError("funding row count is negative")
                 previous_timestamp: int | None = None
+                first_timestamp: int | None = None
                 actual_rows = 0
                 with gzip.open(path, "rt", encoding="utf-8", newline="") as stream:
                     reader = csv.DictReader(stream)
@@ -766,19 +767,24 @@ def funding_reconciliation_summary(
                         if previous_timestamp is not None and timestamp <= previous_timestamp:
                             raise AcquisitionError("funding timestamps are duplicate or out of order")
                         as_finite_float(record.get("funding_rate"), f"{symbol}.funding[{index}].funding_rate")
+                        if first_timestamp is None:
+                            first_timestamp = timestamp
                         previous_timestamp = timestamp
                         actual_rows += 1
                 if actual_rows != expected_rows:
                     raise AcquisitionError("funding file row count differs from coverage")
-                if expected_rows and (
-                    iso_utc(dt.datetime.fromtimestamp(
-                        as_int(row.get("funding_first_settle_utc") and dt.datetime.fromisoformat(
-                            str(row["funding_first_settle_utc"]).replace("Z", "+00:00")
-                        ).timestamp() * 1000 or 0, f"{symbol}.funding_first_settle_utc") / 1000,
-                        tz=dt.timezone.utc
-                    )) is None
-                ):
-                    raise AcquisitionError("funding first-settlement metadata invalid")
+                expected_first = (
+                    iso_utc(dt.datetime.fromtimestamp(first_timestamp / 1000, tz=dt.timezone.utc))
+                    if first_timestamp is not None else None
+                )
+                expected_last = (
+                    iso_utc(dt.datetime.fromtimestamp(previous_timestamp / 1000, tz=dt.timezone.utc))
+                    if previous_timestamp is not None else None
+                )
+                if row.get("funding_first_settle_utc") != expected_first:
+                    raise AcquisitionError("funding first settlement timestamp differs from coverage")
+                if row.get("funding_last_settle_utc") != expected_last:
+                    raise AcquisitionError("funding last settlement timestamp differs from coverage")
                 verified_files += 1
             except (OSError, EOFError, ValueError, KeyError, AcquisitionError) as exc:
                 reasons.append(f"ARTIFACT_VALIDATION_FAILED:{type(exc).__name__}:{str(exc)[:180]}")
