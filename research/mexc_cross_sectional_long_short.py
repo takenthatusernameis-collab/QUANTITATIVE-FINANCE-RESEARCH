@@ -220,10 +220,22 @@ def main():
     for rank,k in enumerate(order):
         running=max(running,min(1.0,(len(valid)-rank)*valid[k])); adj[k]=running
     results['primary_validation_holm_p']=dict(zip(['MOM','BAB'],adj))
-    payload={'experiment_id':'MEXC-INSTITUTIONAL-LS-2026-12-08','cohort_n':len(symbols),'data_counts':data_counts,'calendar_start':str(CAL[0]),'calendar_end':str(CAL[-1]),'development_signal_count':len(dev),'validation_signal_count':len(val),'cost_assumptions':{'taker_fee_bps_per_side':FEE_BPS,'slippage_bps_per_side':SLIPS},'input_artifact_sha256':artifact_hash,'exact_symbol_set_sha256':EXPECTED_SYMBOL_SHA256,'raw_per_symbol_hash_validation':'PASS_ALL_512_FILES','source_manifest_expected_panel_sha256':{'candles':'82e7b3f7599b90bcf178a72d66e098a03105c21ea1ffabfa5baff8adab0f9f24','funding':'f9c5319a769870b6f6efe150bf21a9d96f84733acd9c6ec682720b52bc6c62ed'},'source_manifest_panel_rebuild_status':'RAW_MEMBER_HASHES_VERIFIED; COMPACT_PANEL_BYTE_HASHES_NOT_RECOMPUTED; EXPECTED_PANEL_HASHES_RECORDED','historical_universe_acceptance':'NOT_ESTABLISHED','source_acceptance':'NOT_ESTABLISHED','results':results,'decisions':{'MOM':'INCONCLUSIVE','BAB':'INCONCLUSIVE','comparison':'INCONCLUSIVE'},'limitations':['current-catalogue survivor cohort','historical delisting/listing acceptance not established','funding publication availability unavailable; funding used only after settlement','daily open notional proxy for funding','daily bars cannot model depth/spread/fills/liquidation','validation is exploratory and low power','final 147 bars were never accessed by the strategy outcome engine']}
+    keys=['n','cumulative_net_additive','annualized_mean_net','annualized_volatility','sharpe_weekly','max_drawdown_additive','weekly_win_rate','hac_lag2_p_two_sided','hac_mean_ci95_weekly','circular_block_bootstrap_ci95_weekly_mean','cumulative_gross_plus_funding_additive','total_turnover_including_terminal_close','total_fees','total_slippage','mean_gross_exposure','mean_net_exposure','mean_cohort_proxy_beta','mean_beta_long','mean_beta_short','mean_theoretical_uncapped_gross']
+    compact={}
+    for s in ['MOM','BAB','MOM_LONG','MOM_SHORT','COHORT_EQ_REBALANCED','COHORT_HODL']:
+        for split in ['development','validation_exploratory']:
+            x=results[f'{s}_{split}_slip_5bps']
+            compact[f'{s}_{split}_5bps']={k:x.get(k) for k in keys}
+    for s in ['MOM','BAB']:
+        compact[s+'_validation_cost_sensitivity_pct']={v:round(100*results[f'{s}_validation_exploratory_slip_{v}bps']['cumulative_net_additive'],4) for v in ['0','2.5','5','10']}
+    compact['primary_validation_holm_p']=results['primary_validation_holm_p']
+    payload={'experiment_id':'MEXC-INSTITUTIONAL-LS-2026-12-08','cohort_n':len(symbols),'data_counts':data_counts,'calendar_start':str(CAL[0]),'calendar_end':str(CAL[-1]),'development_signal_count':len(dev),'validation_signal_count':len(val),'cost_assumptions':{'taker_fee_bps_per_side':FEE_BPS,'slippage_bps_per_side':SLIPS},'input_artifact_sha256':artifact_hash,'coverage_manifest_sha256':EXPECTED_COVERAGE_SHA256,'exact_symbol_set_sha256':EXPECTED_SYMBOL_SHA256,'source_manifest_expected_panel_sha256':{'candles':'82e7b3f7599b90bcf178a72d66e098a03105c21ea1ffabfa5baff8adab0f9f24','funding':'f9c5319a769870b6f6efe150bf21a9d96f84733acd9c6ec682720b52bc6c62ed'},'source_manifest_panel_rebuild_status':'RAW_MEMBER_HASHES_VERIFIED; COMPACT_PANEL_BYTE_HASHES_NOT_RECOMPUTED; EXPECTED_PANEL_HASHES_RECORDED','historical_universe_acceptance':'NOT_ESTABLISHED','source_acceptance':'NOT_ESTABLISHED','results':compact,'decisions':{'MOM':'INCONCLUSIVE','BAB':'INCONCLUSIVE','comparison':'INCONCLUSIVE'},'limitations':['current-catalogue survivor cohort','historical delisting/listing acceptance not established','funding publication availability unavailable; funding used only after settlement','daily open notional proxy for funding','daily bars cannot model depth/spread/fills/liquidation','validation is exploratory and low power','final 147 bars were never accessed by the strategy outcome engine']}
     os.makedirs(OUT,exist_ok=True)
     with open(OUT+'/RESULTS.json','w') as f: json.dump(payload,f,indent=2,allow_nan=False)
-    pd.DataFrame(weekly).to_csv(OUT+'/VALIDATION.csv',index=False)
+    val_rows=[x for x in weekly if x['split']=='validation_exploratory' and x['strategy'] in ('MOM','BAB')]
+    val_df=pd.DataFrame(val_rows)
+    val_df=val_df[['strategy','signal_date','entry_date','exit_date','gross_price_pnl','funding_pnl','fees','slippage','turnover','terminal_close_turnover','net_pnl']]
+    val_df.to_csv(OUT+'/VALIDATION.csv',index=False,float_format='%.6f')
     return payload
 
 if __name__=='__main__':
