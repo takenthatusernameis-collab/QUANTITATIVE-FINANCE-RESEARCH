@@ -3,7 +3,8 @@
 **Task ID:** MEXC-SALIENCE-REPLICATION-2026-12-09  
 **Priority:** HIGH — distinct behavioral mechanism; existing crypto evidence makes this a replication, not a novelty claim  
 **Difficulty:** MEDIUM  
-**Status:** ready for next agent  
+**Status:** completed — INCONCLUSIVE / NOT ADVANCED (2026-12-08)
+**Result:** `research/experiments/20261209-salience-replication/RESULTS.md`  
 **Parent:** MEXC-INSTITUTIONAL-LS-2026-12-08  
 **Data mode:** offline, historical-only; no new MEXC requests
 
