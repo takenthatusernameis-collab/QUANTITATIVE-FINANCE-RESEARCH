@@ -45,3 +45,7 @@ Funding reconciliation was independently recomputed from the pinned ZIP. All 1,1
 - Do not create the reusable data-completion skill until the 15 leading-gap cases are classified against the current per-symbol Trend Quality history status / MEXC trading-session evidence, and the corrected funding aggregate is verified on a newly generated artifact.
 
 The app's scheduled automation was not changed. Only repository documentation and reproducible audit code were updated.
+
+## Reproducibility check
+
+GitHub Actions run [48046516232](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/48046516232) completed successfully on the all-category readiness implementation. It passed 35 existing acquisition tests and 5 new readiness tests, downloaded the exact pinned ZIP, verified SHA-256 901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6, regenerated the all-category report, and asserted 1,184 catalogue rows, 1,088 35-bar-ready rows, 1,184/1,184 recomputed funding reconciliations and six quarantined OHLC rows. The independent prior-artifact integrity job also passed. This verifies reproducibility of the pinned evidence, not historical-universe acceptance or completion of the 15 leading-gap review.
