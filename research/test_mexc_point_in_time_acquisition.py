@@ -21,6 +21,8 @@ from mexc_point_in_time_acquisition import (
     opening_time_info,
     parse_utc,
     request_json_with_provenance,
+    retry_after_seconds,
+    retry_backoff_seconds,
     reuse_prior_source,
     load_resume_state,
     run_historical,
@@ -491,15 +493,111 @@ class MEXCPointInTimeAcquisitionTests(unittest.TestCase):
                 FakeClient(), instrument, 86400, 172800, output, provenance
             )
             self.assertEqual(coverage["candle_source_status"], "FAILED")
-            self.assertIn("inconsistent candle high", coverage["candle_error"])
+            self.assertIn("all returned daily candle rows were quarantined", coverage["candle_error"])
+            self.assertEqual(coverage["candle_validation_status"], "ALL_ROWS_QUARANTINED")
+            self.assertEqual(coverage["candle_quarantined_rows"], 1)
+            self.assertEqual(coverage["candle_coverage_status"], "ALL_ROWS_QUARANTINED")
             self.assertEqual(coverage["funding_source_status"], "COMPLETED")
             self.assertEqual(coverage["instrument_execution_status"], "PARTIAL_SOURCE_FAILURE")
             self.assertFalse(coverage["candle_file"])
             self.assertTrue((output / coverage["funding_file"]).is_file())
+            quarantine_path = output / coverage["candle_quarantine_file"]
+            self.assertTrue(quarantine_path.is_file())
+            quarantined = [json.loads(line) for line in quarantine_path.read_text().splitlines()]
+            self.assertEqual(len(quarantined), 1)
+            self.assertEqual(quarantined[0]["reason"], "HIGH_BELOW_OPEN_CLOSE_OR_LOW")
+            self.assertEqual(coverage["candle_quarantine_file_sha256"],
+                             __import__("hashlib").sha256(quarantine_path.read_bytes()).hexdigest())
             captured = list((output / "raw" / "validation_failures").glob("*.bin"))
             self.assertEqual(len(captured), 1)
             events = [json.loads(line) for line in provenance.getvalue().splitlines()]
-            self.assertTrue(any(event.get("event") == "validation_failure" for event in events))
+            quarantine_events = [
+                event for event in events
+                if event.get("event") == "validation_failure"
+                and event.get("validation_severity") == "ROW_LEVEL_QUARANTINE"
+            ]
+            self.assertEqual(len(quarantine_events), 1)
+            self.assertEqual(quarantine_events[0]["quarantined_row_count"], 1)
+            self.assertEqual(len(quarantine_events[0]["raw_response_sha256"]), 64)
+
+    def test_row_level_ohlcv_quarantine_preserves_valid_candles_and_funding(self):
+        class FakeClient:
+            def __init__(self):
+                self.request_log = []
+
+            def get_json(self, path, params=None):
+                if path.startswith("/api/v1/contract/kline/"):
+                    payload = {
+                        "success": True, "code": 0,
+                        "data": {
+                            "time": [86400, 172800, 259200],
+                            "open": [10, 11, 12],
+                            "high": [12, 10, 14],
+                            "low": [9, 10, 11],
+                            "close": [11, 12, 13],
+                            "vol": [5, 6, 7],
+                            "amount": [55, 66, 91],
+                        },
+                    }
+                elif path == "/api/v1/contract/funding_rate/history":
+                    payload = {
+                        "success": True, "code": 0,
+                        "data": {"pageSize": 1000, "totalCount": 0, "totalPage": 0,
+                                 "currentPage": 1, "resultList": []},
+                    }
+                else:
+                    raise AssertionError(path)
+                raw = json.dumps(payload, sort_keys=True).encode()
+                meta = {
+                    "event": "request_attempt", "outcome": "SUCCESS",
+                    "url": "https://api.mexc.com" + path, "http_status": 200,
+                    "response_sha256": __import__("hashlib").sha256(raw).hexdigest(),
+                    "response_bytes": len(raw), "attempt": 1,
+                }
+                self.request_log.append(meta)
+                return payload, raw, meta
+
+        instrument = {
+            "symbol": "A_USDT", "future_type": 1, "state": 0, "state_label": "ENABLED",
+            "opening_time_ms": None, "opening_time_utc": None,
+        }
+        with tempfile.TemporaryDirectory() as temp_dir:
+            output = pathlib.Path(temp_dir)
+            provenance = io.StringIO()
+            coverage = acquisition_for_symbol(
+                FakeClient(), instrument, 86400, 345600, output, provenance
+            )
+            with gzip.open(output / coverage["candle_file"], "rt", encoding="utf-8") as stream:
+                candle_rows = list(csv.DictReader(stream))
+            quarantine_path = output / coverage["candle_quarantine_file"]
+            quarantine = [json.loads(line) for line in quarantine_path.read_text().splitlines()]
+            events = [json.loads(line) for line in provenance.getvalue().splitlines()]
+
+        self.assertEqual(coverage["candle_source_status"], "COMPLETED")
+        self.assertEqual(coverage["candle_validation_status"], "PARTIAL_ROW_QUARANTINE")
+        self.assertEqual(coverage["candle_rows"], 2)
+        self.assertEqual(coverage["candle_quarantined_rows"], 1)
+        self.assertEqual([int(row["time"]) for row in candle_rows], [86400, 259200])
+        self.assertEqual(quarantine[0]["time"], 172800)
+        self.assertEqual(quarantine[0]["raw_ohlcv"]["high"], 10)
+        self.assertEqual(coverage["funding_source_status"], "COMPLETED")
+        self.assertEqual(coverage["instrument_execution_status"], "COMPLETED")
+        self.assertTrue(any(
+            event.get("event") == "validation_failure"
+            and event.get("validation_severity") == "ROW_LEVEL_QUARANTINE"
+            for event in events
+        ))
+
+    def test_retry_after_accepts_seconds_and_http_dates_with_bounded_backoff(self):
+        now = dt.datetime(2026, 12, 8, 12, 0, tzinfo=dt.timezone.utc)
+        self.assertEqual(retry_after_seconds("90", now=now), 90.0)
+        self.assertEqual(
+            retry_after_seconds("Tue, 08 Dec 2026 12:02:00 GMT", now=now),
+            120.0,
+        )
+        self.assertEqual(retry_backoff_seconds(429, 1, "10"), 60.0)
+        self.assertEqual(retry_backoff_seconds(500, 2), 6.0)
+        self.assertEqual(retry_backoff_seconds(429, 8), 300.0)
 
     def test_funding_failure_preserves_candles_and_does_not_block_next_symbol(self):
         class FakeClient:
