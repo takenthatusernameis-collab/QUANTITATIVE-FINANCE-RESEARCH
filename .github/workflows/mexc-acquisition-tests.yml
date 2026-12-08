@@ -6,6 +6,8 @@ on:
     paths:
       - "research/mexc_point_in_time_acquisition.py"
       - "research/test_mexc_point_in_time_acquisition.py"
+      - "research/mexc_data_completion.py"
+      - "research/test_mexc_data_completion.py"
       - ".github/workflows/mexc-acquisition-tests.yml"
       - ".github/workflows/mexc-historical-data-recovery.yml"
       - "data/mexc/recovery_wakeups/47891620454.json"
@@ -45,6 +47,12 @@ jobs:
 
       - name: Run deterministic acquisition tests
         run: python3 -m unittest discover -s research -p 'test_mexc_point_in_time_acquisition.py' -v
+
+      - name: Compile all-category MEXC readiness audit
+        run: python3 -m py_compile research/mexc_data_completion.py research/test_mexc_data_completion.py
+
+      - name: Run all-category MEXC readiness tests
+        run: PYTHONPATH=research python3 -m unittest discover -s research -p 'test_mexc_data_completion.py' -v
 
   prior-artifact-integrity:
     needs: deterministic-tests
