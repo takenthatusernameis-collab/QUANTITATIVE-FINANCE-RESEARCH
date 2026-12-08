@@ -1,0 +1,93 @@
+{
+  "base_url": "https://api.mexc.com",
+  "candle_quarantine_reason_counts": {
+    "HIGH_BELOW_OPEN_CLOSE_OR_LOW": 4,
+    "LOW_ABOVE_OPEN_CLOSE_OR_HIGH": 2
+  },
+  "candle_rows_quarantined_total": 6,
+  "candle_rows_total": 620033,
+  "candle_symbols_with_row_quarantine": 2,
+  "catalogue_snapshot_id": "20261208T184438Z",
+  "catalogue_snapshot_source_commit_sha": "39845f89138f63e844fe29a6de420606a4a2a9e3",
+  "catalogue_summary": {
+    "catalogue_pagination": "NOT_DOCUMENTED; SINGLE_LIST_RESPONSE",
+    "catalogue_records": 1180,
+    "daily_contract_records": 0,
+    "future_type_counts": {
+      "PERPETUAL": 1180
+    },
+    "future_type_unknown_records": 0,
+    "independent_catalogue_exhaustiveness": "NOT_ESTABLISHED_BY_ENDPOINT_RESPONSE_ALONE",
+    "opening_time_missing_records": 297,
+    "opening_time_present_records": 883,
+    "perpetual_records": 1180,
+    "state_counts": {
+      "ENABLED": 1180
+    },
+    "unique_symbols": 1180
+  },
+  "coverage_file": {
+    "bytes": 829210,
+    "path": "coverage.csv",
+    "sha256": "83002bda103a3c796006f5b8e149fb7ac8baadb30e11efee5e3ba23fb45a8193"
+  },
+  "coverage_summary": {
+    "candle_rows": 620033,
+    "candle_rows_quarantined": 6,
+    "candle_sources_complete": 1180,
+    "candle_symbols_with_internal_gaps": 24,
+    "candle_symbols_with_leading_gaps_after_known_opening": 55,
+    "candle_symbols_with_row_quarantine": 2,
+    "candle_symbols_with_source_failure": 0,
+    "candle_symbols_without_rows": 2,
+    "completed": 1180,
+    "failed_or_partial": 0,
+    "funding_rows": 1812557,
+    "funding_sources_complete": 1180,
+    "funding_symbols_with_source_failure": 0,
+    "perpetuals_total": 1180
+  },
+  "execution_status": "COMPLETED",
+  "failure_symbols": [],
+  "funding_artifact_files_verified": 1180,
+  "funding_history_all_pages_reconciled": true,
+  "funding_reconciliation_failure_reasons": {},
+  "funding_reconciliation_failure_symbols": [],
+  "funding_rows_total": 1812557,
+  "funding_symbols_with_all_pages_reconciled": 1180,
+  "historical_delisting_history": "NOT_ESTABLISHED_BY_CURRENT_REST_CATALOGUE",
+  "historical_universe_acceptance": "NOT_ESTABLISHED",
+  "limitations": [
+    "The REST contract catalogue is a current observation and is not a historical delisting archive.",
+    "Daily catalogue snapshots begin when the ledger workflow is first run; pre-ledger eligibility is left-censored.",
+    "Opening time is retained only when returned in the REST record and does not establish a delisting timestamp.",
+    "Funding settleTime is an event timestamp; the endpoint does not expose publication/availability time.",
+    "Internal candle gaps, gaps after a known opening time, and trailing unobserved days are reported separately; trailing days cannot be labelled delisted without dated primary-source status evidence.",
+    "The current contract catalogue may not enumerate every previously delisted contract; older symbols require dated MEXC primary-source evidence.",
+    "The raw time-series files are distributed as a bounded-retention GitHub Actions artifact; only compact manifests and coverage reports are committed.",
+    "A completed source retrieval can still contain explicitly reported missing candle dates; this is not proof of complete historical market coverage.",
+    "OHLCV rows that violate row-local invariants are preserved in a reason-coded quarantine with raw-response hashes; no price is repaired or interpolated.",
+    "Expected market-session gaps are not inferred without authoritative instrument/session metadata; unclassified gaps remain unresolved."
+  ],
+  "opening_time_known_count": 883,
+  "perpetual_catalogue_count": 1180,
+  "perpetuals_completed": 1180,
+  "perpetuals_failed": 0,
+  "perpetuals_with_candle_source_complete": 1180,
+  "perpetuals_with_funding_source_complete": 1180,
+  "requested_end_exclusive_utc": "2026-12-09T00:00:00Z",
+  "requested_start_utc": "2021-01-01T00:00:00Z",
+  "requests_logged": 3962,
+  "retrieved_at_utc": "2026-12-08T20:23:38Z",
+  "run_id": "48133793141",
+  "schema_version": 2,
+  "script_sha256": "71f944cad5d5cc8745a9b55c26c9917844b8196f74d02de1331d613f7a72f72b",
+  "source_acceptance": "NOT_ESTABLISHED",
+  "source_commit_sha": "39845f89138f63e844fe29a6de420606a4a2a9e3",
+  "source_requests_file": {
+    "bytes": 3298567,
+    "path": "source_requests.jsonl",
+    "sha256": "54461c29f87f5898e496bfdfd87935209b0882383a5a7fc7b846a965b4f3da62"
+  },
+  "task": "MEXC historical perpetual candles and funding acquisition"
+}
