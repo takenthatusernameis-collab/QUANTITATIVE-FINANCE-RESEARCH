@@ -58,6 +58,7 @@ def main():
     with zipfile.ZipFile(a.artifact_zip) as z:
         cat=json.loads(z.read("raw/contract_detail.json"))["data"]; cov=list(csv.DictReader(z.read("coverage.csv").decode().splitlines())); manifest=json.loads(z.read("manifest.json"))
         targets={"ANTHROPIC_USDT":"raw/validation_failures/ANTHROPIC_USDT.daily_kline.1776211200.bin","SNDKSTOCK_USDT":"raw/validation_failures/SNDKSTOCK_USDT.daily_kline.1774051200.bin"}
+        archive_members=set(z.namelist())
         a.output_dir.mkdir(parents=True,exist_ok=True); salvage={}; quarantine=[]
         for symbol,member in targets.items():
             payload=json.loads(z.read(member)); valid,bad=salvage_valid_kline_rows(payload,symbol,start_epoch=1767225600,end_epoch=1796688000); quarantine+=bad
@@ -72,8 +73,20 @@ def main():
             d=salvage[r["symbol"]]; r["candle_source_status"]="RAW_RESPONSE_ROW_QUARANTINE"; r["candle_rows"]=d["valid_rows"]; r["candle_last_utc"]="2026-12-07T00:00:00Z" if d["last_bar_epoch_seconds"]==1796601600 else ""; r["readiness_tier"]="READY_FOR_35_BAR_WARMUP" if d["valid_rows"]>=35 and r["candle_last_utc"] else "WARMUP_INSUFFICIENT"
     with (a.output_dir/"all_category_readiness.csv").open("w",newline="") as f:
         w=csv.DictWriter(f,fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
-    funding=sum(x.get("funding_count_reconciliation")=="PASS" and bool(x.get("funding_file")) and x.get("funding_source_status") in {"COMPLETED","REUSED_VALIDATED"} for x in cov)
-    report={"artifact_sha256":hashlib.sha256(a.artifact_zip.read_bytes()).hexdigest(),"run_id":manifest.get("run_id"),"catalogue_count":len(cat),"quote_counts":dict(sorted(Counter(str(x.get("quoteCoin")) for x in cat).items())),"category_counts":dict(sorted(Counter(r["category"] for r in rows).items())),"readiness_counts":dict(sorted(Counter(r["readiness_tier"] for r in rows).items())),"internal_gap_instruments":sum(r["internal_calendar_gap_count"]>0 for r in rows),"funding_rows_passing_per_symbol_reconciliation":funding,"manifest_funding_all_pages_reconciled":manifest.get("funding_history_all_pages_reconciled"),"funding_aggregate_manifest_disagreement":funding==len(cov) and manifest.get("funding_history_all_pages_reconciled") is not True,"salvage":salvage,"quarantined_invalid_bars":len(quarantine),"category_and_quote_filters_applied":False,"source_acceptance":manifest.get("source_acceptance"),"historical_universe_acceptance":manifest.get("historical_universe_acceptance")}
+    funding_ok=[]; funding_missing_files=[]; funding_count_mismatches=[]; funding_duplicates=[]
+    for r in cov:
+        f=str(r.get("funding_file") or "")
+        try: count_ok=int(r.get("funding_rows") or 0)==int(r.get("funding_total_count_reported") or 0)
+        except (TypeError,ValueError): count_ok=False
+        file_ok=bool(f) and f in archive_members
+        dup=int(r.get("funding_duplicate_rows") or 0)
+        ok=(r.get("funding_source_status") in {"COMPLETED","REUSED_VALIDATED"} and r.get("funding_count_reconciliation")=="PASS" and file_ok and count_ok and dup==0)
+        if ok: funding_ok.append(r["symbol"])
+        if not file_ok: funding_missing_files.append(r["symbol"])
+        if not count_ok: funding_count_mismatches.append(r["symbol"])
+        if dup: funding_duplicates.append(r["symbol"])
+    funding_audit={"coverage_rows":len(cov),"per_symbol_fully_reconciled":len(funding_ok),"missing_funding_files":funding_missing_files,"reported_count_mismatches":funding_count_mismatches,"duplicate_rows_symbols":funding_duplicates,"recomputed_all_pages_reconciled":bool(cov) and len(funding_ok)==len(cov),"original_manifest_flag":manifest.get("funding_history_all_pages_reconciled")}
+    report={"artifact_sha256":hashlib.sha256(a.artifact_zip.read_bytes()).hexdigest(),"run_id":manifest.get("run_id"),"catalogue_count":len(cat),"quote_counts":dict(sorted(Counter(str(x.get("quoteCoin")) for x in cat).items())),"category_counts":dict(sorted(Counter(r["category"] for r in rows).items())),"readiness_counts":dict(sorted(Counter(r["readiness_tier"] for r in rows).items())),"internal_gap_instruments":sum(r["internal_calendar_gap_count"]>0 for r in rows),"funding_reconciliation_audit":funding_audit,"funding_aggregate_manifest_disagreement":funding_audit["recomputed_all_pages_reconciled"] and manifest.get("funding_history_all_pages_reconciled") is not True,"salvage":salvage,"quarantined_invalid_bars":len(quarantine),"category_and_quote_filters_applied":False,"source_acceptance":manifest.get("source_acceptance"),"historical_universe_acceptance":manifest.get("historical_universe_acceptance")}
     (a.output_dir/"all_category_readiness.json").write_text(json.dumps(report,indent=2,sort_keys=True)+"\n"); print(json.dumps(report,indent=2,sort_keys=True))
 
 if __name__=="__main__": main()
