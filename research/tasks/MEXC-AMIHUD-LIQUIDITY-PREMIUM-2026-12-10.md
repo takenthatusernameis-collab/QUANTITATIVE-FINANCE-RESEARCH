@@ -3,7 +3,8 @@
 **Task ID:** MEXC-AMIHUD-LIQUIDITY-PREMIUM-2026-12-10  
 **Priority:** HIGH — distinct limits-to-arbitrage/liquidity-compensation mechanism  
 **Difficulty:** MEDIUM  
-**Status:** ready for next agent  
+**Status:** completed — INCONCLUSIVE / NOT ADVANCED (2026-12-08)
+**Result:** `research/experiments/20261210-amihud-liquidity-premium/RESULTS.md`  
 **Parent:** MEXC-SALIENCE-REPLICATION-2026-12-09  
 **Data mode:** offline, historical-only; no new MEXC requests
 
@@ -62,3 +63,8 @@ The signal is a liquidity proxy, not a direct spread/depth measure. Do not call 
 Return `ADVANCE`, `REJECT` or `INCONCLUSIVE`. Advance only if the validation result is economically positive after costs, consistent with the fully funded development subset, not dominated by one leg or benchmark exposure, and uncertainty is sufficiently bounded.
 
 Commit the source-gate audit, concise preregistration, auditable implementation, deterministic tests, machine-readable results and per-week validation output. Independently regenerate outputs byte-for-byte. Keep source acceptance and historical-universe acceptance separate from performance. No new workflow, MEXC request, paper trading, live trading, capital deployment, future-data capture or external schedule/prompt change is authorized.
+
+
+## Completion note
+
+The source gate passed with an explicit documentation limitation after full 256-contract dimensional reconciliation. The frozen replication completed, but the development-to-validation leg reversal, weak validation precision and failure to beat the 1x rebalanced cohort benchmark do not justify advancement. See the committed results, weekly validation file and outlier audit. No parameter tuning, subgroup search, new MEXC requests or live activity occurred.
