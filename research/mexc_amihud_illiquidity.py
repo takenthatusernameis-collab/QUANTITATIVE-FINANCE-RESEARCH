@@ -312,7 +312,8 @@ def main():
         for kind in ["LS", "LONG", "SHORT", "EQ"]:
             for slip in [0, 2.5, 5, 10]:
                 rec = run_portfolio(kind, idx, symbols, opens, illiq, events, slip, include_funding=include_funding)
-                results[f"{kind}_{split}_{slip:g}bps"] = metrics(rec)
+                if slip == 5 or (kind == "LS" and split in ("development_fully_funded", "validation_exploratory")):
+                    results[f"{kind}_{split}_{slip:g}bps"] = metrics(rec)
                 if slip == 5 and kind == "LS":
                     weekly.extend([{"portfolio": kind, "split": split, **r} for r in rec])
         hodl[f"{split}_5bps"] = run_hodl(opens, idx, 5)
