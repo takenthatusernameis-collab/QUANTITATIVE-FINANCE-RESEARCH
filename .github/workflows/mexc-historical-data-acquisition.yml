@@ -15,7 +15,7 @@ jobs:
     if: >-
       ${{ github.ref == 'refs/heads/main' &&
           github.event_name == 'issue_comment' &&
-          github.event.issue.number == 0 &&
+          github.event.issue.number == 59 &&
           github.event.issue.state == 'open' &&
           github.event.issue.pull_request == null &&
           github.event.issue.title == 'MEXC historical data acquisition dispatch — 2021-01-01 to 2026-12-09' &&
@@ -48,7 +48,7 @@ jobs:
       - name: Consume the fixed window marker and close the exact control issue before requests
         id: consume
         env:
-          CONTROL_ISSUE_NUMBER: '0'
+          CONTROL_ISSUE_NUMBER: '59'
           CONTROL_ISSUE_TITLE: 'MEXC historical data acquisition dispatch — 2021-01-01 to 2026-12-09'
           CONTROL_COMMAND: '/mexc-historical-data-acquisition-2021-01-01-2026-12-09'
           GITHUB_SHA: ${{ github.sha }}
