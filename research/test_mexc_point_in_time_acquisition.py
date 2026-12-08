@@ -777,6 +777,83 @@ class MEXCPointInTimeAcquisitionTests(unittest.TestCase):
             self.assertFalse((output / "candles" / "A_USDT.csv.gz").exists())
 
 
+    def test_resume_preserves_and_revalidates_quarantine_evidence(self):
+        import hashlib
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = pathlib.Path(temp_dir)
+            prior = base / "prior"
+            output = base / "output"
+            prior.mkdir()
+            output.mkdir()
+            candle_path = prior / "candles" / "A_USDT.csv.gz"
+            write_gzip_csv(candle_path, KLINE_COLUMNS, [{
+                "time": 86400, "open": 10, "high": 12, "low": 9,
+                "close": 11, "vol": 2, "amount": 20,
+            }])
+            quarantine_path = prior / "quarantine" / "A_USDT.daily_kline.jsonl"
+            quarantine_path.parent.mkdir(parents=True)
+            quarantine_record = {
+                "symbol": "A_USDT", "time": 172800, "time_utc": "1970-01-03T00:00:00Z",
+                "row_index": 1, "reason": "HIGH_BELOW_OPEN_CLOSE_OR_LOW",
+                "raw_ohlcv": {"open": 11, "high": 10, "low": 9, "close": 12, "vol": 5},
+            }
+            quarantine_path.write_text(json.dumps(quarantine_record, sort_keys=True) + "\n")
+            capture_path = prior / "raw" / "validation_failures" / "A_USDT.daily_kline.86400.bin"
+            capture_path.parent.mkdir(parents=True)
+            capture_bytes = b'{"success":true,"code":0,"data":{"raw":"captured"}}'
+            capture_path.write_bytes(capture_bytes)
+            capture = {
+                "capture_path": "raw/validation_failures/A_USDT.daily_kline.86400.bin",
+                "raw_response_sha256": hashlib.sha256(capture_bytes).hexdigest(),
+                "capture_sha256": hashlib.sha256(capture_bytes).hexdigest(),
+                "raw_response_bytes": len(capture_bytes), "capture_truncated": False,
+                "quarantined_row_count": 1,
+                "quarantined_reason_counts": {"HIGH_BELOW_OPEN_CLOSE_OR_LOW": 1},
+            }
+            coverage = {
+                "symbol": "A_USDT",
+                "candle_source_status": "COMPLETED",
+                "candle_file": "candles/A_USDT.csv.gz",
+                "candle_file_sha256": hashlib.sha256(candle_path.read_bytes()).hexdigest(),
+                "effective_start_utc": "1970-01-02T00:00:00Z",
+                "candle_rows": 1,
+                "candle_first_utc": "1970-01-02T00:00:00Z",
+                "candle_last_utc": "1970-01-02T00:00:00Z",
+                "candle_validation_status": "PARTIAL_ROW_QUARANTINE",
+                "candle_quarantined_rows": 1,
+                "candle_quarantine_file": "quarantine/A_USDT.daily_kline.jsonl",
+                "candle_quarantine_file_sha256": hashlib.sha256(quarantine_path.read_bytes()).hexdigest(),
+                "candle_quarantine_reason_counts": json.dumps({"HIGH_BELOW_OPEN_CLOSE_OR_LOW": 1}),
+                "candle_raw_validation_captures": json.dumps([capture]),
+            }
+            instrument = {"symbol": "A_USDT"}
+            reused, disposition = reuse_prior_source(
+                prior, output, coverage, instrument, "candle", 86400, 259200
+            )
+
+            self.assertEqual(disposition, "REUSED_VALIDATED")
+            self.assertIsNotNone(reused)
+            self.assertEqual(reused["candle_quarantined_rows"], 1)
+            self.assertEqual(reused["candle_validation_status"], "PARTIAL_ROW_QUARANTINE")
+            copied_quarantine = output / reused["candle_quarantine_file"]
+            copied_capture = output / capture["capture_path"]
+            self.assertTrue(copied_quarantine.is_file())
+            self.assertTrue(copied_capture.is_file())
+            self.assertEqual(hashlib.sha256(copied_quarantine.read_bytes()).hexdigest(),
+                             reused["candle_quarantine_file_sha256"])
+            self.assertEqual(hashlib.sha256(copied_capture.read_bytes()).hexdigest(),
+                             capture["capture_sha256"])
+
+            output_corrupt = base / "output-corrupt"
+            output_corrupt.mkdir()
+            quarantine_path.write_text("{}\n", encoding="utf-8")
+            rejected, reason = reuse_prior_source(
+                prior, output_corrupt, coverage, instrument, "candle", 86400, 259200
+            )
+            self.assertIsNone(rejected)
+            self.assertIn("quarantine file", reason.lower())
+
     def test_resume_reuses_verified_sources_without_new_market_requests(self):
         import hashlib
         from argparse import Namespace
