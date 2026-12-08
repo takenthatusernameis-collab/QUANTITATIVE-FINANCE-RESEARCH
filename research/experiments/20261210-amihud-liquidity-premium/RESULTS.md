@@ -4,6 +4,8 @@
 **Decision:** **INCONCLUSIVE — NOT ADVANCED**  
 **Data mode:** offline replay of pinned MEXC recovery artifact; no new MEXC requests.
 
+Machine-readable outputs: [RESULTS.json](RESULTS.json), [WEEKLY_RESULTS.csv](WEEKLY_RESULTS.csv), [AMOUNT_CLOSE_RATIO_OUTLIERS.csv](AMOUNT_CLOSE_RATIO_OUTLIERS.csv). Frozen inputs and dimensional checks: [PREREGISTRATION.json](PREREGISTRATION.json) and [SOURCE_GATE.md](SOURCE_GATE.md).
+
 ## Executive finding
 
 The fixed 30-day Amihud-style factor did not show a stable liquidity premium. At 5 bp slippage per side, the 19-week exploratory validation produced **+1.48% additive initial-NAV net return**, weekly Sharpe **0.159**, HAC two-sided p **0.920**, and a 95% block-bootstrap weekly-mean interval of **[-1.17%, +1.35%]**. The 1x equal-weight weekly-rebalanced cohort benchmark returned **+3.65%** over the same validation intervals.
