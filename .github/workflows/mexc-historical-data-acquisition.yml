@@ -1,18 +1,6 @@
 name: MEXC historical perpetual data acquisition
 
 on:
-  workflow_dispatch:
-    inputs:
-      start_utc:
-        description: Inclusive UTC midnight for daily candle acquisition
-        required: true
-        default: '2021-01-01T00:00:00Z'
-        type: string
-      end_utc:
-        description: Exclusive UTC midnight; leave blank to stop before the current UTC day
-        required: false
-        default: ''
-        type: string
   issue_comment:
     types: [created]
 
@@ -26,19 +14,18 @@ jobs:
   historical-acquisition:
     if: >-
       ${{ github.ref == 'refs/heads/main' &&
-          (github.event_name == 'workflow_dispatch' ||
-           (github.event_name == 'issue_comment' &&
-            github.event.issue.number == 39 &&
-            github.event.issue.state == 'open' &&
-            github.event.issue.pull_request == null &&
-            github.event.issue.title == 'MEXC historical data acquisition dispatch' &&
-            github.event.comment.author_association == 'OWNER' &&
-            github.event.comment.user.login == 'takenthatusernameis-collab' &&
-            github.event.comment.body == '/mexc-historical-data-acquisition')) }}
+          github.event.issue.number == 0 &&
+          github.event.issue.state == 'open' &&
+          github.event.issue.pull_request == null &&
+          github.event.issue.title == 'MEXC historical data acquisition dispatch — 2026-12-09 window' &&
+          github.event.comment.author_association == 'OWNER' &&
+          github.event.comment.user.login == 'takenthatusernameis-collab' &&
+          github.event.comment.body == '/mexc-historical-data-acquisition' }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
     permissions:
       contents: write
+      issues: write
     steps:
       - name: Check out the exact triggering commit
         uses: actions/checkout@v7
@@ -46,23 +33,120 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: true
 
-      - name: Run deterministic acquisition tests
+      - name: Run deterministic acquisition and dispatch-guard tests
         run: |
           set -euo pipefail
+          python3 -m unittest discover -s research -p 'test_mexc_dispatch_guard.py' -v
           python3 -m unittest discover -s research -p 'test_mexc_point_in_time_acquisition.py' -v
+
+      - name: Consume authorization exactly once before any MEXC request
+        id: consume
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          COMMENT_AUTHOR: ${{ github.event.comment.user.login }}
+          AUTHOR_ASSOCIATION: ${{ github.event.comment.author_association }}
+          ISSUE_STATE: ${{ github.event.issue.state }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, pathlib, subprocess, sys
+          from research.mexc_dispatch_guard import DispatchRejected, consume_once, validate_trigger
+
+          issue_number = int(os.environ["ISSUE_NUMBER"])
+          issue_title = os.environ["ISSUE_TITLE"]
+          start = "2021-01-01T00:00:00Z"
+          end = "2026-12-09T00:00:00Z"
+          triggering_sha = os.environ["GITHUB_SHA"]
+          run_id = os.environ["GITHUB_RUN_ID"]
+          marker_path = pathlib.Path(
+              "data/mexc/acquisition_dispatches/20210101T000000Z__20261209T000000Z.json"
+          )
+          event = {
+              "ref": "refs/heads/main", "event_name": "issue_comment",
+              "issue": {
+                  "number": issue_number, "state": os.environ["ISSUE_STATE"],
+                  "pull_request": None, "title": issue_title,
+              },
+              "comment": {
+                  "author_association": os.environ["AUTHOR_ASSOCIATION"],
+                  "user": {"login": os.environ["COMMENT_AUTHOR"]},
+                  "body": os.environ["COMMENT_BODY"],
+              },
+          }
+          validate_trigger(
+              event, issue_number=0,
+              issue_title="MEXC historical data acquisition dispatch — 2026-12-09 window",
+              owner_login="takenthatusernameis-collab",
+              command="/mexc-historical-data-acquisition",
+          )
+
+          def git(*args):
+              return subprocess.check_output(["git", *args], text=True).strip()
+
+          git("fetch", "origin", "main")
+          def latest_main():
+              git("fetch", "origin", "main")
+              return git("rev-parse", "origin/main")
+
+          if marker_path.exists():
+              raise DispatchRejected("fixed-window consumed marker already exists")
+          marker = {
+              "schema_version": 1, "issue_number": issue_number,
+              "issue_title": issue_title, "comment_id": int(os.environ["COMMENT_ID"]),
+              "command": "/mexc-historical-data-acquisition",
+              "run_id": run_id, "triggering_sha": triggering_sha,
+              "start_utc": start, "end_utc_exclusive": end,
+          }
+
+          def commit_marker(path):
+              git("add", str(path))
+              git("commit", "-m", f"ops: consume MEXC acquisition authorization {run_id}")
+              commit_sha = git("rev-parse", "HEAD")
+              parent_sha = git("rev-parse", "HEAD^")
+              git("push", "origin", "HEAD:main")
+              return commit_sha, parent_sha
+
+          def close_issue():
+              subprocess.check_call([
+                  "gh", "api", "-X", "PATCH",
+                  f"repos/{os.environ['GITHUB_REPOSITORY']}/issues/{issue_number}",
+                  "-f", "state=closed",
+              ])
+
+          def issue_is_closed():
+              state = subprocess.check_output([
+                  "gh", "api",
+                  f"repos/{os.environ['GITHUB_REPOSITORY']}/issues/{issue_number}",
+                  "--jq", ".state",
+              ], text=True).strip()
+              return state == "closed"
+
+          commit_sha = consume_once(
+              marker_path=marker_path, marker=marker,
+              triggering_sha=triggering_sha, latest_main=latest_main,
+              commit_marker=commit_marker, close_issue=close_issue,
+              issue_is_closed=issue_is_closed,
+          )
+          print(f"marker_path={marker_path}")
+          print(f"marker_commit={commit_sha}")
+          PY
 
       - name: Acquire paginated candles and all funding history
         env:
           GITHUB_SHA: ${{ github.sha }}
           GITHUB_RUN_ID: ${{ github.run_id }}
-          START_UTC: ${{ github.event_name == 'issue_comment' && '2021-01-01T00:00:00Z' || inputs.start_utc }}
-          END_UTC: ${{ github.event_name == 'issue_comment' && '2026-12-08T00:00:00Z' || inputs.end_utc }}
+          START_UTC: '2021-01-01T00:00:00Z'
+          END_UTC: '2026-12-09T00:00:00Z'
         run: |
           set -euo pipefail
-          ARGS=(historical --start-utc "$START_UTC" --output-dir artifacts/mexc-historical-acquisition)
-          if [[ -n "$END_UTC" ]]; then
-            ARGS+=(--end-utc "$END_UTC")
-          fi
+          ARGS=(historical --start-utc "$START_UTC" --end-utc "$END_UTC" --output-dir artifacts/mexc-historical-acquisition)
           python3 research/mexc_point_in_time_acquisition.py "${ARGS[@]}"
 
       - name: Upload compressed series, provenance and coverage
@@ -74,26 +158,49 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Persist the compact manifest, coverage and request provenance on main
+      - name: Persist compact evidence and verify the consumed marker
         if: always()
         env:
           RUN_ID: ${{ github.run_id }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          MARKER_PATH: data/mexc/acquisition_dispatches/20210101T000000Z__20261209T000000Z.json
+          START_UTC: '2021-01-01T00:00:00Z'
+          END_UTC: '2026-12-09T00:00:00Z'
         run: |
           set -euo pipefail
           ROOT="artifacts/mexc-historical-acquisition"
-          test -s "$ROOT/manifest.json"
+          if [[ ! -s "$ROOT/manifest.json" ]]; then
+            echo "No acquisition manifest was produced; artifact upload was attempted."
+            exit 0
+          fi
+          git fetch origin main
+          git merge --ff-only origin/main
+          python3 - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          from research.mexc_dispatch_guard import verify_consumed_marker
+          marker_path = os.environ["MARKER_PATH"]
+          raw = subprocess.check_output(["git", "show", f"origin/main:{marker_path}"], text=True)
+          marker = json.loads(raw)
+          verify_consumed_marker(
+              marker, run_id=os.environ["RUN_ID"],
+              issue_number=int(os.environ["ISSUE_NUMBER"]),
+              start_utc=os.environ["START_UTC"], end_utc=os.environ["END_UTC"],
+          )
+          print("Expected consumed marker verified; persistence is idempotent.")
+          PY
           DEST="data/mexc/acquisition_manifests/$RUN_ID"
           mkdir -p "$DEST"
           cp "$ROOT/manifest.json" "$DEST/manifest.json"
-          for NAME in coverage.csv coverage.json source_requests.jsonl; do
-            if [[ -s "$ROOT/$NAME" ]]; then
-              cp "$ROOT/$NAME" "$DEST/$NAME"
-            fi
+          for NAME in coverage.csv coverage.json source_requests.jsonl catalogue_snapshot.jsonl.gz catalogue_snapshot_manifest.json; do
+            if [[ -s "$ROOT/$NAME" ]]; then cp "$ROOT/$NAME" "$DEST/$NAME"; fi
           done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$DEST"
-          git commit -m "data: persist MEXC acquisition manifest $RUN_ID"
-          git fetch origin main
-          git rebase origin/main
-          git push origin HEAD:main
+          if git diff --cached --quiet; then
+            echo "Evidence already persisted; no-op."
+          else
+            git commit -m "data: persist MEXC acquisition manifest $RUN_ID"
+            git push origin HEAD:main
+          fi
