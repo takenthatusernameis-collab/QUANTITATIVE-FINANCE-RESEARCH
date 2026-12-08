@@ -1,6 +1,6 @@
 # Successor task — repair at-most-once dispatch and perform fresh MEXC acquisition
 
-**Status:** READY — cycle 2 successor to the all-category completion task  
+**Status:** IN PROGRESS — Cycle A verified; Cycle B acquisition run 48133793141 active  
 **Difficulty:** MEDIUM  
 **Timebox:** one substantive cycle or 2 calendar days, whichever expires first  
 **Starting point:** reconcile the exact current `main` HEAD and all issue/marker state. The preceding cycle's report is [here](../reports/sessions/2026-12-08/2026-12-08T131800Z_mexc-leading-gap-classification.md).
@@ -93,3 +93,6 @@ If any safety invariant cannot be proved, do not create the control issue and do
 ## Successor handoff
 
 The next agent must continue with [MEXC-ACQUISITION-RUN-AUDIT-2026-12-08](MEXC-ACQUISITION-RUN-AUDIT-2026-12-08.md). That task monitors the already-dispatched run `48133793141` and audits its single artifact; it explicitly forbids any rerun, repost, or new MEXC request. The README now points to that successor task. Do not start the separate Daily MAX strategy task until the acquisition audit task has concluded.
+
+
+Session report: [safe MEXC acquisition dispatch and audit handoff](../../reports/sessions/2026-12-08/2026-12-08T184600Z_session-safe-mexc-acquisition-dispatch-and-audit-handoff.md).
