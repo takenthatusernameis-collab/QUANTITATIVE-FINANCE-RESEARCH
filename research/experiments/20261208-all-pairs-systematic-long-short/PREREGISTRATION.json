@@ -1,0 +1,126 @@
+{
+  "candidate_families": {
+    "cointegration_residual_mean_reversion": {
+      "development_screen": "symmetric Engle-Granger residual ADF test on log closes in both first-stage regression orientations, constant in first-stage OLS, fixed five ADF lags, no autolag; pair p=max(p_xy,p_yx), requiring both directions to reject",
+      "entry": "z>=+2: short y / long x; z<=-2: long y / short x",
+      "exit": "abs(z)<=0.5 or maximum 20 days; any invalid/non-stationary rolling window forces exit at next open",
+      "residual": "canonical log(y)=alpha+beta*log(x); residual z-score from the trailing 120-point fit",
+      "rolling_model": "120 completed daily closes ending at signal close; re-estimate at each fixed five-day boundary; require both Engle-Granger directions p<0.05 and positive hedge beta or fail closed",
+      "single_leg_comparators": "the y and x legs each traded separately using the corresponding pair direction at 1.0x gross notional; include explicit zero-return no-trade comparator",
+      "sizing": "opposite signed legs, beta-weighted and gross-normalized to 1.0; not assumed dollar-, beta- or market-neutral"
+    },
+    "relative_strength": {
+      "development_statistic": "one-sided Newey-West HAC test of mean non-overlapping five-day net pair P&L; Bartlett kernel, bandwidth one five-day block; t reference with n-1 degrees of freedom",
+      "execution": "next daily open after signal close; five daily open-to-open intervals; rebalance every five days",
+      "momentum": "log(close[t]/close[t-50]); no current/future close",
+      "pair_direction": "at each five-day rebalance, long the member with higher trailing 50-completed-daily-close log momentum and short the weaker member",
+      "single_leg_comparators": "1.0x long the selected stronger leg and 1.0x short the selected weaker leg, each separately; include explicit zero-return no-trade comparator",
+      "sizing": "equal absolute 0.5 initial-capital notional per leg; 1.0 total gross exposure; fixed quantities during each block"
+    }
+  },
+  "chronological_split": {
+    "development": {
+      "days": 438,
+      "end_utc": "2026-02-17T00:00:00Z",
+      "indices_inclusive": [
+        0,
+        437
+      ],
+      "start_utc": "2024-12-07T00:00:00Z"
+    },
+    "final_holdout": {
+      "days": 147,
+      "end_utc": "2026-12-07T00:00:00Z",
+      "indices_inclusive": [
+        584,
+        730
+      ],
+      "start_utc": "2026-07-14T00:00:00Z"
+    },
+    "holdout_policy": "PERMANENTLY DISABLED: the nominal final 20% was exposed by a prior look-ahead exploratory pass. No candidate may be evaluated there regardless of validation results. A separate confirmatory experiment requires genuinely new future observations.",
+    "purge_and_execution": "Signals are calculated at completed daily close and executed at the next daily open. Non-overlapping five-day holding blocks stay within their assigned period. The last in-period block is terminally flattened at its in-period exit open. No positions or P&L cross period boundaries.",
+    "rule": "floor(60%) and floor(80%) of the 731-day common daily calendar; no random shuffling",
+    "validation": {
+      "days": 146,
+      "end_utc": "2026-07-13T00:00:00Z",
+      "indices_inclusive": [
+        438,
+        583
+      ],
+      "start_utc": "2026-02-18T00:00:00Z"
+    }
+  },
+  "costs_and_accounting": {
+    "application": "fee plus slippage per side times the absolute change in signed notional; include entry, rebalance/rotation, reversal and terminal flatten",
+    "data_limitation": "all validation period intervals fall inside the committed common funding coverage; cost and funding are still proxies, not execution evidence",
+    "funding": "realized settlement cash flow only after settlement event timestamp, using daily-open notional proxy; no funding predictor and no imputation; publication/availability time not supplied by endpoint",
+    "pnl_accounting": "additive fixed initial capital; report block return statistics, not compounded account equity",
+    "slippage_bps_per_side_scenarios": [
+      0.0,
+      2.5,
+      5.0,
+      10.0
+    ],
+    "taker_fee_bps_per_side": 8.0
+  },
+  "frozen_at_utc": "2026-12-08T02:00:00Z",
+  "holdout_integrity": {
+    "current_implementation": "All research functions receive price/funding arrays physically truncated at the validation boundary (584 price bars, 583 intervals); the compromised final segment is not loaded into research routines.",
+    "nominal_final_holdout_status": "COMPROMISED_DO_NOT_USE_FOR_SELECTION_OR_CONFIRMATORY_EVALUATION",
+    "policy": "Never read, select, tune, evaluate, or report confirmatory outcomes from the nominal final segment. The implementation and workflow leave FINAL_HOLDOUT.csv header-only. Any future confirmation requires genuinely new future observations and a separate experiment.",
+    "prior_checkpoint": "research/reports/2026-12-08-pair-research-continuation-checkpoint.md",
+    "reason": "A prior exploratory pass computed and displayed nominal final-segment outputs with a same-open look-ahead timing defect. Correcting execution timing does not restore untouched status."
+  },
+  "multiple_testing": {
+    "dependence_rationale": "pairs share instruments, and the two families use the same return panel; use BY to control FDR under arbitrary dependence",
+    "development_hypotheses": 65280,
+    "development_primary_adjustment": "one global Benjamini-Yekutieli adjustment across all 32,640 relative-strength and all 32,640 symmetric cointegration hypotheses; q<=0.05",
+    "secondary_sensitivity": "global Benjamini-Hochberg counts reported, never used for promotion",
+    "validation_statistic": "one-sided Newey-West HAC mean test on non-overlapping five-day blocks, Bartlett bandwidth one, t reference with n-1 degrees of freedom",
+    "validation_tests": "for every development-selected candidate, test pair net mean>0 and paired block P&L improvement versus each of two single-leg comparators; apply one global BY adjustment across all three tests for all candidates from both families; q<=0.05"
+  },
+  "non_negotiable_boundaries": [
+    "MEXC-only exchange-native data; no new network requests or other venue substitution",
+    "historical backtesting only; no forward paper/mock trading, live trading, capital deployment, future data capture or account APIs",
+    "no external ChatGPT/app schedule changes",
+    "do not claim a complete historical MEXC universe or pristine untouched market history",
+    "pairing is a soft preference; standalone strategies remain preferable when pairing fails"
+  ],
+  "product": "USDT-margined perpetual contracts",
+  "relative_strength_single_leg_turnover": "For a single-leg comparator, if the selected asset changes, charge both the closing turnover of the old asset and opening turnover of the new asset; do not net notional changes across different instruments.",
+  "status": "DEVELOPMENT_VALIDATION_ONLY_FINAL_HOLDOUT_COMPROMISED",
+  "task_id": "MEXC-ALL-PAIRS-SYSTEMATIC-LONG-SHORT-OOS-2026-12-08",
+  "universe": {
+    "calendar_days": 731,
+    "candle_panel_sha256": "82e7b3f7599b90bcf178a72d66e098a03105c21ea1ffabfa5baff8adab0f9f24",
+    "end_utc": "2026-12-07T00:00:00Z",
+    "funding_panel_sha256": "f9c5319a769870b6f6efe150bf21a9d96f84733acd9c6ec682720b52bc6c62ed",
+    "membership_limitation": "fixed current-catalogue survivor cohort, not a historically complete MEXC universe; source and historical-universe acceptance NOT_ESTABLISHED",
+    "pair_enumeration": "all unordered symbol pairs in lexicographically sorted frozen cohort; 256*255/2 = 32,640 pairs per rule family; no top-N, familiar-asset or performance-based filters",
+    "recovery_artifact_id": 16097339015,
+    "recovery_artifact_sha256": "901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6",
+    "source_manifest_sha256": "f481853abf61364959b835c7ea42c8d69760b1f1b5d137e2ee532b7088ce7c5f",
+    "start_utc": "2024-12-07T00:00:00Z",
+    "symbols": 256
+  },
+  "validation_promotion_gates": {
+    "cointegration_stability": {
+      "maximum_90th_percentile_absolute_net_dollar_exposure_fraction_of_gross": 0.5,
+      "maximum_hedge_ratio_coefficient_of_variation": 0.5,
+      "maximum_median_absolute_net_dollar_exposure_fraction_of_gross": 0.25,
+      "minimum_entry_count": 3,
+      "minimum_rolling_stationary_window_fraction": 0.6
+    },
+    "common": [
+      "global validation BY q<=0.05 for pair-positive, pair-minus-y-leg and pair-minus-x-leg tests",
+      "pair net return strictly positive at every slippage scenario",
+      "pair net return exceeds each single-leg comparator at every slippage scenario",
+      "report turnover, drawdown, tail outcomes, realized funding cash flows and costs"
+    ],
+    "failure_rule": "any failed gate rejects the candidate; no pair substitution, parameter adjustment, threshold relaxation or holdout inspection to rescue it",
+    "relative_strength_exposure": {
+      "maximum_90th_percentile_absolute_net_exposure_fraction_of_gross": 0.25
+    }
+  },
+  "venue": "MEXC"
+}
