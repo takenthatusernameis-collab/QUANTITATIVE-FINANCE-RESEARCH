@@ -1,0 +1,37 @@
+# Next-agent task — finish all-category MEXC data-completion validation
+
+Status READY. Difficulty MEDIUM. Timebox 3 substantive cycles / 4 calendar days.
+
+## Objective
+Finish the MEXC data-completion gap after adopting an all-category research universe. Only after every remaining data-quality issue is resolved or conclusively classified, independently tested and published may the next agent create the reusable MEXC data-completion quantitative skill.
+
+## Frozen policy
+- Include every instrument in the official MEXC catalogue for the product type under study, regardless of category or quote/settlement currency. No crypto-only or USDT-only default.
+- Category metadata is descriptive; retain unknown categories.
+- Current pinned pipeline is perpetual contracts. Do not claim it represents all spot listings; spot acquisition is separate.
+- Keep product mechanics distinct. Do not mix spot/perpetual returns or cash flows without a preregistered economic conversion.
+- 35 completed daily bars is a model-specific warm-up, not universe membership. Short-history assets remain in the catalogue.
+- Do not impose a 24/7 continuity rule on equities, ETFs, commodities or other assets with different sessions.
+
+## Pinned evidence
+- Artifact run 47902763003, artifact 16097339015, ZIP SHA-256 901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6.
+- Catalogue: 1,184 active perpetuals; quote counts USDT 1,112, USDC 41, USD1 21, USD 10.
+- Audit report: reports/sessions/2026-12-08/2026-12-08T125000Z_mexc_all_category_data_readiness.md.
+- Reproducer: research/mexc_data_completion.py; tests: research/test_mexc_data_completion.py.
+- After conservative salvage: 1,088 ready for 35-bar warm-up; 85 warm-up-insufficient; 11 no candle history.
+- 22 internal-gap symbols and 55 leading-gap-after-opening symbols remain explicit diagnostics.
+- The two original OHLC failures are salvaged from exact captured raw responses: 232 valid/5 quarantined bars for ANTHROPIC_USDT; 261 valid/1 quarantined for SNDKSTOCK_USDT.
+- All 1,184 per-symbol funding rows report PASS and file presence, but manifest-level funding_history_all_pages_reconciled is false.
+
+## Required work
+1. Reconcile the manifest-level funding flag against every per-symbol row, file presence, source status, duplicate count, totalCount, totalPage and request log. Fix the aggregation or underlying evidence; do not overwrite the flag blindly.
+2. Investigate the 15 instruments with LEADING_GAP_AFTER_KNOWN_OPENING and fewer than 35 bars, plus 11 NO_ROWS_RETURNED instruments. Use exact MEXC symbol identity, openingTime, raw provenance and bounded targeted retries via official https://api.mexc.com only. Respect rate limits. Classify each as new listing/warm-up, expected no-trade, API/data defect or unresolved.
+3. Integrate row-level OHLC quarantine into the acquisition pipeline. Preserve raw hashes and exact six-row quarantine. Do not repair/interpolate OHLC. Keep strict failure for malformed envelopes, misaligned arrays, duplicate/out-of-order timestamps or invalid time bounds.
+4. Distinguish expected market-session gaps from missing source observations using product/session metadata where available.
+5. Update the all-category readiness table and manifest; every catalogue symbol exactly once, with category, quote, readiness tier, latest completed bar, valid-bar count, gaps, funding reconciliation and reason-coded disposition.
+6. Run all deterministic tests and the MEXC workflow. Independently inspect the successful artifact; do not claim live API success from offline replay alone.
+7. Only after all prior items pass, create the reusable all-category MEXC data-completion skill in repository documentation and link it from README and agent/workflow instructions.
+8. Prepare the next hypothesis task using all categories by default; preserve all frozen past experiment cohorts and conclusions.
+
+## Boundaries
+No arbitrary category/quote exclusions; no alternate venue substitution; no synthetic bars; no unrelated holdout access; no live or paper trading; no capital or credentials; no recurring workflow or app-schedule changes. The ChatGPT app's scheduled automation must remain unchanged. Stop if MEXC access is restricted; never bypass it.
