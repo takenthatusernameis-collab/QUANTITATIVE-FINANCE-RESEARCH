@@ -14,7 +14,10 @@
     "implied_vwap_inside_ohlc": 187136,
     "invalid_amount_or_volume_rows": 0,
     "outlier_close_relative_rows_over_20pct": 213,
-    "outlier_handling": "retained; all implied VWAPs remain inside each bar's low/high"
+    "outlier_handling": "retained; all implied VWAPs remain inside each bar's low/high",
+    "catalogue_manifest_sha256": "343faa6e4f5cc1f534f2bcf686ed3f4bbed4e380fa0c0c4a12aaa4b7ef26fae0",
+    "raw_contract_detail_sha256": "53ad457038f46ef703fd1dbcb0f327ac342645cd59233d839ae688c29b257f51",
+    "catalogue_snapshot_sha256": "8b6aee4664dcf624119e179942233de3975dad40b55e62af5b0784a22c17ac50"
   },
   "hypothesis": {
     "statement": "Across the exact pinned 256-contract MEXC USDT perpetual current-catalogue survivor cohort, higher trailing 30-day Amihud-style illiquidity predicts higher subsequent seven-day open-to-open returns.",
@@ -28,7 +31,12 @@
     "calendar_end_utc": "2026-12-07T00:00:00Z",
     "symbols": 256,
     "daily_bars_per_symbol": 731,
-    "price_fields": ["open", "high", "low", "close"],
+    "price_fields": [
+      "open",
+      "high",
+      "low",
+      "close"
+    ],
     "turnover_field": "amount",
     "contract_scaling": "raw catalogue contractSize",
     "cohort_membership": "fixed, performance-independent data-quality cohort from the pinned recovery artifact"
@@ -44,8 +52,8 @@
     "ranking": "all 256 symbols; ascending symbol order breaks exact ties",
     "long": "highest 64 ILLIQ values, equal dollar weights",
     "short": "lowest 64 ILLIQ values, equal dollar weights",
-    "gross_exposure": 2.0,
-    "net_exposure": 0.0
+    "gross_exposure": 2,
+    "net_exposure": 0
   },
   "timing": {
     "signal": "completed close t",
@@ -67,7 +75,12 @@
     "first_23_development_intervals": "funding-incomplete; report price-and-cost-only, never assume zero funding",
     "fully_funded_development_intervals": 35,
     "fees_bps_per_traded_notional_side": 8,
-    "slippage_bps_per_side": [0, 2.5, 5, 10],
+    "slippage_bps_per_side": [
+      0,
+      2.5,
+      5,
+      10
+    ],
     "charge_entry_rebalance_and_terminal_close": true,
     "costs_are_assumptions_not_observed_fills": true
   },
