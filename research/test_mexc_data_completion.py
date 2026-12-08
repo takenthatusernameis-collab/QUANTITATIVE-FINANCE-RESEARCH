@@ -1,5 +1,5 @@
 import unittest
-from mexc_data_completion import build_readiness_rows, salvage_valid_kline_rows
+from mexc_data_completion import build_readiness_rows, funding_reconciliation_audit, salvage_valid_kline_rows
 
 class Tests(unittest.TestCase):
     def test_all_categories_and_quotes_retained(self):
@@ -13,6 +13,19 @@ class Tests(unittest.TestCase):
         cov=[{"symbol":"NEW_USDT","candle_source_status":"COMPLETED","candle_rows":"12","candle_last_utc":"2026-12-07T00:00:00Z"}]
         rows=build_readiness_rows(cat,cov,latest_bar_utc="2026-12-07T00:00:00Z")
         self.assertEqual(len(rows),1); self.assertEqual(rows[0]["readiness_tier"],"WARMUP_INSUFFICIENT")
+    def test_funding_aggregate_recomputed_from_per_symbol_evidence(self):
+        rows=[{"symbol":"A","funding_file":"funding/A.csv.gz","funding_source_status":"COMPLETED","funding_count_reconciliation":"PASS","funding_rows":"4","funding_total_count_reported":"4","funding_duplicate_rows":"0"}]
+        audit=funding_reconciliation_audit(rows,{"funding/A.csv.gz"},False)
+        self.assertTrue(audit["recomputed_all_pages_reconciled"])
+        self.assertTrue(audit["aggregate_disagreement"])
+        self.assertEqual(audit["per_symbol_fully_reconciled"],1)
+
+    def test_funding_missing_file_fails_recomputed_aggregate(self):
+        rows=[{"symbol":"A","funding_file":"funding/A.csv.gz","funding_source_status":"COMPLETED","funding_count_reconciliation":"PASS","funding_rows":"4","funding_total_count_reported":"4","funding_duplicate_rows":"0"}]
+        audit=funding_reconciliation_audit(rows,set(),True)
+        self.assertFalse(audit["recomputed_all_pages_reconciled"])
+        self.assertEqual(audit["missing_funding_files"],["A"])
+
     def test_bad_ohlc_row_quarantined_without_repair(self):
         p={"success":True,"code":0,"data":{"time":[86400,172800],"open":[10,10],"high":[11,9],"low":[9,8],"close":[10.5,10],"vol":[1,1],"amount":[2,2]}}
         valid,bad=salvage_valid_kline_rows(p,"TEST_USDT",start_epoch=86400,end_epoch=259200)
