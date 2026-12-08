@@ -57,6 +57,7 @@ Finish the MEXC data-completion gap after adopting an all-category research univ
 - The 15 leading-gap instruments among warm-up-insufficient perpetuals remain unresolved as expected session/no-trade vs incomplete source history. Do not classify by asset label alone. Without authoritative per-contract session metadata or source evidence, retain a reason-coded unresolved disposition.
 - The current `mexc-point-in-time-universe` workflow is a read-only current-catalogue snapshot. It does not create historical candles/funding; successful runs do not close historical-source acceptance.
 - A newly generated historical acquisition artifact is required to prove that the production collector and the on-disk funding audit operate correctly against live public responses. It was not dispatched in this hardening pass.
+- Trend Quality's ongoing market-data store uses incremental per-instrument candle watermarks. The factory collector remains a bounded one-time historical/recovery acquisition and does not yet implement that ongoing incremental refresh model. Do not silently activate or schedule one; before claiming full parity for a continuously updated factory dataset, design and test per-instrument watermarks/checkpoints as a separately reviewed and authorized capability.
 - Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED.
 
 ## Boundaries
