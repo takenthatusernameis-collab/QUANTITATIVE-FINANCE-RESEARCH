@@ -1,6 +1,6 @@
 # Next-agent task — finish MEXC all-category data-completion acceptance
 
-**Status:** READY — successor to the blocked 2026-12-08 completion cycle  
+**Status:** PARTIAL — cycle 1 completed; cycle 2 handed to successor task  
 **Difficulty:** MEDIUM  
 **Timebox:** 2 substantive cycles or 3 calendar days, whichever expires first  
 **Starting point:** reconcile the exact current `main` HEAD; do not assume the previous agent's branch or issue state.
@@ -102,3 +102,16 @@ A fresh successful run still does not establish historical delisting completenes
 - Stop on MEXC 401/403/451 or legal/access restrictions. No proxy, VPN, IP rotation, alternate host/identity or credentials.
 - No paper/forward strategy loop, live orders, capital deployment, schedule changes or external automation changes.
 - At expiry, close/park only the unresolved data-completion candidate with exact evidence and a single safest re-entry condition. Do not weaken acceptance gates.
+
+
+## Current run — cycle 1 completed (2026-12-08)
+
+The 15-symbol audit and Trend Quality manifest cross-check are recorded in [the session report](../reports/sessions/2026-12-08/2026-12-08T131800Z_mexc-leading-gap-classification.md).
+
+All 15 remain `UNRESOLVED`. The parent coverage rows confirm their opening times, first/last candle dates, valid-bar counts and positive leading gaps. The Trend Quality `market-data` branch manifest at commit `b10069ee1e29e033a31753e030762b2d360f4cc4` records all 15 as `INSUFFICIENT_HISTORY`, with a latest checked daily bar of 2026-12-07 and no current missing-from-feed count or bootstrap error. That current watermark does not establish continuity or historical no-trade sessions. The separate `CARTSTOCK_USDT` and `RRCSTOCK_USDT` exceptions remain `NO_TRADES_IN_WINDOW`.
+
+No authoritative per-day MEXC trading-session calendar or dated zero-trade evidence covering the 15 leading intervals was found in the accessible records. Therefore no case is classified as expected session/no-trade or incomplete source history. Confidence in UNRESOLVED is high; substantive cause remains unknown.
+
+The current run did not attempt cycle 2. Issue #39 is closed/consumed; issue #56 is closed unused and permanently prohibited. The workflow still lacks the required at-most-once marker/close-before-request gate. No fresh MEXC request was made. Source and historical-universe acceptance remain `NOT_ESTABLISHED`; skill remains PROVISIONAL.
+
+**Successor:** [MEXC-HISTORICAL-ACQUISITION-AT-MOST-ONCE-REPAIR-2026-12-08.md](MEXC-HISTORICAL-ACQUISITION-AT-MOST-ONCE-REPAIR-2026-12-08.md) owns the remaining safety repair and, only if safe, the separately authorized fresh acquisition.
