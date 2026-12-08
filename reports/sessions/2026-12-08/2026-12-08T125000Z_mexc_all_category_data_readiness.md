@@ -44,7 +44,22 @@ Funding reconciliation was independently recomputed from the pinned ZIP. All 1,1
 - Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED; the current catalogue is not a delisting archive.
 - Do not create the reusable data-completion skill until the 15 leading-gap cases are classified against the current per-symbol Trend Quality history status / MEXC trading-session evidence, and the corrected funding aggregate is verified on a newly generated artifact.
 
-The app's scheduled automation was not changed. Only repository documentation and reproducible audit code were updated.
+The app's scheduled automation was not changed. The pinned historical recovery artifact remains immutable. Production acquisition code, deterministic tests, provisional operational skill, README and next-agent handoff were updated; no new historical candle/funding backfill, paper simulation or trading run was started.
+
+## Production parity hardening — 2026-12-08
+
+The historical acquisition path was compared directly with Trend Quality's MEXC public client and raised to its operational baseline:
+
+- Request-start pacing is now 1.5 seconds and protected by a client-level lock, matching Trend Quality.
+- Retry budget is four retries after the initial attempt (five total). Exponential retry delay begins at 60 seconds for HTTP 429 and 3 seconds for other transient failures. Retry-After seconds and HTTP-date values are supported; a longer server-provided delay is not shortened. HTTP 401/403/451 remain fail-closed.
+- The existing exactly-once request-provenance behavior is retained and regression-tested for failed-then-successful retries.
+- Production daily-candle acquisition now quarantines isolated row-local OHLCV validation failures while preserving valid rows from the same structurally valid response. Raw-response and capture hashes, quarantine file hashes, row indices, timestamps and reason codes are retained. No price repair/interpolation is performed. Malformed envelopes, misaligned arrays, duplicate/out-of-order timestamps and invalid time bounds remain fatal.
+- Resume validates the quarantine ledger and raw captures (path, symbol, time window, reason counts, row counts and SHA-256) before copying/reusing them.
+- The final manifest funding summary now re-opens each persisted funding file and verifies file SHA-256, path, schema, symbol identity, settlement timestamp ordering and UTC text, finite rates, stored row count vs totalCount, and totalPage vs page size. This reconciliation remains independent of candle outcomes.
+
+Latest deterministic validation is GitHub Actions run [48051382999](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/48051382999): 39 acquisition tests, 5 all-category readiness tests, exact pinned-artifact reproduction, and prior-artifact integrity all passed. The companion current-catalogue snapshot run [48051383050](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/48051383050) also passed. That workflow only captures and appends the current contract catalogue; it is not a historical backfill and does not prove the live candle/funding pipeline over all contracts.
+
+**Still open:** the 15 leading-gap instruments among warm-up-insufficient assets have not been authoritatively classified as expected session/no-trade versus incomplete source history. The 1,184-contract pinned recovery artifact has not been replaced or modified; a newly generated historical acquisition artifact has not been requested or inspected during this hardening pass. Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED. The repository's MEXC data-workflows skill exists but is marked PROVISIONAL until these gates close.
 
 ## Reproducibility check
 
