@@ -1,0 +1,215 @@
+name: MEXC all-pairs systematic long-short research
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "research/pair-bundle/READY"
+      - ".github/workflows/mexc-pair-research.yml"
+      - "data/mexc/strategy_inputs/20261207-data-eligible-crypto-usdt-perps/**"
+  pull_request:
+    paths:
+      - "research/pair-bundle/READY"
+      - ".github/workflows/mexc-pair-research.yml"
+      - "data/mexc/strategy_inputs/20261207-data-eligible-crypto-usdt-perps/**"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: mexc-pair-research-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the exact tested commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Extract the immutable prepared task bundle
+        run: |
+          set -euo pipefail
+          cat research/pair-bundle/part-*.b64 | tr -d '\n' | base64 -d > research/pair-research-inputs.tar.gz
+          tar -tzf research/pair-research-inputs.tar.gz
+          tar -xzf research/pair-research-inputs.tar.gz -C .
+          test -s research/mexc_pair_research.py
+          echo "c6da6bed1a4ee4dce110866370a228cdcbafc4085245e1cf787a06a018e825f6  research/mexc_pair_research.py" | sha256sum --check -
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned scientific dependencies
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check --no-input \
+            numpy==2.3.5 scipy==1.17.0 statsmodels==0.14.6
+
+      - name: Compile the pair research and run deterministic tests
+        run: |
+          set -euo pipefail
+          python -m py_compile research/mexc_pair_research.py research/test_mexc_pair_research.py
+          PYTHONPATH=research python -m unittest discover \
+            -s research -p 'test_mexc_pair_research.py' -v
+
+      - name: Verify the preregistered cohort, splits and source hashes
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          root = Path("data/mexc/strategy_inputs/20261207-data-eligible-crypto-usdt-perps")
+          prereg = json.loads(Path("research/experiments/20261208-all-pairs-systematic-long-short/PREREGISTRATION.json").read_text())
+          manifest = root / "source_manifest.json"
+          m = json.loads(manifest.read_text())
+          sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+          assert sha(manifest) == prereg["universe"]["source_manifest_sha256"]
+          assert sha(root / "candles_panel.csv.gz") == prereg["universe"]["candle_panel_sha256"]
+          assert sha(root / "funding_panel.csv.gz") == prereg["universe"]["funding_panel_sha256"]
+          assert m["source_artifact"]["artifact_id"] == prereg["universe"]["recovery_artifact_id"]
+          assert m["source_artifact"]["sha256"] == prereg["universe"]["recovery_artifact_sha256"]
+          assert m["selection_summary"]["eligible"] == prereg["universe"]["symbols"] == 256
+          assert prereg["chronological_split"]["development"]["days"] == 438
+          assert prereg["chronological_split"]["validation"]["days"] == 146
+          assert prereg["chronological_split"]["final_holdout"]["days"] == 147
+          print("Pinned source inputs and 60/20/20 chronological split verified.")
+          PY
+
+  historical-study:
+    needs: tests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the exact hypothesis commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Extract the immutable prepared task bundle
+        run: |
+          set -euo pipefail
+          cat research/pair-bundle/part-*.b64 | tr -d '\n' | base64 -d > research/pair-research-inputs.tar.gz
+          tar -tzf research/pair-research-inputs.tar.gz
+          tar -xzf research/pair-research-inputs.tar.gz -C .
+          test -s research/mexc_pair_research.py
+          echo "c6da6bed1a4ee4dce110866370a228cdcbafc4085245e1cf787a06a018e825f6  research/mexc_pair_research.py" | sha256sum --check -
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned scientific dependencies
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check --no-input \
+            numpy==2.3.5 scipy==1.17.0 statsmodels==0.14.6
+
+      - name: Run the frozen offline all-pairs study
+        run: |
+          set -euo pipefail
+          python research/mexc_pair_research.py
+
+      - name: Validate full-universe accounting and holdout policy
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import csv, json
+          from pathlib import Path
+          folder = Path("research/experiments/20261208-all-pairs-systematic-long-short")
+          r = json.loads((folder / "RESULTS.json").read_text(encoding="utf-8"))
+          assert r["data"]["symbols"] == 256
+          assert r["data"]["all_unordered_pairs"] == 32640
+          assert r["data"]["source_manifest_sha256_matches_expected"] is True
+          assert r["data"]["source_acceptance"] == "NOT_ESTABLISHED"
+          assert r["data"]["historical_universe_acceptance"] == "NOT_ESTABLISHED"
+          assert r["design"]["multiple_testing"]["development_tests_total_across_both_families"] == 65280
+          assert r["design"]["no_new_market_data_requests"] is True
+          assert r["design"]["no_forward_paper_or_live_trading"] is True
+          assert r["validation"]["final_holdout_evaluated"] is False
+          assert r["validation"]["final_holdout_candidates_evaluated"] == 0
+          assert r["validation"]["final_holdout_status"] == "COMPROMISED_DO_NOT_USE_FOR_SELECTION_OR_CONFIRMATORY_EVALUATION"
+          assert r["design"]["final_holdout_compromised"] is True
+          assert r["design"]["no_final_holdout_opened_by_this_implementation"] is True
+          assert r["design"]["no_final_holdout_evaluation_in_this_experiment"] is True
+          assert r["design"]["research_arrays_truncated_at_validation_end"] is True
+          assert r["design"]["research_price_bars_exposed_to_models"] == 584
+          assert r["design"]["research_funding_intervals_exposed_to_models"] == 583
+          assert len(r["validation"]["final_holdout"]) == 0
+          with (folder / "FINAL_HOLDOUT.csv").open(newline="", encoding="utf-8") as f:
+              assert len(list(csv.DictReader(f))) == 0
+          for name in ("RESULTS.json", "RESULTS.md", "PAIR_LEVEL_SCREEN.csv", "PAIR_VALIDATION.csv", "FINAL_HOLDOUT.csv"):
+              assert (folder / name).is_file() and (folder / name).stat().st_size > 0
+          print("Pair coverage and validation gates verified; compromised nominal holdout remains permanently excluded.")
+          PY
+
+      - name: Independently regenerate and compare every result byte-for-byte
+        run: |
+          set -euo pipefail
+          TEMP_OUT="$(mktemp -d)"
+          python research/mexc_pair_research.py --output-dir "$TEMP_OUT"
+          for name in RESULTS.json RESULTS.md PAIR_LEVEL_SCREEN.csv PAIR_VALIDATION.csv FINAL_HOLDOUT.csv; do
+            cmp "research/experiments/20261208-all-pairs-systematic-long-short/$name" "$TEMP_OUT/$name"
+          done
+
+      - name: Commit only the deterministic historical research outputs
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/mexc_pair_research.py research/test_mexc_pair_research.py \
+            research/experiments/20261208-all-pairs-systematic-long-short/PREREGISTRATION.json \
+            research/tasks/MEXC-PAIR-CANDIDATE-DATA-QUALITY-AUDIT-2026-12-08.md \
+            research/experiments/20261208-all-pairs-systematic-long-short/RESULTS.json \
+            research/experiments/20261208-all-pairs-systematic-long-short/RESULTS.md \
+            research/experiments/20261208-all-pairs-systematic-long-short/PAIR_LEVEL_SCREEN.csv \
+            research/experiments/20261208-all-pairs-systematic-long-short/PAIR_VALIDATION.csv \
+            research/experiments/20261208-all-pairs-systematic-long-short/FINAL_HOLDOUT.csv
+          if git diff --cached --quiet; then
+            echo "Pair-research outputs are already committed byte-for-byte."
+            exit 0
+          fi
+          git commit -m "research: persist full-universe long-short pair results"
+          pushed=0
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              sleep 2
+              continue
+            fi
+            if git push origin HEAD:main; then
+              pushed=1
+              break
+            fi
+            sleep 2
+          done
+          test "$pushed" -eq 1
+          git fetch origin main
+          for path in \
+            research/experiments/20261208-all-pairs-systematic-long-short/RESULTS.json \
+            research/experiments/20261208-all-pairs-systematic-long-short/RESULTS.md \
+            research/experiments/20261208-all-pairs-systematic-long-short/PAIR_LEVEL_SCREEN.csv \
+            research/experiments/20261208-all-pairs-systematic-long-short/PAIR_VALIDATION.csv \
+            research/experiments/20261208-all-pairs-systematic-long-short/FINAL_HOLDOUT.csv; do
+            git cat-file -e "origin/main:$path"
+          done
+          echo "## MEXC all-pairs systematic long/short research" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Enumerated every unordered pair in the 256-symbol cohort." >> "$GITHUB_STEP_SUMMARY"
+          echo "- Global BY FDR across both frozen strategy families; validation only after development selection." >> "$GITHUB_STEP_SUMMARY"
+          echo "- Nominal final holdout is compromised by prior exploratory look-ahead output exposure and is permanently excluded." >> "$GITHUB_STEP_SUMMARY"
+          echo "- Source integrity is verified; model functions receive arrays truncated after validation index 583, and final holdout is not evaluated." >> "$GITHUB_STEP_SUMMARY"
+          echo "- No MEXC requests, paper simulation or live trading." >> "$GITHUB_STEP_SUMMARY"
