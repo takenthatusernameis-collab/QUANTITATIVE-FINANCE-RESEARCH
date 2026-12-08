@@ -5,6 +5,24 @@
 **Timebox:** one substantive cycle or 2 calendar days, whichever expires first  
 **Starting point:** reconcile the exact current `main` HEAD and all issue/marker state. The preceding cycle's report is [here](../reports/sessions/2026-12-08/2026-12-08T131800Z_mexc-leading-gap-classification.md).
 
+
+## Execution checkpoint — 2026-12-08 18:44 UTC
+
+Cycle A is implemented on `main` and passed the full acquisition CI before Cycle B authorization:
+- Workflow/guard source at triggering SHA `39845f89138f63e844fe29a6de420606a4a2a9e3`.
+- CI run [48133642493](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/48133642493): 11 dispatch-guard tests, 41 acquisition tests, 5 all-category readiness tests; YAML and all embedded acquisition shell blocks validated; pinned parent-artifact reproducibility job passed.
+- One earlier guard run failed only on a case-sensitive workflow-step-label assertion; the assertion was corrected and the complete final run passed. No MEXC requests were made by either CI run.
+
+Cycle B was then authorized exactly once:
+- Dedicated issue #59, exact title pinned in the workflow; issue was open and had zero comments before dispatch.
+- Exact owner command posted once at 2026-12-08T18:44:20Z; comment ID `7527324543`.
+- Acquisition run `48133793141`, job `147716719858`, event `issue_comment`, triggering SHA `39845f89138f63e844fe29a6de420606a4a2a9e3`.
+- Durable marker `data/mexc/acquisition_dispatches/2021-01-01_2026-12-09.json` committed as `4bd1ad21b10cf72d68bb2edd23f7686a21a43150`, whose direct parent is the triggering SHA. Marker records run `48133793141`, issue #59, fixed window and exact command.
+- Issue #59 was verified closed/completed at 18:44:35Z. The acquisition step started at 18:44:36Z. This proves marker commit and issue closure preceded the first MEXC acquisition step.
+- At the latest checkpoint, acquisition was still running; artifact upload and persistence had not started. Do not post the command again, rerun the workflow or reuse issue #59.
+
+The 15 leading-gap instruments remain UNRESOLVED. Parent artifact `16097339015` remains immutable. Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED. No paper/forward strategy, live trading, capital deployment, credentials or external schedule changes are authorized.
+
 ## Objective
 
 Complete only the remaining safe-dispatch and fresh-acquisition work. Do not repeat the 15-symbol classification; its evidence and UNRESOLVED dispositions are frozen in the session report. Do not start any strategy backtest from this data-completion task.
