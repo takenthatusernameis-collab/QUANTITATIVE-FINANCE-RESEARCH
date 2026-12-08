@@ -51,6 +51,30 @@ def salvage_valid_kline_rows(payload:dict[str,Any],symbol:str,*,start_epoch:int,
         else: valid.append(rec)
     return valid,rejected
 
+def funding_reconciliation_audit(coverage, archive_members, manifest_flag):
+    """Recompute the aggregate from final per-symbol evidence, not a stale flag."""
+    ok=[]; missing=[]; count_mismatch=[]; duplicates=[]
+    for row in coverage:
+        filename=str(row.get("funding_file") or "")
+        try: count_ok=int(row.get("funding_rows") or 0)==int(row.get("funding_total_count_reported") or 0)
+        except (TypeError,ValueError): count_ok=False
+        file_ok=bool(filename) and filename in archive_members
+        duplicate_count=int(row.get("funding_duplicate_rows") or 0)
+        passed=(row.get("funding_source_status") in {"COMPLETED","REUSED_VALIDATED"}
+                and row.get("funding_count_reconciliation")=="PASS"
+                and file_ok and count_ok and duplicate_count==0)
+        if passed: ok.append(row.get("symbol"))
+        if not file_ok: missing.append(row.get("symbol"))
+        if not count_ok: count_mismatch.append(row.get("symbol"))
+        if duplicate_count: duplicates.append(row.get("symbol"))
+    recomputed=bool(coverage) and len(ok)==len(coverage)
+    return {"coverage_rows":len(coverage),"per_symbol_fully_reconciled":len(ok),
+            "missing_funding_files":missing,"reported_count_mismatches":count_mismatch,
+            "duplicate_rows_symbols":duplicates,"recomputed_all_pages_reconciled":recomputed,
+            "original_manifest_flag":manifest_flag,
+            "aggregate_disagreement":recomputed and manifest_flag is not True}
+
+
 def main():
     import argparse,zipfile,hashlib
     from collections import Counter
@@ -73,20 +97,8 @@ def main():
             d=salvage[r["symbol"]]; r["candle_source_status"]="RAW_RESPONSE_ROW_QUARANTINE"; r["candle_rows"]=d["valid_rows"]; r["candle_last_utc"]="2026-12-07T00:00:00Z" if d["last_bar_epoch_seconds"]==1796601600 else ""; r["readiness_tier"]="READY_FOR_35_BAR_WARMUP" if d["valid_rows"]>=35 and r["candle_last_utc"] else "WARMUP_INSUFFICIENT"
     with (a.output_dir/"all_category_readiness.csv").open("w",newline="") as f:
         w=csv.DictWriter(f,fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
-    funding_ok=[]; funding_missing_files=[]; funding_count_mismatches=[]; funding_duplicates=[]
-    for r in cov:
-        f=str(r.get("funding_file") or "")
-        try: count_ok=int(r.get("funding_rows") or 0)==int(r.get("funding_total_count_reported") or 0)
-        except (TypeError,ValueError): count_ok=False
-        file_ok=bool(f) and f in archive_members
-        dup=int(r.get("funding_duplicate_rows") or 0)
-        ok=(r.get("funding_source_status") in {"COMPLETED","REUSED_VALIDATED"} and r.get("funding_count_reconciliation")=="PASS" and file_ok and count_ok and dup==0)
-        if ok: funding_ok.append(r["symbol"])
-        if not file_ok: funding_missing_files.append(r["symbol"])
-        if not count_ok: funding_count_mismatches.append(r["symbol"])
-        if dup: funding_duplicates.append(r["symbol"])
-    funding_audit={"coverage_rows":len(cov),"per_symbol_fully_reconciled":len(funding_ok),"missing_funding_files":funding_missing_files,"reported_count_mismatches":funding_count_mismatches,"duplicate_rows_symbols":funding_duplicates,"recomputed_all_pages_reconciled":bool(cov) and len(funding_ok)==len(cov),"original_manifest_flag":manifest.get("funding_history_all_pages_reconciled")}
-    report={"artifact_sha256":hashlib.sha256(a.artifact_zip.read_bytes()).hexdigest(),"run_id":manifest.get("run_id"),"catalogue_count":len(cat),"quote_counts":dict(sorted(Counter(str(x.get("quoteCoin")) for x in cat).items())),"category_counts":dict(sorted(Counter(r["category"] for r in rows).items())),"readiness_counts":dict(sorted(Counter(r["readiness_tier"] for r in rows).items())),"internal_gap_instruments":sum(r["internal_calendar_gap_count"]>0 for r in rows),"funding_reconciliation_audit":funding_audit,"funding_aggregate_manifest_disagreement":funding_audit["recomputed_all_pages_reconciled"] and manifest.get("funding_history_all_pages_reconciled") is not True,"salvage":salvage,"quarantined_invalid_bars":len(quarantine),"category_and_quote_filters_applied":False,"source_acceptance":manifest.get("source_acceptance"),"historical_universe_acceptance":manifest.get("historical_universe_acceptance")}
+    funding_audit=funding_reconciliation_audit(cov,archive_members,manifest.get("funding_history_all_pages_reconciled"))
+    report={"artifact_sha256":hashlib.sha256(a.artifact_zip.read_bytes()).hexdigest(),"run_id":manifest.get("run_id"),"catalogue_count":len(cat),"quote_counts":dict(sorted(Counter(str(x.get("quoteCoin")) for x in cat).items())),"category_counts":dict(sorted(Counter(r["category"] for r in rows).items())),"readiness_counts":dict(sorted(Counter(r["readiness_tier"] for r in rows).items())),"internal_gap_instruments":sum(r["internal_calendar_gap_count"]>0 for r in rows),"funding_reconciliation_audit":funding_audit,"funding_aggregate_manifest_disagreement":funding_audit["aggregate_disagreement"],"salvage":salvage,"quarantined_invalid_bars":len(quarantine),"category_and_quote_filters_applied":False,"source_acceptance":manifest.get("source_acceptance"),"historical_universe_acceptance":manifest.get("historical_universe_acceptance")}
     (a.output_dir/"all_category_readiness.json").write_text(json.dumps(report,indent=2,sort_keys=True)+"\n"); print(json.dumps(report,indent=2,sort_keys=True))
 
 if __name__=="__main__": main()
