@@ -1,0 +1,39 @@
+{
+  "task_id": "MEXC-50D-CROSS-SECTIONAL-MOMENTUM-2026-12-09",
+  "decision": "REJECTED_FOR_THIS_FIXED_256_CONTRACT_CURRENT_CATALOGUE_SURVIVOR_COHORT",
+  "validation_status": "EXPLORATORY_NOT_PRISTINE_OOS",
+  "source_acceptance": "NOT_ESTABLISHED",
+  "historical_universe_acceptance": "NOT_ESTABLISHED",
+  "validation_5bp": {
+    "n": 144,
+    "additive_net_return": -0.35704161863853523,
+    "mean_daily_net": -0.002479455684989828,
+    "annualized_arithmetic_mean": -0.9050013250212873,
+    "annualized_volatility": 0.2434420466494265,
+    "daily_sharpe": -3.7175226608431866,
+    "additive_max_drawdown": -0.41136917587188704,
+    "win_rate": 0.4097222222222222,
+    "hac_lag7_t": -2.3362990911851274,
+    "hac_lag7_p": 0.019475658858847465,
+    "circular_block_bootstrap_ci95_daily_mean": [
+      -0.004575829370351072,
+      -0.00037856610743360216
+    ]
+  },
+  "validation_cost_sensitivity": {
+    "0": -0.3177971312577803,
+    "5": -0.35704161863853523,
+    "10": -0.39628610601929015,
+    "2.5": -0.3374193749481578
+  },
+  "fully_funded_development_5bp": -0.23614911475812833,
+  "development_price_cost_only_5bp": -0.5121461894218213,
+  "validation_1x_cohort_5bp": -0.05473480461827665,
+  "validation_hodl_price_only": -0.17421884614021213,
+  "validation_leg_net_5bp": {
+    "long": -0.32622778784323947,
+    "short": -0.03081383079529579
+  },
+  "full_metrics": "RESULTS_FULL.json.gz",
+  "validation_series": "VALIDATION_DAILY.csv.gz"
+}
