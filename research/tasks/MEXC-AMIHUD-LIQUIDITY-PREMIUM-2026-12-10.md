@@ -68,3 +68,5 @@ Commit the source-gate audit, concise preregistration, auditable implementation,
 ## Completion note
 
 The source gate passed with an explicit documentation limitation after full 256-contract dimensional reconciliation. The frozen replication completed, but the development-to-validation leg reversal, weak validation precision and failure to beat the 1x rebalanced cohort benchmark do not justify advancement. See the committed results, weekly validation file and outlier audit. No parameter tuning, subgroup search, new MEXC requests or live activity occurred.
+
+Next bounded candidate prepared for the subsequent agent: [MEXC daily cross-sectional reversal replication](MEXC-DAILY-CROSS-SECTIONAL-REVERSAL-2026-12-09.md). It is a literature-established one-day replication, not a novelty claim, and is restricted to the same pinned offline artifact.
