@@ -53,6 +53,9 @@ jobs:
           COMMENT_AUTHOR: ${{ github.event.comment.user.login }}
           AUTHOR_ASSOCIATION: ${{ github.event.comment.author_association }}
           ISSUE_STATE: ${{ github.event.issue.state }}
+          ISSUE_IS_PR: ${{ github.event.issue.pull_request != null }}
+          GITHUB_REF: ${{ github.ref }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
@@ -69,10 +72,10 @@ jobs:
               "data/mexc/acquisition_dispatches/20210101T000000Z__20261209T000000Z.json"
           )
           event = {
-              "ref": "refs/heads/main", "event_name": "issue_comment",
+              "ref": os.environ["GITHUB_REF"], "event_name": os.environ["GITHUB_EVENT_NAME"],
               "issue": {
                   "number": issue_number, "state": os.environ["ISSUE_STATE"],
-                  "pull_request": None, "title": issue_title,
+                  "pull_request": ({"present": True} if os.environ["ISSUE_IS_PR"] == "true" else None), "title": issue_title,
               },
               "comment": {
                   "author_association": os.environ["AUTHOR_ASSOCIATION"],
@@ -96,7 +99,13 @@ jobs:
               return git("rev-parse", "origin/main")
 
           if marker_path.exists():
-              raise DispatchRejected("fixed-window consumed marker already exists")
+              raise DispatchRejected("fixed-window consumed marker already exists in checkout")
+          try:
+              git("cat-file", "-e", f"origin/main:{marker_path.as_posix()}")
+          except subprocess.CalledProcessError:
+              pass
+          else:
+              raise DispatchRejected("fixed-window consumed marker already exists on main")
           marker = {
               "schema_version": 1, "issue_number": issue_number,
               "issue_title": issue_title, "comment_id": int(os.environ["COMMENT_ID"]),
