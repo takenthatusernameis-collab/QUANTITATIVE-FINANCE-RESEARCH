@@ -1,7 +1,7 @@
 # MEXC daily cross-sectional reversal replication — 9 December 2026
 
 **Task ID:** `MEXC-DAILY-CROSS-SECTIONAL-REVERSAL-2026-12-09`  
-**Status:** READY FOR NEXT AGENT — frozen exploratory replication  
+**Status:** COMPLETED — REJECTED FOR THIS FIXED COHORT REPLICATION  
 **Difficulty:** MEDIUM  
 **Timebox:** 4 substantive cycles; hard deadline 13 December 2026, 04:20 UTC  
 **Data mode:** offline replay of the pinned MEXC recovery artifact only  
@@ -95,3 +95,14 @@ Advance only if the validation return is positive after costs, directionally con
 7. Do not resume the closed Amihud candidate or tune the reversal specification. Continue independent research if this task is blocked.
 
 No API credentials, private endpoints, live orders, paper-trading loop, capital deployment or future-data capture are authorized.
+
+
+## Completion record — 8 December 2026
+
+The frozen replication completed on the pinned artifact. The exact 256-symbol cohort and all selected candle/funding member hashes, row counts, daily bars and funding history reconciled. Fourteen deterministic tests passed and the full offline replay regenerated outputs byte-for-byte.
+
+At 8 bp fee plus 5 bp slippage per traded side, the 144-observation validation additive return was -0.7204 initial-NAV units; 95% circular block-bootstrap CI for the daily mean was [-0.006749, -0.003260], with HAC lag-7 t=-5.686. Both legs were net-negative; the long loser leg lost on price, while the short winner leg's positive price contribution was overwhelmed by funding and costs. The result was negative after fees even at zero slippage and materially underperformed the 1x equal-weight daily-rebalanced cohort benchmark. The fully funded development subset was negative.
+
+Disposition: reject this specified one-day reversal replication for this fixed current-catalogue survivor cohort. This is not a rejection of all crypto reversal and does not establish full-universe source acceptance. See [results](../experiments/20261208-daily-cross-sectional-reversal/RESULTS.md), [task closure](../experiments/20261208-daily-cross-sectional-reversal/TASK_CLOSURE.md) and [reproducibility archive](../experiments/20261208-daily-cross-sectional-reversal/REPRODUCIBILITY.zip).
+
+The next bounded task is [MEXC 50-day cross-sectional momentum long/short replication](MEXC-50D-CROSS-SECTIONAL-MOMENTUM-2026-12-09.md). It is a distinct, frozen exploratory replication; it is not a novelty claim.
