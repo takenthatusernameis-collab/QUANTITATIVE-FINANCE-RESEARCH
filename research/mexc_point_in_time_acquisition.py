@@ -344,6 +344,28 @@ class MEXCClient:
                                      "error_excerpt": f"response was not valid UTF-8 JSON: {exc}"[:500]})
                         self.request_log.append(meta)
                         raise AcquisitionError(f"{path}: response was not valid UTF-8 JSON") from exc
+                    # Trend Quality also treats MEXC application code 510 as a
+                    # transient rate-limit condition even when HTTP status is 200.
+                    if (
+                        isinstance(payload, dict)
+                        and payload.get("success") is not True
+                        and str(payload.get("code")) == "510"
+                    ):
+                        delay = retry_backoff_seconds(429, attempt)
+                        meta.update({
+                            "outcome": "FAILED",
+                            "error_class": "MEXC_RATE_LIMIT_RESPONSE",
+                            "error_excerpt": "MEXC application response code 510",
+                            "mexc_response_code": "510",
+                            "retry_delay_seconds": delay if attempt < MAX_ATTEMPTS else None,
+                        })
+                        self.request_log.append(meta)
+                        if attempt < MAX_ATTEMPTS:
+                            time.sleep(delay)
+                            continue
+                        raise AcquisitionError(
+                            f"{path}: MEXC application rate-limit code 510 after {attempt} attempts"
+                        )
                     self.request_log.append(meta)
                     return payload, raw, meta
 
