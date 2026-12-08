@@ -8,7 +8,7 @@ Trend Quality's latest scheduled MEXC paper cycle (run 48026109865, Dec 8) disco
 
 ## Catalogue and categories
 
-The Dec 7 MEXC contract response contains 1,184 unique active perpetual contracts (futureType=1, state=0). No category or quote filter is applied.
+The Dec 7 MEXC contract response contains 1,184 unique active perpetual contracts (futureType=1, state=0). No category or quote filter is applied. Trend Quality's collector intentionally uses a narrower operational filter: positionOpenType in {2,3}, state 0 and apiAllowed not false, yielding 1,171 cross-margin API-eligible research contracts. The 13-record difference is due to 8 apiAllowed=false records and 5 isolated-only records—not asset category. The factory should retain those 13 in the MEXC catalogue but mark their API/execution eligibility separately.
 
 | MEXC-derived descriptive category | Contracts |
 |---|---:|
@@ -31,7 +31,7 @@ After row-level salvage of the two failed candle responses, the readiness tiers 
 
 The original two candle failures were caused by OHLC inequality violations in six individual rows, not transport failures. The raw MEXC HTTP 200 responses were captured and arrays were aligned. Conservative quarantine retained 232 valid bars for ANTHROPIC_USDT and 261 for SNDKSTOCK_USDT, while quarantining 5 and 1 invalid bars. No price was repaired or interpolated. The reproducer emits the exact valid rows and quarantine list.
 
-There are 22 instruments with internal calendar gaps and 55 with leading gaps after a reported opening time. Calendar gaps are diagnostics, not blanket exclusions: equity/ETF and other assets may have non-24/7 sessions. Among the 85 warm-up-insufficient cases, 70 have contiguous returned history from the observed start and 15 have a leading gap after known opening. Eleven symbols have no rows. The 15 leading-gap and 11 no-history cases need targeted follow-up; they must not be hidden with synthetic bars.
+There are 22 instruments with internal calendar gaps and 55 with leading gaps after a reported opening time. Calendar gaps are diagnostics, not blanket exclusions: equity/ETF and other assets may have non-24/7 sessions. Among the 85 warm-up-insufficient cases, 70 have contiguous returned history from the observed start and 15 have a leading gap after known opening. Eleven symbols have no rows. Trend Quality's Dec 8 scheduled run (run 48026109865) checked all 1,171 of its operational research contracts: zero API failures, zero missing tickers, zero missing latest bars, and 2 explicit no-trade latest bars (CARTSTOCK_USDT and RRCSTOCK_USDT). The other 9 symbols that had no rows in the Dec 7 recovery artifact had current bars in the newer Trend Quality state; the two named no-trade cases are explicitly exempted only after a fresh ticker/zero-turnover check. This resolves the stale 11-symbol no-row snapshot for the cross-margin operational universe, but it does not prove 35-bar warm-up for each one. The 15 leading-gap cases among the warm-up-insufficient group still need reason classification; they must not be hidden with synthetic bars.
 
 Funding reconciliation was independently recomputed from the pinned ZIP. All 1,184 per-symbol rows have a funding file present in the archive, source status COMPLETED or REUSED_VALIDATED, funding_count_reconciliation=PASS, funding_rows equal to funding_total_count_reported, and zero duplicate rows. The original manifest's false aggregate flag is explained by its source commit (d3f4b3c): it set funding_history_all_pages_reconciled to len(failed)==0, where failed also included the two unrelated candle-validation failures. The current main implementation now calls funding_reconciliation_summary(coverage), which evaluates funding independently of candle status; the existing test test_funding_page_reconciliation_is_independent_of_candle_failures covers this separation. The original artifact remains immutable; the derived audit recomputes the funding aggregate as PASS.
 
@@ -42,6 +42,6 @@ Funding reconciliation was independently recomputed from the pinned ZIP. All 1,1
 - Keep calendar gaps explicit and interpret them against product sessions.
 - Quarantine malformed bars individually; never repair or interpolate prices.
 - Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED; the current catalogue is not a delisting archive.
-- Do not create the reusable data-completion skill until the 15 leading-gap cases and 11 no-history cases are classified with current MEXC evidence and the corrected aggregate logic is verified on a newly generated artifact.
+- Do not create the reusable data-completion skill until the 15 leading-gap cases are classified against the current per-symbol Trend Quality history status / MEXC trading-session evidence, and the corrected funding aggregate is verified on a newly generated artifact.
 
 The app's scheduled automation was not changed. Only repository documentation and reproducible audit code were updated.
