@@ -7,7 +7,7 @@ description: Reliable MEXC public market-data acquisition, GitHub Actions execut
 
 Load this skill before changing MEXC data collectors, catalogue ledgers, historical acquisition jobs, dispatch bridges, or their evidence pipeline. The repository README remains authoritative; this skill operationalizes its rules and does not override them.
 
-**Operational status (2026-12-08): PROVISIONAL.** The current public perpetual-data collector now matches the Trend Quality reference's 1.5-second client-side pacing, four bounded retries after the initial attempt, exponential transient-error backoff, Retry-After seconds/HTTP-date support, per-attempt provenance, row-level OHLCV quarantine and hash-verified quarantine resumption. Deterministic CI has passed these paths. This does not close the 15 unresolved leading-history gaps or establish historical-universe/source acceptance. Keep the distinction explicit; do not describe the data universe as complete or the playbook as fully acceptance-gated until the outstanding evidence tasks are independently closed.
+**Operational status (2026-12-08): PROVISIONAL.** The current public perpetual-data collector now matches the Trend Quality reference's 1.5-second client-side pacing, four bounded retries after the initial attempt, exponential transient-error backoff for transport/HTTP failures and MEXC application code 510, Retry-After seconds/HTTP-date support, per-attempt provenance, row-level OHLCV quarantine and hash-verified quarantine resumption. Deterministic CI has passed these paths. This does not close the 15 unresolved leading-history gaps or establish historical-universe/source acceptance. Keep the distinction explicit; do not describe the data universe as complete or the playbook as fully acceptance-gated until the outstanding evidence tasks are independently closed.
 
 ## 1. Hard boundaries
 
@@ -79,7 +79,7 @@ Official references:
 
 - Use the exact official host and HTTPS. Validate the final redirect host and response content type/schema.
 - Match the proven Trend Quality client baseline: 1.5-second minimum request-start interval guarded by a client-level lock; four retries after the initial attempt (five total); exponential retry delay of 60 seconds for HTTP 429 and 3 seconds for other transient failures, doubling on each retry. A server-provided Retry-After value (seconds or HTTP date) takes precedence when longer. Record the selected delay and attempt number.
-- Retry only transient transport failures, timeouts, HTTP 429 and server errors. Do not retry access/legal denials or malformed successful payloads as if they were transient.
+- Retry only transient transport failures, timeouts, HTTP 429, server errors and MEXC application response code 510. Do not retry access/legal denials or malformed successful payloads as if they were transient.
 - Fail closed on HTTP 401, 403 or 451. Do not disable unrelated endpoints or all symbols because one request failed.
 - Classify each failure: access/transport, rate-limit, endpoint/schema, catalogue/pagination, per-symbol data quality, implementation, compute or persistence.
 - The finite retry budget is the safety bound; do not add unbounded loops or bypass exchange access controls.
