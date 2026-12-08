@@ -1,9 +1,9 @@
 # Next-agent task — finish all-category MEXC data-completion validation
 
-Status READY. Difficulty MEDIUM. Timebox 2 substantive cycles / 3 calendar days.
+Status IN PROGRESS — production hardening merged; historical gap classification and fresh historical-artifact verification remain open. Difficulty MEDIUM. Timebox 2 substantive cycles / 3 calendar days.
 
 ## Objective
-Finish the MEXC data-completion gap after adopting an all-category research universe. Only after every remaining data-quality issue is resolved or conclusively classified, independently tested and published may the next agent create the reusable MEXC data-completion quantitative skill.
+Finish the MEXC data-completion gap after adopting an all-category research universe. The repository already contains a provisional MEXC data-workflows skill; the next agent must keep it clearly marked provisional until every remaining data-quality issue is resolved or conclusively classified, independently tested and published, then update/finalize it and link it from the agent-facing entry points.
 
 ## Frozen policy
 - Include every instrument in the official MEXC catalogue for the product type under study, regardless of category or quote/settlement currency. No crypto-only or USDT-only default.
@@ -31,15 +31,33 @@ Finish the MEXC data-completion gap after adopting an all-category research univ
 - The two OHLC validation failures were recovered by quarantining six bad rows while preserving 493 valid rows.
 - Funding aggregate discrepancy was traced to legacy source commit d3f4b3c; current main uses the independent funding reconciliation helper and has a regression test.
 
+## Latest production-hardening changes (2026-12-08)
+
+- Compared the actual Trend Quality MEXC public client with this collector. Factory request pacing was raised from 0.13s to a lock-guarded 1.5s, matching Trend Quality. Retry budget is four retries after the initial request; 429 backoff starts at 60s, other transient failures at 3s, with exponential growth and Retry-After seconds/HTTP-date support. HTTP access denials remain fail-closed. Provenance for failed-then-successful requests remains exactly-once and regression-tested.
+- Row-local numeric/OHLCV violations are now quarantined in the production acquisition path. Valid rows in the same structurally valid response are preserved; raw-response capture hashes, quarantine file hashes, row indices, timestamps and reason codes are recorded. No price repair/interpolation. Malformed envelopes, array misalignment, duplicate/out-of-order timestamps and invalid time bounds remain fatal.
+- Resume now verifies and copies the row-quarantine ledger and bounded raw-response captures, checking symbol, time bounds, reason counts, row counts, paths and SHA-256 before reuse.
+- Manifest funding reconciliation now independently opens every persisted funding file and checks file hash, path, schema, symbol, ordered settlement timestamps and UTC text, finite funding rates, row count vs totalCount and totalPage vs page size. Candle failures do not affect funding acceptance.
+- Added deterministic tests for mixed valid/quarantined candles, all-rows-quarantined failure, raw-evidence persistence across resume, tamper rejection, concurrent client pacing, Retry-After parsing/backoff and persisted funding-file integrity.
+- Commits: 1f11c621b600fd7efbd2c2b67f2a31c377785361 (resume quarantine), 9ff7709976f01365885b2a2e78910ab499f21d0d (retry concurrency test), ea5978aafcdf4e2a9ef3c60dd672907e907cf72e (funding artifact verification/retry parity), b0c38ff62f16629326452c14a4e37856ad5aedca (funding settlement timestamp reconciliation), c0b6493c9140d7c1b845b835f829e272eea30712 (provisional skill accuracy update).
+- CI run 48051382999 completed successfully: 39 acquisition tests, 5 all-category readiness tests, pinned artifact replay and prior-artifact integrity. Point-in-time catalogue snapshot workflow 48051383050 also completed successfully; it performed read-only catalogue capture and append-only snapshot persistence, not a historical backfill or trading.
+- The skill at .agents/skills/mexc-data-workflows/SKILL.md remains explicitly PROVISIONAL. The pinned recovery artifact from run 47902763003 is unchanged; no new historical acquisition was dispatched by this hardening pass.
+
 ## Required work
-1. Verify on a newly generated artifact that current main's funding_reconciliation_summary produces a true aggregate when all per-symbol funding files reconcile, even if unrelated candle rows fail validation. Preserve the old artifact and its historical manifest.
+1. Still open: run a new, authorized historical MEXC acquisition and independently inspect the resulting artifact. Confirm the production manifest's on-disk funding audit returns true when all funding files reconcile even if unrelated candle failures exist. Current offline tests now verify this file-level logic and candle-failure independence, but are not a substitute for a newly generated historical artifact. Preserve the old artifact and its historical manifest.
 2. Investigate the 15 instruments with LEADING_GAP_AFTER_KNOWN_OPENING and fewer than 35 bars against the current Trend Quality state and MEXC source evidence. The 11 no-row cases from the Dec 7 artifact are not all still missing: 9 have a current bar in the Dec 8 Trend Quality state and 2 are explicitly no-trade after fresh ticker/zero-turnover checks. Confirm those dispositions, preserve the two no-trade exceptions, and classify the 15 leading gaps as expected session/no-trade, incomplete source history or unresolved. Use targeted official MEXC requests only if existing current evidence is insufficient.
-3. Integrate row-level OHLC quarantine into the acquisition pipeline. Preserve raw hashes and exact six-row quarantine. Do not repair/interpolate OHLC. Keep strict failure for malformed envelopes, misaligned arrays, duplicate/out-of-order timestamps or invalid time bounds.
+3. Production row-level OHLCV quarantine is implemented and deterministic tests pass. On a new acquisition artifact, independently verify real response captures and quarantined rows. Preserve raw hashes and the exact six-row historical quarantine from the pinned recovery evidence; do not repair/interpolate OHLC. Keep strict failure for malformed envelopes, misaligned arrays, duplicate/out-of-order timestamps or invalid time bounds.
 4. Distinguish expected market-session gaps from missing source observations using product/session metadata where available.
 5. Update the all-category readiness table and manifest; every catalogue symbol exactly once, with category, quote, readiness tier, latest completed bar, valid-bar count, gaps, funding reconciliation and reason-coded disposition.
 6. Run all deterministic tests and the MEXC workflow. Independently inspect the successful artifact; do not claim live API success from offline replay alone.
-7. Only after all prior items pass, create the reusable all-category MEXC data-completion skill in repository documentation and link it from README and agent/workflow instructions.
+7. The reusable MEXC data-workflows skill already exists but was present before all acceptance gates were closed. It has been corrected to match the tested collector and marked PROVISIONAL. Do not promote it to final status until items 1, 2, 4, 5 and 6 are closed. Then align README and agent/workflow instructions and record evidence.
 8. Prepare the next hypothesis task using all categories by default; preserve all frozen past experiment cohorts and conclusions.
+
+## Explicit unresolved gates
+
+- The 15 leading-gap instruments among warm-up-insufficient perpetuals remain unresolved as expected session/no-trade vs incomplete source history. Do not classify by asset label alone. Without authoritative per-contract session metadata or source evidence, retain a reason-coded unresolved disposition.
+- The current `mexc-point-in-time-universe` workflow is a read-only current-catalogue snapshot. It does not create historical candles/funding; successful runs do not close historical-source acceptance.
+- A newly generated historical acquisition artifact is required to prove that the production collector and the on-disk funding audit operate correctly against live public responses. It was not dispatched in this hardening pass.
+- Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED.
 
 ## Boundaries
 No arbitrary category/quote exclusions; no alternate venue substitution; no synthetic bars; no unrelated holdout access; no live or paper trading; no capital or credentials; no recurring workflow or app-schedule changes. The ChatGPT app's scheduled automation must remain unchanged. Stop if MEXC access is restricted; never bypass it.
