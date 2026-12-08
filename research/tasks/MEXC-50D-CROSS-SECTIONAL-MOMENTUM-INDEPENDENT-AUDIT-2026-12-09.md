@@ -1,7 +1,7 @@
 # Next-agent task — independent audit of MEXC 50-day momentum replication
 
 **Task ID:** `MEXC-50D-CROSS-SECTIONAL-MOMENTUM-INDEPENDENT-AUDIT-2026-12-09`  
-**Status:** READY FOR NEXT AGENT  
+**Status:** CYCLE 1 COMPLETED — MATERIAL TURNOVER DEFECT FOUND; CORRECTED PUBLICATION TASK READY  
 **Difficulty:** LOW  
 **Timebox:** 2 substantive cycles; hard deadline 10 December 2026, 08:10 UTC  
 **Data mode:** offline replay of pinned MEXC recovery artifact only  
@@ -69,3 +69,12 @@ These flags are audit questions, not evidence that the final economic decision i
 - No new MEXC requests, workflow/dispatch bridge, scheduler, paper trading, live orders, capital deployment or future-data capture.
 - Commit a concise independent audit report, independent audit script/tests only if they materially improve reproducibility, and a README handoff update.
 - If no discrepancy is found, affirm the bounded cohort rejection and move the factory to fresh candidate discovery in a separate task. If a material defect is found, fix it in the same session, add regression coverage, regenerate results and document the corrected decision.
+
+
+## Audit-cycle handoff — 2026-12-08
+
+The independent audit verified the pinned ZIP, coverage, raw contract, catalogue, exact 256-symbol cohort digest, all 512 selected candle/funding member hashes and 256 raw perpetual identities. It independently reproduced the prior drift-netted validation result and identified the frozen-specification mismatch: the parent task requires 4.0x full close/re-open turnover per 2.0x-gross LS interval, while the original implementation charged drift-netted changes.
+
+The source implementation and deterministic turnover tests have been corrected. The prior low-cost results are superseded. Corrected independent validation net at 8 bp fee + 5 bp slippage is -1.0038059514485729; mean turnover is 4.0x. See [the audit report](../../reports/sessions/2026-12-08/2026-12-08T094500Z_session-momentum-independent-audit-turnover-correction.md).
+
+Continue with [corrected audit publication](MEXC-50D-MOMENTUM-CORRECTED-AUDIT-PUBLICATION-2026-12-08.md): regenerate full metrics and the daily CSV, perform row-level reconciliation, run the full suite and close the audit. Do not tune the strategy or access final-segment outcomes.
