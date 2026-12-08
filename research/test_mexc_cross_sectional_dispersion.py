@@ -47,6 +47,20 @@ class CohortConstructionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing common daily bar"):
             study.align_common_calendar(candles, symbols)
 
+    def test_invalid_scheduled_events_are_retained_with_reason(self):
+        calendar = list(range(731))
+        dispersion = [0.01] * 731
+        mean = [None] + [float(i % 11) / 1000 for i in range(1, 731)]
+        momentum = [None] * 731
+        volatility = [None] * 731
+        for t in range(6, 731):
+            momentum[t] = sum(mean[t-5:t])
+            volatility[t] = math.sqrt(sum(x*x for x in mean[t-5:t]))
+        events = study.build_events(calendar, dispersion, mean, momentum, volatility)
+        self.assertEqual(len(events), 221)
+        self.assertFalse(events[0]["valid"])
+        self.assertIn("zero", events[0]["invalid_reason"])
+
 
 class TimingTests(unittest.TestCase):
     def test_prior_60_standardization_excludes_current_observation(self):
