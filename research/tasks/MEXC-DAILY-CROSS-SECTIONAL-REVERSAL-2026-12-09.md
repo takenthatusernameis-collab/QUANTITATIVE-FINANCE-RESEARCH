@@ -55,7 +55,7 @@ If any pinned-source invariant fails, stop before outcome analysis and close/par
 - Gross exposure 2.0x; net dollar exposure 0.0x; no volatility scaling or other filters.
 - Entry at next daily open (t+1); exit at open (t+2). One-day open-to-open holding period, daily rebalance. No overlapping positions.
 - Charge turnover at initial entry, each daily rebalance and terminal close. Track long and short legs separately.
-- Controls: long-only prior-day losers; short-only prior-day winners; 1x equal-weight weekly? **No — daily-rebalanced** 256-contract cohort; passive equal-weight price-only HODL.
+- Controls: long-only prior-day losers; short-only prior-day winners; 1x equal-weight daily-rebalanced 256-contract cohort; passive equal-weight price-only HODL.
 - No alternative lookback, holding period, sort width, weighting scheme, universe or parameter grid.
 
 ## Chronology and funding treatment
@@ -77,7 +77,7 @@ For the full development sample, report price-and-cost-only returns with funding
 - These are assumptions, not observed historical fills. Do not claim executable capacity from daily OHLC.
 - Report additive initial-NAV net return (not compounded account return), annualized arithmetic mean, annualized volatility, daily Sharpe, additive maximum drawdown, win rate, HAC/Newey–West lag 7, and circular block bootstrap (block length 7, 5,000 replicates, seed `20261209`).
 - Also report price/funding/fees/slippage attribution by leg, turnover, gross/net exposure, holdings count and maximum single-name weight.
-- Report validation weekly? **No — daily** per-observation output, with exact signal/entry/exit dates and leg attribution.
+- Report daily per-observation validation output, with exact signal/entry/exit dates and leg attribution.
 - Keep the 1x equal-weight benchmark risk mismatch explicit; do not describe it as a beta-matched benchmark.
 
 ## Decision rule
