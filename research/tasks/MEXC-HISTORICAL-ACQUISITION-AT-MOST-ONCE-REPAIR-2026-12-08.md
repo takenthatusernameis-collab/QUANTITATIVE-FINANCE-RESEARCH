@@ -88,3 +88,8 @@ A successful fresh acquisition does not by itself prove historical delisting com
 ## Stop conditions
 
 If any safety invariant cannot be proved, do not create the control issue and do not make MEXC requests. At expiry, park only this unresolved data-completion task with the exact blocker and one safest re-entry condition. Do not weaken acceptance gates.
+
+
+## Successor handoff
+
+The next agent must continue with [MEXC-ACQUISITION-RUN-AUDIT-2026-12-08](MEXC-ACQUISITION-RUN-AUDIT-2026-12-08.md). That task monitors the already-dispatched run `48133793141` and audits its single artifact; it explicitly forbids any rerun, repost, or new MEXC request. The README now points to that successor task. Do not start the separate Daily MAX strategy task until the acquisition audit task has concluded.
