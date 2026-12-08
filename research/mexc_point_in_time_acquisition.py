@@ -27,7 +27,6 @@ REQUEST_TIMEOUT_SECONDS = 20
 MAX_RESPONSE_BYTES = 24 * 1024 * 1024
 MAX_ATTEMPTS = 5  # Initial request plus four bounded retries.
 MIN_REQUEST_INTERVAL_SECONDS = 1.5
-MAX_RETRY_DELAY_SECONDS = 300.0
 KLINE_CHUNK_DAYS = 1800
 KLINE_MAX_ROWS = 2000
 FUNDING_PAGE_SIZE = 1000
@@ -256,14 +255,13 @@ def retry_after_seconds(value: str | None, *, now: dt.datetime | None = None) ->
 def retry_backoff_seconds(status: int, attempt: int, retry_after: str | None = None) -> float:
     """Bounded exponential backoff; a server-provided Retry-After is never shortened."""
     if status == 429:
-        base = 60.0 * (2 ** max(0, attempt - 1))
-    elif status >= 500:
-        base = 3.0 * (2 ** max(0, attempt - 1))
+        base = 60.0
     else:
-        base = 2.0 * (2 ** max(0, attempt - 1))
+        base = 3.0
     server_delay = retry_after_seconds(retry_after)
-    delay = max(base, server_delay or 0.0)
-    return min(delay, MAX_RETRY_DELAY_SECONDS)
+    # Match the proven Trend Quality policy: exponential base delays and never
+    # shorten a server-provided Retry-After value.
+    return max(base * (2 ** max(0, attempt - 1)), server_delay or 0.0)
 
 
 class MEXCClient:
@@ -693,22 +691,108 @@ def request_json_with_provenance(
     return payload, raw, enriched
 
 
-def funding_reconciliation_summary(coverage: list[dict[str, Any]]) -> dict[str, Any]:
-    """Summarize funding-page reconciliation independently of candle outcomes."""
+def funding_reconciliation_summary(
+    coverage: list[dict[str, Any]],
+    *,
+    output_dir: pathlib.Path | None = None,
+) -> dict[str, Any]:
+    """Reconcile each funding source independently of candle status.
+
+    When an output directory is supplied, independently verify file path, SHA-256,
+    schema, symbol identity, monotonic settlement timestamps, row count and
+    reported page totals before accepting that symbol's funding history.
+    """
     failed_symbols: list[str] = []
+    failure_reasons: dict[str, list[str]] = {}
     reconciled_count = 0
+    verified_files = 0
     for row in coverage:
-        source_complete = row.get("funding_source_status") in ("COMPLETED", "REUSED_VALIDATED")
-        file_present = bool(row.get("funding_file"))
-        pages_reconciled = row.get("funding_count_reconciliation") == "PASS"
-        if source_complete and file_present and pages_reconciled:
-            reconciled_count += 1
+        symbol = str(row.get("symbol", "UNKNOWN"))
+        reasons: list[str] = []
+        if row.get("funding_source_status") not in ("COMPLETED", "REUSED_VALIDATED"):
+            reasons.append("SOURCE_STATUS_NOT_COMPLETE")
+        if not row.get("funding_file"):
+            reasons.append("FUNDING_FILE_PATH_MISSING")
+        if row.get("funding_count_reconciliation") != "PASS":
+            reasons.append("SOURCE_PAGE_RECONCILIATION_NOT_PASS")
+        try:
+            if as_int(row.get("funding_duplicate_rows", 0), f"{symbol}.funding_duplicate_rows") != 0:
+                reasons.append("DUPLICATE_SETTLEMENT_ROWS_REPORTED")
+        except AcquisitionError:
+            reasons.append("INVALID_DUPLICATE_COUNT")
+        if output_dir is not None and not reasons:
+            relative = str(row.get("funding_file") or "")
+            try:
+                if not relative.startswith("funding/"):
+                    raise AcquisitionError("funding file is outside funding/")
+                path = _artifact_file(output_dir, relative)
+                expected_hash = str(row.get("funding_file_sha256") or "").lower()
+                if not path.is_file():
+                    raise AcquisitionError("funding file is missing")
+                if not re.fullmatch(r"[0-9a-f]{64}", expected_hash) or file_sha256(path) != expected_hash:
+                    raise AcquisitionError("funding file SHA-256 mismatch")
+                expected_rows = as_int(row.get("funding_rows"), f"{symbol}.funding_rows")
+                expected_total = as_int(
+                    row.get("funding_total_count_reported"),
+                    f"{symbol}.funding_total_count_reported",
+                )
+                expected_pages = as_int(
+                    row.get("funding_total_pages_reported"),
+                    f"{symbol}.funding_total_pages_reported",
+                )
+                if expected_rows != expected_total:
+                    raise AcquisitionError("funding row count differs from source totalCount")
+                required_pages = math.ceil(expected_total / FUNDING_PAGE_SIZE) if expected_total else 0
+                if expected_pages != required_pages:
+                    raise AcquisitionError("funding totalPage does not match totalCount and page size")
+                if expected_rows < 0:
+                    raise AcquisitionError("funding row count is negative")
+                previous_timestamp: int | None = None
+                actual_rows = 0
+                with gzip.open(path, "rt", encoding="utf-8", newline="") as stream:
+                    reader = csv.DictReader(stream)
+                    expected_columns = ["symbol", "settle_time_ms", "settle_time_utc", "funding_rate"]
+                    if reader.fieldnames != expected_columns:
+                        raise AcquisitionError("funding CSV schema mismatch")
+                    for index, record in enumerate(reader):
+                        if record.get("symbol") != symbol:
+                            raise AcquisitionError(f"funding row {index} symbol mismatch")
+                        timestamp = as_int(record.get("settle_time_ms"), f"{symbol}.funding[{index}].settle_time_ms")
+                        timestamp_utc = iso_utc(
+                            dt.datetime.fromtimestamp(timestamp / 1000, tz=dt.timezone.utc)
+                        )
+                        if record.get("settle_time_utc") != timestamp_utc:
+                            raise AcquisitionError(f"funding row {index} settlement UTC text mismatch")
+                        if previous_timestamp is not None and timestamp <= previous_timestamp:
+                            raise AcquisitionError("funding timestamps are duplicate or out of order")
+                        as_finite_float(record.get("funding_rate"), f"{symbol}.funding[{index}].funding_rate")
+                        previous_timestamp = timestamp
+                        actual_rows += 1
+                if actual_rows != expected_rows:
+                    raise AcquisitionError("funding file row count differs from coverage")
+                if expected_rows and (
+                    iso_utc(dt.datetime.fromtimestamp(
+                        as_int(row.get("funding_first_settle_utc") and dt.datetime.fromisoformat(
+                            str(row["funding_first_settle_utc"]).replace("Z", "+00:00")
+                        ).timestamp() * 1000 or 0, f"{symbol}.funding_first_settle_utc") / 1000,
+                        tz=dt.timezone.utc
+                    )) is None
+                ):
+                    raise AcquisitionError("funding first-settlement metadata invalid")
+                verified_files += 1
+            except (OSError, EOFError, ValueError, KeyError, AcquisitionError) as exc:
+                reasons.append(f"ARTIFACT_VALIDATION_FAILED:{type(exc).__name__}:{str(exc)[:180]}")
+        if reasons:
+            failed_symbols.append(symbol)
+            failure_reasons[symbol] = reasons
         else:
-            failed_symbols.append(str(row.get("symbol", "UNKNOWN")))
+            reconciled_count += 1
     return {
         "funding_history_all_pages_reconciled": bool(coverage) and not failed_symbols,
         "funding_symbols_with_all_pages_reconciled": reconciled_count,
         "funding_reconciliation_failure_symbols": failed_symbols,
+        "funding_reconciliation_failure_reasons": failure_reasons,
+        "funding_artifact_files_verified": verified_files if output_dir is not None else None,
     }
 
 
@@ -1697,7 +1781,7 @@ def run_historical(args: argparse.Namespace) -> int:
             })
         },
         "funding_rows_total": sum(int(row.get("funding_rows") or 0) for row in coverage),
-        **funding_reconciliation_summary(coverage),
+        **funding_reconciliation_summary(coverage, output_dir=output_dir),
         "opening_time_known_count": sum(bool(row.get("opening_time_known")) for row in coverage),
         "historical_delisting_history": "NOT_ESTABLISHED_BY_CURRENT_REST_CATALOGUE",
         "historical_universe_acceptance": "NOT_ESTABLISHED",
