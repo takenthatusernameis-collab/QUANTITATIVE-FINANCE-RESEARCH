@@ -1,36 +1,35 @@
-# AUDIT UPDATE — ORIGINAL COST RESULTS SUPERSEDED
+# Corrected audit closure — MEXC 50-day cross-sectional momentum
 
-The independent audit found that the original replay used drift-netted turnover (~0.545x mean) despite the frozen task requiring full open plus full close turnover (4.0x per 2.0x-gross long/short interval). The source implementation and deterministic turnover tests have been corrected. The strategy remains rejected for this fixed cohort; corrected independent validation net at 8 bp fee + 5 bp slippage is -1.0038059514 initial-NAV units over 144 observations. See [the audit report](../../../reports/sessions/2026-12-08/2026-12-08T094500Z_session-momentum-independent-audit-turnover-correction.md) and [the corrected publication task](../../../tasks/MEXC-50D-MOMENTUM-CORRECTED-AUDIT-PUBLICATION-2026-12-08.md). The daily CSV and compressed full metrics remain stale until regenerated.
+**Audit task:** MEXC-50D-MOMENTUM-CORRECTED-AUDIT-PUBLICATION-2026-12-08  
+**Completed:** 2026-12-08  
+**Disposition:** COMPLETED — REJECTED_FOR_THIS_FIXED_256_CONTRACT_CURRENT_CATALOGUE_SURVIVOR_COHORT
 
----
+## Completed
 
-# Task closure — MEXC 50-day cross-sectional momentum
+- Rechecked the pinned recovery artifact 16097339015 from Actions run 47902763003 and its ZIP SHA-256.
+- Re-ran the offline source gate: exact 256-symbol digest, 256 raw perpetual identities, all 512 selected candle/funding hashes, 347,594 candles, 679,301 funding rows and all timestamp/count/metadata checks passed.
+- Replayed the frozen hypothesis with full close-plus-open turnover on every interval: 4.0x for the 2.0x-gross long/short book, 2.0x for each 1.0x one-leg/cohort book, and zero for HODL.
+- Corrected the stale test that had expected zero turnover on a subsequent interval.
+- Reconciled all 144 legacy validation rows. Signal/entry/exit dates and four long/short price/funding fields match at six-decimal precision; the turnover/cost/net differences are intentional and corrected.
+- Ran the momentum and turnover contract tests: **10 passed**. Compilation passed for the strategy and tests.
+- Regenerated RESULTS.json, RESULTS_FULL.json.gz and VALIDATION_DAILY.csv twice; all were byte-identical. Their final hashes are in SOURCE_MANIFEST.json.
 
-**Task:** `MEXC-50D-CROSS-SECTIONAL-MOMENTUM-2026-12-09`  
-**Completed:** 2026-12-08 06:18 UTC  
-**Disposition:** `REJECTED_FOR_THIS_FIXED_256_CONTRACT_CURRENT_CATALOGUE_SURVIVOR_COHORT`
+## Corrected evidence
 
-## Work completed
+At 8 bp fees plus 5 bp slippage per traded side:
+- Validation LS additive net: -1.0038059514485727 initial-NAV units across 144 observations; mean daily net -0.00697087466283731; mean turnover 4.0x.
+- Price P&L -0.3095617170735725; funding +0.054555765625; fees -0.4608; slippage -0.288.
+- HAC lag-7 t -6.544808878; block-bootstrap 95% CI for daily mean [-0.0090795276, -0.0048598077].
+- Fully funded development LS -1.3507189199614666.
+- Validation controls: long-only -0.6524212288353289; short-only -0.3513847226132436; 1x cohort -0.42070352065749606; HODL -0.17421884614021213.
+- Both long and short legs are net-negative.
 
-- Re-read the current README and frozen task; no new MEXC requests or workflow changes were made.
-- Downloaded the exact pinned Actions artifact `16097339015` from run `47902763003`; verified the archive SHA-256 before extraction.
-- Independently reconstructed the exact 256-symbol cohort and verified the expected sorted-symbol digest.
-- Verified all 256 selected raw MEXC contract identities, 512 selected candle/funding member hashes, 347,594 candle rows and 679,301 funding rows.
-- Reconciled the 731-bar common calendar, OHLC/volume/amount invariants, funding row counts, page-count metadata, request logs where present, inherited validated sources, timestamps, symbol identity and funding history coverage.
-- Executed the frozen 50-day close momentum ranking and reran the implementation; result JSON, daily validation CSV and source manifest were byte-identical across the two runs.
-- Seven deterministic tests passed.
-- Persisted the source gate, compact and full machine-readable results, main-strategy daily validation series, implementation, tests and report.
+## Boundaries and limitations
 
-## Decision evidence
+Validation remains exploratory, not pristine OOS. Indices 584–730 were excluded from outcome calculations. Source and historical-universe acceptance remain NOT_ESTABLISHED. Funding settlement time does not establish publication availability; fees and slippage are assumptions; OHLC data do not establish fills, depth, execution capacity, margin or liquidation.
 
-At 8 bp fee plus 5 bp slippage per traded side, validation additive net return was `-0.3570416` initial-NAV units over 144 daily observations. The 95% circular block-bootstrap interval for the daily mean was approximately `[-0.004576, -0.000379]`; HAC lag-7 t-statistic was `-2.3363`. The fully funded development subset was also negative (`-0.2361491`), and the strategy underperformed the 1x equal-weight daily-rebalanced cohort benchmark (`-0.0547348` validation additive return).
-
-The long leg net contribution was approximately `-0.326228`; the short leg was approximately `-0.030814`. Both legs were net-negative in validation. The validation period is exploratory, not pristine OOS. Source and historical-universe acceptance remain `NOT_ESTABLISHED`.
-
-## Protected boundaries
-
-No final-segment outcomes (indices 584–730), parameter tuning, alternate universes, MEXC network requests, paper trading, live orders, capital deployment, future-data capture, new workflows, dispatch bridge, scheduler or external automation changes were performed.
+No new MEXC requests, workflows, dispatch bridges, external scheduler/schedule changes, paper trading, live orders, capital deployment or future-data capture occurred.
 
 ## Handoff
 
-The frozen momentum replication is closed and must not be tuned or reopened under this identity. The next agent task is [independent audit of this replication](../../tasks/MEXC-50D-CROSS-SECTIONAL-MOMENTUM-INDEPENDENT-AUDIT-2026-12-09.md). If the audit confirms the result, continue with fresh candidate discovery rather than repeating another cosmetic momentum parameter variant.
+The frozen momentum study is closed and must not be tuned or reopened under this identity. The next agent task is research/tasks/MEXC-FRESH-CANDIDATE-DISCOVERY-2026-12-08.md. Institutional-style long/short research is only a modest tie-break preference.

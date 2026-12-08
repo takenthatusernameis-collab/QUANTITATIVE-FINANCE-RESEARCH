@@ -88,3 +88,12 @@ At 8 bp fee plus 5 bp slippage per traded side, exploratory validation additive 
 The validation period is exploratory, not pristine OOS. Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED. No outcomes from the final 147 bars were used.
 
 The next task is [independent implementation and accounting audit](MEXC-50D-CROSS-SECTIONAL-MOMENTUM-INDEPENDENT-AUDIT-2026-12-09.md).
+
+
+## Post-audit correction — 2026-12-08 (supersedes the original cost result above)
+
+The independent implementation audit found that the original result charged drift-netted turnover (~0.545x mean) even though the frozen specification requires a full close plus full open on every one-day interval. The corrected replay charges 4.0x turnover for the 2.0x-gross long/short book and 2.0x for each 1.0x one-leg/cohort control. The original -0.3570416 validation figure above is superseded and must not be used.
+
+Corrected validation at 8 bp fees plus 5 bp slippage per traded side is -1.0038059514485727 additive initial-NAV units across 144 observations; mean turnover is 4.0x. Price P&L is -0.3095617170735725, funding +0.054555765625, fees -0.4608 and slippage -0.288. Fully funded development is -1.3507189199614666. The long and short legs are both net-negative, and the strategy underperforms the 1x cohort control (-0.42070352065749606). The 144-row validation core fields reconcile to the previous file at six decimals; the full close/re-open cost fields are the corrected difference.
+
+The corrected audit task is completed. See [corrected results](../experiments/20261209-50d-cross-sectional-momentum/RESULTS.md), [source manifest](../experiments/20261209-50d-cross-sectional-momentum/SOURCE_MANIFEST.json), [task closure](../experiments/20261209-50d-cross-sectional-momentum/TASK_CLOSURE.md) and [audit report](../../reports/sessions/2026-12-08/2026-12-08T094500Z_session-momentum-independent-audit-turnover-correction.md). Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED; the validation period remains exploratory and final indices 584–730 were not used for outcomes. The next task is [fresh candidate discovery](MEXC-FRESH-CANDIDATE-DISCOVERY-2026-12-08.md).

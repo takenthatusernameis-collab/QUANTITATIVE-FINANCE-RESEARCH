@@ -1,95 +1,100 @@
 # MEXC 50-day cross-sectional momentum long/short replication
 
-**Decision: REJECTED for this frozen 256-contract MEXC current-catalogue survivor cohort.** This is a bounded venue replication of an established momentum mechanism, not a novelty claim or a result about the complete historical MEXC universe.
+**Decision: REJECTED for this frozen 256-contract MEXC current-catalogue survivor cohort.** This corrected publication applies the frozen full close/re-open turnover rule. It is not a result about the complete historical MEXC universe or a universal rejection of crypto momentum.
 
-## Source gate
+## Source verification
 
-Pinned Actions artifact `16097339015` from run `47902763003` was downloaded and rechecked before outcome calculation.
+Only pinned Actions artifact 16097339015 from run 47902763003 was used. The offline source gate was rerun and passed:
 
-- ZIP SHA-256: `901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6`
-- Coverage SHA-256: `e797a7f7fc9771ead9ab5e5cb99683d51f6cfa4af153da2c25b6f3cffbe2664f`
-- Raw contract detail SHA-256: `53ad457038f46ef703fd1dbcb0f327ac342645cd59233d839ae688c29b257f51`
-- Catalogue snapshot SHA-256: `8b6aee4664dcf624119e179942233de3975dad40b55e62af5b0784a22c17ac50`
-- Exact sorted 256-symbol digest: `79cf56bd20e48e99a48d34aa091769205cc78d4f531b975edb1740bf6c0ae9f0`
-- 1,184 raw contract records; 256 exact selected perpetual identities; 347,594 candle rows; 679,301 funding rows; all 512 selected raw candle/funding member hashes verified.
-- Each selected contract has 731 common daily bars from 2024-12-07 through 2026-12-07 UTC. OHLC, volume/amount, timestamps, duplicates, gaps, funding symbol/time/rate, row counts and page-count metadata passed.
-- Funding history begins commonly on 2025-06-16 16:00 UTC. Publication availability is not provided.
+| Item | SHA-256 / count |
+|---|---|
+| Recovery ZIP | 901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6 |
+| Coverage | e797a7f7fc9771ead9ab5e5cb99683d51f6cfa4af153da2c25b6f3cffbe2664f |
+| Raw contract detail | 53ad457038f46ef703fd1dbcb0f327ac342645cd59233d839ae688c29b257f51 |
+| Catalogue snapshot | 8b6aee4664dcf624119e179942233de3975dad40b55e62af5b0784a22c17ac50 |
+| Sorted 256-symbol cohort | 79cf56bd20e48e99a48d34aa091769205cc78d4f531b975edb1740bf6c0ae9f0 |
 
-The pinned source gate passes for this observed cohort. Independent catalogue exhaustiveness, historical listing/delisting completeness and funding publication availability remain unestablished. Both `source_acceptance` and `historical_universe_acceptance` remain `NOT_ESTABLISHED`.
+The gate verified 1,184 raw contract records, 256 unique selected USDT perpetual identities, 347,594 candle rows, 679,301 funding rows and all 512 selected candle/funding member hashes. The shared calendar has 731 daily bars from 2024-12-07 through 2026-12-07 UTC. Funding settlement history begins 2025-06-16T16:00:00Z; funding publication availability is not provided. Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED.
 
-## Frozen specification
+## Frozen rule and chronology
 
-At completed close `t`, rank all 256 contracts by `close[t] / close[t-50] - 1`. Long the 64 highest performers and short the 64 lowest, equal weights `+1/64` and `-1/64`, 2.0x gross and zero initial dollar net. Signal at close `t`, enter at open `t+1`, exit at open `t+2`; daily non-overlapping holdings. Ties break by ascending symbol.
+At completed close t, rank all 256 contracts by close[t] / close[t-50] - 1. Long the 64 strongest and short the 64 weakest, equal weights +1/64 and -1/64, 2.0x gross and 0.0x initial dollar net. Signal at close t, enter at open t+1, exit at open t+2; ties break by ascending symbol.
 
-| Segment | Signals | Observations | Funding |
+| Segment | Signal indices | Observations | Funding |
 |---|---:|---:|---|
-| Development | 50–435 | 386 | Price/cost only; early missing funding excluded, not zero |
+| Development | 50–435 | 386 | Price/cost only; incomplete earlier funding excluded, not treated as zero |
 | Fully funded development | 191–435 | 245 | Settled funding included |
-| Exploratory validation | 438–581 | 144 | Settled funding included; prior exposure, not pristine OOS |
-| Final segment | 584–730 | 147 bars | Not used for outcomes |
+| Exploratory validation | 438–581 | 144 | Settled funding included; previously exposed, not pristine OOS |
+| Excluded final segment | 584–730 | 147 bars | No outcomes used |
 
-Funding is a realized cash flow only for settlement events strictly inside the open-position interval; positive rates debit longs and credit shorts. Daily-open notional is a proxy, not a publication-time claim. Fees are assumed at 8 bp per traded notional side; slippage sensitivities are 0, 2.5, 5 and 10 bp per side. Initial entry, daily rebalance and terminal-close turnover are charged. Returns are additive on fixed initial NAV, not compounded account returns.
+**Correct turnover:** charge a full close plus a full open on every one-day interval. Each 1.0x long or short leg therefore incurs 2.0x turnover; the combined 2.0x-gross long/short portfolio incurs 4.0x. A 1.0x long-only, short-only or equal-weight cohort book incurs 2.0x. There is no separate terminal-close charge. Passive HODL has zero turnover.
 
-Controls: long-only top-64 winners; short-only bottom-64 losers; 1x equal-weight daily-rebalanced cohort; passive equal-weight price-only HODL. The 1x benchmark is not beta-matched.
+Funding is included only for settlement events strictly inside the open-position interval (entry < settlement < exit). Millisecond settlement timestamps are converted before comparison to UTC nanosecond timestamps. Positive rates debit longs and credit shorts. Daily-open notional is a proxy, not a publication-availability claim.
 
-## Results at 8 bp fee + 5 bp slippage per traded side
+Costs are assumptions: 8 bp fee and 0/2.5/5/10 bp slippage per traded notional side. Returns are additive on fixed initial NAV, not compounded. Daily OHLC does not establish historical fills, spread, depth, impact, borrow, margin or liquidation paths.
 
-| Metric | Validation |
+## Corrected validation: 8 bp fee + 5 bp slippage per side
+
+| Metric | Result |
 |---|---:|
-| Additive net return | **-35.70% initial NAV** |
-| Mean daily net | -0.2479% |
-| Annualized arithmetic mean | -90.50% |
-| Annualized volatility | 24.34% |
-| Daily Sharpe | -3.718 |
-| Additive max drawdown | -41.14% |
-| Win rate | 41.0% |
-| HAC/Newey–West lag-7 t | -2.336 (p=0.0195) |
-| Circular block-bootstrap 95% CI for daily mean | [-0.4576%, -0.0379%] |
+| Additive net return | **-1.0038059514 initial-NAV units** |
+| Mean daily net | -0.0069708747 |
+| Annualized arithmetic mean | -2.5443692519 |
+| Annualized volatility | 0.2442788643 |
+| Daily Sharpe | -10.4158387 |
+| Additive maximum drawdown | -1.0351959370 |
+| Win rate | 27.78% |
+| HAC/Newey–West lag-7 t | -6.5448089 |
+| HAC p-value | 5.96e-11 |
+| Circular block-bootstrap 95% CI for daily mean | [-0.00907953, -0.00485981] |
 | Mean gross / net exposure | 2.0x / 0.0x |
-| Mean daily turnover including terminal close | 0.545x |
+| Mean turnover | 4.0x |
 | Maximum single-name weight | 1.5625% |
 
-Annualized arithmetic mean is a linear scaling of the daily mean, not a compounded annual return. Validation uncertainty is descriptive because this period was previously exposed.
+Annualized arithmetic mean is a linear scaling, not a compounded return. Losses greater than initial NAV are possible in this additive accounting because margin and liquidation are not modelled; these are not executable account returns.
 
-### Main portfolio cost sensitivity
+### Validation cost sensitivity
 
-| Slippage / side | Development price/cost only | Fully funded development | Validation |
-|---:|---:|---:|---:|
-| 0 bp | -41.84% | -17.48% | -31.78% |
-| 2.5 bp | -46.53% | -20.55% | -33.74% |
-| 5 bp | -51.21% | -23.61% | -35.70% |
-| 10 bp | -60.59% | -29.75% | -39.63% |
+| Slippage per side | Additive net |
+|---:|---:|
+| 0 bp | -0.7158059514 |
+| 2.5 bp | -0.8598059514 |
+| 5 bp | -1.0038059514 |
+| 10 bp | -1.2918059514 |
 
-### Validation controls at 5 bp slippage
+Fully funded development LS at 5 bp slippage: -1.3507189200. Development price/cost-only LS at 5 bp: -2.2756981371.
 
-| Portfolio | Additive net return |
+### Validation controls at 5 bp
+
+| Portfolio | Additive net |
 |---|---:|
-| Long winners / short losers | **-35.70%** |
-| Long-only winners | -32.62% |
-| Short-only losers | -3.08% |
-| 1x daily-rebalanced cohort | -5.47% |
-| Passive equal-weight price-only HODL | -17.42% |
+| Long winners only | -0.6524212288 |
+| Short losers only | -0.3513847226 |
+| 1x equal-weight daily-rebalanced cohort | -0.4207035207 |
+| Passive equal-weight price-only HODL | -0.1742188461 |
 
-The strategy underperformed the 1x cohort by approximately 30.23 percentage points.
+The 1x benchmark is not beta-matched. The LS portfolio underperformed it by 0.5831024308 initial-NAV units. Both legs are net-negative.
 
-### Leg attribution at 5 bp
+### Long/short attribution at 5 bp
 
 | Component | Long | Short | Combined |
 |---|---:|---:|---:|
-| Price P&L | -35.37% | +4.42% | -30.96% |
-| Realized funding | +7.57% | -2.12% | +5.46% |
-| Fees | -2.97% | -3.31% | -6.28% |
-| Slippage | -1.85% | -2.07% | -3.92% |
-| **Net** | **-32.62%** | **-3.08%** | **-35.70%** |
+| Price P&L | -0.3537449788 | +0.0441832618 | -0.3095617171 |
+| Realized funding | +0.0757237500 | -0.0211679844 | +0.0545557656 |
+| Fees | -0.2304000000 | -0.2304000000 | -0.4608000000 |
+| Slippage | -0.1440000000 | -0.1440000000 | -0.2880000000 |
+| **Net** | **-0.6524212288** | **-0.3513847226** | **-1.0038059514** |
 
-Both legs are net-negative in validation. The long-winner leg accounts for most of the loss; the short-loser leg also loses after funding and costs.
+## Row reconciliation and reproducibility
 
-## Decision and limitations
+The superseded CSV was 18,176 bytes with SHA-256 777cdba1b8f5be59a165c2515a8c94210369562b189899d3517a89179f1e8a3a. All 144 signal/entry/exit dates and long/short price/funding fields matched the regenerated series after six-decimal normalization; no row discrepancy was found. The normalized seven-column comparison fingerprint is c06b34a1e973a9b7. Turnover, fees, slippage and net intentionally differ because the old implementation undercharged the frozen full round trip.
 
-Reject this frozen replication for this cohort. Validation is negative at every slippage scenario, including zero slippage after the fixed fee assumption; fully funded development is also negative; both legs lose net; and the portfolio materially underperforms the 1x cohort benchmark. Do not tune the horizon, sort width, holding period, universe, weighting, cost assumptions or sample split to rescue it. This is not a universal rejection of crypto momentum.
+Two full replays were byte-identical for RESULTS.json, RESULTS_FULL.json.gz and VALIDATION_DAILY.csv. The compressed archive contains metrics across all frozen segments, five portfolios and four slippage cases. The CSV contains 144 long/short daily observations with dates and leg-level price, funding, fee and slippage attribution. Every validation exit is below index 584; a masking test proves indices 584–730 do not affect results.
 
-The 256 symbols are a current-catalogue survivor cohort, not a historically accepted MEXC universe. Funding settlement timestamps are not publication timestamps. Fees/slippage are assumptions; daily OHLC does not establish historical fills, depth, impact, margin or liquidation behavior.
+## Conclusion and limits
 
-Full machine-readable metrics and cost scenarios: `RESULTS_FULL.json.gz`. Compact metrics: `RESULTS.json`. Main-strategy daily validation series with exact signal/entry/exit dates and leg-level attribution: `VALIDATION_DAILY.csv`.
+Reject this frozen rule for the fixed 256-contract current-catalogue survivor cohort. Correct full close/re-open costs make the already negative validation substantially worse; fully funded development is negative, both legs lose net and the LS portfolio underperforms the 1x cohort control. Do not tune the horizon, sort width, weights, universe, funding treatment, costs or sample split to rescue it.
 
-Seven deterministic tests passed. Two full replays were byte-identical for result JSON, daily CSV and source manifest. No new MEXC requests, final-segment outcomes, paper trading, live orders, capital deployment, future-data capture, workflow or scheduler changes occurred.
+Validation is exploratory, not pristine OOS. Source and historical-universe acceptance remain NOT_ESTABLISHED. The cohort is survivor-biased, funding publication availability is unknown, and execution costs are assumed rather than measured. No new MEXC requests, final-segment outcomes, parameter searches, paper trading, live orders, capital deployment, future-data capture, workflow changes or external schedule changes occurred.
+
+Artifacts: RESULTS.json, RESULTS_FULL.json.gz, VALIDATION_DAILY.csv and SOURCE_MANIFEST.json.
