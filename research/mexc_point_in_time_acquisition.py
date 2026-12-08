@@ -13,18 +13,21 @@ import os
 import pathlib
 import re
 import shutil
+import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from email.utils import parsedate_to_datetime
 from typing import Any
 
 BASE_URL = "https://api.mexc.com"
 USER_AGENT = "QFR-MEXC-Point-In-Time-Acquisition/1.0"
 REQUEST_TIMEOUT_SECONDS = 20
 MAX_RESPONSE_BYTES = 24 * 1024 * 1024
-MAX_ATTEMPTS = 2
-MIN_REQUEST_INTERVAL_SECONDS = 0.13
+MAX_ATTEMPTS = 5  # Initial request plus four bounded retries.
+MIN_REQUEST_INTERVAL_SECONDS = 1.5
+MAX_RETRY_DELAY_SECONDS = 300.0
 KLINE_CHUNK_DAYS = 1800
 KLINE_MAX_ROWS = 2000
 FUNDING_PAGE_SIZE = 1000
@@ -228,11 +231,55 @@ def extract_catalogue(payload: Any) -> tuple[list[dict[str, Any]], dict[str, Any
     return normalized, summary
 
 
+def retry_after_seconds(value: str | None, *, now: dt.datetime | None = None) -> float | None:
+    """Parse Retry-After as either delay seconds or an HTTP date."""
+    if value is None:
+        return None
+    raw = str(value).strip()
+    if not raw:
+        return None
+    try:
+        seconds = float(raw)
+        return max(0.0, seconds) if math.isfinite(seconds) else None
+    except ValueError:
+        pass
+    try:
+        retry_at = parsedate_to_datetime(raw)
+        if retry_at.tzinfo is None:
+            retry_at = retry_at.replace(tzinfo=dt.timezone.utc)
+        reference = now or utc_now()
+        return max(0.0, (retry_at.astimezone(dt.timezone.utc) - reference).total_seconds())
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+
+def retry_backoff_seconds(status: int, attempt: int, retry_after: str | None = None) -> float:
+    """Bounded exponential backoff; a server-provided Retry-After is never shortened."""
+    if status == 429:
+        base = 60.0 * (2 ** max(0, attempt - 1))
+    elif status >= 500:
+        base = 3.0 * (2 ** max(0, attempt - 1))
+    else:
+        base = 2.0 * (2 ** max(0, attempt - 1))
+    server_delay = retry_after_seconds(retry_after)
+    delay = max(base, server_delay or 0.0)
+    return min(delay, MAX_RETRY_DELAY_SECONDS)
+
+
 class MEXCClient:
     def __init__(self) -> None:
         self.last_request_started = 0.0
+        self._rate_lock = threading.Lock()
         self.request_log: list[dict[str, Any]] = []
         self.failed_routes: dict[str, str] = {}
+
+    def _throttle(self) -> None:
+        """Serialize request starts across concurrent callers on this client."""
+        with self._rate_lock:
+            wait = MIN_REQUEST_INTERVAL_SECONDS - (time.monotonic() - self.last_request_started)
+            if wait > 0:
+                time.sleep(wait)
+            self.last_request_started = time.monotonic()
 
     @staticmethod
     def route_key(path: str) -> str:
@@ -250,12 +297,9 @@ class MEXCClient:
         last_error: Exception | None = None
 
         for attempt in range(1, MAX_ATTEMPTS + 1):
-            wait = MIN_REQUEST_INTERVAL_SECONDS - (time.monotonic() - self.last_request_started)
-            if wait > 0:
-                time.sleep(wait)
+            self._throttle()
             started_monotonic = time.monotonic()
             started_utc = iso_utc(utc_now())
-            self.last_request_started = started_monotonic
             request = urllib.request.Request(
                 url,
                 headers={"Accept": "application/json", "User-Agent": USER_AGENT},
@@ -330,19 +374,18 @@ class MEXCClient:
                     "error_class": "HTTPError",
                     "error_excerpt": captured_body.decode("utf-8", errors="replace")[:500],
                 }
-                self.request_log.append(meta)
                 if exc.code in (401, 403, 451):
+                    self.request_log.append(meta)
                     raise FatalAccessError(
                         f"{path}: access/legal restriction HTTP {exc.code}; no bypass attempted"
                     ) from exc
-                if exc.code == 429 or exc.code >= 500:
-                    if attempt < MAX_ATTEMPTS:
-                        try:
-                            delay = min(max(float(retry_after), 1.0), 300.0) if retry_after else 3.0
-                        except (TypeError, ValueError):
-                            delay = 3.0
-                        time.sleep(delay)
-                        continue
+                if (exc.code == 429 or exc.code >= 500) and attempt < MAX_ATTEMPTS:
+                    delay = retry_backoff_seconds(exc.code, attempt, retry_after)
+                    meta["retry_delay_seconds"] = delay
+                    self.request_log.append(meta)
+                    time.sleep(delay)
+                    continue
+                self.request_log.append(meta)
                 raise AcquisitionError(
                     f"{path}: HTTP {exc.code} after {attempt} bounded attempt(s); "
                     f"retry_after={retry_after!r}; {meta['error_excerpt'][:200]!r}"
@@ -370,10 +413,13 @@ class MEXCClient:
                     "error_class": type(exc).__name__,
                     "error_excerpt": str(exc)[:500],
                 }
-                self.request_log.append(meta)
                 if attempt < MAX_ATTEMPTS:
-                    time.sleep(2)
+                    delay = retry_backoff_seconds(0, attempt)
+                    meta["retry_delay_seconds"] = delay
+                    self.request_log.append(meta)
+                    time.sleep(delay)
                     continue
+                self.request_log.append(meta)
                 break
 
         message = f"{path}: bounded request attempts exhausted: {last_error}"
@@ -472,7 +518,20 @@ def save_snapshot(
     return snapshot, instruments
 
 
-def validate_kline_payload(payload: Any, symbol: str, start_epoch: int, end_epoch: int) -> list[dict[str, Any]]:
+def validate_kline_payload(
+    payload: Any,
+    symbol: str,
+    start_epoch: int,
+    end_epoch: int,
+    *,
+    quarantined_rows: list[dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
+    """Validate a daily K-line envelope; optionally quarantine isolated OHLCV rows.
+
+    Structural and temporal defects remain fatal. With quarantined_rows supplied,
+    only row-local numeric/OHLCV invariant failures are isolated; values are never
+    repaired, interpolated or silently coerced.
+    """
     if not isinstance(payload, dict) or payload.get("success") is not True or payload.get("code") not in (0, "0", None):
         raise AcquisitionError(f"{symbol}: K-line API envelope unsuccessful")
     data = payload.get("data")
@@ -501,19 +560,53 @@ def validate_kline_payload(payload: Any, symbol: str, start_epoch: int, end_epoc
         if previous_time is not None and timestamp <= previous_time:
             raise AcquisitionError(f"{symbol}: K-line timestamps are not strictly increasing")
         previous_time = timestamp
-        values = {field: as_finite_float(arrays[field][index], f"{symbol}.{field}[{index}]") for field in ("open", "high", "low", "close", "vol")}
+        raw_values = {field: arrays[field][index] for field in ("open", "high", "low", "close", "vol")}
+        try:
+            values = {
+                field: as_finite_float(raw_values[field], f"{symbol}.{field}[{index}]")
+                for field in ("open", "high", "low", "close", "vol")
+            }
+        except AcquisitionError as exc:
+            if quarantined_rows is None:
+                raise
+            quarantined_rows.append({
+                "symbol": symbol,
+                "time": timestamp,
+                "row_index": index,
+                "reason": "INVALID_NUMERIC_OHLCV",
+                "raw_ohlcv": raw_values,
+                "validation_error": str(exc)[:300],
+            })
+            continue
+
+        reason = None
         if min(values["open"], values["high"], values["low"], values["close"]) <= 0 or values["vol"] < 0:
-            raise AcquisitionError(f"{symbol}: non-positive OHLC or negative volume")
-        if values["high"] < max(values["open"], values["close"], values["low"]):
-            raise AcquisitionError(f"{symbol}: inconsistent candle high")
-        if values["low"] > min(values["open"], values["close"], values["high"]):
-            raise AcquisitionError(f"{symbol}: inconsistent candle low")
+            reason = "NON_POSITIVE_OHLC_OR_NEGATIVE_VOLUME"
+        elif values["high"] < max(values["open"], values["close"], values["low"]):
+            reason = "HIGH_BELOW_OPEN_CLOSE_OR_LOW"
+        elif values["low"] > min(values["open"], values["close"], values["high"]):
+            reason = "LOW_ABOVE_OPEN_CLOSE_OR_HIGH"
+        if reason:
+            if quarantined_rows is None:
+                if reason == "HIGH_BELOW_OPEN_CLOSE_OR_LOW":
+                    raise AcquisitionError(f"{symbol}: inconsistent candle high")
+                if reason == "LOW_ABOVE_OPEN_CLOSE_OR_HIGH":
+                    raise AcquisitionError(f"{symbol}: inconsistent candle low")
+                raise AcquisitionError(f"{symbol}: non-positive OHLC or negative volume")
+            quarantined_rows.append({
+                "symbol": symbol,
+                "time": timestamp,
+                "row_index": index,
+                "reason": reason,
+                "raw_ohlcv": raw_values,
+            })
+            continue
+
         amount = None
         if isinstance(data.get("amount"), list):
             amount = as_finite_float(data["amount"][index], f"{symbol}.amount[{index}]")
         rows.append({"time": timestamp, **values, "amount": amount})
     return rows
-
 
 def validate_funding_page(payload: Any, symbol: str, expected_page: int) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     if not isinstance(payload, dict) or payload.get("success") is not True or payload.get("code") not in (0, "0", None):
@@ -625,6 +718,8 @@ def capture_validation_failure(
     raw: bytes,
     context: dict[str, Any],
     error: Exception,
+    *,
+    details: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Retain a bounded raw sample plus hashes when a successful response fails validation."""
     safe = symbol_filename(str(context["symbol"]))
@@ -646,6 +741,8 @@ def capture_validation_failure(
         "capture_sha256": sha256_hex(stored),
         "capture_truncated": len(stored) < len(raw),
     }
+    if details:
+        record.update(details)
     provenance_stream.write(json.dumps(record, sort_keys=True) + "\n")
     return record
 
@@ -672,8 +769,42 @@ def acquire_candle_source(
         effective_start = max(effective_start, opening_day)
 
     candle_by_time: dict[int, dict[str, Any]] = {}
+    quarantined_rows: list[dict[str, Any]] = []
+    raw_validation_captures: list[dict[str, Any]] = []
     candle_requests = 0
     expected_days = max(0, (end_epoch - effective_start) // 86400)
+
+    def persist_quarantine() -> dict[str, Any]:
+        if not quarantined_rows:
+            return {
+                "candle_quarantined_rows": 0,
+                "candle_quarantine_file": "",
+                "candle_quarantine_file_sha256": "",
+                "candle_quarantine_reason_counts": "{}",
+                "candle_raw_validation_captures": "[]",
+            }
+        quarantine_path = output_dir / "quarantine" / f"{safe}.daily_kline.jsonl"
+        quarantine_path.parent.mkdir(parents=True, exist_ok=True)
+        lines = []
+        reason_counts: dict[str, int] = {}
+        for row in quarantined_rows:
+            reason = str(row.get("reason") or "UNKNOWN")
+            reason_counts[reason] = reason_counts.get(reason, 0) + 1
+            timestamp = int(row["time"])
+            stored_row = {
+                **row,
+                "time_utc": iso_utc(dt.datetime.fromtimestamp(timestamp, tz=dt.timezone.utc)),
+            }
+            lines.append(json.dumps(stored_row, sort_keys=True, ensure_ascii=False))
+        quarantine_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        return {
+            "candle_quarantined_rows": len(quarantined_rows),
+            "candle_quarantine_file": str(quarantine_path.relative_to(output_dir)),
+            "candle_quarantine_file_sha256": file_sha256(quarantine_path),
+            "candle_quarantine_reason_counts": json.dumps(reason_counts, sort_keys=True),
+            "candle_raw_validation_captures": json.dumps(raw_validation_captures, sort_keys=True),
+        }
+
     try:
         cursor = effective_start
         while cursor < end_epoch:
@@ -692,13 +823,49 @@ def acquire_candle_source(
                 provenance_stream,
                 context,
             )
+            page_quarantine: list[dict[str, Any]] = []
             try:
-                rows = validate_kline_payload(payload, symbol, cursor, window_end)
-                if len(rows) >= KLINE_MAX_ROWS:
-                    raise AcquisitionError(f"{symbol}: response reached the documented candle cap; reduce window size")
+                rows = validate_kline_payload(
+                    payload, symbol, cursor, window_end, quarantined_rows=page_quarantine
+                )
+                if len(rows) + len(page_quarantine) >= KLINE_MAX_ROWS:
+                    raise AcquisitionError(
+                        f"{symbol}: response reached the documented candle cap; reduce window size"
+                    )
             except Exception as exc:
                 capture_validation_failure(output_dir, provenance_stream, raw, context, exc)
                 raise
+
+            if page_quarantine:
+                reason_counts: dict[str, int] = {}
+                for row in page_quarantine:
+                    reason = str(row.get("reason") or "UNKNOWN")
+                    reason_counts[reason] = reason_counts.get(reason, 0) + 1
+                capture = capture_validation_failure(
+                    output_dir,
+                    provenance_stream,
+                    raw,
+                    context,
+                    AcquisitionError(
+                        f"{symbol}: quarantined {len(page_quarantine)} row-level OHLCV validation failure(s)"
+                    ),
+                    details={
+                        "validation_severity": "ROW_LEVEL_QUARANTINE",
+                        "quarantined_row_count": len(page_quarantine),
+                        "quarantined_reason_counts": reason_counts,
+                    },
+                )
+                raw_validation_captures.append({
+                    "capture_path": capture["capture_path"],
+                    "raw_response_sha256": capture["raw_response_sha256"],
+                    "capture_sha256": capture["capture_sha256"],
+                    "raw_response_bytes": capture["raw_response_bytes"],
+                    "capture_truncated": capture["capture_truncated"],
+                    "quarantined_row_count": len(page_quarantine),
+                    "quarantined_reason_counts": reason_counts,
+                })
+                quarantined_rows.extend(page_quarantine)
+
             candle_requests += 1
             for row in rows:
                 timestamp = row["time"]
@@ -709,6 +876,10 @@ def acquire_candle_source(
             cursor = window_end
 
         candle_rows = [candle_by_time[key] for key in sorted(candle_by_time)]
+        if not candle_rows and quarantined_rows:
+            raise AcquisitionError(
+                f"{symbol}: all returned daily candle rows were quarantined; no valid candle history remains"
+            )
         missing_internal_days = 0
         leading_days_before_first_bar = 0
         trailing_days_after_last_bar = expected_days
@@ -732,8 +903,12 @@ def acquire_candle_source(
             candle_status = "CONTIGUOUS_RETURNED_RANGE; REQUEST_BOUNDARIES_UNCLASSIFIED"
         candle_path = output_dir / "candles" / f"{safe}.csv.gz"
         write_gzip_csv(candle_path, KLINE_COLUMNS, candle_rows)
+        quarantine_meta = persist_quarantine()
         return {
             "candle_source_status": "COMPLETED",
+            "candle_validation_status": (
+                "PARTIAL_ROW_QUARANTINE" if quarantined_rows else "PASS"
+            ),
             "candle_error_class": "",
             "candle_error": "",
             "effective_start_utc": iso_utc(dt.datetime.fromtimestamp(effective_start, tz=dt.timezone.utc)),
@@ -751,11 +926,14 @@ def acquire_candle_source(
             "candle_requests": candle_requests,
             "candle_file": str(candle_path.relative_to(output_dir)),
             "candle_file_sha256": file_sha256(candle_path),
+            **quarantine_meta,
             "fatal_access_restriction": False,
         }
     except FatalAccessError as exc:
+        quarantine_meta = persist_quarantine()
         return {
             "candle_source_status": "FAILED_FATAL_ACCESS_RESTRICTION",
+            "candle_validation_status": "INCOMPLETE",
             "candle_error_class": type(exc).__name__,
             "candle_error": str(exc),
             "effective_start_utc": iso_utc(dt.datetime.fromtimestamp(effective_start, tz=dt.timezone.utc)),
@@ -769,11 +947,17 @@ def acquire_candle_source(
             "candle_trailing_boundary_interpretation": "UNKNOWN; CURRENT STATE IS NOT A DELISTING TIMESTAMP",
             "candle_coverage_status": "FAILED_INCOMPLETE_REQUEST",
             "candle_requests": candle_requests, "candle_file": "", "candle_file_sha256": "",
+            **quarantine_meta,
             "fatal_access_restriction": True,
         }
     except Exception as exc:
+        quarantine_meta = persist_quarantine()
         return {
             "candle_source_status": "FAILED",
+            "candle_validation_status": (
+                "PARTIAL_ROW_QUARANTINE_AND_STRUCTURAL_FAILURE"
+                if quarantined_rows else "FAILED"
+            ),
             "candle_error_class": type(exc).__name__,
             "candle_error": str(exc)[:1000],
             "effective_start_utc": iso_utc(dt.datetime.fromtimestamp(effective_start, tz=dt.timezone.utc)),
@@ -785,8 +969,12 @@ def acquire_candle_source(
             "candle_missing_internal_days": 0,
             "candle_unobserved_trailing_days_after_last_bar": expected_days,
             "candle_trailing_boundary_interpretation": "UNKNOWN; CURRENT STATE IS NOT A DELISTING TIMESTAMP",
-            "candle_coverage_status": "FAILED_INCOMPLETE_REQUEST",
+            "candle_coverage_status": (
+                "ALL_ROWS_QUARANTINED" if quarantined_rows and not candle_by_time
+                else "FAILED_INCOMPLETE_REQUEST"
+            ),
             "candle_requests": candle_requests, "candle_file": "", "candle_file_sha256": "",
+            **quarantine_meta,
             "fatal_access_restriction": False,
         }
 
@@ -1412,6 +1600,19 @@ def run_historical(args: argparse.Namespace) -> int:
         "perpetuals_with_candle_source_complete": sum(row.get("candle_source_status") in ("COMPLETED", "REUSED_VALIDATED") for row in coverage),
         "perpetuals_with_funding_source_complete": sum(row.get("funding_source_status") in ("COMPLETED", "REUSED_VALIDATED") for row in coverage),
         "candle_rows_total": sum(int(row.get("candle_rows") or 0) for row in coverage),
+        "candle_rows_quarantined_total": sum(int(row.get("candle_quarantined_rows") or 0) for row in coverage),
+        "candle_symbols_with_row_quarantine": sum(int(row.get("candle_quarantined_rows") or 0) > 0 for row in coverage),
+        "candle_quarantine_reason_counts": {
+            reason: sum(
+                int(json.loads(row.get("candle_quarantine_reason_counts") or "{}").get(reason, 0))
+                for row in coverage
+            )
+            for reason in sorted({
+                reason
+                for row in coverage
+                for reason in json.loads(row.get("candle_quarantine_reason_counts") or "{}")
+            })
+        },
         "funding_rows_total": sum(int(row.get("funding_rows") or 0) for row in coverage),
         **funding_reconciliation_summary(coverage),
         "opening_time_known_count": sum(bool(row.get("opening_time_known")) for row in coverage),
@@ -1429,6 +1630,8 @@ def run_historical(args: argparse.Namespace) -> int:
             "The current contract catalogue may not enumerate every previously delisted contract; older symbols require dated MEXC primary-source evidence.",
             "The raw time-series files are distributed as a bounded-retention GitHub Actions artifact; only compact manifests and coverage reports are committed.",
             "A completed source retrieval can still contain explicitly reported missing candle dates; this is not proof of complete historical market coverage.",
+            "OHLCV rows that violate row-local invariants are preserved in a reason-coded quarantine with raw-response hashes; no price is repaired or interpolated.",
+            "Expected market-session gaps are not inferred without authoritative instrument/session metadata; unclassified gaps remain unresolved.",
         ],
         "catalogue_snapshot_id": snapshot["snapshot_id"],
         "catalogue_snapshot_source_commit_sha": json.loads(
@@ -1453,6 +1656,8 @@ def run_historical(args: argparse.Namespace) -> int:
             "candle_sources_complete": sum(row.get("candle_source_status") in ("COMPLETED", "REUSED_VALIDATED") for row in coverage),
             "funding_sources_complete": sum(row.get("funding_source_status") in ("COMPLETED", "REUSED_VALIDATED") for row in coverage),
             "candle_rows": sum(int(row.get("candle_rows") or 0) for row in coverage),
+            "candle_rows_quarantined": sum(int(row.get("candle_quarantined_rows") or 0) for row in coverage),
+            "candle_symbols_with_row_quarantine": sum(int(row.get("candle_quarantined_rows") or 0) > 0 for row in coverage),
             "funding_rows": sum(int(row.get("funding_rows") or 0) for row in coverage),
             "candle_symbols_with_internal_gaps": sum(row.get("candle_coverage_status") == "INTERNAL_GAPS_DETECTED" for row in coverage),
             "candle_symbols_with_leading_gaps_after_known_opening": sum(row.get("candle_coverage_status") == "LEADING_GAP_AFTER_KNOWN_OPENING" for row in coverage),
