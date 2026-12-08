@@ -55,7 +55,6 @@ def funding_pnl(weights, opens, funding, entry, exit_):
  return float(total),per_symbol
 
 def one_interval(target, prev_w, prev_entry, entry, exit_, opens, funding, slip, use_funding=True):
- drift=np.zeros_like(target) if prev_entry is None else prev_w*(opens[entry]/opens[prev_entry])
  # Frozen task charges a full close plus a full open at every daily roll.
  # Each leg has 1.0x target gross: 1.0x exit + 1.0x entry = 2.0x leg turnover.
  # Combined long/short turnover is therefore 4.0x initial NAV per interval.
