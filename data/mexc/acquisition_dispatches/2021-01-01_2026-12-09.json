@@ -1,0 +1,15 @@
+{
+  "command": "/mexc-historical-data-acquisition-2021-01-01-2026-12-09",
+  "created_at_utc": "2026-12-08T18:44:31.816174Z",
+  "issue_number": 59,
+  "issue_title": "MEXC historical data acquisition dispatch \u2014 2021-01-01 to 2026-12-09",
+  "owner": "takenthatusernameis-collab",
+  "run_id": "48133793141",
+  "schema_version": 1,
+  "state": "CONSUMED_BEFORE_MEXC_REQUESTS",
+  "triggering_sha": "39845f89138f63e844fe29a6de420606a4a2a9e3",
+  "window": {
+    "end_utc_exclusive": "2026-12-09T00:00:00Z",
+    "start_utc_inclusive": "2021-01-01T00:00:00Z"
+  }
+}
