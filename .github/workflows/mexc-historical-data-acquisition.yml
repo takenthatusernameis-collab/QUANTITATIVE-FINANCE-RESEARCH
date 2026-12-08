@@ -1,44 +1,32 @@
 name: MEXC historical perpetual data acquisition
 
 on:
-  workflow_dispatch:
-    inputs:
-      start_utc:
-        description: Inclusive UTC midnight for daily candle acquisition
-        required: true
-        default: '2021-01-01T00:00:00Z'
-        type: string
-      end_utc:
-        description: Exclusive UTC midnight; leave blank to stop before the current UTC day
-        required: false
-        default: ''
-        type: string
   issue_comment:
     types: [created]
 
 permissions: {}
 
 concurrency:
-  group: qfr-mexc-data-collection
+  group: qfr-mexc-data-collection-2021-01-01-2026-12-09
   cancel-in-progress: false
 
 jobs:
   historical-acquisition:
     if: >-
       ${{ github.ref == 'refs/heads/main' &&
-          (github.event_name == 'workflow_dispatch' ||
-           (github.event_name == 'issue_comment' &&
-            github.event.issue.number == 39 &&
-            github.event.issue.state == 'open' &&
-            github.event.issue.pull_request == null &&
-            github.event.issue.title == 'MEXC historical data acquisition dispatch' &&
-            github.event.comment.author_association == 'OWNER' &&
-            github.event.comment.user.login == 'takenthatusernameis-collab' &&
-            github.event.comment.body == '/mexc-historical-data-acquisition')) }}
+          github.event_name == 'issue_comment' &&
+          github.event.issue.number == 0 &&
+          github.event.issue.state == 'open' &&
+          github.event.issue.pull_request == null &&
+          github.event.issue.title == 'MEXC historical data acquisition dispatch — 2021-01-01 to 2026-12-09' &&
+          github.event.comment.author_association == 'OWNER' &&
+          github.event.comment.user.login == 'takenthatusernameis-collab' &&
+          github.event.comment.body == '/mexc-historical-data-acquisition-2021-01-01-2026-12-09' }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
     permissions:
       contents: write
+      issues: write
     steps:
       - name: Check out the exact triggering commit
         uses: actions/checkout@v7
@@ -46,23 +34,45 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: true
 
-      - name: Run deterministic acquisition tests
+      - name: Compile dispatch guard and acquisition implementation
         run: |
           set -euo pipefail
+          python3 -m py_compile research/mexc_dispatch_guard.py research/mexc_point_in_time_acquisition.py
+
+      - name: Run deterministic dispatch and acquisition tests before consuming authorization
+        run: |
+          set -euo pipefail
+          PYTHONPATH=research python3 -m unittest discover -s research -p 'test_mexc_dispatch_guard.py' -v
           python3 -m unittest discover -s research -p 'test_mexc_point_in_time_acquisition.py' -v
 
+      - name: Consume the fixed window marker and close the exact control issue before requests
+        id: consume
+        env:
+          CONTROL_ISSUE_NUMBER: '0'
+          CONTROL_ISSUE_TITLE: 'MEXC historical data acquisition dispatch — 2021-01-01 to 2026-12-09'
+          CONTROL_COMMAND: '/mexc-historical-data-acquisition-2021-01-01-2026-12-09'
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+          GITHUB_OUTPUT: ${{ github.output }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 research/mexc_dispatch_guard.py consume
+
       - name: Acquire paginated candles and all funding history
+        id: acquire
+        if: steps.consume.outputs.marker_committed == 'true' && steps.consume.outputs.issue_closed == 'true'
         env:
           GITHUB_SHA: ${{ github.sha }}
           GITHUB_RUN_ID: ${{ github.run_id }}
-          START_UTC: ${{ github.event_name == 'issue_comment' && '2021-01-01T00:00:00Z' || inputs.start_utc }}
-          END_UTC: ${{ github.event_name == 'issue_comment' && '2026-12-08T00:00:00Z' || inputs.end_utc }}
+          START_UTC: '2021-01-01T00:00:00Z'
+          END_UTC: '2026-12-09T00:00:00Z'
+          GITHUB_OUTPUT: ${{ github.output }}
         run: |
           set -euo pipefail
-          ARGS=(historical --start-utc "$START_UTC" --output-dir artifacts/mexc-historical-acquisition)
-          if [[ -n "$END_UTC" ]]; then
-            ARGS+=(--end-utc "$END_UTC")
-          fi
+          echo "started=true" >> "$GITHUB_OUTPUT"
+          ARGS=(historical --start-utc "$START_UTC" --end-utc "$END_UTC" --output-dir artifacts/mexc-historical-acquisition)
           python3 research/mexc_point_in_time_acquisition.py "${ARGS[@]}"
 
       - name: Upload compressed series, provenance and coverage
@@ -75,25 +85,28 @@ jobs:
           retention-days: 30
 
       - name: Persist the compact manifest, coverage and request provenance on main
-        if: always()
+        if: always() && steps.acquire.outputs.started == 'true'
         env:
           RUN_ID: ${{ github.run_id }}
+          CONTROL_ISSUE_NUMBER: '0'
+          CONTROL_ISSUE_TITLE: 'MEXC historical data acquisition dispatch — 2021-01-01 to 2026-12-09'
+          CONTROL_COMMAND: '/mexc-historical-data-acquisition-2021-01-01-2026-12-09'
         run: |
           set -euo pipefail
           ROOT="artifacts/mexc-historical-acquisition"
           test -s "$ROOT/manifest.json"
+          python3 research/mexc_dispatch_guard.py verify-persisted-marker
+          git fetch origin main
+          git checkout -B "persist-mexc-acquisition-$RUN_ID" origin/main
           DEST="data/mexc/acquisition_manifests/$RUN_ID"
           mkdir -p "$DEST"
           cp "$ROOT/manifest.json" "$DEST/manifest.json"
           for NAME in coverage.csv coverage.json source_requests.jsonl; do
-            if [[ -s "$ROOT/$NAME" ]]; then
-              cp "$ROOT/$NAME" "$DEST/$NAME"
-            fi
+            if [[ -s "$ROOT/$NAME" ]]; then cp "$ROOT/$NAME" "$DEST/$NAME"; fi
           done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$DEST"
+          git diff --cached --quiet && { echo "No evidence changes to persist"; exit 0; }
           git commit -m "data: persist MEXC acquisition manifest $RUN_ID"
-          git fetch origin main
-          git rebase origin/main
           git push origin HEAD:main
