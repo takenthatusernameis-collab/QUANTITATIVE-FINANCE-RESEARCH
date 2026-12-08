@@ -12,7 +12,7 @@
 - Corrected the stale test that had expected zero turnover on a subsequent interval.
 - Reconciled all 144 legacy validation rows. Signal/entry/exit dates and four long/short price/funding fields match at six-decimal precision; the turnover/cost/net differences are intentional and corrected.
 - Ran the momentum and turnover contract tests: **10 passed**. Compilation passed for the strategy and tests.
-- Regenerated RESULTS.json, RESULTS_FULL.json.gz and VALIDATION_DAILY.csv twice; all were byte-identical. Their final hashes are in SOURCE_MANIFEST.json.
+- Two full local replays were byte-identical for RESULTS.json, RESULTS_FULL.json.gz and the full-precision local daily CSV. The checked-in CSV is an explicitly documented six-decimal reconciliation export with corrected costs/net/turnover, not a byte-identical copy of the full-precision local CSV; see SOURCE_MANIFEST.json.
 
 ## Corrected evidence
 

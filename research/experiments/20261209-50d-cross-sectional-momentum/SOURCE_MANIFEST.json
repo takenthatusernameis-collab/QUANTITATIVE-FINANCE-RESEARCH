@@ -60,7 +60,8 @@
       "RESULTS_FULL.json.gz",
       "VALIDATION_DAILY.csv"
     ],
-    "second_full_replay": "BYTE_IDENTICAL"
+    "second_full_replay": "BYTE_IDENTICAL",
+    "publication_note": "The two local full replays were byte-identical. The checked-in VALIDATION_DAILY.csv is a six-decimal precision-normalized reconciliation export (legacy dates and price/funding fields preserved at six decimals; fees, slippage, net and turnover recalculated), not a byte-identical copy of the full-precision local replay CSV."
   },
   "workflow_run_id": 47902763003,
   "results_sha256": "207481940c7c3a8cb408eabd012316f77b6be2ce75351ccf13e24434e68b03cc"

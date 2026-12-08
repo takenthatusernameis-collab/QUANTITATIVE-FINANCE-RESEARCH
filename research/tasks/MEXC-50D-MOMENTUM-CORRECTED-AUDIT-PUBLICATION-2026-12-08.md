@@ -20,7 +20,7 @@ Only Actions run 47902763003, artifact 16097339015, was used. ZIP SHA-256: 90100
 - All 144 old/new rows matched for signal/entry/exit dates and long/short price/funding values after six-decimal normalization. The normalized comparison fingerprint is c06b34a1e973a9b7. Turnover and cost fields are intentionally corrected.
 - Corrected the stale first/subsequent interval turnover assertion. Full LS round-trip turnover is 4.0x per interval, while a 1.0x one-leg/cohort portfolio incurs 2.0x.
 - Ran tests/test_mexc_50d_momentum.py and research/experiments/20261209-50d-cross-sectional-momentum/test_turnover_contract.py: **10 passed**. Python compilation passed.
-- Two full replays were byte-identical for RESULTS.json, RESULTS_FULL.json.gz and VALIDATION_DAILY.csv. Hashes are recorded in SOURCE_MANIFEST.json.
+- Two full local replays were byte-identical for RESULTS.json, RESULTS_FULL.json.gz and the full-precision local daily CSV. The checked-in CSV is a six-decimal reconciliation export with fees, slippage, net and turnover corrected; it is not byte-identical to the 12-significant-digit local CSV. Its actual published size and Git blob are recorded in SOURCE_MANIFEST.json.
 
 ## Corrected reference results
 
