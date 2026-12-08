@@ -71,11 +71,11 @@ The cohort is survivor-biased; historical listing/delisting completeness is not 
 
 ## Reproducibility
 
-- Implementation: [mexc_amihud_illiquidity.py](../../../../mexc_amihud_illiquidity.py).
-- Tests: [test_mexc_amihud_illiquidity.py](../../../../../../tests/test_mexc_amihud_illiquidity.py).
+- Implementation: [mexc_amihud_illiquidity.py](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/blob/main/research/mexc_amihud_illiquidity.py).
+- Tests: [test_mexc_amihud_illiquidity.py](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/blob/main/tests/test_mexc_amihud_illiquidity.py).
 - Implementation SHA-256: `f3c6dd5e08bb8c25a9b345f8d94e06b7d270c252791e8d6b9c6d1ff21c9c4fc5`.
 - Test SHA-256: `11e6019e7db342bcdc2ab14a771bda0cacb182dbb5b6c6588e5d21beb4e698e8`.
-- Results JSON SHA-256: `c7faa4bc3f21e803a4525bd4e58b7293d920e6d6f96186738bd21084203e199d`.
+- Results JSON SHA-256: `cf9863992ec6bc2d5dce7207b267ded4b7a472a65b973cd3f508fde6a414103c`.
 - Weekly validation CSV SHA-256: `0450274d0b26fca2a0aaacb4d81a48a6471386ecd82e2c79a3a930d2a46e27a1`.
 - Amount/close outlier CSV SHA-256: `02050870abca6bdad8e2897c14fc54b58b3c77818786ea858e2dc470d0c3e6e6`.
 - Eleven deterministic tests passed locally. Two independent offline replays produced byte-identical performance and CSV outputs; result manifests include the repository implementation/test hashes.
