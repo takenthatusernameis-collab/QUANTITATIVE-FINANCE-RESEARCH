@@ -101,6 +101,29 @@ class DispatchGuardTests(unittest.TestCase):
                                    start_utc="2021-01-01T00:00:00Z",end_utc="2026-12-09T00:00:00Z")
 
 
+    def test_marker_commit_must_be_direct_child_and_current_head(self):
+        with tempfile.TemporaryDirectory() as root:
+            p,m,s,latest,commit,close,closed=self.setup_flow(root)
+            def wrong_parent(path):
+                s["head"]="marker-commit"
+                return "marker-commit","other-parent"
+            with self.assertRaises(DispatchRejected):
+                consume_once(marker_path=p, marker=m, triggering_sha="trigger", latest_main=latest,
+                             commit_marker=wrong_parent, close_issue=close, issue_is_closed=closed)
+            self.assertEqual(s["close_calls"],0)
+
+    def test_issue_close_must_be_verified_not_merely_requested(self):
+        with tempfile.TemporaryDirectory() as root:
+            p,m,s,latest,commit,close,closed=self.setup_flow(root)
+            def no_op_close():
+                s["close_calls"] += 1
+            with self.assertRaises(DispatchRejected):
+                consume_once(marker_path=p, marker=m, triggering_sha="trigger", latest_main=latest,
+                             commit_marker=commit, close_issue=no_op_close, issue_is_closed=closed)
+            self.assertTrue(p.exists())
+            self.assertEqual(s["close_calls"],1)
+
+
     def test_workflow_fails_closed_until_cycle_b_authorization_is_pinned(self):
         workflow = pathlib.Path(".github/workflows/mexc-historical-data-acquisition.yml").read_text(encoding="utf-8")
         self.assertIn("github.event.issue.number == 0", workflow)
