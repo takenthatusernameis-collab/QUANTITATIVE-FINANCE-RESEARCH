@@ -152,7 +152,7 @@ class MEXCDispatchGuardTests(unittest.TestCase):
         self.assertIn("2021-01-01T00:00:00Z", workflow)
         self.assertIn("2026-12-09T00:00:00Z", workflow)
         self.assertLess(workflow.index("consume"), workflow.index("Acquire paginated candles"))
-        self.assertLess(workflow.index("Close the exact control issue"), workflow.index("Acquire paginated candles"))
+        self.assertLess(workflow.index("close the exact control issue"), workflow.index("Acquire paginated candles"))
         self.assertIn("steps.acquire.outputs.started == 'true'", workflow)
         self.assertIn("verify-persisted-marker", workflow)
 
