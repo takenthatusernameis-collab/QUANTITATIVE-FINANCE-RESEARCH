@@ -336,7 +336,14 @@ def main():
         "mean_long_count", "mean_short_count", "max_single_name_weight",
         "long_fees_total", "short_fees_total", "long_slippage_total", "short_slippage_total",
     ]
-    reported_results = {k: {kk: vv for kk, vv in row.items() if kk in report_keys} for k, row in results.items()}
+    selected_result_keys = [
+        "LS_development_5bps", "LS_development_fully_funded_5bps", "LS_validation_exploratory_5bps",
+        "LONG_development_fully_funded_5bps", "SHORT_development_fully_funded_5bps",
+        "LONG_validation_exploratory_5bps", "SHORT_validation_exploratory_5bps",
+        "EQ_development_fully_funded_5bps", "EQ_validation_exploratory_5bps",
+    ]
+    reported_results = {k: {kk: vv for kk, vv in row.items() if kk in report_keys} for k, row in results.items() if k in selected_result_keys}
+    reported_hodl = {"validation_exploratory_5bps": hodl["validation_exploratory_5bps"]}
     cost_sensitivity = {
         k: row["net_cumulative"] for k, row in results.items()
         if k.startswith("LS_") and ("development_fully_funded" in k or "validation_exploratory" in k)
@@ -375,7 +382,7 @@ def main():
             "hac_lag": 2,
         },
         "results": reported_results,\n        "cost_sensitivity_net_cumulative": cost_sensitivity,
-        "passive_equal_weight_hodl_price_only": hodl,
+        "passive_equal_weight_hodl_price_only": reported_hodl,
         "limitations": [
             "current-catalogue survivor cohort, not a historically accepted MEXC universe",
             "Futures REST K-line response table omits explicit amount denomination; quote-notional interpretation supported by official amount/volume semantics plus complete contractSize/OHLC dimensional reconciliation",
