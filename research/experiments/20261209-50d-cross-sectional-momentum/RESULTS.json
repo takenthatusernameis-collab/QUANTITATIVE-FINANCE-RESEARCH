@@ -35,5 +35,68 @@
     "short": -0.03081383079529579
   },
   "full_metrics": "RESULTS_FULL.json.gz",
-  "validation_series": "VALIDATION_DAILY.csv.gz"
+  "validation_series": "VALIDATION_DAILY.csv.gz",
+  "audit_status": "CORRECTED_TURNOVER_REFERENCE_PUBLISHED; DAILY_SERIES_AND_FULL_METRICS_REGENERATION_PENDING",
+  "superseded_legacy_validation_5bp": {
+    "n": 144,
+    "additive_net_return": -0.35704161863853523,
+    "mean_daily_net": -0.002479455684989828,
+    "annualized_arithmetic_mean": -0.9050013250212873,
+    "annualized_volatility": 0.2434420466494265,
+    "daily_sharpe": -3.7175226608431866,
+    "additive_max_drawdown": -0.41136917587188704,
+    "win_rate": 0.4097222222222222,
+    "hac_lag7_t": -2.3362990911851274,
+    "hac_lag7_p": 0.019475658858847465,
+    "circular_block_bootstrap_ci95_daily_mean": [
+      -0.004575829370351072,
+      -0.00037856610743360216
+    ]
+  },
+  "superseded_legacy_cost_sensitivity": {
+    "0": -0.3177971312577803,
+    "5": -0.35704161863853523,
+    "10": -0.39628610601929015,
+    "2.5": -0.3374193749481578
+  },
+  "corrected_turnover_audit": {
+    "turnover_rule": "FULL_OPEN_PLUS_FULL_CLOSE_EACH_INTERVAL",
+    "validation_mean_turnover": 4,
+    "validation_5bp": {
+      "n": 144,
+      "additive_net_return": -1.0038059514485729,
+      "mean_daily_net": -0.006970874662837311,
+      "annualized_arithmetic_mean": -2.5443692519356187,
+      "annualized_volatility": 0.24427886428318735,
+      "daily_sharpe": -10.41583871532162,
+      "additive_max_drawdown": -1.035195936985602,
+      "win_rate": 0.2777777777777778,
+      "hac_lag7_t": -6.544808878011162,
+      "hac_lag7_p": 5.957152003518334e-11,
+      "circular_block_bootstrap_ci95_daily_mean": [
+        -0.009079527605563766,
+        -0.004859807684465634
+      ]
+    },
+    "validation_cost_sensitivity": {
+      "0": -0.715805951448573,
+      "5": -1.0038059514485729,
+      "10": -1.291805951448573,
+      "2.5": -0.8598059514485729
+    },
+    "fully_funded_development_5bp": -1.3507189199614666,
+    "validation_controls_5bp": {
+      "long_only": -0.652421228835329,
+      "short_only": -0.3513847226132436,
+      "cohort_1x": -0.42070352065749606,
+      "hodl_price_only": -0.17421884614021213
+    },
+    "validation_leg_net_5bp": {
+      "long": -0.652421228835329,
+      "short": -0.3513847226132436
+    },
+    "source_acceptance": "NOT_ESTABLISHED",
+    "historical_universe_acceptance": "NOT_ESTABLISHED",
+    "daily_csv_and_full_metrics": "STALE_UNTIL_REGENERATED_BY_NEXT_AGENT"
+  }
 }
