@@ -71,7 +71,7 @@ The apparent positive fully funded development result does not persist in valida
 - Implementation Git blob SHA-1: \`3794d4a2fb49d58547f9601ed4f6e594fab747ef\`.
 - Test-suite Git blob SHA-1: \`e085dbb401788b2b13d7293c7eb5052749aa67ab\`.
 - Results JSON SHA-256: \`7c7917d4a1eb205ff7d2cb8e1323a68e22beebb16c75e3b99f635963f48dd713\`.
-- Validation CSV SHA-256: \`645f152c6dce87d35727ab22054f2b48fe99d62ec1792d0c5449eb14c035c82a\`.
+- Validation CSV SHA-256: \`d831d32951b5eb76ca06b30cb935492579ee9595bc2476f7356d9e0c5a6fcee4\`.
 - Two independent full regenerations produced byte-identical results JSON and validation CSV.
 - Nine deterministic tests passed: exact source/cohort integrity; 30-day signal causality; finite signal; deterministic ties and 64/64 quartiles; schedule and split boundaries; strict funding event boundaries; final-147-bar non-use; monotonic transaction-cost effect; deterministic bootstrap metrics.
 
