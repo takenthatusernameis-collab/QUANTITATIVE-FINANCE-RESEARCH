@@ -392,7 +392,7 @@ def main():
         "outlier_csv_sha256": hashlib.sha256((OUT / "AMOUNT_CLOSE_RATIO_OUTLIERS.csv").read_bytes()).hexdigest(),
         "decision": "INCONCLUSIVE_NOT_ADVANCED",
     }
-    (OUT / "RESULTS.json").write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    (OUT / "RESULTS.json").write_text(json.dumps(payload, separators=(",", ":"), allow_nan=False) + "\n", encoding="utf-8")
     print(json.dumps({
         "counts": counts,
         "development": results["LS_development_5bps"],
