@@ -1,0 +1,178 @@
+{
+  "task_id": "MEXC-AMIHUD-LIQUIDITY-PREMIUM-2026-12-10",
+  "decision": "INCONCLUSIVE_NOT_ADVANCED",
+  "input": {
+    "artifact_id": 16097339015,
+    "artifact_sha256": "901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6",
+    "coverage_sha256": "e797a7f7fc9771ead9ab5e5cb99683d51f6cfa4af153da2c25b6f3cffbe2664f",
+    "symbol_set_sha256": "79cf56bd20e48e99a48d34aa091769205cc78d4f531b975edb1740bf6c0ae9f0",
+    "catalogue_manifest_sha256": "343faa6e4f5cc1f534f2bcf686ed3f4bbed4e380fa0c0c4a12aaa4b7ef26fae0",
+    "raw_contract_detail_sha256": "53ad457038f46ef703fd1dbcb0f327ac342645cd59233d839ae688c29b257f51",
+    "catalogue_snapshot_sha256": "8b6aee4664dcf624119e179942233de3975dad40b55e62af5b0784a22c17ac50",
+    "symbols": 256,
+    "daily_bars_per_symbol": 731,
+    "symbol_bars": 187136,
+    "funding_rows": 679301,
+    "distinct_contract_sizes": 11,
+    "source_acceptance": "NOT_ESTABLISHED",
+    "historical_universe_acceptance": "NOT_ESTABLISHED"
+  },
+  "source_gate": {
+    "status": "PASS_WITH_DOCUMENTATION_LIMITATION",
+    "amount_unit_interpretation": "USDT quote notional, supported by official Futures amount/volume semantics and full contractSize/OHLC dimensional reconciliation; REST response table omits an explicit denomination label",
+    "implied_vwap_inside_ohlc": 187136,
+    "invalid_amount_or_volume_rows": 0,
+    "amount_over_vol_contract_size_close": {
+      "median": 1.0016701309622036,
+      "mean": 1.0033724366459154,
+      "p01": 0.9308375126666903,
+      "p99": 1.0931361767188106,
+      "min": 0.4524942394063738,
+      "max": 1.753107628703208
+    },
+    "close_relative_outliers_over_20pct": 213,
+    "close_relative_outliers_over_50pct": 8,
+    "outliers_retained": true
+  },
+  "method": {
+    "daily_illiq": "abs(close_to_close_return) / amount",
+    "lookback_days": 30,
+    "signal": "arithmetic mean of prior 30 completed daily ILLIQ observations, ending at close t",
+    "long": "highest ILLIQ 64, equal-dollar",
+    "short": "lowest ILLIQ 64, equal-dollar",
+    "gross_exposure": 2.0,
+    "net_dollar_exposure": 0.0,
+    "signal_to_entry": "close t to next open t+1",
+    "exit": "open t+8; seven open-to-open intervals",
+    "schedule": "weekly, first signal t=30",
+    "development_observations": 58,
+    "fully_funded_development_observations": 35,
+    "funding_incomplete_development_observations": 23,
+    "full_development_funding": "excluded; price-and-cost-only, not assumed zero",
+    "validation_observations": 19,
+    "validation_is_pristine_oos": false,
+    "final_147_bars_used_for_outcomes": false,
+    "funding": "exact settlement events strictly inside open interval; daily-open notional proxy",
+    "fees_bps_per_traded_notional_side": 8,
+    "slippage_bps_per_side": [0, 2.5, 5, 10],
+    "costs_are_observed_fills": false,
+    "return_accounting": "additive initial-NAV, not compounded"
+  },
+  "primary_results_5bps": {
+    "long_short_development_price_and_cost_only": {
+      "n": 58,
+      "net_cumulative": 0.30247225633131275,
+      "annualized_arithmetic_mean": 0.27192702847519495,
+      "annualized_volatility": 0.25722528485626583,
+      "weekly_sharpe": 1.0571551262044252,
+      "max_drawdown_additive": -0.18214545332704193,
+      "weekly_win_rate": 0.5862068965517241,
+      "hac_lag2_p_two_sided": 0.21610210902507487,
+      "hac_mean_ci95_weekly": [-0.003048197049605908, 0.013478274854133929],
+      "block_bootstrap_ci95_weekly_mean": [-0.003073131238913484, 0.013805617182007995],
+      "price_total": 0.338329871042494,
+      "funding": null,
+      "fees": 0.02206622443765005,
+      "slippage": 0.013791390273531282,
+      "turnover_including_terminal_close": 27.582780547062562,
+      "gross_exposure": 2.0,
+      "net_exposure": 0.0
+    },
+    "long_short_fully_funded_development": {
+      "n": 35,
+      "net_cumulative": 0.30300763913388495,
+      "annualized_arithmetic_mean": 0.4514195440157878,
+      "annualized_volatility": 0.23670731757283608,
+      "weekly_sharpe": 1.9070789557525343,
+      "max_drawdown_additive": -0.0945096187279294,
+      "weekly_win_rate": 0.6571428571428571,
+      "hac_lag2_p_two_sided": 0.05570404719056436,
+      "hac_mean_ci95_weekly": [-0.00021094342993596867, 0.017525665666157965],
+      "block_bootstrap_ci95_weekly_mean": [-0.0017299483341305817, 0.01898725259700214],
+      "price_total": 0.16180116327259578,
+      "funding_total": 0.1640145724528012,
+      "funding_long": 0.18289450599398552,
+      "funding_short": -0.018879933541184314,
+      "fees": 0.014035751748622805,
+      "slippage": 0.008772344842889253,
+      "turnover_including_terminal_close": 17.544689685778504,
+      "gross_exposure": 2.0,
+      "net_exposure": 0.0
+    },
+    "long_short_exploratory_validation": {
+      "n": 19,
+      "net_cumulative": 0.014820575260583557,
+      "annualized_arithmetic_mean": 0.04067300729408269,
+      "annualized_volatility": 0.2551829906894964,
+      "weekly_sharpe": 0.15938761115772454,
+      "max_drawdown_additive": -0.1461652402837379,
+      "weekly_win_rate": 0.47368421052631576,
+      "hac_lag2_p_two_sided": 0.9199753796409196,
+      "hac_mean_ci95_weekly": [-0.014437560955209311, 0.01599762150895495],
+      "block_bootstrap_ci95_weekly_mean": [-0.01173340377228616, 0.013496222002882027],
+      "price_total": -0.03838966412261386,
+      "funding_total": 0.06857009504132743,
+      "funding_long": 0.07988036830265907,
+      "funding_short": -0.011310273261331641,
+      "fees": 0.009452218866541547,
+      "slippage": 0.005907636791588467,
+      "turnover_including_terminal_close": 11.815273583176934,
+      "gross_exposure": 2.0,
+      "net_exposure": 0.0
+    }
+  },
+  "leg_attribution": {
+    "development_price_and_cost_only": {
+      "long_high_illiq_net": -0.8448861459229917,
+      "short_low_illiq_net": 1.1473584022543046
+    },
+    "fully_funded_development": {
+      "long_high_illiq_net": -0.28813914724161277,
+      "long_high_illiq_price": -0.457288358075186,
+      "long_high_illiq_funding": 0.18289450599398552,
+      "short_low_illiq_net": 0.591146786375498,
+      "short_low_illiq_price": 0.6190895213477817,
+      "short_low_illiq_funding": -0.018879933541184314
+    },
+    "validation": {
+      "long_high_illiq_net": 0.08315210803058057,
+      "long_high_illiq_price": 0.01294477249610378,
+      "long_high_illiq_funding": 0.07988036830265907,
+      "short_low_illiq_net": -0.06833153276999696,
+      "short_low_illiq_price": -0.05133443661871764,
+      "short_low_illiq_funding": -0.011310273261331641
+    }
+  },
+  "validation_benchmarks_5bps": {
+    "equal_weight_weekly_rebalanced_1x": {
+      "net_cumulative": 0.03650582704857905,
+      "weekly_sharpe": 0.17280504388393086,
+      "max_drawdown_additive": -0.35320722908300545,
+      "weekly_win_rate": 0.5789473684210527
+    },
+    "passive_equal_weight_hodl_price_only": {
+      "net_price_return": -0.07621362488009857,
+      "gross_price_return": -0.0737094471614084,
+      "period_days": 133
+    }
+  },
+  "cost_sensitivity_net_cumulative": {
+    "fully_funded_development": {"0bps": 0.31177998397677426, "2.5bps": 0.3073938115553296, "5bps": 0.30300763913388495, "10bps": 0.2942352942909957},
+    "exploratory_validation": {"0bps": 0.02072821205217202, "2.5bps": 0.017774393656377806, "5bps": 0.014820575260583557, "10bps": 0.008912938468995067}
+  },
+  "reproducibility": {
+    "implementation_sha256": "f3c6dd5e08bb8c25a9b345f8d94e06b7d270c252791e8d6b9c6d1ff21c9c4fc5",
+    "tests_sha256": "11e6019e7db342bcdc2ab14a771bda0cacb182dbb5b6c6588e5d21beb4e698e8",
+    "weekly_validation_csv_sha256": "0450274d0b26fca2a0aaacb4d81a48a6471386ecd82e2c79a3a930d2a46e27a1",
+    "amount_close_outlier_csv_sha256": "02050870abca6bdad8e2897c14fc54b58b3c77818786ea858e2dc470d0c3e6e6"
+  },
+  "limitations": [
+    "Current-catalogue survivor cohort; historical listing/delisting completeness is not established.",
+    "Futures REST K-line response table omits an explicit amount denomination; quote-notional interpretation is supported by official amount/volume semantics and complete contractSize/OHLC dimensional reconciliation.",
+    "Funding publication availability is unknown; daily-open funding notional is a proxy.",
+    "Fee and slippage assumptions are not observed historical fills.",
+    "No historical spread, depth, market impact, borrow, margin or liquidation evidence.",
+    "Validation is exploratory, previously exposed by prior repository research, and only 19 weekly observations.",
+    "Additive initial-NAV accounting is not an executable account simulation."
+  ]
+}
