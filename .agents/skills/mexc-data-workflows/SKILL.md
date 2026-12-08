@@ -7,6 +7,8 @@ description: Reliable MEXC public market-data acquisition, GitHub Actions execut
 
 Load this skill before changing MEXC data collectors, catalogue ledgers, historical acquisition jobs, dispatch bridges, or their evidence pipeline. The repository README remains authoritative; this skill operationalizes its rules and does not override them.
 
+**Operational status (2026-12-08): PROVISIONAL.** The current public perpetual-data collector now matches the Trend Quality reference's 1.5-second client-side pacing, four bounded retries after the initial attempt, exponential transient-error backoff, Retry-After seconds/HTTP-date support, per-attempt provenance, row-level OHLCV quarantine and hash-verified quarantine resumption. Deterministic CI has passed these paths. This does not close the 15 unresolved leading-history gaps or establish historical-universe/source acceptance. Keep the distinction explicit; do not describe the data universe as complete or the playbook as fully acceptance-gated until the outstanding evidence tasks are independently closed.
+
 ## 1. Hard boundaries
 
 - MEXC is the sole authority for MEXC instrument identity, listing status, universe membership, market prices, funding and other exchange-native fields.
@@ -76,23 +78,23 @@ Official references:
 ### Rate limits, retries and failure isolation
 
 - Use the exact official host and HTTPS. Validate the final redirect host and response content type/schema.
-- Apply request pacing at the client boundary so parallel callers cannot exceed the configured minimum interval. Follow the strictest applicable per-endpoint official limit; do not assume one limit applies to every route.
-- Retry only transient transport failures, timeouts, HTTP 429 and server errors, with a finite retry budget and bounded backoff. Honor `Retry-After` when present (it can be seconds or an HTTP date). Record the selected delay and attempt number.
-- Fail closed on HTTP 401, 403 or 451. Stop the affected route after repeated unchanged failures; do not disable unrelated endpoints or all symbols because one request failed.
+- Match the proven Trend Quality client baseline: 1.5-second minimum request-start interval guarded by a client-level lock; four retries after the initial attempt (five total); exponential retry delay of 60 seconds for HTTP 429 and 3 seconds for other transient failures, doubling on each retry. A server-provided Retry-After value (seconds or HTTP date) takes precedence when longer. Record the selected delay and attempt number.
+- Retry only transient transport failures, timeouts, HTTP 429 and server errors. Do not retry access/legal denials or malformed successful payloads as if they were transient.
+- Fail closed on HTTP 401, 403 or 451. Do not disable unrelated endpoints or all symbols because one request failed.
 - Classify each failure: access/transport, rate-limit, endpoint/schema, catalogue/pagination, per-symbol data quality, implementation, compute or persistence.
-- Avoid retry loops that only repeat the same request without a changed condition. Respect the README's rule: after two unchanged failures on the same route, stop that route.
+- The finite retry budget is the safety bound; do not add unbounded loops or bypass exchange access controls.
 
-## 4. Request provenance: invariant and known regression
+## 4. Request provenance: invariant and regression closed
 
-Every actual network attempt must appear exactly once as a `request_attempt` event, whether it succeeds or fails. The JSONL event should include the request context (symbol, source, endpoint, page/window), attempt number, outcome, status, timestamps, duration, response size/hash, retry metadata and safe error details. Never log credentials, cookies or authorization headers.
+Every actual network attempt must appear exactly once as a request_attempt event, whether it succeeds or fails. The JSONL event includes request context (symbol, source, endpoint, page/window), attempt number, outcome, status, timestamps, duration, response size/hash, retry metadata and safe error details. Never log credentials, cookies or authorization headers.
 
 The critical invariant is:
 
 `manifest.requests_logged == count(source_requests.jsonl events where event == "request_attempt")`
 
-Validation failures are separate `validation_failure` events and do not increment the request-attempt count.
+Validation failures are separate validation_failure events and do not increment the request-attempt count.
 
-**Known helper defect to guard against:** if `request_json_with_provenance` receives a request that fails once and then succeeds on retry, the current helper writes only the final returned success metadata. It must instead persist every new item in `client.request_log[before:]` on both success and failure, add the same context to each item, and write the returned metadata only as a safe fallback when the client has no usable request log. Do not write the final success twice. Add a deterministic regression test that creates a failed attempt followed by success and asserts both events, in order, exactly once. Keep the terminal-failure fallback for clients that do not expose per-attempt metadata.
+**Regression closed and guarded:** request_json_with_provenance now persists every new item in client.request_log[before:] on both success and failure, adds the same request context to each event, and uses returned metadata only as a fallback when a client exposes no usable request log. It does not duplicate the final success event. Keep test_request_provenance_logs_failed_then_successful_retry_once as a required regression test; future edits must continue to assert both attempts in order and exactly once. Keep the terminal-failure fallback for clients without per-attempt metadata.
 
 ## 5. GitHub Actions architecture
 
@@ -170,6 +172,7 @@ A recovery report is not complete until an independent audit has verified:
 - Parent run, parent artifact SHA, parent source commit, original collector SHA, recovery run ID and fixed time window reconcile.
 - Each per-symbol candle/funding source has an independent outcome. Reused files are validated, not trusted by status label alone.
 - Every committed/archived time-series file exists and matches the SHA-256 recorded in coverage.
+- Row-level candle quarantine ledgers and their bounded raw-response captures are included in resume validation: paths, row counts, symbol/time bounds, reason counts and hashes must reconcile before reuse.
 - CSV gzip files decompress, parse, have the expected schema, declared row count and monotonic unique timestamps.
 - Candles pass strict OHLC and UTC-bar-boundary checks. Gap categories remain explicit; missing data is not imputed or relabelled as delisting.
 - Every funding symbol reconciles stored row count with the endpoint's reported total count and pages; duplicate counts are zero or explicitly explained.
