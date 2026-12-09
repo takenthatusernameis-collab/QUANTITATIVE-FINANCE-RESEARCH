@@ -67,3 +67,14 @@ Otherwise conclude INCONCLUSIVE/NOT ADVANCED (or execution failure if inputs/cod
 - RESULTS.md and RESULTS.json with source hashes, code/config hash, chronology, metrics, concentration and limitations.
 - Explicit disposition and closure; preserve negative/inconclusive evidence.
 - Prepare the next task: fresh candidate discovery using only pinned offline data, at most three materially distinct mechanisms, with all closed hypotheses protected. If this candidate fails, do not repeat range estimators as cosmetic variants.
+
+## Completion — 2026-12-09
+
+**Disposition: INCONCLUSIVE — NOT ADVANCED.** The 256-contract pinned survivor cohort produced 103,168 development and 35,584 exploratory validation asset-date observations. Mean QLIKE improvement (baseline minus augmented) was -0.00039963; seven-date circular bootstrap 95% interval [-0.00120317, +0.00024403]; log-RMSE worsened from 1.193918 to 1.198149; pooled OOS R² versus the development-mean target was deeply negative. The augmented forecast had an extreme finite maximum of about 1.19 billion. Do not tune, reverse, clip or try alternate range estimators.
+
+The archive, coverage, raw contract, catalogue snapshot, 256-symbol digest, all selected raw candle/funding member hashes, contract identities, OHLC checks and funding page/count metadata were verified. Only indices 0–583 were parsed into model arrays; indices 584–730 were not accessed.
+
+Process qualifications: the shared loader was not imported; expected compact panel hashes were not rebuilt; implementation hash was captured after first outcome calculation; four tests passed locally but no GitHub CI ran. These are disclosed in [RESULTS.md](../experiments/20261209-ohlc-range-variance-forecast/RESULTS.md). Source and historical-universe acceptance remain NOT_ESTABLISHED.
+
+Successor: [fresh candidate discovery after OHLC](MEXC-FRESH-CANDIDATE-DISCOVERY-2026-12-09-POST-OHLC.md), issue #68.
+
