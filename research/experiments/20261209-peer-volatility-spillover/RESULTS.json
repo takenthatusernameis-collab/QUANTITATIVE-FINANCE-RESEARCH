@@ -3,15 +3,24 @@
   "disposition": "INCONCLUSIVE_NOT_ADVANCED",
   "cohort_symbols": 256,
   "common_calendar_days": 731,
-  "development_origins": [28, 430],
-  "validation_origins": [438, 576],
+  "development_origins": [
+    28,
+    430
+  ],
+  "validation_origins": [
+    438,
+    576
+  ],
   "development_asset_dates": 103168,
   "validation_asset_dates": 35584,
   "validation_dates": 139,
   "mean_qlike_baseline": -2.8359538052439395,
   "mean_qlike_augmented": -2.882517431485258,
   "mean_qlike_improvement_baseline_minus_augmented": 0.046563626241318413,
-  "paired_date_block_bootstrap_95_ci": [0.009302059137168382, 0.10711488317963486],
+  "paired_date_block_bootstrap_95_ci": [
+    0.009302059137168382,
+    0.10711488317963486
+  ],
   "bootstrap_replicates": 5000,
   "bootstrap_block_length": 7,
   "bootstrap_seed": 20261209,
@@ -42,6 +51,13 @@
     "Historical listing/delisting completeness not established",
     "Validation is exploratory and cross-sectionally dependent",
     "QLIKE gain is concentrated in TAIKO_USDT; log-RMSE and pooled OOS R2 do not improve",
-    "Implementation hash was not captured before first outcome run"
-  ]
+    "Implementation hash was not captured before first outcome run",
+    "The committed replay script was not executed against the repository-hosted panel files in this run; local analysis used a harness with the shared loader validation logic copied verbatim."
+  ],
+  "committed_replay_executed_in_repository_environment": false,
+  "local_analysis_loader": "shared loader validation logic copied verbatim; canonical module not directly imported in local harness",
+  "deterministic_local_harness_replays": 2,
+  "local_result_sha256": "f0bd2c3a0625d5d1a2608829c7e2671b50002e7632595e4f2a519ec129c870bf",
+  "local_contract_tests_passed": 7,
+  "github_actions_validation": "NOT_RUN"
 }
