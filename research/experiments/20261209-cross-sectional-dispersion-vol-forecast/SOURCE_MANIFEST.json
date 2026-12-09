@@ -1,0 +1,19 @@
+{
+  "task_id": "MEXC-CROSS-SECTIONAL-DISPERSION-VOL-FORECAST-2026-12-09",
+  "source_artifact_sha256": "901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6",
+  "coverage_sha256": "e797a7f7fc9771ead9ab5e5cb99683d51f6cfa4af153da2c25b6f3cffbe2664f",
+  "candle_panel_sha256": "82e7b3f7599b90bcf178a72d66e098a03105c21ea1ffabfa5baff8adab0f9f24",
+  "funding_panel_sha256": "f9c5319a769870b6f6efe150bf21a9d96f84733acd9c6ec682720b52bc6c62ed",
+  "cohort_count": 256,
+  "cohort_sha256": "79cf56bd20e48e99a48d34aa091769205cc78d4f531b975edb1740bf6c0ae9f0",
+  "candle_rows": 347594,
+  "funding_rows": 679301,
+  "source_acceptance": "NOT_ESTABLISHED",
+  "historical_universe_acceptance": "NOT_ESTABLISHED",
+  "implementation_sha256_before_corrected_outcomes": "79455ece32485dc94ec6b96ad6a7a55666bd6f1d75da0e5f2ee3e9ca67167235",
+  "preregistration_sha256": "2dc2fd7b3e42965c738cc2269133b7ba015b55d3897e8844e83b728279ad8883",
+  "outcome_cutoff_index": 583,
+  "outcome_cutoff_utc": "2026-07-13T00:00:00Z",
+  "full_panel_hash_validation": "PASS",
+  "corrected_result_replay": "BYTE_IDENTICAL"
+}
