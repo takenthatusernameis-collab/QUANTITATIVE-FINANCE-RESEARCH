@@ -72,6 +72,10 @@ In fully funded development, combined LS net was positive `+0.122718`, but the l
 
 Validation is negative even with zero slippage because price P&L and realized funding are already negative.
 
+## Literature context and novelty
+
+This is a replication, not a novel factor claim. Kaya and Mostowfi (2022), [“Low-volatility strategies for highly liquid cryptocurrencies”](https://doi.org/10.1016/j.frl.2021.102422), already study volatility-sorted long/short crypto portfolios, multiple lookbacks/holding periods and transaction costs. Pyo and Jang (2026), [“Revisiting the low-volatility anomaly in cryptocurrency markets”](https://ideas.repec.org/a/eee/finlet/v97y2026ics1544612326003818.html), report a post-2017 low-volatility premium across several windows. Liu (1 December 2026), [“What Funding Does to Crypto Factor Returns: Evidence from Perpetual Futures”](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7736138), reports that funding can materially erode perpetual-futures low-volatility returns, especially through the short leg. The MEXC test's short-leg funding drag is consistent with that documented mechanism, not evidence of novelty.
+
 ## Decision
 
 **INCONCLUSIVE — NOT ADVANCED.** The preregistered positive low-volatility premium does not replicate in this sample: validation is negative at every slippage scenario, both legs are net-negative, fully funded development is directionally inconsistent at the leg level, and the portfolio has no risk-adjusted advantage over the daily equal-weight benchmark. The bootstrap interval narrowly overlaps zero and the validation has only 19 observations, so do not overstate this as proof of a universal negative low-volatility effect. Do not tune, reverse, change the window or reopen this experiment identity.
