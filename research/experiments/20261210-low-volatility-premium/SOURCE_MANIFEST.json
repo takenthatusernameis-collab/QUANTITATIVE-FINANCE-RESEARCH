@@ -30,7 +30,10 @@
     "last_utc": "2026-12-07T00:00:00Z",
     "outcome_prefix_last_index": 583,
     "outcome_prefix_last_utc": "2026-07-13T00:00:00Z",
-    "excluded_final_indices": [584, 730]
+    "excluded_final_indices": [
+      584,
+      730
+    ]
   },
   "limitations": {
     "source_acceptance": "NOT_ESTABLISHED",
@@ -40,8 +43,10 @@
     "execution": "Fee/slippage assumptions only; no historical spread, depth, market-impact, fills, borrow, margin or liquidation evidence."
   },
   "reproducibility": {
-    "implementation_sha256": "244bec85d1da83c076ebd7a68ef4f3bddb41bc081c9427f369ce78a5b092f47e",
-    "tests_sha256": "a63db955865d827fa13df38d87bfa846a6df067889400049a99edcc7bdb63d2a",
-    "preregistration_sha256": "2664dc65c22f16589c0cad143153e13765eac234525f5e175a845c31bc318b45"
+    "implementation_blob_sha1": "b95bf1c38f360a6fd6339285d7e6a05a5778ea74",
+    "tests_blob_sha1": "717e4fa20935228edda0fe8fffa8bab61b4700b8",
+    "preregistration_blob_sha1": "a95684b58b68b2e4aa530d79d0a108d6299fa5fe",
+    "results_blob_sha1": "6b438d5c21df176fe25ba53a4ce880f699fdd07e",
+    "weekly_results_blob_sha1": "47ace205bd88a5d25e86cb5f735e86001a107352"
   }
 }
