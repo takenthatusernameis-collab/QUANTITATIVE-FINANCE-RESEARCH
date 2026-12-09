@@ -56,7 +56,8 @@ The preregistered rule requires improvement not to be driven by one or a few ass
 - The 256 symbols are current-catalogue survivors; historical listing/delisting completeness is not established.
 - The peer feature is descriptive predictive association; it does not identify causal contagion or an executable edge.
 - The preregistered task froze the model and chronology before outcome calculation, but the implementation hash was not captured before the first outcome run. This procedural limitation is disclosed; the committed implementation is a post-outcome reproducibility artifact.
-- The original analysis implementation was corrected before final reporting after detecting a one-day target-index alignment error in its first draft. Only the corrected chronology is reported; the initial erroneous output was discarded and is not evidence.
+- The local analysis harness was corrected before final reporting after detecting a one-day target-index alignment error in its first draft. Only the corrected chronology is reported; the initial erroneous output was discarded and is not evidence.
+- The offline analysis reused the shared loader's validation logic verbatim in a local harness, but did not import and execute the repository module directly in this session. The committed replay script imports the canonical `mexc_strategy_universe.load_panels` function, but that committed script was not run against the GitHub-hosted panel files here. Treat the committed replay as a reproducibility artifact pending execution in the repository environment.
 - No new MEXC requests, other-venue data, workflows, future capture, paper/mock trading, live orders, capital deployment, or external automation changes occurred.
 
 ## Reproduction
