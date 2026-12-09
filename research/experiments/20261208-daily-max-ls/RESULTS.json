@@ -1,0 +1,91 @@
+{
+  "task_id": "MEXC-DAILY-MAX-LS-2026-12-08",
+  "completed_utc": "2026-12-09T00:36:00Z",
+  "decision": "INCONCLUSIVE",
+  "source": {
+    "artifact_id": 16097339015,
+    "run_id": 47902763003,
+    "zip_sha256": "901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6",
+    "members": 2376,
+    "cohort_count": 256,
+    "cohort_sha256": "79cf56bd20e48e99a48d34aa091769205cc78d4f531b975edb1740bf6c0ae9f0",
+    "candle_rows": 347594,
+    "candle_panel_sha256": "82e7b3f7599b90bcf178a72d66e098a03105c21ea1ffabfa5baff8adab0f9f24",
+    "funding_rows": 679301,
+    "funding_panel_sha256": "f9c5319a769870b6f6efe150bf21a9d96f84733acd9c6ec682720b52bc6c62ed",
+    "source_acceptance": "NOT_ESTABLISHED",
+    "historical_universe_acceptance": "NOT_ESTABLISHED"
+  },
+  "frozen": {
+    "window_returns": 30,
+    "long_count": 51,
+    "short_count": 51,
+    "gross_exposure": 2,
+    "net_exposure": 0,
+    "rebalance_days": 7,
+    "entry_offset": 1,
+    "exit_offset": 8,
+    "fee_bps_per_side": 8,
+    "slippage_bps": [
+      0,
+      2.5,
+      5,
+      10
+    ],
+    "validation_observations": 20,
+    "development_observations": 58,
+    "final_segment_opened": false
+  },
+  "results": {
+    "development": {
+      "net_5bp": -0.5997900952,
+      "gross": -0.2981900952,
+      "price_pnl": -0.3873807073,
+      "funding": 0.0891906122,
+      "fees": -0.1856,
+      "slippage": -0.116,
+      "sharpe": -1.6674,
+      "annualized_volatility": 0.3233853,
+      "maximum_drawdown": -0.6092662,
+      "win_rate": 0.3621
+    },
+    "validation": {
+      "net_5bp": 0.0064070539,
+      "gross": 0.1104070539,
+      "price_pnl": 0.0426815709,
+      "funding": 0.067725483,
+      "fees": -0.064,
+      "slippage": -0.04,
+      "sharpe": 0.07083,
+      "annualized_volatility": 0.235824,
+      "maximum_drawdown": -0.0957882,
+      "win_rate": 0.45,
+      "long_leg_net": -0.1692715205,
+      "short_leg_net": 0.1756785745,
+      "ew_weekly_rebalanced": -0.1224029908,
+      "passive_hodl": -0.1793204955,
+      "beta_to_ew_weekly": 0.27685,
+      "correlation_to_ew_weekly": 0.5046,
+      "hac_lag2_t": 0.0484919,
+      "hac_two_sided_p": 0.96183,
+      "bootstrap_95_ci_mean_weekly": [
+        -0.0118227848,
+        0.0146425184
+      ]
+    },
+    "validation_cost_sensitivity": {
+      "0": 0.0464070539,
+      "5": 0.0064070539,
+      "10": -0.0335929461,
+      "2.5": 0.0264070539
+    }
+  },
+  "limitations": [
+    "current-catalogue survivor cohort",
+    "funding publication availability unavailable",
+    "assumed fees and slippage",
+    "no spread/depth/market-impact/borrow/margin/liquidation model",
+    "exploratory validation with only 20 weekly observations",
+    "final 147 bars excluded"
+  ]
+}
