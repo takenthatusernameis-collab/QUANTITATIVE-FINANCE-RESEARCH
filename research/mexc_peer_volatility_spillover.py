@@ -68,7 +68,10 @@ def run(data_dir=DEFAULT_DATA, output_dir=Path("research/experiments/20261209-pe
     per_asset=np.array([diff[va==a].mean() for a in range(256)])
     per_date_positive=int((daily>0).sum())
     positive_asset=np.maximum(per_asset,0).sum()
+    positive_date=np.maximum(daily,0).sum()
     top_asset=int(np.argmax(per_asset))
+    top_assets=np.sort(np.maximum(per_asset,0))[::-1]
+    top_dates=np.sort(np.maximum(daily,0))[::-1]
     result={
       "experiment":"MEXC-LEAVE-ONE-OUT-VOL-SPILLOVER-2026-12-09",
       "symbols":256,"calendar_days":731,"development_asset_dates":len(A),"validation_asset_dates":len(V),
@@ -86,6 +89,9 @@ def run(data_dir=DEFAULT_DATA, output_dir=Path("research/experiments/20261209-pe
       "positive_improvement_dates":per_date_positive,"validation_dates":len(dates),
       "positive_improvement_assets":int((per_asset>0).sum()),
       "top_positive_asset":symbols[top_asset],"top_asset_share_of_positive_asset_contributions":float(max(per_asset[top_asset],0)/positive_asset),
+      "top_five_asset_share_of_positive_asset_contributions":float(top_assets[:5].sum()/positive_asset),
+      "top_five_date_share_of_positive_date_contributions":float(top_dates[:5].sum()/positive_date),
+      "largest_single_date_share_of_positive_date_contributions":float(top_dates[0]/positive_date),
       "source_acceptance":"NOT_ESTABLISHED","historical_universe_acceptance":"NOT_ESTABLISHED",
       "interpretation":"incremental predictive association only; daily squared-return proxy; exploratory survivor cohort"
     }
