@@ -20,13 +20,18 @@
     "lookback_returns": 30,
     "long_count": 64,
     "short_count": 64,
-    "gross_exposure": 2.0,
-    "net_exposure": 0.0,
+    "gross_exposure": 2,
+    "net_exposure": 0,
     "rebalance_days": 7,
     "entry_offset": 1,
     "exit_offset": 8,
     "fee_bps_per_side": 8,
-    "slippage_bps": [0, 2.5, 5, 10],
+    "slippage_bps": [
+      0,
+      2.5,
+      5,
+      10
+    ],
     "funding_interval": "entry_open < settleTime < exit_open",
     "development_intervals": 58,
     "fully_funded_development_intervals": 35,
@@ -65,14 +70,17 @@
       "long_leg_net": -0.1001961282,
       "short_leg_net": -0.1443757535,
       "annualized_arithmetic_mean": -0.67165,
-      "annualized_volatility": 0.26140,
+      "annualized_volatility": 0.2614,
       "sharpe": -2.5694,
-      "max_drawdown_additive": -0.26990,
+      "max_drawdown_additive": -0.2699,
       "win_rate": 0.4737,
       "hac_lag2_t": -2.06744,
       "hac_lag2_p_normal_approx": 0.03869,
-      "bootstrap_95_ci_mean_weekly": [-0.0270807087, 0.0006717292],
-      "mean_turnover": 4.0,
+      "bootstrap_95_ci_mean_weekly": [
+        -0.0270807087,
+        0.0006717292
+      ],
+      "mean_turnover": 4,
       "cohort_proxy_beta": -0.1899,
       "cohort_proxy_correlation": -0.4303,
       "equal_weight_daily_rebalanced_net": -0.2938544525,
@@ -80,14 +88,14 @@
     },
     "validation_cost_sensitivity": {
       "0": -0.2065718817,
-      "2.5": -0.2255718817,
       "5": -0.2445718817,
-      "10": -0.2825718817
+      "10": -0.2825718817,
+      "2.5": -0.2255718817
     },
     "validation_funding_events": {
       "count": 81868,
       "net": -0.0561412012,
-      "long_leg": 0.0353558310,
+      "long_leg": 0.035355831,
       "short_leg": -0.0914970323,
       "negative_event_count": 41347,
       "top_1pct_negative_events_share_of_negative_cashflows": 0.42552,
@@ -103,10 +111,10 @@
     "additive initial-NAV accounting, not compounded account equity"
   ],
   "reproducibility": {
-    "implementation_sha256": "244bec85d1da83c076ebd7a68ef4f3bddb41bc081c9427f369ce78a5b092f47e",
-    "tests_sha256": "a63db955865d827fa13df38d87bfa846a6df067889400049a99edcc7bdb63d2a",
-    "preregistration_sha256": "2664dc65c22f16589c0cad143153e13765eac234525f5e175a845c31bc318b45",
-    "results_json_sha256": "a7ac556811de50dee2caeec45a2a8410db8399738bfa35cec80c04b4f1facf27",
-    "weekly_results_csv_sha256": "04dbba64d7dcfdfffbc1e86cc8caf7acb30a11a3298aa104df87e3bb06036220"
+    "implementation_blob_sha1": "b95bf1c38f360a6fd6339285d7e6a05a5778ea74",
+    "tests_blob_sha1": "717e4fa20935228edda0fe8fffa8bab61b4700b8",
+    "preregistration_blob_sha1": "a95684b58b68b2e4aa530d79d0a108d6299fa5fe",
+    "results_blob_sha1": "6b438d5c21df176fe25ba53a4ce880f699fdd07e",
+    "weekly_results_blob_sha1": "47ace205bd88a5d25e86cb5f735e86001a107352"
   }
 }
