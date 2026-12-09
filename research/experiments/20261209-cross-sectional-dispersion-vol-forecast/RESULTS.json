@@ -1,0 +1,101 @@
+{
+  "task_id": "MEXC-CROSS-SECTIONAL-DISPERSION-VOL-FORECAST-2026-12-09",
+  "decision": "INCONCLUSIVE",
+  "development_origins": [
+    28,
+    430
+  ],
+  "validation_origins": [
+    438,
+    576
+  ],
+  "development_n": 403,
+  "validation_n": 139,
+  "features": [
+    "aggregate_RV1",
+    "aggregate_RV7",
+    "aggregate_RV28",
+    "cross_sectional_return_variance"
+  ],
+  "target": "next-seven-day sum of squared equal-weight cohort returns",
+  "baseline_coefficients": [
+    -4.562236680746294,
+    0.06042811812006944,
+    -0.060056186678071326,
+    0.0644585608758488
+  ],
+  "augmented_coefficients": [
+    -4.562236680746294,
+    0.06990581488358652,
+    -0.06059676958626943,
+    0.06895470469179049,
+    -0.04161385091208372
+  ],
+  "augmented_predictor_mean": [
+    0.0019982906966754003,
+    0.013938234320900893,
+    0.055017412551031285,
+    0.002012518244299238
+  ],
+  "augmented_predictor_std": [
+    0.004839998078630482,
+    0.013517006897354453,
+    0.024245606840828812,
+    0.0021159689450827228
+  ],
+  "development_mean_qlike_baseline": 0.33422996288961404,
+  "development_mean_qlike_augmented": 0.3326157704485793,
+  "development_log_rmse_baseline": 0.7222952022334214,
+  "development_log_rmse_augmented": 0.7211778860463064,
+  "validation_mean_qlike_baseline": 0.3979689492742299,
+  "validation_mean_qlike_augmented": 0.39966124576048906,
+  "validation_mean_qlike_improvement": -0.001692296486259166,
+  "bootstrap_ci_95": [
+    -0.006476192573635417,
+    0.0031248219316037337
+  ],
+  "bootstrap_replicates": 5000,
+  "block_length": 7,
+  "seed": 20261209,
+  "validation_log_rmse_baseline": 1.1061940197933586,
+  "validation_log_rmse_augmented": 1.1051341950382052,
+  "validation_pooled_oos_r2_vs_development_mean": -5.5993049738752525,
+  "validation_target_mean": 0.005128868024586331,
+  "validation_forecast_min_max": {
+    "baseline": [
+      0.009395736917992554,
+      0.01156002276421714
+    ],
+    "augmented": [
+      0.0014884489004421354,
+      0.011595274500330504
+    ]
+  },
+  "validation_positive_qlike_improvement_dates": 49,
+  "validation_positive_qlike_improvement_fraction": 0.35251798561151076,
+  "validation_max_single_asset_dispersion_share": 0.2860991773089983,
+  "validation_top5_asset_dispersion_share": 0.39384150783014377,
+  "diagnostics": {
+    "positive_improvement_dates": 49,
+    "validation_dates": 139,
+    "top_five_positive_date_share": 0.42175628076325306,
+    "largest_positive_date_share": 0.15215313352352983,
+    "largest_asset_share_of_cross_sectional_dispersion": 0.2860991773089983,
+    "top_five_asset_share_of_cross_sectional_dispersion": 0.39384150783014377,
+    "largest_dispersion_contributor": "TAIKO_USDT"
+  },
+  "decision_reason": "INCONCLUSIVE — augmented QLIKE is worse on validation; 95% block-bootstrap interval crosses zero; pooled OOS R2 versus development-mean target is strongly negative. Log-RMSE improves only marginally. Advance criteria fail.",
+  "source_acceptance": "NOT_ESTABLISHED",
+  "historical_universe_acceptance": "NOT_ESTABLISHED",
+  "implementation_sha256_before_corrected_outcomes": "79455ece32485dc94ec6b96ad6a7a55666bd6f1d75da0e5f2ee3e9ca67167235",
+  "preregistration_sha256": "2dc2fd7b3e42965c738cc2269133b7ba015b55d3897e8844e83b728279ad8883",
+  "corrected_run_replay_sha256": "c5e33755dd19ba894232105495ca61f4f466d10ca93ba61fff86bcd68feb833d",
+  "outcome_data_boundary": {
+    "bars_loaded": 584,
+    "last_bar_index": 583,
+    "last_bar_utc": "2026-07-13T00:00:00Z",
+    "forbidden_indices": "584-730",
+    "forbidden_segment_loaded_by_outcome_engine": false
+  },
+  "interpretation": "exploratory aggregate volatility predictive diagnostic; no causal or tradability claim"
+}
