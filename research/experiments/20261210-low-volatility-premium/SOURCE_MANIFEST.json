@@ -1,0 +1,47 @@
+{
+  "dataset": "MEXC fixed 256-contract current-catalogue survivor cohort",
+  "source_artifact": {
+    "run_id": "47902763003",
+    "artifact_id": 16097339015,
+    "sha256": "901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6",
+    "members": 2376,
+    "coverage_sha256": "e797a7f7fc9771ead9ab5e5cb99683d51f6cfa4af153da2c25b6f3cffbe2664f",
+    "catalogue_snapshot_sha256": "8b6aee4664dcf624119e179942233de3975dad40b55e62af5b0784a22c17ac50",
+    "raw_contract_detail_sha256": "53ad457038f46ef703fd1dbcb0f327ac342645cd59233d839ae688c29b257f51"
+  },
+  "panels": {
+    "candles_panel.csv.gz": {
+      "sha256": "82e7b3f7599b90bcf178a72d66e098a03105c21ea1ffabfa5baff8adab0f9f24",
+      "rows": 347594
+    },
+    "funding_panel.csv.gz": {
+      "sha256": "f9c5319a769870b6f6efe150bf21a9d96f84733acd9c6ec682720b52bc6c62ed",
+      "rows": 679301
+    }
+  },
+  "cohort": {
+    "count": 256,
+    "sorted_symbol_digest": "79cf56bd20e48e99a48d34aa091769205cc78d4f531b975edb1740bf6c0ae9f0",
+    "membership_rule": "Exact pinned 2026-12-07 source manifest cohort; enabled MEXC USDT-margined perpetual contracts passing the frozen daily OHLC and funding coverage/data-quality gates; no outcome-based exclusions."
+  },
+  "calendar": {
+    "bars": 731,
+    "first_utc": "2024-12-07T00:00:00Z",
+    "last_utc": "2026-12-07T00:00:00Z",
+    "outcome_prefix_last_index": 583,
+    "outcome_prefix_last_utc": "2026-07-13T00:00:00Z",
+    "excluded_final_indices": [584, 730]
+  },
+  "limitations": {
+    "source_acceptance": "NOT_ESTABLISHED",
+    "historical_universe_acceptance": "NOT_ESTABLISHED",
+    "survivorship": "Current-catalogue survivor cohort; no complete historical listing/delisting archive.",
+    "funding_availability": "Endpoint supplies settlement event timestamps, not publication-availability timestamps.",
+    "execution": "Fee/slippage assumptions only; no historical spread, depth, market-impact, fills, borrow, margin or liquidation evidence."
+  },
+  "reproducibility": {
+    "implementation_sha256": "244bec85d1da83c076ebd7a68ef4f3bddb41bc081c9427f369ce78a5b092f47e",
+    "tests_sha256": "a63db955865d827fa13df38d87bfa846a6df067889400049a99edcc7bdb63d2a",
+    "preregistration_sha256": "2664dc65c22f16589c0cad143153e13765eac234525f5e175a845c31bc318b45"
+  }
+}
