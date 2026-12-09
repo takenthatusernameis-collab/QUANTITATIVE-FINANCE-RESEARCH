@@ -13,4 +13,4 @@ Development origins 28–430 (targets end by 437); exploratory validation 438–
 
 Advance required positive QLIKE improvement with 95% interval strictly above zero, non-worse log-RMSE, positive pooled OOS R², concentration caps, and no data/chronology failures.
 
-Frozen definitions/config hash recorded before model fitting: `bf1501512695a6675dfed2447c9ad0e5849bea1acc032ca0642da477d8dd859f`. Implementation hash was not captured before first outcome calculation; final implementation SHA-256 is `3ff35f5b007c5c9cbc19d0a8999d94505fd261dcd25bd700c5e4e683f7965c5f`. This is a procedural deviation, not pre-outcome code freezing.
+Frozen definitions/config hash recorded before model fitting: `bf1501512695a6675dfed2447c9ad0e5849bea1acc032ca0642da477d8dd859f`. Implementation hash was not captured before first outcome calculation; final committed implementation Git blob SHA-1 is `c24466f452bba212b1a0c73b4f73144a74f85d1f`. This is a procedural deviation, not pre-outcome code freezing.
