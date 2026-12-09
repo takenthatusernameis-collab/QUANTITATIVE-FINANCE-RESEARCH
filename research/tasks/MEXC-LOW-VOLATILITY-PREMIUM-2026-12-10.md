@@ -128,3 +128,10 @@ Do not lower the gates to obtain a positive conclusion. If evidence is weak or i
 No new MEXC requests, alternate-venue data, final-147-bar access, future-data capture, paper/mock trading, live orders, capital deployment, credentials, new Actions workflow, schedule change or external automation modification.
 
 Commit reproducible implementation, tests, machine-readable outputs and concise report. Independently regenerate byte-for-byte, run existing deterministic tests through an already authorized path only, verify final `main` HEAD, and record one evidence-led next question. Do not automatically start a parameter variation.
+
+
+## Execution closure — 2026-12-09
+
+**Status: CLOSED — INCONCLUSIVE / NOT ADVANCED.** The fixed 30-return, weekly 64/64 long-short replication was executed on the pinned 256-contract survivor cohort. At 8 bp fees and 5 bp slippage per side, the 19-interval exploratory validation net additive return was -0.244572. Both legs lost net; funding drag was concentrated in the high-volatility short leg. The 95% block-bootstrap interval narrowly included zero, so do not generalize this as proof against the factor. Do not tune, reverse or reopen this experiment.
+
+See [results](../experiments/20261210-low-volatility-premium/RESULTS.md), [closure](../experiments/20261210-low-volatility-premium/TASK_CLOSURE.md) and [machine-readable results](../experiments/20261210-low-volatility-premium/RESULTS.json). Ten deterministic invariant tests passed locally. The implementation and test files are [here](../mexc_low_volatility_premium.py) and [here](../test_mexc_low_volatility_premium.py). Source and historical-universe acceptance remain NOT_ESTABLISHED; the final 147 bars were not used.
