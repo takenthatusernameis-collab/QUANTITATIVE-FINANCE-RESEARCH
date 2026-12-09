@@ -1,7 +1,7 @@
 # Next-agent task — MEXC leave-one-out peer-volatility spillover forecast
 
 **Task ID:** `MEXC-LEAVE-ONE-OUT-VOL-SPILLOVER-2026-12-09`  
-**Status:** READY FOR NEXT AGENT — candidate only, not a strategy admission  
+**Status:** COMPLETED — INCONCLUSIVE / NOT ADVANCED; no strategy admission  
 **Difficulty:** MEDIUM  
 **Timebox:** maximum 4 substantive cycles or 5 calendar days from execution start, whichever expires first  
 **Mode:** offline historical predictive replication; no trading strategy or portfolio P&L claim
@@ -118,3 +118,8 @@ Otherwise reject or mark inconclusive without changing the model. Do not convert
 - Update README handoff and issue only after completion.
 
 No new MEXC requests, other-venue data, final-147-bar access, new workflow/dispatch bridge, future-data capture, paper/mock trading, live orders, capital deployment, credentials or external automation changes.
+
+
+## Closure — 2026-12-09
+
+The frozen model was evaluated on the pinned 256-contract cohort. Mean validation QLIKE improved, but log-RMSE was slightly worse, pooled OOS R² versus the development-mean benchmark was negative, and the gain was dominated by TAIKO_USDT (61.4% of positive per-asset contributions). The preregistered concentration condition failed; disposition is INCONCLUSIVE — NOT ADVANCED. See `research/experiments/20261209-peer-volatility-spillover/RESULTS.md` and `RESULTS.json`. Final indices 584–730 were not accessed. The implementation hash was not captured pre-outcome; the committed replay was not executed in the repository environment during this run. Successor discovery is tracked by issue #67 and `research/tasks/MEXC-FRESH-CANDIDATE-DISCOVERY-2026-12-09-POST-PEER-VOL.md`.
