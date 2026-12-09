@@ -64,3 +64,8 @@ Prepared research/tasks/MEXC-FRESH-CANDIDATE-DISCOVERY-2026-12-09-POST-FUNDING-G
 ## 5. Final status
 
 Acquisition execution and evidence integrity are verified, but source and historical-universe acceptance remain NOT_ESTABLISHED. The price-to-funding forecast is closed before outcomes because per-event schedule evidence is missing. The next agent has one bounded candidate-discovery task; no new hypothesis is admitted.
+
+
+## README execution-safety correction
+
+The current README still contained an obsolete acquisition instruction referring to consumed issue #39, the former generic command, and a possible direct workflow_dispatch route. That paragraph was replaced with the actual current state: issue #59, the exact fixed-window command, the committed marker and the prohibition on repost/rerun. No workflow or schedule was changed. The README's research pointer now leads to the new discovery task in issue #70.
