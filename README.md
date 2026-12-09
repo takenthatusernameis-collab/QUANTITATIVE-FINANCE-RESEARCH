@@ -160,3 +160,8 @@ Source and historical-universe acceptance remain `NOT_ESTABLISHED`. The 256 symb
 
 
 Implementation-verification qualification: the local analysis reused the shared loader's validation logic verbatim but did not import the repository module directly; the committed replay imports the canonical loader but was not executed against the GitHub-hosted panel files in this run. The seven local tests exercise frozen chronology and leave-one-out invariants; no GitHub Actions run validated the committed replay. Treat the results as an exploratory analysis with this reproducibility limitation, not as a fully independently rerun package.
+
+
+## Post-peer-volatility candidate discovery — 2026-12-09
+
+The completed [post-peer-volatility discovery decision](reports/sessions/2026-12-09/2026-12-09T070700Z_session-post-peer-vol-candidate-discovery.md) selected one bounded OHLC range-information forecasting replication: [MEXC OHLC range-information variance forecast](research/tasks/MEXC-OHLC-RANGE-VARIANCE-FORECAST-2026-12-09.md). This is a fixed Garman–Klass daily OHLC variance-proxy test against an own-history close-to-close variance baseline, not intraday realized volatility, causal price discovery or a trading strategy. No outcomes were calculated during discovery. Use only the pinned 256-contract offline survivor panel; source and historical-universe acceptance remain NOT_ESTABLISHED. Development origins 28–430 (targets end by 437), exploratory validation 438–576 (targets end by 583); never access indices 584–730. No new data requests, workflows, future capture, paper/mock trading, live trading, or external automation changes. If this replication fails its frozen criteria, do not try alternate range estimators as cosmetic variants.
