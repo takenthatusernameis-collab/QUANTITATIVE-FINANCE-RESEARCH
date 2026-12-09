@@ -6,6 +6,6 @@ Timebox LOW; start 2026-12-09T10:16:40Z; hard expiry 2026-12-11T10:16:40Z. Verif
 
 Results: QLIKE improvement -0.00039963; bootstrap CI [-0.00120317,+0.00024403]; log-RMSE worsened; OOS R² deeply negative; extreme finite forecast tails. Disposition INCONCLUSIVE / NOT ADVANCED.
 
-Four deterministic tests passed locally and Python compilation passed. No GitHub Actions CI run. Shared loader not imported; compact panel hashes not rebuilt. Implementation hash captured after first outcome calculation; frozen definition/config hash recorded before fitting. These deviations are explicit and prevent claiming a fully compliant loader/CI reproduction.
+Four deterministic tests passed locally against the preceding draft and Python compilation passed for that draft. The exact final GitHub bytes were not rerun; no GitHub Actions CI run. Shared loader not imported; compact panel hashes not rebuilt. Final Git blob SHA-1 recorded after outcome calculation; frozen definition/config hash recorded before fitting. These deviations are explicit and prevent claiming a fully compliant loader/CI reproduction.
 
 Next handoff: fresh candidate discovery using only pinned offline data, at most three distinct mechanisms, with closed hypotheses protected. No candidate outcomes authorized. Source and historical-universe acceptance remain NOT_ESTABLISHED. No new market-data requests, workflows, paper/mock trading, live orders, capital deployment or external automation changes.
