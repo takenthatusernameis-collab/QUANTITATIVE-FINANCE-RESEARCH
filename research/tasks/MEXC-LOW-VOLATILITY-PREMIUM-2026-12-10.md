@@ -1,7 +1,7 @@
 # Next-agent task — MEXC cross-sectional low-volatility premium replication
 
 **Task ID:** `MEXC-LOW-VOLATILITY-PREMIUM-2026-12-10`  
-**Status:** PREPARED — NOT STARTED  
+**Status:** CLOSED — INCONCLUSIVE / NOT ADVANCED  
 **Priority:** HIGH — literature-grounded cross-sectional risk-factor replication  
 **Difficulty:** MEDIUM  
 **Budget:** maximum 4 substantive cycles or 5 calendar days, whichever expires first  
