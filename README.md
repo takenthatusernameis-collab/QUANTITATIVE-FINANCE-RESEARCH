@@ -172,3 +172,12 @@ The fixed [Garman–Klass OHLC incremental-variance replication](research/tasks/
 
 The next bounded assignment is [fresh candidate discovery after OHLC](research/tasks/MEXC-FRESH-CANDIDATE-DISCOVERY-2026-12-09-POST-OHLC.md), tracked in [issue #68](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/68). Discovery only: compare at most three materially distinct mechanisms using pinned offline data, do not access indices 584–730, do not reopen prior hypotheses, and calculate no candidate outcomes. Source and historical-universe acceptance remain NOT_ESTABLISHED. No market-data requests, workflows, future capture, paper/mock trading, live orders, capital deployment or external automation changes.
 
+
+
+## Post-OHLC candidate discovery — 2026-12-09
+
+The bounded [post-OHLC candidate discovery](research/experiments/20261209-fresh-candidate-discovery-post-ohlc/DECISION.md) compared three mechanisms and admitted one price-only predictive diagnostic: whether trailing seven-day signed MEXC price return predicts the subsequent seven-day sum of realized MEXC funding rates. This is not a trading strategy, funding-sorted carry portfolio or causal positioning claim. Funding is strictly the future dependent variable; it must never be used as a predictor until publication/availability is independently established. The successor task first requires raw funding rate-unit, settlement-semantics and complete event-window acceptance; failure means no outcome calculation and no proxy substitution.
+
+The successor is [MEXC price pressure → future funding forecast](research/tasks/MEXC-PRICE-PRESSURE-FUTURE-FUNDING-FORECAST-2026-12-09.md), tracked in [issue #69](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/69). It is MEDIUM difficulty, capped at four substantive cycles or five calendar days from its exact UTC start. It uses only pinned offline data and the 256-contract current-catalogue survivor cohort. Development origins 191, 198, …, 429; exploratory validation 438, 445, …, 571; never access indices 584–730. No new MEXC/other-venue requests, workflows, future capture, paper/mock trading, live orders, capital deployment or external automation changes.
+
+The completed discovery is tracked in [closed issue #68](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/68). No candidate outcomes were calculated. Source and historical-universe acceptance remain `NOT_ESTABLISHED`; the sample is survivor-biased and validation is exploratory, not pristine OOS.
