@@ -149,3 +149,17 @@ The independent audit of the earlier 50-day trend/HODL screen found that its gen
 - Implementation deadline: 2026-12-13T00:36:00Z.
 - Final conclusion deadline: 2026-12-14T00:36:00Z (five calendar days after start).
 - Frozen source cohort, input hashes, sample split, signal, portfolio, accounting, costs and decision standard remain exactly as specified above. No strategy outcome was calculated before this record was committed.
+
+
+## Completion — 2026-12-09
+
+**Disposition: INCONCLUSIVE; no promotion.** The offline replication and core deterministic checks are complete. Full findings are in [RESULTS.md](../experiments/20261208-daily-max-ls/RESULTS.md) and [RESULTS.json](../experiments/20261208-daily-max-ls/RESULTS.json).
+
+- Pinned recovery ZIP, all 256 selected raw candle/funding member hashes, cohort digest, and rebuilt compact candle/funding panel hashes matched exactly.
+- 58 development and 20 exploratory validation weekly intervals were evaluated. The final 147 bars were not read by the outcome engine.
+- At 5 bp slippage per side, development net was -0.599790 initial-NAV units; validation net was +0.006407. Validation HAC lag-2 p=0.9618; bootstrap 95% CI for mean weekly net [-0.011823, +0.014642].
+- Validation long leg net -0.169272; short leg net +0.175679. The small combined result is not a robust two-sided edge and does not pass the frozen advance criteria.
+- Seven core invariant groups passed locally. Reusable core functions and tests are committed at `research/mexc_daily_max_ls.py` and `research/test_mexc_daily_max_ls.py`.
+- Source and historical-universe acceptance remain NOT_ESTABLISHED. No paper simulation, live trading, capital deployment, new MEXC request or external schedule change occurred.
+
+The next task is [MEXC-FRESH-CANDIDATE-DISCOVERY-2026-12-09](MEXC-FRESH-CANDIDATE-DISCOVERY-2026-12-09.md), tracked in [issue #61](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/61). Do not reopen MAX or use the excluded final segment.
