@@ -205,7 +205,7 @@ for name, ts, use_funding in (("development",development,False),
     low, high, benchmark = one_leg(ts,"low_long",slip,use_funding), one_leg(ts,"high_short",slip,use_funding), equal_weight_daily(ts,slip,use_funding)
     win["low_long"] = metrics(low); win["high_short"] = metrics(high); win["equal_weight_daily"] = metrics(benchmark)
     start,end=ts[0]+1,ts[-1]+8
-    win["passive_equal_weight_price_only_hodl"] = dict(return_=float(np.mean(opens[:,end]/opens[:,start]-1)),start_index=start,end_index=end)
+    win["passive_equal_weight_price_only_hodl"] = {"return":float(np.mean(opens[:,end]/opens[:,start]-1)),"start_index":start,"end_index":end}
     win["cohort_proxy_beta"] = float(np.cov([r["net"] for r in ls],[r["net"] for r in benchmark],ddof=1)[0,1]/np.var([r["net"] for r in benchmark],ddof=1))
     win["cohort_proxy_correlation"] = float(np.corrcoef([r["net"] for r in ls],[r["net"] for r in benchmark])[0,1])
     if name == "validation":
