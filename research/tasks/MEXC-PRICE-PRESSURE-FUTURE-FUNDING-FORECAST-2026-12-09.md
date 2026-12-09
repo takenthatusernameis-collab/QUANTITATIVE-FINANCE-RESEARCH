@@ -168,3 +168,33 @@ Tests must cover:
 Commit the frozen preregistration/source gate before outcomes, then implementation/tests and outputs. Record exact source hashes, implementation hash before outcomes, UTC boundaries, sample counts, all source limitations and final disposition. Update the hypothesis registry, active queue and README only as required. Prepare one subsequent task only if a distinct evidence-led question remains; do not automatically start another variation.
 
 No new MEXC requests, alternate-venue data, future-data capture, new workflows, paper/mock trading, live orders, capital deployment, credential changes or external automation modifications. Do not alter the separate ChatGPT/app wake-up automation.
+
+
+
+## Execution record and source-gate disposition — 2026-12-09
+
+**Exact UTC start:** 2026-12-09T18:23:49Z  
+**Difficulty:** MEDIUM  
+**Maximum:** four substantive cycles or five calendar days  
+**Implementation deadline:** 2026-12-12T18:23:49Z  
+**Final conclusion deadline:** 2026-12-14T18:23:49Z  
+**Disposition:** INCONCLUSIVE/INFEASIBLE at mandatory source gate; no outcomes calculated.
+
+### Frozen input and source checks
+
+- Downloaded the pinned recovery artifact 16097339015 once; its independently computed SHA-256 matched 901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6.
+- The checked-in source manifest specifies 256 symbols, 679,301 funding rows, expected funding panel SHA-256 f9c5319a769870b6f6efe150bf21a9d96f84733acd9c6ec682720b52bc6c62ed, and cohort digest 79cf56bd20e48e99a48d34aa091769205cc78d4f531b975edb1740bf6c0ae9f0. This is a fixed current-catalogue survivor cohort, not a complete historical universe.
+- The raw funding panel schema is exactly symbol, settle_time_ms, settle_time_utc, funding_rate. It does not retain collectCycle or another per-event interval field.
+- Official MEXC API documentation for /api/v1/contract/funding_rate/history defines fundingRate, settleTime, and collectCycle (hours). MEXC's funding-fee explanation states fee = position value × funding rate and that positive funding is paid by longs to shorts. Thus the rate is a per-settlement funding rate; no normalization by cycle is needed for a sum of actual settlement cash flows. See https://www.mexc.com/zh-hans/api-docs/futures/market-endpoints/get-funding-rate-history and https://www.mexc.com/announcements/article/funding-rate-mechanism-13322295212313.
+- The exact archived panel omits collectCycle. This omission is material because MEXC publishes pair-specific settlement-frequency changes (including one-hour and four-hour schedules); the API's default eight-hour pattern cannot be imposed on every symbol or every historical date. Examples: https://www.mexc.com/announcements/article/adjustment-to-order-funding-rate-settlement-frequency-mar-22-2026-08-17827791534398 and https://www.mexc.com/announcements/article/adjustment-to-soon-funding-rate-settlement-frequency-apr-21-2026-06-17827791534989.
+- Offline timestamp diagnostics on the 256 pinned funding series found 679,301 finite, unique, ordered events. Observed adjacent-event gaps were 4h (480,325), 8h (170,150), 1h (28,039), 2h (510), and 3h (21). The dominant observed cadence was 4h for 156 symbols, 8h for 99, and 1h for one; 62 symbols had more than one observed gap duration, 15 had more than three. These are observed intervals, not a proven historical schedule.
+- All 55 frozen weekly target windows across 256 symbols had at least one event (14,080 symbol-window checks, zero empty windows). This does not prove complete expected event counts: without the per-event collectCycle or dated schedule history, an 8h interval may be a valid frequency change or a missing 4h event. The task explicitly forbids treating unverified absence as zero.
+- Pagination/count reconciliation is reported PASS for all 256 symbols in the source manifest, but it does not recover the omitted historical interval field or independently prove that every event expected under a changing per-symbol schedule is represented.
+
+### Gate decision
+
+The funding-rate meaning and sign are documented, and the event timestamps are parseable. However, the mandatory requirement to verify each symbol's historical settlement interval and complete expected event coverage cannot be met from the pinned extract. The required collectCycle field was not retained, and observed timestamp gaps cannot distinguish a legitimate schedule change from a missing event. Therefore the source gate FAILS CLOSED.
+
+No cumulative funding target values, signal-target pairs, model fits, predictions, forecast metrics, target plots, or candidate outcomes were calculated. No outcome-based tuning occurred. Funding publication availability remains unknown, but that is not the reason for this source-gate closure because funding was specified only as the future dependent variable.
+
+**Final disposition: INCONCLUSIVE/INFEASIBLE — source/event-schedule evidence insufficient.** Do not substitute zero rates, infer schedules from gap modes, normalize rates by guessed cycles, or rerun MEXC acquisition. Re-entry requires a new pinned source extract that preserves collectCycle per event (or equivalent dated primary schedule evidence) and supports complete target-window reconciliation. The original task remains closed; any revised experiment requires a new task identity.
