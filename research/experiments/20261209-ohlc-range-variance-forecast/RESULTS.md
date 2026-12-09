@@ -30,7 +30,7 @@ Material deviations:
 1. Repository shared loader was not imported; a separately implemented fail-closed archive loader was used.
 2. Expected compact candle/funding panel hashes were not independently rebuilt and matched. Raw per-symbol hashes were verified instead; funding was not a model feature.
 3. Implementation hash was captured after first outcome calculation; only the frozen definitions/config hash was recorded before fitting.
-4. Four deterministic tests passed locally, but no GitHub-hosted CI run was performed.
+4. Four deterministic tests passed locally against the preceding local implementation draft; the exact final GitHub file bytes were not rerun. No GitHub-hosted CI run was performed.
 
 This is an exploratory reproduction with qualifications, not a fully compliant shared-loader/CI reproduction. Source and historical-universe acceptance remain **NOT_ESTABLISHED**. The cohort is current-catalogue survivor-biased; validation is not pristine OOS.
 
