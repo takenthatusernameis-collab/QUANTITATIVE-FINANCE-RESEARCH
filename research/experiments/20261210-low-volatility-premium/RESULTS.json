@@ -1,0 +1,112 @@
+{
+  "task_id": "MEXC-LOW-VOLATILITY-PREMIUM-2026-12-10",
+  "completed_utc": "2026-12-09",
+  "decision": "INCONCLUSIVE_NOT_ADVANCED",
+  "source": {
+    "artifact_id": 16097339015,
+    "run_id": "47902763003",
+    "zip_sha256": "901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6",
+    "coverage_sha256": "e797a7f7fc9771ead9ab5e5cb99683d51f6cfa4af153da2c25b6f3cffbe2664f",
+    "candle_panel_sha256": "82e7b3f7599b90bcf178a72d66e098a03105c21ea1ffabfa5baff8adab0f9f24",
+    "funding_panel_sha256": "f9c5319a769870b6f6efe150bf21a9d96f84733acd9c6ec682720b52bc6c62ed",
+    "cohort_sha256": "79cf56bd20e48e99a48d34aa091769205cc78d4f531b975edb1740bf6c0ae9f0",
+    "symbols": 256,
+    "candle_rows": 347594,
+    "funding_rows": 679301,
+    "source_acceptance": "NOT_ESTABLISHED",
+    "historical_universe_acceptance": "NOT_ESTABLISHED"
+  },
+  "frozen": {
+    "lookback_returns": 30,
+    "long_count": 64,
+    "short_count": 64,
+    "gross_exposure": 2.0,
+    "net_exposure": 0.0,
+    "rebalance_days": 7,
+    "entry_offset": 1,
+    "exit_offset": 8,
+    "fee_bps_per_side": 8,
+    "slippage_bps": [0, 2.5, 5, 10],
+    "funding_interval": "entry_open < settleTime < exit_open",
+    "development_intervals": 58,
+    "fully_funded_development_intervals": 35,
+    "validation_intervals": 19,
+    "final_segment_opened": false
+  },
+  "results_at_5bp_slippage": {
+    "development_price_cost_only": {
+      "net_total": 0.0617113293,
+      "price_pnl": 0.3633113293,
+      "funding": null,
+      "fees": -0.1856,
+      "slippage": -0.116,
+      "sharpe": 0.1351,
+      "max_drawdown_additive": -0.41594,
+      "win_rate": 0.6724
+    },
+    "fully_funded_development": {
+      "net_total": 0.1227179163,
+      "price_pnl": 0.3804301888,
+      "funding": -0.0757122726,
+      "fees": -0.112,
+      "slippage": -0.07,
+      "long_leg_net": -0.4331928676,
+      "short_leg_net": 0.5559107838,
+      "sharpe": 0.7452,
+      "max_drawdown_additive": -0.12327,
+      "win_rate": 0.6571
+    },
+    "validation": {
+      "net_total": -0.2445718817,
+      "price_pnl": -0.0896306805,
+      "funding": -0.0561412012,
+      "fees": -0.0608,
+      "slippage": -0.038,
+      "long_leg_net": -0.1001961282,
+      "short_leg_net": -0.1443757535,
+      "annualized_arithmetic_mean": -0.67165,
+      "annualized_volatility": 0.26140,
+      "sharpe": -2.5694,
+      "max_drawdown_additive": -0.26990,
+      "win_rate": 0.4737,
+      "hac_lag2_t": -2.06744,
+      "hac_lag2_p_normal_approx": 0.03869,
+      "bootstrap_95_ci_mean_weekly": [-0.0270807087, 0.0006717292],
+      "mean_turnover": 4.0,
+      "cohort_proxy_beta": -0.1899,
+      "cohort_proxy_correlation": -0.4303,
+      "equal_weight_daily_rebalanced_net": -0.2938544525,
+      "passive_equal_weight_price_only_hodl": -0.0737094472
+    },
+    "validation_cost_sensitivity": {
+      "0": -0.2065718817,
+      "2.5": -0.2255718817,
+      "5": -0.2445718817,
+      "10": -0.2825718817
+    },
+    "validation_funding_events": {
+      "count": 81868,
+      "net": -0.0561412012,
+      "long_leg": 0.0353558310,
+      "short_leg": -0.0914970323,
+      "negative_event_count": 41347,
+      "top_1pct_negative_events_share_of_negative_cashflows": 0.42552,
+      "top_5pct_negative_events_share_of_negative_cashflows": 0.64824
+    }
+  },
+  "limitations": [
+    "current-catalogue survivor cohort; historical listing/delisting completeness not established",
+    "funding settlement timestamps are event times, not publication-availability timestamps",
+    "8 bp fees and 0/2.5/5/10 bp slippage are assumptions, not measured fills",
+    "no spread, depth, market-impact, borrow, margin or liquidation model",
+    "19 validation intervals; prior repository exposure; exploratory, not pristine OOS",
+    "additive initial-NAV accounting, not compounded account equity"
+  ],
+  "reproducibility": {
+    "implementation_sha256": "244bec85d1da83c076ebd7a68ef4f3bddb41bc081c9427f369ce78a5b092f47e",
+    "tests_sha256": "a63db955865d827fa13df38d87bfa846a6df067889400049a99edcc7bdb63d2a",
+    "preregistration_sha256": "2664dc65c22f16589c0cad143153e13765eac234525f5e175a845c31bc318b45",
+    "results_json_sha256": "a7ac556811de50dee2caeec45a2a8410db8399738bfa35cec80c04b4f1facf27",
+    "weekly_results_csv_sha256": "04dbba64d7dcfdfffbc1e86cc8caf7acb30a11a3298aa104df87e3bb06036220"
+  }
+}
