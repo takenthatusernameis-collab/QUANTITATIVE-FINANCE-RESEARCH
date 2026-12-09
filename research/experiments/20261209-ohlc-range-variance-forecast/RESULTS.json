@@ -57,8 +57,6 @@
     "positive_improvement_dates": 46,
     "validation_dates": 139
   },
-  "implementation_sha256": "3ff35f5b007c5c9cbc19d0a8999d94505fd261dcd25bd700c5e4e683f7965c5f",
-  "test_sha256": "0054f763d99a7edec7a8788317af05bb708f577ac12562ac16185b472824139e",
   "config_sha256": "bf1501512695a6675dfed2447c9ad0e5849bea1acc032ca0642da477d8dd859f",
   "limitations": [
     "Current-catalogue survivor cohort",
@@ -68,6 +66,9 @@
     "Funding publication availability unknown",
     "Compact panel hashes not rebuilt; shared loader not imported",
     "Implementation hash captured after first outcome calculation",
-    "No GitHub-hosted CI run"
-  ]
+    "No GitHub-hosted CI run",
+    "Local tests were run against the preceding local implementation draft, not the exact final GitHub file bytes; final committed code and test blob SHA-1 values are recorded, but final committed bytes were not rerun in CI."
+  ],
+  "implementation_git_blob_sha1": "c24466f452bba212b1a0c73b4f73144a74f85d1f",
+  "test_git_blob_sha1": "266104c0122d47deb8d8c62bc6e6a1b93ce646d0"
 }
