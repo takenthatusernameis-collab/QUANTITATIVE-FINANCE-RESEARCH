@@ -1,7 +1,7 @@
 # Next-agent task — MEXC price pressure and subsequent realized funding forecast
 
 **Task ID:** `MEXC-PRICE-PRESSURE-FUTURE-FUNDING-FORECAST-2026-12-09`  
-**Status:** READY — one bounded offline predictive diagnostic; no outcomes calculated  
+**Status:** CLOSED — INCONCLUSIVE/INFEASIBLE at source gate; no outcomes calculated  
 **Priority:** HIGH — distinct dependent variable and direct perpetual-market mechanism  
 **Difficulty:** MEDIUM  
 **Timebox:** maximum 4 substantive cycles or 5 calendar days from exact UTC start, whichever expires first  
@@ -197,4 +197,4 @@ The funding-rate meaning and sign are documented, and the event timestamps are p
 
 No cumulative funding target values, signal-target pairs, model fits, predictions, forecast metrics, target plots, or candidate outcomes were calculated. No outcome-based tuning occurred. Funding publication availability remains unknown, but that is not the reason for this source-gate closure because funding was specified only as the future dependent variable.
 
-**Final disposition: INCONCLUSIVE/INFEASIBLE — source/event-schedule evidence insufficient.** Do not substitute zero rates, infer schedules from gap modes, normalize rates by guessed cycles, or rerun MEXC acquisition. Re-entry requires a new pinned source extract that preserves collectCycle per event (or equivalent dated primary schedule evidence) and supports complete target-window reconciliation. The original task remains closed; any revised experiment requires a new task identity.
+**Final disposition: INCONCLUSIVE/INFEASIBLE — source/event-schedule evidence insufficient.** See the [complete session report](../../reports/sessions/2026-12-09/2026-12-09T182600Z_mexc-acquisition-audit-and-funding-source-gate.md). Do not substitute zero rates, infer schedules from gap modes, normalize rates by guessed cycles, or rerun MEXC acquisition. Re-entry requires a new pinned source extract that preserves collectCycle per event (or equivalent dated primary schedule evidence) and supports complete target-window reconciliation. The original task remains closed; any revised experiment requires a new task identity.
