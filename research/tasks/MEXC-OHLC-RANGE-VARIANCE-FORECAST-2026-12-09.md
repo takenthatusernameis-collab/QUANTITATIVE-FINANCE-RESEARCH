@@ -38,7 +38,7 @@ For each asset and completed daily bar t, calculate Garman–Klass daily varianc
 
 Validate O,H,L,C are finite and positive and satisfy L <= min(O,C) <= max(O,C) <= H. Invalid rows fail closed; do not repair/interpolate.
 
-Baseline predictors: own-history mean of the prior 7 and prior 28 completed daily squared close-to-close simple returns, both ending no later than t. Augmented predictor: baseline plus the trailing 7-bar mean of GK_t. Use a single pooled linear model with asset fixed effects; standardize predictors using development-only statistics. Freeze exact scaling, missing-data and model implementation before outcomes. No funding feature (settlement time is not publication availability).
+Baseline predictors: own-history mean of the prior 7 and prior 28 completed daily squared close-to-close simple returns, both ending no later than t. Augmented predictor: add the trailing 7-bar arithmetic mean of GK_t as one untransformed additional feature. Fit one pooled linear model with asset fixed effects to log(target + 1e-12); standardize all predictors using development-only statistics, then exponentiate predictions to obtain strictly positive variance forecasts. Use the same fixed epsilon (1e-12 in squared-return units) for target/log handling throughout. Freeze exact scaling, missing-data and model implementation before outcomes. QLIKE must receive strictly positive forecasts; fail closed on non-finite/non-positive predictions rather than clipping. No funding feature (settlement time is not publication availability).
 
 Target: sum of the next seven completed daily squared close-to-close simple returns after t. No target may overlap the training/validation boundary.
 
