@@ -1,0 +1,39 @@
+{
+  "task_id": "MEXC-LOW-VOLATILITY-PREMIUM-2026-12-10",
+  "started_utc": "2026-12-09T04:56:33Z",
+  "difficulty": "MEDIUM",
+  "max_substantive_cycles": 4,
+  "implementation_deadline_utc": "2026-12-14T04:56:33Z",
+  "conclusion_deadline_utc": "2026-12-14T04:56:33Z",
+  "input": {
+    "recovery_zip_sha256": "901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6",
+    "coverage_sha256": "e797a7f7fc9771ead9ab5e5cb99683d51f6cfa4af153da2c25b6f3cffbe2664f",
+    "candle_panel_sha256": "82e7b3f7599b90bcf178a72d66e098a03105c21ea1ffabfa5baff8adab0f9f24",
+    "funding_panel_sha256": "f9c5319a769870b6f6efe150bf21a9d96f84733acd9c6ec682720b52bc6c62ed",
+    "cohort_sha256": "79cf56bd20e48e99a48d34aa091769205cc78d4f531b975edb1740bf6c0ae9f0",
+    "symbols": 256,
+    "calendar_bars": 731,
+    "final_segment_indices_excluded": [584, 730]
+  },
+  "hypothesis": "Across the pinned 256-contract MEXC USDT-perpetual current-catalogue survivor cohort, long the lowest trailing 30-return realized-volatility quartile (64) and short the highest quartile (64), rebalanced weekly, earns positive subsequent seven-day open-to-open net return after realized funding, 8 bp fees and 5 bp slippage per traded side.",
+  "frozen": {
+    "lookback_returns": 30,
+    "long_count": 64,
+    "short_count": 64,
+    "signal": "sample standard deviation of exactly 30 completed daily close-to-close log returns at close t",
+    "execution": "signal close t; enter/rebalance next open t+1; exit/rebalance open t+8",
+    "rebalance_interval_bars": 7,
+    "gross_exposure": 2.0,
+    "initial_net_exposure": 0.0,
+    "fee_bps_per_side": 8,
+    "slippage_bps_per_side": [0, 2.5, 5, 10],
+    "funding_interval": "entry_open < settleTime < exit_open",
+    "funding_is_predictor": false,
+    "development_indices": [0, 437],
+    "validation_indices": [438, 583],
+    "excluded_indices": [584, 730],
+    "bootstrap": {"method": "circular_block", "block_length": 2, "replicates": 5000, "seed": 20261210},
+    "hac_lag": 2
+  },
+  "acceptance": "Advance only if validation net positive at 5 bp/side, development direction consistent, both legs contribute, not dominated by beta/extremes, risk-adjusted improvement over 1x equal-weight benchmark, uncertainty bounded, funding/costs do not erase premium. Otherwise reject or inconclusive."
+}
