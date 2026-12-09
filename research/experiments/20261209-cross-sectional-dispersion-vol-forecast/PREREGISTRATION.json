@@ -1,0 +1,41 @@
+{
+  "task_id": "MEXC-CROSS-SECTIONAL-DISPERSION-VOL-FORECAST-2026-12-09",
+  "implementation_start_utc": "2026-12-09T20:50:00Z",
+  "difficulty": "MEDIUM",
+  "max_substantive_cycles": 4,
+  "hard_deadline_utc": "2026-12-14T20:50:00Z",
+  "implementation_sha256_before_outcomes": "5051c52186a23c65fcf7db9b0c54b445fea7c6038486b9b3f3c1bb97cd69e624",
+  "implementation_sha256_before_corrected_outcomes": "79455ece32485dc94ec6b96ad6a7a55666bd6f1d75da0e5f2ee3e9ca67167235",
+  "source_zip_sha256": "901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6",
+  "coverage_sha256": "e797a7f7fc9771ead9ab5e5cb99683d51f6cfa4af153da2c25b6f3cffbe2664f",
+  "candle_panel_sha256": "82e7b3f7599b90bcf178a72d66e098a03105c21ea1ffabfa5baff8adab0f9f24",
+  "funding_panel_sha256": "f9c5319a769870b6f6efe150bf21a9d96f84733acd9c6ec682720b52bc6c62ed",
+  "cohort_sha256": "79cf56bd20e48e99a48d34aa091769205cc78d4f531b975edb1740bf6c0ae9f0",
+  "frozen": {
+    "dev_origins": [
+      28,
+      430
+    ],
+    "validation_origins": [
+      438,
+      576
+    ],
+    "forbidden_indices": [
+      584,
+      730
+    ],
+    "predictors": [
+      "aggregate_RV1",
+      "aggregate_RV7",
+      "aggregate_RV28",
+      "cross_sectional_return_variance"
+    ],
+    "target": "next-seven-day sum of squared equal-weight cohort returns",
+    "bootstrap_replicates": 5000,
+    "block_length": 7,
+    "seed": 20261209
+  },
+  "outcome_access_boundary": "Only indices 0..583 loaded into outcome arrays; indices 584..730 excluded before price matrix construction.",
+  "source_acceptance": "NOT_ESTABLISHED",
+  "historical_universe_acceptance": "NOT_ESTABLISHED"
+}
