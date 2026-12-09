@@ -54,13 +54,13 @@ At each completed UTC daily close t:
 4. Target (Y_{t,7}): sum of the next seven squared equal-weight cohort daily returns, (\sum_{j=1}^{7} R_{t+j}^2). This is a daily squared-return variance proxy, not intraday realized variance.
 5. Baseline predictors: aggregate cohort RV1, RV7 and RV28, defined as trailing sums of squared equal-weight cohort returns through t, with all windows ending at t.
 6. Augmented model adds exactly one predictor: (D_t). No asymmetric components, alternative dispersion estimators, nonlinearities, lags, interactions or feature searches.
-7. Fit one pooled OLS model on development only, with an intercept and the frozen baseline predictors; fit a second model with the same baseline plus (D_t). Standardize predictors using development-only means/standard deviations; no validation refit. If a scale is zero or non-finite, fail closed.
+7. Require every target (Y_{t,7}) to be finite and strictly positive; otherwise exclude the date with an explicit reason before fitting and report the count. Fit pooled OLS models to log(Y_{t,7}) on development only: baseline with an intercept and RV1/RV7/RV28, augmented with the same predictors plus (D_t). Standardize predictors using development-only means/standard deviations; no validation refit. Convert each predicted log target to a positive forecast with the natural exponential, with no smearing correction, clipping or post-hoc floor. If exponentiation overflows, underflows to zero, or yields a non-finite value, fail closed and report it; do not silently drop such validation dates. If a predictor scale is zero or non-finite, fail closed.
 8. No use of funding data: funding publication availability is unknown.
 
 ## Baselines, metrics and inference
 
 Report development and validation separately:
-- mean QLIKE for baseline and augmented forecasts, with forecasts strictly positive; define and freeze any positivity handling before outcomes, and do not clip extreme predictions post hoc;
+- mean QLIKE for baseline and augmented forecasts, using QLIKE(y,f)=y/f-log(y/f)-1 for positive target y and positive forecast f; forecasts are exponentiated fitted log-target predictions with no smearing correction or clipping;
 - log-RMSE where defined;
 - pooled OOS R² versus the development-mean target benchmark;
 - paired date-level QLIKE improvement (baseline minus augmented);
