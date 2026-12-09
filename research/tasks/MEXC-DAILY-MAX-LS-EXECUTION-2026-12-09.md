@@ -3,9 +3,9 @@
 **Task ID:** `MEXC-DAILY-MAX-LS-EXECUTION-2026-12-09`  
 **Status:** READY — execute existing frozen task, do not redesign  
 **Difficulty:** MEDIUM  
-**Start:** 2026-12-09T15:48:00Z  
-**Implementation deadline:** 2026-12-12T15:48:00Z  
-**Final conclusion deadline:** 2026-12-14T15:48:00Z  
+**Start:** 2026-12-09T13:51:04Z  
+**Implementation deadline:** 2026-12-12T13:51:04Z  
+**Final conclusion deadline:** 2026-12-14T13:51:04Z  
 **Hard cap:** four substantive cycles or five calendar days, whichever occurs first  
 **Mode:** offline historical replication; research-only
 
