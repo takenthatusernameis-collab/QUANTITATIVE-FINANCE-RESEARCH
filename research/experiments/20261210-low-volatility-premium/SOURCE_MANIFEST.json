@@ -43,10 +43,10 @@
     "execution": "Fee/slippage assumptions only; no historical spread, depth, market-impact, fills, borrow, margin or liquidation evidence."
   },
   "reproducibility": {
-    "implementation_blob_sha1": "b95bf1c38f360a6fd6339285d7e6a05a5778ea74",
+    "implementation_blob_sha1": "9f8fc3de0788900a27d85427015e4477ec59a964",
     "tests_blob_sha1": "717e4fa20935228edda0fe8fffa8bab61b4700b8",
     "preregistration_blob_sha1": "a95684b58b68b2e4aa530d79d0a108d6299fa5fe",
-    "results_blob_sha1": "dcc8e4bed3e9a61c190f4f9a6ab4f0aa2a59a26d",
-    "weekly_results_blob_sha1": "47ace205bd88a5d25e86cb5f735e86001a107352"
+    "weekly_results_blob_sha1": "47ace205bd88a5d25e86cb5f735e86001a107352",
+    "results_blob_sha1": "dcc8e4bed3e9a61c190f4f9a6ab4f0aa2a59a26d"
   }
 }
