@@ -1,0 +1,73 @@
+{
+  "task_id": "MEXC-OHLC-RANGE-VARIANCE-FORECAST-2026-12-09",
+  "decision": "INCONCLUSIVE_NOT_ADVANCED",
+  "source": {
+    "zip_sha256": "901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6",
+    "coverage_sha256": "e797a7f7fc9771ead9ab5e5cb99683d51f6cfa4af153da2c25b6f3cffbe2664f",
+    "raw_contract_sha256": "53ad457038f46ef703fd1dbcb0f327ac342645cd59233d839ae688c29b257f51",
+    "catalogue_snapshot_sha256": "8b6aee4664dcf624119e179942233de3975dad40b55e62af5b0784a22c17ac50",
+    "cohort_sha256": "79cf56bd20e48e99a48d34aa091769205cc78d4f531b975edb1740bf6c0ae9f0",
+    "symbols": 256,
+    "eligible_bars": 584,
+    "final_indices_584_730_read": false,
+    "raw_candle_and_funding_members_verified": 256,
+    "funding_rows_reconciled": 679301,
+    "compact_panel_hashes_rebuilt": false
+  },
+  "chronology": {
+    "development_origins": [
+      28,
+      430
+    ],
+    "development_dates": 403,
+    "development_observations": 103168,
+    "validation_origins": [
+      438,
+      576
+    ],
+    "validation_dates": 139,
+    "validation_observations": 35584,
+    "target_horizon": 7
+  },
+  "validation": {
+    "mean_qlike_baseline": 1.1239942358642623,
+    "mean_qlike_augmented": 1.1243938654618344,
+    "mean_qlike_improvement_baseline_minus_augmented": -0.00039962959757199523,
+    "bootstrap_95_ci_7_date_circular_5000_seed_20261209": [
+      -0.0012031721222046984,
+      0.00024403343002577492
+    ],
+    "log_rmse_baseline": 1.1939176713310642,
+    "log_rmse_augmented": 1.1981490775120023,
+    "oos_r2_baseline_vs_development_mean": -234090512993598.38,
+    "oos_r2_augmented_vs_development_mean": -1582298437598004.5,
+    "development_mean_target": 0.028022148318654554,
+    "maximum_baseline_forecast": 459917048.3856102,
+    "maximum_augmented_forecast": 1191668480.7977743,
+    "asset_concentration": {
+      "positive_total": 20.81664295360343,
+      "top1_share": 0.21779338171926652,
+      "top5_share": 0.5992015676385677
+    },
+    "date_concentration": {
+      "positive_total": 15.202502444875904,
+      "top1_share": 0.10128288171926653,
+      "top5_share": 0.39198819099019183
+    },
+    "positive_improvement_dates": 46,
+    "validation_dates": 139
+  },
+  "implementation_sha256": "3ff35f5b007c5c9cbc19d0a8999d94505fd261dcd25bd700c5e4e683f7965c5f",
+  "test_sha256": "0054f763d99a7edec7a8788317af05bb708f577ac12562ac16185b472824139e",
+  "config_sha256": "bf1501512695a6675dfed2447c9ad0e5849bea1acc032ca0642da477d8dd859f",
+  "limitations": [
+    "Current-catalogue survivor cohort",
+    "Source and historical-universe acceptance NOT_ESTABLISHED",
+    "Validation exploratory, not pristine OOS",
+    "Daily OHLC proxy is not intraday realized variance",
+    "Funding publication availability unknown",
+    "Compact panel hashes not rebuilt; shared loader not imported",
+    "Implementation hash captured after first outcome calculation",
+    "No GitHub-hosted CI run"
+  ]
+}
