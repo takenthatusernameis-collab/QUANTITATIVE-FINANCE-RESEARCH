@@ -139,3 +139,13 @@ Commit the reproducible implementation, tests, machine-readable outputs and conc
 ## Independent prior-study audit addendum — 2026-12-08
 
 The independent audit of the earlier 50-day trend/HODL screen found that its generic funding interval helper assigns settlement events exactly at the right-hand daily open to the preceding interval. That is not the strict-open interval required by this task. Do not copy that endpoint convention. For every funding event, include it only when `entry_open_timestamp < settleTime < exit_open_timestamp`. Events exactly at entry or exit are excluded. Add deterministic tests for both boundaries, an interior event, and events outside the interval. Keep the existing daily-open notional proxy and explicitly retain the limitation that settleTime is not publication/availability time. See [the independent audit](../experiments/20261207-data-eligible-crypto-usdt-perps/INDEPENDENT_AUDIT.md) for the quantified counterexample.
+
+
+## Execution timebox record — 2026-12-09
+
+- Exact UTC implementation start: 2026-12-09T00:36:00Z.
+- Difficulty: MEDIUM, unchanged from admission.
+- Maximum substantive cycles: 4.
+- Implementation deadline: 2026-12-13T00:36:00Z.
+- Final conclusion deadline: 2026-12-14T00:36:00Z (five calendar days after start).
+- Frozen source cohort, input hashes, sample split, signal, portfolio, accounting, costs and decision standard remain exactly as specified above. No strategy outcome was calculated before this record was committed.
