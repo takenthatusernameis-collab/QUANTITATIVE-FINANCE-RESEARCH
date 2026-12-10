@@ -35,7 +35,27 @@ A screened static reference library of 49 GitHub quant-research skills from [ml4
 9. Keep MEXC product mechanics distinct. A current perpetual catalogue observation proves only current membership. It does not prove historical listing/delisting coverage. For studies selecting instruments historically, establish point-in-time listing/state, delistings and contract changes; today's surviving list is not a substitute. Keep historical-universe acceptance `NOT_ESTABLISHED` until primary evidence supports it.
 10. Report catalogue count, all-category coverage, quote/settlement counts, readiness tiers and reason-level exclusions. If catalogue pagination, instrument identity or historical membership cannot be verified, mark the relevant source/universe as not accepted; do not silently shrink it.
 
-The all-category readiness audit and remaining validation gates are tracked in [the 2026-12-08 MEXC data-readiness report](reports/sessions/2026-12-08/2026-12-08T125000Z_mexc_all_category_data_readiness.md) and [the completed 2026-12-09 independent acquisition audit](reports/sessions/2026-12-09/2026-12-09T154800Z_mexc-acquisition-independent-audit.md); the next agent should execute the frozen [MEXC Daily MAX long/short replication](research/tasks/MEXC-DAILY-MAX-LS-EXECUTION-2026-12-09.md), using its original pinned 256-contract inputs.. The reusable MEXC data-workflows skill at [.agents/skills/mexc-data-workflows/SKILL.md](.agents/skills/mexc-data-workflows/SKILL.md) is present but explicitly PROVISIONAL: production collector hardening is tested, while classification of 15 leading-history gaps and a newly generated historical-artifact audit remain open.
+The all-category readiness audit and source limitations are documented in [the 2026-12-08 MEXC data-readiness report](reports/sessions/2026-12-08/2026-12-08T125000Z_mexc_all_category_data_readiness.md), [the 2026-12-09 independent acquisition audit](reports/sessions/2026-12-09/2026-12-09T154800Z_mexc-acquisition-independent-audit.md), and [the 2026-12-10 Trend Quality universe-parity report](reports/sessions/2026-12-10/2026-12-10_mexc-trend-quality-universe-parity.md). The frozen 256-contract study inputs remain separate from the broader 1,167-contract active cross-margin panel described below. The reusable MEXC data-workflows skill at [.agents/skills/mexc-data-workflows/SKILL.md](.agents/skills/mexc-data-workflows/SKILL.md) remains PROVISIONAL while historical lifecycle and source-acceptance questions remain unresolved.
+
+
+### Broad active MEXC cross-margin perpetual panel — Trend Quality parity
+
+The 256-contract dataset under `data/mexc/strategy_inputs/20261207-data-eligible-crypto-usdt-perps/` is a **frozen, study-specific cohort**, not an MEXC API cap or the factory's general research universe. QFR's existing historical acquisition already retrieved 1,180 MEXC perpetual contracts. The broader panel applies the exact Trend Quality research-universe rule to that source catalogue:
+
+- `futureType == 1` (perpetual);
+- `positionOpenType in {2, 3}` (cross-margin capability);
+- `state == 0` (active);
+- `apiAllowed is not false`;
+- non-empty exchange symbol.
+
+There is no category, quote/settlement currency, age, minimum-bar or gap-free filter for research-universe membership. USDT account eligibility is retained as a separate metadata field, not used to narrow the universe. The rule and explicit metadata-only category classifier are implemented in [`research/build_mexc_cross_margin_universe.py`](research/build_mexc_cross_margin_universe.py), with deterministic tests in [`research/test_mexc_build_cross_margin_universe.py`](research/test_mexc_build_cross_margin_universe.py).
+
+The resulting [manifest](data/mexc/research_universes/20261208-active-cross-margin-all-categories/manifest.json) records **1,167 active cross-margin perps** from the observed 1,180-perpetual catalogue response. It retains 776 crypto, 162 equity, 22 commodity, 6 FX and 201 unclassified contracts, spanning USD, USD1, USDC and USDT quote denominations and multiple settlement assets. The panel contains 619,271 candle rows and 1,808,234 funding settlement observations. Per-symbol history is intentionally ragged: 1,085 instruments have at least 35 daily bars, 278 have at least 730, 24 have internal daily gaps and 2 have zero candle rows. These are readiness/coverage facts, not universe-membership filters.
+
+The committed dataset lives at [`data/mexc/research_universes/20261208-active-cross-margin-all-categories/`](data/mexc/research_universes/20261208-active-cross-margin-all-categories/): `universe.csv`, `candles_panel.csv.gz`, `funding_panel.csv.gz`, `coverage.csv`, `catalogue_eligibility.csv` and `manifest.json`. Read the manifest and coverage before using the panel. Do not silently force a common history window or drop short-history instruments from the catalogue; define model-specific readiness within each experiment. Funding `settleTime` is an event time, not publication/availability time, so funding is not admitted as a predictor by this dataset alone.
+
+This is a broader current-catalogue cohort, **not an independently proven exhaustive MEXC universe**. `/api/v1/contract/detail` is a single list response with no documented pagination; catalogue exhaustiveness, source acceptance and historical-universe acceptance remain `NOT_ESTABLISHED`. The current catalogue is not a historical delisting archive. The dataset is Futures perpetuals only, not a complete MEXC spot dataset. The frozen 256-contract inputs and their published experiment results are unchanged. Implementation and data lineage are documented in [the Trend Quality universe-parity report](reports/sessions/2026-12-10/2026-12-10_mexc-trend-quality-universe-parity.md).
+
 
 ## The research cycle
 
