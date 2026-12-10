@@ -1,0 +1,159 @@
+name: One-time import of Trend Quality-parity MEXC cross-margin universe
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+concurrency:
+  group: qfr-mexc-cross-margin-import-48133793141
+  cancel-in-progress: false
+
+jobs:
+  import-cross-margin-universe:
+    if: >-
+      ${{ github.ref == 'refs/heads/main' &&
+          github.event_name == 'issue_comment' &&
+          github.event.issue.number == 82 &&
+          github.event.issue.state == 'open' &&
+          github.event.issue.pull_request == null &&
+          github.event.issue.title == 'MEXC all-active cross-margin dataset import — one-time archive persistence' &&
+          github.event.comment.author_association == 'OWNER' &&
+          github.event.comment.user.login == 'takenthatusernameis-collab' &&
+          github.event.comment.body == '/import-mexc-trend-quality-universe' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - name: Check out the current main branch
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: true
+
+      - name: Compile and test the offline universe builder
+        run: |
+          set -euo pipefail
+          python3 -m py_compile research/build_mexc_cross_margin_universe.py
+          python3 -m unittest discover -s research -p 'test_mexc_build_cross_margin_universe.py' -v
+
+      - name: Download the exact pinned acquisition artifact and verify its ZIP digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: '16212166674'
+          EXPECTED_SHA256: 'eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de'
+        run: |
+          set -euo pipefail
+          API_URL="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/artifacts/${ARTIFACT_ID}/zip"
+          HEADER_FILE="$(mktemp)"
+          SOURCE_ZIP="${RUNNER_TEMP}/mexc-historical-acquisition-48133793141.zip"
+
+          # Obtain the short-lived redirect using the GitHub token. The token is
+          # deliberately not forwarded to the signed object-storage URL.
+          curl --silent --show-error --fail \
+            --dump-header "$HEADER_FILE" \
+            --output /dev/null \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "$API_URL"
+
+          DOWNLOAD_URL="$(awk 'BEGIN { IGNORECASE=1 } /^location:/ { sub(/\r$/, "", $2); print $2 }' "$HEADER_FILE" | tail -n 1)"
+          rm -f "$HEADER_FILE"
+          test -n "$DOWNLOAD_URL"
+          case "$DOWNLOAD_URL" in
+            https://*) ;;
+            *) echo "Artifact redirect was not HTTPS" >&2; exit 1 ;;
+          esac
+
+          curl --fail --silent --show-error --retry 2 "$DOWNLOAD_URL" --output "$SOURCE_ZIP"
+          printf '%s  %s\n' "$EXPECTED_SHA256" "$SOURCE_ZIP" | sha256sum --check -
+          echo "Pinned source artifact ZIP digest verified."
+
+      - name: Build and verify the all-active cross-margin panel offline
+        env:
+          SOURCE_ZIP: ${{ runner.temp }}/mexc-historical-acquisition-48133793141.zip
+          OUTPUT_DIR: ${{ runner.temp }}/qfr-mexc-cross-margin-universe
+        run: |
+          set -euo pipefail
+          python3 research/build_mexc_cross_margin_universe.py \
+            --artifact-zip "$SOURCE_ZIP" \
+            --output-dir "$OUTPUT_DIR"
+
+          python3 - "$OUTPUT_DIR/manifest.json" "$OUTPUT_DIR" <<'PY'
+          import hashlib
+          import json
+          import pathlib
+          import sys
+
+          manifest_path = pathlib.Path(sys.argv[1])
+          output_dir = pathlib.Path(sys.argv[2])
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          counts = manifest["counts"]
+          assert manifest["source"]["acquisition_run_id"] == "48133793141"
+          assert manifest["source"]["acquisition_artifact_id"] == 16212166674
+          assert manifest["source"]["acquisition_artifact_sha256"] == "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de"
+          assert counts["catalogue_perpetuals"] == 1180
+          assert counts["active_cross_margin_perpetuals"] == 1167
+          assert counts["excluded_by_trend_quality_rule"] == 13
+          assert counts["candle_rows"] == 619271
+          assert counts["funding_rows"] == 1808234
+          for name, metadata in manifest["files"].items():
+              path = output_dir / name
+              assert path.is_file() and path.stat().st_size == metadata["bytes"], name
+              digest = hashlib.sha256(path.read_bytes()).hexdigest()
+              assert digest == metadata["sha256"], name
+          print("Validated 1,167 instruments and all output hashes.")
+          PY
+
+      - name: Persist the immutable dataset on main and close the one-time control issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEST: data/mexc/research_universes/20261208-active-cross-margin-all-categories
+          OUTPUT_DIR: ${{ runner.temp }}/qfr-mexc-cross-margin-universe
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          PUBLISHED=false
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git checkout -B "import-mexc-cross-margin-universe" origin/main
+
+            if git cat-file -e "origin/main:${DEST}/manifest.json" 2>/dev/null; then
+              git show "origin/main:${DEST}/manifest.json" > "${RUNNER_TEMP}/existing-manifest.json"
+              python3 - "${RUNNER_TEMP}/existing-manifest.json" <<'PY'
+          import json, pathlib, sys
+          existing = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+          assert existing["source"]["acquisition_artifact_sha256"] == "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de"
+          assert existing["counts"]["active_cross_margin_perpetuals"] == 1167
+          PY
+              PUBLISHED=true
+              break
+            fi
+
+            mkdir -p "$DEST"
+            cp -a "$OUTPUT_DIR"/. "$DEST"/
+            git add "$DEST"
+            git commit -m "data: import Trend Quality-parity MEXC cross-margin universe"
+            if git push origin HEAD:main; then
+              PUBLISHED=true
+              break
+            fi
+            echo "main moved during publication; rebasing this import onto the latest main (attempt ${attempt}/3)." >&2
+          done
+
+          if [[ "$PUBLISHED" != "true" ]]; then
+            echo "Could not publish the dataset after three fast-forward attempts." >&2
+            exit 1
+          fi
+
+          PUBLISH_SHA="$(git rev-parse origin/main)"
+          echo "Published or verified dataset on main at ${PUBLISH_SHA}."
+          gh api --method PATCH "repos/${GITHUB_REPOSITORY}/issues/82" \
+            -f state=closed \
+            -f state_reason=completed >/dev/null
+          echo "One-time import issue closed after publication."
