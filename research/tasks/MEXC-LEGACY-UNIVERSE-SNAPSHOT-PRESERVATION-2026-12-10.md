@@ -1,3 +1,5 @@
+Issue: [#77](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/77)
+
 # Successor task — preserve legacy MEXC universe-snapshot evidence
 
 **Task ID:** `MEXC-LEGACY-UNIVERSE-SNAPSHOT-PRESERVATION-2026-12-10`  
