@@ -69,3 +69,5 @@ Both are attributable to append-only commit [656641fa14a5362821aca199839032e1a2b
 ## 5. Handoff
 
 Issue #78 remains open. A narrowly scoped continuation is required to commit the seven exact compressed binary payloads through a genuine binary-capable Git route, add and execute the deterministic verifier, and only then update the recovery index and close the preservation issues. Do not change the existing workflow or the separate ChatGPT schedule.
+
+Additional independent structure check: decompressed scheduled snapshot contains 1,186 JSONL lines (one header plus 1,185 instrument records), 1,185 unique symbols, and exactly 297 instruments with null/zero opening time. The schedule run started at 14:30:14Z, 14 hours 13 minutes after the configured 00:17Z cron time; it did execute as a schedule event and completed successfully. This is a delayed scheduled observation, not a missed run or evidence of source outage.
