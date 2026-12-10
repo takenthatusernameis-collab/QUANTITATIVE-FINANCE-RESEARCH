@@ -59,3 +59,19 @@ Commit the recovery supplement, tests, machine-readable recovery index and conci
 - Exact four artifact IDs and source workflow runs remain those in the table above.
 - Scope remains offline evidence preservation only. No new market-data requests, workflow changes/dispatches, strategy outcomes or schedule changes.
 - Recovery outputs must be deterministic and append-only. Preserve source/historical-universe acceptance as NOT_ESTABLISHED.
+
+
+## Execution record — 2026-12-10
+
+**Exact start:** 2026-12-10T10:52:00Z  
+**Difficulty/timebox:** LOW; maximum two substantive cycles or two calendar days, whichever occurs first.  
+**Disposition:** PARTIAL — exact artifacts downloaded and verified, but durable binary payload persistence remains outstanding.
+
+- All four exact workflow artifacts were downloaded; ZIP, manifest, coverage, raw response, server-time and snapshot hashes passed.
+- All four contain 1,184 unique symbols; raw/normalized identity mapping passed, including `openingTime=0 -> null`.
+- Three legacy committed snapshots have zero `raw_fields`; the 155258Z artifact-only capture has 1,184 raw_fields and remains outside the committed ledger.
+- Two read-only path-correction overlays were prepared; no original snapshot or manifest was modified.
+- Seven deterministic tests passed locally against exact artifact-derived fixtures.
+- The compressed raw payloads and artifact-only snapshot were generated locally but not durably committed to `main`. The recovery index marks this explicitly as PARTIAL; do not close this task until those binary bytes are committed and verified.
+
+See [the recovery report](../reports/sessions/2026-12-10/2026-12-10T105200Z_mexc-legacy-universe-snapshot-preservation.md), [recovery index](../../data/mexc/universe_snapshot_recovery/RECOVERY_INDEX.json), and [successor issue #78](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/78). Source and historical-universe acceptance remain NOT_ESTABLISHED.
