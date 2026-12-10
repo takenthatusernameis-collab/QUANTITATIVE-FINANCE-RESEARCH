@@ -25,6 +25,8 @@ TIMEOUT_SECONDS = 18
 MAX_RESPONSE_BYTES = 12 * 1024 * 1024
 MAX_ATTEMPTS = 2
 RETRY_DELAY_SECONDS = 2
+MIN_REQUEST_INTERVAL_SECONDS = 1.5
+NEW_PERPETUAL_TARGETS = ("VERONA_USDT", "STRN_USDT", "CLAWDE_USDT", "TWO_USDT")
 
 
 class ProbeError(RuntimeError):
@@ -82,6 +84,45 @@ def eligible_active_perpetuals(rows: list[dict[str, Any]]) -> list[dict[str, Any
         if is_perpetual and is_enabled and row.get("apiAllowed") is not False:
             eligible.append(row)
     return sorted(eligible, key=lambda row: row["symbol"])
+
+
+def resolve_target_perpetuals(
+    contracts: list[dict[str, Any]], symbols: tuple[str, ...] = NEW_PERPETUAL_TARGETS
+) -> dict[str, dict[str, Any]]:
+    """Resolve named candidates from the official catalogue without API/margin filters."""
+    by_symbol = {str(row.get("symbol")): row for row in contracts}
+    evidence: dict[str, dict[str, Any]] = {}
+    for symbol in symbols:
+        row = by_symbol.get(symbol)
+        if row is None:
+            evidence[symbol] = {"catalogue_status": "NOT_RETURNED"}
+            continue
+        try:
+            future_type = int(row.get("futureType"))
+        except (TypeError, ValueError):
+            future_type = None
+        try:
+            state = int(row.get("state"))
+        except (TypeError, ValueError):
+            state = None
+        try:
+            margin_type = int(row.get("positionOpenType"))
+        except (TypeError, ValueError):
+            margin_type = None
+        evidence[symbol] = {
+            "catalogue_status": "RETURNED",
+            "future_type": future_type,
+            "is_perpetual": future_type == 1,
+            "state": state,
+            "is_active": state == 0,
+            "position_open_type": margin_type,
+            "api_allowed": row.get("apiAllowed"),
+            "quote_coin": row.get("quoteCoin"),
+            "settle_coin": row.get("settleCoin"),
+            "opening_time_ms": row.get("openingTime"),
+            "create_time_ms": row.get("createTime"),
+        }
+    return evidence
 
 
 def validate_kline_payload(payload: Any) -> dict[str, Any]:
@@ -232,6 +273,8 @@ def main(argv: list[str] | None = None) -> int:
         "strategy_backtest": "NOT_RUN",
         "limitations": [
             "This probes current public endpoint reachability and response schemas only.",
+            "Four specifically named newly listed MEXC perpetuals are probed for current catalogue identity, hourly candles and funding page 1.",
+            "API-trading-disabled contracts remain in the research-universe test; API eligibility is reported separately from public-data reachability.",
             "Current instrument status does not establish historical point-in-time listing or delisting membership.",
             "A response list does not by itself prove catalogue completeness or historical coverage.",
             "Only one deterministically selected active perpetual is sampled for candles and funding history.",
@@ -242,9 +285,15 @@ def main(argv: list[str] | None = None) -> int:
     }
     raw_files: dict[str, str] = {}
     errors: list[str] = []
+    last_request_started = 0.0
 
     def run_request(name: str, path: str, params: dict[str, Any] | None = None) -> Any | None:
+        nonlocal last_request_started
         try:
+            wait = MIN_REQUEST_INTERVAL_SECONDS - (time.monotonic() - last_request_started)
+            if wait > 0:
+                time.sleep(wait)
+            last_request_started = time.monotonic()
             payload, raw, meta = request_json(path, params)
             meta["raw_file"] = write_raw(output_dir, f"raw/{name}.json", raw)
             report["requests"][name] = meta
@@ -267,7 +316,7 @@ def main(argv: list[str] | None = None) -> int:
 
     catalogue = None
     if ping is not None and report.get("server_time_probe") == "PASS":
-        catalogue = run_request("contract_catalogue", "/api/v1/contract/detail/country")
+        catalogue = run_request("contract_catalogue", "/api/v1/contract/detail")
     if catalogue is not None:
         try:
             contracts, shape = extract_contracts(catalogue)
@@ -314,9 +363,72 @@ def main(argv: list[str] | None = None) -> int:
                 report["funding_history_probe"] = "FAIL"
         else:
             report["funding_history_probe"] = "FAIL"
+
+        # Separately probe newly listed perps, including apiAllowed=false pairs.
+        # This tests public market-data access; it does not attempt private trading.
+        target_evidence = resolve_target_perpetuals(contracts)
+        report["new_perpetual_target_evidence"] = target_evidence
+        now_value = ping.get("data") if isinstance(ping, dict) else None
+        try:
+            now_seconds = int(now_value) // 1000
+        except (TypeError, ValueError):
+            now_seconds = int(time.time())
+        for target_symbol, evidence in target_evidence.items():
+            if evidence.get("catalogue_status") != "RETURNED":
+                evidence["market_data_probe"] = "NOT_RUN_NOT_IN_CATALOGUE"
+                evidence["funding_probe"] = "NOT_RUN_NOT_IN_CATALOGUE"
+                continue
+            if not evidence.get("is_perpetual"):
+                evidence["market_data_probe"] = "NOT_RUN_NOT_PERPETUAL"
+                evidence["funding_probe"] = "NOT_RUN_NOT_PERPETUAL"
+                continue
+            if evidence.get("state") != 0:
+                evidence["market_data_probe"] = "NOT_RUN_NOT_ACTIVE"
+                evidence["funding_probe"] = "NOT_RUN_NOT_ACTIVE"
+                continue
+            try:
+                opening_ms = int(evidence.get("opening_time_ms"))
+            except (TypeError, ValueError):
+                opening_ms = None
+            start_seconds = max(0, opening_ms // 1000) if opening_ms else max(0, now_seconds - 3 * 86400)
+            encoded_target = urllib.parse.quote(target_symbol, safe="_")
+            target_kline = run_request(
+                f"new_listing_{target_symbol.lower()}_hourly_klines",
+                f"/api/v1/contract/kline/{encoded_target}",
+                {"interval": "Min60", "start": start_seconds, "end": now_seconds},
+            )
+            if target_kline is not None:
+                try:
+                    candle_check = validate_kline_payload(target_kline)
+                    evidence["hourly_candle_validation"] = candle_check
+                    evidence["market_data_probe"] = "PASS" if candle_check["rows"] > 0 else "NO_CANDLE_ROWS_YET"
+                except ProbeError as exc:
+                    evidence["market_data_probe"] = "FAIL"
+                    evidence["market_data_error"] = str(exc)
+            else:
+                evidence["market_data_probe"] = "FAIL"
+            target_funding = run_request(
+                f"new_listing_{target_symbol.lower()}_funding_page_1",
+                "/api/v1/contract/funding_rate/history",
+                {"symbol": target_symbol, "page_num": 1, "page_size": 100},
+            )
+            if target_funding is not None:
+                try:
+                    funding_check = validate_funding_payload(target_funding, target_symbol)
+                    evidence["funding_validation"] = funding_check
+                    evidence["funding_probe"] = "PASS" if funding_check["rows_returned"] > 0 else "NO_FUNDING_OBSERVATIONS_YET"
+                except ProbeError as exc:
+                    evidence["funding_probe"] = "FAIL"
+                    evidence["funding_error"] = str(exc)
+            else:
+                evidence["funding_probe"] = "FAIL"
     else:
         report["daily_kline_probe"] = "NOT_RUN_NO_ELIGIBLE_SAMPLE_CONTRACT"
         report["funding_history_probe"] = "NOT_RUN_NO_ELIGIBLE_SAMPLE_CONTRACT"
+        report["new_perpetual_target_evidence"] = {
+            symbol: {"catalogue_status": "NOT_RUN_CATALOGUE_UNAVAILABLE"}
+            for symbol in NEW_PERPETUAL_TARGETS
+        }
 
     core_checks = [report.get("server_time_probe"), report.get("catalogue_probe"), report.get("daily_kline_probe"), report.get("funding_history_probe")]
     report["execution_status"] = "COMPLETED" if all(value == "PASS" for value in core_checks) else "PARTIAL_OR_FAILED"
