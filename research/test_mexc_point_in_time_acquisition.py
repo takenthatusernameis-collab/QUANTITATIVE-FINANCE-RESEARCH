@@ -195,6 +195,31 @@ class MEXCPointInTimeAcquisitionTests(unittest.TestCase):
         self.assertEqual(summary["perpetual_records"], 2)
         self.assertEqual(summary["state_counts"]["COMPLETED"], 1)
 
+    def test_all_perpetuals_remain_research_members_regardless_of_margin_or_api_flags(self):
+        rows = [
+            self.contract("ISOLATED_USDT", positionOpenType=1, apiAllowed=True),
+            self.contract("CROSS_USDT", positionOpenType=2, apiAllowed=False),
+            self.contract("BOTH_USDT", positionOpenType=3, apiAllowed=True),
+            self.contract("CLOSED_USDT", state=2, positionOpenType=1, apiAllowed=False),
+            self.contract("DAILY_USDT", future_type=2, positionOpenType=3, apiAllowed=True),
+        ]
+        instruments, summary = extract_catalogue({"success": True, "code": 0, "data": rows})
+        perpetuals = [row for row in instruments if row["future_type"] == 1]
+        self.assertEqual([row["symbol"] for row in perpetuals], [
+            "ISOLATED_USDT", "CROSS_USDT", "BOTH_USDT", "CLOSED_USDT"
+        ])
+        self.assertEqual(summary["perpetual_records"], 4)
+        self.assertEqual(summary["active_perpetual_research_candidates"], 3)
+        self.assertEqual(summary["perpetual_position_open_type_counts"], {
+            "ISOLATED_ONLY": 2, "CROSS_ONLY": 1, "CROSS_AND_ISOLATED": 1
+        })
+        self.assertEqual(summary["perpetual_api_allowed_counts"], {
+            "true": 2, "false": 2, "unknown": 0
+        })
+        self.assertEqual(perpetuals[0]["position_open_type_label"], "ISOLATED_ONLY")
+        self.assertEqual(perpetuals[1]["api_allowed"], False)
+        self.assertEqual(perpetuals[3]["state"], 2)
+
     def test_preserves_api_allowed_false_hidden_and_zero_volume_flags(self):
         rows = [
             self.contract("A_USDT", apiAllowed=False, isHidden=True, vol24=0),
