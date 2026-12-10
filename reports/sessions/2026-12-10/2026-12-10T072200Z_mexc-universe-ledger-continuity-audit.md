@@ -85,6 +85,6 @@ The current catalogue endpoint does not establish a complete historical listing/
 
 ## Next action
 
-The next task is to preserve four exact, still-retained artifacts: the three legacy snapshots missing `raw_fields`, and the one artifact-only capture from run 47859470736. It must create an append-only recovery supplement and path-correction overlay without rewriting original snapshots/manifests or changing the workflow. See [the successor task](../../research/tasks/MEXC-LEGACY-UNIVERSE-SNAPSHOT-PRESERVATION-2026-12-10.md).
+The next task is to preserve four exact, still-retained artifacts: the three legacy snapshots missing `raw_fields`, and the one artifact-only capture from run 47859470736. It must create an append-only recovery supplement and path-correction overlay without rewriting original snapshots/manifests or changing the workflow. See [the successor task](../../../research/tasks/MEXC-LEGACY-UNIVERSE-SNAPSHOT-PRESERVATION-2026-12-10.md).
 
 No source or historical-universe acceptance status is upgraded. No market-data requests, workflow dispatches/edits, strategy outcomes, paper/live trading or external automation changes occurred.
