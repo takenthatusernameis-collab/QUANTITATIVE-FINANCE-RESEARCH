@@ -112,5 +112,6 @@
   "cohort_sha256": "79cf56bd20e48e99a48d34aa091769205cc78d4f531b975edb1740bf6c0ae9f0",
   "output_rows": 1186,
   "output_git_blob_sha1": "3fddbf12752524274944cb8b86d8661c3a909e24",
-  "interpretation": "Announcement-row absence is not evidence that no listing/delisting occurred. Acquisition coverage is not a raw catalogue archive. Funding settlement time is not publication availability. No eligibility interval is promoted to complete historical membership."
+  "interpretation": "Announcement-row absence is not evidence that no listing/delisting occurred. Acquisition coverage is not a raw catalogue archive. Funding settlement time is not publication availability. No eligibility interval is promoted to complete historical membership.",
+  "snapshot_per_symbol_crosswalk": "NOT_PERFORMED; the four committed compressed universe snapshot files were inventoried from their reconciliation manifest, but their per-symbol rows were not decoded and cross-joined. The 1,186-row table covers the two acquisition-coverage sets only."
 }
