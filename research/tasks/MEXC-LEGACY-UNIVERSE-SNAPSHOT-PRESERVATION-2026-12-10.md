@@ -49,3 +49,13 @@ The recovery supplement must be reproducible from the four exact artifacts and i
 ## Handoff
 
 Commit the recovery supplement, tests, machine-readable recovery index and concise report. Close this task with separate statuses for recovery execution, evidence persistence, source acceptance and historical-universe acceptance. Any future schedule-reliability improvement requires a separate owner-reviewed task; this assignment does not authorize workflow changes.
+
+
+## Frozen execution record — 2026-12-10
+
+- Exact UTC start: 2026-12-10T10:52:00Z.
+- Difficulty: LOW; maximum two substantive cycles or two calendar days, whichever occurs first.
+- Hard implementation/final handoff deadline: 2026-12-12T10:52:00Z.
+- Exact four artifact IDs and source workflow runs remain those in the table above.
+- Scope remains offline evidence preservation only. No new market-data requests, workflow changes/dispatches, strategy outcomes or schedule changes.
+- Recovery outputs must be deterministic and append-only. Preserve source/historical-universe acceptance as NOT_ESTABLISHED.
