@@ -1,0 +1,71 @@
+{
+  "task_id": "MEXC-CROSS-SECTIONAL-DISPERSION-INDEPENDENT-AUDIT-2026-12-09",
+  "audit_status": "COMPLETE_NUMERICAL_RECONSTRUCTION",
+  "original_decision": "INCONCLUSIVE — NOT ADVANCED",
+  "inputs": {
+    "recovery_artifact_id": 16097339015,
+    "recovery_run_id": 47902763003,
+    "zip_sha256": "901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6",
+    "coverage_sha256": "e797a7f7fc9771ead9ab5e5cb99683d51f6cfa4af153da2c25b6f3cffbe2664f",
+    "candle_panel_sha256": "82e7b3f7599b90bcf178a72d66e098a03105c21ea1ffabfa5baff8adab0f9f24",
+    "funding_panel_sha256": "f9c5319a769870b6f6efe150bf21a9d96f84733acd9c6ec682720b52bc6c62ed",
+    "cohort_count": 256,
+    "cohort_sha256": "79cf56bd20e48e99a48d34aa091769205cc78d4f531b975edb1740bf6c0ae9f0",
+    "candle_rows": 347594,
+    "funding_rows": 679301,
+    "raw_candle_members_verified": 256,
+    "raw_funding_members_verified": 256
+  },
+  "sample": {
+    "development_n": 403,
+    "validation_n": 139,
+    "outcome_bars": 584,
+    "last_index": 583,
+    "last_bar_utc": "2026-07-13T00:00:00Z",
+    "forbidden_indices": "584-730",
+    "final_segment_price_values_converted": false
+  },
+  "metrics": {
+    "baseline": {
+      "mean_qlike": 0.3979689492742299,
+      "log_rmse": 1.1061940197933586,
+      "model_oos_r2_vs_development_mean": 0.5981819536891254
+    },
+    "augmented": {
+      "mean_qlike": 0.39966124576048906,
+      "log_rmse": 1.1051341950382052,
+      "model_oos_r2_vs_development_mean": 0.598676645906256
+    },
+    "development_mean_benchmark_oos_r2": 0,
+    "incremental_augmented_oos_r2_vs_baseline": 0.0004946922171306,
+    "paired_qlike_improvement_baseline_minus_augmented": -0.001692296486259166,
+    "bootstrap_ci_95": [
+      -0.006476192573635417,
+      0.0031248219316037337
+    ],
+    "bootstrap_replicates": 5000,
+    "block_length": 7,
+    "seed": 20261209,
+    "qlike_improved_dates": 49,
+    "validation_dates": 139,
+    "top_five_positive_date_share": 0.42175628076325306,
+    "largest_positive_date_share": 0.15215313352352983,
+    "largest_asset_dispersion_share": 0.28609917730899836,
+    "top_five_asset_dispersion_share": 0.3938415078301438,
+    "largest_asset": "TAIKO_USDT"
+  },
+  "metric_correction": {
+    "original_reported_value": -5.5993049738752525,
+    "original_label_valid": false,
+    "explanation": "This is 1 - SSE(development-mean forecast)/SSE(validation-mean benchmark); it does not use either model's validation predictions.",
+    "corrected_model_oos_r2_values_published_separately": true,
+    "original_results_unchanged": true
+  },
+  "limitations": {
+    "source_acceptance": "NOT_ESTABLISHED",
+    "historical_universe_acceptance": "NOT_ESTABLISHED",
+    "validation": "exploratory_not_pristine_oos",
+    "causal_or_tradability_claim": false
+  },
+  "daily_results_sha256": "f3b0e9801e66fd7f1e0cbebd47ba1d47be246c05c6eeab5a94f7237144029e42"
+}
