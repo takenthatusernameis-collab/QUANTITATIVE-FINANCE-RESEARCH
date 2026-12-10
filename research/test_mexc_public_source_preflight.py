@@ -4,6 +4,7 @@ from mexc_public_source_preflight import (
     ProbeError,
     eligible_active_perpetuals,
     extract_contracts,
+    resolve_target_perpetuals,
     validate_funding_payload,
     validate_effective_url,
     validate_kline_payload,
