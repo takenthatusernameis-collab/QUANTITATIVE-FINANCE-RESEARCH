@@ -14,7 +14,7 @@ Trend Quality's broader research universe uses the public MEXC Futures catalogue
 
 The research-universe selection does not impose a crypto-only, USDT-only, category, minimum-history, or gap-free filter. A separate USDT account may impose its own execution eligibility, but that is not the research universe.
 
-This is the rule copied into [`research/build_mexc_cross_margin_universe.py`](../../research/build_mexc_cross_margin_universe.py).
+This is the rule copied into [`research/build_mexc_cross_margin_universe.py`](../../../research/build_mexc_cross_margin_universe.py).
 
 ## Pinned source and reproducibility
 
