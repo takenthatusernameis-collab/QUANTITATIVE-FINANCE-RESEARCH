@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "baseline_recovery_run_id": "47902763003",
+  "baseline_catalogue_snapshot_id": "20261207T183128Z",
+  "baseline_observed_at_utc": "2026-12-07T18:31:28Z",
+  "baseline_coverage_symbols": 1184,
+  "later_acquisition_run_id": "48133793141",
+  "later_catalogue_snapshot_id": "20261208T184438Z",
+  "later_retrieved_at_utc": "2026-12-08T20:23:38Z",
+  "later_acquisition_coverage_symbols": 1180,
+  "symbol_union_rows": 1186,
+  "baseline_only_symbols": [
+    "CARTSTOCK_USDT",
+    "FTAISTOCK_USDT",
+    "GPNSTOCK_USDT",
+    "MTZSTOCK_USDT",
+    "RRCSTOCK_USDT",
+    "TSNSTOCK_USDT"
+  ],
+  "later_only_symbols": [
+    "BSTOCK_USDT",
+    "MODSTOCK_USDT"
+  ],
+  "announcement_event_coverage_symbols": 1101,
+  "baseline_symbols_with_parsed_event_rows": 147,
+  "baseline_symbols_without_parsed_event_rows": 1037,
+  "event_symbols_outside_baseline_coverage": 954,
+  "pinned_cohort": {
+    "count": 256,
+    "in_baseline_coverage": 256,
+    "in_later_coverage": 256,
+    "with_parsed_event_row": 0,
+    "opening_time_missing_later": 229,
+    "leading_gap_after_known_opening_later": 0,
+    "leading_gap_with_unknown_opening_later": 196,
+    "internal_gap_symbols_later": 0
+  },
+  "later_acquisition_coverage": {
+    "opening_time_missing": 297,
+    "leading_gap_after_known_opening": 55,
+    "leading_gap_with_unknown_opening": 253,
+    "internal_gap_symbols": 24,
+    "quarantined_symbols": 2,
+    "quarantined_rows": 6,
+    "no_candle_rows_symbols": 2,
+    "funding_reconciliation_failures": 0
+  },
+  "announcement_event_summary": {
+    "confirmed_pair_events_input": 1392,
+    "deduplicated_pair_events": 1388,
+    "distinct_symbols": 1101,
+    "eligibility_intervals_derived": 1142,
+    "left_censored_symbols": 694,
+    "right_censored_symbols": 179,
+    "symbols_with_bounded_intervals": 244,
+    "symbols_with_observed_relisting_events": 7,
+    "unresolved_or_review_articles": 2475,
+    "event_sequence_ambiguous_symbols": 1,
+    "event_sequence_conflict_symbols": 0,
+    "snapshot_reconciliation": {
+      "delisting_events_matched_by_pre_event_perpetual_snapshot": 0,
+      "event_records_without_relevant_snapshot": 1234,
+      "listing_events_matched_by_post_event_perpetual_snapshot": 141,
+      "post_event_snapshot_only_for_delisting": 13,
+      "pre_event_snapshot_only_for_listing": 0,
+      "product_type_conflicts": 0
+    },
+    "interval_status_counts": {
+      "BOUNDED_BY_ANNOUNCEMENT_EVENTS": 245,
+      "LEFT_CENSORED_DELISTING_WITHOUT_OBSERVED_LISTING": 718,
+      "RIGHT_CENSORED_NO_DELISTING_EVENT_IN_PROCESSED_SET": 179
+    },
+    "opening_time_comparison": {
+      "close_within_1_hour": 23,
+      "disagreements_over_1_hour": 1,
+      "matches_within_60_seconds": 101
+    }
+  },
+  "announcement_index_summary": {
+    "pages_retrieved": 288,
+    "records_unique_by_url": 28701,
+    "oldest_announcement_posted_at_utc": "2018-03-31T23:59:43Z",
+    "newest_announcement_posted_at_utc": "2026-12-07T14:59:44Z",
+    "futures_related_title_candidates": 7044,
+    "candidate_type_counts": {
+      "FUTURES_RELATED_REVIEW_REQUIRED": 3866,
+      "POSSIBLE_FUTURES_DELISTING": 488,
+      "POSSIBLE_FUTURES_LISTING": 2690
+    }
+  },
+  "committed_universe_snapshot_ledger": {
+    "snapshot_file_count": 4,
+    "instrument_records_each": 1184,
+    "first_observed_at_utc": "2026-12-07T15:53:14Z",
+    "last_observed_at_utc": "2026-12-07T15:56:26Z",
+    "span_seconds": 192,
+    "note": "Four same-day observations are a narrow cluster, not a daily historical eligibility ledger."
+  },
+  "raw_catalogue_persistence": {
+    "baseline_recovery_catalogue_snapshot_file_committed": false,
+    "later_acquisition_raw_contract_detail_committed": false,
+    "later_acquisition_catalogue_snapshot_file_committed": false
+  },
+  "source_acceptance": "NOT_ESTABLISHED",
+  "historical_universe_acceptance": "NOT_ESTABLISHED",
+  "input_sha256": {
+    "baseline_coverage": "e797a7f7fc9771ead9ab5e5cb99683d51f6cfa4af153da2c25b6f3cffbe2664f",
+    "latest_coverage": "83002bda103a3c796006f5b8e149fb7ac8baadb30e11efee5e3ba23fb45a8193",
+    "event_coverage": "665c21f96a6a36cdfaff6d23456b38caf4d47e902554a02896c24b6957afa5b9",
+    "source_manifest_git_blob_sha1": "bc72e39ddf082af838c317861c5818d746b50ead"
+  },
+  "cohort_sha256": "79cf56bd20e48e99a48d34aa091769205cc78d4f531b975edb1740bf6c0ae9f0",
+  "output_rows": 1186,
+  "output_git_blob_sha1": "3fddbf12752524274944cb8b86d8661c3a909e24",
+  "interpretation": "Announcement-row absence is not evidence that no listing/delisting occurred. Acquisition coverage is not a raw catalogue archive. Funding settlement time is not publication availability. No eligibility interval is promoted to complete historical membership."
+}
