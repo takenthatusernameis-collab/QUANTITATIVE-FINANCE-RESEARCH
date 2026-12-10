@@ -46,7 +46,7 @@ class IndependentDispersionAuditTests(unittest.TestCase):
         np.testing.assert_allclose(qlike(y,f),expected,rtol=0,atol=1e-15)
 
     def test_final_segment_sentinel_is_not_converted(self):
-        text="time,close\\n100,1.25\\n200,NOT_A_NUMBER\\n"
+        text="time,close\n100,1.25\n200,NOT_A_NUMBER\n"
         self.assertEqual(parse_cutoff_rows(text,100),[(100,1.25)])
 
     def test_cutoff_includes_index_583_and_excludes_584(self):
