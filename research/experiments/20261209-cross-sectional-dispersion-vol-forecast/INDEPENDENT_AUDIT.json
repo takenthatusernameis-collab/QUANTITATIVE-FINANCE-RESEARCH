@@ -67,11 +67,21 @@
     "validation": "exploratory_not_pristine_oos",
     "causal_or_tradability_claim": false
   },
-  "daily_results_sha256": "5de6a107b6026f3e5d61f1a074fd38fce8d34849159bc405640bcb167b842840",
+  "daily_results_sha256": "45a459797726ea5dcef0a355b225e61eb4c9b678d02c1ae4fcb892e95c919917",
   "provenance_qualification": {
     "recorded_preregistration_sha256": "2dc2fd7b3e42965c738cc2269133b7ba015b55d3897e8844e83b728279ad8883",
     "current_committed_preregistration_json_inspected": true,
     "original_recorded_preregistration_sha256_independently_recomputed": false,
     "reason": "The frozen run record's hash predates the current committed JSON representation; no claim of byte identity is made."
-  }
+  },
+  "daily_results_columns": [
+    "origin_index",
+    "origin_utc",
+    "actual_target",
+    "baseline_forecast",
+    "augmented_forecast",
+    "baseline_qlike",
+    "augmented_qlike",
+    "paired_qlike_improvement_baseline_minus_augmented"
+  ]
 }
