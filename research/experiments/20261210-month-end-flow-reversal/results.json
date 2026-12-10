@@ -1,0 +1,39 @@
+{
+  "archive_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+  "cohort": {
+    "catalogue_records": 1180,
+    "trend_quality_rule_selected": 1167,
+    "symbols_passing_training_and_oos_minimum": 156,
+    "training_events": 5513,
+    "oos_events": 3588,
+    "oos_month_end_dates": 23,
+    "training_event_minimum_per_symbol": 18,
+    "oos_event_minimum_per_symbol": 6,
+    "selected_cohort_category_counts": {"crypto": 776, "equity": 162, "commodity": 22, "fx": 6, "unclassified": 201},
+    "ready_cohort_category_counts": {"crypto": 129, "commodity": 1, "unclassified": 26},
+    "by_category": {
+      "crypto": {"symbols": 129, "observations": 2967, "mean_mse_delta": -0.0000032999045595521626},
+      "commodity": {"symbols": 1, "observations": 23, "mean_mse_delta": -0.000007606422671635643},
+      "unclassified": {"symbols": 26, "observations": 598, "mean_mse_delta": -0.00003367600243695111}
+    }
+  },
+  "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+  "experiment": "20261210-month-end-flow-reversal",
+  "model": {
+    "baseline": "next-five-daily-bar return ~ symbol fixed effects + preceding-five-day return",
+    "augmented": "baseline + final UTC calendar-day return",
+    "training_slope_final_day_return": -0.030441066757886177,
+    "oos_baseline_date_first_mse": 0.02090953424149113,
+    "oos_augmented_date_first_mse": 0.02090114404806668,
+    "delta_augmented_minus_baseline_mse": -0.000008390193424452517,
+    "moving_block_ci95": [-0.00006837431834557303, 0.000062961491164207],
+    "bootstrap": {"block_length_months": 3, "replicates": 5000, "seed": 20261210}
+  },
+  "limitations": [
+    "Current-catalogue survivor cohort, not historical point-in-time universe.",
+    "Month-end is UTC calendar month-end, not a verified local session close for every MEXC product.",
+    "Daily candles do not observe actual month-end institutional flows.",
+    "No funding, fees, slippage, spreads or execution simulation; forecast/event diagnostic only.",
+    "MEXC source acceptance and historical-universe acceptance remain NOT_ESTABLISHED."
+  ]
+}
