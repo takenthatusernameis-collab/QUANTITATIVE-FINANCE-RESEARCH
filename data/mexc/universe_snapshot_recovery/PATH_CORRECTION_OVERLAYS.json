@@ -1,0 +1,4 @@
+[
+  {"snapshot_id":"20261207T154449Z","manifest_path_as_committed":"catalogue_snapshot.json","actual_committed_snapshot_path":"data/mexc/universe_snapshots/20261207T154449Z.jsonl","correction_type":"READ_ONLY_PATH_OVERLAY","original_manifest_modified":false},
+  {"snapshot_id":"20261207T154717Z","manifest_path_as_committed":"catalogue_snapshot.json","actual_committed_snapshot_path":"data/mexc/universe_snapshots/20261207T154717Z.jsonl","correction_type":"READ_ONLY_PATH_OVERLAY","original_manifest_modified":false}
+]
