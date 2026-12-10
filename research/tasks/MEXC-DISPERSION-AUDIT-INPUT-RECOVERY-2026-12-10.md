@@ -1,7 +1,7 @@
 # Successor task — recover already-pinned offline inputs for dispersion audit
 
 **Task ID:** `MEXC-DISPERSION-AUDIT-INPUT-RECOVERY-2026-12-10`  
-**Status:** READY — input recovery only; no empirical outcomes  
+**Status:** COMPLETED — exact pinned inputs recovered; no empirical outcomes  
 **Difficulty:** LOW  
 **Start:** 2026-12-10T00:24:30Z  
 **Deadline:** 2026-12-11T00:24:30Z  
