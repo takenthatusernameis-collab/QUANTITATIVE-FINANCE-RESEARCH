@@ -37,3 +37,10 @@ Do not reopen or cosmetically vary: pairs/relative value, cross-sectional moment
 ## Boundaries
 
 No new market-data requests, workflows/dispatches, future capture, paper/mock trading, live trading, capital deployment, credentials, schedule/cron or external automation changes. Do not alter the scheduled wake-up automation. No protected 256-panel indices 584–730.
+## Mandatory alpha-ranking deliverable
+
+Apply the [Hypothesis Alpha Ranking Policy](../HYPOTHESIS_ALPHA_RANKING_POLICY.md) in this session. Update both (1) the realized strategy-alpha leaderboard and (2) the separate predictive-mechanism leaderboard. Also publish the short next-hypothesis research-priority ranking with its six transparent 0–2 component scores. Never mix forecast diagnostics with tradable alpha.
+
+The strategy-alpha leaderboard must not award a rank to a forecast-only result. A strategy enters the ranked alpha tier only after reproducible chronological OOS portfolio testing net of realistic fees, slippage, funding/financing and turnover, against a frozen credible benchmark, with uncertainty and robustness disclosed. Keep rejected/inconclusive tests visible. If no strategy qualifies, explicitly report that no validated/promotable trading alpha has been established; do not fabricate a #1 alpha candidate.
+
+The mandatory distinct hypothesis test in this task remains the first priority and cannot be replaced by leaderboard maintenance. The test may be a forecasting diagnostic if that is the strongest feasible distinct mechanism, but it must be placed only on the predictive-mechanism board unless separately tested as a portfolio strategy.
