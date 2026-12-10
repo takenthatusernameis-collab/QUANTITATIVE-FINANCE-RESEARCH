@@ -35,6 +35,7 @@ MAX_ERROR_BODY_BYTES = 4096
 MAX_FAILURE_CAPTURE_BYTES = 262144
 STATE_LABELS = {0: "ENABLED", 1: "DELIVERY", 2: "COMPLETED", 3: "OFFLINE", 4: "PAUSE"}
 FUTURE_TYPE_LABELS = {1: "PERPETUAL", 2: "DAILY"}
+POSITION_OPEN_TYPE_LABELS = {1: "ISOLATED_ONLY", 2: "CROSS_ONLY", 3: "CROSS_AND_ISOLATED"}
 KLINE_COLUMNS = ["time", "open", "high", "low", "close", "vol", "amount"]
 
 
@@ -140,6 +141,10 @@ def normalize_instrument(row: dict[str, Any]) -> dict[str, Any]:
         state = as_int(row.get("state"), "state")
     except AcquisitionError:
         state = -1
+    try:
+        position_open_type = as_int(row.get("positionOpenType"), "positionOpenType") if row.get("positionOpenType") is not None else None
+    except AcquisitionError:
+        position_open_type = None
     opening_ms, opening_utc = opening_time_info(row)
     return {
         "symbol": symbol,
@@ -147,6 +152,8 @@ def normalize_instrument(row: dict[str, Any]) -> dict[str, Any]:
         "future_type_label": FUTURE_TYPE_LABELS.get(future_type, "UNKNOWN"),
         "state": state,
         "state_label": STATE_LABELS.get(state, "UNKNOWN"),
+        "position_open_type": position_open_type,
+        "position_open_type_label": POSITION_OPEN_TYPE_LABELS.get(position_open_type, "UNKNOWN"),
         "base_coin": row.get("baseCoin"),
         "quote_coin": row.get("quoteCoin"),
         "settle_coin": row.get("settleCoin"),
@@ -211,6 +218,16 @@ def extract_catalogue(payload: Any) -> tuple[list[dict[str, Any]], dict[str, Any
     future_unknown = sum(item["future_type"] not in FUTURE_TYPE_LABELS for item in normalized)
     state_counts: dict[str, int] = {}
     future_type_counts: dict[str, int] = {}
+    perpetual_margin_type_counts: dict[str, int] = {}
+    perpetual_rows = [item for item in normalized if item["future_type"] == 1]
+    for item in perpetual_rows:
+        label = item["position_open_type_label"]
+        perpetual_margin_type_counts[label] = perpetual_margin_type_counts.get(label, 0) + 1
+    perpetual_api_allowed_counts = {
+        "true": sum(item["api_allowed"] is True for item in perpetual_rows),
+        "false": sum(item["api_allowed"] is False for item in perpetual_rows),
+        "unknown": sum(item["api_allowed"] is not True and item["api_allowed"] is not False for item in perpetual_rows),
+    }
     for item in normalized:
         state_counts[item["state_label"]] = state_counts.get(item["state_label"], 0) + 1
         future_type_counts[item["future_type_label"]] = future_type_counts.get(item["future_type_label"], 0) + 1
@@ -224,6 +241,10 @@ def extract_catalogue(payload: Any) -> tuple[list[dict[str, Any]], dict[str, Any
         "opening_time_missing_records": sum(item["opening_time_ms"] is None for item in normalized),
         "state_counts": state_counts,
         "future_type_counts": future_type_counts,
+        "active_perpetual_research_candidates": sum(item["state"] == 0 for item in perpetual_rows),
+        "perpetual_position_open_type_counts": perpetual_margin_type_counts,
+        "perpetual_api_allowed_counts": perpetual_api_allowed_counts,
+        "perpetual_research_membership_rule": "futureType == 1; do not filter by state, positionOpenType or apiAllowed",
         "catalogue_pagination": "NOT_DOCUMENTED; SINGLE_LIST_RESPONSE",
         "independent_catalogue_exhaustiveness": "NOT_ESTABLISHED_BY_ENDPOINT_RESPONSE_ALONE",
     }
@@ -533,6 +554,10 @@ def save_snapshot(
         "opening_time_missing_records": summary["opening_time_missing_records"],
         "state_counts": summary["state_counts"],
         "future_type_counts": summary["future_type_counts"],
+        "active_perpetual_research_candidates": summary["active_perpetual_research_candidates"],
+        "perpetual_position_open_type_counts": summary["perpetual_position_open_type_counts"],
+        "perpetual_api_allowed_counts": summary["perpetual_api_allowed_counts"],
+        "perpetual_research_membership_rule": summary["perpetual_research_membership_rule"],
         "historical_universe_acceptance": "NOT_ESTABLISHED",
     })
     return snapshot, instruments
