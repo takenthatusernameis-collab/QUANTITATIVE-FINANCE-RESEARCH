@@ -67,5 +67,11 @@
     "validation": "exploratory_not_pristine_oos",
     "causal_or_tradability_claim": false
   },
-  "daily_results_sha256": "f3b0e9801e66fd7f1e0cbebd47ba1d47be246c05c6eeab5a94f7237144029e42"
+  "daily_results_sha256": "5de6a107b6026f3e5d61f1a074fd38fce8d34849159bc405640bcb167b842840",
+  "provenance_qualification": {
+    "recorded_preregistration_sha256": "2dc2fd7b3e42965c738cc2269133b7ba015b55d3897e8844e83b728279ad8883",
+    "current_committed_preregistration_json_inspected": true,
+    "original_recorded_preregistration_sha256_independently_recomputed": false,
+    "reason": "The frozen run record's hash predates the current committed JSON representation; no claim of byte identity is made."
+  }
 }
