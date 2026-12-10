@@ -1,0 +1,50 @@
+{
+  "task_id": "MEXC-DISPERSION-AUDIT-INPUT-RECOVERY-2026-12-10",
+  "recovery_artifact": {
+    "workflow_run_id": 47902763003,
+    "artifact_id": 16097339015,
+    "file_name": "mexc-recovery-16097339015.zip",
+    "sha256": "901008ea4d4e35297e21903bb3d958c39d0269be9aa21f72300cba685d152ef6",
+    "size_bytes": 30192876,
+    "zip_members": 2376,
+    "zip_integrity": "PASS"
+  },
+  "coverage": {
+    "archive_member": "coverage.csv",
+    "sha256": "e797a7f7fc9771ead9ab5e5cb99683d51f6cfa4af153da2c25b6f3cffbe2664f",
+    "size_bytes": 876061,
+    "rows": 1184
+  },
+  "candle_panel": {
+    "repository_path": "data/mexc/strategy_inputs/20261207-data-eligible-crypto-usdt-perps/candles_panel.csv.gz",
+    "sha256": "82e7b3f7599b90bcf178a72d66e098a03105c21ea1ffabfa5baff8adab0f9f24",
+    "size_bytes": 4944738,
+    "git_blob_sha1": "7ef511a7baa88d8f3ee36f0f5d76475f0291f08a",
+    "rows": 347594
+  },
+  "funding_panel": {
+    "repository_path": "data/mexc/strategy_inputs/20261207-data-eligible-crypto-usdt-perps/funding_panel.csv.gz",
+    "sha256": "f9c5319a769870b6f6efe150bf21a9d96f84733acd9c6ec682720b52bc6c62ed",
+    "size_bytes": 5014495,
+    "git_blob_sha1": "7c2f15e5304f8c0b25d18c62f626e4ab1bc9ee44",
+    "rows": 679301
+  },
+  "cohort": {
+    "count": 256,
+    "sorted_symbol_sha256": "79cf56bd20e48e99a48d34aa091769205cc78d4f531b975edb1740bf6c0ae9f0"
+  },
+  "rebuild": {
+    "method": "Reproduced the committed build() selection, raw-member verification, parsing, ordering and deterministic gzip serialization; no network access.",
+    "raw_candle_members_verified": 256,
+    "raw_funding_members_verified": 256,
+    "candle_panel_hash_match": true,
+    "funding_panel_hash_match": true,
+    "cohort_hash_match": true
+  },
+  "scope": {
+    "no_market_data_requests": true,
+    "no_model_outcomes_calculated": true,
+    "no_final_segment_values_parsed": true,
+    "issue_72_remains_open": true
+  }
+}
