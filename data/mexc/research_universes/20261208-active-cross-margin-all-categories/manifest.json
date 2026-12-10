@@ -1,0 +1,118 @@
+{
+  "acceptance": {
+    "execution_status": "COMPLETED",
+    "historical_universe_acceptance": "NOT_ESTABLISHED",
+    "source_acceptance": "NOT_ESTABLISHED"
+  },
+  "construction": "offline transformation of a hash-pinned official MEXC historical acquisition artifact",
+  "counts": {
+    "active_cross_margin_perpetuals": 1167,
+    "candle_rows": 619271,
+    "catalogue_perpetuals": 1180,
+    "category_counts": {
+      "commodity": 22,
+      "crypto": 776,
+      "equity": 162,
+      "fx": 6,
+      "unclassified": 201
+    },
+    "eligible_with_at_least_35_bars": 1085,
+    "eligible_with_at_least_730_bars": 278,
+    "eligible_with_at_least_730_bars_and_no_internal_gaps": 258,
+    "eligible_with_candle_rows": 1165,
+    "eligible_with_internal_candle_gaps": 24,
+    "eligible_with_zero_candle_rows": 2,
+    "excluded_by_trend_quality_rule": 13,
+    "funding_rows": 1808234,
+    "quote_coin_counts": {
+      "USD": 10,
+      "USD1": 21,
+      "USDC": 41,
+      "USDT": 1095
+    },
+    "settlement_coin_counts": {
+      "ADA": 1,
+      "AVAX": 1,
+      "BTC": 1,
+      "DOGE": 1,
+      "ETH": 1,
+      "LINK": 1,
+      "LTC": 1,
+      "SOL": 1,
+      "SUI": 1,
+      "USD1": 21,
+      "USDC": 41,
+      "USDT": 1095,
+      "XRP": 1
+    }
+  },
+  "dataset": "MEXC active cross-margin linear perpetual research panel",
+  "eligibility_rule_copied_from_trend_quality": {
+    "apiAllowed": "not false",
+    "category_filter": null,
+    "futureType": 1,
+    "minimum_history_bars_filter": null,
+    "positionOpenType": [
+      2,
+      3
+    ],
+    "quote_or_settlement_filter": null,
+    "state": 0,
+    "universe_membership_is_independent_of_data_readiness": true
+  },
+  "files": {
+    "candles_panel.csv.gz": {
+      "bytes": 16276981,
+      "sha256": "5c468688311fa8866500e21ca235f864fa5aa9fcebbea919837668470e3e45e3"
+    },
+    "catalogue_eligibility.csv": {
+      "bytes": 34596,
+      "sha256": "ca6a07068383f97c68b5cba427c6b9dca772e79d95a47e7e1b15605ec3ebf736"
+    },
+    "coverage.csv": {
+      "bytes": 152571,
+      "sha256": "9d293765d223a3fc43ced7f01c46449d370200dc9b5707d87888aa4612af24b3"
+    },
+    "funding_panel.csv.gz": {
+      "bytes": 13175695,
+      "sha256": "2ffe2439c6e614196f33132f1f7760ea85148b2535827c66dab4ab6971a430d5"
+    },
+    "universe.csv": {
+      "bytes": 284890,
+      "sha256": "16038b7d228e44f93d3012bb75727dbb9ce4bae38b358fa35907b3e933677636"
+    }
+  },
+  "interpretation_limits": [
+    "This is the active cross-margin cohort observed in one current MEXC catalogue response, not an independently proven exhaustive exchange universe.",
+    "The MEXC catalogue endpoint response is a single list; the endpoint does not document pagination, and independent exhaustiveness remains NOT_ESTABLISHED.",
+    "The current catalogue is not a historical listing/delisting archive; source acceptance and historical-universe acceptance remain NOT_ESTABLISHED.",
+    "Every eligible contract is retained even when candle history is short, starts late, has internal gaps, or has zero candle rows; feature/model readiness must be decided per experiment.",
+    "Only provider-supplied raw category labels and explicit text metadata are used; unknown labels are kept as unclassified and no category is filtered.",
+    "USDT account eligibility is a separate metadata field; non-USDT quotes and settlements remain in the research panel and must not be mixed into USDT NAV without a defensible numeraire conversion model.",
+    "Funding settleTime is an event timestamp, not publication/availability time; this panel does not certify funding as a predictive feature.",
+    "Six row-local malformed OHLCV rows were quarantined by the acquisition source and are not repaired or interpolated."
+  ],
+  "sample": {
+    "candle_history_is_ragged": true,
+    "common_intersection_window_applied": false,
+    "history_length_or_gap_filter_applied": false,
+    "requested_end_exclusive_utc": "2026-12-09T00:00:00Z",
+    "requested_start_utc": "2021-01-01T00:00:00Z"
+  },
+  "schema_version": 1,
+  "source": {
+    "acquisition_artifact_id": 16212166674,
+    "acquisition_artifact_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+    "acquisition_run_id": "48133793141",
+    "acquisition_script_sha256": "71f944cad5d5cc8745a9b55c26c9917844b8196f74d02de1331d613f7a72f72b",
+    "acquisition_source_commit_sha": "39845f89138f63e844fe29a6de420606a4a2a9e3",
+    "api_host": "https://api.mexc.com",
+    "catalogue_endpoint": "/api/v1/contract/detail",
+    "catalogue_pagination": "NOT_DOCUMENTED; SINGLE_LIST_RESPONSE",
+    "catalogue_response_count": 1180,
+    "catalogue_snapshot_id": "20261208T184438Z",
+    "exchange": "MEXC Futures",
+    "independent_catalogue_exhaustiveness": "NOT_ESTABLISHED_BY_ENDPOINT_RESPONSE_ALONE",
+    "observed_at_utc": "2026-12-08T20:23:38Z"
+  }
+}
