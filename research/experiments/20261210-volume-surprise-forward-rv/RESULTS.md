@@ -64,3 +64,10 @@ The script uses Python's standard library only. Its pinned candle input SHA-256 
 ## Required next research step
 
 Treat the result as an admitted exploratory forecasting lead, not as a strategy. A subsequent session should test a genuinely distinct follow-up or independently challenge this signal on a separately frozen design, while preserving the standing requirement to run at least one new hypothesis test in every session.
+
+
+## Independent audit addendum — 2026-12-10
+
+A separate local statsmodels fixed-effects OLS implementation reproduced the baseline and augmented slopes, training residual smearing factors, and OOS mean date-level QLIKE to floating-point precision. A separate moving-block bootstrap using the standard-library RNG and the frozen seed reproduced the committed 95% interval [-0.0240409041, -0.0083589244]. An alternate NumPy RNG implementation produced a slightly different interval, as expected from a different random stream; both intervals are wholly below zero and leave the frozen disposition unchanged.
+
+The committed reproduction script contains a defensive log-forecast bound of [-60, 40]. The independently reconstructed baseline log forecasts ranged from -6.870 to -2.995 and augmented log forecasts from -6.894 to -1.823, so that bound is inactive for every OOS forecast and does not change the frozen model's results. The experiment remains an exploratory forecasting result; source and historical-universe acceptance remain NOT_ESTABLISHED.
