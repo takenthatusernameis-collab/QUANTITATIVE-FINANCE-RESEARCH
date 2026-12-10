@@ -297,3 +297,15 @@ This does **not** establish that quantitative research on MEXC is exhausted. It 
 Accordingly, leave `RECOVERY_INDEX.json` unchanged: `payloads_persisted_in_repository=false`, `persistence_status=VERIFIED_LOCALLY_NOT_YET_COMMITTED_TO_MAIN`, and `evidence_persistence=PARTIAL_PENDING_BINARY_PAYLOAD_COMMIT`. Keep source and historical-universe acceptance as `NOT_ESTABLISHED`. The 20261207T155258Z snapshot remains artifact-only and must not enter the canonical universe ledger. Issue [#80](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/80) remains open as parked archival maintenance; it is **not** the next research assignment and is not a prerequisite for offline analysis using the already-committed compact 256-contract panels.
 
 No scheduled automation, workflow, cron, dispatch or wake-up prompt was changed.
+
+
+
+## Pending next task — research resumption and MEXC data frontier — 2026-12-10
+
+The factory's next assignment is the bounded [MEXC research resumption and data-frontier assessment](research/tasks/MEXC-RESEARCH-DATA-FRONTIER-ASSESSMENT-2026-12-10.md), tracked in [issue #81](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/81).
+
+This task must decide whether to restart with one materially distinct hypothesis supported by already-validated data, prepare one precise acquisition specification for a materially better official MEXC data source, or record **NO-GO — KEEP THE RESEARCH QUEUE PAUSED**. It assesses point-in-time instrument lifecycle history, open-interest/liquidation data, aggressor-side trades/order-book depth, and funding publication/schedule metadata. It must verify historical availability, product/category coverage, pagination and timestamp semantics from authoritative evidence; endpoint existence alone is insufficient.
+
+This is deliberately not another generic candidate-discovery cycle. It excludes cosmetic variants and all previously closed experiments, permits no strategy outcome calculations or protected candle indices 584–730, makes no new market-data requests, and creates at most one successor task if the evidence supports it. The research scope remains all applicable MEXC asset categories, with no crypto-only or USDT-only restriction by convenience. Source acceptance and historical-universe acceptance remain `NOT_ESTABLISHED`.
+
+The task does not authorize or require any change to the scheduled automation, workflow, cron, wake-up app or prompt. Issue #80 and the earlier recovery issues remain archival maintenance, outside the research critical path.
