@@ -59,6 +59,33 @@ class MEXCPublicSourcePreflightTests(unittest.TestCase):
         result = eligible_active_perpetuals(rows)
         self.assertEqual([row["symbol"] for row in result], ["A", "B"])
 
+    def test_resolves_new_perpetuals_without_api_or_margin_exclusions(self):
+        rows = [
+            {"symbol": "VERONA_USDT", "futureType": 1, "state": 0, "apiAllowed": True,
+             "positionOpenType": 3, "quoteCoin": "USDT", "settleCoin": "USDT",
+             "openingTime": 1000, "createTime": 500},
+            {"symbol": "STRN_USDT", "futureType": 1, "state": 0, "apiAllowed": True,
+             "positionOpenType": 3, "quoteCoin": "USDT", "settleCoin": "USDT"},
+            {"symbol": "CLAWDE_USDT", "futureType": 1, "state": 0, "apiAllowed": False,
+             "positionOpenType": 3, "quoteCoin": "USDT", "settleCoin": "USDT"},
+            {"symbol": "TWO_USDT", "futureType": 1, "state": 0, "apiAllowed": False,
+             "positionOpenType": 3, "quoteCoin": "USDT", "settleCoin": "USDT"},
+        ]
+        result = resolve_target_perpetuals(rows)
+        self.assertEqual(len(result), 4)
+        self.assertTrue(all(item["is_perpetual"] and item["is_active"] for item in result.values()))
+        self.assertFalse(result["CLAWDE_USDT"]["api_allowed"])
+        self.assertFalse(result["TWO_USDT"]["api_allowed"])
+        self.assertEqual(result["VERONA_USDT"]["position_open_type"], 3)
+        self.assertEqual(result["VERONA_USDT"]["opening_time_ms"], 1000)
+
+    def test_missing_or_non_perpetual_target_is_not_misclassified(self):
+        result = resolve_target_perpetuals([
+            {"symbol": "VERONA_USDT", "futureType": 2, "state": 0},
+        ], symbols=("VERONA_USDT", "STRN_USDT"))
+        self.assertFalse(result["VERONA_USDT"]["is_perpetual"])
+        self.assertEqual(result["STRN_USDT"]["catalogue_status"], "NOT_RETURNED")
+
     def test_validates_aligned_increasing_ohlcv_arrays(self):
         payload = {
             "success": True,
