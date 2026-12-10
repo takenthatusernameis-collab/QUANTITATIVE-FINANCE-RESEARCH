@@ -1,0 +1,64 @@
+{
+  "test_id": "20261210-volume-surprise-forward-rv",
+  "test_disposition": "TEST_COMPLETED_ADVANCE",
+  "source": {
+    "panel_sha256": "5c468688311fa8866500e21ca235f864fa5aa9fcebbea919837668470e3e45e3",
+    "catalogue_active_cross_margin_contracts": 1167,
+    "symbols_with_any_test_sample": 265,
+    "sample_rows_before_minimum_training_history": 36217
+  },
+  "windows": {
+    "training_decision_dates": ["2021-02-01", "2022-12-31"],
+    "oos_decision_dates": ["2023-01-01", "2024-12-01"],
+    "latest_forward_target_date": "2024-12-06",
+    "no_data_on_or_after_2024-12-07_used": true,
+    "grid": "one decision date every five calendar days, anchored at 2023-01-01",
+    "required_window": "20 prior returns plus 5 future returns; 26 consecutive daily closes"
+  },
+  "training": {
+    "symbols": 101,
+    "observations": 10716,
+    "decision_dates": 139,
+    "baseline_beta_log_rv20": 0.46575766621482295,
+    "augmented_beta_log_rv20": 0.4955097316360892,
+    "augmented_beta_turnover_surprise": 0.1909981632588555,
+    "baseline_smearing": 1.906668927381389,
+    "augmented_smearing": 1.8618282563809474
+  },
+  "oos": {
+    "symbols": 101,
+    "observations": 14241,
+    "decision_dates": 141,
+    "baseline_mean_date_qlike": 0.6600417213338131,
+    "augmented_mean_date_qlike": 0.6438869086554874,
+    "delta_augmented_minus_baseline": -0.016154812678325668,
+    "delta_ci95_moving_block": [-0.024040904114864804, -0.0083589243598888],
+    "bootstrap": {
+      "block_length_decision_dates": 4,
+      "replicates": 2000,
+      "seed": 20261210
+    },
+    "observations_per_date": {
+      "minimum": 101,
+      "maximum": 101
+    },
+    "by_category": {
+      "crypto": {
+        "symbols": 92,
+        "observations": 12972,
+        "mean_paired_qlike_delta": -0.01737763609179693
+      },
+      "unclassified": {
+        "symbols": 9,
+        "observations": 1269,
+        "mean_paired_qlike_delta": -0.003654840007285262
+      }
+    }
+  },
+  "interpretation": [
+    "Current-catalogue survivor cohort: not a historical point-in-time universe.",
+    "Only crypto and unclassified instruments met the training-history minimum in this pre-2024-12-07 test window.",
+    "This is a variance-forecasting diagnostic, not a net-return or executable trading-strategy backtest.",
+    "Turnover ratios are within-symbol and dimensionless; no cross-quote P&L aggregation is performed."
+  ]
+}
