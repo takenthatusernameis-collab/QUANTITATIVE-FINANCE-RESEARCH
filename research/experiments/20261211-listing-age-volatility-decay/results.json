@@ -1,0 +1,29 @@
+{
+  "archive_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+  "bootstrap_replicates": 10000,
+  "bootstrap_seed": 20261211,
+  "claim_class": "EXPLORATORY_SURVIVOR_CONDITIONED_EVENT_STUDY_NOT_TRADING_ALPHA",
+  "cohort_count": 1167,
+  "composition_typeLabel_quoteCoin": {
+    "0|USD": 8, "0|USD1": 15, "0|USDC": 31, "0|USDT": 404,
+    "2|USD1": 4, "2|USDC": 4, "2|USDT": 320,
+    "3|USDC": 1, "4|USD1": 2, "4|USDT": 2
+  },
+  "disposition": "TEST_COMPLETED_ADVANCE",
+  "event_count": 791,
+  "exclusion_counts": {
+    "15_CONSECUTIVE_POST_OPEN_BARS_UNAVAILABLE": 79,
+    "OPENING_TIME_ZERO_OR_UNKNOWN": 297
+  },
+  "geometric_mean_early_to_late_rv_ratio": 1.272686279645251,
+  "mean_log_ratio_bootstrap_95pct": [0.1580736146391708, 0.3239587514565943],
+  "mean_log_variance_ratio": 0.241129847448012,
+  "median_early_to_late_rv_ratio": 1.32184851983475,
+  "median_log_variance_ratio": 0.27903115077554497,
+  "negative_count": 318,
+  "one_sided_bootstrap_p_floor": 0.00009999000099990001,
+  "positive_count": 473,
+  "positive_share": 0.5979772439949431,
+  "ratio_scale_bootstrap_95pct": [1.171252412857922, 1.3825902761082483],
+  "task_id": "MEXC-LISTING-AGE-VOL-DECAY-2026-12-11"
+}
