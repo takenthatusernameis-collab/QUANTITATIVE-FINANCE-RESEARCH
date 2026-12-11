@@ -1,1 +1,73 @@
-{"hypothesis_id":"MEXC-HAR-RV-MULTI-HORIZON-MEMORY-2026-12-11","disposition":"TEST_COMPLETED_INCONCLUSIVE","claim_type":"FORECAST_DIAGNOSTIC_NOT_TRADING_ALPHA","source":{"run_id":"48133793141","artifact_id":16212166674,"zip_sha256":"eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de","catalogue_records":1180,"eligible_instruments":1167,"candle_rows":619271,"source_acceptance":"NOT_ESTABLISHED","historical_universe_acceptance":"NOT_ESTABLISHED"},"design":{"mechanism":"heterogeneous-horizon volatility memory (HAR-RV)","train_utc":["2021-01-21","2023-12-26"],"oos_utc":["2024-01-01","2026-12-03"],"target":"sum of next five squared daily close-to-close log returns","baseline":"per-symbol OLS log(target RV5) ~ intercept + log(trailing 20-day RV sum)","augmented":"per-symbol OLS log(target RV5) ~ intercept + log(daily RV1) + log(mean daily RV5) + log(mean daily RV22)","minimum_training_observations_per_symbol":100,"training_target_purge":"last training decision 2023-12-26; all five forward returns end by 2023-12-31","evaluation":"date-first mean QLIKE, equal symbol weight within date","uncertainty":"5000 circular moving-block bootstrap draws, 7 dates/block, seed 20261211"},"counts":{"training_symbols_available":178,"training_symbols_eligible":160,"training_observations":106403,"oos_symbols":160,"oos_observations":170880,"oos_dates":1068,"category_coverage":{"crypto":{"symbols":131,"observations":139908},"unclassified":{"symbols":28,"observations":29904},"commodity":{"symbols":1,"observations":1068}}},"metrics":{"baseline_mean_date_qlike":0.6760011891286569,"augmented_mean_date_qlike":0.6691339893658337,"augmented_minus_baseline":-0.0068671997628232395,"relative_loss_change":-0.010158561661222532,"bootstrap_95_interval":[-0.017716460784199146,0.004239357155846134],"bootstrap_median":-0.006859654631171547},"interpretation_limits":["forecast diagnostic only; not strategy alpha or causal evidence","current-catalogue survivor cohort, not a point-in-time historical universe","eligible sample excludes instruments without 100 training observations","category readiness is model-specific; no crypto/USDT filter was applied","no funding predictors or portfolio returns used"]}
+{
+  "hypothesis_id": "MEXC-HAR-RV-MULTI-HORIZON-MEMORY-2026-12-11",
+  "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+  "claim_type": "FORECAST_DIAGNOSTIC_NOT_TRADING_ALPHA",
+  "source": {
+    "run_id": "48133793141",
+    "artifact_id": 16212166674,
+    "zip_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+    "catalogue_records": 1180,
+    "eligible_instruments": 1167,
+    "candle_rows": 619271,
+    "source_acceptance": "NOT_ESTABLISHED",
+    "historical_universe_acceptance": "NOT_ESTABLISHED"
+  },
+  "design": {
+    "mechanism": "heterogeneous-horizon volatility memory (HAR-RV)",
+    "train_utc": [
+      "2021-01-21",
+      "2023-12-26"
+    ],
+    "oos_utc": [
+      "2024-01-01",
+      "2026-12-03"
+    ],
+    "target": "sum of next five squared daily close-to-close log returns",
+    "baseline": "per-symbol OLS log(target RV5) ~ intercept + log(trailing 20-day RV sum)",
+    "augmented": "per-symbol OLS log(target RV5) ~ intercept + log(daily RV1) + log(mean daily RV5) + log(mean daily RV22)",
+    "minimum_training_observations_per_symbol": 100,
+    "training_target_purge": "last training decision 2023-12-26; all five forward returns end by 2023-12-31",
+    "evaluation": "date-first mean QLIKE, equal symbol weight within date",
+    "uncertainty": "5000 circular moving-block bootstrap draws, 7 dates/block, seed 20261211"
+  },
+  "counts": {
+    "training_symbols_available": 178,
+    "training_symbols_eligible": 160,
+    "training_observations": 106403,
+    "oos_symbols": 160,
+    "oos_observations": 170880,
+    "oos_dates": 1068,
+    "category_coverage": {
+      "crypto": {
+        "symbols": 131,
+        "observations": 139908
+      },
+      "unclassified": {
+        "symbols": 28,
+        "observations": 29904
+      },
+      "commodity": {
+        "symbols": 1,
+        "observations": 1068
+      }
+    }
+  },
+  "metrics": {
+    "baseline_mean_date_qlike": 0.6760011891286569,
+    "augmented_mean_date_qlike": 0.6691339893658337,
+    "augmented_minus_baseline": -0.0068671997628232395,
+    "relative_loss_change": -0.010158561661222532,
+    "bootstrap_95_interval": [
+      -0.017716460784199146,
+      0.004239357155846134
+    ],
+    "bootstrap_median": -0.006859654631171547
+  },
+  "interpretation_limits": [
+    "forecast diagnostic only; not strategy alpha or causal evidence",
+    "current-catalogue survivor cohort, not a point-in-time historical universe",
+    "eligible sample excludes instruments without 100 training observations",
+    "category readiness is model-specific; no crypto/USDT filter was applied",
+    "no funding predictors or portfolio returns used"
+  ]
+}
