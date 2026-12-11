@@ -19,8 +19,8 @@ def contiguous(values):
     return all(int(values[i]) - int(values[i-1]) == 86400 for i in range(1, len(values)))
 
 def fit_model(train, test, add_corr):
-    cmean = float(train.corr.mean())
-    cstd = float(train.corr.std(ddof=0)) or 1.0
+    cmean = float(train['corr'].mean())
+    cstd = float(train['corr'].std(ddof=0)) or 1.0
     def matrix(frame):
         x = np.column_stack([
             np.ones(len(frame)),
@@ -29,7 +29,7 @@ def fit_model(train, test, add_corr):
             np.log(frame.rv28.to_numpy()),
         ])
         if add_corr:
-            x = np.column_stack([x, (frame.corr.to_numpy() - cmean) / cstd])
+            x = np.column_stack([x, (frame['corr'].to_numpy() - cmean) / cstd])
         return x
     x = matrix(train)
     y = np.log(train.target.to_numpy())
