@@ -11,7 +11,7 @@
 
 ## Primary finding
 
-160 instruments met the minimum training history; the OOS contained 170,880 paired observations over 1,068 dates. Mean date-first QLIKE declined from 0.67600119 to 0.66913399 (−0.00686720; −1.016%). The 95% circular seven-date block-bootstrap interval was [−0.01771646, +0.00423936], crossing zero. Disposition: `TEST_COMPLETED_INCONCLUSIVE`.
+160 instruments met the minimum training history; the OOS contained 170,880 paired observations over 1,068 dates. Mean date-first QLIKE declined from 0.67557273 to 0.66874389 (−0.00682884; −1.011%). The 95% circular seven-date block-bootstrap interval was [−0.01770969, +0.00436956], crossing zero. Disposition: `TEST_COMPLETED_INCONCLUSIVE`.
 
 This is forecast evidence only, not strategy alpha. The session design was not preregistered before the session and remains exploratory. Source acceptance and historical-universe acceptance remain `NOT_ESTABLISHED`.
 
