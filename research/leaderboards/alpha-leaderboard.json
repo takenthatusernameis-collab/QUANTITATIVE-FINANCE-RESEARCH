@@ -57,6 +57,34 @@
       "total": 8,
       "status": "INFEASIBLE_BYPASSED",
       "decisive_uncertainty": "No training events under the frozen stale-bar definition."
+    },
+    {
+      "candidate": "Rolling average pairwise return correlation → five-session forward MEXC market-index variance",
+      "scores": {
+        "economic_mechanism_plausibility": 2,
+        "distinct_from_frozen_tests": 2,
+        "point_in_time_fields": 2,
+        "all_category_breadth": 2,
+        "chronological_oos_feasibility": 2,
+        "economic_materiality": 1
+      },
+      "total": 11,
+      "status": "TESTED_REJECTED",
+      "decisive_uncertainty": "The training coefficient was negative and augmented OOS QLIKE worsened 36.27%; the seven-day block interval for augmented-minus-baseline loss was wholly positive."
+    },
+    {
+      "candidate": "Fresh distinct MEXC candidate after cross-sectional commonality rejection",
+      "scores": {
+        "economic_mechanism_plausibility": null,
+        "distinct_from_frozen_tests": null,
+        "point_in_time_fields": null,
+        "all_category_breadth": null,
+        "chronological_oos_feasibility": null,
+        "economic_materiality": null
+      },
+      "total": null,
+      "status": "NEXT_SESSION_DISCOVERY_REQUIRED",
+      "decisive_uncertainty": "Issue #96 requires a new frozen hypothesis and immediate empirical test using pinned offline data."
     }
   ],
   "predictive_mechanisms": [
@@ -83,6 +111,12 @@
       "status": "TEST_COMPLETED_REJECT",
       "classification": "FORECAST_NOT_TRADING_ALPHA",
       "note": "Date-first QLIKE improvement baseline-minus-augmented -0.070510; 95% seven-date interval [-0.088858, -0.054092]; augmented log-RMSE 1.7145% worse."
+    },
+    {
+      "name": "Rolling average pairwise return correlation → five-session forward MEXC market-index variance",
+      "status": "TEST_COMPLETED_REJECT",
+      "classification": "FORECAST_NOT_TRADING_ALPHA",
+      "note": "Baseline QLIKE 1.176897 vs augmented 1.603702 (+36.27%); training coefficient -0.184475; 95% seven-day interval for augmented-minus-baseline loss [+0.258557,+0.644340]."
     }
   ]
 }
