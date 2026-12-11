@@ -20,3 +20,5 @@ No validated/promotable trading alpha is established. Source acceptance and hist
 | 2026-12-11 | Cross-sectional left-skewness → five-session forward RV | TEST_COMPLETED_INCONCLUSIVE | Forecast only | [Results](20261211-cross-sectional-return-skewness-forward-rv/RESULTS.md) |
 
 | 2026-12-11 | Rolling average pairwise return correlation → five-session forward MEXC market-index variance | TEST_COMPLETED_REJECT | Forecast only | [Results](20261211-cross-sectional-correlation-commonality-forward-rv/RESULTS.md) · [Independent audit](20261211-cross-sectional-correlation-commonality-forward-rv/INDEPENDENT_AUDIT.md) |
+
+| 2026-12-11 | Three-return sign-pattern entropy → five-session forward RV | TEST_COMPLETED_INCONCLUSIVE | Forecast only | [Results](20261211-sign-pattern-entropy-forward-rv/RESULTS.md) · [Independent audit](20261211-sign-pattern-entropy-forward-rv/INDEPENDENT_AUDIT.md) |
