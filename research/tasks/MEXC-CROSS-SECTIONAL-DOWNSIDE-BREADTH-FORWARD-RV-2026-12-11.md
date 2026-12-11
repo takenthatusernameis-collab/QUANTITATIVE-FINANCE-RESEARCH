@@ -12,7 +12,7 @@ Read current README, latest main, experiment registry, alpha leaderboard and pri
 ## Hypothesis
 Within each MEXC asset-category × quote-denomination group, a high breadth of negative prior-day returns predicts higher next-five-session group realized variance beyond trailing group RV20. Mechanism: broad downside participation reflects common stress / synchronized selling pressure; it is not trading-activity concentration or peer-return diffusion.
 
-Signal: fraction of point-in-time signal-ready members with strictly negative prior-day close-to-close log return. Freeze the exact timestamp convention and require all inputs through decision date t only. Baseline: group mean trailing-20-session realized variance. Target: mean member sum of next five consecutive daily squared log returns. Augmented model: baseline + lagged downside breadth + group fixed effects.
+Signal: fraction of point-in-time signal-ready members with strictly negative prior-day close-to-close log return. Freeze the exact timestamp convention and require all inputs through decision date t only. Baseline: group mean trailing-20-session realized variance calculated only from 20 consecutive daily return intervals (21 consecutive closes); never bridge missing dates. Target: mean member sum of next five consecutive daily squared log returns. Augmented model: baseline + lagged downside breadth + group fixed effects.
 
 ## Universe and data
 - Only Actions run 48133793141 / artifact 16212166674; ZIP SHA-256 eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de.
@@ -20,7 +20,7 @@ Signal: fraction of point-in-time signal-ready members with strictly negative pr
 - Preserve all categories, quote/settlement denominations and all eligible symbols in the universe ledger. Do not mix quote denominations.
 - Use only existing candles; no funding predictor, no new requests.
 - Category×quote group-date readiness: at least 10 signal-ready members, at least 10 forward-complete target members and at least 80% target coverage. Compute the signal before looking at target availability.
-- Five consecutive daily returns; do not bridge missing dates.
+- Five consecutive daily forward returns; no missing date may be bridged.
 
 ## Freeze before outcomes
 1. Compare at most two genuinely distinct formulations; score six 0–2 priority components and explain selection.
