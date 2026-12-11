@@ -6,6 +6,7 @@ This is a compact index, not a substitute for the experiment plans and full resu
 |---|---|---|---|---|
 | 2026-12-10 | Turnover surprise → five-day forward realized variance | TEST_COMPLETED_ADVANCE | Forecast only | [Results](20261210-volume-surprise-forward-rv/RESULTS.md) |
 | 2026-12-11 | HAR-RV multi-horizon volatility memory | TEST_COMPLETED_INCONCLUSIVE | Forecast only | [Results](20261211-har-rv-multi-horizon-memory/RESULTS.md) |
+| 2026-12-11 | Category × quote-group notional HHI → forward group RV | TEST_COMPLETED_INCONCLUSIVE | Forecast only | [Results](20261211-category-quote-group-hhi-forward-rv/RESULTS.md) |
 | 2026-12-11 | Same-category strict leave-one-out lagged-return diffusion | TEST_COMPLETED_REJECT | Forecast only | [Results](20261211-cross-asset-lagged-return-diffusion/RESULTS.md) |
 
 No validated/promotable trading alpha is established. Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED. Forecast diagnostics are not trading alpha.
