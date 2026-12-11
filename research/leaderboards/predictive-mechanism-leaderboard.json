@@ -1,10 +1,10 @@
 {
-  "updated_utc": "2026-12-11T14:51:00Z",
+  "updated_utc": "2026-12-11T18:19:00Z",
   "claim_class": "forecast_only",
   "realized_strategy_alpha": "NONE_VALIDATED",
   "source_acceptance": "NOT_ESTABLISHED",
   "historical_universe_acceptance": "NOT_ESTABLISHED",
-  "latest_test_id": "20261211-cross-sectional-return-skewness-forward-rv",
+  "latest_test_id": "20261211-cross-sectional-correlation-commonality-forward-rv",
   "experiments": [
     {
       "id": "20261210-volume-surprise-forward-rv",
@@ -102,6 +102,20 @@
         0.005122102202310841
       ],
       "independent_reproduction": "PASS"
+    },
+    {
+      "id": "20261211-cross-sectional-correlation-commonality-forward-rv",
+      "mechanism": "rolling average pairwise return correlation → five-session forward MEXC market-index variance",
+      "disposition": "TEST_COMPLETED_REJECT",
+      "qlike_delta": 0.4268046481272603,
+      "relative_worsening_pct": 36.26523543325648,
+      "ci95": [
+        0.25855726574494503,
+        0.6443403820868975
+      ],
+      "training_coefficient": -0.18447482122700418,
+      "independent_reproduction": "PASS",
+      "claim_class": "forecast_only_not_trading_alpha"
     }
   ],
   "note": "Forecast diagnostics and descriptive patterns are not trading alpha or causal evidence. Historical source and universe acceptance remain unestablished."
