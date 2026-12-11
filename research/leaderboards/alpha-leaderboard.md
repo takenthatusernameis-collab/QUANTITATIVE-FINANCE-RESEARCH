@@ -38,3 +38,12 @@ Scores are research-priority judgments, not probabilities or alpha estimates. Th
 | Crypto weekend absolute-return premium | REJECT (descriptive replication) | OOS weekend/weekday ratio 0.8576; weekend-minus-weekday -0.006286; 95% four-week block interval [-0.008954,-0.003522]. This is not predictive or trading alpha. |
 | Volatility-of-volatility → five-session forward RV | REJECT (forecast only) | Augmented date-first QLIKE worsened by 0.0179075; 95% seven-date interval [-0.000531,+0.035347] crosses zero. |
 
+
+
+## Latest predictive-mechanism result — 2026-12-11
+
+| Mechanism | Disposition | Evidence |
+|---|---|---|
+| Rolling average pairwise return correlation → five-session forward MEXC market-index variance | REJECT (forecast only) | OOS QLIKE 1.603702 vs baseline 1.176897 (+36.27%); training coefficient −0.184475; 95% seven-day interval for augmented-minus-baseline loss [+0.258557,+0.644340]. Independent reproduction passed. |
+
+This diagnostic is not trading alpha. The realized strategy-alpha board remains empty: no validated/promotable trading alpha is established. The next candidate is unselected; issue #96 requires a fresh distinct hypothesis and immediate empirical test.
