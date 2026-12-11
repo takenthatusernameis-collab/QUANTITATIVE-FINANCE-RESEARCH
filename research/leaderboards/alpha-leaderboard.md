@@ -20,7 +20,8 @@ Forecast loss improvements are not portfolio returns, causal evidence or trading
 
 | Candidate | Plausibility | Distinctness | Point-in-time fields | Breadth | OOS feasibility | Economic materiality | Total / 12 | Status |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| Category × quote-group notional concentration → forward RV | 2 | 2 | 2 | 1 | 2 | 1 | **10** | Next task prepared |
+| Cross-sectional downside breadth → forward group RV | 2 | 2 | 2 | 1 | 2 | 1 | **10** | Next task prepared |
+| Category × quote-group notional concentration → forward RV | 2 | 2 | 2 | 1 | 2 | 1 | **10** | Tested; inconclusive |
 | Same-category leave-one-out lagged-return diffusion | 2 | 2 | 2 | 1 | 2 | 1 | 10 | Tested; rejected |
 | HAR-RV multi-horizon volatility memory | 2 | 2 | 2 | 1 | 2 | 0 | 9 | Tested; inconclusive |
 | Stale-bar catch-up | 2 | 2 | 2 | 1 | 0 | 1 | 8 | Infeasible; no training events |
