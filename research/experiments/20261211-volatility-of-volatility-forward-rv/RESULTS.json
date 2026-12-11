@@ -1,0 +1,50 @@
+{
+  "task_id": "MEXC-VOLATILITY-OF-VOLATILITY-FORWARD-RV-2026-12-11",
+  "disposition": "TEST_COMPLETED_REJECT",
+  "claim_class": "forecast_only_not_trading_alpha",
+  "source": {
+    "workflow_run_id": 48133793141,
+    "artifact_id": 16212166674,
+    "zip_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+    "catalogue_records": 1180,
+    "eligible_contracts": 1167
+  },
+  "design": {
+    "baseline": "per-symbol OLS log(target) ~ log(RV20)",
+    "augmented": "per-symbol OLS log(target) ~ log(RV20) + VoV20",
+    "vov_definition": "sample standard deviation of log RV across four non-overlapping 5-return blocks within preceding 20 consecutive daily return intervals",
+    "target": "sum of squared next five consecutive daily log returns",
+    "training_end": "2023-12-26",
+    "oos_start": "2024-01-01",
+    "oos_end": "2026-12-03",
+    "minimum_training_observations_per_symbol": 100,
+    "minimum_oos_observations_per_symbol": 20,
+    "bootstrap": "circular 7-date moving blocks",
+    "bootstrap_replications": 5000,
+    "seed": 20261211
+  },
+  "sample": {
+    "eligible_symbols": 1167,
+    "model_symbols": 160,
+    "oos_observations": 170880,
+    "oos_dates": 1068,
+    "generated_observations": 589577
+  },
+  "metrics": {
+    "baseline_date_first_qlike": -3.082284,
+    "augmented_date_first_qlike": -3.064376,
+    "augmented_minus_baseline": 0.017907506168711874,
+    "bootstrap_95_percent_interval": [
+      -0.0005307,
+      0.03534696
+    ]
+  },
+  "limitations": [
+    "in-session exploratory design",
+    "overlapping five-day targets",
+    "current-catalogue survivor cohort",
+    "source and historical universe not accepted"
+  ],
+  "source_acceptance": "NOT_ESTABLISHED",
+  "historical_universe_acceptance": "NOT_ESTABLISHED"
+}
