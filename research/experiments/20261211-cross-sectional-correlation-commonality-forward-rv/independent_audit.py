@@ -32,14 +32,14 @@ def main():
         assert int(c["funding_rows"])==int(c["funding_total_count_reported"])
         assert c["funding_count_reconciliation"]=="PASS"
     d=pd.read_csv(a.design_csv)
-    tr=d[d.split=="train"].copy(); oo=d[d.split=="oos"].copy()
+    tr=d[d["split"]=="train"].copy(); oo=d[d["split"]=="oos"].copy()
     assert len(tr)==446 and len(oo)==1068
     mu=tr['corr'].mean(); sd=tr['corr'].std(ddof=0)
-    tr["z_corr"]=(tr.avg_pairwise_corr-mu)/sd; oo["z_corr"]=(oo.avg_pairwise_corr-mu)/sd
+    tr["z_corr"]=(tr["corr"]-mu)/sd; oo["z_corr"]=(oo["corr"]-mu)/sd
     for f in ("rv1","rv7","rv28"):
         tr["log_"+f]=np.log(tr[f]); oo["log_"+f]=np.log(oo[f])
     tr["log_z_corr"]=tr.z_corr; oo["log_z_corr"]=oo.z_corr
-    tr["y"]=np.log(tr.target_5d_rv); oo["y"]=np.log(oo.target_5d_rv)
+    tr["y"]=np.log(tr["target"]); oo["y"]=np.log(oo["target"])
     def fit(cols):
         x=sm.add_constant(tr[cols],has_constant="add"); model=sm.OLS(tr.y,x).fit()
         smear=float(np.exp(model.resid).mean())
