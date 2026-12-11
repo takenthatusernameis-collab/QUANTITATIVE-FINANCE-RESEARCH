@@ -10,7 +10,7 @@
 Read current README, latest main, experiment registry, alpha leaderboard and prior results. Do not tune/reopen category×quote HHI → forward RV (inconclusive), same-category lagged-return diffusion (rejected), HAR-RV (inconclusive), turnover surprise (forecast-only advance), or any other closed mechanism.
 
 ## Hypothesis
-Within each MEXC asset-category × quote-denomination group, a high breadth of negative prior-day returns predicts higher next-five-session group realized variance beyond trailing group RV20. Mechanism: broad downside participation reflects common stress / synchronized selling pressure; it is not trading-activity concentration or peer-return diffusion.
+Within each MEXC asset-category × quote-denomination group, a high breadth of negative prior-day returns predicts higher next-five-session group realized variance beyond trailing group RV20, requiring 20 consecutive daily return intervals (21 consecutive closes); never bridge missing dates. Mechanism: broad downside participation reflects common stress / synchronized selling pressure; it is not trading-activity concentration or peer-return diffusion.
 
 Signal: fraction of point-in-time signal-ready members with strictly negative prior-day close-to-close log return. Freeze the exact timestamp convention and require all inputs through decision date t only. Baseline: group mean trailing-20-session realized variance calculated only from 20 consecutive daily return intervals (21 consecutive closes); never bridge missing dates. Target: mean member sum of next five consecutive daily squared log returns. Augmented model: baseline + lagged downside breadth + group fixed effects.
 
