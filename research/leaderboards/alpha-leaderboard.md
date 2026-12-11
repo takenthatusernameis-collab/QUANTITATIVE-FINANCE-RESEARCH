@@ -25,7 +25,6 @@ Forecast loss improvements are not portfolio returns, causal evidence or trading
 | Daily tail-event incidence → five-session forward RV | 2 | 2 | 2 | 2 | 2 | 1 | **11** | Tested; rejected |
 | Fresh distinct MEXC candidate after daily tail-event incidence | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #93; test required |
 | Cross-sectional downside breadth → forward group RV | 2 | 2 | 2 | 1 | 2 | 1 | **10** | Tested; inconclusive |
-| Fresh distinct MEXC candidate (next session) | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #90; test required |
 | Category × quote-group notional concentration → forward RV | 2 | 2 | 2 | 1 | 2 | 1 | **10** | Tested; inconclusive |
 | Same-category leave-one-out lagged-return diffusion | 2 | 2 | 2 | 1 | 2 | 1 | 10 | Tested; rejected |
 | HAR-RV multi-horizon volatility memory | 2 | 2 | 2 | 1 | 2 | 0 | 9 | Tested; inconclusive |
