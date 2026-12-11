@@ -31,3 +31,5 @@ Forecast loss improvements are not portfolio returns, causal evidence or trading
 Scores are research-priority judgments, not probabilities or alpha estimates. The category × quote-group concentration candidate is distinct from per-symbol turnover surprise because it measures cross-sectional allocation of activity within comparable denomination groups; it still requires a pre-outcome design freeze and explicit group-readiness analysis.
 
 | Crypto weekend absolute-return premium | REJECT (descriptive replication) | OOS weekend/weekday ratio 0.8576; weekend-minus-weekday -0.006286; 95% four-week block interval [-0.008954,-0.003522]. This is not predictive or trading alpha. |
+| Volatility-of-volatility → five-session forward RV | REJECT (forecast only) | Augmented date-first QLIKE worsened by 0.0179075; 95% seven-date interval [-0.000531,+0.035347] crosses zero. |
+
