@@ -28,3 +28,8 @@ The frozen test and full results are in [PLAN.md](../../research/experiments/202
 The positive weekend volatility-premium hypothesis is rejected: OOS weekend absolute returns were lower than weekday values, with the 95% block interval entirely below zero and the same sign in 2024, 2025 and 2026-to-date. This is descriptive evidence, not forecast alpha, causal evidence or an investable strategy.
 
 No new MEXC requests, workflow edits/dispatches, future capture, schedule changes, protected-index access, paper/mock trading, live trading, capital deployment, credentials or external automation changes occurred. Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED.
+
+## Classification-parity caveat
+
+A material repository inconsistency was detected. The README's prior summary for this 1,180-record archive reports 776 crypto and 162 equity members. The fetched `research/mexc_data_completion.py` function `classify_mexc_category`, applied literally to the raw catalogue, yields 401 crypto and 552 equity members among 1,167 active cross-margin contracts (plus 22 commodity, 7 FX and 185 unclassified). The test and result use the exact function output (401 symbols) and must not be represented as the 776-symbol README cohort. This discrepancy was preserved for the successor to reconcile; no category count was silently altered.
+
