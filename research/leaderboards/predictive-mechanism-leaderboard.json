@@ -58,8 +58,8 @@
       "disposition": "TEST_COMPLETED_INCONCLUSIVE",
       "qlike_delta": 0.007904,
       "ci95": [
-        -0.021711,
-        0.005215
+        -0.005215,
+        0.021711
       ]
     },
     {
