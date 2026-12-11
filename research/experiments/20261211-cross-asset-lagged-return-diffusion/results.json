@@ -1,0 +1,114 @@
+{
+  "hypothesis_id": "MEXC-CROSS-ASSET-LAGGED-RETURN-DIFFUSION-2026-12-11",
+  "disposition": "TEST_COMPLETED_REJECT",
+  "claim_type": "FORECAST_DIAGNOSTIC_NOT_TRADING_ALPHA",
+  "source": {
+    "run_id": "48133793141",
+    "artifact_id": 16212166674,
+    "zip_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+    "catalogue_records": 1180,
+    "eligible_instruments": 1167,
+    "eligible_category_counts": {
+      "crypto": 776,
+      "unclassified": 201,
+      "equity": 162,
+      "commodity": 22,
+      "fx": 6
+    },
+    "candle_symbols_loaded": 1165,
+    "symbols_missing_or_unreadable": [
+      "BSTOCK_USDT",
+      "MODSTOCK_USDT"
+    ],
+    "source_acceptance": "NOT_ESTABLISHED",
+    "historical_universe_acceptance": "NOT_ESTABLISHED"
+  },
+  "design": {
+    "mechanism": "same-category strict leave-one-out one-day peer-return information diffusion",
+    "training_dates": [
+      "2021-01-21",
+      "2023-12-26"
+    ],
+    "oos_outcome_dates": [
+      "2024-01-01",
+      "2026-12-03"
+    ],
+    "baseline": "per-symbol training mean + pooled within-symbol OLS own prior-day return",
+    "augmented": "baseline plus pooled within-symbol OLS same-category leave-one-out prior-day peer return",
+    "minimum_training_rows_per_symbol": 100,
+    "minimum_oos_rows_per_symbol": 20,
+    "peer_minimum_other_instruments_per_category_date": 5,
+    "target": "next consecutive UTC daily close-to-close log return",
+    "metric": "date-first MSE",
+    "bootstrap": {
+      "replications": 5000,
+      "block_dates": 7,
+      "seed": 20261211
+    }
+  },
+  "counts": {
+    "eligible_symbols": 159,
+    "training_observations": 107788,
+    "oos_observations": 169812,
+    "oos_dates": 1068,
+    "category_oos": {
+      "crypto": {
+        "symbols": 131,
+        "observations": 139908,
+        "dates": 1068
+      },
+      "unclassified": {
+        "symbols": 28,
+        "observations": 29904,
+        "dates": 1068
+      }
+    },
+    "available_category_panel": {
+      "crypto": {
+        "symbols": 776,
+        "rows": 461057
+      },
+      "unclassified": {
+        "symbols": 201,
+        "rows": 136482
+      },
+      "equity": {
+        "symbols": 155,
+        "rows": 8463
+      },
+      "commodity": {
+        "symbols": 22,
+        "rows": 8492
+      },
+      "fx": {
+        "symbols": 6,
+        "rows": 3582
+      }
+    }
+  },
+  "coefficients": {
+    "baseline_own_lag": -0.051045789178917035,
+    "augmented_own_lag": -0.02227760655791477,
+    "augmented_peer_lag": -0.056480493263542965
+  },
+  "metrics": {
+    "baseline_date_first_mse": 0.002793493123520929,
+    "augmented_date_first_mse": 0.0028004486518090985,
+    "augmented_minus_baseline": 0.000006955528288169616,
+    "relative_mse_change": 0.0024899034938030695,
+    "bootstrap_95_interval_augmented_minus_baseline": [
+      0.0000013966161327273287,
+      0.000012886982758753972
+    ],
+    "bootstrap_median": 0.00000698998700469383
+  },
+  "limitations": [
+    "forecast-only; no portfolio or trading alpha",
+    "daily bars cannot resolve intraday information diffusion",
+    "same-category aggregation is coarse",
+    "159 instruments met model-specific history thresholds; OOS was crypto and unclassified only",
+    "current-catalogue survivor cohort; historical membership not established",
+    "no funding predictors",
+    "in-session exploratory freeze, not confirmatory"
+  ]
+}
