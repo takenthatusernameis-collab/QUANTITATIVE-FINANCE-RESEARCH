@@ -57,3 +57,21 @@ This diagnostic is not trading alpha. The realized strategy-alpha board remains 
 | Three-return sign-pattern entropy → five-session forward RV | INCONCLUSIVE (forecast only) | OOS QLIKE 1.577784 vs baseline 1.583030 (0.331% lower); training entropy coefficient −0.043115 opposed the positive prediction; 95% seven-date block interval for augmented-minus-baseline loss [−0.013227,+0.003675] crosses zero. Independent within-instrument reproduction matched to <2e-13. |
 
 This is not trading alpha. The realized strategy-alpha board remains without validated/promotable trading alpha. The next distinct empirical test is tracked by issue #97.
+
+
+## Latest descriptive event-study evidence — 2026-12-11
+
+| Mechanism | Disposition | Evidence |
+|---|---|---|
+| MEXC contract-age volatility decay: first seven vs next seven complete post-opening daily returns | ADVANCE (descriptive event study only; not predictive alpha or trading alpha) | 791/1,167 current active cross-margin contracts eligible; mean log RV ratio +0.24113; contract-bootstrap 95% interval [0.15807,0.32396]; 473/791 positive. Current-active survivorship and incomplete historical listing/delisting coverage remain. |
+
+No validated/promotable trading alpha is established. This event-study result is not ranked on the realized strategy-alpha board. The next distinct hypothesis test is issue #98.
+
+## Next-hypothesis priority update — 2026-12-11
+
+| Candidate | Plausibility | Distinctness | Point-in-time fields | Breadth | OOS feasibility | Economic materiality | Total / 12 | Status |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| MEXC contract-age volatility decay | 2 | 2 | 2 | 2 | 2 | 1 | **11** | Tested; exploratory event-study advance; not alpha |
+| Fresh distinct MEXC candidate after listing-age event study | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #98; mandatory test |
+
+Scores are research-priority judgements, not probabilities or alpha estimates. Event-study advancement does not establish tradable returns.
