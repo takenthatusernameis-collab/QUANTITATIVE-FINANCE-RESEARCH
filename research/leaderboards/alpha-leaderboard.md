@@ -9,7 +9,7 @@
 | Mechanism | Disposition | Evidence |
 |---|---|---|
 | Turnover surprise → five-day forward realized variance | ADVANCE (forecast only) | Mean date-level QLIKE reduction 0.016155; prior four-date moving-block 95% interval [−0.024041, −0.008359]. |
-| HAR-RV multi-horizon volatility memory | INCONCLUSIVE (forecast only) | Mean date-first QLIKE difference −0.006867; 95% seven-date block interval [−0.017716, +0.004239]. |
+| HAR-RV multi-horizon volatility memory | INCONCLUSIVE (forecast only) | Mean date-first QLIKE difference −0.006829; 95% seven-date block interval [−0.017710, +0.004370]. |
 | Month-end price-pressure reversal | INCONCLUSIVE (forecast only) | Prior published three-month block interval crosses zero. |
 
 Forecast loss improvements are not portfolio returns, causal evidence or trading alpha. Rejected/inconclusive tests remain in their experiment result files.
