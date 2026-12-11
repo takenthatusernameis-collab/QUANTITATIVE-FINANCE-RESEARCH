@@ -108,8 +108,18 @@ def build_symbol_samples(zf, coverage_row):
         return [], {"reason": "NO_CANDLE_FILE", "rows": 0, "returns": 0, "samples": 0}
     if coverage_row.get("candle_source_status") not in {"COMPLETED", "REUSED_VALIDATED"}:
         return [], {"reason": "CANDLE_SOURCE_NOT_COMPLETED", "rows": 0, "returns": 0, "samples": 0}
-    if not (coverage_row.get("candle_validation_status") or "").startswith("PASS"):
-        raise ValueError(f"candle validation status not accepted for {coverage_row.get('symbol')}: {coverage_row.get('candle_validation_status')}")
+    validation_status = coverage_row.get("candle_validation_status")
+    if validation_status not in {"PASS", "PARTIAL_ROW_QUARANTINE"}:
+        raise ValueError(f"candle validation status not accepted for {coverage_row.get('symbol')}: {validation_status}")
+    if validation_status == "PARTIAL_ROW_QUARANTINE":
+        # The validated candle CSV contains only accepted rows. Independently
+        # verify the exact quarantine sidecar so malformed rows are auditable.
+        quarantine_member = str(coverage_row.get("candle_quarantine_file") or "")
+        quarantine_sha = str(coverage_row.get("candle_quarantine_file_sha256") or "")
+        if not quarantine_member or quarantine_member not in zf.namelist() or not quarantine_sha:
+            raise ValueError(f"missing quarantine evidence for {coverage_row.get('symbol')}")
+        if sha256_bytes(zf.read(quarantine_member)).lower() != quarantine_sha.lower():
+            raise ValueError(f"quarantine evidence hash mismatch for {coverage_row.get('symbol')}")
     rows, member_sha = parse_candle_member(zf, member, coverage_row.get("candle_file_sha256"), coverage_row)
     samples = []
     n_returns = 0
