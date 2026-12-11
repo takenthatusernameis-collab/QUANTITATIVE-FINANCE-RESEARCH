@@ -1,0 +1,72 @@
+{
+  "task_id": "MEXC-CROSS-SECTIONAL-DOWNSIDE-BREADTH-FORWARD-RV-2026-12-11",
+  "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+  "source": {
+    "run_id": "48133793141",
+    "artifact_id": 16212166674,
+    "artifact_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+    "catalogue_records": 1180,
+    "eligible": 1167,
+    "usable_candle_series": 1165,
+    "categories": {
+      "crypto": 776,
+      "equity": 162,
+      "commodity": 22,
+      "fx": 6,
+      "unclassified": 201
+    }
+  },
+  "groups": {
+    "catalogue_category_quote_groups": 13,
+    "ready_groups": 7,
+    "training_supported_groups": [
+      "crypto|USDT",
+      "unclassified|USDT"
+    ],
+    "training_group_date_observations": 1476,
+    "oos_ready_group_date_observations_all_groups": 4066,
+    "oos_unscored_no_training_support": 1930,
+    "oos_scored_group_date_observations": 2136,
+    "oos_dates": 1068
+  },
+  "design": {
+    "signal": "fraction of signal-ready members with strictly negative close-to-close log return ending on t",
+    "history": "20 consecutive return intervals ending t",
+    "baseline": "group mean trailing RV20 scaled by 5/20",
+    "target": "mean member sum of next five consecutive daily squared log returns t+1..t+5",
+    "readiness": "n_signal>=10; n_target>=10; target/signal>=0.80",
+    "training_end": "2023-12-26",
+    "purge": "2023-12-27 through 2023-12-31",
+    "oos": "2024-01-01 through 2026-12-03",
+    "model": "training-only OLS target ~ baseline + downside breadth + group fixed effects",
+    "primary_metric": "date-first mean group QLIKE",
+    "bootstrap": "circular 7-date moving block, 5000 replications, seed 20261211"
+  },
+  "metrics": {
+    "baseline_date_first_qlike": 0.15071926100658806,
+    "augmented_date_first_qlike": 0.158622928350352,
+    "mean_paired_improvement_baseline_minus_augmented": -0.00790366734376396,
+    "bootstrap_95_ci": [
+      -0.02171092,
+      0.0052145
+    ],
+    "baseline_oos_r2_vs_training_mean": -0.0015387664333967876,
+    "augmented_oos_r2_vs_training_mean": 0.03366204909928627,
+    "training_ols_r2": 0.1236137154241036
+  },
+  "independent_reproduction": {
+    "method_a": "cumulative sums and valid-count windows",
+    "method_b": "explicit NumPy sliding windows",
+    "rows_two_supported_groups": 3622,
+    "max_abs_breadth_difference": 0,
+    "max_abs_baseline_difference": 8.673617379884035e-17,
+    "max_abs_target_difference": 2.3245294578089215e-16
+  },
+  "limitations": [
+    "current-catalogue survivor cohort",
+    "five OOS-ready groups lacked training support and were excluded from paired model evaluation",
+    "forecast-only, not trading alpha",
+    "source_acceptance NOT_ESTABLISHED",
+    "historical_universe_acceptance NOT_ESTABLISHED"
+  ]
+}
