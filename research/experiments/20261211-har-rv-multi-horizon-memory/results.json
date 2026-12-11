@@ -33,7 +33,7 @@
   "counts": {
     "training_symbols_available": 178,
     "training_symbols_eligible": 160,
-    "training_observations": 106403,
+    "training_observations": 105863,
     "oos_symbols": 160,
     "oos_observations": 170880,
     "oos_dates": 1068,
@@ -53,15 +53,15 @@
     }
   },
   "metrics": {
-    "baseline_mean_date_qlike": 0.6760011891286569,
-    "augmented_mean_date_qlike": 0.6691339893658337,
-    "augmented_minus_baseline": -0.0068671997628232395,
-    "relative_loss_change": -0.010158561661222532,
+    "baseline_mean_date_qlike": 0.6755727286833657,
+    "augmented_mean_date_qlike": 0.6687438912421568,
+    "augmented_minus_baseline": -0.006828837441208879,
+    "relative_loss_change": -0.010108219516968497,
     "bootstrap_95_interval": [
-      -0.017716460784199146,
-      0.004239357155846134
+      -0.017709688375682216,
+      0.004369559120787897
     ],
-    "bootstrap_median": -0.006859654631171547
+    "bootstrap_median": -0.006834413112800072
   },
   "interpretation_limits": [
     "forecast diagnostic only; not strategy alpha or causal evidence",
