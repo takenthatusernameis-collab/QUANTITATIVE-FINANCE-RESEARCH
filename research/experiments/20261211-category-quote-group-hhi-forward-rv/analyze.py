@@ -38,6 +38,8 @@ def main():
         d["ret"]=np.log(d.close).diff(); d["rv20"]=d.ret.pow(2).rolling(20,min_periods=20).mean()
         consecutive=d["date"].diff().eq(pd.Timedelta(days=1)).rolling(20,min_periods=20).sum().eq(20)
         d.loc[~consecutive,"rv20"]=np.nan
+        consecutive=d["date"].diff().eq(pd.Timedelta(days=1)).rolling(20,min_periods=20).sum().eq(20)
+        d.loc[~consecutive,"rv20"]=np.nan
         dates=d.date.to_numpy(); r=d.ret.to_numpy(); f=np.full(len(d),np.nan)
         for i in range(len(d)-5):
             if np.all(np.diff(dates[i:i+6])==np.timedelta64(1,"D")) and np.isfinite(r[i+1:i+6]).all(): f[i]=np.sum(r[i+1:i+6]**2)
