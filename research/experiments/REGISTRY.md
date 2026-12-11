@@ -16,3 +16,4 @@ No validated/promotable trading alpha is established. Source acceptance and hist
 | 2026-12-11 | Crypto perpetual weekend absolute-return premium | TEST_COMPLETED_REJECT | Descriptive calendar pattern, not alpha | [Results](20261211-crypto-weekend-volatility/RESULTS.md) |
 
 | 2026-12-11 | Volatility-of-volatility → five-session forward realized variance | TEST_COMPLETED_REJECT | Forecast only | [Results](20261211-volatility-of-volatility-forward-rv/RESULTS.md) |
+| 2026-12-11 | Daily tail-event incidence → five-session forward RV | TEST_COMPLETED_REJECT | Forecast only | [Results](20261211-daily-tail-event-incidence-forward-rv/RESULTS.md) |
