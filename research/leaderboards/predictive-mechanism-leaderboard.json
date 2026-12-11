@@ -1,0 +1,35 @@
+{
+  "updated_utc": "2026-12-11T14:51:00Z",
+  "claim_class": "forecast_only",
+  "realized_strategy_alpha": "NONE_VALIDATED",
+  "source_acceptance": "NOT_ESTABLISHED",
+  "historical_universe_acceptance": "NOT_ESTABLISHED",
+  "latest_test": {
+    "id": "20261211-cross-sectional-return-skewness-forward-rv",
+    "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+    "predictor": "negative unbiased cross-sectional skewness of volatility-standardized daily returns",
+    "target": "next-five-session cross-sectional median realized variance",
+    "baseline": "cross-sectional median RV20",
+    "training_dates": 454,
+    "oos_dates": 1066,
+    "ready_cross_sections": 1527,
+    "minimum_cross_section": 100,
+    "median_cross_section": 252,
+    "training_coefficient": 0.014944155962227866,
+    "baseline_qlike": 0.2856145985711673,
+    "augmented_qlike": 0.28798015980860125,
+    "delta_augmented_minus_baseline": 0.002365561237434024,
+    "relative_change_pct": 0.828235408577882,
+    "bootstrap": {
+      "draws": 5000,
+      "block_length_eligible_observations": 7,
+      "seed": 20261211,
+      "ci95": [
+        -0.00021964225759155899,
+        0.005122102202310841
+      ]
+    },
+    "independent_reproduction": "PASS",
+    "evidence": "research/experiments/20261211-cross-sectional-return-skewness-forward-rv/RESULTS.md"
+  }
+}
