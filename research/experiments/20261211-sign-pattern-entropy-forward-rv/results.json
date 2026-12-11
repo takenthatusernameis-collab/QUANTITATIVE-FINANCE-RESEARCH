@@ -1,0 +1,57 @@
+{
+  "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+  "source": {
+    "run_id": "48133793141",
+    "artifact_id": 16212166674,
+    "sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de"
+  },
+  "universe": {
+    "catalogue_perpetuals": 1180,
+    "trend_quality_eligible": 1167,
+    "candle_members": 1165,
+    "model_ready_symbols": 160,
+    "model_ready_categories": {
+      "crypto": 131,
+      "unclassified": 28,
+      "commodity": 1
+    }
+  },
+  "sample": {
+    "train_observations": 102623,
+    "train_dates": 1050,
+    "train_start": "2021-02-10",
+    "train_end": "2023-12-26",
+    "oos_observations": 170880,
+    "oos_dates": 1068,
+    "oos_start": "2024-01-01",
+    "oos_end": "2026-12-03",
+    "oos_symbols": 160
+  },
+  "metrics": {
+    "baseline_qlike": 1.5830299158787193,
+    "augmented_qlike": 1.5777843270093344,
+    "difference": -0.005245588869382456,
+    "relative_reduction": 0.0033136384958781795,
+    "training_entropy_coefficient": -0.043115114376494526,
+    "bootstrap": {
+      "method": "circular moving blocks of 7 OOS dates",
+      "replicates": 5000,
+      "seed": 20261211,
+      "ci95": [
+        -0.01322736,
+        0.00367503
+      ]
+    }
+  },
+  "audit": {
+    "method": "independent within-instrument demeaned OLS (FWL)",
+    "max_abs_date_loss_difference": 1.8e-13
+  },
+  "limitations": [
+    "current-catalogue survivor cohort",
+    "source acceptance NOT_ESTABLISHED",
+    "historical-universe acceptance NOT_ESTABLISHED",
+    "model readiness is not universe membership",
+    "forecast diagnostic, not trading alpha"
+  ]
+}
