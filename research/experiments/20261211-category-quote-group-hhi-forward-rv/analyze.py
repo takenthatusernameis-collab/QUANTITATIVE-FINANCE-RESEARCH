@@ -2,7 +2,7 @@
 """Offline replication of the 2026-12-11 category/quote HHI -> forward RV test.
 Requires pandas, numpy, statsmodels. No network access. See RESULTS.md for freeze.
 """
-import argparse, csv, gzip, hashlib, json, zipfile
+import argparse, csv, gzip, hashlib, json, zipfile, io
 from collections import Counter
 import numpy as np
 import pandas as pd
@@ -29,7 +29,7 @@ def main():
     if len(ins)!=1167: raise SystemExit("eligibility count mismatch")
     frames=[]; rows=0; loaded=0
     for sym,g in ins.items():
-        try: d=pd.read_csv(gzip.decompress(z.read("candles/"+sym+".csv.gz")))
+        try: d=pd.read_csv(io.BytesIO(gzip.decompress(z.read("candles/"+sym+".csv.gz"))))
         except Exception: continue
         if d.empty: continue
         loaded+=1; rows+=len(d); d["date"]=pd.to_datetime(d.time,unit="s",utc=True)
