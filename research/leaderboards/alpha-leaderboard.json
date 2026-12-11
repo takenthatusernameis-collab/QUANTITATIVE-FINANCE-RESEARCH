@@ -73,7 +73,7 @@
       "decisive_uncertainty": "The training coefficient was negative and augmented OOS QLIKE worsened 36.27%; the seven-day block interval for augmented-minus-baseline loss was wholly positive."
     },
     {
-      "candidate": "Fresh distinct MEXC candidate after cross-sectional commonality rejection",
+      "candidate": "Fresh distinct MEXC candidate after listing-age volatility decay",
       "scores": {
         "economic_mechanism_plausibility": null,
         "distinct_from_frozen_tests": null,
@@ -84,7 +84,21 @@
       },
       "total": null,
       "status": "NEXT_SESSION_DISCOVERY_REQUIRED",
-      "decisive_uncertainty": "Issue #96 requires a new frozen hypothesis and immediate empirical test using pinned offline data."
+      "decisive_uncertainty": "Issue #98 requires a new frozen hypothesis and immediate empirical test using pinned offline data."
+    },
+    {
+      "candidate": "MEXC contract-age volatility decay",
+      "scores": {
+        "economic_mechanism_plausibility": 2,
+        "distinct_from_frozen_tests": 2,
+        "point_in_time_fields": 2,
+        "all_category_breadth": 2,
+        "chronological_oos_feasibility": 2,
+        "economic_materiality": 1
+      },
+      "total": 11,
+      "status": "TESTED_ADVANCE_EXPLORATORY_EVENT_STUDY",
+      "decisive_uncertainty": "Current-active survivor selection and incomplete historical listing/delisting coverage; event-study result is not tradable alpha."
     }
   ],
   "predictive_mechanisms": [
@@ -117,6 +131,21 @@
       "status": "TEST_COMPLETED_REJECT",
       "classification": "FORECAST_NOT_TRADING_ALPHA",
       "note": "Baseline QLIKE 1.176897 vs augmented 1.603702 (+36.27%); training coefficient -0.184475; 95% seven-day interval for augmented-minus-baseline loss [+0.258557,+0.644340]."
+    },
+    {
+      "mechanism": "MEXC contract-age volatility decay: first seven vs next seven complete post-opening daily returns",
+      "disposition": "ADVANCE_EXPLORATORY_EVENT_STUDY_NOT_PREDICTIVE_ALPHA",
+      "evidence": {
+        "event_contracts": 791,
+        "cohort_contracts": 1167,
+        "mean_log_early_late_rv_ratio": 0.241129847448012,
+        "bootstrap_95pct": [
+          0.1580736146391708,
+          0.3239587514565943
+        ],
+        "positive_share": 0.5979772439949431
+      },
+      "caveat": "Survivor-conditioned descriptive event study; not causal evidence, a forecast or trading alpha. Source and historical-universe acceptance remain NOT_ESTABLISHED."
     }
   ]
 }
