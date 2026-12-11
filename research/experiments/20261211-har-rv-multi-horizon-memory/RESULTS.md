@@ -14,15 +14,15 @@ Applying the exact README/Trend Quality eligibility predicate to the 1,180-recor
 |---|---:|
 | Instruments with usable training history | 178 |
 | Instruments meeting 100-training-observation minimum | 160 |
-| Training observations | 106,403 |
+| Training observations | 105,863 |
 | OOS instruments | 160 |
 | OOS observations | 170,880 |
 | OOS decision dates | 1,068 |
-| Baseline mean date-first QLIKE | 0.67600119 |
-| Augmented HAR-RV mean date-first QLIKE | **0.66913399** |
-| Difference (HAR − baseline) | **−0.00686720** |
-| Relative loss change | **−1.016%** |
-| 95% seven-date moving-block interval | **[−0.01771646, +0.00423936]** |
+| Baseline mean date-first QLIKE | 0.67557273 |
+| Augmented HAR-RV mean date-first QLIKE | **0.66874389** |
+| Difference (HAR − baseline) | **−0.00682884** |
+| Relative loss change | **−1.011%** |
+| 95% seven-date moving-block interval | **[−0.01770969, +0.00436956]** |
 
 The interval spans improvement and deterioration. The frozen advance criterion is not met.
 
