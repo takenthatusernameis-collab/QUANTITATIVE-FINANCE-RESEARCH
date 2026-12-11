@@ -3,18 +3,32 @@
   "strategy_alpha_status": "NO_VALIDATED_OR_PROMOTABLE_TRADING_ALPHA_ESTABLISHED",
   "next_hypothesis_priority": [
     {
-      "candidate": "Cross-asset lagged-return information diffusion (strict leave-one-out; no momentum re-labelling)",
+      "candidate": "Own-contract daily tail-event incidence -> five-session forward RV",
       "scores": {
         "economic_mechanism_plausibility": 2,
         "distinct_from_frozen_tests": 2,
         "point_in_time_fields": 2,
-        "all_category_breadth": 1,
+        "all_category_breadth": 2,
         "chronological_oos_feasibility": 2,
         "economic_materiality": 1
       },
-      "total": 10,
-      "status": "SHORTLIST_ONLY",
-      "decisive_uncertainty": "Daily bars are synchronous UTC closes; lead-lag may be an artifact of timestamp aggregation and current survivor selection."
+      "total": 11,
+      "status": "TESTED_REJECTED",
+      "decisive_uncertainty": "Baseline QLIKE beat the augmented model; this rejects the frozen daily threshold proxy on the current-catalogue survivor cohort, not all formal/intraday jump measures."
+    },
+    {
+      "candidate": "Fresh distinct MEXC hypothesis after daily tail-event incidence",
+      "scores": {
+        "economic_mechanism_plausibility": null,
+        "distinct_from_frozen_tests": null,
+        "point_in_time_fields": null,
+        "all_category_breadth": null,
+        "chronological_oos_feasibility": null,
+        "economic_materiality": null
+      },
+      "total": null,
+      "status": "NEXT_SESSION_DISCOVERY_REQUIRED",
+      "decisive_uncertainty": "The next agent must screen and test a genuinely distinct mechanism using pinned data."
     },
     {
       "candidate": "HAR-RV multi-horizon volatility memory",
@@ -63,6 +77,12 @@
       "status": "TEST_COMPLETED_INCONCLUSIVE",
       "classification": "FORECAST_NOT_TRADING_ALPHA",
       "note": "Published three-month block interval crosses zero."
+    },
+    {
+      "name": "Daily tail-event incidence -> five-session forward RV",
+      "status": "TEST_COMPLETED_REJECT",
+      "classification": "FORECAST_NOT_TRADING_ALPHA",
+      "note": "Date-first QLIKE improvement baseline-minus-augmented -0.070510; 95% seven-date interval [-0.088858, -0.054092]; augmented log-RMSE 1.7145% worse."
     }
   ]
 }
