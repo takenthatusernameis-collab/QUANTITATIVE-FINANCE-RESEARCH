@@ -14,3 +14,5 @@ This is a compact index, not a substitute for the experiment plans and full resu
 No validated/promotable trading alpha is established. Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED. Forecast diagnostics are not trading alpha.
 
 | 2026-12-11 | Crypto perpetual weekend absolute-return premium | TEST_COMPLETED_REJECT | Descriptive calendar pattern, not alpha | [Results](20261211-crypto-weekend-volatility/RESULTS.md) |
+
+| 2026-12-11 | Volatility-of-volatility → five-session forward realized variance | TEST_COMPLETED_REJECT | Forecast only | [Results](20261211-volatility-of-volatility-forward-rv/RESULTS.md) |
