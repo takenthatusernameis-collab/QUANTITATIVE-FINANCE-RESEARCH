@@ -12,3 +12,5 @@ This is a compact index, not a substitute for the experiment plans and full resu
 | 2026-12-11 | Cross-sectional downside breadth → forward group RV | TEST_COMPLETED_INCONCLUSIVE | Forecast only | [Results](20261211-downside-breadth-forward-rv/RESULTS.md) |
 
 No validated/promotable trading alpha is established. Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED. Forecast diagnostics are not trading alpha.
+
+| 2026-12-11 | Crypto perpetual weekend absolute-return premium | TEST_COMPLETED_REJECT | Descriptive calendar pattern, not alpha | [Results](20261211-crypto-weekend-volatility/RESULTS.md) |
