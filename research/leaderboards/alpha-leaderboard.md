@@ -16,6 +16,8 @@
 | Cross-sectional downside breadth → forward group RV | INCONCLUSIVE (forecast only) | Augmented date-first QLIKE 0.158623 vs baseline 0.150719; baseline-minus-augmented improvement -0.007904; 95% seven-date block interval [-0.021711,+0.005215]. |
 | Daily tail-event incidence → five-session forward RV | REJECT (forecast only) | OOS date-first QLIKE worsened by 0.070510; 95% seven-date interval for baseline-minus-augmented improvement [-0.088858,-0.054092]; log-RMSE 1.7145% worse. |
 
+| Cross-sectional left-skewness → five-session forward RV | INCONCLUSIVE (forecast only) | OOS QLIKE worsened 0.8282%; delta +0.00236556; 95% seven-observation block interval [-0.00021964,+0.00512210] crosses zero; training coefficient +0.014944. |
+
 Forecast loss improvements are not portfolio returns, causal evidence or trading alpha. Rejected/inconclusive tests remain in their experiment result files.
 
 ## Next-hypothesis priority (six components, 0–2 each)
@@ -23,7 +25,8 @@ Forecast loss improvements are not portfolio returns, causal evidence or trading
 | Candidate | Plausibility | Distinctness | Point-in-time fields | Breadth | OOS feasibility | Economic materiality | Total / 12 | Status |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | Daily tail-event incidence → five-session forward RV | 2 | 2 | 2 | 2 | 2 | 1 | **11** | Tested; rejected |
-| Fresh distinct MEXC candidate after daily tail-event incidence | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #93; test required |
+| Cross-sectional left-skewness → five-session forward RV | 2 | 2 | 2 | 2 | 2 | 1 | **11** | Tested; inconclusive |
+| Fresh distinct MEXC candidate after daily tail-event incidence | 2 | 2 | 2 | 2 | 2 | 1 | **11** | Tested; cross-sectional skewness inconclusive |
 | Cross-sectional downside breadth → forward group RV | 2 | 2 | 2 | 1 | 2 | 1 | **10** | Tested; inconclusive |
 | Category × quote-group notional concentration → forward RV | 2 | 2 | 2 | 1 | 2 | 1 | **10** | Tested; inconclusive |
 | Same-category leave-one-out lagged-return diffusion | 2 | 2 | 2 | 1 | 2 | 1 | 10 | Tested; rejected |
