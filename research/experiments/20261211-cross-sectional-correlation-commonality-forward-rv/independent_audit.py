@@ -34,7 +34,7 @@ def main():
     d=pd.read_csv(a.design_csv)
     tr=d[d.split=="train"].copy(); oo=d[d.split=="oos"].copy()
     assert len(tr)==446 and len(oo)==1068
-    mu=tr.avg_pairwise_corr.mean(); sd=tr.avg_pairwise_corr.std(ddof=0)
+    mu=tr['corr'].mean(); sd=tr['corr'].std(ddof=0)
     tr["z_corr"]=(tr.avg_pairwise_corr-mu)/sd; oo["z_corr"]=(oo.avg_pairwise_corr-mu)/sd
     for f in ("rv1","rv7","rv28"):
         tr["log_"+f]=np.log(tr[f]); oo["log_"+f]=np.log(oo[f])
@@ -45,7 +45,7 @@ def main():
         smear=float(np.exp(model.resid).mean())
         xo=sm.add_constant(oo[cols],has_constant="add")
         pred=np.exp(model.predict(xo))*smear
-        ratio=pred.to_numpy()/oo.target_5d_rv.to_numpy()
+        ratio=pred.to_numpy()/oo.target.to_numpy()
         loss=ratio-np.log(ratio)-1
         return model,smear,loss
     m0,s0,l0=fit(["log_rv1","log_rv7","log_rv28"])
