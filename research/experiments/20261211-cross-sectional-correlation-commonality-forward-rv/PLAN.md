@@ -43,3 +43,7 @@ for complete-window standardized symbol returns, independently of the primary pa
 This is an exploratory in-session freeze, not confirmatory preregistration. The source artifact is a completed retrieval, but source acceptance and historical-universe acceptance remain NOT_ESTABLISHED. The 1,167 symbols are a current-catalogue survivor cohort; no historical listing/delisting completeness is claimed. Forecast evidence is not trading alpha.
 
 No new market-data requests, workflows/dispatches, future capture, paper/mock trading, live orders, capital deployment, credentials, schedule/cron or external automation changes. Do not access protected separate 256-panel candle indices 584–730.
+
+## Literature screen
+
+This is not a novelty claim. Prior work documents time-varying correlation/commonality and its relationship with volatility, including Jacquier & Marcus (2001), [Asset Allocation Models and Market Volatility](https://doi.org/10.2469/faj.v57.n2.2430); the 2024 *Journal of Financial Econometrics* study [Volatility Forecasting with Machine Learning and Intraday Commonality](https://academic.oup.com/jfec/article/22/2/492/7081291); and Capera Romero & Opschoor (2024), [Realized Variances vs. Correlations: Unlocking the Gains in Multivariate Volatility Forecasting](https://www.econstor.eu/bitstream/10419/303237/1/1903199492.pdf). The repository experiment tests a distinct MEXC cross-margin perpetual cohort, a daily average-return-correlation feature and a five-session equal-weight index-variance target; it does not claim that the underlying mechanism is new.
