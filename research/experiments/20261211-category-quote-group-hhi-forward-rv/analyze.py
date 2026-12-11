@@ -12,7 +12,7 @@ EXPECTED="eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de"
 def eligible(r):
     return r.get("futureType")==1 and r.get("positionOpenType") in (2,3) and r.get("state")==0 and r.get("apiAllowed") is not False and bool(str(r.get("symbol","")).strip())
 def category(r):
-    s=" ".join(str(v) for v in (r.get("typeLabel"),r.get("conceptPlate"))).lower()
+    s=" ".join(str(v) for v in (r.get("underlyingType"),r.get("underlyingSubType"),r.get("category"),r.get("conceptPlate"),r.get("assetClass"),r.get("displayNameEn"),r.get("baseCoinName"))).lower()
     rules=[("crypto",("crypto","digital asset","trade-zone-mainly","layer1","layer 1","layer2","layer 2","pow","proof of work","defi","meme","nft","web3","gaming","depin","infrastructure","0fees")),("equity",("equity","stock","share","etf")),("index",("index","indices")),("commodity",("commodity","commodities","energy","oil","gas")),("precious_metal",("precious metal","gold","silver","copper")),("fx",("forex","foreign exchange","fx"))]
     for name, terms in rules:
         if any(t in s for t in terms): return name
