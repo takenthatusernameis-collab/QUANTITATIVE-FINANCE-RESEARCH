@@ -10,7 +10,7 @@ Does within-group concentration of daily traded amount predict the next five ses
 
 The preferred mechanism was that concentration of activity into fewer instruments within a comparable MEXC category × quote denomination could signal fragility. The alternative shortlisted formulation pooled category groups across quote denominations; it was rejected before outcome calculation because MEXC amount is denomination-specific and no common-numeraire conversion is established. The chosen design retained separate category × quote groups.
 
-Signal: daily HHI, (\sum_i (amount_i/\sum_j amount_j)^2), computed from all point-in-time signal-ready members in the category × quote group. No currencies are pooled. The target is the mean across forward-complete group members of the sum of their next five consecutive daily squared close-to-close log returns. The baseline is the corresponding group mean trailing-20-session realized variance. The augmented model adds log HHI to log baseline and group fixed effects.
+Signal: daily HHI, sum of squared member shares of daily amount, computed from all point-in-time signal-ready members in the category × quote group. No currencies are pooled. The target is the mean across forward-complete group members of the sum of their next five consecutive daily squared close-to-close log returns. The baseline is the corresponding group mean trailing-20-session realized variance; all 20 return intervals must be supported by 21 consecutive daily closes, and missing dates are never bridged. The augmented model adds log HHI to log baseline and group fixed effects.
 
 A group-date requires at least 10 signal-ready members, at least 10 forward-complete target members, and at least 80% target coverage of the signal-ready group. HHI is computed before and independently of forward target availability. Five decision sessions are purged at the train/OOS boundary. Training decision dates end 2023-12-26; OOS is 2024-01-01 through 2026-12-03. Model fitting and retransformation smearing use training only. Primary metric is date-first, equally weighted group QLIKE. Uncertainty uses 5,000 circular seven-date moving-block bootstrap replications (seed 20261211).
 
@@ -26,9 +26,9 @@ Thirteen category × quote groups were represented. Seven attained at least ten 
 
 | Measure | Baseline | Augmented |
 |---|---:|---:|
-| Mean date-first group QLIKE | 0.14655999 | 0.14728192 |
+| Mean date-first group QLIKE | 0.14679492 | 0.14718438 |
 
-Augmented-minus-baseline loss was +0.00072193, a 0.493% deterioration. The 95% circular seven-date block interval was [-0.00959220, +0.01092265], crossing zero. The training log-HHI coefficient was -0.260327 (p=3.87e-17), opposite the preregistered positive fragility prediction. Despite that in-sample association, the OOS augmented model did not improve mean QLIKE.
+Augmented-minus-baseline loss was +0.00038946, a 0.265% deterioration. The 95% circular seven-date block interval was [-0.00975028, +0.01039564], crossing zero. The training log-HHI coefficient was -0.255799 (p=1.54e-16), opposite the preregistered positive fragility prediction. Despite that in-sample association, the OOS augmented model did not improve mean QLIKE.
 
 **Disposition: TEST_COMPLETED_INCONCLUSIVE.** The frozen advance criterion was not met; the uncertainty interval does not establish a definitive OOS deterioration either. Do not tune, re-window, normalize HHI after seeing outcomes, or reopen this specification.
 
@@ -47,6 +47,6 @@ No new MEXC requests, workflow changes/dispatches, future capture, paper/mock tr
 
 ## Reproduction
 
-The archived analysis used Python with pandas, NumPy and statsmodels. It verifies the exact ZIP SHA-256 and ZIP CRC before parsing. Two executions produced byte-identical result JSON (SHA-256 `41596881e20545c6178ea174d906d6d1fe3493952a45a9e3bb6d245c9a2b0907`) and OOS date-series CSV (SHA-256 `7d86f9fbab9c25ce7802069990f4d98d3ad637daf171bee2570f5cf286043735`).
+The archived analysis used Python with pandas, NumPy and statsmodels. It verifies the exact ZIP SHA-256 and ZIP CRC before parsing. Two executions produced byte-identical result JSON (SHA-256 `d20173dea3fcebb9c48cc482c4ec6f0e6af16db36e32e3df490a7ad49854dad5`) and OOS date-series CSV (SHA-256 `bf3df27d4c3c2c01f05c40046a4b0be8223677b5ba0a93e48f39f9f8f82fbaf3`).
 
 **No validated/promotable trading alpha is established.**
