@@ -1,0 +1,103 @@
+{
+  "base_url": "https://api.mexc.com",
+  "catalogue_integrity": "PASS",
+  "catalogue_summary": {
+    "active_perpetual_research_candidates": 1177,
+    "catalogue_pagination": "NOT_DOCUMENTED; SINGLE_LIST_RESPONSE",
+    "catalogue_records": 1177,
+    "daily_contract_records": 0,
+    "future_type_counts": {
+      "PERPETUAL": 1177
+    },
+    "future_type_unknown_records": 0,
+    "independent_catalogue_exhaustiveness": "NOT_ESTABLISHED_BY_ENDPOINT_RESPONSE_ALONE",
+    "opening_time_missing_records": 297,
+    "opening_time_present_records": 880,
+    "perpetual_api_allowed_counts": {
+      "false": 11,
+      "true": 1166,
+      "unknown": 0
+    },
+    "perpetual_position_open_type_counts": {
+      "CROSS_AND_ISOLATED": 1171,
+      "ISOLATED_ONLY": 6
+    },
+    "perpetual_records": 1177,
+    "perpetual_research_membership_rule": "futureType == 1; do not filter by state, positionOpenType or apiAllowed",
+    "state_counts": {
+      "ENABLED": 1177
+    },
+    "unique_symbols": 1177
+  },
+  "execution_status": "COMPLETED",
+  "historical_membership_limitation": "The REST catalogue is a current observation, not a complete historical listing/delisting archive. Snapshots establish forward observations only; historical gaps remain unknown.",
+  "historical_universe_acceptance": "NOT_ESTABLISHED",
+  "observed_at_utc": "2026-12-11T15:09:14Z",
+  "opening_time_coverage": {
+    "field_source": "MEXC official contract-data specification; REST presence validated empirically per snapshot",
+    "missing_or_invalid": 297,
+    "present": 880
+  },
+  "perpetual_classification": "PASS",
+  "raw_files": {
+    "contract_detail": {
+      "path": "raw/contract_detail.json",
+      "sha256": "b36a7f8abcbf4da1c7522941f05d2a4d0d740179a0bd566bbda7a5f346bd88b9"
+    },
+    "server_time": {
+      "path": "raw/server_time.json",
+      "sha256": "dfff444e810b3f09e981ac02946069eb3d7e954b13931c282ea61a9b2d955991"
+    }
+  },
+  "requests": [
+    {
+      "attempt": 1,
+      "content_type": "application/json",
+      "duration_ms": 360.07,
+      "effective_url": "https://api.mexc.com/api/v1/contract/ping",
+      "error_class": null,
+      "error_excerpt": null,
+      "event": "request_attempt",
+      "http_status": 200,
+      "outcome": "SUCCESS",
+      "request_started_utc": "2026-12-11T15:09:12Z",
+      "response_bytes": 46,
+      "response_received_utc": "2026-12-11T15:09:13Z",
+      "response_sha256": "dfff444e810b3f09e981ac02946069eb3d7e954b13931c282ea61a9b2d955991",
+      "retry_after": null,
+      "route": "/api/v1/contract/ping",
+      "server_date": "Fri, 11 Dec 2026 15:09:13 GMT",
+      "url": "https://api.mexc.com/api/v1/contract/ping"
+    },
+    {
+      "attempt": 1,
+      "content_type": "application/json",
+      "duration_ms": 677.88,
+      "effective_url": "https://api.mexc.com/api/v1/contract/detail",
+      "error_class": null,
+      "error_excerpt": null,
+      "event": "request_attempt",
+      "http_status": 200,
+      "outcome": "SUCCESS",
+      "request_started_utc": "2026-12-11T15:09:14Z",
+      "response_bytes": 4004889,
+      "response_received_utc": "2026-12-11T15:09:14Z",
+      "response_sha256": "b36a7f8abcbf4da1c7522941f05d2a4d0d740179a0bd566bbda7a5f346bd88b9",
+      "retry_after": null,
+      "route": "/api/v1/contract/detail",
+      "server_date": "Fri, 11 Dec 2026 15:09:14 GMT",
+      "url": "https://api.mexc.com/api/v1/contract/detail"
+    }
+  ],
+  "schema_version": 1,
+  "server_time_utc": "2026-12-11T15:09:12Z",
+  "snapshot_file": {
+    "bytes": 245694,
+    "path": "catalogue_snapshot.jsonl.gz",
+    "sha256": "4dfb219d87a8d0b7ab2b0376b52a606bd56e4cb2a4c276a8a124a91c3f1b84f3"
+  },
+  "snapshot_id": "20261211T150914Z",
+  "source_acceptance": "NOT_ESTABLISHED",
+  "source_commit_sha": "50868cd7fe77655b666f56e7a904c995ad9457e7",
+  "task": "MEXC point-in-time perpetual universe snapshot"
+}
