@@ -11,6 +11,7 @@
 | Turnover surprise → five-day forward realized variance | ADVANCE (forecast only) | Mean date-level QLIKE reduction 0.016155; prior four-date moving-block 95% interval [−0.024041, −0.008359]. |
 | HAR-RV multi-horizon volatility memory | INCONCLUSIVE (forecast only) | Mean date-first QLIKE difference −0.006829; 95% seven-date block interval [−0.017710, +0.004370]. |
 | Month-end price-pressure reversal | INCONCLUSIVE (forecast only) | Prior published three-month block interval crosses zero. |
+| Same-category leave-one-out lagged-return diffusion | REJECT (forecast only) | Augmented date-first MSE worsened 0.2490%; 95% seven-date interval for augmented-minus-baseline loss [+0.0000013966, +0.0000128870]. |
 
 Forecast loss improvements are not portfolio returns, causal evidence or trading alpha. Rejected/inconclusive tests remain in their experiment result files.
 
@@ -18,8 +19,9 @@ Forecast loss improvements are not portfolio returns, causal evidence or trading
 
 | Candidate | Plausibility | Distinctness | Point-in-time fields | Breadth | OOS feasibility | Economic materiality | Total / 12 | Status |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| Cross-asset lagged-return information diffusion (strict leave-one-out) | 2 | 2 | 2 | 1 | 2 | 1 | **10** | Shortlist only |
+| Category × quote-group notional concentration → forward RV | 2 | 2 | 2 | 1 | 2 | 1 | **10** | Next task prepared |
+| Same-category leave-one-out lagged-return diffusion | 2 | 2 | 2 | 1 | 2 | 1 | 10 | Tested; rejected |
 | HAR-RV multi-horizon volatility memory | 2 | 2 | 2 | 1 | 2 | 0 | 9 | Tested; inconclusive |
 | Stale-bar catch-up | 2 | 2 | 2 | 1 | 0 | 1 | 8 | Infeasible; no training events |
 
-Scores are research-priority judgments, not probabilities or alpha estimates. The proposed lead-lag mechanism needs careful UTC synchronization and must not become a disguised momentum/peer-spillover rerun.
+Scores are research-priority judgments, not probabilities or alpha estimates. The category × quote-group concentration candidate is distinct from per-symbol turnover surprise because it measures cross-sectional allocation of activity within comparable denomination groups; it still requires a pre-outcome design freeze and explicit group-readiness analysis.
