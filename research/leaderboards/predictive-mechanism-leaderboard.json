@@ -4,32 +4,105 @@
   "realized_strategy_alpha": "NONE_VALIDATED",
   "source_acceptance": "NOT_ESTABLISHED",
   "historical_universe_acceptance": "NOT_ESTABLISHED",
-  "latest_test": {
-    "id": "20261211-cross-sectional-return-skewness-forward-rv",
-    "disposition": "TEST_COMPLETED_INCONCLUSIVE",
-    "predictor": "negative unbiased cross-sectional skewness of volatility-standardized daily returns",
-    "target": "next-five-session cross-sectional median realized variance",
-    "baseline": "cross-sectional median RV20",
-    "training_dates": 454,
-    "oos_dates": 1066,
-    "ready_cross_sections": 1527,
-    "minimum_cross_section": 100,
-    "median_cross_section": 252,
-    "training_coefficient": 0.014944155962227866,
-    "baseline_qlike": 0.2856145985711673,
-    "augmented_qlike": 0.28798015980860125,
-    "delta_augmented_minus_baseline": 0.002365561237434024,
-    "relative_change_pct": 0.828235408577882,
-    "bootstrap": {
-      "draws": 5000,
-      "block_length_eligible_observations": 7,
-      "seed": 20261211,
+  "latest_test_id": "20261211-cross-sectional-return-skewness-forward-rv",
+  "experiments": [
+    {
+      "id": "20261210-volume-surprise-forward-rv",
+      "mechanism": "turnover surprise → five-day forward RV",
+      "disposition": "TEST_COMPLETED_ADVANCE",
+      "qlike_delta": -0.016155,
+      "ci95": [
+        -0.024041,
+        -0.008359
+      ]
+    },
+    {
+      "id": "20261211-har-rv-multi-horizon-memory",
+      "mechanism": "HAR-RV multi-horizon volatility memory",
+      "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+      "qlike_delta": -0.006829,
+      "ci95": [
+        -0.01771,
+        0.00437
+      ]
+    },
+    {
+      "id": "20261211-month-end-price-pressure",
+      "mechanism": "month-end price-pressure reversal",
+      "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+      "claim_class": "forecast_only"
+    },
+    {
+      "id": "20261211-category-quote-group-hhi-forward-rv",
+      "mechanism": "category × quote-group activity HHI → forward group RV",
+      "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+      "qlike_delta": 0.00054933,
+      "ci95": [
+        -0.00943972,
+        0.01049643
+      ]
+    },
+    {
+      "id": "20261211-cross-asset-lagged-return-diffusion",
+      "mechanism": "same-category leave-one-out lagged-return diffusion",
+      "disposition": "TEST_COMPLETED_REJECT",
+      "mse_relative_worsening_pct": 0.249,
+      "ci95": [
+        0.0000013966,
+        0.000012887
+      ]
+    },
+    {
+      "id": "20261211-downside-breadth-forward-rv",
+      "mechanism": "cross-sectional downside breadth → forward group RV",
+      "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+      "qlike_delta": 0.007904,
+      "ci95": [
+        -0.021711,
+        0.005215
+      ]
+    },
+    {
+      "id": "20261211-crypto-weekend-volatility",
+      "mechanism": "crypto perpetual weekend absolute-return premium",
+      "disposition": "TEST_COMPLETED_REJECT",
+      "claim_class": "descriptive_calendar_pattern"
+    },
+    {
+      "id": "20261211-volatility-of-volatility-forward-rv",
+      "mechanism": "volatility-of-volatility → five-session forward RV",
+      "disposition": "TEST_COMPLETED_REJECT",
+      "qlike_delta": 0.0179075,
+      "ci95": [
+        -0.000531,
+        0.035347
+      ]
+    },
+    {
+      "id": "20261211-daily-tail-event-incidence-forward-rv",
+      "mechanism": "daily tail-event incidence → five-session forward RV",
+      "disposition": "TEST_COMPLETED_REJECT",
+      "qlike_delta": 0.07051,
+      "ci95": [
+        0.054092,
+        0.088858
+      ]
+    },
+    {
+      "id": "20261211-cross-sectional-return-skewness-forward-rv",
+      "mechanism": "cross-sectional left-skewness → five-session forward median RV",
+      "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+      "training_coefficient": 0.014944155962227866,
+      "baseline_qlike": 0.2856145985711673,
+      "augmented_qlike": 0.28798015980860125,
+      "qlike_delta": 0.002365561237434024,
+      "relative_change_pct": 0.828235408577882,
       "ci95": [
         -0.00021964225759155899,
         0.005122102202310841
-      ]
-    },
-    "independent_reproduction": "PASS",
-    "evidence": "research/experiments/20261211-cross-sectional-return-skewness-forward-rv/RESULTS.md"
-  }
+      ],
+      "independent_reproduction": "PASS"
+    }
+  ],
+  "note": "Forecast diagnostics and descriptive patterns are not trading alpha or causal evidence. Historical source and universe acceptance remain unestablished."
 }
