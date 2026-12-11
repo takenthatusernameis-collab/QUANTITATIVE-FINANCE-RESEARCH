@@ -14,6 +14,7 @@
 | Category × quote-group notional HHI → forward group RV | INCONCLUSIVE (forecast only) | OOS QLIKE worsened 0.378%; 95% seven-date interval [-0.009440,+0.010496] crosses zero; training coefficient has opposite sign. |
 | Same-category leave-one-out lagged-return diffusion | REJECT (forecast only) | Augmented date-first MSE worsened 0.2490%; 95% seven-date interval for augmented-minus-baseline loss [+0.0000013966, +0.0000128870]. |
 | Cross-sectional downside breadth → forward group RV | INCONCLUSIVE (forecast only) | Augmented date-first QLIKE 0.158623 vs baseline 0.150719; baseline-minus-augmented improvement -0.007904; 95% seven-date block interval [-0.021711,+0.005215]. |
+| Daily tail-event incidence → five-session forward RV | REJECT (forecast only) | OOS date-first QLIKE worsened by 0.070510; 95% seven-date interval for baseline-minus-augmented improvement [-0.088858,-0.054092]; log-RMSE 1.7145% worse. |
 
 Forecast loss improvements are not portfolio returns, causal evidence or trading alpha. Rejected/inconclusive tests remain in their experiment result files.
 
@@ -21,6 +22,8 @@ Forecast loss improvements are not portfolio returns, causal evidence or trading
 
 | Candidate | Plausibility | Distinctness | Point-in-time fields | Breadth | OOS feasibility | Economic materiality | Total / 12 | Status |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
+| Daily tail-event incidence → five-session forward RV | 2 | 2 | 2 | 2 | 2 | 1 | **11** | Tested; rejected |
+| Fresh distinct MEXC candidate after daily tail-event incidence | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #93; test required |
 | Cross-sectional downside breadth → forward group RV | 2 | 2 | 2 | 1 | 2 | 1 | **10** | Tested; inconclusive |
 | Fresh distinct MEXC candidate (next session) | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #90; test required |
 | Category × quote-group notional concentration → forward RV | 2 | 2 | 2 | 1 | 2 | 1 | **10** | Tested; inconclusive |
