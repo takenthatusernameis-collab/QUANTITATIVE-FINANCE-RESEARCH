@@ -1,1 +1,68 @@
-{"date":"2026-12-11","strategy_alpha_status":"NO_VALIDATED_OR_PROMOTABLE_TRADING_ALPHA_ESTABLISHED","next_hypothesis_priority":[{"candidate":"Cross-asset lagged-return information diffusion (strict leave-one-out; no momentum re-labelling)","scores":{"economic_mechanism_plausibility":2,"distinct_from_frozen_tests":2,"point_in_time_fields":2,"all_category_breadth":1,"chronological_oos_feasibility":2,"economic_materiality":1},"total":10,"status":"SHORTLIST_ONLY","decisive_uncertainty":"Daily bars are synchronous UTC closes; lead-lag may be an artifact of timestamp aggregation and current survivor selection."},{"candidate":"HAR-RV multi-horizon volatility memory","scores":{"economic_mechanism_plausibility":2,"distinct_from_frozen_tests":2,"point_in_time_fields":2,"all_category_breadth":1,"chronological_oos_feasibility":2,"economic_materiality":0},"total":9,"status":"TESTED_INCONCLUSIVE","decisive_uncertainty":"OOS uncertainty spans zero; forecast-only and not trading alpha."},{"candidate":"Stale-bar catch-up","scores":{"economic_mechanism_plausibility":2,"distinct_from_frozen_tests":2,"point_in_time_fields":2,"all_category_breadth":1,"chronological_oos_feasibility":0,"economic_materiality":1},"total":8,"status":"INFEASIBLE_BYPASSED","decisive_uncertainty":"No training events under the frozen stale-bar definition."}],"predictive_mechanisms":[{"name":"Turnover surprise -> five-day forward RV","status":"TEST_COMPLETED_ADVANCE","classification":"FORECAST_NOT_TRADING_ALPHA","note":"Mean QLIKE reduction 0.016155; prior four-date bootstrap interval wholly below zero."},{"name":"HAR-RV multi-horizon volatility memory","status":"TEST_COMPLETED_INCONCLUSIVE","classification":"FORECAST_NOT_TRADING_ALPHA","note":"Mean QLIKE difference -0.006867; seven-date block interval crosses zero."},{"name":"Month-end price-pressure reversal","status":"TEST_COMPLETED_INCONCLUSIVE","classification":"FORECAST_NOT_TRADING_ALPHA","note":"Published three-month block interval crosses zero."}]}
+{
+  "date": "2026-12-11",
+  "strategy_alpha_status": "NO_VALIDATED_OR_PROMOTABLE_TRADING_ALPHA_ESTABLISHED",
+  "next_hypothesis_priority": [
+    {
+      "candidate": "Cross-asset lagged-return information diffusion (strict leave-one-out; no momentum re-labelling)",
+      "scores": {
+        "economic_mechanism_plausibility": 2,
+        "distinct_from_frozen_tests": 2,
+        "point_in_time_fields": 2,
+        "all_category_breadth": 1,
+        "chronological_oos_feasibility": 2,
+        "economic_materiality": 1
+      },
+      "total": 10,
+      "status": "SHORTLIST_ONLY",
+      "decisive_uncertainty": "Daily bars are synchronous UTC closes; lead-lag may be an artifact of timestamp aggregation and current survivor selection."
+    },
+    {
+      "candidate": "HAR-RV multi-horizon volatility memory",
+      "scores": {
+        "economic_mechanism_plausibility": 2,
+        "distinct_from_frozen_tests": 2,
+        "point_in_time_fields": 2,
+        "all_category_breadth": 1,
+        "chronological_oos_feasibility": 2,
+        "economic_materiality": 0
+      },
+      "total": 9,
+      "status": "TESTED_INCONCLUSIVE",
+      "decisive_uncertainty": "OOS uncertainty spans zero; forecast-only and not trading alpha."
+    },
+    {
+      "candidate": "Stale-bar catch-up",
+      "scores": {
+        "economic_mechanism_plausibility": 2,
+        "distinct_from_frozen_tests": 2,
+        "point_in_time_fields": 2,
+        "all_category_breadth": 1,
+        "chronological_oos_feasibility": 0,
+        "economic_materiality": 1
+      },
+      "total": 8,
+      "status": "INFEASIBLE_BYPASSED",
+      "decisive_uncertainty": "No training events under the frozen stale-bar definition."
+    }
+  ],
+  "predictive_mechanisms": [
+    {
+      "name": "Turnover surprise -> five-day forward RV",
+      "status": "TEST_COMPLETED_ADVANCE",
+      "classification": "FORECAST_NOT_TRADING_ALPHA",
+      "note": "Mean QLIKE reduction 0.016155; prior four-date bootstrap interval wholly below zero."
+    },
+    {
+      "name": "HAR-RV multi-horizon volatility memory",
+      "status": "TEST_COMPLETED_INCONCLUSIVE",
+      "classification": "FORECAST_NOT_TRADING_ALPHA",
+      "note": "Mean QLIKE difference -0.006829; seven-date block interval [-0.017710, +0.004370] crosses zero."
+    },
+    {
+      "name": "Month-end price-pressure reversal",
+      "status": "TEST_COMPLETED_INCONCLUSIVE",
+      "classification": "FORECAST_NOT_TRADING_ALPHA",
+      "note": "Published three-month block interval crosses zero."
+    }
+  ]
+}
