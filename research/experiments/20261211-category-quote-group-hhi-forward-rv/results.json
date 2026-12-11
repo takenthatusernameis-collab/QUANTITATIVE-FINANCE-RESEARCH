@@ -19,19 +19,14 @@
     "quote_denominations": {"USDT":1095,"USDC":41,"USD1":21,"USD":10},
     "category_quote_groups": 13,
     "groups_reaching_10_model_ready_members_at_any_date": {
-      "commodity|USDT":228,
-      "crypto|USD":700,
-      "crypto|USD1":198,
-      "crypto|USDC":597,
-      "crypto|USDT":2143,
-      "equity|USDT":151,
-      "unclassified|USDT":1479
+      "commodity|USDT":228,"crypto|USD":700,"crypto|USD1":198,"crypto|USDC":597,
+      "crypto|USDT":2143,"equity|USDT":151,"unclassified|USDT":1479
     }
   },
   "design": {
     "signal": "within category x quote group HHI of quote-denominated daily amount shares",
     "target": "mean member sum of next five consecutive daily squared close-to-close log returns",
-    "baseline": "group mean trailing 20-session realized variance",
+    "baseline": "group mean trailing 20-session realized variance; all 20 return intervals require consecutive daily bars",
     "augmented": "baseline plus log HHI",
     "training_end_decision_date": "2023-12-26",
     "oos_start": "2024-01-01",
@@ -52,26 +47,26 @@
     "oos_groups": ["crypto|USDT","unclassified|USDT"]
   },
   "results": {
-    "baseline_mean_date_group_qlike": 0.14655999101477546,
-    "augmented_mean_date_group_qlike": 0.147281923938054,
-    "augmented_minus_baseline": 0.0007219329232785431,
-    "relative_change_pct": 0.4925852671523234,
-    "bootstrap_95_ci": [-0.009592203699227645,0.010922651972739261],
-    "training_log_hhi_coefficient": -0.2603266226396045,
-    "training_log_hhi_pvalue": 3.8661994615799946e-17,
-    "result_json_sha256": "41596881e20545c6178ea174d906d6d1fe3493952a45a9e3bb6d245c9a2b0907",
-    "oos_by_date_csv_sha256": "7d86f9fbab9c25ce7802069990f4d98d3ad637daf171bee2570f5cf286043735",
+    "baseline_mean_date_group_qlike": 0.1467949245844165,
+    "augmented_mean_date_group_qlike": 0.1471843835540774,
+    "augmented_minus_baseline": 0.0003894589696608907,
+    "relative_change_pct": 0.26530819833414654,
+    "bootstrap_95_ci": [-0.009750277752874934,0.010395635592030014],
+    "training_log_hhi_coefficient": -0.25579893469321796,
+    "training_log_hhi_pvalue": 1.5441139127735545e-16,
+    "result_json_sha256": "d20173dea3fcebb9c48cc482c4ec6f0e6af16db36e32e3df490a7ad49854dad5",
+    "oos_by_date_csv_sha256": "bf3df27d4c3c2c01f05c40046a4b0be8223677b5ba0a93e48f39f9f8f82fbaf3",
     "two_identical_local_executions": true
   },
   "interpretation": [
-    "The augmented forecast was 0.493% worse on mean date-first QLIKE.",
+    "The augmented forecast was 0.265% worse on mean date-first QLIKE.",
     "The 95% block interval crosses zero.",
     "The fitted training coefficient has the opposite sign to the preregistered positive fragility prediction.",
     "Only crypto|USDT and unclassified|USDT have both training and OOS support; equity, commodity, FX and other quote groups are not represented in OOS.",
     "This is a forecast diagnostic, not strategy alpha, causal evidence or an executable trading result."
   ],
   "limitations": [
-    "Current-catalogue survivor cohort; no historical point-in-time universe",
+    "Current-catalogue survivor cohort, not historical point-in-time universe",
     "Category classifier uses descriptive MEXC typeLabel/conceptPlate metadata; unclassified retained",
     "Quote denominations are not converted or pooled across groups",
     "MEXC amount is treated as quote-denominated turnover, not USD notional",
