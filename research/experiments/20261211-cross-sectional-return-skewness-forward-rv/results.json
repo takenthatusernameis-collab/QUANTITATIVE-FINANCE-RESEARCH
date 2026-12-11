@@ -1,0 +1,24 @@
+{
+  "zip_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+  "catalogue_symbols": 1180,
+  "trend_quality_cohort": 1167,
+  "dates_total": 1527,
+  "training_dates": 454,
+  "oos_dates": 1066,
+  "min_cross_section": 100,
+  "median_cross_section": 252,
+  "max_cross_section": 1115,
+  "training_left_skew_coefficient": 0.014944155962227866,
+  "baseline_qlike": 0.2856145985711673,
+  "augmented_qlike": 0.28798015980860125,
+  "delta_aug_minus_base": 0.002365561237434024,
+  "relative_change_pct": 0.828235408577882,
+  "bootstrap_95_ci": [
+    -0.00021964225759155899,
+    0.005122102202310841
+  ],
+  "bootstrap_draws": 5000,
+  "block_length_eligible_observations": 7,
+  "decision": "TEST_COMPLETED_INCONCLUSIVE",
+  "claim_class": "forecast_only"
+}

@@ -17,3 +17,4 @@ No validated/promotable trading alpha is established. Source acceptance and hist
 
 | 2026-12-11 | Volatility-of-volatility → five-session forward realized variance | TEST_COMPLETED_REJECT | Forecast only | [Results](20261211-volatility-of-volatility-forward-rv/RESULTS.md) |
 | 2026-12-11 | Daily tail-event incidence → five-session forward RV | TEST_COMPLETED_REJECT | Forecast only | [Results](20261211-daily-tail-event-incidence-forward-rv/RESULTS.md) |
+| 2026-12-11 | Cross-sectional left-skewness → five-session forward RV | TEST_COMPLETED_INCONCLUSIVE | Forecast only | [Results](20261211-cross-sectional-return-skewness-forward-rv/RESULTS.md) |
