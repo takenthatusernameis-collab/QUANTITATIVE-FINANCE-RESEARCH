@@ -26,7 +26,8 @@ Forecast loss improvements are not portfolio returns, causal evidence or trading
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | Daily tail-event incidence → five-session forward RV | 2 | 2 | 2 | 2 | 2 | 1 | **11** | Tested; rejected |
 | Cross-sectional left-skewness → five-session forward RV | 2 | 2 | 2 | 2 | 2 | 1 | **11** | Tested; inconclusive |
-| Fresh distinct MEXC candidate after cross-sectional skewness | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #95; test required |
+| Rolling average pairwise return correlation → five-session forward MEXC market-index variance | 2 | 2 | 2 | 2 | 2 | 1 | **11** | Tested; rejected |
+| Fresh distinct MEXC candidate after cross-sectional commonality rejection | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #96; test required |
 | Cross-sectional downside breadth → forward group RV | 2 | 2 | 2 | 1 | 2 | 1 | **10** | Tested; inconclusive |
 | Category × quote-group notional concentration → forward RV | 2 | 2 | 2 | 1 | 2 | 1 | **10** | Tested; inconclusive |
 | Same-category leave-one-out lagged-return diffusion | 2 | 2 | 2 | 1 | 2 | 1 | 10 | Tested; rejected |
