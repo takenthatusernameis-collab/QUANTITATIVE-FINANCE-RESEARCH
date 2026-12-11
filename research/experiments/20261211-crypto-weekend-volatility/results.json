@@ -1,0 +1,73 @@
+{
+  "task": "MEXC crypto perpetual weekend risk premium",
+  "disposition": "TEST_COMPLETED_REJECT",
+  "claim_class": "descriptive_calendar_pattern_not_trading_alpha",
+  "archive": {
+    "run_id": 48133793141,
+    "artifact_id": 16212166674,
+    "sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de"
+  },
+  "cohort": {
+    "catalogue_records": 1180,
+    "active_cross_margin": 1167,
+    "canonical_crypto_digital_asset": 401,
+    "candle_files": 401,
+    "valid_consecutive_returns": 399734,
+    "dates": 2167
+  },
+  "samples": {
+    "complete_weeks": 309,
+    "development_weeks": 156,
+    "oos_weeks": 153,
+    "oos_start": "2024-01-01",
+    "oos_end_inclusive": "2026-12-07"
+  },
+  "development": {
+    "mean_weekend_abs_return": 0.036227096945251946,
+    "mean_weekday_abs_return": 0.0474918374541367,
+    "mean_difference": -0.011264740508884758
+  },
+  "oos": {
+    "mean_weekend_abs_return": 0.037843238641905357,
+    "mean_weekday_abs_return": 0.04412919637626148,
+    "mean_difference": -0.006285957734356129,
+    "weekend_weekday_ratio": 0.8575555810996471,
+    "ci95_circular_4_week_block": [
+      -0.008953695996994174,
+      -0.00352241005899347
+    ],
+    "bootstrap_reps": 10000,
+    "seed": 20261211,
+    "annual": {
+      "2024": {
+        "weeks": 53,
+        "difference": -0.007684173845636854,
+        "ratio": 0.830129900903427
+      },
+      "2025": {
+        "weeks": 52,
+        "difference": -0.006743893135758188,
+        "ratio": 0.8548438343119921
+      },
+      "2026": {
+        "weeks": 48,
+        "difference": -0.004245997426631427,
+        "ratio": 0.8948567668915152
+      }
+    }
+  },
+  "independent_reproduction": {
+    "method": "standard-library CSV/gzip parsing and explicit timestamp adjacency",
+    "selected_symbols": 401,
+    "dates": 2167,
+    "oos_weeks": 153,
+    "mean_difference": -0.006285957734356129,
+    "ci95": [
+      -0.008953695996994176,
+      -0.00352241005899347
+    ]
+  },
+  "source_acceptance": "NOT_ESTABLISHED",
+  "historical_universe_acceptance": "NOT_ESTABLISHED",
+  "trading_alpha": "NOT_ESTABLISHED"
+}
