@@ -48,3 +48,12 @@ Scores are research-priority judgments, not probabilities or alpha estimates. Th
 | Rolling average pairwise return correlation → five-session forward MEXC market-index variance | REJECT (forecast only) | OOS QLIKE 1.603702 vs baseline 1.176897 (+36.27%); training coefficient −0.184475; 95% seven-day interval for augmented-minus-baseline loss [+0.258557,+0.644340]. Independent reproduction passed. |
 
 This diagnostic is not trading alpha. The realized strategy-alpha board remains empty: no validated/promotable trading alpha is established. The next candidate is unselected; issue #96 requires a fresh distinct hypothesis and immediate empirical test.
+
+
+## Latest predictive-mechanism result — 2026-12-11
+
+| Mechanism | Disposition | Evidence |
+|---|---|---|
+| Three-return sign-pattern entropy → five-session forward RV | INCONCLUSIVE (forecast only) | OOS QLIKE 1.577784 vs baseline 1.583030 (0.331% lower); training entropy coefficient −0.043115 opposed the positive prediction; 95% seven-date block interval for augmented-minus-baseline loss [−0.013227,+0.003675] crosses zero. Independent within-instrument reproduction matched to <2e-13. |
+
+This is not trading alpha. The realized strategy-alpha board remains without validated/promotable trading alpha. The next distinct empirical test is tracked by issue #97.
