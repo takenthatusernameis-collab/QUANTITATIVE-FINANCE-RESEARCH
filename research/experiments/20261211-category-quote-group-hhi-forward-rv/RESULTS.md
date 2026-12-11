@@ -42,6 +42,6 @@ No new MEXC requests, workflow changes/dispatches, future capture, paper/mock tr
 
 ## Reproduction
 
-The archived analysis uses Python with pandas, NumPy and statsmodels and verifies the exact ZIP SHA-256 and ZIP CRC. Two local executions produced byte-identical result JSON (SHA-256 `d20173dea3fcebb9c48cc482c4ec6f0e6af16db36e32e3df490a7ad49854dad5`) and OOS date-series CSV (SHA-256 `bf3df27d4c3c2c01f05c40046a4b0be8223677b5ba0a93e48f39f9f8f82fbaf3`).
+The archived analysis uses Python with pandas, NumPy and statsmodels and verifies the exact ZIP SHA-256 and ZIP CRC. Two local executions of the analysis runner produced byte-identical local output JSON (SHA-256 `d20173dea3fcebb9c48cc482c4ec6f0e6af16db36e32e3df490a7ad49854dad5`) and OOS date-series CSV (SHA-256 `bf3df27d4c3c2c01f05c40046a4b0be8223677b5ba0a93e48f39f9f8f82fbaf3`). The date-series CSV was retained in the execution workspace and its hash recorded, but was not committed as a separate repository file; `results.json` is the committed curated summary.
 
 **No validated/promotable trading alpha is established.**
