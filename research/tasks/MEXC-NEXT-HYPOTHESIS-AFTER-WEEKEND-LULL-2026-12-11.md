@@ -29,3 +29,8 @@ No MEXC/other-venue requests, workflows/dispatches, future capture, schedule/cro
 ## Completion
 
 A reproducible empirical result and honest disposition are mandatory. No task may be completed by literature review, candidate discovery, source checks or documentation alone.
+
+## Additional mandatory reconciliation
+
+Before candidate selection, reconcile the category-count discrepancy in the 2026-12-11 weekend-lull session: README previously reports 776 crypto / 162 equity in the 1,180-record archive, while `research/mexc_data_completion.py::classify_mexc_category` applied to the pinned raw catalogue yields 401 crypto / 552 equity among 1,167 active cross-margin contracts. Identify the actual classifier used by the prior Trend Quality reports, compare exact symbol-level membership, and correct documentation/provenance without silently rewriting historical results. This is a data-lineage task, not permission to change cohort membership after seeing outcomes. Keep the weekend result scoped to the 401-symbol classifier-defined cohort.
+
