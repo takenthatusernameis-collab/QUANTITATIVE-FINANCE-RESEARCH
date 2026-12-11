@@ -1,0 +1,98 @@
+{
+  "experiment_id": "20261211-cross-sectional-correlation-commonality-forward-rv",
+  "claim_class": "forecast_only_not_trading_alpha",
+  "disposition": "TEST_COMPLETED_REJECT",
+  "input": {
+    "run_id": "48133793141",
+    "artifact_id": 16212166674,
+    "sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de"
+  },
+  "catalogue": {
+    "perpetuals": 1180,
+    "eligible_active_cross_margin": 1167,
+    "categories": {"crypto": 776, "equity": 162, "commodity": 22, "fx": 6, "unclassified": 201},
+    "quote_coins": {"USDT": 1095, "USDC": 41, "USD": 10, "USD1": 21},
+    "source_acceptance": "NOT_ESTABLISHED",
+    "historical_universe_acceptance": "NOT_ESTABLISHED"
+  },
+  "coverage": {
+    "eligible_candle_rows": 619271,
+    "eligible_funding_rows": 1808234,
+    "per_symbol_member_hash_and_rowcount_checks": 2334,
+    "quarantined_rows_in_source_archive": 6,
+    "daily_dates_with_at_least_100_active_returns": 1551,
+    "feature_target_rows": 1519,
+    "training_rows": 446,
+    "training_start": "2022-10-07",
+    "training_end": "2023-12-26",
+    "purge": ["2023-12-27", "2023-12-31"],
+    "oos_rows": 1068,
+    "oos_start": "2024-01-01",
+    "oos_end": "2026-12-03",
+    "median_correlation_symbols": 254,
+    "min_correlation_symbols": 101,
+    "max_correlation_symbols": 1104,
+    "median_market_index_symbols": 263,
+    "oos_symbols_with_any_active_return": {
+      "crypto": 776,
+      "equity": 146,
+      "commodity": 22,
+      "fx": 6,
+      "unclassified": 201
+    },
+    "oos_correlation_symbol_observations_by_category": {
+      "crypto": 340346,
+      "commodity": 7313,
+      "equity": 4472,
+      "fx": 3438,
+      "unclassified": 119069
+    },
+    "oos_correlation_symbol_observations_by_quote": {
+      "USDT": 443998,
+      "USDC": 19276,
+      "USD": 7740,
+      "USD1": 3624
+    }
+  },
+  "model": {
+    "feature": "trailing 20-day average off-diagonal pairwise Pearson correlation across all symbols with complete active returns",
+    "target": "sum of squared next-five-session equal-weight MEXC cross-margin perpetual index returns",
+    "baseline": "OLS log target on log market-index RV1, RV7 and RV28",
+    "augmented": "baseline plus training-standardized average pairwise correlation",
+    "training_correlation_coefficient": -0.18447482122700418,
+    "baseline_smearing_factor": 1.7448568070270334,
+    "augmented_smearing_factor": 1.743024113433198
+  },
+  "oos": {
+    "baseline_mean_qlike": 1.1768974970885362,
+    "augmented_mean_qlike": 1.6037021452157967,
+    "augmented_minus_baseline_qlike": 0.4268046481272603,
+    "relative_qlike_worsening_pct": 36.26523543325648,
+    "bootstrap": {
+      "replications": 5000,
+      "block_length_days": 7,
+      "seed": 20261211,
+      "ci95_augmented_minus_baseline": [0.25855726574494503, 0.6443403820868975]
+    }
+  },
+  "independent_reproduction": {
+    "status": "PASS",
+    "method": "statsmodels OLS, independent CSV/gzip parsing and direct pairwise-correlation spot checks",
+    "baseline_qlike": 1.1768974970886645,
+    "augmented_qlike": 1.6037021452159783,
+    "delta": 0.42680464812731406,
+    "ci95": [0.25855726574497107, 0.6443403820869966],
+    "max_feature_spot_check_abs_error": 1.1102230246251565e-16,
+    "per_symbol_member_checks": 2334
+  },
+  "decision_rule": "Reject if augmented-minus-baseline QLIKE interval is wholly positive or training correlation coefficient is negative.",
+  "limitations": [
+    "Current-catalogue survivor cohort; historical listing/delisting completeness is not established.",
+    "MEXC contract catalogue is a single response without documented pagination; independent exhaustiveness is not established.",
+    "Percentage returns across USDT, USDC, USD and USD1 quote denominations were combined without separate numeraire conversion.",
+    "The equal-weight index is descriptive and date-varying, not a tradable portfolio.",
+    "Training design was frozen in-session; result is exploratory, not confirmatory.",
+    "Forecast diagnostics are not trading alpha or causal evidence."
+  ],
+  "no_validated_promotable_trading_alpha_established": true
+}
