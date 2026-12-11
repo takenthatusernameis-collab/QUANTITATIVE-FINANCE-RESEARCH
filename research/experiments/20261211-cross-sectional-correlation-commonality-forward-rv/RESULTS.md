@@ -50,3 +50,7 @@ A separate statsmodels OLS implementation independently re-estimated the trainin
 - The result is a forecast diagnostic, not causal evidence or trading alpha. **No validated/promotable trading alpha is established.**
 
 No new MEXC requests, other-venue data, workflows/dispatches, future capture, schedule/cron or external automation changes, paper/mock trading, live trading, capital deployment, credentials or protected 256-panel index access occurred.
+
+## Literature context
+
+The commonality/correlation mechanism is established in the literature; see Jacquier & Marcus (2001), [Asset Allocation Models and Market Volatility](https://doi.org/10.2469/faj.v57.n2.2430), and [Volatility Forecasting with Machine Learning and Intraday Commonality](https://academic.oup.com/jfec/article/22/2/492/7081291) (Journal of Financial Econometrics, 2024). Capera Romero & Opschoor (2024), [Realized Variances vs. Correlations](https://www.econstor.eu/bitstream/10419/303237/1/1903199492.pdf), also examine the incremental role of realized correlations in multivariate volatility forecasts. This MEXC experiment makes no novelty claim; it tests a new data/cohort/target implementation and rejects the frozen specification.
