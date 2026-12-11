@@ -37,3 +37,8 @@ Do not repeat or cosmetically vary any prior tested mechanism, including momentu
 ## Completion
 
 A reproducible empirical result and honest disposition are mandatory. Candidate discovery, literature review, source checks, code infrastructure or documentation alone do not satisfy the mandatory per-session test. Negative and inconclusive results are valid outcomes. Do not admit a strategy or claim validated alpha without a separate realistic net-of-cost chronological portfolio test.
+
+
+## Completed predecessor reconciliation — 2026-12-11
+
+The category-classifier discrepancy has now been audited on the pinned raw catalogue. See [classifier parity audit](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/blob/main/reports/sessions/2026-12-11/2026-12-11T141000Z_classifier-parity-audit.md). The two functions differ in token vocabulary and precedence; 976/1,167 eligible symbols receive different labels. The weekend-lull 401-symbol result remains scoped to the data-completion classifier. The successor must not repeat this audit unless new classifier code or a new pinned source is introduced; it should use the parity report and freeze one classifier version before any category-dependent outcome analysis.
