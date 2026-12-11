@@ -57,6 +57,7 @@ def main():
     p["date"]=pd.to_datetime(p.time,unit="s",utc=True)
     g=p.groupby("symbol",sort=False)
     p["ret"]=g.close.transform(lambda x:np.log(x).diff())
+    p.loc[g.time.diff().ne(86400),"ret"]=np.nan
     p["r2"]=p.ret.pow(2)
     p["rv1"]=p.r2
     p["rv5"]=g.r2.transform(lambda x:x.rolling(5,min_periods=5).mean())
