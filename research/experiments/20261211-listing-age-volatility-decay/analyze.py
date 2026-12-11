@@ -70,6 +70,8 @@ def run(archive: Path):
     rng = np.random.default_rng(SEED)
     draws = rng.choice(values, size=(BOOTSTRAPS, len(values)), replace=True).mean(axis=1)
     ci = np.quantile(draws, [0.025, 0.975])
+    npos = int((values > 0).sum())
+    sign_p = sum(math.comb(len(values), k) for k in range(npos, len(values)+1)) / (2 ** len(values))
     result = {
       'task_id': 'MEXC-LISTING-AGE-VOL-DECAY-2026-12-11',
       'archive_sha256': digest, 'cohort_count': len(selected), 'event_count': len(rows),
@@ -77,7 +79,8 @@ def run(archive: Path):
       'median_log_variance_ratio': float(np.median(values)),
       'geometric_mean_early_to_late_rv_ratio': float(np.exp(values.mean())),
       'median_early_to_late_rv_ratio': float(np.exp(np.median(values))),
-      'positive_count': int((values > 0).sum()), 'negative_count': int((values < 0).sum()),
+      'positive_count': npos, 'negative_count': int((values < 0).sum()),
+      'one_sided_sign_test_p': float(sign_p),
       'positive_share': float((values > 0).mean()),
       'bootstrap_replicates': BOOTSTRAPS, 'bootstrap_seed': SEED,
       'mean_log_ratio_bootstrap_95pct': [float(ci[0]), float(ci[1])],
