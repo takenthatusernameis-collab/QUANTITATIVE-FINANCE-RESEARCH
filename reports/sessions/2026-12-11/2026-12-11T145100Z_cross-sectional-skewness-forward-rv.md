@@ -20,7 +20,7 @@ An independent standard-library ZIP/gzip/CSV implementation reproduced sample co
 
 Added the frozen exploratory plan, results, primary reproduction runner, independent audit implementation, machine-readable result and audit report. Updated the experiment registry, predictive/alpha leaderboard and README. Prepared a bounded successor task requiring another genuinely distinct empirical test and independent reproduction.
 
-All changes are on the working branch and await PR review/CI. Task #93 should remain open until the PR is merged and postconditions are checked.
+PR #94 was merged to main as `7375db698c729ab906cb7ac8d505036fd126d6a7`. The primary runner's JSON newline was corrected in follow-up commit `fb946d109b59e9d318e7cbf15cc9f57840d6ea27`; the README now links successor issue #95. Issue #93 was closed as completed after verifying the merged files. Issue #95 remains open for the next empirical test.
 
 ## Limits
 
