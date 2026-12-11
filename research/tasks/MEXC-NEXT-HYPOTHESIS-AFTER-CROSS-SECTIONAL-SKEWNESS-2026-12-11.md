@@ -24,3 +24,8 @@ Use only MEXC run 48133793141 / artifact 16212166674 / ZIP SHA-256 `eb205261bbfa
 No new MEXC/other-venue requests, workflows/dispatches, future capture, schedule/cron or external automation changes, paper/mock or live trading, capital deployment, credentials, proxy/VPN/IP rotation or access-control workaround. No strategy-alpha claims without separate realistic chronological net portfolio testing.
 
 **Completion requires an executed test and independent reproduction.** Negative/inconclusive is a valid result; discovery-only work is not completion.
+
+
+## Execution closure — 2026-12-11
+
+This assignment was completed by [the cross-sectional commonality test](../experiments/20261211-cross-sectional-correlation-commonality-forward-rv/RESULTS.md), which was frozen before outcomes, executed on the pinned artifact and independently reproduced. The commonality hypothesis was **TEST_COMPLETED_REJECT**. Issue #95 is closed as completed. The next assignment is [MEXC-NEXT-HYPOTHESIS-AFTER-CROSS-SECTIONAL-COMMONALITY-2026-12-11.md](MEXC-NEXT-HYPOTHESIS-AFTER-CROSS-SECTIONAL-COMMONALITY-2026-12-11.md), tracked in issue #96.
