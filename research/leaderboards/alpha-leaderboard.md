@@ -160,3 +160,21 @@ No realized strategy alpha is added. No validated/promotable trading alpha is es
 | Fresh distinct MEXC mechanism after dispersion rejection | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #103; mandatory test |
 
 Scores are research-priority judgments, not probabilities or alpha estimates.
+
+
+## Funding-response feasibility — 2026-12-12
+
+| Mechanism | Disposition | Evidence |
+|---|---|---|
+| Prior-day signed return → next-24-hour realized funding sum | INFEASIBLE (no training sample) | First date meeting frozen ≥100-signal-ready / ≥80%-coverage rule was 2026-09-07; 92 dates qualified, all after the frozen 2025-12-31 training cutoff. No coefficient or OOS forecast score was computed. |
+
+No realized strategy alpha is added. No validated/promotable trading alpha is established. Source and historical-universe acceptance remain NOT_ESTABLISHED.
+
+## Next-hypothesis priority after funding-response infeasibility
+
+| Candidate | Plausibility | Distinctness | Point-in-time fields | Breadth | OOS feasibility | Economic materiality | Total / 12 | Status |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Prior-day return → next-24-hour realized funding response | 2 | 2 | 2 | 2 | 0 | 1 | **9** | Infeasible: zero training dates under frozen funding coverage rule |
+| Fresh distinct MEXC mechanism after funding-response infeasibility | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #104; mandatory test |
+
+Scores are research-priority judgments, not probabilities or alpha estimates.
