@@ -34,15 +34,15 @@ def main():
   xo=np.array([[1,np.log(r[1]+eps),np.log(r[2]+eps)] for r in te]);xao=np.array([[1,np.log(r[1]+eps),np.log(r[2]+eps),r[3],r[4]] for r in te]);yy=np.array([r[5] for r in te]);pb=np.maximum(np.exp(np.clip(xo@cb,-50,20))*sb,eps);pa=np.maximum(np.exp(np.clip(xao@ca,-50,20))*sa,eps)
   for r,b0,a0 in zip(te,np.log(pb)+yy/pb,np.log(pa)+yy/pa):rows.append((r[0],b0,a0))
   co.append(ca[3:5])
- dates=sorted(set(r[0] for r in rows));diff=[]
+ dates=sorted(set(r[0] for r in rows));diff=[];base_daily=[];aug_daily=[]
  for d in dates:
-  q=[r for r in rows if r[0]==d];diff.append(np.mean([x[2] for x in q])-np.mean([x[1] for x in q]))
+  q=[r for r in rows if r[0]==d];base_daily.append(np.mean([x[1] for x in q]));aug_daily.append(np.mean([x[2] for x in q]));diff.append(aug_daily[-1]-base_daily[-1])
  diff=np.array(diff);rng=np.random.default_rng(20261212);boot=[];n=len(diff)
  for _ in range(5000):
   ix=[]
   while len(ix)<n:
    st=int(rng.integers(n));ix.extend((st+np.arange(7))%n)
   boot.append(diff[np.asarray(ix[:n])].mean())
- out={'eligible':len(elig),'model_ready_symbols':len(co),'oos_rows':len(rows),'oos_dates':len(dates),'delta':float(diff.mean()),'ci95':np.quantile(boot,[.025,.975]).tolist(),'median_negative_coef':float(np.median([x[0] for x in co])),'median_positive_coef':float(np.median([x[1] for x in co]))}
+ out={'eligible':len(elig),'model_ready_symbols':len(co),'oos_rows':len(rows),'oos_dates':len(dates),'baseline_qlike':float(np.mean(base_daily)),'augmented_qlike':float(np.mean(aug_daily)),'delta':float(diff.mean()),'ci95':np.quantile(boot,[.025,.975]).tolist(),'median_negative_coef':float(np.median([x[0] for x in co])),'median_positive_coef':float(np.median([x[1] for x in co]))}
  open(a.out,'w').write(json.dumps(out,indent=2,sort_keys=True)+'\n');print(json.dumps(out,indent=2,sort_keys=True))
 if __name__=='__main__':main()
