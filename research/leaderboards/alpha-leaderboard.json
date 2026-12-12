@@ -1,7 +1,35 @@
 {
-  "date": "2026-12-11",
+  "date": "2026-12-12",
   "strategy_alpha_status": "NO_VALIDATED_OR_PROMOTABLE_TRADING_ALPHA_ESTABLISHED",
   "next_hypothesis_priority": [
+    {
+      "candidate": "Fresh distinct MEXC hypothesis after funding-response infeasibility",
+      "scores": {
+        "economic_mechanism_plausibility": null,
+        "distinct_from_frozen_tests": null,
+        "point_in_time_fields": null,
+        "all_category_breadth": null,
+        "chronological_oos_feasibility": null,
+        "economic_materiality": null
+      },
+      "total": null,
+      "status": "NEXT_SESSION_DISCOVERY_REQUIRED",
+      "decisive_uncertainty": "Issue #104 requires at most three candidate screens, a feasible pre-outcome freeze, immediate empirical testing and independent reproduction."
+    },
+    {
+      "candidate": "Prior-day signed return -> next-24-hour realized funding response",
+      "scores": {
+        "economic_mechanism_plausibility": 2,
+        "distinct_from_frozen_tests": 2,
+        "point_in_time_fields": 2,
+        "all_category_breadth": 2,
+        "chronological_oos_feasibility": 0,
+        "economic_materiality": 1
+      },
+      "total": 9,
+      "status": "INFEASIBLE_NO_TRAINING_SAMPLE",
+      "decisive_uncertainty": "Frozen date-coverage rule first passed 2026-09-07; zero qualifying training dates existed before 2025-12-31. No outcomes were modelled."
+    },
     {
       "candidate": "Own-contract daily tail-event incidence -> five-session forward RV",
       "scores": {
