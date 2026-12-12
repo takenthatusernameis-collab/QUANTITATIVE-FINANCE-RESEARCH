@@ -73,3 +73,18 @@ Use the same chronological split as the existing HAR-RV multi-horizon experiment
 ## Boundaries
 
 Offline analysis of this exact retained MEXC archive only. No new MEXC or other-venue requests, workflows, dispatches, captures, future data, funding predictors, paper/mock/live trading, capital deployment, credentials, proxy/VPN/IP rotation, schedules or external automation changes. No change to the separately scheduled wake-up automation. No strategy-alpha claim is permitted from this forecast test.
+
+
+## Pre-evaluation implementation lock — 2026-12-12
+
+Before fitting either model or calculating any OOS forecast loss, the following implementation details are fixed:
+
+- The source readiness recount applies the definitions above without changing any threshold, date, minimum sample rule or membership predicate. It confirms 149 model-eligible symbols (123 crypto, 25 unclassified, 1 commodity) and 159,132 OOS rows. The training-row estimate in the original pre-outcome paragraph is corrected from 85,970 to **85,870** after a full per-symbol replay; the original estimate was 100 too high. This is a count correction only, not a change to the frozen model or eligible cohort.
+- Rolling 75th-percentile interpolation is linear (the standard pandas/NumPy linear quantile definition).
+- Positive RV inputs and the forward target are floored at 1e-14 solely before taking logarithms. This is the same numerical floor used in the existing HAR-RV diagnostic; it does not change timestamps, sample eligibility, or the feature definitions.
+- OLS is solved by numpy.linalg.lstsq(..., rcond=None). Rank and singular values are recorded per model; rank-deficient symbols are retained with the standard minimum-norm least-squares solution and explicitly reported, rather than silently removed.
+- Forecast log-linear predictors are clipped to [-30, 10] before exponentiation, matching the existing HAR-RV implementation. The training-residual smearing factor is the training-sample mean of exp(residual); non-finite or non-positive smearing/forecasts are explicit errors, not silent row drops.
+- Both models use exactly the same common training/OOS rows, including only rows with a finite predeclared spell age. Category labels reuse the existing HAR-RV classifier for descriptive coverage only and never affect membership or model eligibility.
+- The bootstrap uses NumPy's default PCG64 generator via default_rng(20261212), samples circular seven-date blocks in chronological OOS-date order until each replication contains the original number of dates, truncates to that length, and takes the linear 2.5th/97.5th percentiles.
+
+The exact archive SHA, ZIP CRC, run ID, source manifest, catalogue and coverage hashes, per-symbol candle hashes, and row-count reconciliation must pass before the primary fit. This implementation lock is committed before the OOS outputs are calculated.
