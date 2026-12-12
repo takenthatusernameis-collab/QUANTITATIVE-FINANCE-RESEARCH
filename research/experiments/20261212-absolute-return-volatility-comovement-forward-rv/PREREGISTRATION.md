@@ -12,7 +12,7 @@ The screen excludes already-tested or infeasible mechanisms and cosmetic variati
 
 | Candidate | Plausibility | Distinctness | Point-in-time fields | Breadth/readiness | Chronological OOS | Materiality | Total / 12 | Decision |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| Rolling 60-session mean pairwise correlation of absolute daily returns → per-contract five-session forward RV, added to own HAR-RV | 2 | 2 | 2 | 1 | 2 | 1 | **10** | **Selected** |
+| Rolling 60-session leave-one-out mean pairwise correlation of peers' absolute daily returns → per-contract five-session forward RV, added to own HAR-RV | 2 | 2 | 2 | 1 | 2 | 1 | **10** | **Selected** |
 | Cross-sectional dispersion of trailing per-contract RV20 levels → future aggregate risk | 2 | 1 | 2 | 1 | 2 | 1 | 9 | Not selected: closer to prior cross-sectional dispersion / activity-HHI family; weaker incremental distinction |
 | Post-listing early-return drift → subsequent return | 2 | 1 | 2 | 1 | 2 | 1 | 9 | Not selected: adjacent to completed listing-age event study and rejected momentum/reversal family; opening-time coverage is incomplete |
 
@@ -20,7 +20,7 @@ Scores are transparent research-priority judgments, not probabilities or alpha e
 
 ## 2. Mechanism and directional hypothesis
 
-**Mechanism:** contracts can experience synchronized changes in the magnitude of returns even when their return signs differ. Rising cross-contract co-movement in absolute returns may indicate common volatility shocks or volatility connectedness not captured by an individual contract's own recent variance history.
+**Mechanism:** contracts can experience synchronized changes in the magnitude of returns even when their return signs differ. Rising cross-contract co-movement in absolute returns may indicate common volatility shocks or volatility connectedness not captured by an individual contract's own recent variance history. For each target contract, the peer feature excludes that contract from every correlation pair, avoiding mechanical self-inclusion.
 
 **Hypothesis:** a higher rolling cross-sectional mean pairwise correlation of absolute daily returns contains positive incremental information about the next five completed daily sessions' realized variance of an individual MEXC perpetual, beyond that contract's own HAR-RV history.
 
@@ -95,3 +95,10 @@ A separate implementation must independently rebuild the complete eligible panel
 No new market-data requests, workflows/dispatches/edits, future capture, paper/mock/live trading, capital deployment, credentials, proxy/VPN/IP rotation, schedules/cron or external automation changes. Do not modify the scheduled wake-up automation. Do not access protected separate 256-panel indices 584–730.
 
 This is a forecast diagnostic only. **No validated/promotable trading alpha is established.** Source and historical-universe acceptance remain **NOT_ESTABLISHED**.
+
+
+## Pre-outcome clarification — leave-one-out peer feature
+
+**Clarified at:** `2026-12-12T09:44:00Z`, before any model coefficients, forecast values, or OOS losses were calculated.
+
+To prevent a target contract's own absolute-return history from entering its peer signal, the feature is **leave-one-out for each target symbol**: calculate the mean pairwise absolute-return correlation among all other signal-ready symbols, excluding every pair that contains the target. The minimum `|S_t| >= 100` threshold is unchanged; every target therefore has at least 99 peers. This is an implementation-precision improvement to the feature interpretation, not a change to the selected mechanism, 60-session lookback, data, date coverage rules, target, HAR baseline, sample chronology, or decision criteria. The initial committed preregistration remains visible in Git history; no outcome or feature-value review preceded this clarification.
