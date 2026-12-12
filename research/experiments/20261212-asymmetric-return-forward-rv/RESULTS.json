@@ -1,0 +1,55 @@
+{
+  "experiment_id": "20261212-asymmetric-return-forward-rv",
+  "disposition": "TEST_COMPLETED_ADVANCE",
+  "claim_class": "FORECAST_ONLY_NOT_TRADING_ALPHA",
+  "source": {
+    "venue": "MEXC",
+    "run_id": "48133793141",
+    "artifact_id": 16212166674,
+    "archive_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+    "catalogue_records": 1180,
+    "eligible_cross_margin_perpetuals": 1167,
+    "category_counts": {"crypto": 776, "equity": 162, "commodity": 22, "fx": 6, "unclassified": 201},
+    "quote_counts": {"USDT": 1095, "USDC": 41, "USD1": 21, "USD": 10},
+    "source_acceptance": "NOT_ESTABLISHED",
+    "historical_universe_acceptance": "NOT_ESTABLISHED"
+  },
+  "sample": {
+    "model_ready_symbols": 160,
+    "model_ready_category_counts": {"crypto": 131, "unclassified": 28, "commodity": 1},
+    "training_start": "2021-01-21",
+    "training_end": "2023-12-26",
+    "oos_start": "2024-01-01",
+    "oos_end": "2026-12-03",
+    "training_observations": 105491,
+    "oos_observations": 170196,
+    "oos_dates": 1068,
+    "minimum_training_rows_per_symbol": 100,
+    "minimum_oos_rows_per_symbol": 20
+  },
+  "metrics": {
+    "baseline_date_first_qlike": 0.7286533082150248,
+    "augmented_date_first_qlike": 0.7264693158669214,
+    "augmented_minus_baseline_qlike": -0.0021839923481034224,
+    "relative_change_pct": -0.29972997082158703,
+    "bootstrap": {
+      "method": "circular seven-date moving-block percentile bootstrap",
+      "replications": 5000,
+      "block_length_dates": 7,
+      "seed": 20261212,
+      "ci95": [-0.0039349379042512705, -0.00047763994786897745]
+    },
+    "signed_return_coefficient": {
+      "median": 0.38190235643882636,
+      "positive_share": 0.65,
+      "negative_share": 0.35,
+      "quantiles_10_25_50_75_90": [-0.6766782923718289, -0.27088910279562706, 0.38190235643882636, 1.3904135003920497, 2.5033339106368735]
+    }
+  },
+  "independent_reproduction": "PASS",
+  "limitations": [
+    "current-catalogue survivor cohort; historical listing/delisting completeness NOT_ESTABLISHED",
+    "daily close-to-close squared-return proxy, not intraday realized variance",
+    "forecast diagnostic only; not trading alpha or causal evidence"
+  ]
+}
