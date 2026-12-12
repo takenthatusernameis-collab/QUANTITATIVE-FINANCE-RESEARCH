@@ -528,7 +528,7 @@ The frozen [daily close-location × relative-volume pressure test](research/expe
 
 The [cross-sectional return-dispersion → five-session aggregate cohort-return test](research/experiments/20261212-cross-sectional-return-dispersion-forward-market-return/RESULTS.md) is **TEST_COMPLETED_REJECT**. Training dispersion coefficient +2.53380467 opposed the frozen negative prediction; exploratory OOS date-first MSE worsened 1.1792%; the 95% seven-date block interval for baseline-minus-augmented improvement was [-0.00016023,-0.00001102]. An independent vectorized reconstruction matched the primary calculation. The preceding dispersion→market-RV design was infeasible under its frozen >=500-member training-coverage requirement and was not weakened. No validated/promotable trading alpha is established; source and historical-universe acceptance remain NOT_ESTABLISHED.
 
-The next fresh mandatory candidate discovery and empirical test is tracked by [issue #103](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/103), with its bounded specification at [MEXC-NEXT-HYPOTHESIS-AFTER-DISPERSION-REJECTION-2026-12-12.md](research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-DISPERSION-REJECTION-2026-12-12.md). The original README filename, URL and first-line operating instruction are unchanged.
+That issue #103 assignment has been executed and closed; its successor and current mandatory assignment are recorded in the latest funding-response feasibility section below. The original README filename, URL and first-line operating instruction are unchanged.
 
 
 ## Mandatory hypothesis feasibility result — 2026-12-12: funding response
