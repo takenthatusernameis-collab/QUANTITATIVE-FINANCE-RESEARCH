@@ -1,0 +1,61 @@
+{
+  "source_zip_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+  "catalogue_records": 1180,
+  "eligible_contracts": 1167,
+  "valid_feature_target_rows": 577319,
+  "training_rows": 104881,
+  "training_symbols_eligible": 160,
+  "oos_rows_scored": 170196,
+  "oos_symbols": 160,
+  "oos_dates": 1068,
+  "train_dates": [
+    "2021-01-29",
+    "2023-12-26"
+  ],
+  "oos_dates_range": [
+    "2024-01-01",
+    "2026-12-03"
+  ],
+  "baseline_date_first_qlike": 0.6707189020417051,
+  "augmented_date_first_qlike": 0.6945483476119889,
+  "delta_aug_minus_base": 0.02382944557028367,
+  "relative_loss_change_pct": 3.552821531903394,
+  "bootstrap_ci_95": [
+    0.012550751263299645,
+    0.036632383772680244
+  ],
+  "bootstrap_draws": 5000,
+  "block_length_dates": 7,
+  "bootstrap_seed": 20261212,
+  "training_drawdown_coefficient_median": 0.43086322499869595,
+  "training_drawdown_coefficient_positive_share": 0.7875,
+  "oos_drawdown20_median": -0.13577264881066836,
+  "oos_by_category": {
+    "commodity": {
+      "symbols": 1,
+      "rows": 1052
+    },
+    "crypto": {
+      "symbols": 131,
+      "rows": 139375
+    },
+    "unclassified": {
+      "symbols": 28,
+      "rows": 29769
+    }
+  },
+  "oos_by_quote": {
+    "USD": {
+      "symbols": 2,
+      "rows": 2135
+    },
+    "USDT": {
+      "symbols": 158,
+      "rows": 168061
+    }
+  },
+  "decision": "TEST_COMPLETED_REJECT",
+  "claim_class": "forecast only",
+  "source_acceptance": "NOT_ESTABLISHED",
+  "historical_universe_acceptance": "NOT_ESTABLISHED"
+}
