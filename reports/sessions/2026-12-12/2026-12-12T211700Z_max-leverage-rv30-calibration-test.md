@@ -21,3 +21,6 @@ A separate pandas/statsmodels implementation rebuilt the sample from the origina
 The result, audit, machine-readable summary and two runners are committed. The human and machine leaderboard entries distinguish this descriptive cross-sectional association from predictive mechanisms and strategy alpha. Issue #111 is closed completed; issue #112 is the next bounded assignment. Source and historical-universe acceptance remain NOT_ESTABLISHED. No validated/promotable trading alpha is established.
 
 No market-data requests, workflows/dispatches, future capture, trading, credentials, schedule/cron or external automation changes occurred. The separate scheduled wake-up automation was not modified.
+
+
+**Inference caveat:** HC3 handles heteroskedasticity but not cross-sectional dependence among contracts exposed to common market shocks; the nominal p-value may overstate precision. The unadjusted Spearman result is not significant. Treat the finding as an exploratory conditional association only.
