@@ -17,8 +17,8 @@ A materially separate implementation used standard-library ZIP/gzip/CSV parsing 
 
 The only differences are floating-point rounding. The archive SHA-256 and ZIP CRC passed. Every candle and funding gzip member matched its coverage-file SHA-256 and row count (2,360/2,360). The independent implementation did not use the primary output file.
 
-The primary and independent source scripts were created before their respective execution. Their local SHA-256 values were:
+The primary and independent source scripts were created before their respective execution and subsequently committed for reuse. Their local SHA-256 values were:
 - Primary: `04586dd50d05623e455aa76273d833e7109145fc63e7851ac17b4ce867c2430a`.
 - Independent: `df5eb0e6d9aec11013597fd4a7b9280c915aef5d0b7792ffe61fc1f1a5476615`.
 
-The analysis scripts were executed from the local verified archive. The repository records the method and numerical reproduction; the local scripts were not copied into the repository during this commit.
+The analysis scripts were executed from the local verified archive; the committed runners are the reproducible source copies.
