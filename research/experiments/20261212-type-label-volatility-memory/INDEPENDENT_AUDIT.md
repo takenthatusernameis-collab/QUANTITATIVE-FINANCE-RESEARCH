@@ -22,6 +22,7 @@ The 95% HC3 interval also matches to floating-point precision. The primary runne
 
 - Original archive SHA-256 matched the frozen value.
 - ZIP CRC test passed.
+- All 1,180 candle gzip-member SHA-256 values matched their exact `coverage.csv` entries (0 mismatches). Both committed runners now enforce this check before analysis.
 - Raw catalogue contained 1,180 unique perpetual records.
 - Exact active cross-margin predicate reconstructed 1,167 unique symbols.
 - 1,100 had the exact 31 closes needed for 30 consecutive returns through 2026-12-07.
