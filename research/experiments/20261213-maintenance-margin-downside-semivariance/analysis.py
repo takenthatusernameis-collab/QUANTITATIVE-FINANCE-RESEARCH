@@ -40,5 +40,17 @@ def main():
     X0=sm.add_constant(pd.concat([fe,d[["log_ml"]]],axis=1))
     X1=X0.copy(); X1["log_mm"]=d.log_mm
     a=sm.OLS(d.y,X0).fit(cov_type="HC3"); b=sm.OLS(d.y,X1).fit(cov_type="HC3")
-    print(json.dumps({"n":len(d),"baseline_adj_r2":a.rsquared_adj,"augmented_adj_r2":b.rsquared_adj,"coef":b.params.log_mm,"hc3_se":b.bse.log_mm,"p":b.pvalues.log_mm,"ci":b.conf_int().loc["log_mm"].tolist(),"spearman":spearmanr(np.exp(d.log_mm),np.exp(d.y)).statistic},indent=2))
+    x=d.log_mm.to_numpy(); y=d.y.to_numpy(); X=X0.to_numpy()
+    fitx=X@np.linalg.lstsq(X,x,rcond=None)[0]; rx=x-fitx
+    ry=y-X@np.linalg.lstsq(X,y,rcond=None)[0]
+    observed=abs(np.corrcoef(ry,rx)[0,1])
+    groups=[np.array(ix,dtype=int) for _,ix in d.groupby(["typeLabel","quoteCoin"],sort=True).indices.items() if len(ix)>1]
+    rng=np.random.default_rng(20261213); exceed=0
+    for _ in range(5000):
+        rp=rx.copy()
+        for ix in groups: rp[ix]=rng.permutation(rp[ix])
+        xp=fitx+rp
+        rpx=xp-X@np.linalg.lstsq(X,xp,rcond=None)[0]
+        exceed += abs(np.corrcoef(ry,rpx)[0,1]) >= observed
+    print(json.dumps({"n":len(d),"baseline_adj_r2":a.rsquared_adj,"augmented_adj_r2":b.rsquared_adj,"coef":b.params.log_mm,"hc3_se":b.bse.log_mm,"p":b.pvalues.log_mm,"ci":b.conf_int().loc["log_mm"].tolist(),"partial_correlation":observed,"freedman_lane_permutation_p":(exceed+1)/5001,"spearman":spearmanr(np.exp(d.log_mm),np.exp(d.y)).statistic},indent=2))
 if __name__=="__main__": main()
