@@ -75,3 +75,12 @@ No validated/promotable trading alpha is established. This event-study result is
 | Fresh distinct MEXC candidate after listing-age event study | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #98; mandatory test |
 
 Scores are research-priority judgements, not probabilities or alpha estimates. Event-study advancement does not establish tradable returns.
+
+
+## Latest predictive-mechanism result — 2026-12-12
+
+| Mechanism | Disposition | Evidence |
+|---|---|---|
+| UTC daily open/previous-close discontinuity → next-day squared close-to-close return | REJECT (forecast only) | OOS date-first QLIKE worsened by +0.0001902842; 95% seven-date block interval for augmented-minus-baseline loss [+0.0000737866,+0.0003350636]. Predictor nonzero in only 14/209,462 development rows versus 1,037/392,408 OOS rows, indicating a severe prevalence shift. |
+
+This forecast diagnostic is not trading alpha. The realized strategy-alpha board remains without validated/promotable trading alpha. Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED.
