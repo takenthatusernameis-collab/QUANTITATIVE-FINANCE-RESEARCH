@@ -35,3 +35,10 @@ A materially separate standard-library CSV/gzip implementation with NumPy least 
 The path-choppiness feature did not improve the HAR-RV forecast in point estimate; uncertainty does not establish a reliable deterioration or improvement. The negative median coefficient is opposite the frozen directional hypothesis and is descriptive only. This daily close-to-close path proxy does not observe intraday order flow, quote depth, trader disagreement or the actual within-day path. The target is a daily squared-return proxy, not intraday realized variance.
 
 No strategy, portfolio, turnover, funding, fees, slippage, capacity or net return was tested. This is neither causal evidence nor trading alpha. Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED. **No validated/promotable trading alpha is established.**
+
+
+## Reproduction code
+
+- [Primary pandas runner](analyze.py)
+- [Independent standard-library/NumPy runner](independent_reproduce.py)
+- [Independent audit notes](INDEPENDENT_REPRODUCTION.md)
