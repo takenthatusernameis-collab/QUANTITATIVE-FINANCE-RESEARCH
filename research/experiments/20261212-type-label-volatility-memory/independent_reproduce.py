@@ -11,6 +11,14 @@ def run(path):
  rows=[]
  with zipfile.ZipFile(path) as z:
   assert z.testzip() is None
+  coverage=list(csv.DictReader(z.read("coverage.csv").decode().splitlines()))
+  verified=0
+  for row in coverage:
+   name=row.get("candle_file"); expected=row.get("candle_file_sha256")
+   if name and expected:
+    if hashlib.sha256(z.read(name)).hexdigest()!=expected: raise ValueError("candle member hash mismatch: "+name)
+    verified+=1
+  assert len(coverage)==1180 and verified==1180
   with gzip.GzipFile(fileobj=z.open("catalogue_snapshot.jsonl.gz")) as f:
    cat=[json.loads(line) for line in f]
   cat=[x for x in cat if x.get("record_type")=="instrument" and x["raw_fields"].get("futureType")==1 and x["raw_fields"].get("positionOpenType") in (2,3) and x["raw_fields"].get("state")==0 and x["raw_fields"].get("apiAllowed") is not False]
