@@ -24,3 +24,5 @@ No validated/promotable trading alpha is established. Source acceptance and hist
 | 2026-12-11 | Three-return sign-pattern entropy → five-session forward RV | TEST_COMPLETED_INCONCLUSIVE | Forecast only | [Results](20261211-sign-pattern-entropy-forward-rv/RESULTS.md) · [Independent audit](20261211-sign-pattern-entropy-forward-rv/INDEPENDENT_AUDIT.md) |
 
 | 2026-12-11 | MEXC contract-age volatility decay (first 7 vs next 7 complete post-opening daily returns) | TEST_COMPLETED_ADVANCE | Exploratory survivor-conditioned event study; not alpha | [Results](20261211-listing-age-volatility-decay/RESULTS.md) · [Independent audit](20261211-listing-age-volatility-decay/INDEPENDENT_AUDIT.md) |
+
+| 2026-12-12 | UTC daily open-gap shock → next-day squared close-to-close return | TEST_COMPLETED_REJECT | Forecast only | [Results](20261212-open-gap-next-day-rv/RESULTS.md) · [Independent audit](20261212-open-gap-next-day-rv/INDEPENDENT_AUDIT.md) |
