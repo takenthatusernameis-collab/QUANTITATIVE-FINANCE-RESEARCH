@@ -142,3 +142,21 @@ Scores are research-priority judgments, not probabilities or alpha estimates.
 No realized strategy alpha is added. No validated/promotable trading alpha is established.
 
 | Fresh distinct MEXC candidate after close-location pressure rejection | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #102; mandatory test |
+
+
+## Latest predictive-mechanism result — 2026-12-12
+
+| Mechanism | Disposition | Evidence |
+|---|---|---|
+| Cross-sectional return variance → five-session equal-weighted cohort return | REJECT (forecast only) | Training dispersion coefficient +2.53380467 opposed the preregistered negative prediction; OOS MSE worsened 1.1792%; baseline-minus-augmented improvement -0.0000847743; 95% seven-date block interval [-0.00016023,-0.00001102]. Independent vectorized reconstruction matched. |
+
+No realized strategy alpha is added. No validated/promotable trading alpha is established. Source and historical-universe acceptance remain NOT_ESTABLISHED.
+
+## Next-hypothesis priority update — 2026-12-12
+
+| Candidate | Plausibility | Distinctness | Point-in-time fields | Breadth | OOS feasibility | Economic materiality | Total / 12 | Status |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Cross-sectional return dispersion → five-session aggregate return | 2 | 2 | 2 | 2 | 2 | 1 | **11** | Tested; rejected: coefficient sign opposed and OOS MSE worsened |
+| Fresh distinct MEXC mechanism after dispersion rejection | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #103; mandatory test |
+
+Scores are research-priority judgments, not probabilities or alpha estimates.
