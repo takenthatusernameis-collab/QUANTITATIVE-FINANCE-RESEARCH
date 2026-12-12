@@ -3,6 +3,34 @@
   "strategy_alpha_status": "NO_VALIDATED_OR_PROMOTABLE_TRADING_ALPHA_ESTABLISHED",
   "next_hypothesis_priority": [
     {
+      "candidate": "Fresh distinct MEXC mechanism after volume-conditioned downside-pressure inconclusive result",
+      "scores": {
+        "economic_mechanism_plausibility": null,
+        "distinct_from_frozen_tests": null,
+        "point_in_time_fields": null,
+        "all_category_breadth": null,
+        "chronological_oos_feasibility": null,
+        "economic_materiality": null
+      },
+      "total": null,
+      "status": "NEXT_SESSION_DISCOVERY_REQUIRED",
+      "decisive_uncertainty": "Issue #111 requires a fresh shortlist and at least one independently reproduced empirical test."
+    },
+    {
+      "candidate": "Negative return × positive own-contract notional surprise → next-observed-session standardized return",
+      "scores": {
+        "economic_mechanism_plausibility": 2,
+        "distinct_from_frozen_tests": 2,
+        "point_in_time_fields": 2,
+        "all_category_breadth": 1,
+        "chronological_oos_feasibility": 2,
+        "economic_materiality": 1
+      },
+      "total": 10,
+      "status": "TESTED_INCONCLUSIVE_FORECAST_ONLY",
+      "decisive_uncertainty": "OOS MSE worsened 0.07699%; interaction coefficient −0.04126 opposed the positive prediction; 95% seven-date block interval crosses zero. Model-ready coverage was 241/1,167 and excluded no catalogue members."
+    },
+    {
       "candidate": "Fresh distinct MEXC hypothesis after asymmetric return → forward total RV advance",
       "scores": {
         "economic_mechanism_plausibility": null,
@@ -262,6 +290,12 @@
       "status": "TEST_COMPLETED_REJECT",
       "classification": "FORECAST_NOT_TRADING_ALPHA",
       "note": "Baseline MSE 0.42794303; augmented 0.42877984 (+0.19554%); 95% seven-date block interval for augmented-minus-baseline [+0.00061698,+0.00106539]; independent stdlib/NumPy reproduction PASS. Exploratory in-session freeze."
+    },
+    {
+      "name": "Negative return × positive own-contract notional surprise → next-observed-session standardized return",
+      "status": "TEST_COMPLETED_INCONCLUSIVE",
+      "classification": "FORECAST_NOT_TRADING_ALPHA",
+      "note": "Baseline date-first MSE 1.62086404; augmented 1.62211198 (+0.07699%); interaction coefficient −0.04125697; 95% seven-date interval [−0.00187278,+0.00485666] crosses zero. Independent reproduction PASS."
     }
   ]
 }
