@@ -1,0 +1,59 @@
+{
+  "claim_class": "forecast_only_not_trading_alpha",
+  "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+  "experiment_id": "20261212-volume-conditioned-downside-pressure-next-return",
+  "model": {
+    "augmented_coefficients": [0.007825789210863727, 0.01885523024292276, -0.04125696828510129],
+    "augmented_date_first_mse": 1.6221119842193272,
+    "augmented_features": ["r_scaled", "turnover_surprise", "pressure"],
+    "augmented_minus_baseline_mse": 0.001247940196878911,
+    "baseline_coefficients": [0.018998848347328567, 0.005209642131474826],
+    "baseline_date_first_mse": 1.6208640440224482,
+    "baseline_features": ["r_scaled", "turnover_surprise"],
+    "block_bootstrap_95_ci": [-0.0018727777674905541, 0.0048566587887757745],
+    "block_length_dates": 7,
+    "bootstrap_reps": 5000,
+    "interaction_coefficient": -0.04125696828510129,
+    "relative_change_pct": 0.07699228084436793,
+    "seed": 20261212
+  },
+  "notes": [
+    "Next observed daily candle is not guaranteed to be exactly 24 hours later; elapsed-time distribution is reported.",
+    "No cross-symbol or cross-quote amount comparison is used.",
+    "No missing observations are filled or interpolated.",
+    "Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED.",
+    "Forecast diagnostic only; no trading alpha or causal claim."
+  ],
+  "readiness_reason_counts": {"nonpositive_scale": 131, "under_22_bars": 46},
+  "sample": {
+    "elapsed_days_median": 1.0,
+    "elapsed_days_p95": 1.0,
+    "feature_target_rows": 593961,
+    "oos_dates": 707,
+    "oos_end": "2026-12-08",
+    "oos_rows": 170387,
+    "oos_start": "2025-01-01",
+    "oos_symbols": 241,
+    "purged_2024_12_31_rows": 278,
+    "training_rows": 187436,
+    "training_symbols": 241,
+    "training_symbols_by_category": {"commodity": 2, "crypto": 190, "unclassified": 49}
+  },
+  "source": {
+    "archive_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+    "artifact_id": 16212166674,
+    "catalogue_records": 1180,
+    "eligible_symbols": 1167,
+    "malformed_rows_in_validated_csvs": 0,
+    "run_id": 48133793141,
+    "validated_candle_rows": 619271,
+    "zip_crc": "PASS",
+    "zip_members": 2372
+  },
+  "universe": {
+    "category_membership": {"commodity": 22, "crypto": 776, "equity": 162, "fx": 6, "unclassified": 201},
+    "model_ready_symbols_by_category": {"commodity": 2, "crypto": 190, "unclassified": 49},
+    "model_ready_symbols_by_quote": {"USD": 2, "USDT": 239},
+    "quote_membership": {"USD": 10, "USD1": 21, "USDC": 41, "USDT": 1095}
+  }
+}
