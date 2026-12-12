@@ -31,4 +31,4 @@ The 95% HC3 interval also matches to floating-point precision. The primary runne
 
 ## Audit conclusion
 
-The primary numerical result is independently reproduced. The inferential finding is conditional on raw typeLabel and quote fixed effects. The unadjusted Spearman correlation is not significant. The study remains exploratory and contemporaneous; the current snapshot does not establish historical maxLeverage values. No causal, predictive or trading-alpha claim is supported.
+The primary numerical result is independently reproduced. The inferential finding is conditional on raw typeLabel and quote fixed effects. The unadjusted Spearman correlation is not significant. The study remains exploratory and contemporaneous; the current snapshot does not establish historical maxLeverage values. HC3 handles heteroskedasticity but not cross-sectional dependence across contracts, so the nominal p-value may overstate precision. No causal, predictive or trading-alpha claim is supported.
