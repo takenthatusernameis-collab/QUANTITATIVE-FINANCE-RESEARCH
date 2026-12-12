@@ -1,0 +1,83 @@
+{
+  "task": "MEXC cross-sectional return dispersion to five-session aggregate cohort return",
+  "disposition": "TEST_COMPLETED_REJECT",
+  "claim_class": "forecast_only_not_trading_alpha",
+  "source": {
+    "run_id": "48133793141",
+    "artifact_id": 16212166674,
+    "sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de"
+  },
+  "universe": {
+    "catalogue_perpetuals": 1180,
+    "eligible_active_cross_margin": 1167,
+    "category_counts": {
+      "crypto": 776,
+      "equity": 162,
+      "commodity": 22,
+      "fx": 6,
+      "unclassified": 201
+    },
+    "quote_counts": {
+      "USDT": 1095,
+      "USDC": 41,
+      "USD1": 21,
+      "USD": 10
+    },
+    "source_acceptance": "NOT_ESTABLISHED",
+    "historical_universe_acceptance": "NOT_ESTABLISHED"
+  },
+  "sample": {
+    "training": {
+      "n": 434,
+      "start": "2022-10-19",
+      "end": "2023-12-26"
+    },
+    "purge": {
+      "start": "2023-12-27",
+      "end": "2023-12-31"
+    },
+    "oos": {
+      "n": 1068,
+      "start": "2024-01-01",
+      "end": "2026-12-03"
+    },
+    "signal_ready_min": 101,
+    "signal_ready_max": 1115,
+    "target_coverage_min": 0.9984662576687117
+  },
+  "coefficients": {
+    "intercept": -0.00030216382472218463,
+    "baseline_predictor": -0.034258078296273364,
+    "dispersion": 2.5338046724714656
+  },
+  "baseline_model_coefficients": {
+    "intercept": 0.00316451,
+    "baseline_predictor": 0.11380647
+  },
+  "metrics": {
+    "baseline_oos_mse": 0.007188999592964532,
+    "augmented_oos_mse": 0.007273773850123786,
+    "baseline_minus_augmented_improvement": -0.0000847742571592538,
+    "augmented_mse_relative_worsening_pct": 1.1792218939922883,
+    "bootstrap_95_ci": [
+      -0.000160226852,
+      -0.0000110242659
+    ],
+    "bootstrap_reps": 5000,
+    "block_length_dates": 7,
+    "seed": 20261212
+  },
+  "independent_reproduction": {
+    "dates_matched": 1507,
+    "max_abs_feature_difference": 0,
+    "max_abs_target_difference": 1.1102230246251565e-16,
+    "coefficient_max_abs_difference": 2.220446049250313e-15,
+    "bootstrap_ci_max_abs_difference": 8.131516293641283e-20
+  },
+  "prior_candidate": {
+    "name": "cross-sectional dispersion to five-session market realized variance",
+    "disposition": "INFEASIBLE",
+    "reason": "Frozen minimum 500 signal-ready contracts yielded 394 eligible dates beginning 2025-11-05 and zero training dates; threshold not weakened."
+  },
+  "validated_promotable_trading_alpha": false
+}
