@@ -20,7 +20,7 @@ Independent standard-library/NumPy reproduction matched counts, QLIKE, delta, re
 
 ## Preregistration chronology
 
-The main hypothesis, feature, sample, split, benchmark and decision rule were committed before the first OOS calculation. A concurrent owner-authored implementation addendum arrived later in the session and clarified linear quantile interpolation, numerical floors, rank/singular-value logging, fail-fast numerical checks and bootstrap details. The addendum did not change the model or decision criteria. The audited primary and independent re-runs after the amendment preserved all reported metrics. See [procedure reconciliation](../../research/experiments/20261212-volatility-spell-duration-forward-rv/PROCEDURE_RECONCILIATION.md) for precise chronology.
+The main hypothesis, feature, sample, split, benchmark and decision rule were committed before the first OOS calculation. A concurrent owner-authored implementation addendum arrived later in the session and clarified linear quantile interpolation, numerical floors, rank/singular-value logging, fail-fast numerical checks and bootstrap details. The addendum did not change the model or decision criteria. The audited primary and independent re-runs after the amendment preserved all reported metrics. See [procedure reconciliation](../../../research/experiments/20261212-volatility-spell-duration-forward-rv/PROCEDURE_RECONCILIATION.md) for precise chronology.
 
 ## Integrity limits and boundaries
 
