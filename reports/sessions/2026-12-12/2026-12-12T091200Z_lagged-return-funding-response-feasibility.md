@@ -13,7 +13,7 @@
 4. Applied the exact 1,167 active cross-margin membership rule and all-category/all-quote coverage.
 5. The frozen eligibility rule yielded 92 dates only from 2026-09-07 to 2026-12-07; no date met the training period ending 2025-12-31. The test was correctly closed INFEASIBLE without weakening the threshold or split.
 6. Added an independent feasibility audit using a separate coverage-boundary path. It reproduced the first qualifying date, 92 total qualifying dates, zero training dates and 88 exploratory OOS dates in the frozen window.
-7. Prepared successor task [MEXC-NEXT-HYPOTHESIS-AFTER-FUNDING-RESPONSE-INFEASIBILITY-2026-12-12.md](../../../../research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-FUNDING-RESPONSE-INFEASIBILITY-2026-12-12.md) and issue #104.
+7. Prepared successor task [MEXC-NEXT-HYPOTHESIS-AFTER-FUNDING-RESPONSE-INFEASIBILITY-2026-12-12.md](../../../research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-FUNDING-RESPONSE-INFEASIBILITY-2026-12-12.md) and issue #104.
 
 ## Files
 
