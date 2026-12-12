@@ -1,7 +1,35 @@
 {
-  "date": "2026-12-12",
+  "date": "2026-12-13",
   "strategy_alpha_status": "NO_VALIDATED_OR_PROMOTABLE_TRADING_ALPHA_ESTABLISHED",
   "next_hypothesis_priority": [
+    {
+      "candidate": "Fresh distinct MEXC mechanism after maintenance-margin diagnostic",
+      "scores": {
+        "economic_mechanism_plausibility": null,
+        "distinct_from_frozen_tests": null,
+        "point_in_time_fields": null,
+        "all_category_breadth": null,
+        "chronological_oos_feasibility": null,
+        "economic_materiality": null
+      },
+      "total": null,
+      "status": "NEXT_SESSION_DISCOVERY_REQUIRED",
+      "decisive_uncertainty": "Issue #113 requires a strict pre-outcome freeze, a new empirical test and independent reproduction; do not reuse margin/maxLeverage or other excluded mechanisms."
+    },
+    {
+      "candidate": "Current MEXC maintenanceMarginRate -> trailing 30-session downside semivariance conditional on raw typeLabel, quoteCoin and maxLeverage",
+      "scores": {
+        "economic_mechanism_plausibility": 2,
+        "distinct_from_frozen_tests": 1,
+        "point_in_time_fields": 1,
+        "all_category_breadth": 2,
+        "chronological_oos_feasibility": 2,
+        "economic_materiality": 1
+      },
+      "total": 9,
+      "status": "TESTED_INCONCLUSIVE_EXPLORATORY_CALIBRATION_ONLY",
+      "decisive_uncertainty": "Coefficient -0.60581 (HC3 p=3.30e-12) and adjusted R2 +0.03064, but selected after an initial descriptive outcome preview; current 2026-12-08 catalogue snapshot only, historical margin settings unknown."
+    },
     {
       "candidate": "Current MEXC maxLeverage -> trailing RV30 conditional on raw typeLabel and quoteCoin",
       "scores": {
@@ -318,6 +346,12 @@
       "status": "TEST_COMPLETED_ADVANCE",
       "classification": "EXPLORATORY_CROSS_SECTIONAL_CALIBRATION_NOT_FORECAST_NOT_ALPHA",
       "note": "Conditional logLeverage coefficient -0.18019 (HC3 p=0.00118) after raw typeLabel/quote fixed effects; adjusted R2 increases 0.00852. Unadjusted Spearman rho +0.02748 is not significant. Historical leverage settings are unavailable. HC3 does not adjust for cross-sectional dependence; nominal p-value may overstate precision, and unadjusted Spearman is not significant."
+    },
+    {
+      "name": "Current MEXC maintenanceMarginRate versus trailing 30-session downside semivariance, conditional on typeLabel, quoteCoin and maxLeverage",
+      "status": "TEST_COMPLETED_INCONCLUSIVE",
+      "classification": "EXPLORATORY_CROSS_SECTIONAL_CALIBRATION_NOT_FORECAST_NOT_CAUSAL_NOT_ALPHA",
+      "note": "1,100/1,167 ready; coefficient -0.605807 (HC3 p=3.30e-12), adjusted R2 0.283465 -> 0.314110; stratified residual-permutation p=0.000200. Candidate selected after an initial descriptive preview; current catalogue snapshot only, historical margin settings unknown."
     }
   ]
 }
