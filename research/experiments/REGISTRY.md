@@ -30,3 +30,5 @@ No validated/promotable trading alpha is established. Source acceptance and hist
 | 2026-12-12 | Rolling 20-session drawdown depth → five-session forward realized variance | TEST_COMPLETED_REJECT | Forecast only | [Results](20261212-drawdown-depth-forward-rv/RESULTS.md) · [Independent audit](20261212-drawdown-depth-forward-rv/INDEPENDENT_AUDIT.md) |
 
 | 2026-12-12 | Signed return-shock asymmetry → five-session forward downside semivariance | TEST_COMPLETED_INCONCLUSIVE | Forecast only | [Results](20261212-signed-shock-downside-semivariance/RESULTS.md) · [Independent audit](20261212-signed-shock-downside-semivariance/independent_audit.py) |
+
+| 2026-12-12 | Daily close-location × relative-volume pressure → next-day return | TEST_COMPLETED_REJECT | Forecast only | [Results](20261212-close-location-volume-pressure/RESULTS.md); [pre-outcome freeze](20261212-close-location-volume-pressure/PREREGISTRATION.md); [independent reproduction](20261212-close-location-volume-pressure/independent_reproduce.py) |
