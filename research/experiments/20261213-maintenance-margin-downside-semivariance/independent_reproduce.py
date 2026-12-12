@@ -13,7 +13,7 @@ def main():
     cat=json.loads(z.read("raw/contract_detail.json"))["data"]
     cov={r["symbol"]:r for r in csv.DictReader(io.StringIO(z.read("coverage.csv").decode()))}
     eligible_rows=sorted([r for r in cat if eligible(r)],key=lambda r:r["symbol"]); assert len(eligible_rows)==1167
-    dates=set(range(1794009600,1796688001,86400)) # 2026-11-07 through 2026-12-07 inclusive
+    dates=set(range(1794009600,1796601601,86400)) # 2026-11-07 through 2026-12-07 inclusive
     rows=[]
     for r in eligible_rows:
         member=cov[r["symbol"]]["candle_file"]; blob=z.read(member)
