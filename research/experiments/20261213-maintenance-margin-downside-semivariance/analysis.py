@@ -21,7 +21,7 @@ def main():
     cb={r["symbol"]:r for r in cov}
     eligible=[r for r in cat if int(r["futureType"])==1 and int(r["positionOpenType"]) in (2,3) and int(r["state"])==0 and r.get("apiAllowed") is not False and r.get("symbol")]
     assert len(eligible)==1167 and len({r["symbol"] for r in eligible})==1167
-    dates=set(int(pd.Timestamp(d,tz="UTC").timestamp()) for d in pd.date_range("2026-11-07","2026-12-07",freq="D"))
+    dates=set(int(d.timestamp()) for d in pd.date_range("2026-11-07","2026-12-07",freq="D",tz="UTC"))
     rows=[]
     for r in eligible:
         sym=r["symbol"]; member=cb[sym]["candle_file"]
