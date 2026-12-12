@@ -1,0 +1,43 @@
+{
+  "archive_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+  "catalogue_members": 1167,
+  "ready_30_consecutive_returns": 1100,
+  "not_ready": 67,
+  "raw_typeLabel_counts": {
+    "0": 758,
+    "2": 404,
+    "3": 1,
+    "4": 4
+  },
+  "ready_typeLabel_counts": {
+    "0": 748,
+    "2": 347,
+    "3": 1,
+    "4": 4
+  },
+  "ready_quote_counts": {
+    "USD": 10,
+    "USD1": 21,
+    "USDC": 41,
+    "USDT": 1028
+  },
+  "window_start_previous_close_utc": "2026-11-07",
+  "window_end_utc": "2026-12-07",
+  "baseline_adjusted_r2": 0.21272508816918145,
+  "augmented_adjusted_r2": 0.22124865126611049,
+  "adjusted_r2_change": 0.008523563096929032,
+  "log_max_leverage_coefficient": -0.18018607519446977,
+  "hc3_se": 0.05552950704543481,
+  "hc3_z": -3.244870786391813,
+  "hc3_p_two_sided": 0.0011750392933646795,
+  "hc3_ci95": [
+    -0.2890219090827852,
+    -0.07135024130615436
+  ],
+  "spearman_rho_unadjusted": 0.02747711882599865,
+  "spearman_p_unadjusted": 0.3625859211597175,
+  "disposition": "TEST_COMPLETED_ADVANCE_EXPLORATORY_CROSS_SECTIONAL_ASSOCIATION_NOT_ALPHA",
+  "source_acceptance": "NOT_ESTABLISHED",
+  "historical_universe_acceptance": "NOT_ESTABLISHED",
+  "primary_result_json_sha256": "63b5d55f5bf1319d6ac9f62a9cb446d4f0dd035e02e4a4cd55991be2d5301fa8"
+}
