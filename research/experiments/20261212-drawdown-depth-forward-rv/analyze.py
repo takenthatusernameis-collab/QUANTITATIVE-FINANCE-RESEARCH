@@ -12,7 +12,7 @@ def eligible(x):
     except (TypeError,ValueError): return False
 def category(x):
     s=" ".join(str(x.get(k,"")).lower() for k in ("underlyingType","underlyingSubType","category","conceptPlate","assetClass","displayNameEn","baseCoinName"))
-    rules=[("crypto",("crypto","digital asset","trade-zone-mainly","layer1","layer2","pow","defi","meme","nft","web3","gaming","depin")),("equity",("equity","stock","share","etf")),("index",("index","indices")),("commodity",("commodity","energy","oil","gas")),("precious_metal",("precious metal","gold","silver","copper")),("fx",("forex","foreign exchange","fx"))]
+    rules=[("crypto",("crypto","digital asset","digital_asset","trade-zone-mainly","layer1","layer 1","layer2","layer 2","pow","proof of work","defi","meme","nft","web3","gaming","depin","infrastructure","0fees")),("equity",("equity","stock","share","etf")),("index",("index","indices")),("commodity",("commodity","energy","oil","gas")),("precious_metal",("precious metal","gold","silver","copper")),("fx",("forex","foreign exchange","fx"))]
     for c,ms in rules:
         if any(m in s for m in ms): return c
     return "unclassified"
