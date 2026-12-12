@@ -102,3 +102,14 @@ This is a forecast diagnostic only. **No validated/promotable trading alpha is e
 **Clarified at:** `2026-12-12T09:44:00Z`, before any model coefficients, forecast values, or OOS losses were calculated.
 
 To prevent a target contract's own absolute-return history from entering its peer signal, the feature is **leave-one-out for each target symbol**: calculate the mean pairwise absolute-return correlation among all other signal-ready symbols, excluding every pair that contains the target. The minimum `|S_t| >= 100` threshold is unchanged; every target therefore has at least 99 peers. This is an implementation-precision improvement to the feature interpretation, not a change to the selected mechanism, 60-session lookback, data, date coverage rules, target, HAR baseline, sample chronology, or decision criteria. The initial committed preregistration remains visible in Git history; no outcome or feature-value review preceded this clarification.
+
+
+## Pre-outcome numerical and standardization clarification
+
+**Clarified at:** `2026-12-12T09:46:00Z`, before any model coefficients, forecast values, or OOS losses were calculated.
+
+- The single pooled feature standardization uses the arithmetic mean and sample standard deviation of (VCOM_{i,t}) across the complete eligible **training symbol-date rows for all symbols meeting the frozen 100-training / 20-OOS availability rule**, before any model-rank checks. This training-only mean and standard deviation are shared by all per-symbol fits and frozen OOS. A zero or non-finite standard deviation is a design failure; do not silently substitute another scale.
+- Realized variance predictors are nonnegative. For the natural-log model columns only, apply the same fixed floor (max(RV,10^{-14})) before taking the natural logarithm; apply it symmetrically to baseline and augmented models. Apply the same (10^{-14}) floor to the positive-variance target in log fitting and QLIKE evaluation. This is a fixed numerical convention, not a feature search or row-specific correction.
+- OOS fitted log-forecasts are clipped to ([-30,10]) before exponentiation and multiplication by the training-only Duan smearing factor. The same bound applies to both models.
+- OLS uses the complete frozen design matrix and `numpy.linalg.lstsq`. Both models must be full column rank (4/4 baseline; 5/5 augmented). A rank failure is disclosed and excludes that symbol from both model comparisons; no regressor is dropped and no alternative estimator is substituted.
+- The complete sample for each symbol is formed before fitting and is identical for baseline and augmented models. No outcome-dependent sample selection is allowed.
