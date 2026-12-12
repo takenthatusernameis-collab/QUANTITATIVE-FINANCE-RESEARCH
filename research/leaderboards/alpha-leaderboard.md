@@ -286,3 +286,19 @@ The 1,167-symbol current active cross-margin membership and all category/quote d
 | Negative return × positive own-contract notional surprise → next-observed-session standardized return | 2 | 2 | 2 | 1 | 2 | 1 | **10** | Tested; inconclusive; OOS MSE worsened 0.077%, block interval crosses zero |
 
 Scores are research-priority judgments, not probabilities or alpha estimates. Realized strategy-alpha board remains without validated/promotable trading alpha.
+
+
+## Latest non-predictive calibration study — 2026-12-12
+
+| Study | Disposition | Evidence |
+|---|---|---|
+| Current MEXC maxLeverage versus trailing 30-session realized variance, controlling for raw typeLabel and quoteCoin | ADVANCE (exploratory cross-sectional association only; not forecast or alpha) | 1,100/1,167 active cross-margin contracts ready. log(maxLeverage) coefficient −0.18019 (HC3 SE 0.05553, p=0.00118, 95% CI [−0.28902,−0.07135]); adjusted R² 0.21273 → 0.22125. Unadjusted Spearman rho +0.02748, p=0.363. Current-snapshot metadata only; historical leverage settings unknown. |
+
+The non-significant unadjusted rank correlation and current-snapshot-only metadata materially limit interpretation. This is not a forecast or causal claim. The realized strategy-alpha board remains empty: **no validated/promotable trading alpha is established**.
+
+## Next-hypothesis priority update — 2026-12-12
+
+| Candidate | Plausibility | Distinctness | Point-in-time fields | Breadth | Chronological OOS feasibility | Materiality | Total / 12 | Status |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Current MEXC maxLeverage → trailing RV30, conditional on raw typeLabel and quoteCoin | 2 | 2 | 1 | 2 | 0 | 1 | **8** | Tested; exploratory cross-sectional association only |
+| Fresh distinct MEXC mechanism after leverage calibration | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #112; mandatory empirical test |
