@@ -1,0 +1,86 @@
+{
+  "experiment": "MEXC maintenanceMarginRate vs trailing 30-session downside semivariance",
+  "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+  "claim_class": "EXPLORATORY_CROSS_SECTIONAL_CALIBRATION_NOT_FORECAST_NOT_CAUSAL_NOT_ALPHA",
+  "source": {
+    "run_id": "48133793141",
+    "artifact_id": 16212166674,
+    "sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+    "catalogue_snapshot_utc": "2026-12-08T20:23:38Z"
+  },
+  "cohort": {
+    "catalogue_perpetuals": 1180,
+    "eligible_active_cross_margin": 1167,
+    "ready": 1100,
+    "not_ready": 67,
+    "categories": {
+      "crypto": 776,
+      "equity": 162,
+      "commodity": 22,
+      "fx": 6,
+      "unclassified": 201
+    },
+    "ready_categories": {
+      "crypto": 775,
+      "equity": 98,
+      "commodity": 22,
+      "fx": 6,
+      "unclassified": 199
+    },
+    "quote_coins": {
+      "USDT": 1095,
+      "USDC": 41,
+      "USD1": 21,
+      "USD": 10
+    },
+    "ready_quote_coins": {
+      "USDT": 1028,
+      "USDC": 41,
+      "USD1": 21,
+      "USD": 10
+    }
+  },
+  "window": {
+    "first_required_close": "2026-11-07",
+    "last_close": "2026-12-07",
+    "returns": 30,
+    "target": "sum(min(log close-to-close return,0)^2)"
+  },
+  "model": {
+    "baseline": "log downside semivariance ~ intercept + raw typeLabel FE + quoteCoin FE + log(maxLeverage)",
+    "augmented": "baseline + log(maintenanceMarginRate)",
+    "n": 1100,
+    "baseline_adjusted_r2": 0.2834653076828395,
+    "augmented_adjusted_r2": 0.3141096363565281,
+    "adjusted_r2_increment": 0.0306443286736886,
+    "maintenance_margin_log_coefficient": -0.6058070192047444,
+    "hc3_se": 0.0869888534473461,
+    "hc3_z": -6.964191332549823,
+    "hc3_p": 3.3029546257326397e-12,
+    "hc3_ci95": [
+      -0.7763020390179757,
+      -0.4353119993915132
+    ],
+    "partial_correlation": -0.20891144209117524,
+    "freedman_lane_permutation": {
+      "replications": 5000,
+      "seed": 20261213,
+      "p_value_plus_one": 0.0001999600079984003,
+      "exceedances": 0
+    },
+    "unadjusted_spearman": {
+      "rho": -0.3534736154809131,
+      "p": 1.019178683459343e-33
+    },
+    "maintenance_margin_vs_max_leverage_spearman": {
+      "rho": -0.7091514552065469,
+      "p": 7.586798654244625e-169
+    }
+  },
+  "selection_caveat": "Candidate selected after initial in-session descriptive regression preview; exploratory, not strict pre-outcome preregistration.",
+  "acceptance": {
+    "source": "NOT_ESTABLISHED",
+    "historical_universe": "NOT_ESTABLISHED",
+    "validated_trading_alpha": false
+  }
+}
