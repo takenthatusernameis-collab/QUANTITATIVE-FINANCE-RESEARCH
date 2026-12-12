@@ -26,3 +26,5 @@ No validated/promotable trading alpha is established. Source acceptance and hist
 | 2026-12-11 | MEXC contract-age volatility decay (first 7 vs next 7 complete post-opening daily returns) | TEST_COMPLETED_ADVANCE | Exploratory survivor-conditioned event study; not alpha | [Results](20261211-listing-age-volatility-decay/RESULTS.md) · [Independent audit](20261211-listing-age-volatility-decay/INDEPENDENT_AUDIT.md) |
 
 | 2026-12-12 | UTC daily open-gap shock → next-day squared close-to-close return | TEST_COMPLETED_REJECT | Forecast only | [Results](20261212-open-gap-next-day-rv/RESULTS.md) · [Independent audit](20261212-open-gap-next-day-rv/INDEPENDENT_AUDIT.md) |
+
+| 2026-12-12 | Rolling 20-session drawdown depth → five-session forward realized variance | TEST_COMPLETED_REJECT | Forecast only | [Results](20261212-drawdown-depth-forward-rv/RESULTS.md) · [Independent audit](20261212-drawdown-depth-forward-rv/INDEPENDENT_AUDIT.md) |
