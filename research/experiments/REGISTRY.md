@@ -28,3 +28,5 @@ No validated/promotable trading alpha is established. Source acceptance and hist
 | 2026-12-12 | UTC daily open-gap shock → next-day squared close-to-close return | TEST_COMPLETED_REJECT | Forecast only | [Results](20261212-open-gap-next-day-rv/RESULTS.md) · [Independent audit](20261212-open-gap-next-day-rv/INDEPENDENT_AUDIT.md) |
 
 | 2026-12-12 | Rolling 20-session drawdown depth → five-session forward realized variance | TEST_COMPLETED_REJECT | Forecast only | [Results](20261212-drawdown-depth-forward-rv/RESULTS.md) · [Independent audit](20261212-drawdown-depth-forward-rv/INDEPENDENT_AUDIT.md) |
+
+| 2026-12-12 | Signed return-shock asymmetry → five-session forward downside semivariance | TEST_COMPLETED_INCONCLUSIVE | Forecast only | [Results](20261212-signed-shock-downside-semivariance/RESULTS.md) · [Independent audit](20261212-signed-shock-downside-semivariance/independent_audit.py) |
