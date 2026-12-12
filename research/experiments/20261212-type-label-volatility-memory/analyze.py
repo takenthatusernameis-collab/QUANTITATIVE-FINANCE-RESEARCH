@@ -11,6 +11,14 @@ def run(path):
  assert hashlib.sha256(path.read_bytes()).hexdigest()==SHA
  with zipfile.ZipFile(path) as z:
   assert z.testzip() is None
+  coverage=list(csv.DictReader(z.read("coverage.csv").decode().splitlines()))
+  verified=0
+  for row in coverage:
+   name=row.get("candle_file"); expected=row.get("candle_file_sha256")
+   if name and expected:
+    if hashlib.sha256(z.read(name)).hexdigest()!=expected: raise ValueError("candle member hash mismatch: "+name)
+    verified+=1
+  assert len(coverage)==1180 and verified==1180
   cat=[]
   with gzip.GzipFile(fileobj=z.open("catalogue_snapshot.jsonl.gz")) as f:
    for line in f:
