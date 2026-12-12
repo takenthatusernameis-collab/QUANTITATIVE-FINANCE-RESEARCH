@@ -1,0 +1,27 @@
+{
+  "experiment": "contract-age-maturation-forward-rv",
+  "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+  "archive_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+  "universe": 1167,
+  "model_ready_symbols": 303,
+  "panel_rows": 144748,
+  "panel_dates": 765,
+  "train_rows": 73543,
+  "train_dates": 530,
+  "oos_rows": 69690,
+  "oos_dates": 230,
+  "baseline_mse": 1.6147584932769095,
+  "augmented_mse": 1.6144245368726609,
+  "relative_mse_reduction": 0.00020681507831606997,
+  "age_coefficient": 0.04362871065974378,
+  "mean_date_loss_delta_augmented_minus_baseline": -0.00033395640424863646,
+  "bootstrap_replicates": 5000,
+  "bootstrap_block_days": 7,
+  "bootstrap_seed": 20261212,
+  "bootstrap_95_interval": [
+    -0.00176091,
+    0.00106326
+  ],
+  "source_acceptance": "NOT_ESTABLISHED",
+  "historical_universe_acceptance": "NOT_ESTABLISHED"
+}
