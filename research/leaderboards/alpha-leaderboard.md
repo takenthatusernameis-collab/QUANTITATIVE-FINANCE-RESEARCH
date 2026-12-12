@@ -232,3 +232,21 @@ The point estimate worsened but the interval crosses zero; retain INCONCLUSIVE u
 | Fresh distinct MEXC mechanism after path-efficiency test | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #108; mandatory discovery and empirical test |
 
 Scores are research-priority judgments, not probabilities or alpha estimates. Realized strategy-alpha board remains without validated/promotable trading alpha.
+
+
+## Latest predictive-mechanism result — 2026-12-12: wick-rejection asymmetry rejected
+
+| Mechanism | Disposition | Evidence |
+|---|---|---|
+| Normalized upper-minus-lower daily candle wick imbalance → five-session forward realized-return skewness | **REJECT (forecast only)** | Baseline date-first MSE 0.4279430275; augmented 0.4287798409 (+0.19554%); 95% seven-date block interval for augmented-minus-baseline loss [+0.00061698,+0.00106539], wholly worse. Median fitted wick coefficient +0.00847436; 60.625% positive. Independent stdlib/NumPy reproduction PASS. |
+
+This is an exploratory MEXC current-catalogue survivor-cohort forecast diagnostic, not novel candlestick research, order-flow evidence, causal inference or trading alpha. The pre-outcome design was fixed in-session and the script preceded calculation, but the plan was committed afterward. Source and historical-universe acceptance remain NOT_ESTABLISHED; no validated/promotable trading alpha is established.
+
+## Next-hypothesis priority after wick-rejection asymmetry
+
+| Candidate | Plausibility | Distinctness | Point-in-time fields | Breadth | OOS feasibility | Economic materiality | Total / 12 | Status |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Wick-rejection asymmetry → forward return skewness | 2 | 1 | 2 | 2 | 2 | 1 | **10** | Tested; rejected; literature-known shadow feature |
+| Fresh distinct MEXC mechanism after wick-rejection asymmetry | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #109; mandatory discovery and empirical test |
+
+Scores are research-priority judgments, not probabilities or alpha estimates. Realized strategy-alpha board remains without validated/promotable trading alpha.
