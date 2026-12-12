@@ -1,10 +1,10 @@
 {
-  "updated_utc": "2026-12-12T14:38:00Z",
+  "updated_utc": "2026-12-12T18:50:00Z",
   "claim_class": "forecast_only",
   "realized_strategy_alpha": "NONE_VALIDATED",
   "source_acceptance": "NOT_ESTABLISHED",
   "historical_universe_acceptance": "NOT_ESTABLISHED",
-  "latest_test_id": "20261212-wick-rejection-asymmetry-forward-skewness",
+  "latest_test_id": "20261212-volume-conditioned-downside-pressure-next-return",
   "experiments": [
     {
       "id": "20261210-volume-surprise-forward-rv",
@@ -202,6 +202,27 @@
       "positive_beta_share": 0.60625,
       "independent_reproduction": "PASS",
       "note": "Exploratory in-session freeze; design script preceded calculation but PLAN was committed afterward. Forecast only, not trading alpha; current-catalogue survivor cohort."
+    },
+    {
+      "id": "20261212-volume-conditioned-downside-pressure-next-return",
+      "mechanism": "negative return × positive own-contract notional surprise → next-observed-session standardized return",
+      "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+      "baseline_mse": 1.6208640440224482,
+      "augmented_mse": 1.6221119842193272,
+      "mse_delta": 0.001247940196878911,
+      "relative_worsening_pct": 0.07699228084436793,
+      "ci95": [
+        -0.0018727777674905541,
+        0.0048566587887757745
+      ],
+      "interaction_coefficient": -0.04125696828510129,
+      "independent_reproduction": "PASS",
+      "claim_class": "forecast_only_not_trading_alpha",
+      "eligible_symbols": 1167,
+      "model_ready_symbols": 241,
+      "oos_observations": 170387,
+      "oos_dates": 707,
+      "note": "The interaction coefficient was opposite the preregistered positive prediction; the seven-date block interval crosses zero. Model-ready cohort had no equity or FX symbols; source and historical-universe acceptance remain NOT_ESTABLISHED."
     }
   ],
   "note": "Forecast diagnostics, funding-event feasibility checks and descriptive patterns are not trading alpha or causal evidence. Historical source and universe acceptance remain unestablished. No validated/promotable trading alpha is established."
