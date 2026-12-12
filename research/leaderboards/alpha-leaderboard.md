@@ -250,3 +250,21 @@ This is an exploratory MEXC current-catalogue survivor-cohort forecast diagnosti
 | Fresh distinct MEXC mechanism after wick-rejection asymmetry | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #109; mandatory discovery and empirical test |
 
 Scores are research-priority judgments, not probabilities or alpha estimates. Realized strategy-alpha board remains without validated/promotable trading alpha.
+
+
+## Latest predictive-mechanism result — 2026-12-12: contract-age maturation inconclusive
+
+| Mechanism | Disposition | Evidence |
+|---|---|---|
+| Log elapsed time since official MEXC openingTime → five-session forward RV beyond recent own-contract RV | **INCONCLUSIVE (forecast only)** | Baseline OOS demeaned-log-RV MSE 1.61475849; augmented 1.61442454 (0.02068% lower); log-age coefficient +0.04363, opposite preregistered negative prediction; 95% circular seven-date block interval for augmented-minus-baseline loss [−0.00176091,+0.00106326], crosses zero. Independent NumPy-only least-squares/de-meaning path reproduced coefficients and MSE to floating-point precision. |
+
+This is an exploratory current-catalogue survivor-cohort diagnostic. Only 303 of 1,167 active cross-margin instruments met openingTime and 300-bar model-readiness; all categories remained eligible. No causal inference or trading alpha is established. Source and historical-universe acceptance remain NOT_ESTABLISHED.
+
+## Next-hypothesis priority after contract-age maturation
+
+| Candidate | Plausibility | Distinctness | Point-in-time fields | Breadth | OOS feasibility | Economic materiality | Total / 12 | Status |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Contract-age maturation → forward RV | 1 | 2 | 2 | 1 | 2 | 1 | **9** | Tested; inconclusive; age coverage limits breadth |
+| Fresh distinct MEXC mechanism after contract-age test | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #110; mandatory empirical test |
+
+Scores are research-priority judgments, not probabilities or alpha estimates. Realized strategy-alpha board remains without validated/promotable trading alpha.
