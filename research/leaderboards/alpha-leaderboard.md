@@ -178,3 +178,21 @@ No realized strategy alpha is added. No validated/promotable trading alpha is es
 | Fresh distinct MEXC mechanism after funding-response infeasibility | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #104; mandatory test |
 
 Scores are research-priority judgments, not probabilities or alpha estimates.
+
+
+## Latest predictive-mechanism result — 2026-12-12: duration of elevated-volatility spell rejected
+
+| Mechanism | Disposition | Evidence |
+|---|---|---|
+| Age of current high-RV5 spell → five-session forward RV beyond per-symbol HAR-RV | **REJECT (forecast only)** | Baseline date-first QLIKE 0.68744114; augmented 0.71406555; augmented-minus-baseline +0.02662442 (+3.87%); 95% seven-date block interval [+0.01945377,+0.03505853], wholly worse. Median fitted spell-age coefficient −0.03320249. |
+
+The independent standard-library/NumPy reproduction matched counts, QLIKE, loss difference, coefficients and bootstrap interval to floating-point precision. Five deterministic tests passed. All 149 baseline fits were rank 4/4 and all 149 augmented fits rank 5/5; no singular models were dropped. The daily OHLCV duration proxy is not a full duration-dependent Markov-switching model, nor is this result causal evidence or trading alpha. The primary runner can emit per-symbol singular-value diagnostics using `--diagnostics`. Source and historical-universe acceptance remain NOT_ESTABLISHED.
+
+## Next-hypothesis priority after volatility-spell duration rejection
+
+| Candidate | Plausibility | Distinctness | Point-in-time fields | Breadth | OOS feasibility | Economic materiality | Total / 12 | Status |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Duration of elevated-volatility spell → forward RV beyond HAR-RV | 2 | 2 | 2 | 1 | 2 | 1 | **10** | Tested; rejected: OOS QLIKE worsened 3.87%, interval wholly worse |
+| Fresh distinct MEXC mechanism after duration rejection | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #105; mandatory discovery and empirical test |
+
+Scores are research-priority judgments, not probabilities or alpha estimates. The realized strategy-alpha board remains without validated/promotable trading alpha.

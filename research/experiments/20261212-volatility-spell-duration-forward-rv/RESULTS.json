@@ -1,0 +1,130 @@
+{
+  "experiment_id": "20261212-volatility-spell-duration-forward-rv",
+  "disposition": "TEST_COMPLETED_REJECT",
+  "claim_class": "FORECAST_DIAGNOSTIC_NOT_TRADING_ALPHA",
+  "source": {
+    "run_id": "48133793141",
+    "artifact_id": 16212166674,
+    "zip_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+    "catalogue_records": 1180,
+    "eligible_instruments": 1167,
+    "candle_files_loaded": 1165,
+    "candle_rows": 619271,
+    "quarantined_rows_reported": 6,
+    "category_counts": {
+      "commodity": 22,
+      "crypto": 776,
+      "equity": 162,
+      "fx": 6,
+      "unclassified": 201
+    },
+    "quote_coin_counts": {
+      "USD": 10,
+      "USD1": 21,
+      "USDC": 41,
+      "USDT": 1095
+    },
+    "settle_coin_counts": {
+      "ADA": 1,
+      "AVAX": 1,
+      "BTC": 1,
+      "DOGE": 1,
+      "ETH": 1,
+      "LINK": 1,
+      "LTC": 1,
+      "SOL": 1,
+      "SUI": 1,
+      "USD1": 21,
+      "USDC": 41,
+      "USDT": 1095,
+      "XRP": 1
+    },
+    "source_acceptance": "NOT_ESTABLISHED",
+    "historical_universe_acceptance": "NOT_ESTABLISHED",
+    "catalogue_pagination": "NOT_DOCUMENTED; SINGLE_LIST_RESPONSE",
+    "coverage_summary": {
+      "zero_candle_rows_symbols": 2,
+      "internal_gap_symbols": 24,
+      "internal_missing_days": 1177,
+      "leading_gap_symbols": 305,
+      "leading_missing_days": 253544,
+      "trailing_unobserved_symbols": 0,
+      "trailing_unobserved_days": 0,
+      "quarantined_symbols": 2,
+      "quarantined_rows": 6
+    }
+  },
+  "design": {
+    "hypothesis": "spell duration of a high own-contract RV5 state improves next-five-session RV forecasts beyond HAR-RV levels",
+    "threshold": "75th percentile of prior 126 consecutive valid RV5 observations, strictly excluding current date; linear quantile interpolation",
+    "state": "high iff RV5_t > lagged q75; age counts consecutive daily high observations incl current; valid non-high is zero; gaps/unavailable state reset age and require fresh 126-row threshold warm-up",
+    "added_feature": "log1p(spell_age)",
+    "baseline": "per-symbol OLS log(RV5_fwd) ~ intercept + log(RV1) + log(RV5) + log(RV22)",
+    "augmented": "baseline + log1p(spell_age)",
+    "train_utc": [
+      "2021-01-21",
+      "2023-12-26"
+    ],
+    "oos_utc": [
+      "2024-01-01",
+      "2026-12-03"
+    ],
+    "target": "sum of next five consecutive daily squared close-to-close log returns",
+    "minimum_training_observations_per_symbol": 100,
+    "minimum_oos_observations_per_symbol": 20,
+    "purge": "last train decision 2023-12-26; its five forward returns end by 2023-12-31",
+    "metric": "date-first mean QLIKE; symbols equally weighted within date, dates equally weighted",
+    "uncertainty": "5000 circular seven-OOS-date moving-block bootstrap draws; seed 20261212",
+    "retransformation": "training residual exponential smearing; log inputs floored at 1e-14; linear predictors clipped to [-30,10]",
+    "numerical_fit": "numpy.linalg.lstsq(rcond=None); rank/singular values recorded per symbol; non-positive or non-finite smearing/forecasts fail explicitly"
+  },
+  "counts": {
+    "eligible_symbols": 1167,
+    "model_ready_symbols": 149,
+    "model_ready_category_counts": {
+      "commodity": 1,
+      "crypto": 123,
+      "unclassified": 25
+    },
+    "training_observations": 85870,
+    "oos_observations": 159132,
+    "oos_dates": 1068,
+    "training_symbols_meeting_minimum": 149,
+    "oos_symbols": 149,
+    "minimum_train_rows": 100,
+    "minimum_oos_rows": 20
+  },
+  "metrics": {
+    "baseline_mean_date_qlike": 0.6874411358996959,
+    "augmented_mean_date_qlike": 0.7140655541957392,
+    "augmented_minus_baseline": 0.02662441829604334,
+    "relative_loss_change_pct": 3.872974267272844,
+    "bootstrap_95_interval_augmented_minus_baseline": [
+      0.019453773150216076,
+      0.03505852753223415
+    ],
+    "bootstrap_median": 0.02631241727619865,
+    "median_training_spell_age_coefficient": -0.03320249439777618,
+    "positive_training_spell_age_coefficient_share": 0.42953020134228187
+  },
+  "model_diagnostics": {
+    "baseline_rank_counts": {
+      "4": 149
+    },
+    "augmented_rank_counts": {
+      "5": 149
+    },
+    "baseline_rank_deficient_symbols": [],
+    "augmented_rank_deficient_symbols": [],
+    "per_symbol_rank_and_singular_values_emittable_by": "analyze.py --diagnostics"
+  },
+  "limitations": [
+    "Exploratory forecast diagnostic only; not trading alpha or causal evidence.",
+    "Current-catalogue survivor cohort; historical listing/delisting universe and source acceptance remain NOT_ESTABLISHED.",
+    "All 1,167 active cross-margin perpetuals retained at universe membership; 149 model-ready instruments may represent a narrow subset.",
+    "The daily OHLCV spell-age proxy is not a latent-state DDMS/HMM; fixed threshold/window is one frozen specification and must not be tuned post hoc.",
+    "Funding is unused because settlement time does not establish publication availability."
+  ],
+  "source_acceptance": "NOT_ESTABLISHED",
+  "historical_universe_acceptance": "NOT_ESTABLISHED"
+}

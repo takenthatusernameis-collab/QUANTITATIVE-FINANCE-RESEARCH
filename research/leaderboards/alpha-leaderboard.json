@@ -3,7 +3,7 @@
   "strategy_alpha_status": "NO_VALIDATED_OR_PROMOTABLE_TRADING_ALPHA_ESTABLISHED",
   "next_hypothesis_priority": [
     {
-      "candidate": "Fresh distinct MEXC hypothesis after funding-response infeasibility",
+      "candidate": "Fresh distinct MEXC hypothesis after volatility-spell duration rejection",
       "scores": {
         "economic_mechanism_plausibility": null,
         "distinct_from_frozen_tests": null,
@@ -14,7 +14,21 @@
       },
       "total": null,
       "status": "NEXT_SESSION_DISCOVERY_REQUIRED",
-      "decisive_uncertainty": "Issue #104 requires at most three candidate screens, a feasible pre-outcome freeze, immediate empirical testing and independent reproduction."
+      "decisive_uncertainty": "Issue #105 requires a fresh shortlist of at most three distinct mechanisms, a committed pre-outcome freeze, empirical test and independent reproduction."
+    },
+    {
+      "candidate": "Duration of elevated-volatility spell → five-session forward RV beyond HAR-RV",
+      "scores": {
+        "economic_mechanism_plausibility": 2,
+        "distinct_from_frozen_tests": 2,
+        "point_in_time_fields": 2,
+        "all_category_breadth": 1,
+        "chronological_oos_feasibility": 2,
+        "economic_materiality": 1
+      },
+      "total": 10,
+      "status": "TESTED_REJECTED",
+      "decisive_uncertainty": "Adding log1p(spell_age) worsened OOS date-first QLIKE by 3.87297%; 95% seven-date block interval [+0.019454,+0.035059] is wholly worse and median fitted age coefficient is negative."
     },
     {
       "candidate": "Prior-day signed return -> next-24-hour realized funding response",
@@ -174,6 +188,12 @@
         "positive_share": 0.5979772439949431
       },
       "caveat": "Survivor-conditioned descriptive event study; not causal evidence, a forecast or trading alpha. Source and historical-universe acceptance remain NOT_ESTABLISHED."
+    },
+    {
+      "name": "Duration of elevated-volatility spell → five-session forward RV beyond HAR-RV",
+      "status": "TEST_COMPLETED_REJECT",
+      "classification": "FORECAST_NOT_TRADING_ALPHA",
+      "note": "Baseline date-first QLIKE 0.68744114; augmented 0.71406555 (+3.87%); augmented-minus-baseline +0.02662442; 95% seven-date interval [+0.01945377,+0.03505853] wholly worse. Independent reproduction PASS; all models full-rank."
     }
   ]
 }

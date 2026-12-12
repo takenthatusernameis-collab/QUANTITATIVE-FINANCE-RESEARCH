@@ -1,10 +1,10 @@
 {
-  "updated_utc": "2026-12-12T09:12:00Z",
+  "updated_utc": "2026-12-12T09:30:00Z",
   "claim_class": "forecast_only",
   "realized_strategy_alpha": "NONE_VALIDATED",
   "source_acceptance": "NOT_ESTABLISHED",
   "historical_universe_acceptance": "NOT_ESTABLISHED",
-  "latest_test_id": "20261212-lagged-return-next-day-funding-response",
+  "latest_test_id": "20261212-volatility-spell-duration-forward-rv",
   "experiments": [
     {
       "id": "20261210-volume-surprise-forward-rv",
@@ -130,6 +130,32 @@
       "qualifying_exploratory_oos_dates": 88,
       "independent_feasibility_reproduction": "PASS",
       "note": "Frozen >=100-signal-ready and >=80% complete funding-outcome coverage rule first passed 2026-09-07, after the frozen 2025-12-31 training cutoff. No model outcomes or OOS forecast metrics were computed."
+    },
+    {
+      "id": "20261212-volatility-spell-duration-forward-rv",
+      "mechanism": "duration of an elevated own-contract RV5 spell → five-session forward RV beyond HAR-RV",
+      "disposition": "TEST_COMPLETED_REJECT",
+      "claim_class": "forecast_only_not_trading_alpha",
+      "qlike_delta": 0.02662441829604334,
+      "relative_worsening_pct": 3.872974267272844,
+      "ci95": [
+        0.019453773150216076,
+        0.03505852753223415
+      ],
+      "median_spell_age_coefficient": -0.03320249439777618,
+      "eligible_symbols": 1167,
+      "model_ready_symbols": 149,
+      "training_observations": 85870,
+      "oos_observations": 159132,
+      "oos_dates": 1068,
+      "independent_reproduction": "PASS",
+      "baseline_rank_counts": {
+        "4": 149
+      },
+      "augmented_rank_counts": {
+        "5": 149
+      },
+      "rank_deficient_symbols": 0
     }
   ],
   "note": "Forecast diagnostics, funding-event feasibility checks and descriptive patterns are not trading alpha or causal evidence. Historical source and universe acceptance remain unestablished. No validated/promotable trading alpha is established."

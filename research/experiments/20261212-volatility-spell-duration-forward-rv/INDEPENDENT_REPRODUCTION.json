@@ -1,0 +1,47 @@
+{
+  "zip_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+  "catalogue_records": 1180,
+  "eligible_instruments": 1167,
+  "candle_rows": 619271,
+  "category_counts": {
+    "commodity": 22,
+    "crypto": 776,
+    "equity": 162,
+    "fx": 6,
+    "unclassified": 201
+  },
+  "quote_coin_counts": {
+    "USD": 10,
+    "USD1": 21,
+    "USDC": 41,
+    "USDT": 1095
+  },
+  "ready_symbols": 149,
+  "ready_category_counts": {
+    "commodity": 1,
+    "crypto": 123,
+    "unclassified": 25
+  },
+  "training_observations": 85870,
+  "oos_observations": 159132,
+  "oos_dates": 1068,
+  "baseline_mean_date_qlike": 0.687441135899696,
+  "augmented_mean_date_qlike": 0.7140655541957396,
+  "augmented_minus_baseline": 0.026624418296043482,
+  "relative_loss_change_pct": 3.872974267272866,
+  "bootstrap_95_interval": [
+    0.019453773150216076,
+    0.03505852753223424
+  ],
+  "median_spell_age_coefficient": -0.03320249439777652,
+  "positive_coefficient_share": 0.42953020134228187,
+  "baseline_rank_counts": {
+    "4": 149
+  },
+  "augmented_rank_counts": {
+    "5": 149
+  },
+  "baseline_rank_deficient_symbols": [],
+  "augmented_rank_deficient_symbols": [],
+  "independent_reproduction": "PASS"
+}
