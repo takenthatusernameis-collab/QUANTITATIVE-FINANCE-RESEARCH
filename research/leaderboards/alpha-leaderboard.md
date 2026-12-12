@@ -196,3 +196,21 @@ The independent standard-library/NumPy reproduction matched counts, QLIKE, loss 
 | Fresh distinct MEXC mechanism after duration rejection | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #105; mandatory discovery and empirical test |
 
 Scores are research-priority judgments, not probabilities or alpha estimates. The realized strategy-alpha board remains without validated/promotable trading alpha.
+
+
+## Latest predictive-mechanism result — 2026-12-12: signed return → forward total RV
+
+| Mechanism | Disposition | Evidence |
+|---|---|---|
+| Signed daily return → five-session forward total RV beyond HAR-RV | **ADVANCE (forecast only)** | Baseline date-first QLIKE 0.7286533082; augmented 0.7264693159; delta −0.0021839923 (−0.2997%); 95% seven-date block interval [−0.00393494,−0.00047764]. Median signed-return coefficient +0.38190; 65% of symbol coefficients positive. Independent stdlib/NumPy reproduction PASS. |
+
+The positive median coefficient is consistent with inverse rather than conventional leverage asymmetry in this pooled median, but coefficients are heterogeneous. The result is a forecast diagnostic on a current-catalogue survivor cohort, not causal evidence or trading alpha. Source and historical-universe acceptance remain NOT_ESTABLISHED. **No validated/promotable trading alpha is established.**
+
+## Next-hypothesis priority after asymmetric return–variance result
+
+| Candidate | Plausibility | Distinctness | Point-in-time fields | Breadth | OOS feasibility | Economic materiality | Total / 12 | Status |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Signed return → five-session forward total RV | 2 | 2 | 2 | 2 | 2 | 1 | **11** | Tested; advanced on forecast criterion only |
+| Fresh distinct MEXC mechanism after asymmetric return–variance result | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #107; mandatory empirical test |
+
+Scores are research-priority judgments, not probabilities or alpha estimates. Realized strategy-alpha board remains without validated/promotable trading alpha.
