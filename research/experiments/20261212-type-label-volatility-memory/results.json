@@ -39,5 +39,6 @@
   "disposition": "TEST_COMPLETED_ADVANCE_EXPLORATORY_CROSS_SECTIONAL_ASSOCIATION_NOT_ALPHA",
   "source_acceptance": "NOT_ESTABLISHED",
   "historical_universe_acceptance": "NOT_ESTABLISHED",
-  "primary_result_json_sha256": "63b5d55f5bf1319d6ac9f62a9cb446d4f0dd035e02e4a4cd55991be2d5301fa8"
+  "primary_result_json_sha256": "63b5d55f5bf1319d6ac9f62a9cb446d4f0dd035e02e4a4cd55991be2d5301fa8",
+  "inference_limitation": "HC3 addresses heteroskedasticity but not cross-sectional dependence across contracts; nominal p-value may overstate precision."
 }
