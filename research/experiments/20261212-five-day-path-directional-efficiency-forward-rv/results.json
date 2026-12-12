@@ -1,0 +1,59 @@
+{
+  "experiment_id": "20261212-five-day-path-directional-efficiency-forward-rv",
+  "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+  "claim_class": "FORECAST_ONLY_NOT_TRADING_ALPHA",
+  "archive_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+  "run_id": 48133793141,
+  "artifact_id": 16212166674,
+  "catalogue_records": 1180,
+  "eligible_cross_margin_perpetuals": 1167,
+  "model_ready_symbols": 160,
+  "training_observations": 105491,
+  "oos_observations": 170196,
+  "oos_dates": 1068,
+  "oos_start": "2024-01-01",
+  "oos_end": "2026-12-03",
+  "baseline_date_first_qlike": 0.6688209415480805,
+  "augmented_date_first_qlike": 0.6727592957498371,
+  "augmented_minus_baseline_qlike": 0.003938354201756607,
+  "relative_change_pct": 0.5888503121090573,
+  "bootstrap": {
+    "replications": 5000,
+    "block_length_dates": 7,
+    "seed": 20261212,
+    "ci95": [
+      -0.0006140811306713163,
+      0.00947617604763037
+    ]
+  },
+  "choppiness_coefficient": {
+    "median": -0.24659216212058882,
+    "positive_share": 0.18125,
+    "negative_share": 0.81875
+  },
+  "categories": {
+    "catalogue": {
+      "crypto": 776,
+      "equity": 162,
+      "commodity": 22,
+      "fx": 6,
+      "unclassified": 201
+    },
+    "model_ready": {
+      "crypto": 131,
+      "unclassified": 28,
+      "commodity": 1
+    }
+  },
+  "quotes": {
+    "USDT": 1095,
+    "USDC": 41,
+    "USD1": 21,
+    "USD": 10
+  },
+  "limitations": [
+    "current-catalogue survivor cohort; historical listing/delisting completeness NOT_ESTABLISHED",
+    "daily close-to-close squared-return target proxy, not intraday realized variance",
+    "forecast diagnostic only; not trading alpha or causal evidence"
+  ]
+}
