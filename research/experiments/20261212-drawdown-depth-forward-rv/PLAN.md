@@ -5,6 +5,9 @@ Frozen in-session before relevant OOS outcomes were inspected; exploratory, not 
 ## Hypothesis
 A contract's current log drawdown from its trailing 20-session closing-price peak contains incremental information about its next-five-session realized variance beyond its own recent realized-variance history. Prediction: deeper drawdowns (more negative depth) associate with higher forward variance; the fitted coefficient on signed drawdown depth should be positive.
 
+## Literature context
+Drawdown is a path-dependent risk concept distinct from variance, with formal treatment in Goldberg & Mahmoud, “Drawdown: From Practice to Theory and Back Again” (2017), https://doi.org/10.1007/s11579-016-0181-9. Van Hemert et al., “Drawdowns” (2020), https://doi.org/10.3905/jpm.2020.1.170, discuss drawdown-based risk monitoring. A 2026 working paper, Bernardi, “Volatility and Drawdown” (https://ssrn.com/abstract=7353078), argues drawdown is closely related to volatility under specified diffusion assumptions. These sources motivate a falsifiable incremental-information test; none establishes the MEXC result or this exact predictive specification.
+
 ## Definitions
 - At decision date t: DD20 = log(close_t / max(close[t-19:t])), using 20 consecutive valid daily closes including t.
 - Baseline predictors: log(RV1_t), log(RV7_t), log(RV28_t), each the sum of squared close-to-close log returns over the named trailing consecutive sessions.
