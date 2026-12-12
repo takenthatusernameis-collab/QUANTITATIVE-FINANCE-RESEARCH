@@ -66,3 +66,22 @@ No future return enters any feature. All 22-return feature windows and five-retu
 No new market-data requests, workflows/dispatches, future capture, external venue substitution, paper/mock/live trading, capital, credentials, schedule/cron or external automation changes. Do not access protected separate 256-panel candle indices 584–730. Keep source acceptance and historical-universe acceptance NOT_ESTABLISHED. Do not use funding as a predictor. Do not tune, reverse or re-window this test after observing outcomes.
 
 **Completion requires the empirical result, an independent implementation path, source/hash reconciliation, registry/leaderboard/README updates, a timestamped report and one bounded successor task.**
+
+## Preregistered candidate switch — 2026-12-12T21:15:00Z
+
+The first candidate is **INFEASIBLE under its frozen group-readiness rule**: after the exact >=100 training / >=20 OOS per-symbol requirement, 160 symbols qualified, all with raw typeLabel 0 and zero with raw typeLabel 2. The >=20-per-group threshold is not weakened. No model outcomes were calculated for this candidate.
+
+The original candidate screen is updated before examining outcomes for the third candidate. The selected candidate is now an exchange risk-control calibration study using the existing official catalogue metadata:
+
+- **Hypothesis:** MEXC's current maximum permitted leverage is lower for contracts with higher trailing 30-session realized volatility, after controlling for raw typeLabel and quoteCoin.
+- **Outcome:** log of the sum of squared close-to-close returns over the 30 consecutive daily returns ending 2026-12-07 UTC.
+- **Predictor:** log(maxLeverage), taken from the raw MEXC contract record in the 2026-12-08 catalogue snapshot.
+- **Baseline:** OLS with fixed effects for exact raw typeLabel and quoteCoin.
+- **Augmented:** same model plus log(maxLeverage).
+- **Expected sign:** negative.
+- **Sample:** all exact 1,167 active cross-margin members with 30 consecutive validated returns ending 2026-12-07 and positive maxLeverage. No category/quote filter; readiness is reported separately. At least 100 ready symbols required.
+- **Primary evidence:** HC3 robust coefficient/standard error/p-value for log(maxLeverage), change in adjusted R-squared, and Spearman rank correlation between log(maxLeverage) and log(RV30).
+- **Decision:** exploratory ADVANCE only if coefficient is negative, two-sided HC3 p<0.05, and adjusted R-squared increases; REJECT if coefficient is significantly positive; otherwise INCONCLUSIVE.
+- **Limitation:** metadata is a current 2026-12-08 snapshot, not a historical archive of prior leverage limits. This is a contemporaneous cross-sectional risk-control calibration association, not a point-in-time forecast, causal claim or trading strategy. Do not claim that MEXC sets leverage based on realized volatility.
+
+Feasibility-only inspection (before outcome calculation) found 1,100/1,167 symbols with 30 consecutive returns ending 2026-12-07; all four raw typeLabel groups and all four quote denominations remain represented. Raw maxLeverage counts in the ready sample are 20:586, 50:222, 100:120, 200:55, 125:54, 25:31, 300:16, 75:7, 10:3, 1000:3, 500:2, 150:1. This is a cross-sectional calibration audit, not a strategy-alpha or predictive-mechanism leaderboard result.
