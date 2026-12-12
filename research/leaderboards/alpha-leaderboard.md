@@ -214,3 +214,21 @@ The positive median coefficient is consistent with inverse rather than conventio
 | Fresh distinct MEXC mechanism after asymmetric return–variance result | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #107; mandatory empirical test |
 
 Scores are research-priority judgments, not probabilities or alpha estimates. Realized strategy-alpha board remains without validated/promotable trading alpha.
+
+
+## Latest predictive-mechanism result — 2026-12-12: path directional efficiency → forward total RV
+
+| Mechanism | Disposition | Evidence |
+|---|---|---|
+| Five-session path choppiness → five-session forward total RV beyond HAR-RV | **INCONCLUSIVE (forecast only)** | Baseline date-first QLIKE 0.6688209415; augmented 0.6727592957; delta +0.0039383542 (+0.58885%); 95% seven-date block interval [−0.0006140811,+0.0094761760]. Median fitted coefficient −0.24659; 18.125% positive. Independent stdlib/NumPy reproduction matched. |
+
+The point estimate worsened but the interval crosses zero; retain INCONCLUSIVE under the frozen rule. This is a forecast diagnostic, not trading alpha or causal evidence. Source and historical-universe acceptance remain NOT_ESTABLISHED. No validated/promotable trading alpha is established.
+
+## Next-hypothesis priority after path directional-efficiency result
+
+| Candidate | Plausibility | Distinctness | Point-in-time fields | Breadth | OOS feasibility | Economic materiality | Total / 12 | Status |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Five-session path directional efficiency → forward total RV | 2 | 2 | 2 | 2 | 2 | 1 | **11** | Tested; inconclusive; point estimate worse |
+| Fresh distinct MEXC mechanism after path-efficiency test | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #108; mandatory discovery and empirical test |
+
+Scores are research-priority judgments, not probabilities or alpha estimates. Realized strategy-alpha board remains without validated/promotable trading alpha.
