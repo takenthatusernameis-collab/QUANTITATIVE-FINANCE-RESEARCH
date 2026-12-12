@@ -94,3 +94,21 @@ This forecast diagnostic is not trading alpha. The realized strategy-alpha board
 | Fresh distinct MEXC mechanism after open-gap rejection | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #99; mandatory test |
 
 The open-gap candidate's score is retrospective research-priority context, not an alpha estimate. The next candidate is deliberately unselected until the next agent completes a bounded literature/data-feasibility screen. No validated/promotable trading alpha is established.
+
+
+## Latest predictive-mechanism result — 2026-12-12
+
+| Mechanism | Disposition | Evidence |
+|---|---|---|
+| Rolling 20-session drawdown depth → five-session forward realized variance | REJECT (forecast only) | Date-first OOS QLIKE worsened from 0.6707189020 to 0.6945483476 (+3.5528%); augmented-minus-baseline +0.0238294456; 95% seven-date block interval [+0.0125507513,+0.0366323838]. Independent standard-library reproduction matched to floating-point precision. |
+
+The result is forecast-only, not portfolio alpha or causal evidence. Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED. No validated/promotable trading alpha is established.
+
+## Candidate-priority update — 2026-12-12
+
+| Candidate | Plausibility | Distinctness | Point-in-time fields | Breadth | OOS feasibility | Economic materiality | Total / 12 | Status |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Rolling 20-session drawdown depth → five-session forward RV | 2 | 2 | 2 | 1 | 2 | 1 | **10** | Tested; rejected: OOS QLIKE +3.55%, block interval wholly worse |
+| Fresh distinct MEXC mechanism after drawdown-depth rejection | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #100; mandatory test |
+
+Scores are research-priority judgments, not probabilities or alpha estimates. The drawdown test remains exploratory and forecast-only. The realized strategy-alpha board remains without validated/promotable trading alpha.
