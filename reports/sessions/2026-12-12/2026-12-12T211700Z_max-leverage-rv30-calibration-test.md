@@ -2,7 +2,7 @@
 
 ## Assignment reconciliation
 
-The current active research assignment was issue #111. The exact MEXC archive was downloaded through the authorized GitHub Actions artifact connector, then SHA-256 and ZIP CRC verified. No MEXC request or workflow dispatch occurred.
+The current active research assignment was issue #111. The exact MEXC archive was downloaded through the authorized GitHub Actions artifact connector, then SHA-256 and ZIP CRC verified. All 1,180 candle gzip-member hashes matched the corresponding coverage manifest entries. No MEXC request or workflow dispatch occurred.
 
 ## Candidate screen and freeze
 
