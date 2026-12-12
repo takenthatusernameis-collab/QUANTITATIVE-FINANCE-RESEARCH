@@ -1,10 +1,10 @@
 {
-  "updated_utc": "2026-12-12T11:45:00Z",
+  "updated_utc": "2026-12-12T14:38:00Z",
   "claim_class": "forecast_only",
   "realized_strategy_alpha": "NONE_VALIDATED",
   "source_acceptance": "NOT_ESTABLISHED",
   "historical_universe_acceptance": "NOT_ESTABLISHED",
-  "latest_test_id": "20261212-asymmetric-return-forward-rv",
+  "latest_test_id": "20261212-wick-rejection-asymmetry-forward-skewness",
   "experiments": [
     {
       "id": "20261210-volume-surprise-forward-rv",
@@ -179,6 +179,29 @@
       "positive_coefficient_share": 0.65,
       "independent_reproduction": "PASS",
       "note": "Forecast-only; current-catalogue survivor cohort; positive median coefficient indicates inverse asymmetry; no causal or trading-alpha claim."
+    },
+    {
+      "id": "20261212-wick-rejection-asymmetry-forward-skewness",
+      "mechanism": "normalized upper-minus-lower candle wick imbalance → five-session forward realized-return skewness",
+      "disposition": "TEST_COMPLETED_REJECT",
+      "claim_class": "forecast_only_not_trading_alpha",
+      "eligible_symbols": 1167,
+      "model_ready_symbols": 160,
+      "training_observations": 105863,
+      "oos_observations": 170880,
+      "oos_dates": 1068,
+      "baseline_mse": 0.4279430274924305,
+      "augmented_mse": 0.4287798408550656,
+      "mse_delta": 0.0008368133626350889,
+      "relative_worsening_pct": 0.19554317020620005,
+      "ci95": [
+        0.0006169812377375634,
+        0.0010653909852730958
+      ],
+      "median_wick_beta": 0.008474361489440488,
+      "positive_beta_share": 0.60625,
+      "independent_reproduction": "PASS",
+      "note": "Exploratory in-session freeze; design script preceded calculation but PLAN was committed afterward. Forecast only, not trading alpha; current-catalogue survivor cohort."
     }
   ],
   "note": "Forecast diagnostics, funding-event feasibility checks and descriptive patterns are not trading alpha or causal evidence. Historical source and universe acceptance remain unestablished. No validated/promotable trading alpha is established."
