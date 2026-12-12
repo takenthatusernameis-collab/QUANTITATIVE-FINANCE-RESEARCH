@@ -132,3 +132,11 @@ No realized strategy alpha is added. **No validated/promotable trading alpha is 
 | Fresh materially distinct mechanism after signed-shock test | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #101; empirical test required |
 
 Scores are research-priority judgments, not probabilities or alpha estimates.
+
+## Latest predictive-mechanism result — 2026-12-12
+
+| Mechanism | Disposition | Evidence |
+|---|---|---|
+| Daily close-location × relative-volume pressure → next-day return | REJECT (forecast only) | OOS date-first MSE worsened 0.29060%; 95% seven-date block interval for augmented-minus-baseline loss [+0.0000057624,+0.0000104964]. Independent stdlib/NumPy reproduction matched. |
+
+No realized strategy alpha is added. No validated/promotable trading alpha is established.
