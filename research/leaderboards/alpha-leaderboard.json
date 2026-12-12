@@ -317,7 +317,7 @@
       "name": "MEXC current maxLeverage versus trailing 30-session realized variance",
       "status": "TEST_COMPLETED_ADVANCE",
       "classification": "EXPLORATORY_CROSS_SECTIONAL_CALIBRATION_NOT_FORECAST_NOT_ALPHA",
-      "note": "Conditional logLeverage coefficient -0.18019 (HC3 p=0.00118) after raw typeLabel/quote fixed effects; adjusted R2 increases 0.00852. Unadjusted Spearman rho +0.02748 is not significant. Historical leverage settings are unavailable."
+      "note": "Conditional logLeverage coefficient -0.18019 (HC3 p=0.00118) after raw typeLabel/quote fixed effects; adjusted R2 increases 0.00852. Unadjusted Spearman rho +0.02748 is not significant. Historical leverage settings are unavailable. HC3 does not adjust for cross-sectional dependence; nominal p-value may overstate precision, and unadjusted Spearman is not significant."
     }
   ]
 }
