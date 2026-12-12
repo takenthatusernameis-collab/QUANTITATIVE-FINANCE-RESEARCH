@@ -305,3 +305,21 @@ The non-significant unadjusted rank correlation and current-snapshot-only metada
 
 
 **Inference caveat:** HC3 handles heteroskedasticity but not cross-sectional dependence among contracts exposed to common market shocks; the nominal p-value may overstate precision. The unadjusted Spearman result is not significant. Treat the finding as an exploratory conditional association only.
+
+
+## Latest exploratory calibration diagnostic — 2026-12-13
+
+| Study | Disposition | Evidence |
+|---|---|---|
+| Current MEXC maintenanceMarginRate versus trailing 30-session downside semivariance, conditional on raw typeLabel, quoteCoin and maxLeverage | **INCONCLUSIVE (exploratory cross-sectional association only)** | 1,100/1,167 ready. log(maintenanceMarginRate) coefficient −0.60581 (HC3 SE 0.08699, p=3.30e−12; 95% CI [−0.77630,−0.43531]); adjusted R² 0.28347 → 0.31411; within-stratum 5,000-permutation p=0.00020. Exploratory in-session selection after a descriptive preview; current snapshot only, no historical margin series. |
+
+This is not forecast, causal evidence or trading alpha. The realized strategy-alpha board remains without validated/promotable trading alpha. Source and historical-universe acceptance remain NOT_ESTABLISHED.
+
+## Next-hypothesis priority after maintenance-margin diagnostic
+
+| Candidate | Plausibility | Distinctness | Point-in-time fields | Breadth | Chronological OOS feasibility | Materiality | Total / 12 | Status |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Maintenance margin rate → trailing downside semivariance conditional on maxLeverage | 2 | 1 | 1 | 2 | 2 | 1 | **9** | Exploratory diagnostic; not confirmatory |
+| Fresh distinct MEXC mechanism after maintenance-margin diagnostic | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #113; strict pre-outcome freeze and independent test required |
+
+Scores are research-priority judgments, not probabilities or alpha estimates.
