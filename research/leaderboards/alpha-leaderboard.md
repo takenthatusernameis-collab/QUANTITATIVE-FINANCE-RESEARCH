@@ -112,3 +112,23 @@ The result is forecast-only, not portfolio alpha or causal evidence. Source acce
 | Fresh distinct MEXC mechanism after drawdown-depth rejection | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #100; mandatory test |
 
 Scores are research-priority judgments, not probabilities or alpha estimates. The drawdown test remains exploratory and forecast-only. The realized strategy-alpha board remains without validated/promotable trading alpha.
+
+
+## Signed-shock downside-semivariance result — 2026-12-12
+
+| Mechanism | Disposition | Evidence |
+|---|---|---|
+| Signed return-shock asymmetry → five-session forward downside semivariance | INCONCLUSIVE (forecast only) | Baseline date-first QLIKE -3.98306056; augmented -3.97268390; delta +0.01037666 (worse); 95% seven-date circular block interval [-0.00055220,+0.02315357] crosses zero. Independent stdlib/NumPy reconstruction matched the primary calculation. |
+
+No realized strategy alpha is added. **No validated/promotable trading alpha is established.** Source and historical-universe acceptance remain NOT_ESTABLISHED.
+
+## Next-hypothesis priority after signed-shock test
+
+| Candidate | Plausibility | Distinctness | Point-in-time fields | Breadth | OOS feasibility | Economic materiality | Total / 12 | Status |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Signed-shock asymmetry → downside semivariance | 2 | 1 | 2 | 2 | 2 | 1 | 10 | Tested; inconclusive; do not reopen |
+| Intraday trade/order-flow imbalance | 2 | 2 | 0 | 0 | 0 | 2 | 6 | Not feasible from retained daily OHLCV |
+| Historical quote/depth imbalance | 2 | 2 | 0 | 0 | 0 | 2 | 6 | Not feasible from retained archive |
+| Fresh materially distinct mechanism after signed-shock test | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #101; empirical test required |
+
+Scores are research-priority judgments, not probabilities or alpha estimates.
