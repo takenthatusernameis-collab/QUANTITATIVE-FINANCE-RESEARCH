@@ -48,5 +48,18 @@ def main():
         return beta,np.sqrt(np.diag(cov)),ar2,e
     X0=matrix(False); X1=matrix(True); b0,se0,r20,e0=fit(X0); b1,se1,r21,e1=fit(X1)
     j=X1.shape[1]-1; z=b1[j]/se1[j]; p=math.erfc(abs(z)/math.sqrt(2))
-    print(json.dumps({"n":len(rows),"baseline_adj_r2":r20,"augmented_adj_r2":r21,"coef":b1[j],"hc3_se":se1[j],"p":p,"ci95":[b1[j]-1.959963984540054*se1[j],b1[j]+1.959963984540054*se1[j]]},indent=2))
+    x=np.array([r[2] for r in rows]); X=X0
+    fitx=X@np.linalg.lstsq(X,x,rcond=None)[0]; rx=x-fitx
+    ry=y-X@np.linalg.lstsq(X,y,rcond=None)[0]
+    observed=abs(np.corrcoef(ry,rx)[0,1])
+    strata={}
+    for k,r in enumerate(rows): strata.setdefault((r[3],r[4]),[]).append(k)
+    groups=[np.array(v,dtype=int) for v in strata.values() if len(v)>1]
+    rng=np.random.default_rng(20261213); exceed=0
+    for _ in range(5000):
+        rp=rx.copy()
+        for ix in groups: rp[ix]=rng.permutation(rp[ix])
+        xp=fitx+rp; rpx=xp-X@np.linalg.lstsq(X,xp,rcond=None)[0]
+        exceed += abs(np.corrcoef(ry,rpx)[0,1]) >= observed
+    print(json.dumps({"n":len(rows),"baseline_adj_r2":r20,"augmented_adj_r2":r21,"coef":b1[j],"hc3_se":se1[j],"p":p,"ci95":[b1[j]-1.959963984540054*se1[j],b1[j]+1.959963984540054*se1[j]],"partial_correlation":observed,"freedman_lane_permutation_p":(exceed+1)/5001},indent=2))
 if __name__=="__main__":main()
