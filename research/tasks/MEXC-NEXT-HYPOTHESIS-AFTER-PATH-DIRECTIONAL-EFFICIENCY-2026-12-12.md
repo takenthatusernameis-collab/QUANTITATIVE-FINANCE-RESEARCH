@@ -35,3 +35,6 @@ Do not tune, reverse, re-window or reopen this path-efficiency experiment.
 ## Completion
 
 A reproducible empirical result and independent audit are mandatory. Valid dispositions: TEST_COMPLETED_ADVANCE, TEST_COMPLETED_REJECT, TEST_COMPLETED_INCONCLUSIVE, or a precisely documented runtime data-access block. A block is not an economic rejection and does not satisfy the mandatory test.
+
+
+**Fixed timebox:** start 2026-12-12T13:24:07Z; hard deadline 2026-12-17T13:24:07Z; maximum four substantive cycles or five calendar days, whichever expires first.
