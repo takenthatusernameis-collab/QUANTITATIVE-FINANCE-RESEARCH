@@ -268,3 +268,21 @@ This is an exploratory current-catalogue survivor-cohort diagnostic. Only 303 of
 | Fresh distinct MEXC mechanism after contract-age test | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #110; mandatory empirical test |
 
 Scores are research-priority judgments, not probabilities or alpha estimates. Realized strategy-alpha board remains without validated/promotable trading alpha.
+
+
+## Latest predictive-mechanism result — 2026-12-12: volume-conditioned downside pressure inconclusive
+
+| Mechanism | Disposition | Evidence |
+|---|---|---|
+| Negative return × positive own-contract notional surprise → next-observed-session standardized return | **INCONCLUSIVE (forecast only)** | Baseline date-first OOS MSE 1.6208640440; augmented 1.6221119842 (+0.07699%); interaction coefficient −0.04125697 (opposite prediction); 95% seven-date block interval for augmented-minus-baseline loss [−0.00187278,+0.00485666] crosses zero. Independent stdlib/NumPy reproduction PASS. |
+
+The 1,167-symbol current active cross-margin membership and all category/quote denominations were preserved. 241 symbols met the >=100-row pre-2025 training rule (190 crypto, 49 unclassified, 2 commodity); no equity/FX symbol was model-ready. This is a forecast diagnostic, not causal evidence or trading alpha. Source and historical-universe acceptance remain NOT_ESTABLISHED.
+
+## Next-hypothesis priority after volume-conditioned downside-pressure test
+
+| Candidate | Plausibility | Distinctness | Point-in-time fields | Breadth | OOS feasibility | Economic materiality | Total / 12 | Status |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Fresh distinct MEXC mechanism after volume-conditioned downside-pressure inconclusive result | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #111; mandatory discovery and empirical test |
+| Negative return × positive own-contract notional surprise → next-observed-session standardized return | 2 | 2 | 2 | 1 | 2 | 1 | **10** | Tested; inconclusive; OOS MSE worsened 0.077%, block interval crosses zero |
+
+Scores are research-priority judgments, not probabilities or alpha estimates. Realized strategy-alpha board remains without validated/promotable trading alpha.
