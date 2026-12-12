@@ -1,0 +1,27 @@
+{
+  "experiment_id": "20261212-wick-rejection-asymmetry-forward-skewness",
+  "disposition": "TEST_COMPLETED_REJECT",
+  "claim_class": "forecast_only_not_trading_alpha",
+  "run_id": 48133793141,
+  "artifact_id": 16212166674,
+  "archive_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+  "catalogue_records": 1180,
+  "eligible_symbols": 1167,
+  "model_ready_symbols": 160,
+  "training_observations": 105863,
+  "oos_observations": 170880,
+  "oos_dates": 1068,
+  "baseline_mse": 0.4279430274924305,
+  "augmented_mse": 0.4287798408550656,
+  "delta_aug_minus_base": 0.0008368133626350889,
+  "relative_change_pct": 0.19554317020620005,
+  "ci95": [
+    0.0006169812377375634,
+    0.0010653909852730958
+  ],
+  "median_wick_beta": 0.008474361489440488,
+  "positive_beta_share": 0.60625,
+  "independent_reproduction": "PASS",
+  "source_acceptance": "NOT_ESTABLISHED",
+  "historical_universe_acceptance": "NOT_ESTABLISHED"
+}
