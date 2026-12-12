@@ -1,6 +1,6 @@
 # Exploratory plan — signed return shock asymmetry and forward downside semivariance
 
-**Freeze:** 2026-12-12, before fitting the candidate models. In-session exploratory freeze; not independent preregistration. The archive and related literature have prior exposure.
+**Design decision:** 2026-12-12, specified in-session before model fitting. The written GitHub plan was persisted after the calculation, so there is no independently timestamped pre-outcome preregistration. Treat this as exploratory. The archive and related literature have prior exposure.
 
 ## Mechanism and prediction
 A leverage/asymmetric-volatility mechanism predicts that negative close-to-close return shocks may add information about subsequent downside variation beyond symmetric own-history volatility. Crypto evidence is mixed and may exhibit inverse asymmetry; this is a replication/transportability question, not an assumed fact.
