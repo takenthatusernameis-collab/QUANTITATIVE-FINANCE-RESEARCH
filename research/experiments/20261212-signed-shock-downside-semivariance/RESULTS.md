@@ -28,6 +28,9 @@ The augmented model's point estimate is worse, but the block interval crosses ze
 ## Readiness
 All 1,167 eligible contracts remain in universe membership. OOS-ready symbols: crypto 131, unclassified 28, commodity 1; equity and FX did not meet the 100-training-observation model rule. OOS quote groups: USDT 158 symbols / 167,638 rows; USD 2 / 2,122 rows. No cross-quote aggregation was performed.
 
+## Procedural limitation
+The model specification was settled in-session before fitting, but the written plan was persisted after the calculation. There is no independently timestamped pre-outcome preregistration; this result is explicitly exploratory.
+
 ## Limitations
 - Current-active survivor cohort; not a point-in-time historical universe.
 - Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED.
