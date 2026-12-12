@@ -169,6 +169,34 @@
       "total": 11,
       "status": "TESTED_ADVANCE_FORECAST_ONLY",
       "decisive_uncertainty": "OOS QLIKE improved 0.2997%; 95% seven-date interval wholly below zero. Median coefficient is positive (inverse asymmetry); this is not causal evidence or trading alpha."
+    },
+    {
+      "candidate": "Normalized upper-minus-lower wick imbalance → five-session forward realized-return skewness",
+      "scores": {
+        "economic_mechanism_plausibility": 2,
+        "distinct_from_frozen_tests": 1,
+        "point_in_time_fields": 2,
+        "all_category_breadth": 2,
+        "chronological_oos_feasibility": 2,
+        "economic_materiality": 1
+      },
+      "total": 10,
+      "status": "TESTED_REJECTED_FORECAST_ONLY",
+      "decisive_uncertainty": "Augmented date-first MSE worsened 0.19554%; 95% seven-date block interval for augmented-minus-baseline loss was wholly positive. The feature is literature-known and adjacent to prior candle-pressure work."
+    },
+    {
+      "candidate": "Fresh distinct MEXC mechanism after wick-rejection asymmetry rejection",
+      "scores": {
+        "economic_mechanism_plausibility": null,
+        "distinct_from_frozen_tests": null,
+        "point_in_time_fields": null,
+        "all_category_breadth": null,
+        "chronological_oos_feasibility": null,
+        "economic_materiality": null
+      },
+      "total": null,
+      "status": "NEXT_SESSION_DISCOVERY_REQUIRED",
+      "decisive_uncertainty": "Issue #109 requires a new frozen hypothesis and immediate empirical test using pinned offline data."
     }
   ],
   "predictive_mechanisms": [
@@ -228,6 +256,12 @@
       "status": "TEST_COMPLETED_ADVANCE",
       "classification": "FORECAST_NOT_TRADING_ALPHA",
       "note": "Baseline QLIKE 0.7286533082; augmented 0.7264693159; delta −0.0021839923 (−0.2997%); 95% seven-date block interval [−0.00393494,−0.00047764]; median signed-return coefficient +0.38190; independent stdlib/NumPy reproduction PASS."
+    },
+    {
+      "name": "Normalized upper-minus-lower wick imbalance → five-session forward realized-return skewness",
+      "status": "TEST_COMPLETED_REJECT",
+      "classification": "FORECAST_NOT_TRADING_ALPHA",
+      "note": "Baseline MSE 0.42794303; augmented 0.42877984 (+0.19554%); 95% seven-date block interval for augmented-minus-baseline [+0.00061698,+0.00106539]; independent stdlib/NumPy reproduction PASS. Exploratory in-session freeze."
     }
   ]
 }
