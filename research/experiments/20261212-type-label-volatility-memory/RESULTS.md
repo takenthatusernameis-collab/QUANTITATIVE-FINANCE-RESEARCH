@@ -5,7 +5,7 @@
 ## Data and sample
 
 - Source: MEXC run 48133793141 / artifact 16212166674.
-- ZIP SHA-256: `eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de`; ZIP CRC passed.
+- ZIP SHA-256: `eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de`; ZIP CRC passed; all 1,180 candle gzip-member SHA-256 values matched `coverage.csv`.
 - Raw catalogue: 1,180 perpetuals; exact active cross-margin predicate: 1,167 unique symbols.
 - All 1,167 remain in the declared universe. 1,100 had 30 consecutive daily close-to-close returns ending 2026-12-07; 67 lacked the complete frozen window or a valid positive maxLeverage.
 - Ready raw typeLabel counts: 0=748, 2=347, 3=1, 4=4. Quote counts: USDT=1,028, USDC=41, USD1=21, USD=10.
