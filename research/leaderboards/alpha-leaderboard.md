@@ -140,3 +140,5 @@ Scores are research-priority judgments, not probabilities or alpha estimates.
 | Daily close-location × relative-volume pressure → next-day return | REJECT (forecast only) | OOS date-first MSE worsened 0.29060%; 95% seven-date block interval for augmented-minus-baseline loss [+0.0000057624,+0.0000104964]. Independent stdlib/NumPy reproduction matched. |
 
 No realized strategy alpha is added. No validated/promotable trading alpha is established.
+
+| Fresh distinct MEXC candidate after close-location pressure rejection | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #102; mandatory test |
