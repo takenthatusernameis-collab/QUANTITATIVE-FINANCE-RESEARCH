@@ -16,7 +16,7 @@ class GapSafetyTests(unittest.TestCase):
         self.assertFalse(consecutive_window(ts,28))
     def test_leading_gap_fails(self):
         ts=[1609459200+i*86400 for i in range(40)]
-        ts[0]+=86400
+        ts[2]+=86400
         self.assertFalse(consecutive_window(ts,28))
 
 if __name__=="__main__": unittest.main()
