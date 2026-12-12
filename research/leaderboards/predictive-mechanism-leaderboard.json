@@ -1,10 +1,10 @@
 {
-  "updated_utc": "2026-12-12T09:30:00Z",
+  "updated_utc": "2026-12-12T11:45:00Z",
   "claim_class": "forecast_only",
   "realized_strategy_alpha": "NONE_VALIDATED",
   "source_acceptance": "NOT_ESTABLISHED",
   "historical_universe_acceptance": "NOT_ESTABLISHED",
-  "latest_test_id": "20261212-volatility-spell-duration-forward-rv",
+  "latest_test_id": "20261212-asymmetric-return-forward-rv",
   "experiments": [
     {
       "id": "20261210-volume-surprise-forward-rv",
@@ -156,6 +156,29 @@
         "5": 149
       },
       "rank_deficient_symbols": 0
+    },
+    {
+      "id": "20261212-asymmetric-return-forward-rv",
+      "mechanism": "signed daily return → five-session forward total RV beyond HAR-RV",
+      "disposition": "TEST_COMPLETED_ADVANCE",
+      "claim_class": "FORECAST_ONLY_NOT_TRADING_ALPHA",
+      "eligible_symbols": 1167,
+      "model_ready_symbols": 160,
+      "training_observations": 105491,
+      "oos_observations": 170196,
+      "oos_dates": 1068,
+      "baseline_qlike": 0.7286533082150248,
+      "augmented_qlike": 0.7264693158669214,
+      "qlike_delta": -0.0021839923481034224,
+      "relative_change_pct": -0.29972997082158703,
+      "ci95": [
+        -0.0039349379042512705,
+        -0.00047763994786897745
+      ],
+      "median_signed_return_coefficient": 0.38190235643882636,
+      "positive_coefficient_share": 0.65,
+      "independent_reproduction": "PASS",
+      "note": "Forecast-only; current-catalogue survivor cohort; positive median coefficient indicates inverse asymmetry; no causal or trading-alpha claim."
     }
   ],
   "note": "Forecast diagnostics, funding-event feasibility checks and descriptive patterns are not trading alpha or causal evidence. Historical source and universe acceptance remain unestablished. No validated/promotable trading alpha is established."
