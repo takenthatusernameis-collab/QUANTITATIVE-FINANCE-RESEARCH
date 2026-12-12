@@ -302,3 +302,6 @@ The non-significant unadjusted rank correlation and current-snapshot-only metada
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | Current MEXC maxLeverage → trailing RV30, conditional on raw typeLabel and quoteCoin | 2 | 2 | 1 | 2 | 0 | 1 | **8** | Tested; exploratory cross-sectional association only |
 | Fresh distinct MEXC mechanism after leverage calibration | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #112; mandatory empirical test |
+
+
+**Inference caveat:** HC3 handles heteroskedasticity but not cross-sectional dependence among contracts exposed to common market shocks; the nominal p-value may overstate precision. The unadjusted Spearman result is not significant. Treat the finding as an exploratory conditional association only.
