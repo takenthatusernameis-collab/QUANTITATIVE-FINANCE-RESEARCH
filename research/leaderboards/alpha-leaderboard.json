@@ -3,7 +3,21 @@
   "strategy_alpha_status": "NO_VALIDATED_OR_PROMOTABLE_TRADING_ALPHA_ESTABLISHED",
   "next_hypothesis_priority": [
     {
-      "candidate": "Fresh distinct MEXC mechanism after volume-conditioned downside-pressure inconclusive result",
+      "candidate": "Current MEXC maxLeverage -> trailing RV30 conditional on raw typeLabel and quoteCoin",
+      "scores": {
+        "economic_mechanism_plausibility": 2,
+        "distinct_from_frozen_tests": 2,
+        "point_in_time_fields": 1,
+        "all_category_breadth": 2,
+        "chronological_oos_feasibility": 0,
+        "economic_materiality": 1
+      },
+      "total": 8,
+      "status": "TESTED_ADVANCE_CROSS_SECTIONAL_ASSOCIATION_NOT_FORECAST",
+      "decisive_uncertainty": "1,100/1,167 ready; adjusted logLeverage coefficient -0.18019 (HC3 p=0.00118), adjusted R2 +0.00852; unadjusted Spearman is not significant (rho +0.02748, p=0.363). Current 2026-12-08 catalogue snapshot only; no historical leverage-limit series."
+    },
+    {
+      "candidate": "Fresh distinct MEXC mechanism after maxLeverage/RV30 calibration association",
       "scores": {
         "economic_mechanism_plausibility": null,
         "distinct_from_frozen_tests": null,
@@ -14,7 +28,7 @@
       },
       "total": null,
       "status": "NEXT_SESSION_DISCOVERY_REQUIRED",
-      "decisive_uncertainty": "Issue #111 requires a fresh shortlist and at least one independently reproduced empirical test."
+      "decisive_uncertainty": "Issue #112 requires a fresh shortlist and at least one independently reproduced empirical test."
     },
     {
       "candidate": "Negative return × positive own-contract notional surprise → next-observed-session standardized return",
@@ -296,6 +310,14 @@
       "status": "TEST_COMPLETED_INCONCLUSIVE",
       "classification": "FORECAST_NOT_TRADING_ALPHA",
       "note": "Baseline date-first MSE 1.62086404; augmented 1.62211198 (+0.07699%); interaction coefficient −0.04125697; 95% seven-date interval [−0.00187278,+0.00485666] crosses zero. Independent reproduction PASS."
+    }
+  ],
+  "other_empirical_research": [
+    {
+      "name": "MEXC current maxLeverage versus trailing 30-session realized variance",
+      "status": "TEST_COMPLETED_ADVANCE",
+      "classification": "EXPLORATORY_CROSS_SECTIONAL_CALIBRATION_NOT_FORECAST_NOT_ALPHA",
+      "note": "Conditional logLeverage coefficient -0.18019 (HC3 p=0.00118) after raw typeLabel/quote fixed effects; adjusted R2 increases 0.00852. Unadjusted Spearman rho +0.02748 is not significant. Historical leverage settings are unavailable."
     }
   ]
 }
