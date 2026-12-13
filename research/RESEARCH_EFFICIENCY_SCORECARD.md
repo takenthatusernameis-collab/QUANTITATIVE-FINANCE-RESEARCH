@@ -4,22 +4,22 @@
 
 ## Empirical learning throughput
 
-The experiment registry currently contains **33 entries**: **32 completed tests** and **1 infeasible attempt**.
+The experiment registry currently contains **34 entries**: **33 completed tests** and **1 infeasible attempt**.
 
 | Completed disposition | Count | Share |
 |---|---:|---:|
-| TEST_COMPLETED_ADVANCE | 5 | 15.6% |
-| TEST_COMPLETED_INCONCLUSIVE | 14 | 43.8% |
-| TEST_COMPLETED_REJECT | 13 | 40.6% |
-| **Total completed** | **32** | **100.0%** |
+| TEST_COMPLETED_ADVANCE | 6 | 18.2% |
+| TEST_COMPLETED_INCONCLUSIVE | 14 | 42.4% |
+| TEST_COMPLETED_REJECT | 13 | 39.4% |
+| **Total completed** | **33** | **100.0%** |
 
-The frozen rules produced a decisive advance-or-reject disposition in **56.3%** of completed tests; **43.8%** remained inconclusive. These are research dispositions, not a trading-strategy hit rate. An advance can be a forecast, descriptive event study or feasibility result and must not be interpreted as positive net trading alpha.
+The frozen rules produced a decisive advance-or-reject disposition in **57.6%** of completed tests; **42.4%** remained inconclusive. These are research dispositions, not a trading-strategy hit rate. An advance can be a forecast, descriptive event study or feasibility result and must not be interpreted as positive net trading alpha.
 
 ## Weighted process assessment
 
 | Dimension | Score / 10 | Weight | Evidence-based interpretation |
 |---|---:|---:|---|
-| Research throughput and continuity | 9 | 20% | 33 registry entries across the current research cycle: 32 completed dispositions and one infeasible attempt; each latest session leaves a bounded successor. |
+| Research throughput and continuity | 9 | 20% | 34 registry entries across the current research cycle: 33 completed dispositions and one infeasible attempt; each latest session leaves a bounded successor. |
 | Data integrity and reuse | 9 | 20% | Recent work reuses the pinned MEXC archive, verifies archive and per-symbol candle hashes, and preserves the 1,167-member cohort, categories, quote/settlement denominations and ragged history. |
 | Independent reproducibility | 8 | 20% | Recent experiments include materially separate standard-library/NumPy reproductions; no repository-wide reproduced-test denominator is yet maintained. |
 | Preregistration and inference discipline | 8 | 15% | Outcome-specific freezes and explicit uncertainty rules are increasingly used; some earlier exploratory previews and non-estimable HC3 designs show remaining weaknesses. |
@@ -46,14 +46,14 @@ Formula: sum of each dimension score multiplied by its weight. Dimension scores 
 
 ## Current evidence status
 
-- Latest overall repository experiment: [minimum-order notional feasibility](experiments/20261213-minimum-order-notional-feasibility/RESULTS.md), **TEST_COMPLETED_REJECT**. This was an operational diagnostic, not a predictive or alpha test.
-- Latest non-portfolio entry on the predictive-mechanism board (a descriptive calibration association, not a forward forecast): [priceCoefficientVariation → RV30](experiments/20261213-price-coefficient-variation-rv30/RESULTS.md), **TEST_COMPLETED_INCONCLUSIVE** due non-estimable full-sample HC3.
+- Latest overall repository experiment: [taker-fee tier → RV30](experiments/20261213-taker-fee-tier-rv30-calibration/RESULTS.md), **TEST_COMPLETED_ADVANCE** for descriptive calibration only. This is not a forecast, causal claim or alpha test.
+- Latest non-portfolio entry on the predictive-mechanism board: [taker-fee tier → RV30](experiments/20261213-taker-fee-tier-rv30-calibration/RESULTS.md), **TEST_COMPLETED_ADVANCE** for descriptive calibration only; not a forward forecast.
 - Realized strategy alpha: **NO VALIDATED OR PROMOTABLE TRADING ALPHA ESTABLISHED**.
 - Source acceptance: **NOT_ESTABLISHED**.
 - Historical-universe acceptance: **NOT_ESTABLISHED**.
 
 ## Canonical next task
 
-[Issue #120 — execute the next distinct MEXC hypothesis](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/120). The next session must execute a new pre-frozen empirical test and independently reproduce it using the permitted pinned offline artifact. No schedule, cron or workflow automation changes are authorized by this scorecard.
+[Issue #121 — execute the next distinct MEXC hypothesis](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/121). The next session must execute a new pre-frozen empirical test and independently reproduce it using the permitted pinned offline artifact. No schedule, cron or workflow automation changes are authorized by this scorecard.
 
 Machine-readable companion: [RESEARCH_EFFICIENCY_SCORECARD.json](RESEARCH_EFFICIENCY_SCORECARD.json).
