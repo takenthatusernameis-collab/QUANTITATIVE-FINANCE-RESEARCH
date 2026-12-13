@@ -1,6 +1,7 @@
 # Successor task — fresh MEXC hypothesis after indexOrigin breadth inconclusive result
 
-**Parent:** issue #117 completed. **Start:** 2026-12-13. **Difficulty:** MEDIUM; maximum four substantive cycles or five calendar days, whichever expires first.  
+**Parent:** issue #117 completed. **Exact UTC start:** 2026-12-13T10:34:19Z (successor issue creation). **Hard deadline:** 2026-12-18T10:34:19Z.  
+**Difficulty:** MEDIUM — four substantive cycles maximum or the five-day hard deadline, whichever comes first. Rationale: bounded literature/history screening, one offline empirical test, independent reproduction and repository updates; no data acquisition or workflow engineering.  
 **Mode:** offline research using the exact retained MEXC archive only.
 
 ## Starting evidence
