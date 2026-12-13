@@ -52,8 +52,8 @@ def run(path):
     rng=np.random.default_rng(20261213); sims=np.empty(5000); den=xr@xr
     for k in range(5000):
         ep=e0.copy()
-        for ix in groups.values():
-            ix=np.asarray(ix); ep[ix]=e0[rng.permutation(ix)]
+        for key in sorted(groups):
+            ix=np.asarray(groups[key]); ep[ix]=e0[rng.permutation(ix)]
         sims[k]=(xr@ep)/den
     p=(1+int(np.sum(np.abs(sims)>=abs(coef))))/5001
     # Spearman via average ranks (no scipy).
