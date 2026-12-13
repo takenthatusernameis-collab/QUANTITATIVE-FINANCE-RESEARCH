@@ -1,0 +1,77 @@
+{
+  "experiment_id": "20261213-amihud-illiquidity-forward-rv",
+  "date": "2026-12-13",
+  "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+  "claim_class": "EXPLORATORY_FORECAST_DIAGNOSTIC_NOT_TRADING_ALPHA",
+  "source": {
+    "run_id": "48133793141",
+    "artifact_id": 16212166674,
+    "sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+    "zip_crc": "PASS",
+    "coverage_sha256": "83002bda103a3c796006f5b8e149fb7ac8baadb30e11efee5e3ba23fb45a8193"
+  },
+  "universe": {
+    "active_cross_margin_members": 1167,
+    "all_candle_member_hashes_verified": 1167,
+    "candle_rows": 619271,
+    "model_ready_any_date": 1071,
+    "training_and_oos_symbols": 506,
+    "training_symbols": 506,
+    "oos_symbols": 506,
+    "training_rows": 326320,
+    "training_dates": 1793,
+    "oos_rows": 169643,
+    "oos_dates": 337
+  },
+  "chronology": {
+    "training_predictor_dates": "2021-01-29 through 2025-12-26",
+    "training_target_end": "2025-12-31",
+    "oos_predictor_dates": "2026-01-01 through 2026-12-03",
+    "purge": "five final 2025 predictor dates excluded"
+  },
+  "specification": {
+    "predictor": "log(1e8 * mean_20(abs(close_to_close_return)/MEXC_daily_quote_turnover_amount))",
+    "baseline": [
+      "log(RV1)",
+      "log(RV7)",
+      "log(RV28)"
+    ],
+    "target": "sum of next five consecutive daily close-to-close squared returns",
+    "model": "pooled OLS with symbol fixed effects via within-symbol transformation",
+    "forecast_transform": "training-only Duan smearing",
+    "primary_metric": "OOS mean date-level QLIKE",
+    "uncertainty": "paired circular seven-date block bootstrap; 5000 replicates; seed 20261213"
+  },
+  "estimates": {
+    "baseline_qlike": 0.9575711974615742,
+    "augmented_qlike": 0.9574095382174926,
+    "relative_qlike_reduction": 0.00016882216644575898,
+    "mean_date_qlike_difference_augmented_minus_baseline": -0.0001600282700396438,
+    "qlike_block_bootstrap_ci95": [
+      -0.0008317862444747714,
+      0.0006187464570441175
+    ],
+    "baseline_log_rmse": 1.1745734702679542,
+    "augmented_log_rmse": 1.173340115065079,
+    "log_oos_r2": 0.002098987751281478,
+    "illiquidity_coefficient": -0.006417831500092378,
+    "illiquidity_two_way_symbol_date_cluster_se": 0.010610738909623569,
+    "illiquidity_two_way_symbol_date_cluster_ci95": [
+      -0.027214879762954572,
+      0.014379216762769818
+    ]
+  },
+  "independent_reproduction": {
+    "status": "PASS",
+    "solver": "statsmodels OLS on independently reconstructed within-symbol demeaned design",
+    "max_coefficient_difference_from_primary": 5.551115123125783e-17,
+    "bootstrap_reproduced": true
+  },
+  "limitations": [
+    "Formal minimum-detectable-effect calculation was not recorded before outcome evaluation; this is a preregistration completeness limitation and was not retrofitted.",
+    "MEXC amount is reported daily quote turnover, not order-book spread/depth or executable price impact.",
+    "Current-catalogue survivor conditioning remains; source acceptance and historical-universe acceptance remain NOT_ESTABLISHED.",
+    "Forecast diagnostic only; no causal or trading-alpha claim."
+  ],
+  "trading_alpha_status": "NO_VALIDATED_OR_PROMOTABLE_TRADING_ALPHA_ESTABLISHED"
+}
