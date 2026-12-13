@@ -1,10 +1,10 @@
 {
-  "updated_utc": "2026-12-13T14:00:00Z",
+  "updated_utc": "2026-12-13T18:38:00Z",
   "claim_class": "forecast_or_descriptive_calibration_not_trading_alpha",
   "realized_strategy_alpha": "NONE_VALIDATED",
   "source_acceptance": "NOT_ESTABLISHED",
   "historical_universe_acceptance": "NOT_ESTABLISHED",
-  "latest_test_id": "20261213-taker-fee-tier-rv30-calibration",
+  "latest_test_id": "20261213-amihud-illiquidity-forward-rv",
   "experiments": [
     {
       "id": "20261210-volume-surprise-forward-rv",
@@ -282,21 +282,42 @@
       "permutation_n": 1087,
       "independent_reproduction": "PASS",
       "note": "Current 2026-12-08 catalogue snapshot only. Five raw typeLabel×quoteCoin strata were permuted; 13 small-stratum observations were not. Not a forecast, causal claim or trading alpha."
+    },
+    {
+      "id": "20261213-amihud-illiquidity-forward-rv",
+      "mechanism": "trailing 20-session Amihud-style absolute-return / quote-turnover illiquidity → five-session forward RV conditional on HAR RV1/RV7/RV28",
+      "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+      "claim_class": "FORECAST_NOT_TRADING_ALPHA",
+      "qlike_delta": -0.0001600282700396438,
+      "ci95": [
+        -0.0008317862444747714,
+        0.0006187464570441175
+      ],
+      "coefficient": -0.006417831500092378,
+      "coefficient_ci95": [
+        -0.027214879762954572,
+        0.014379216762769818
+      ],
+      "oos_rows": 169643,
+      "oos_symbols": 506,
+      "oos_dates": 337,
+      "independent_reproduction": "PASS",
+      "note": "Only 0.01688% relative QLIKE reduction; both uncertainty intervals cross zero and coefficient sign contradicts the frozen positive prediction. Formal MDE not preregistered. Forecast-only; no causal or alpha claim."
     }
   ],
   "note": "Forecast diagnostics, funding-event feasibility checks and descriptive calibration associations are not trading alpha or causal evidence. The latest taker-fee entry is a current-snapshot descriptive calibration association, not a forward forecast. Historical source and universe acceptance remain unestablished. No validated/promotable trading alpha is established. Operational feasibility diagnostics remain outside this board and the realized-alpha rank.",
   "next_task": {
-    "issue": 122,
-    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-FUNDING-INTERVAL-NORMALIZATION-REJECT-2026-12-13.md",
+    "issue": 123,
+    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-AMIHUD-ILLIQUIDITY-INCONCLUSIVE-2026-12-13.md",
     "status": "OPEN",
-    "url": "https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/122"
+    "url": "https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/123"
   },
-  "latest_predictive_or_calibration_entry_id": "20261213-taker-fee-tier-rv30-calibration",
+  "latest_predictive_or_calibration_entry_id": "20261213-amihud-illiquidity-forward-rv",
   "latest_repository_experiment": {
-    "id": "20261213-funding-interval-normalization",
-    "disposition": "TEST_COMPLETED_REJECT",
-    "claim_class": "descriptive_event_measurement_not_forecast_not_causal_not_trading_alpha",
-    "path": "research/experiments/20261213-funding-interval-normalization/RESULTS.md"
+    "id": "20261213-amihud-illiquidity-forward-rv",
+    "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+    "claim_class": "forecast_diagnostic_not_trading_alpha",
+    "path": "research/experiments/20261213-amihud-illiquidity-forward-rv/RESULTS.md"
   },
   "research_efficiency_scorecard": "research/RESEARCH_EFFICIENCY_SCORECARD.json"
 }
