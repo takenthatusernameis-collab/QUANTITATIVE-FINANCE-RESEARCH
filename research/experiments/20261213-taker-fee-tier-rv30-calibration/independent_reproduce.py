@@ -13,7 +13,7 @@ for rec in catalog:
  f=rec["raw_fields"]
  if f.get("futureType")==1 and f.get("positionOpenType") in (2,3) and f.get("state")==0 and f.get("apiAllowed") is not False and str(f.get("symbol","")).strip(): members.append((rec["symbol"],f))
 assert len(members)==1167
-start=17938 # 2026-11-07 UTC day number
+start=20764 # 2026-11-07 UTC day number
 end=start+30
 data=[]; hashes=0
 for sym,f in members:
