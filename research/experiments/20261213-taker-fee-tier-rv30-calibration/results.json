@@ -66,10 +66,11 @@
     "largest_influence_symbol": "USDC_USDT",
     "leave_one_out_coefficients": {
       "USDC_USDT": -0.6578115315498736,
-      "EVAA_USDT": -0.6724506003189212,
-      "PGSTOCK_USDT": -0.7355803955611855,
       "SPX500_USD1": -0.6988175026608441,
-      "WLFI_USD1": -0.6992229594644396
+      "WLFI_USD1": -0.6992229594644396,
+      "EVAA_USDT": -0.6724506003189212,
+      "SOXL_USD1": -0.6990427613558481,
+      "PGSTOCK_USDT_additional": -0.7355803955611855
     }
   },
   "sensitivity": {
