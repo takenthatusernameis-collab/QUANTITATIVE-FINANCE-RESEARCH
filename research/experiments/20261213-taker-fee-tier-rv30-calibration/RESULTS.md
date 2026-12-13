@@ -31,7 +31,7 @@ The primary coefficient is negative and statistically separated from zero under 
 
 - Maximum leverage: 0.10246.
 - Largest Cook's distance: 0.07097 (USDC_USDT).
-- Leave-one-out fee coefficients after removing the five highest-influence observations remained negative: −0.65781 to −0.73558.
+- Leave-one-out fee coefficients after removing the five highest-Cook's-distance observations (USDC_USDT, SPX500_USD1, WLFI_USD1, EVAA_USDT and SOXL_USD1) remained negative: −0.65781 to −0.69922. An additional PGSTOCK_USDT leave-one-out check was −0.73558.
 - A separately labelled sensitivity adding raw typeLabel fixed effects and excluding only the singleton typeLabel=3 observation for estimability (n=1,099) produced coefficient −0.64355, HC3 95% interval [−0.87449, −0.41261]. This is not a replacement primary sample or permission to drop the singleton silently.
 
 Model-ready composition:
