@@ -1,38 +1,39 @@
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-13T18:38:00Z",
+  "as_of_utc": "2026-12-13T20:49:00Z",
   "repository": "takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH",
   "scope": "Internal research-process assessment. Not a public GitHub ranking or externally benchmarked percentile.",
   "registry": {
-    "entries": 36,
-    "completed_experiments": 35,
+    "entries": 37,
+    "completed_experiments": 36,
     "infeasible_attempts": 1,
     "dispositions": {
       "TEST_COMPLETED_ADVANCE": 6,
       "TEST_COMPLETED_INCONCLUSIVE": 15,
-      "TEST_COMPLETED_REJECT": 14,
+      "TEST_COMPLETED_REJECT": 15,
       "INFEASIBLE": 1
     },
     "disposition_percentages": {
-      "advance": 17.14,
-      "inconclusive": 42.86,
-      "reject": 40
+      "advance": 16.67,
+      "inconclusive": 41.67,
+      "reject": 41.67
     },
-    "decisive_disposition_share_pct": 57.14,
-    "inconclusive_share_pct": 42.86,
+    "decisive_disposition_share_pct": 58.33,
+    "inconclusive_share_pct": 41.67,
     "interpretation": "Advance/reject are dispositions under each experiment's frozen rule, not success/failure in trading. Inconclusive is a legitimate result but a high share signals room to improve precision and design feasibility."
   },
   "latest_repository_experiment": {
-    "id": "20261213-amihud-illiquidity-forward-rv",
-    "disposition": "TEST_COMPLETED_INCONCLUSIVE",
-    "claim_class": "forecast_diagnostic_not_trading_alpha",
-    "path": "research/experiments/20261213-amihud-illiquidity-forward-rv/RESULTS.md",
-    "successor_issue": 123
+    "id": "20261213-index-origin-breadth-rv30",
+    "disposition": "TEST_COMPLETED_REJECT",
+    "claim_class": "descriptive_calibration_association_not_forecast_not_trading_alpha",
+    "path": "research/experiments/20261213-index-origin-breadth-rv30/RESULTS.md",
+    "successor_issue": 124
   },
   "latest_predictive_board_entry": {
-    "id": "20261213-amihud-illiquidity-forward-rv",
-    "disposition": "TEST_COMPLETED_INCONCLUSIVE",
-    "path": "research/experiments/20261213-amihud-illiquidity-forward-rv/RESULTS.md"
+    "id": "20261213-index-origin-breadth-rv30",
+    "disposition": "TEST_COMPLETED_REJECT",
+    "claim_class": "descriptive_calibration_association_not_forecast_not_trading_alpha",
+    "path": "research/experiments/20261213-index-origin-breadth-rv30/RESULTS.md"
   },
   "efficiency_rating": {
     "score": 7.5,
@@ -101,8 +102,8 @@
     "Synchronize current successor issue and latest-repository-experiment pointers across README and both machine/human boards."
   ],
   "next_task": {
-    "issue": 123,
-    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-AMIHUD-ILLIQUIDITY-INCONCLUSIVE-2026-12-13.md",
+    "issue": 124,
+    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-INDEX-ORIGIN-BREADTH-REJECTION-2026-12-13.md",
     "status": "OPEN"
   }
 }
