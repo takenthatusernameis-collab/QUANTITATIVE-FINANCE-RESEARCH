@@ -9,11 +9,11 @@ The experiment registry currently contains **35 entries**: **34 completed tests*
 | Completed disposition | Count | Share |
 |---|---:|---:|
 | TEST_COMPLETED_ADVANCE | 6 | 17.6% |
-| TEST_COMPLETED_INCONCLUSIVE | 14 | 41.2% |
-| TEST_COMPLETED_REJECT | 14 | 41.2% |
-| **Total completed** | **34** | **100.0%** |
+| TEST_COMPLETED_INCONCLUSIVE | 15 | 42.9% |
+| TEST_COMPLETED_REJECT | 14 | 40.0% |
+| **Total completed** | **35** | **100.0%** |
 
-The frozen rules produced a decisive advance-or-reject disposition in **58.8%** of completed tests; **41.2%** remained inconclusive. These are research dispositions, not a trading-strategy hit rate. An advance can be a forecast, descriptive event study or feasibility result and must not be interpreted as positive net trading alpha.
+The frozen rules produced a decisive advance-or-reject disposition in **57.1%** of completed tests; **42.9%** remained inconclusive. These are research dispositions, not a trading-strategy hit rate. An advance can be a forecast, descriptive event study or feasibility result and must not be interpreted as positive net trading alpha.
 
 ## Weighted process assessment
 
@@ -46,7 +46,7 @@ Formula: sum of each dimension score multiplied by its weight. Dimension scores 
 
 ## Current evidence status
 
-- Latest overall repository experiment: [funding interval normalization](experiments/20261213-funding-interval-normalization/RESULTS.md), **TEST_COMPLETED_REJECT** for descriptive event measurement only. The frozen coefficient is −0.240899; two-way symbol/date clustered 95% CI [−0.323902, −0.157896]. This is not a forecast, causal claim or alpha test.
+- Latest overall repository experiment: [Amihud-style illiquidity](experiments/20261213-amihud-illiquidity-forward-rv/RESULTS.md), **TEST_COMPLETED_INCONCLUSIVE** for descriptive event measurement only. QLIKE 0.95757120→0.95740954 (0.01688% reduction); seven-date interval [−0.00083179,+0.00061875] crosses zero. Illiquidity coefficient −0.006418; two-way symbol/date clustered 95% CI [−0.027215,+0.014379]. Forecast only; independent reproduction passed.
 - Latest non-portfolio entry on the predictive-mechanism board: [taker-fee tier → RV30](experiments/20261213-taker-fee-tier-rv30-calibration/RESULTS.md), **TEST_COMPLETED_ADVANCE** for descriptive calibration only; not a forward forecast.
 - Realized strategy alpha: **NO VALIDATED OR PROMOTABLE TRADING ALPHA ESTABLISHED**.
 - Source acceptance: **NOT_ESTABLISHED**.
@@ -54,6 +54,6 @@ Formula: sum of each dimension score multiplied by its weight. Dimension scores 
 
 ## Canonical next task
 
-[Issue #122 — execute the next distinct MEXC hypothesis](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/122). The next session must execute a new pre-frozen empirical test and independently reproduce it using the permitted pinned offline artifact. No schedule, cron or workflow automation changes are authorized by this scorecard.
+[Issue #123 — execute the next distinct MEXC hypothesis](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/123). The next session must execute a new pre-frozen empirical test and independently reproduce it using the permitted pinned offline artifact. No schedule, cron or workflow automation changes are authorized by this scorecard.
 
 Machine-readable companion: [RESEARCH_EFFICIENCY_SCORECARD.json](RESEARCH_EFFICIENCY_SCORECARD.json).
