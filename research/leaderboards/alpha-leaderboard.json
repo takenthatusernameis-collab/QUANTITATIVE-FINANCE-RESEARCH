@@ -171,6 +171,27 @@
         "independent_reproduction": "research/experiments/20261213-minimum-order-notional-feasibility/INDEPENDENT_REPRODUCTION.md"
       },
       "note": "Below the frozen 10% materiality threshold. 1,167/1,167 candle-member hashes verified; 619,271 rows; all categories, quote/settlement denominations and ragged histories retained. Secondary category heterogeneity is descriptive only. Not a forecast, liquidity/depth or execution guarantee, causal evidence or trading alpha."
+    },
+    {
+      "name": "MEXC indexOrigin reference-source breadth versus trailing 30-session RV30, conditional on typeLabel and quoteCoin",
+      "status": "TEST_COMPLETED_REJECT",
+      "classification": "CURRENT_SNAPSHOT_DESCRIPTIVE_CALIBRATION_ASSOCIATION_NOT_FORECAST_NOT_CAUSAL_NOT_TRADING_ALPHA",
+      "cohort_n": 1167,
+      "window_ready_n": 1100,
+      "estimable_n": 1087,
+      "coefficient": 0.17594858711814113,
+      "hc3_ci95": [
+        0.11660847652655201,
+        0.23528869770973024
+      ],
+      "permutation_two_sided_p": 0.0001999600079984003,
+      "independent_reproduction": "PASS",
+      "links": {
+        "preregistration": "research/experiments/20261213-index-origin-breadth-rv30/PREREGISTRATION.md",
+        "results": "research/experiments/20261213-index-origin-breadth-rv30/RESULTS.md",
+        "independent_reproduction": "research/experiments/20261213-index-origin-breadth-rv30/INDEPENDENT_REPRODUCTION.md"
+      },
+      "note": "The positive conditional coefficient and interval wholly above zero oppose the frozen negative prediction. Current 2026-12-08 catalogue snapshot only; no historical index-origin changes, causal effect, forecast, executable liquidity/depth or trading alpha established."
     }
   ],
   "latest_repository_experiment": {
