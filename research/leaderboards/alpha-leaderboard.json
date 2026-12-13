@@ -17,6 +17,34 @@
       "decisive_uncertainty": "Issue #118 requires a new distinct shortlist, strict pre-outcome freeze, empirical test and independent reproduction."
     },
     {
+      "candidate": "MEXC indexOrigin token breadth → 30-session leave-one-out market-adjusted residual variance",
+      "scores": {
+        "economic_mechanism_plausibility": 2,
+        "distinct_from_frozen_tests": 2,
+        "point_in_time_fields": 1,
+        "all_category_breadth": 2,
+        "chronological_oos_feasibility": 2,
+        "economic_materiality": 1
+      },
+      "total": 10,
+      "status": "TESTED_INCONCLUSIVE_EXPLORATORY_ASSOCIATION",
+      "decisive_uncertainty": "Coefficient −0.139024; full-sample permutation p=0.21196. Full-sample HC3 unavailable due singleton typeLabel=3; 1,099-row sensitivity CI crosses zero."
+    },
+    {
+      "candidate": "Fresh distinct MEXC mechanism after indexOrigin breadth inconclusive association",
+      "scores": {
+        "economic_mechanism_plausibility": null,
+        "distinct_from_frozen_tests": null,
+        "point_in_time_fields": null,
+        "all_category_breadth": null,
+        "chronological_oos_feasibility": null,
+        "economic_materiality": null
+      },
+      "total": null,
+      "status": "NEXT_SESSION_DISCOVERY_REQUIRED",
+      "decisive_uncertainty": "Issue #118 requires a new distinct shortlist, strict pre-outcome freeze, empirical test and independent reproduction."
+    },
+    {
       "candidate": "Prior realized-volatility state → 24h funding sign reversal after trailing-q90 extreme funding event",
       "scores": {
         "economic_mechanism_plausibility": 2,
@@ -29,20 +57,6 @@
       "total": 10,
       "status": "TESTED_INCONCLUSIVE_EVENT_TRANSITION_ONLY",
       "decisive_uncertainty": "Primary date-first Brier improvement −0.00001691 with 95% seven-date interval [−0.00002986,−0.00000599]; independent solver −0.00000438, interval [−0.00001326,+0.00000521]. High-vol coefficient +0.00113, opposite prediction."
-    },
-    {
-      "candidate": "Fresh distinct MEXC mechanism after low-beta long/short inconclusive result",
-      "scores": {
-        "economic_mechanism_plausibility": null,
-        "distinct_from_frozen_tests": null,
-        "point_in_time_fields": null,
-        "all_category_breadth": null,
-        "chronological_oos_feasibility": null,
-        "economic_materiality": null
-      },
-      "total": null,
-      "status": "NEXT_SESSION_DISCOVERY_REQUIRED",
-      "decisive_uncertainty": "Issue #116 requires a distinct shortlist, pre-outcome GitHub freeze, empirical test and independent reproduction."
     },
     {
       "candidate": "Trailing-60-session leave-one-out group beta; low-beta long / high-beta short",
@@ -73,34 +87,6 @@
       "decisive_uncertainty": "Date-first QLIKE improved 2.1643%; 95% seven-date interval [-0.02012952,-0.00860584]; median coefficient +0.2227445; GitHub freeze followed outcomes, so exploratory only."
     },
     {
-      "candidate": "Fresh distinct MEXC mechanism after relative-tick granularity rejection",
-      "scores": {
-        "economic_mechanism_plausibility": null,
-        "distinct_from_frozen_tests": null,
-        "point_in_time_fields": null,
-        "all_category_breadth": null,
-        "chronological_oos_feasibility": null,
-        "economic_materiality": null
-      },
-      "total": null,
-      "status": "NEXT_SESSION_DISCOVERY_REQUIRED",
-      "decisive_uncertainty": "Issue #114 requires a distinct shortlist, strict pre-outcome freeze, new empirical test and independent reproduction."
-    },
-    {
-      "candidate": "Fresh distinct MEXC mechanism after maintenance-margin diagnostic",
-      "scores": {
-        "economic_mechanism_plausibility": null,
-        "distinct_from_frozen_tests": null,
-        "point_in_time_fields": null,
-        "all_category_breadth": null,
-        "chronological_oos_feasibility": null,
-        "economic_materiality": null
-      },
-      "total": null,
-      "status": "NEXT_SESSION_DISCOVERY_REQUIRED",
-      "decisive_uncertainty": "Issue #113 requires a strict pre-outcome freeze, a new empirical test and independent reproduction; do not reuse margin/maxLeverage or other excluded mechanisms."
-    },
-    {
       "candidate": "Current MEXC maintenanceMarginRate -> trailing 30-session downside semivariance conditional on raw typeLabel, quoteCoin and maxLeverage",
       "scores": {
         "economic_mechanism_plausibility": 2,
@@ -127,20 +113,6 @@
       "total": 8,
       "status": "TESTED_ADVANCE_CROSS_SECTIONAL_ASSOCIATION_NOT_FORECAST",
       "decisive_uncertainty": "1,100/1,167 ready; adjusted logLeverage coefficient -0.18019 (HC3 p=0.00118), adjusted R2 +0.00852; unadjusted Spearman is not significant (rho +0.02748, p=0.363). Current 2026-12-08 catalogue snapshot only; no historical leverage-limit series."
-    },
-    {
-      "candidate": "Fresh distinct MEXC mechanism after maxLeverage/RV30 calibration association",
-      "scores": {
-        "economic_mechanism_plausibility": null,
-        "distinct_from_frozen_tests": null,
-        "point_in_time_fields": null,
-        "all_category_breadth": null,
-        "chronological_oos_feasibility": null,
-        "economic_materiality": null
-      },
-      "total": null,
-      "status": "NEXT_SESSION_DISCOVERY_REQUIRED",
-      "decisive_uncertainty": "Issue #112 requires a fresh shortlist and at least one independently reproduced empirical test."
     },
     {
       "candidate": "Negative return × positive own-contract notional surprise → next-observed-session standardized return",
@@ -337,20 +309,6 @@
       "total": 10,
       "status": "TESTED_REJECTED_FORECAST_ONLY",
       "decisive_uncertainty": "Augmented date-first MSE worsened 0.19554%; 95% seven-date block interval for augmented-minus-baseline loss was wholly positive. The feature is literature-known and adjacent to prior candle-pressure work."
-    },
-    {
-      "candidate": "Fresh distinct MEXC mechanism after wick-rejection asymmetry rejection",
-      "scores": {
-        "economic_mechanism_plausibility": null,
-        "distinct_from_frozen_tests": null,
-        "point_in_time_fields": null,
-        "all_category_breadth": null,
-        "chronological_oos_feasibility": null,
-        "economic_materiality": null
-      },
-      "total": null,
-      "status": "NEXT_SESSION_DISCOVERY_REQUIRED",
-      "decisive_uncertainty": "Issue #109 requires a new frozen hypothesis and immediate empirical test using pinned offline data."
     }
   ],
   "predictive_mechanisms": [
