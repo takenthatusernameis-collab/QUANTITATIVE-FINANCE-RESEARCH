@@ -73,8 +73,8 @@
       -0.00000599329315
     ],
     "high_vol_coefficient_standardized": 0.0011349325336766172,
-    "oos_raw_reversal_rate_low_vol": 0.445351984482243,
-    "oos_raw_reversal_rate_high_vol": 0.448689
+    "oos_raw_reversal_rate_low_vol": 0.4453521336914354,
+    "oos_raw_reversal_rate_high_vol": 0.4486892185110091
   },
   "independent": {
     "brier_event_weighted": {
