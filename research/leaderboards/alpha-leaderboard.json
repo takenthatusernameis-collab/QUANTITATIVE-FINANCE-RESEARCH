@@ -3,21 +3,21 @@
   "strategy_alpha_status": "NO_VALIDATED_OR_PROMOTABLE_TRADING_ALPHA_ESTABLISHED",
   "next_hypothesis_priority": [
     {
-      "candidate": "Amihud-style illiquidity → five-session forward RV",
+      "candidate": "MEXC indexOrigin reference-source breadth → trailing RV30 conditional on typeLabel and quoteCoin",
       "scores": {
         "economic_mechanism_plausibility": 2,
         "distinct_from_frozen_tests": 2,
-        "point_in_time_fields": 2,
+        "point_in_time_fields": 1,
         "all_category_breadth": 2,
         "chronological_oos_feasibility": 2,
         "economic_materiality": 1
       },
-      "total": 11,
-      "status": "TESTED_INCONCLUSIVE_FORECAST_ONLY",
-      "decisive_uncertainty": "QLIKE improvement only 0.01688%; seven-date block interval crosses zero; illiquidity coefficient is negative with clustered interval crossing zero."
+      "total": 10,
+      "status": "TESTED_REJECT_DESCRIPTIVE_CALIBRATION_ONLY",
+      "decisive_uncertainty": "Coefficient +0.175949; HC3 95% CI [+0.116608,+0.235289], opposite frozen negative prediction; current-snapshot metadata only."
     },
     {
-      "candidate": "Fresh distinct MEXC mechanism after Amihud illiquidity inconclusive result",
+      "candidate": "Fresh distinct MEXC mechanism after index-origin breadth rejection",
       "scores": {
         "economic_mechanism_plausibility": null,
         "distinct_from_frozen_tests": null,
@@ -27,7 +27,7 @@
         "economic_materiality": null
       },
       "total": null,
-      "status": "OPEN_SUCCESSOR_ISSUE_123"
+      "status": "OPEN_SUCCESSOR_ISSUE_124"
     }
   ],
   "predictive_mechanisms": [
@@ -174,16 +174,16 @@
     }
   ],
   "latest_repository_experiment": {
-    "id": "20261213-amihud-illiquidity-forward-rv",
-    "disposition": "TEST_COMPLETED_INCONCLUSIVE",
-    "claim_class": "forecast_diagnostic_not_trading_alpha",
-    "path": "research/experiments/20261213-amihud-illiquidity-forward-rv/RESULTS.md"
+    "id": "20261213-index-origin-breadth-rv30",
+    "disposition": "TEST_COMPLETED_REJECT",
+    "claim_class": "descriptive_calibration_association_not_forecast_not_trading_alpha",
+    "path": "research/experiments/20261213-index-origin-breadth-rv30/RESULTS.md"
   },
   "next_task": {
-    "issue": 123,
-    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-AMIHUD-ILLIQUIDITY-INCONCLUSIVE-2026-12-13.md",
+    "issue": 124,
+    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-INDEX-ORIGIN-BREADTH-REJECTION-2026-12-13.md",
     "status": "OPEN",
-    "url": "https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/123"
+    "url": "https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/124"
   },
   "research_efficiency_scorecard": {
     "score": 7.5,
