@@ -3,7 +3,21 @@
   "strategy_alpha_status": "NO_VALIDATED_OR_PROMOTABLE_TRADING_ALPHA_ESTABLISHED",
   "next_hypothesis_priority": [
     {
-      "candidate": "Fresh distinct MEXC mechanism after indexOrigin breadth inconclusive association",
+      "candidate": "MEXC minimum contract-lot quote notional versus illustrative 5 quote-unit per-name line",
+      "scores": {
+        "economic_mechanism_plausibility": 2,
+        "distinct_from_frozen_tests": 2,
+        "point_in_time_fields": 2,
+        "all_category_breadth": 2,
+        "chronological_oos_feasibility": 1,
+        "economic_materiality": 2
+      },
+      "total": 11,
+      "status": "TESTED_REJECTED_OPERATIONAL_FEASIBILITY_ONLY",
+      "decisive_uncertainty": "58/1,167 (4.97%) were over budget or not price-assessable at 5 quote units, below the frozen 10% threshold. The 50-unit sensitivity improves feasibility to 99.06%; do not reopen."
+    },
+    {
+      "candidate": "Fresh distinct MEXC mechanism after minimum-order notional feasibility rejection",
       "scores": {
         "economic_mechanism_plausibility": null,
         "distinct_from_frozen_tests": null,
@@ -14,7 +28,7 @@
       },
       "total": null,
       "status": "NEXT_SESSION_DISCOVERY_REQUIRED",
-      "decisive_uncertainty": "Issue #118 requires a new distinct shortlist, strict pre-outcome freeze, empirical test and independent reproduction."
+      "decisive_uncertainty": "Issue #120 requires a new shortlist of at most three genuinely distinct mechanisms, a committed pre-outcome freeze, a new empirical test and independent reproduction."
     },
     {
       "candidate": "MEXC indexOrigin token breadth → 30-session leave-one-out market-adjusted residual variance",
@@ -415,6 +429,28 @@
       "status": "TEST_COMPLETED_INCONCLUSIVE",
       "classification": "EXPLORATORY_CURRENT_SNAPSHOT_CALIBRATION_ASSOCIATION_NOT_FORECAST_NOT_CAUSAL_NOT_ALPHA",
       "note": "n=1,100/1,167; coefficient +0.561275; adjusted R2 0.235102→0.277014; within-stratum permutation p=0.000200. Full-sample HC3 non-estimable because singleton typeLabel=3 has leverage 1.0; 1,099-row sensitivity CI [+0.3223,+0.8002] is not primary. Independent NumPy reproduction PASS."
+    },
+    {
+      "name": "MEXC minimum contract-lot quote notional versus illustrative 5 quote-unit per-name line",
+      "status": "TEST_COMPLETED_REJECT",
+      "classification": "CURRENT_SNAPSHOT_OPERATIONAL_FEASIBILITY_DIAGNOSTIC_NOT_FORECAST_NOT_CAUSAL_NOT_TRADING_ALPHA",
+      "cohort_n": 1167,
+      "assessable_n": 1160,
+      "feasible_at_5": 1109,
+      "over_budget_at_5": 51,
+      "not_assessable_at_5": 7,
+      "materially_infeasible_at_5_pct": 4.97000856898,
+      "feasible_at_50": 1156,
+      "materially_infeasible_at_50_pct": 0.94258783205,
+      "category_partial_r2_within_quote": 0.0479523171530721,
+      "within_quote_permutation_p": 0.0001999600079984003,
+      "independent_reproduction": "PASS",
+      "links": {
+        "preregistration": "research/experiments/20261213-minimum-order-notional-feasibility/PREREGISTRATION.md",
+        "results": "research/experiments/20261213-minimum-order-notional-feasibility/RESULTS.md",
+        "independent_reproduction": "research/experiments/20261213-minimum-order-notional-feasibility/INDEPENDENT_REPRODUCTION.md"
+      },
+      "note": "Below the frozen 10% materiality threshold. 1,167/1,167 candle-member hashes verified; 619,271 rows; all categories, quote/settlement denominations and ragged histories retained. Secondary category heterogeneity is descriptive only. Not a forecast, liquidity/depth or execution guarantee, causal evidence or trading alpha."
     }
   ]
 }
