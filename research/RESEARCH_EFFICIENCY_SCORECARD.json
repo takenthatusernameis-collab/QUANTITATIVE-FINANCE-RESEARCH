@@ -1,33 +1,33 @@
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-13T14:02:00Z",
+  "as_of_utc": "2026-12-13T15:22:38Z",
   "repository": "takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH",
   "scope": "Internal research-process assessment. Not a public GitHub ranking or externally benchmarked percentile.",
   "registry": {
-    "entries": 34,
-    "completed_experiments": 33,
+    "entries": 35,
+    "completed_experiments": 34,
     "infeasible_attempts": 1,
     "dispositions": {
       "TEST_COMPLETED_ADVANCE": 6,
       "TEST_COMPLETED_INCONCLUSIVE": 14,
-      "TEST_COMPLETED_REJECT": 13,
+      "TEST_COMPLETED_REJECT": 14,
       "INFEASIBLE": 1
     },
     "disposition_percentages": {
-      "advance": 18.18,
-      "inconclusive": 42.42,
-      "reject": 39.39
+      "advance": 17.65,
+      "inconclusive": 41.18,
+      "reject": 41.18
     },
-    "decisive_disposition_share_pct": 57.58,
-    "inconclusive_share_pct": 42.42,
+    "decisive_disposition_share_pct": 58.82,
+    "inconclusive_share_pct": 41.18,
     "interpretation": "Advance/reject are dispositions under each experiment's frozen rule, not success/failure in trading. Inconclusive is a legitimate result but a high share signals room to improve precision and design feasibility."
   },
   "latest_repository_experiment": {
-    "id": "20261213-taker-fee-tier-rv30-calibration",
-    "disposition": "TEST_COMPLETED_ADVANCE",
-    "claim_class": "current_snapshot_calibration_association_not_forecast_not_causal_not_alpha",
-    "path": "research/experiments/20261213-taker-fee-tier-rv30-calibration/RESULTS.md",
-    "successor_issue": 121
+    "id": "20261213-funding-interval-normalization",
+    "disposition": "TEST_COMPLETED_REJECT",
+    "claim_class": "descriptive_funding_event_measurement_not_forecast_not_causal_not_alpha",
+    "path": "research/experiments/20261213-funding-interval-normalization/RESULTS.md",
+    "successor_issue": 122
   },
   "latest_predictive_board_entry": {
     "id": "20261213-taker-fee-tier-rv30-calibration",
@@ -44,7 +44,7 @@
         "dimension": "Research throughput and continuity",
         "score": 9,
         "weight_pct": 20,
-        "evidence": "34 registry entries across the current research cycle: 33 completed dispositions and one infeasible attempt; each latest session leaves a bounded successor.",
+        "evidence": "35 registry entries across the current research cycle: 34 completed dispositions and one infeasible attempt; each latest session leaves a bounded successor.",
         "improvement": "Keep throughput tied to completed empirical tests, not commits, files or workflow activity."
       },
       {
@@ -58,7 +58,7 @@
         "dimension": "Independent reproducibility",
         "score": 8,
         "weight_pct": 20,
-        "evidence": "Recent experiments include materially separate standard-library/NumPy reproductions; no repository-wide reproduced-test denominator is yet maintained.",
+        "evidence": "Recent experiments include materially separate standard-library/NumPy and pandas/groupby reproductions; this funding event measurement independently matched its primary estimate to floating-point precision.",
         "improvement": "Add a single machine-readable reproduction status and validator for every experiment."
       },
       {
@@ -102,8 +102,8 @@
     "Synchronize current successor issue and latest-repository-experiment pointers across README and both machine/human boards."
   ],
   "next_task": {
-    "issue": 121,
-    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-TAKER-FEE-CALIBRATION-2026-12-13.md",
+    "issue": 122,
+    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-FUNDING-INTERVAL-NORMALIZATION-REJECT-2026-12-13.md",
     "status": "OPEN"
   }
 }
