@@ -406,3 +406,19 @@ The indexOrigin field is a current 2026-12-08 snapshot and its token semantics a
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | IndexOrigin token breadth → market-adjusted residual RV30 | 2 | 2 | 1 | 2 | 2 | 1 | **10** | Tested; INCONCLUSIVE |
 | Fresh distinct MEXC mechanism after indexOrigin result | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #118; mandatory empirical test |
+
+
+## Latest exploratory cross-sectional calibration — 2026-12-13: priceCoefficientVariation
+
+| Study | Disposition | Evidence |
+|---|---|---|
+| Current MEXC priceCoefficientVariation versus trailing 30-session RV30, conditional on raw typeLabel, quoteCoin and maxLeverage | **INCONCLUSIVE (descriptive calibration association only)** | n=1,100; coefficient +0.561275; adjusted R² 0.235102 → 0.277014; within-stratum permutation p=0.000200. Full-sample HC3 is non-estimable because singleton typeLabel=3 has leverage 1.0. The singleton-excluded sensitivity is not the primary test. |
+
+The current 2026-12-08 snapshot's field semantics and historical values are not established. This is not a historical point-in-time forecast, causal claim or trading alpha. Source and historical-universe acceptance remain NOT_ESTABLISHED.
+
+## Next-hypothesis priority after priceCoefficientVariation association
+
+| Candidate | Plausibility | Distinctness | Point-in-time fields | Breadth | OOS feasibility | Materiality | Total / 12 | Status |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Current priceCoefficientVariation → trailing RV30 | 2 | 2 | 1 | 2 | 2 | 1 | **10** | Tested; INCONCLUSIVE due non-estimable full-sample HC3 |
+| Fresh distinct MEXC mechanism | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #119; mandatory empirical test |
