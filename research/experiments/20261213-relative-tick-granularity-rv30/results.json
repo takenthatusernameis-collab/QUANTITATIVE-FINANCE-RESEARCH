@@ -1,0 +1,83 @@
+{
+  "experiment": "20261213-relative-tick-granularity-rv30",
+  "status": "TEST_COMPLETED_REJECT",
+  "classification": "EXPLORATORY_CROSS_SECTIONAL_CALIBRATION_ONLY_NOT_FORECAST_NOT_CAUSAL_NOT_ALPHA",
+  "source": {
+    "run_id": "48133793141",
+    "artifact_id": 16212166674,
+    "sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+    "zip_crc": "PASS",
+    "catalogue": 1180,
+    "eligible": 1167,
+    "ready": 1100,
+    "not_ready": 67
+  },
+  "categories": {
+    "cohort": {
+      "crypto": 776,
+      "equity": 162,
+      "commodity": 22,
+      "fx": 6,
+      "unclassified": 201
+    },
+    "ready": {
+      "crypto": 775,
+      "equity": 98,
+      "commodity": 22,
+      "fx": 6,
+      "unclassified": 199
+    }
+  },
+  "quotes_ready": {
+    "USDT": 1028,
+    "USDC": 41,
+    "USD1": 21,
+    "USD": 10
+  },
+  "sample": {
+    "start": "2026-11-07",
+    "end": "2026-12-07",
+    "closes": 31,
+    "returns": 30
+  },
+  "baseline_adjusted_r2": 0.33743014318186937,
+  "augmented_adjusted_r2": 0.35294392771151073,
+  "adjusted_r2_increment": 0.01551378452964136,
+  "coefficient_log_relative_tick": 0.180146116475649,
+  "hc3_se": 0.042258400863431606,
+  "hc3_ci95": [
+    0.09732117273906672,
+    0.26297106021223127
+  ],
+  "hc3_p": 0.00002017314282350419,
+  "permutation": {
+    "replications": 5000,
+    "seed": 20261213,
+    "p_two_sided": 0.0001999600079984003,
+    "null_q025_q975": [
+      -0.07073643,
+      0.06507963
+    ],
+    "strata": 10,
+    "sizes": [
+      1,
+      2,
+      2,
+      4,
+      4,
+      10,
+      15,
+      36,
+      339,
+      687
+    ]
+  },
+  "spearman": {
+    "rho": 0.453934400798715,
+    "p": 5.099712912666271e-57
+  },
+  "interpretation": "Positive conditional association opposite the frozen negative prediction; rejected. Current snapshot only; not causal, predictive or trading alpha.",
+  "source_acceptance": "NOT_ESTABLISHED",
+  "historical_universe_acceptance": "NOT_ESTABLISHED",
+  "validated_trading_alpha": false
+}
