@@ -45,4 +45,4 @@ The positive accumulation prediction was rejected. This is a descriptive event-m
 - No validated/promotable trading alpha established.
 - The protected separate 256-panel indices 584–730 were not accessed.
 - No new market-data requests, workflow changes/dispatches, future capture, trading, credentials, schedules/cron or external automation changes occurred.
-- Successor task: [research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-FUNDING-INTERVAL-NORMALIZATION-REJECT-2026-12-13.md](../../research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-FUNDING-INTERVAL-NORMALIZATION-REJECT-2026-12-13.md); tracking issue: [#122](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/122).
+- Successor task: [research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-FUNDING-INTERVAL-NORMALIZATION-REJECT-2026-12-13.md](../../../research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-FUNDING-INTERVAL-NORMALIZATION-REJECT-2026-12-13.md); tracking issue: [#122](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/122).
