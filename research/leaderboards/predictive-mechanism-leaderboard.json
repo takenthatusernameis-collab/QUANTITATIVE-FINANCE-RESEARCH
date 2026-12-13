@@ -1,10 +1,10 @@
 {
-  "updated_utc": "2026-12-13T18:38:00Z",
+  "updated_utc": "2026-12-13T20:49:00Z",
   "claim_class": "forecast_or_descriptive_calibration_not_trading_alpha",
   "realized_strategy_alpha": "NONE_VALIDATED",
   "source_acceptance": "NOT_ESTABLISHED",
   "historical_universe_acceptance": "NOT_ESTABLISHED",
-  "latest_test_id": "20261213-amihud-illiquidity-forward-rv",
+  "latest_test_id": "20261213-index-origin-breadth-rv30",
   "experiments": [
     {
       "id": "20261210-volume-surprise-forward-rv",
@@ -303,21 +303,38 @@
       "oos_dates": 337,
       "independent_reproduction": "PASS",
       "note": "Only 0.01688% relative QLIKE reduction; both uncertainty intervals cross zero and coefficient sign contradicts the frozen positive prediction. Formal MDE not preregistered. Forecast-only; no causal or alpha claim."
+    },
+    {
+      "id": "20261213-index-origin-breadth-rv30",
+      "mechanism": "current distinct MEXC indexOrigin source count → trailing RV30 conditional on raw typeLabel and quoteCoin",
+      "disposition": "TEST_COMPLETED_REJECT",
+      "claim_class": "descriptive_calibration_association_not_forecast_not_causal_not_trading_alpha",
+      "eligible_symbols": 1167,
+      "model_ready_symbols": 1100,
+      "estimable_symbols": 1087,
+      "coefficient": 0.17594858711814113,
+      "hc3_ci95": [
+        0.11660847652655201,
+        0.23528869770973024
+      ],
+      "permutation_two_sided_p": 0.0001999600079984003,
+      "independent_reproduction": "PASS",
+      "note": "Positive coefficient and interval wholly above zero oppose the frozen negative prediction. Current catalogue snapshot only; no forecast, causal or alpha claim."
     }
   ],
-  "note": "Forecast diagnostics, funding-event feasibility checks and descriptive calibration associations are not trading alpha or causal evidence. The latest taker-fee entry is a current-snapshot descriptive calibration association, not a forward forecast. Historical source and universe acceptance remain unestablished. No validated/promotable trading alpha is established. Operational feasibility diagnostics remain outside this board and the realized-alpha rank.",
+  "note": "Forecast diagnostics, funding-event feasibility checks and descriptive calibration associations are not trading alpha or causal evidence. Latest overall experiment is the index-origin breadth → RV30 descriptive calibration (rejected against its frozen negative direction). Historical source and universe acceptance remain unestablished. No validated/promotable trading alpha is established.",
   "next_task": {
-    "issue": 123,
-    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-AMIHUD-ILLIQUIDITY-INCONCLUSIVE-2026-12-13.md",
+    "issue": 124,
+    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-INDEX-ORIGIN-BREADTH-REJECTION-2026-12-13.md",
     "status": "OPEN",
-    "url": "https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/123"
+    "url": "https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/124"
   },
-  "latest_predictive_or_calibration_entry_id": "20261213-amihud-illiquidity-forward-rv",
+  "latest_predictive_or_calibration_entry_id": "20261213-index-origin-breadth-rv30",
   "latest_repository_experiment": {
-    "id": "20261213-amihud-illiquidity-forward-rv",
-    "disposition": "TEST_COMPLETED_INCONCLUSIVE",
-    "claim_class": "forecast_diagnostic_not_trading_alpha",
-    "path": "research/experiments/20261213-amihud-illiquidity-forward-rv/RESULTS.md"
+    "id": "20261213-index-origin-breadth-rv30",
+    "disposition": "TEST_COMPLETED_REJECT",
+    "claim_class": "descriptive_calibration_association_not_forecast_not_trading_alpha",
+    "path": "research/experiments/20261213-index-origin-breadth-rv30/RESULTS.md"
   },
   "research_efficiency_scorecard": "research/RESEARCH_EFFICIENCY_SCORECARD.json"
 }
