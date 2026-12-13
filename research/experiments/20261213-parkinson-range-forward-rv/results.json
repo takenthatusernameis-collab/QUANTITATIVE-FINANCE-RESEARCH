@@ -1,0 +1,48 @@
+{
+  "study_id": "20261213-parkinson-range-forward-rv",
+  "disposition": "TEST_COMPLETED_ADVANCE",
+  "claim_class": "forecast_only_not_trading_alpha_exploratory",
+  "source_run_id": "48133793141",
+  "source_artifact_id": 16212166674,
+  "source_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+  "cohort": 1167,
+  "cohort_categories": {
+    "crypto": 776,
+    "equity": 162,
+    "commodity": 22,
+    "fx": 6,
+    "unclassified": 201
+  },
+  "model_ready_symbols": 160,
+  "model_ready_categories": {
+    "crypto": 131,
+    "unclassified": 28,
+    "commodity": 1,
+    "equity": 0,
+    "fx": 0
+  },
+  "training_rows": 105491,
+  "oos_rows": 170196,
+  "oos_dates": 1068,
+  "baseline_date_first_qlike": 0.6688209415480808,
+  "augmented_date_first_qlike": 0.6543458018793962,
+  "delta_aug_minus_base": -0.014475139668684633,
+  "relative_change_pct": -2.1642772780379516,
+  "bootstrap_95": [
+    -0.020129516499424672,
+    -0.008605840733138033
+  ],
+  "median_range_coefficient": 0.22274451354807717,
+  "positive_coefficient_share": 0.98125,
+  "excluded_reasons": {
+    "INSUFFICIENT_VALID_BARS": 64,
+    "ZERO_ROWS": 2
+  },
+  "independent_reproduction": "PASS",
+  "independent_delta_abs_difference": 1.11e-16,
+  "zip_crc": "PASS",
+  "selected_candle_member_hashes_verified": 1167,
+  "source_acceptance": "NOT_ESTABLISHED",
+  "historical_universe_acceptance": "NOT_ESTABLISHED",
+  "preoutcome_freeze": "LOCAL_PLAN_WRITTEN_BEFORE_CALCULATION; GITHUB_COMMIT_AFTER_OUTCOME; EXPLORATORY_NOT_CONFIRMATORY"
+}
