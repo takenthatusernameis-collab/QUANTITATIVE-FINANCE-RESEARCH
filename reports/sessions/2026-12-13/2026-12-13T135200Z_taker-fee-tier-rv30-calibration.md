@@ -50,3 +50,10 @@ No live or paper trading, capital deployment, new data requests, workflow dispat
 ## Successor
 
 Prepared MEDIUM task #121, scheduled for 2026-12-14T13:00:00Z through 2026-12-19T13:00:00Z, maximum four substantive cycles or five calendar days. It requires a fresh distinct offline MEXC hypothesis, a pre-outcome freeze, an empirical test, independent reproduction and evidence-board updates. It explicitly excludes fee-tier calibration and all prior tested mechanisms.
+
+
+## Concurrent policy updates and final consistency review
+
+During this session, concurrent commits added the mandatory hypothesis-alpha ranking policy, a research-efficiency scorecard, an offline research-state validator, and a precision-check requirement in the parent task. Those changes were preserved rather than reverted. The fee-tier preregistration had already been committed before those concurrent additions; it did not include a formal minimum-detectable-effect estimate. This is recorded as a process gap, not retroactively represented as a preregistered check. The successor task #121 now explicitly requires independent-unit, coverage, missingness, rank/leverage, dependence and attainable-uncertainty/MDE assessment before its freeze.
+
+The committed primary and independent runners were copied from the exact current-main source and executed against the verified archive in the local analysis environment; both reproduced the published metrics. The offline research-state consistency logic was run over the exact fetched main-branch README, registry, leaderboards, scorecard, policy and task files; all counts, weighted score, latest-experiment IDs, successor pointers, source-status fields and required links passed. The repository's literal `python research/validate_research_state.py` command was not run because no local repository checkout was available and a read-only Git clone failed due unavailable network DNS. The validator itself was updated to the current experiment and issue #121; its exact script execution remains unverified.
