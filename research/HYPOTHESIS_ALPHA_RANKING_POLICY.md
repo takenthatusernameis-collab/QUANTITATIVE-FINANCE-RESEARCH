@@ -63,3 +63,19 @@ At every session:
 7. Do not modify the scheduled wake-up automation, workflow schedule, cron or external prompt as part of this policy.
 
 A session's mandatory new hypothesis test remains required. Updating a leaderboard, ranking candidates, reviewing evidence or writing this policy never substitutes for executing that test.
+
+## 5. Research-learning efficiency and experiment admission
+
+The repository must optimize for **independent information gained per completed research cycle**, not raw test count, commit count, file count or nominal p-values.
+
+Before a candidate is admitted:
+
+1. **Name the mechanism family.** State the economic channel, predictor, target and horizon. Link the nearest prior experiment and explain why the new test differs at the mechanism level. A new threshold, lookback, estimator, feature transform or metadata proxy alone is a replication/sensitivity, not a distinct hypothesis.
+2. **Check design feasibility before outcomes.** Record the number of eligible contracts, independent dates/blocks, outcome coverage, missingness, effective sample limitations, parameter count, design-matrix rank and leverage/influence risks. For cross-sectional work, identify common shocks and cross-sectional dependence. For time series, identify overlap and purge requirements.
+3. **Assess attainable information.** Provide an approximate minimum detectable effect, interval-width expectation, or a clear reason that a defensible estimate is not feasible. If the planned design is likely to be uninformative, choose another candidate before outcomes; do not weaken thresholds after seeing results.
+4. **Freeze the decision rule.** Commit the outcome-specific preregistration before calculation. Name the primary metric, uncertainty method, advance/reject/inconclusive rules, subgroup handling and robustness checks. Avoid broad sweeps and post-outcome specification changes.
+5. **Choose inference for the data-generating dependence.** Use date/block-aware uncertainty when common market dates drive observations, clustered or other dependence-aware methods when contracts share shocks, and disclose residual limits. Check leverage and estimator existence, not merely whether software prints a finite number.
+6. **Keep the evidence funnel honest.** Forecast-only, descriptive and operational-feasibility advances are not alpha. A separate strategy test must use point-in-time signals, chronological out-of-sample portfolio returns, a credible frozen benchmark, turnover, funding/fees/slippage, leg attribution, concentration and appropriate uncertainty before any alpha promotion.
+7. **Close the loop.** Record the executed disposition, independent reproduction status, decision rationale, rejected mechanisms and one bounded successor. Reconcile all current issue pointers across README and both machine/human boards.
+
+The efficiency scorecard is a process diagnostic. Its advance rate is not a hit rate, and an external/global repository rank must remain unreported until a comparable benchmark population and common scoring method exist.
