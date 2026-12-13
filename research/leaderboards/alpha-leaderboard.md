@@ -373,3 +373,20 @@ This does not qualify as validated/promotable trading alpha. The point estimate 
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | Trailing group beta → low-beta long/high-beta short | 2 | 2 | 2 | 1 | 2 | 2 | **11** | Tested; inconclusive, unranked alpha |
 | Fresh distinct MEXC mechanism after low-beta inconclusive result | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #116; strict pre-outcome freeze and independent test required |
+
+## Latest predictive/event-transition result — 2026-12-13
+
+| Mechanism | Disposition | Evidence |
+|---|---|---|
+| Prior RV7 state → 24h funding sign reversal after trailing-q90 extreme funding event | INCONCLUSIVE (event-transition diagnostic only) | Primary date-first Brier improvement −0.00001691; 95% circular seven-date interval [−0.00002986,−0.00000599] (augmented worse). Independent solver: −0.00000438, interval [−0.00001326,+0.00000521]. High-vol coefficient +0.00113, opposite prediction. |
+
+No funding publication-time claim, causal claim or trading alpha. The realized strategy-alpha board remains without validated/promotable trading alpha. Source and historical-universe acceptance remain NOT_ESTABLISHED.
+
+## Next-hypothesis priority after funding sign-reversal test
+
+| Candidate | Plausibility | Distinctness | Point-in-time fields | Breadth | OOS feasibility | Economic materiality | Total / 12 | Status |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Prior RV7 state → 24h funding sign reversal after extreme event | 2 | 2 | 2 | 1 | 2 | 1 | **10** | Tested; inconclusive; do not reopen |
+| Fresh distinct MEXC mechanism after funding sign-reversal inconclusive result | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #117; mandatory empirical test |
+
+Scores are research-priority judgments, not probabilities or alpha estimates.
