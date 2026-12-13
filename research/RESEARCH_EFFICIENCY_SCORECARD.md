@@ -47,7 +47,7 @@ Formula: sum of each dimension score multiplied by its weight. Dimension scores 
 ## Current evidence status
 
 - Latest overall repository experiment: [minimum-order notional feasibility](experiments/20261213-minimum-order-notional-feasibility/RESULTS.md), **TEST_COMPLETED_REJECT**. This was an operational diagnostic, not a predictive or alpha test.
-- Latest predictive-mechanism board entry: [priceCoefficientVariation → RV30](experiments/20261213-price-coefficient-variation-rv30/RESULTS.md), **TEST_COMPLETED_INCONCLUSIVE** due non-estimable full-sample HC3.
+- Latest non-portfolio entry on the predictive-mechanism board (a descriptive calibration association, not a forward forecast): [priceCoefficientVariation → RV30](experiments/20261213-price-coefficient-variation-rv30/RESULTS.md), **TEST_COMPLETED_INCONCLUSIVE** due non-estimable full-sample HC3.
 - Realized strategy alpha: **NO VALIDATED OR PROMOTABLE TRADING ALPHA ESTABLISHED**.
 - Source acceptance: **NOT_ESTABLISHED**.
 - Historical-universe acceptance: **NOT_ESTABLISHED**.
