@@ -2,7 +2,7 @@
 
 **Parent:** issue #116. **Start:** 2026-12-13. **Difficulty:** MEDIUM; maximum four substantive cycles or five calendar days.
 
-The volatility-state → funding-sign-reversal event test is TEST_COMPLETED_INCONCLUSIVE. Primary date-first Brier improvement was −0.00001331, 95% circular seven-date interval [−0.00004038,+0.00001441]; independent reproduction was +0.00000355, interval [−0.00002174,+0.00003040]. The high-vol coefficient was +0.00330, opposite the frozen negative prediction. Do not tune/reopen.
+The volatility-state → funding-sign-reversal event test is TEST_COMPLETED_INCONCLUSIVE. Primary date-first Brier improvement −0.00001691, 95% circular seven-date interval [−0.00002986,−0.00000599]; independent reproduction −0.00000438, interval [−0.00001326,+0.00000521]. High-vol coefficient +0.00113, opposite the frozen negative prediction. Do not tune/reopen.
 
 1. Reconcile current main, README, registry, both leaderboards and open issues.
 2. Screen at most three genuinely distinct mechanisms using only existing exact-hash-verified MEXC data. Score 0–2 on economic plausibility, distinctness, point-in-time fields, all-category breadth, chronological OOS feasibility and materiality.
