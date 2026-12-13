@@ -1,0 +1,174 @@
+{
+  "experiment_id": "20261213-funding-interval-normalization",
+  "disposition": "TEST_COMPLETED_REJECT",
+  "claim_class": "descriptive_funding_event_measurement_only_not_forecast_not_causal_not_trading_alpha",
+  "source": {
+    "run_id": 48133793141,
+    "artifact_id": 16212166674,
+    "archive_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+    "zip_crc": "PASS",
+    "catalogue_records": 1180,
+    "cohort_members": 1167,
+    "verified_candle_member_hashes": 1167,
+    "verified_funding_member_hashes": 1167,
+    "funding_rows": 1808234,
+    "admitted_intervals": 1801193,
+    "irregular_consecutive_intervals": 5874,
+    "invalid_rate_rows": 0,
+    "duplicate_timestamps": 0,
+    "backward_timestamps": 0
+  },
+  "cohort": {
+    "category_counts": {
+      "crypto": 776,
+      "equity": 162,
+      "commodity": 22,
+      "fx": 6,
+      "unclassified": 201
+    },
+    "typeLabel_counts": {
+      "0": 758,
+      "2": 404,
+      "3": 1,
+      "4": 4
+    },
+    "quoteCoin_counts": {
+      "USDT": 1095,
+      "USDC": 41,
+      "USD1": 21,
+      "USD": 10
+    },
+    "settleCoin_counts": {
+      "USDT": 1095,
+      "USDC": 41,
+      "USD1": 21,
+      "BTC": 1,
+      "SOL": 1,
+      "ETH": 1,
+      "XRP": 1,
+      "ADA": 1,
+      "AVAX": 1,
+      "LTC": 1,
+      "DOGE": 1,
+      "SUI": 1,
+      "LINK": 1
+    },
+    "all_1167_members_preserved": true
+  },
+  "interval_coverage": {
+    "symbols": 1164,
+    "dates": 540,
+    "first_date": "2025-06-17",
+    "last_date": "2026-12-08",
+    "symbol_date_cells": 362960,
+    "calendar_weeks": 78,
+    "intervals_by_hours": {
+      "1": 124911,
+      "4": 1213247,
+      "8": 463035
+    },
+    "symbols_with_interval_variation": 354,
+    "symbols_with_one_observed_interval": 810,
+    "non_ready_cohort_members": 3,
+    "preoutcome_fe_rank": 1703,
+    "preoutcome_augmented_rank": 1704,
+    "preoutcome_weighted_within_x_variance": 0.07619
+  },
+  "frozen_model": {
+    "feature": "log(elapsed interval hours / 4)",
+    "outcome": "log(1 + 10000 * abs(event funding rate))",
+    "aggregation": "symbol x UTC-date means, weighted by event count",
+    "fixed_effects": "symbol and UTC date",
+    "inference": "two-way cluster robust by symbol and UTC date",
+    "primary": {
+      "n_symbol_date_cells": 362960,
+      "n_events": 1801193,
+      "n_symbols": 1164,
+      "n_dates": 540,
+      "fe_rank": 1703,
+      "augmented_rank": 1704,
+      "beta": -0.2408988712989593,
+      "se_two_way_cluster": 0.04225398618838111,
+      "df": 539,
+      "ci95_two_way_cluster": [
+        -0.32390154379122604,
+        -0.15789619880669253
+      ],
+      "p_two_way_cluster": 1.9614737288815232e-8,
+      "partial_r2_within": 0.019416112549758613,
+      "weighted_within_x_variance": 0.0761891690341596
+    },
+    "chronological_train_before_2026_04_01": {
+      "n_symbol_date_cells": 143399,
+      "n_events": 768676,
+      "n_symbols": 654,
+      "n_dates": 288,
+      "beta": -0.09305816894492315,
+      "se_two_way_cluster": 0.045929802420773796,
+      "ci95_two_way_cluster": [
+        -0.1834601507587284,
+        -0.0026561871311178847
+      ],
+      "p_two_way_cluster": 0.043679821126710316,
+      "partial_r2_within": 0.0030422811605220756
+    },
+    "chronological_holdout_from_2026_04_01": {
+      "n_symbol_date_cells": 219561,
+      "n_events": 1032517,
+      "n_symbols": 1164,
+      "n_dates": 252,
+      "beta": -0.5655015943764699,
+      "se_two_way_cluster": 0.06596648135708773,
+      "ci95_two_way_cluster": [
+        -0.6954199557392035,
+        -0.43558323301373625
+      ],
+      "p_two_way_cluster": 1.0518968732167817e-15,
+      "partial_r2_within": 0.06439403461084792
+    },
+    "bootstrap": {
+      "method": "5000 circular 7-day whole-market date-score moving-block draws; linearized influence-function sensitivity, not full model refit",
+      "seed": 20261213,
+      "ci95": [
+        -0.3221614584485025,
+        -0.148529483821116
+      ],
+      "median": -0.24531364789230764,
+      "share_beta_le_zero": 1
+    },
+    "leave_one_symbol_out_top8_beta_range": [
+      -0.2438312177257454,
+      -0.2408401722164149
+    ]
+  },
+  "interval_summary": [
+    {
+      "interval_hours": 1,
+      "events": 124911,
+      "mean_abs_rate": 0.0004785534580621402,
+      "median_abs_rate": 0.000062,
+      "mean_abs_rate_bps_per_hour": 4.785534580621402
+    },
+    {
+      "interval_hours": 4,
+      "events": 1213247,
+      "mean_abs_rate": 0.00016388654330074586,
+      "median_abs_rate": 0.00005,
+      "mean_abs_rate_bps_per_hour": 0.40971635825186464
+    },
+    {
+      "interval_hours": 8,
+      "events": 463035,
+      "mean_abs_rate": 0.00015508749014653318,
+      "median_abs_rate": 0.0001,
+      "mean_abs_rate_bps_per_hour": 0.19385936268316648
+    }
+  ],
+  "decision": {
+    "frozen_rule": "Reject if the full-sample interval coefficient is negative and its two-way cluster 95% interval is wholly below zero",
+    "result": "Negative coefficient and wholly negative confidence interval; TEST_COMPLETED_REJECT"
+  },
+  "source_acceptance": "NOT_ESTABLISHED",
+  "historical_universe_acceptance": "NOT_ESTABLISHED",
+  "strategy_alpha_status": "NO_VALIDATED_OR_PROMOTABLE_TRADING_ALPHA_ESTABLISHED"
+}
