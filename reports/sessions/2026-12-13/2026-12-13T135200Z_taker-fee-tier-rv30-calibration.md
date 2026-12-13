@@ -30,7 +30,7 @@ Feature: log1p(10000 × current takerFeeRate), from the 2026-12-08 catalogue sna
 - HC3 95% interval: [−0.9599595262, −0.4542042885].
 - Adjusted R²: −0.0020624565 → +0.0318049623.
 - 5,000 within-raw-typeLabel × quoteCoin residualized-feature permutations, seed 20261213: one-sided negative-tail p=0.00019996. Five strata (sizes 10, 15, 36, 687, 339) contributed 1,087 observations; 13 small-stratum observations were not permuted.
-- Maximum leverage 0.10246; maximum Cook's distance 0.07097 (USDC_USDT). Leave-one-out fee coefficients after removing the five highest-influence observations remained negative (−0.6578 to −0.7356).
+- Maximum leverage 0.10246; maximum Cook's distance 0.07097 (USDC_USDT). Leave-one-out fee coefficients after removing the five highest-Cook's-distance observations (USDC_USDT, SPX500_USD1, WLFI_USD1, EVAA_USDT and SOXL_USD1) remained negative (−0.6578 to −0.6992); an additional PGSTOCK_USDT check was −0.7356.
 - A separately labelled typeLabel-fixed-effect sensitivity excluding only the singleton typeLabel=3 observation for estimability (n=1,099) gave coefficient −0.64355 and HC3 95% interval [−0.87449, −0.41261]. It is not the primary sample.
 
 The preregistered advance conditions were met for descriptive calibration only. This does not establish a causal effect, historical point-in-time predictor, trading strategy, execution advantage or alpha. Fee tier may be assigned by product/category; historical fee schedules and actual order-flow response are unavailable.
