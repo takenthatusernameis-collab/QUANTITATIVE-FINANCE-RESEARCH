@@ -53,3 +53,6 @@ No validated/promotable trading alpha is established. Source acceptance and hist
 | 2026-12-13 | Current maintenanceMarginRate → trailing 30-session downside semivariance, conditional on raw typeLabel, quoteCoin and maxLeverage | TEST_COMPLETED_INCONCLUSIVE | Exploratory cross-sectional calibration association only | [Results](20261213-maintenance-margin-downside-semivariance/RESULTS.md) · [Independent audit](20261213-maintenance-margin-downside-semivariance/INDEPENDENT_AUDIT.md) |
 
 | 2026-12-13 | Relative tick granularity (priceUnit / close) → trailing 30-session RV30 | TEST_COMPLETED_REJECT | Exploratory cross-sectional calibration association only; positive coefficient contradicted frozen negative prediction | [Plan](20261213-relative-tick-granularity-rv30/PLAN.md) · [Results](20261213-relative-tick-granularity-rv30/RESULTS.md) · [Independent audit](20261213-relative-tick-granularity-rv30/INDEPENDENT_AUDIT.md) |
+
+
+| 2026-12-13 | Daily Parkinson high-low range variance -> five-session forward RV beyond HAR-RV | TEST_COMPLETED_ADVANCE | Forecast only; exploratory | [Results](20261213-parkinson-range-forward-rv/RESULTS.md) · [Plan](20261213-parkinson-range-forward-rv/PLAN.md) · [Independent reproduction](20261213-parkinson-range-forward-rv/independent_reproduce.py) |
