@@ -1,0 +1,445 @@
+{
+  "schema_version": 1,
+  "experiment_id": "20261213-minimum-order-notional-feasibility",
+  "disposition": "TEST_COMPLETED_REJECT",
+  "claim_class": "current_snapshot_operational_feasibility_diagnostic_only",
+  "source": {
+    "run_id": "48133793141",
+    "artifact_id": 16212166674,
+    "archive_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+    "zip_crc": "PASS",
+    "coverage_sha256": "83002bda103a3c796006f5b8e149fb7ac8baadb30e11efee5e3ba23fb45a8193",
+    "catalogue_snapshot_utc": "2026-12-08T18:44:38Z"
+  },
+  "cohort": {
+    "catalogue_records": 1180,
+    "eligible_active_cross_margin": 1167,
+    "hashes_verified": 1167,
+    "candle_rows": 619271,
+    "categories": {
+      "crypto": 776,
+      "equity": 162,
+      "commodity": 22,
+      "fx": 6,
+      "unclassified": 201
+    },
+    "quote_coins": {
+      "USD": 10,
+      "USD1": 21,
+      "USDC": 41,
+      "USDT": 1095
+    },
+    "settlements": {
+      "ADA": 1,
+      "AVAX": 1,
+      "BTC": 1,
+      "DOGE": 1,
+      "ETH": 1,
+      "LINK": 1,
+      "LTC": 1,
+      "SOL": 1,
+      "SUI": 1,
+      "USD1": 21,
+      "USDC": 41,
+      "USDT": 1095,
+      "XRP": 1
+    },
+    "internal_gap_symbols": 24,
+    "zero_candle_symbols": 2,
+    "source_quarantined_rows": 6,
+    "invalid_retained_rows": 0,
+    "price_not_ready_symbols": [
+      "ANDD_USDT",
+      "BSTOCK_USDT",
+      "DAMD_USDT",
+      "EWSTOCK_USDT",
+      "FFIVSTOCK_USDT",
+      "MODSTOCK_USDT",
+      "SSTOCK_USDT"
+    ],
+    "completed_bar_open_cutoff_utc": "2026-12-07T00:00:00Z",
+    "all_price_ready_bars_on_cutoff": true
+  },
+  "frozen_budget": {
+    "nav_quote_units": 100,
+    "gross_exposure_multiple": 2,
+    "names_per_side": 20,
+    "line_budget_quote_units": 5,
+    "sensitivity_line_budget_quote_units": 50,
+    "denomination_conversions": "NONE"
+  },
+  "contract_mechanics": {
+    "minVol": 1,
+    "volUnit": 1,
+    "linear": "rounded_min_lot_volume * contractSize * last_completed_close when quoteCoin==settleCoin",
+    "inverse_usd_coin_settled": "rounded_min_lot_volume * contractSize; ten USD-quoted coin-settled contracts",
+    "inverse_contracts": {
+      "count": 10,
+      "symbols": [
+        "ADA_USD",
+        "AVAX_USD",
+        "BTC_USD",
+        "DOGE_USD",
+        "ETH_USD",
+        "LINK_USD",
+        "LTC_USD",
+        "SOL_USD",
+        "SUI_USD",
+        "XRP_USD"
+      ],
+      "notionals": {
+        "ADA_USD": 10,
+        "AVAX_USD": 10,
+        "BTC_USD": 100,
+        "DOGE_USD": 10,
+        "ETH_USD": 10,
+        "LINK_USD": 10,
+        "LTC_USD": 10,
+        "SOL_USD": 10,
+        "SUI_USD": 10,
+        "XRP_USD": 10
+      }
+    }
+  },
+  "budget_scenarios": {
+    "5": {
+      "feasible": 1109,
+      "feasible_pct_full": 95.029991431,
+      "over_budget": 51,
+      "not_assessable": 7,
+      "materially_infeasible": 58,
+      "materially_infeasible_pct_full": 4.97000856898
+    },
+    "50": {
+      "feasible": 1156,
+      "feasible_pct_full": 99.057412168,
+      "over_budget": 4,
+      "not_assessable": 7,
+      "materially_infeasible": 11,
+      "materially_infeasible_pct_full": 0.94258783205
+    }
+  },
+  "minimum_lot_notional_distribution": {
+    "assessable_n": 1160,
+    "min": 0.0002894,
+    "p25": 0.0833975,
+    "median": 0.28971,
+    "p75": 1.046975,
+    "p90": 2.9253,
+    "max": 214.16,
+    "by_category": {
+      "commodity": {
+        "cohort": 22,
+        "assessable": 22,
+        "min": 0.3411,
+        "median": 1.45301,
+        "p90": 3.75566,
+        "max": 3.78203
+      },
+      "crypto": {
+        "cohort": 776,
+        "assessable": 776,
+        "min": 0.0003571,
+        "median": 0.39135,
+        "p90": 3.41435,
+        "max": 214.16
+      },
+      "equity": {
+        "cohort": 162,
+        "assessable": 155,
+        "min": 0.01129,
+        "median": 0.17815,
+        "p90": 1.2507,
+        "max": 10.353
+      },
+      "fx": {
+        "cohort": 6,
+        "assessable": 6,
+        "min": 0.6213,
+        "median": 1.2362,
+        "p90": 1.8585,
+        "max": 1.957
+      },
+      "unclassified": {
+        "cohort": 201,
+        "assessable": 201,
+        "min": 0.0002894,
+        "median": 0.1244,
+        "p90": 1.02,
+        "max": 40.596
+      }
+    },
+    "by_quote": {
+      "USD": {
+        "cohort": 10,
+        "assessable": 10,
+        "feasible_5": 0,
+        "over_5": 10,
+        "feasible_50": 9,
+        "over_50": 1,
+        "median": 10,
+        "max": 100
+      },
+      "USD1": {
+        "cohort": 21,
+        "assessable": 21,
+        "feasible_5": 17,
+        "over_5": 4,
+        "feasible_50": 21,
+        "over_50": 0,
+        "median": 0.8998,
+        "max": 14.5811
+      },
+      "USDC": {
+        "cohort": 41,
+        "assessable": 41,
+        "feasible_5": 35,
+        "over_5": 6,
+        "feasible_50": 41,
+        "over_50": 0,
+        "median": 0.72016,
+        "max": 35.88
+      },
+      "USDT": {
+        "cohort": 1095,
+        "assessable": 1088,
+        "feasible_5": 1057,
+        "over_5": 31,
+        "feasible_50": 1085,
+        "over_50": 3,
+        "median": 0.258215,
+        "max": 214.16
+      }
+    }
+  },
+  "category_quote_settlement_cells": {
+    "commodity|USD1|USD1": {
+      "n": 3,
+      "assessable": 3,
+      "feasible_5": 3,
+      "over_5": 0,
+      "median": 0.8998,
+      "max": 3.7328
+    },
+    "commodity|USDC|USDC": {
+      "n": 4,
+      "assessable": 4,
+      "feasible_5": 4,
+      "over_5": 0,
+      "median": 3.751755,
+      "max": 3.77966
+    },
+    "commodity|USDT|USDT": {
+      "n": 15,
+      "assessable": 15,
+      "feasible_5": 15,
+      "over_5": 0,
+      "median": 1.37639,
+      "max": 3.78203
+    },
+    "crypto|USD1|USD1": {
+      "n": 15,
+      "assessable": 15,
+      "feasible_5": 11,
+      "over_5": 4,
+      "median": 1.0388,
+      "max": 14.5811
+    },
+    "crypto|USDC|USDC": {
+      "n": 35,
+      "assessable": 35,
+      "feasible_5": 30,
+      "over_5": 5,
+      "median": 0.5565,
+      "max": 35.88
+    },
+    "crypto|USDT|USDT": {
+      "n": 716,
+      "assessable": 716,
+      "feasible_5": 690,
+      "over_5": 26,
+      "median": 0.3507,
+      "max": 214.16
+    },
+    "crypto|USD|ADA": {
+      "n": 1,
+      "assessable": 1,
+      "feasible_5": 0,
+      "over_5": 1,
+      "median": 10,
+      "max": 10
+    },
+    "crypto|USD|AVAX": {
+      "n": 1,
+      "assessable": 1,
+      "feasible_5": 0,
+      "over_5": 1,
+      "median": 10,
+      "max": 10
+    },
+    "crypto|USD|BTC": {
+      "n": 1,
+      "assessable": 1,
+      "feasible_5": 0,
+      "over_5": 1,
+      "median": 100,
+      "max": 100
+    },
+    "crypto|USD|DOGE": {
+      "n": 1,
+      "assessable": 1,
+      "feasible_5": 0,
+      "over_5": 1,
+      "median": 10,
+      "max": 10
+    },
+    "crypto|USD|ETH": {
+      "n": 1,
+      "assessable": 1,
+      "feasible_5": 0,
+      "over_5": 1,
+      "median": 10,
+      "max": 10
+    },
+    "crypto|USD|LINK": {
+      "n": 1,
+      "assessable": 1,
+      "feasible_5": 0,
+      "over_5": 1,
+      "median": 10,
+      "max": 10
+    },
+    "crypto|USD|LTC": {
+      "n": 1,
+      "assessable": 1,
+      "feasible_5": 0,
+      "over_5": 1,
+      "median": 10,
+      "max": 10
+    },
+    "crypto|USD|SOL": {
+      "n": 1,
+      "assessable": 1,
+      "feasible_5": 0,
+      "over_5": 1,
+      "median": 10,
+      "max": 10
+    },
+    "crypto|USD|SUI": {
+      "n": 1,
+      "assessable": 1,
+      "feasible_5": 0,
+      "over_5": 1,
+      "median": 10,
+      "max": 10
+    },
+    "crypto|USD|XRP": {
+      "n": 1,
+      "assessable": 1,
+      "feasible_5": 0,
+      "over_5": 1,
+      "median": 10,
+      "max": 10
+    },
+    "equity|USD1|USD1": {
+      "n": 3,
+      "assessable": 3,
+      "feasible_5": 3,
+      "over_5": 0,
+      "median": 0.67217,
+      "max": 0.9135
+    },
+    "equity|USDC|USDC": {
+      "n": 1,
+      "assessable": 1,
+      "feasible_5": 0,
+      "over_5": 1,
+      "median": 6.6782,
+      "max": 6.6782
+    },
+    "equity|USDT|USDT": {
+      "n": 158,
+      "assessable": 151,
+      "feasible_5": 149,
+      "over_5": 2,
+      "median": 0.17053,
+      "max": 10.353
+    },
+    "fx|USDT|USDT": {
+      "n": 6,
+      "assessable": 6,
+      "feasible_5": 6,
+      "over_5": 0,
+      "median": 1.2362,
+      "max": 1.957
+    },
+    "unclassified|USDC|USDC": {
+      "n": 1,
+      "assessable": 1,
+      "feasible_5": 1,
+      "over_5": 0,
+      "median": 2.325,
+      "max": 2.325
+    },
+    "unclassified|USDT|USDT": {
+      "n": 200,
+      "assessable": 200,
+      "feasible_5": 197,
+      "over_5": 3,
+      "median": 0.12265,
+      "max": 40.596
+    }
+  },
+  "secondary_category_heterogeneity": {
+    "status": "COMPLETED",
+    "n": 1160,
+    "mutable_observations": 1150,
+    "partial_r_squared": 0.0479523171530721,
+    "permutations": 5000,
+    "seed": 20261213,
+    "exceedances": 0,
+    "add_one_p_value": 0.0001999600079984003,
+    "statistic": "quote-demeaned category partial R-squared",
+    "stratum_category_levels": {
+      "USD": [
+        "crypto"
+      ],
+      "USD1": [
+        "commodity",
+        "crypto",
+        "equity"
+      ],
+      "USDC": [
+        "commodity",
+        "crypto",
+        "equity",
+        "unclassified"
+      ],
+      "USDT": [
+        "commodity",
+        "crypto",
+        "equity",
+        "fx",
+        "unclassified"
+      ]
+    }
+  },
+  "decision_rule": {
+    "advance_if_materially_infeasible_pct_at_5_ge_10_and_10x_budget_improves": true,
+    "observed_infeasible_at_5_pct": 4.97000856898,
+    "observed_infeasible_at_50_pct": 0.94258783205,
+    "tenfold_improvement_pp": 4.02742073693,
+    "disposition": "TEST_COMPLETED_REJECT"
+  },
+  "claims": {
+    "source_acceptance": "NOT_ESTABLISHED",
+    "historical_universe_acceptance": "NOT_ESTABLISHED",
+    "validated_promotable_trading_alpha": "NONE_ESTABLISHED"
+  },
+  "limitations": [
+    "single 2026-12-08 catalogue snapshot",
+    "historical listing and delisting completeness unresolved",
+    "no order book depth, liquidity, fees, slippage, margin or account eligibility analysis",
+    "quote denominations not converted"
+  ]
+}
