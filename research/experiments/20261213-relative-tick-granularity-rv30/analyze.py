@@ -14,11 +14,12 @@ def run(path):
     eligible=[c for c in cat if c.get("futureType")==1 and c.get("positionOpenType") in (2,3) and c.get("state")==0 and c.get("apiAllowed") is not False and c.get("symbol")]
     assert len(eligible)==1167 and len({c["symbol"] for c in eligible})==1167
     dates=pd.date_range("2026-11-07","2026-12-07",freq="D").strftime("%Y-%m-%d")
-    rows=[]
+    rows=[]; member_hashes=0
     for c in eligible:
         name=f'candles/{c["symbol"]}.csv.gz'
         if name not in z.namelist(): continue
         assert hashlib.sha256(z.read(name)).hexdigest()==coverage[c["symbol"]]["candle_file_sha256"]
+        member_hashes+=1
         df=pd.read_csv(io.BytesIO(gzip.decompress(z.read(name))))
         dt=pd.to_datetime(df.time,unit="s",utc=True).dt.strftime("%Y-%m-%d")
         if dt.duplicated().any(): continue
@@ -31,6 +32,7 @@ def run(path):
         if rv<=0: continue
         rows.append((c["symbol"],str(c.get("typeLabel")),str(c.get("quoteCoin")),close[-1],pu,lev,mmr,rv))
     d=pd.DataFrame(rows,columns=["symbol","typeLabel","quoteCoin","close","priceUnit","maxLev","mmr","rv"])
+    assert member_hashes==1167
     assert len(d)==1100 and d.symbol.nunique()==1100
     d["y"]=np.log(d.rv); d["x"]=np.log(d.priceUnit/d.close)
     B=pd.concat([pd.Series(1,index=d.index,name="const"),pd.get_dummies(d.typeLabel,prefix="type",drop_first=True,dtype=float),pd.get_dummies(d.quoteCoin,prefix="quote",drop_first=True,dtype=float),np.log(d[["close","maxLev","mmr"]]).rename(columns={"close":"log_close","maxLev":"log_maxLev","mmr":"log_mmr"})],axis=1).astype(float)
