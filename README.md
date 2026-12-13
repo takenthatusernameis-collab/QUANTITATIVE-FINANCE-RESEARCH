@@ -664,3 +664,14 @@ Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED. **N
 
 
 Successor issue #118 is timeboxed from **2026-12-13T10:34:19Z** through **2026-12-18T10:34:19Z** (MEDIUM; maximum four substantive cycles). Its exact UTC start, hard deadline and difficulty rationale are frozen in the task file.
+
+
+## Mandatory empirical test — 2026-12-13: priceCoefficientVariation → trailing RV30
+
+The frozen [priceCoefficientVariation calibration study](research/experiments/20261213-price-coefficient-variation-rv30/RESULTS.md) is **TEST_COMPLETED_INCONCLUSIVE**. It used the exact MEXC artifact (run 48133793141 / artifact 16212166674; SHA-256 `eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de`), passed ZIP CRC, reproduced exact 1,167 active cross-margin membership and verified all 1,167 selected candle-member hashes. 1,100 contracts had 31 consecutive closes from 2026-11-07 through 2026-12-07; 67 were not ready. All categories, quote and settlement denominations remain represented in the audit.
+
+The augmented cross-sectional coefficient on log(priceCoefficientVariation) was +0.561275; adjusted R² rose 0.235102 → 0.277014; 5,000 within-typeLabel × quoteCoin residualized-feature permutations gave p=0.000200. However, the singleton typeLabel=3 fixed-effect cell has leverage 1.0, making full-sample HC3 non-estimable. The finite nominal software output is not accepted as valid inference. A 1,099-row singleton-excluded sensitivity is positive but is not the primary test. Therefore the frozen disposition is INCONCLUSIVE, not ADVANCE. This is a current-snapshot descriptive calibration association, not forecast, causal evidence or trading alpha. See [pre-outcome freeze](research/experiments/20261213-price-coefficient-variation-rv30/PREREGISTRATION.md), [results](research/experiments/20261213-price-coefficient-variation-rv30/RESULTS.md), [independent reproduction](research/experiments/20261213-price-coefficient-variation-rv30/INDEPENDENT_REPRODUCTION.md) and [session report](reports/sessions/2026-12-13/2026-12-13T114300Z_price-coefficient-variation-rv30.md).
+
+Issue #118 is complete. The next mandatory task is [fresh MEXC hypothesis after priceCoefficientVariation association](research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-PRICE-COEFFICIENT-VARIATION-INCONCLUSIVE-2026-12-13.md), tracked by issue #119. The next agent must screen at most three distinct mechanisms, freeze before outcomes, execute a new empirical test and independently reproduce it. Use only the exact pinned offline artifact; do not access protected separate 256-panel indices 584–730. No new market-data requests, workflows/dispatches, future capture, trading, credentials, schedules/cron or external automation changes.
+
+Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED. **No validated/promotable trading alpha is established.**
