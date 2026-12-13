@@ -1,10 +1,10 @@
 {
-  "updated_utc": "2026-12-13T10:36:00Z",
+  "updated_utc": "2026-12-13",
   "claim_class": "forecast_only",
   "realized_strategy_alpha": "NONE_VALIDATED",
   "source_acceptance": "NOT_ESTABLISHED",
   "historical_universe_acceptance": "NOT_ESTABLISHED",
-  "latest_test_id": "20261213-parkinson-range-forward-rv",
+  "latest_test_id": "20261213-price-coefficient-variation-rv30",
   "experiments": [
     {
       "id": "20261210-volume-surprise-forward-rv",
@@ -246,12 +246,27 @@
       "positive_coefficient_share": 0.98125,
       "independent_reproduction": "PASS",
       "note": "Exploratory; local plan preceded calculation but GitHub commit followed outcome. Forecast-only, not trading alpha."
+    },
+    {
+      "id": "20261213-price-coefficient-variation-rv30",
+      "mechanism": "current MEXC priceCoefficientVariation → trailing 30-session RV30 conditional on typeLabel, quoteCoin and maxLeverage",
+      "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+      "claim_class": "exploratory_cross_sectional_snapshot_calibration_association_not_forecast_not_causal_not_alpha",
+      "eligible_symbols": 1167,
+      "model_ready_symbols": 1100,
+      "coefficient": 0.5612745230853743,
+      "baseline_adjusted_r2": 0.23510180554448257,
+      "augmented_adjusted_r2": 0.2770142680038715,
+      "permutation_p": 0.0001999600079984003,
+      "full_sample_hc3": "NOT_ESTIMABLE_SINGLETON_TYPELABEL_3_LEVERAGE_1",
+      "independent_reproduction": "PASS",
+      "note": "Positive coefficient and within-stratum permutation, but frozen full-sample HC3 criterion is unavailable due singleton typeLabel=3. Sensitivity excludes singleton and is not primary. Current snapshot only; no forecast/causal/alpha claim."
     }
   ],
   "note": "Forecast diagnostics, funding-event feasibility checks and descriptive patterns are not trading alpha or causal evidence. Historical source and universe acceptance remain unestablished. No validated/promotable trading alpha is established.",
   "next_task": {
-    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-INDEX-ORIGIN-INCONCLUSIVE-2026-12-13.md",
-    "issue": 118,
+    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-PRICE-COEFFICIENT-VARIATION-INCONCLUSIVE-2026-12-13.md",
+    "issue": 119,
     "status": "READY"
   }
 }
