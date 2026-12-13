@@ -49,6 +49,6 @@ pval=(ge+1)/5001
 print({"n":len(rows),"baseline_adj_r2":a0,"augmented_adj_r2":a1,"coefficient":float(b1[-1]),"permutation_p":pval,"permutable_strata":len(perm_groups),"small_strata":small})
 # HC3 sensitivity, exclude the singleton typeLabel=3 only; this is not the primary sample.
 keep=np.array([t!="3" for t in typ]); A=X[keep]; yy=y[keep]; beta=np.linalg.lstsq(A,yy,rcond=None)[0]; resid=yy-A@beta
-inv=np.linalg.inv(A.T@A); h=np.sum((A@inv)*A,axis=1); meat=A.T@((resid/(1-h))[:,None]**2*A); covhc=inv@meat@inv
+inv=np.linalg.pinv(A.T@A); h=np.sum((A@inv)*A,axis=1); meat=A.T@((resid/(1-h))[:,None]**2*A); covhc=inv@meat@inv
 se=float(np.sqrt(covhc[-1,-1])); ci=[float(beta[-1]-1.96*se),float(beta[-1]+1.96*se)]
 print({"singleton_excluded_n":int(keep.sum()),"sensitivity_coef":float(beta[-1]),"hc3_se":se,"ci95":ci,"max_hat":float(h.max())})
