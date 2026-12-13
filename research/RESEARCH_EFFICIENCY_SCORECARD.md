@@ -47,7 +47,7 @@ Formula: sum of each dimension score multiplied by its weight. Dimension scores 
 ## Current evidence status
 
 - Latest overall repository experiment: [Amihud-style illiquidity](experiments/20261213-amihud-illiquidity-forward-rv/RESULTS.md), **TEST_COMPLETED_INCONCLUSIVE** for descriptive event measurement only. QLIKE 0.95757120→0.95740954 (0.01688% reduction); seven-date interval [−0.00083179,+0.00061875] crosses zero. Illiquidity coefficient −0.006418; two-way symbol/date clustered 95% CI [−0.027215,+0.014379]. Forecast only; independent reproduction passed.
-- Latest non-portfolio entry on the predictive-mechanism board: [taker-fee tier → RV30](experiments/20261213-taker-fee-tier-rv30-calibration/RESULTS.md), **TEST_COMPLETED_ADVANCE** for descriptive calibration only; not a forward forecast.
+- Latest predictive-board entry: [Amihud-style illiquidity → five-session forward RV](experiments/20261213-amihud-illiquidity-forward-rv/RESULTS.md), **TEST_COMPLETED_INCONCLUSIVE**; QLIKE improvement 0.01688%, block interval crosses zero; forecast only.
 - Realized strategy alpha: **NO VALIDATED OR PROMOTABLE TRADING ALPHA ESTABLISHED**.
 - Source acceptance: **NOT_ESTABLISHED**.
 - Historical-universe acceptance: **NOT_ESTABLISHED**.
