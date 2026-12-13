@@ -1,0 +1,93 @@
+{
+  "experiment_id": "20261213-taker-fee-tier-rv30-calibration",
+  "disposition": "TEST_COMPLETED_ADVANCE",
+  "claim_class": "exploratory current-snapshot cross-sectional calibration association only; not forecast, causal effect, or trading alpha",
+  "source": {
+    "run_id": 48133793141,
+    "artifact_id": 16212166674,
+    "sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+    "zip_crc": "PASS"
+  },
+  "cohort": {
+    "catalogue_perpetuals": 1180,
+    "active_cross_margin": 1167,
+    "model_ready": 1100,
+    "not_ready": 67,
+    "member_hashes_verified": 1167,
+    "hash_mismatches": 0,
+    "all_categories_quotes_settlements_retained": true,
+    "window_start_close": "2026-11-07",
+    "window_end_close": "2026-12-07",
+    "returns": 30
+  },
+  "feature": {
+    "name": "log1p(10000*takerFeeRate)",
+    "snapshot": "2026-12-08",
+    "fee_tiers": {
+      "0": 153,
+      "0.0001": 15,
+      "0.0002": 862,
+      "0.0004": 70
+    }
+  },
+  "outcome": "log(mean squared 30-session daily close-to-close log return)",
+  "primary_model": {
+    "baseline": "intercept + quoteCoin fixed effects + log(1+maxLeverage)",
+    "augmented": "baseline + log1p(10000*takerFeeRate)",
+    "n": 1100,
+    "coefficient": -0.7070819073607395,
+    "hc3_se": 0.12902156410268176,
+    "hc3_ci95": [
+      -0.9599595262310217,
+      -0.45420428849045735
+    ],
+    "adjusted_r2_baseline": -0.002062456514065003,
+    "adjusted_r2_augmented": 0.03180496231767871
+  },
+  "permutation": {
+    "method": "residualized feature permuted within raw typeLabel x quoteCoin strata",
+    "replications": 5000,
+    "seed": 20261213,
+    "one_sided_negative_tail_p": 0.0001999600079984003,
+    "strata_count": 5,
+    "strata_sizes": [
+      10,
+      15,
+      36,
+      687,
+      339
+    ],
+    "n_permuted": 1087,
+    "n_not_permuted_small_strata": 13
+  },
+  "influence": {
+    "max_leverage": 0.10246194843376433,
+    "max_cooks_distance": 0.07096810194176448,
+    "largest_influence_symbol": "USDC_USDT",
+    "leave_one_out_coefficients": {
+      "USDC_USDT": -0.6578115315498736,
+      "EVAA_USDT": -0.6724506003189212,
+      "PGSTOCK_USDT": -0.7355803955611855,
+      "SPX500_USD1": -0.6988175026608441,
+      "WLFI_USD1": -0.6992229594644396
+    }
+  },
+  "sensitivity": {
+    "typeLabel_fixed_effects": true,
+    "singleton_typeLabel3_excluded_for_sensitivity_only": true,
+    "n": 1099,
+    "coefficient": -0.6435503916549918,
+    "hc3_ci95": [
+      -0.8744917164977688,
+      -0.4126090668122149
+    ]
+  },
+  "limitations": {
+    "fee_schedule_historical_values": "NOT_AVAILABLE",
+    "source_acceptance": "NOT_ESTABLISHED",
+    "historical_universe_acceptance": "NOT_ESTABLISHED",
+    "validated_trading_alpha": false,
+    "causal_claim": false
+  },
+  "independent_reproduction": "PASS"
+}
