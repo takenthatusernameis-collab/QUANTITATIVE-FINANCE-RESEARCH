@@ -4,7 +4,7 @@
 
 The primary path used pandas, statsmodels HC3 and SciPy rank correlation. The independent path used Python standard-library ZIP/JSON/GZIP/CSV parsing, explicit NumPy dummy-matrix construction, NumPy least squares, an independently coded HC3 sandwich covariance and a separately executed 5,000-replication residual permutation.
 
-Both paths independently checked the exact archive SHA-256 and ZIP CRC, reconstructed 1,167 eligible contracts, and required the same 31 exact UTC dates for the 1,100 model-ready symbols. No missing dates were filled, no returns bridged a gap, and no quarantined row was repaired.
+Both paths independently checked the exact archive SHA-256 and ZIP CRC, reconstructed 1,167 eligible contracts, verified all 1,167 selected raw candle-member SHA-256 values against `coverage.csv`, and required the same 31 exact UTC dates for the 1,100 model-ready symbols. No missing dates were filled, no returns bridged a gap, and no quarantined row was repaired.
 
 | Quantity | Primary | Independent |
 |---|---:|---:|
