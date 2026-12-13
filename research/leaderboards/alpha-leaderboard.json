@@ -320,6 +320,34 @@
       "materiality": null,
       "total": null,
       "status": "Issue #119; mandatory empirical test"
+    },
+    {
+      "candidate": "Current MEXC taker-fee tier → trailing RV30",
+      "scores": {
+        "economic_mechanism_plausibility": 1,
+        "distinct_from_frozen_tests": 2,
+        "point_in_time_fields": 1,
+        "all_category_breadth": 2,
+        "chronological_oos_feasibility": 2,
+        "economic_materiality": 1
+      },
+      "total": 9,
+      "status": "TESTED_ADVANCE_DESCRIPTIVE_CALIBRATION_ONLY",
+      "decisive_uncertainty": "Current 2026-12-08 fee snapshot only; historical fee schedule, actual trading intensity and causal effect are not established."
+    },
+    {
+      "candidate": "Fresh distinct MEXC mechanism after taker-fee calibration",
+      "scores": {
+        "economic_mechanism_plausibility": null,
+        "distinct_from_frozen_tests": null,
+        "point_in_time_fields": null,
+        "all_category_breadth": null,
+        "chronological_oos_feasibility": null,
+        "economic_materiality": null
+      },
+      "total": null,
+      "status": "Issue #121; mandatory empirical test",
+      "decisive_uncertainty": "Exclude fee-tier calibration, squared-return concentration and all prior frozen mechanisms; freeze before outcomes and independently reproduce."
     }
   ],
   "predictive_mechanisms": [
@@ -391,6 +419,12 @@
       "status": "TEST_COMPLETED_INCONCLUSIVE",
       "classification": "FORECAST_NOT_TRADING_ALPHA",
       "note": "Baseline date-first MSE 1.62086404; augmented 1.62211198 (+0.07699%); interaction coefficient −0.04125697; 95% seven-date interval [−0.00187278,+0.00485666] crosses zero. Independent reproduction PASS."
+    },
+    {
+      "name": "Current MEXC takerFeeRate → trailing 30-session RV30, conditional on quoteCoin and log(1+maxLeverage)",
+      "status": "TEST_COMPLETED_ADVANCE",
+      "classification": "EXPLORATORY_CURRENT_SNAPSHOT_CALIBRATION_ASSOCIATION_NOT_FORECAST_NOT_CAUSAL_NOT_ALPHA",
+      "note": "n=1,100/1,167; coefficient −0.707082; HC3 95% CI [−0.959960,−0.454204]; adjusted R² −0.002062→+0.031805; within-typeLabel×quoteCoin residualized-feature permutation p=0.000200 in five eligible strata (n=1,087). Independent stdlib/NumPy reproduction PASS. Current 2026-12-08 catalogue snapshot only; no historical fee schedule, causality or trading alpha."
     }
   ],
   "other_empirical_research": [
@@ -454,16 +488,16 @@
     }
   ],
   "latest_repository_experiment": {
-    "id": "20261213-minimum-order-notional-feasibility",
-    "disposition": "TEST_COMPLETED_REJECT",
-    "claim_class": "current_snapshot_operational_feasibility_not_forecast_not_causal_not_trading_alpha",
-    "path": "research/experiments/20261213-minimum-order-notional-feasibility/RESULTS.md"
+    "id": "20261213-taker-fee-tier-rv30-calibration",
+    "disposition": "TEST_COMPLETED_ADVANCE",
+    "claim_class": "exploratory_current_snapshot_calibration_association_not_forecast_not_causal_not_trading_alpha",
+    "path": "research/experiments/20261213-taker-fee-tier-rv30-calibration/RESULTS.md"
   },
   "next_task": {
-    "issue": 120,
-    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-MINIMUM-ORDER-NOTIONAL-REJECTION-2026-12-13.md",
+    "issue": 121,
+    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-TAKER-FEE-CALIBRATION-2026-12-13.md",
     "status": "OPEN",
-    "url": "https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/120"
+    "url": "https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/121"
   },
   "research_efficiency_scorecard": {
     "score": 7.5,
