@@ -1,6 +1,6 @@
 # Experiment registry
 
-> **Current registry snapshot (2026-12-13):** 36 entries; 35 completed tests (6 ADVANCE, 15 INCONCLUSIVE, 14 REJECT) and 1 infeasible attempt. This is an experiment-disposition count, not a trading-alpha hit rate. See [research-efficiency scorecard](../RESEARCH_EFFICIENCY_SCORECARD.md). The latest overall experiment is the funding inter-settlement duration measurement (TEST_COMPLETED_REJECT; descriptive event measurement only). Canonical successor: [issue #123](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/123).
+> **Current registry snapshot (2026-12-13):** 37 entries; 36 completed tests (6 ADVANCE, 15 INCONCLUSIVE, 15 REJECT) and 1 infeasible attempt. This is an experiment-disposition count, not a trading-alpha hit rate. See [research-efficiency scorecard](../RESEARCH_EFFICIENCY_SCORECARD.md). The latest overall experiment is the index-origin breadth → trailing RV30 calibration (TEST_COMPLETED_REJECT; current-snapshot descriptive association only). Canonical successor: [issue #124](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/124).
 
 This is a compact index, not a substitute for the experiment plans and full results.
 
@@ -74,3 +74,5 @@ No validated/promotable trading alpha is established. Source acceptance and hist
 | 2026-12-13 | Actual MEXC inter-settlement duration → absolute per-event funding-rate magnitude | TEST_COMPLETED_REJECT | Descriptive event measurement only; not forecast, causal or alpha | [Pre-outcome freeze](20261213-funding-interval-normalization/PREREGISTRATION.md) · [Results](20261213-funding-interval-normalization/RESULTS.md) · [Independent reproduction](20261213-funding-interval-normalization/INDEPENDENT_REPRODUCTION.md) |
 
 | 2026-12-13 | Amihud-style 20-session absolute-return / quote-turnover illiquidity → five-session forward RV | TEST_COMPLETED_INCONCLUSIVE | Forecast only | [Results](20261213-amihud-illiquidity-forward-rv/RESULTS.md) · [Pre-outcome freeze](20261213-amihud-illiquidity-forward-rv/PREREGISTRATION.md) · [Independent reproduction](20261213-amihud-illiquidity-forward-rv/INDEPENDENT_REPRODUCTION.md) |
+
+| 2026-12-13 | Current MEXC distinct `indexOrigin` reference-source count → trailing RV30, conditional on raw typeLabel and quoteCoin | TEST_COMPLETED_REJECT | Current-snapshot descriptive calibration association only; not forecast, causal or alpha | [Pre-outcome freeze](20261213-index-origin-breadth-rv30/PREREGISTRATION.md) · [Results](20261213-index-origin-breadth-rv30/RESULTS.md) · [Independent reproduction](20261213-index-origin-breadth-rv30/INDEPENDENT_REPRODUCTION.md) |
