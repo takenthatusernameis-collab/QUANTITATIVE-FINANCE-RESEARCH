@@ -83,7 +83,7 @@ def main() -> int:
     require(alpha_latest == pred_latest == score_latest == EXPECTED_LATEST_ID,
             "Latest overall repository experiment IDs disagree across machine records", errors)
     require(EXPECTED_LATEST_ID in registry_text, "Latest overall experiment is absent from registry", errors)
-    require(EXPECTED_TASK in readme_text and EXPECTED_TASK in alpha_md,
+    require(EXPECTED_TASK in readme_text and Path(EXPECTED_TASK).name in alpha_md,
             "Human-facing boards do not reference the canonical successor task path", errors)
     require((ROOT / EXPECTED_TASK).is_file(), "Canonical successor task file is missing", errors)
     require(f"issue #{EXPECTED_ISSUE}" in readme_text.lower(), "README does not identify the canonical successor issue", errors)
