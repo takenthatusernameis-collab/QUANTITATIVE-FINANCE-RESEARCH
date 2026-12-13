@@ -1,6 +1,6 @@
 {
   "updated_utc": "2026-12-13T14:00:00Z",
-  "claim_class": "forecast_only",
+  "claim_class": "forecast_or_descriptive_calibration_not_trading_alpha",
   "realized_strategy_alpha": "NONE_VALIDATED",
   "source_acceptance": "NOT_ESTABLISHED",
   "historical_universe_acceptance": "NOT_ESTABLISHED",
@@ -284,7 +284,7 @@
       "note": "Current 2026-12-08 catalogue snapshot only. Five raw typeLabel×quoteCoin strata were permuted; 13 small-stratum observations were not. Not a forecast, causal claim or trading alpha."
     }
   ],
-  "note": "Forecast diagnostics, funding-event feasibility checks and descriptive patterns are not trading alpha or causal evidence. Historical source and universe acceptance remain unestablished. No validated/promotable trading alpha is established. Separate non-predictive operational feasibility diagnostic 20261213-minimum-order-notional-feasibility is recorded on alpha-leaderboard.json → other_empirical_research; it is not a forecast or trading-alpha result. Operational feasibility diagnostics are recorded separately and must not be placed in the forecast board or realized-alpha rank.",
+  "note": "Forecast diagnostics, funding-event feasibility checks and descriptive calibration associations are not trading alpha or causal evidence. The latest taker-fee entry is a current-snapshot descriptive calibration association, not a forward forecast. Historical source and universe acceptance remain unestablished. No validated/promotable trading alpha is established. Operational feasibility diagnostics remain outside this board and the realized-alpha rank.",
   "next_task": {
     "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-TAKER-FEE-CALIBRATION-2026-12-13.md",
     "issue": 121,
