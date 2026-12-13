@@ -1,6 +1,6 @@
 # Results — volatility state and funding sign reversal after extreme settlements
 
-**Disposition: TEST_COMPLETED_INCONCLUSIVE.** This is an exploratory event-transition diagnostic, not trading alpha, causal evidence or a real-time forecast.
+**Disposition: TEST_COMPLETED_INCONCLUSIVE — NOT ADVANCED.** This is an exploratory event-transition diagnostic, not trading alpha, causal evidence or a real-time forecast.
 
 ## Source and universe
 
@@ -22,7 +22,7 @@ An event is the start of an episode where nonzero absolute funding is at or abov
 
 The predictor is high-volatility state: RV7 from the seven most recent complete daily close-to-close returns, compared with the median of prior RV7 values in the preceding 180 calendar days (at least 30 observations). Candle close availability is respected by requiring candle open timestamp + 24 hours <= funding event time.
 
-The outcome is whether any subsequent observed funding settlement in the next 24 hours has the opposite sign. Follow-up must extend to at least 20 hours and contain no interval exceeding 1.5 times the symbol's median prior 90-event settlement interval. No rates are interpolated or forward-filled.
+The outcome is whether at least one subsequent observed funding settlement in the next 24 hours has a **strictly opposite nonzero sign** (zero funding is not counted as a sign reversal). Follow-up must extend to at least 20 hours and contain no interval exceeding 1.5 times the symbol's median prior 90-event settlement interval. No rates are interpolated or forward-filled.
 
 The settlement timestamp is an event timestamp, not publication time. This study makes no executable or real-time signal claim.
 
@@ -52,27 +52,27 @@ Baseline logistic regression: metadata-group fixed effects, log extreme-rate / t
 
 | Metric | Baseline | Augmented |
 |---|---:|---:|
-| Event-weighted Brier | 0.23472727 | 0.23472216 |
-| Log loss | 0.66396329 | 0.66394728 |
-| ROC AUC | 0.68577223 | 0.68542733 |
+| Event-weighted Brier | 0.21813448 | 0.21814197 |
+| Log loss | 0.62740222 | 0.62741615 |
+| ROC AUC | 0.71861150 | 0.71845774 |
 
-The primary date-first paired Brier improvement was **−0.00001331** (augmented slightly worse). The 5,000-replication circular seven-date block-bootstrap 95% interval was **[−0.00004038, +0.00001441]**, crossing zero.
+The primary date-first paired Brier improvement was **−0.00001691** (augmented worse). The 5,000-replication circular seven-date block-bootstrap 95% interval was **[−0.00002986, −0.00000599]**, wholly below zero.
 
-The fitted standardized high-volatility coefficient was **+0.00330**, opposite the frozen negative prediction. In OOS raw rates, sign reversal occurred in 53.19% of low-volatility events and 53.64% of high-volatility events, also opposite the predicted direction.
+The fitted standardized high-volatility coefficient was **+0.00113**, opposite the frozen negative prediction. In OOS raw rates, sign reversal occurred in 44.54% of low-volatility events and 44.87% of high-volatility events, also opposite the predicted direction.
 
 ## Independent reproduction
 
 A separate NumPy/SciPy implementation independently rebuilt the model design and optimized the penalized logistic objective. It used the same frozen event-level panel and reproduced the same 54,921 OOS observations and 252 dates.
 
-Independent event-weighted Brier: 0.23475265 baseline vs 0.23473657 augmented. Independent date-first paired improvement: +0.00000355, with 95% seven-date interval [−0.00002174, +0.00003040]. The sign of the tiny point estimate differs from the primary solver, but both intervals cross zero and both show negligible incremental value. Independent log loss was 0.66401542 vs 0.66397571; AUC 0.68568482 vs 0.68529788.
+Independent event-weighted Brier: 0.21814237 baseline vs 0.21814359 augmented. Independent date-first paired improvement: **−0.00000438**, with 95% seven-date interval **[−0.00001326, +0.00000521]**. The independent point estimate is also negative, but its interval crosses zero. Independent log loss was 0.62741375 vs 0.62741530; AUC 0.71863677 vs 0.71819330.
 
-The independent implementation's small solver-level difference is explicitly retained rather than hidden. It does not alter the disposition.
+The independent implementation's small solver-level difference is explicitly retained rather than hidden. It does not establish a positive predictive effect and does not change the inconclusive disposition.
 
 ## Interpretation and limitations
 
 - The frozen negative prediction was not supported: the fitted high-vol coefficient was positive, and the OOS raw reversal rate was marginally higher in high-volatility events.
-- The incremental predictive value is effectively zero; both primary and independent date-first block intervals include zero.
-- OOS sign-reversal prevalence (54.14% before unsupported-group exclusion) was materially higher than training prevalence (48.78%), indicating temporal distribution shift.
+- The primary model's incremental Brier performance was worse, with its date-block interval wholly negative. The independent solver reproduced the negative point estimate but its interval crossed zero. This warrants an inconclusive rather than universal rejection.
+- OOS sign-reversal prevalence (45.45% before unsupported-group exclusion) was lower than training prevalence (48.02%), indicating temporal distribution shift.
 - Repeated episodes can overlap in their 24-hour outcome windows; date-block resampling addresses some temporal dependence but not all cross-sectional symbol dependence. No causal inference.
 - The group fixed-effect model excludes 1,795 OOS events in four metadata groups unseen during training.
 - Current-active survivor cohort, incomplete historical delisting evidence, funding publication-time unknown, no historical spread/depth/market-impact evidence.
