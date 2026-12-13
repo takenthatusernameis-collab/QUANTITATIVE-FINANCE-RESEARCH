@@ -12,7 +12,7 @@
 
 | Candidate | Plausibility | Distinctness | Point-in-time validity | Breadth | OOS feasibility | Materiality | Total / 12 | Decision |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| Squared-return contribution concentration → five-session forward cross-sectional RV | 2 | 2 | 2 | 2 | 0 | 1 | 9 | Infeasible under frozen 80% cohort coverage rule; only 94 dates qualified, all 2026-09-06 through 2026-12-08, insufficient chronological train/OOS history |
+| Squared-return contribution concentration → five-session forward cross-sectional RV | 2 | 2 | 2 | 2 | 0 | 1 | 9 | Not selected: only 94 dates qualified (2026-09-06 through 2026-12-08), leaving a thin OOS block sample after a 70/30 split; no outcome was calculated |
 | Current MEXC taker-fee tier → trailing RV30, conditional on quote group, leverage and within-category permutation | 1 | 2 | 1 | 2 | 2 | 1 | **9** | Selected |
 | Maker/taker fee wedge → trailing downside semivariance | 1 | 1 | 1 | 2 | 2 | 1 | 8 | Not selected; highly overlapping exchange-fee schedule mechanism and downside-semivariance outcome |
 
