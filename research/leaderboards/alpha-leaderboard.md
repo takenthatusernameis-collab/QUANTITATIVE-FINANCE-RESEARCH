@@ -341,3 +341,19 @@ This is not causal evidence, a historical forecast or trading alpha. The realize
 | Fresh distinct MEXC mechanism after relative-tick rejection | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #114; mandatory empirical test |
 
 Scores are research-priority judgments, not probabilities or alpha estimates.
+
+
+## Latest predictive-mechanism result — 2026-12-13
+
+| Mechanism | Disposition | Evidence |
+|---|---|---|
+| Daily Parkinson high-low range variance -> five-session forward RV beyond HAR-RV | ADVANCE (forecast only; exploratory) | Date-first QLIKE 0.66882094 -> 0.65434580 (−2.1643%); paired delta −0.01447514; 95% seven-date block interval [−0.02012952,−0.00860584]; median coefficient +0.2227445; independent reproduction passed. |
+
+This is forecast-only, not intraday realized variance, causal evidence or trading alpha. Source and historical-universe acceptance remain NOT_ESTABLISHED; no validated/promotable trading alpha is established.
+
+## Next-hypothesis priority update — 2026-12-13
+
+| Candidate | Plausibility | Distinctness | Point-in-time fields | Breadth | OOS feasibility | Economic materiality | Total / 12 | Status |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Parkinson range variance -> five-session forward RV | 2 | 2 | 2 | 2 | 2 | 1 | **11** | Tested; exploratory forecast advance, not alpha |
+| Fresh distinct MEXC mechanism after Parkinson-range advance | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #115; mandatory next test |
