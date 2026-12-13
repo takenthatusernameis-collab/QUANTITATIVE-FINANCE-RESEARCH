@@ -295,6 +295,17 @@
       "total": 10,
       "status": "TESTED_REJECTED_FORECAST_ONLY",
       "decisive_uncertainty": "Augmented date-first MSE worsened 0.19554%; 95% seven-date block interval for augmented-minus-baseline loss was wholly positive. The feature is literature-known and adjacent to prior candle-pressure work."
+    },
+    {
+      "candidate": "Fresh distinct MEXC mechanism after priceCoefficientVariation/RV30 inconclusive result",
+      "plausibility": null,
+      "distinctness": null,
+      "point_in_time_fields": null,
+      "breadth": null,
+      "chronological_oos_feasibility": null,
+      "materiality": null,
+      "total": null,
+      "status": "Issue #119; mandatory empirical test"
     }
   ],
   "predictive_mechanisms": [
@@ -398,6 +409,12 @@
       "status": "TEST_COMPLETED_INCONCLUSIVE",
       "classification": "EXPLORATORY_CROSS_SECTIONAL_ASSOCIATION_NOT_FORECAST_NOT_CAUSAL_NOT_ALPHA",
       "note": "1,100/1,167 ready; coefficient -0.139024; full-sample within-typeLabel×quoteCoin permutation p=0.21196. Full-sample HC3 unavailable due singleton typeLabel=3 leverage 1.0; 1,099-row sensitivity HC3 95% CI [-0.335866,+0.057817]."
+    },
+    {
+      "name": "Current MEXC priceCoefficientVariation versus trailing 30-session RV30, conditional on typeLabel, quoteCoin and maxLeverage",
+      "status": "TEST_COMPLETED_INCONCLUSIVE",
+      "classification": "EXPLORATORY_CURRENT_SNAPSHOT_CALIBRATION_ASSOCIATION_NOT_FORECAST_NOT_CAUSAL_NOT_ALPHA",
+      "note": "n=1,100/1,167; coefficient +0.561275; adjusted R2 0.235102→0.277014; within-stratum permutation p=0.000200. Full-sample HC3 non-estimable because singleton typeLabel=3 has leverage 1.0; 1,099-row sensitivity CI [+0.3223,+0.8002] is not primary. Independent NumPy reproduction PASS."
     }
   ]
 }
