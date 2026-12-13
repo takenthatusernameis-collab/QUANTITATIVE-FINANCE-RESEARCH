@@ -1,39 +1,39 @@
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-13T13:56:16.478Z",
+  "as_of_utc": "2026-12-13T14:02:00Z",
   "repository": "takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH",
   "scope": "Internal research-process assessment. Not a public GitHub ranking or externally benchmarked percentile.",
   "registry": {
-    "entries": 33,
-    "completed_experiments": 32,
+    "entries": 34,
+    "completed_experiments": 33,
     "infeasible_attempts": 1,
     "dispositions": {
-      "TEST_COMPLETED_ADVANCE": 5,
+      "TEST_COMPLETED_ADVANCE": 6,
       "TEST_COMPLETED_INCONCLUSIVE": 14,
       "TEST_COMPLETED_REJECT": 13,
       "INFEASIBLE": 1
     },
     "disposition_percentages": {
-      "advance": 15.63,
-      "inconclusive": 43.75,
-      "reject": 40.63
+      "advance": 18.18,
+      "inconclusive": 42.42,
+      "reject": 39.39
     },
-    "decisive_disposition_share_pct": 56.25,
-    "inconclusive_share_pct": 43.75,
+    "decisive_disposition_share_pct": 57.58,
+    "inconclusive_share_pct": 42.42,
     "interpretation": "Advance/reject are dispositions under each experiment's frozen rule, not success/failure in trading. Inconclusive is a legitimate result but a high share signals room to improve precision and design feasibility."
   },
   "latest_repository_experiment": {
-    "id": "20261213-minimum-order-notional-feasibility",
-    "disposition": "TEST_COMPLETED_REJECT",
-    "claim_class": "current_snapshot_operational_feasibility_not_forecast_not_alpha",
-    "path": "research/experiments/20261213-minimum-order-notional-feasibility/RESULTS.md",
-    "successor_issue": 120
+    "id": "20261213-taker-fee-tier-rv30-calibration",
+    "disposition": "TEST_COMPLETED_ADVANCE",
+    "claim_class": "current_snapshot_calibration_association_not_forecast_not_causal_not_alpha",
+    "path": "research/experiments/20261213-taker-fee-tier-rv30-calibration/RESULTS.md",
+    "successor_issue": 121
   },
   "latest_predictive_board_entry": {
-    "id": "20261213-price-coefficient-variation-rv30",
-    "disposition": "TEST_COMPLETED_INCONCLUSIVE",
-    "path": "research/experiments/20261213-price-coefficient-variation-rv30/RESULTS.md",
-    "note": "Retained as the latest entry on the predictive-mechanism board; not the latest overall repository experiment."
+    "id": "20261213-taker-fee-tier-rv30-calibration",
+    "disposition": "TEST_COMPLETED_ADVANCE",
+    "path": "research/experiments/20261213-taker-fee-tier-rv30-calibration/RESULTS.md",
+    "note": "Current-snapshot calibration association only; not a forecast or trading alpha."
   },
   "efficiency_rating": {
     "score": 7.5,
@@ -44,7 +44,7 @@
         "dimension": "Research throughput and continuity",
         "score": 9,
         "weight_pct": 20,
-        "evidence": "33 registry entries across the current research cycle: 32 completed dispositions and one infeasible attempt; each latest session leaves a bounded successor.",
+        "evidence": "34 registry entries across the current research cycle: 33 completed dispositions and one infeasible attempt; each latest session leaves a bounded successor.",
         "improvement": "Keep throughput tied to completed empirical tests, not commits, files or workflow activity."
       },
       {
@@ -102,8 +102,8 @@
     "Synchronize current successor issue and latest-repository-experiment pointers across README and both machine/human boards."
   ],
   "next_task": {
-    "issue": 120,
-    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-MINIMUM-ORDER-NOTIONAL-REJECTION-2026-12-13.md",
+    "issue": 121,
+    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-TAKER-FEE-CALIBRATION-2026-12-13.md",
     "status": "OPEN"
   }
 }
