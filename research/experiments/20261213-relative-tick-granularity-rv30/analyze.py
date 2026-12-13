@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Frozen MEXC relative-tick-granularity/RV30 cross-sectional diagnostic."""
-import argparse, hashlib, io, json, zipfile, gzip
+import argparse, csv, hashlib, io, json, zipfile, gzip
 import numpy as np, pandas as pd, statsmodels.api as sm
 from scipy.stats import spearmanr
 EXPECTED="eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de"
