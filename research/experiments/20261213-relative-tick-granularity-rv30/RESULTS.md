@@ -11,7 +11,7 @@ The frozen directional prediction was negative: coarser relative tick size was e
 - Raw catalogue: 1,180 unique perpetual contracts.
 - Exact active cross-margin predicate: 1,167 contracts; all 1,167 retained in membership.
 - 1,100 model-ready contracts had 31 consecutive closes from 2026-11-07 through 2026-12-07; 67 retained in membership but not fitted.
-- Six malformed candle rows remain quarantined and unrepaired.
+- All 1,167 selected raw candle-member SHA-256 values matched the corresponding `coverage.csv` manifest entries; six malformed candle rows remain quarantined and unrepaired.
 - Cohort category counts: crypto 776, equity 162, commodity 22, FX 6, unclassified 201.
 - Ready category counts: crypto 775, equity 98, commodity 22, FX 6, unclassified 199.
 - Ready quote counts: USDT 1,028; USDC 41; USD1 21; USD 10.
