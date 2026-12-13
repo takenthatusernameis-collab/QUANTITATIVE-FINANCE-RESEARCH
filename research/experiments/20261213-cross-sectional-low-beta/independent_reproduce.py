@@ -7,6 +7,11 @@ z=zipfile.ZipFile(ZIP); assert z.testzip() is None
 catalog=[json.loads(x) for x in gzip.decompress(z.read("catalogue_snapshot.jsonl.gz")).decode().splitlines() if json.loads(x).get("record_type")=="instrument"]
 rows=[r for r in catalog if r["future_type"]==1 and r["raw_fields"].get("positionOpenType") in (2,3) and r["raw_fields"].get("state")==0 and r["raw_fields"].get("apiAllowed") is not False and r.get("symbol")]
 assert len(catalog)==1180 and len(rows)==1167
+coverage={r["symbol"]:r["candle_file_sha256"] for r in csv.DictReader(io.StringIO(z.read("coverage.csv").decode()))}
+assert len(coverage)==1180
+for r in rows:
+ name="candles/"+r["symbol"]+".csv.gz"
+ assert hashlib.sha256(z.read(name)).hexdigest()==coverage[r["symbol"]]
 symbols=[]; meta={}; close={}
 for r in rows:
  s=r["symbol"]; symbols.append(s); meta[s]=(str(r["raw_fields"].get("typeLabel") or "unclassified"),str(r.get("quote_coin") or "UNKNOWN"))
