@@ -12,12 +12,13 @@ def run(path):
     eligible=[c for c in cat if c.get("futureType")==1 and c.get("positionOpenType") in (2,3) and c.get("state")==0 and c.get("apiAllowed") is not False and c.get("symbol")]
     assert len(eligible)==1167
     dates=[(dt.date(2026,11,7)+dt.timedelta(days=i)).isoformat() for i in range(31)]
-    rows=[]
+    rows=[]; member_hashes=0
     for c in eligible:
         member=f'candles/{c["symbol"]}.csv.gz'
         try:
             member_bytes=z.read(member)
             assert hashlib.sha256(member_bytes).hexdigest()==coverage[c["symbol"]]["candle_file_sha256"]
+            member_hashes+=1
             payload=gzip.decompress(member_bytes).decode()
         except KeyError: continue
         bydate={}
@@ -32,6 +33,7 @@ def run(path):
         r=np.diff(np.log(close)); rv=float(r@r)
         if rv<=0: continue
         rows.append((str(c["symbol"]),str(c.get("typeLabel")),str(c.get("quoteCoin")),close[-1],pu,lev,mmr,rv))
+    assert member_hashes==1167
     assert len(rows)==1100 and len({r[0] for r in rows})==1100
     # Explicit reference-level dummy construction, independent of pandas/statsmodels.
     types=sorted({r[1] for r in rows}); quotes=sorted({r[2] for r in rows})
