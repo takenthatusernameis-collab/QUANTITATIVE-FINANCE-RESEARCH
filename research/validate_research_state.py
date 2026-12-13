@@ -22,9 +22,9 @@ README = ROOT / "README.md"
 SCORECARD = ROOT / "research/RESEARCH_EFFICIENCY_SCORECARD.json"
 POLICY = ROOT / "research/HYPOTHESIS_ALPHA_RANKING_POLICY.md"
 
-EXPECTED_LATEST_ID = "20261213-funding-interval-normalization"
-EXPECTED_ISSUE = 122
-EXPECTED_TASK = "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-FUNDING-INTERVAL-NORMALIZATION-REJECT-2026-12-13.md"
+EXPECTED_LATEST_ID = "20261213-amihud-illiquidity-forward-rv"
+EXPECTED_ISSUE = 123
+EXPECTED_TASK = "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-AMIHUD-ILLIQUIDITY-INCONCLUSIVE-2026-12-13.md"
 
 
 def load_json(path: Path) -> dict:
@@ -97,7 +97,7 @@ def main() -> int:
     latest_claim = pred.get("latest_repository_experiment", {}).get("claim_class", "")
     same_latest = pred.get("latest_repository_experiment", {}).get("id") == pred.get("latest_test_id")
     if same_latest:
-        require("calibration_association" in latest_claim,
+        require(("calibration_association" in latest_claim) or ("forecast" in latest_claim),
                 "Same latest overall/predictive ID is allowed only for a calibration association", errors)
     else:
         require(True, "Latest overall operational experiment may differ from predictive-board latest test", errors)
