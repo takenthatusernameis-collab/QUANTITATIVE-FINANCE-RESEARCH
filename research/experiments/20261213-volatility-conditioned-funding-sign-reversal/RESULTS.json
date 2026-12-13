@@ -1,0 +1,106 @@
+{
+  "experiment": "20261213-volatility-conditioned-funding-sign-reversal",
+  "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+  "claim_class": "exploratory event-transition diagnostic; not trading alpha or causal evidence",
+  "source": {
+    "run_id": "48133793141",
+    "artifact_id": 16212166674,
+    "sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+    "catalogue_records": 1180,
+    "eligible_active_cross_margin": 1167,
+    "candle_rows": 620033,
+    "funding_rows": 1812557,
+    "coverage_sha_verified": true,
+    "eligible_candle_and_funding_member_hashes_verified": "1167/1167",
+    "source_acceptance": "NOT_ESTABLISHED",
+    "historical_universe_acceptance": "NOT_ESTABLISHED"
+  },
+  "universe": {
+    "categories": {
+      "crypto": 776,
+      "equity": 162,
+      "commodity": 22,
+      "fx": 6,
+      "unclassified": 201
+    },
+    "quote": {
+      "USDT": 1095,
+      "USDC": 41,
+      "USD1": 21,
+      "USD": 10
+    }
+  },
+  "sample": {
+    "symbols_with_events": 1041,
+    "events": 91985,
+    "training_events": 35269,
+    "oos_events_raw": 56716,
+    "oos_events_retained": 54921,
+    "oos_events_excluded_unsupported_groups": 1795,
+    "oos_symbols_retained": 1018,
+    "oos_dates": 252,
+    "training_groups": 18,
+    "oos_groups": 22
+  },
+  "model": {
+    "baseline": "logistic group fixed effects + log extreme funding / trailing q90 + sign",
+    "augmented": "baseline + high-volatility indicator",
+    "C": 1,
+    "train_end_exclusive": "2026-04-01",
+    "oos_start": "2026-04-01",
+    "oos_end": "2026-12-08",
+    "primary_metric": "date-first mean Brier; baseline minus augmented"
+  },
+  "primary": {
+    "brier_event_weighted": {
+      "baseline": 0.23472727200616225,
+      "augmented": 0.23472215509623484
+    },
+    "log_loss": {
+      "baseline": 0.663963286835686,
+      "augmented": 0.6639472800079219
+    },
+    "roc_auc": {
+      "baseline": 0.6857722280619667,
+      "augmented": 0.6854273287303411
+    },
+    "date_first_improvement": -0.000013306391102107413,
+    "bootstrap_reps": 5000,
+    "bootstrap_block_days": 7,
+    "bootstrap_seed": 20261213,
+    "bootstrap_ci95": [
+      -0.0000403753593,
+      0.0000144084082
+    ],
+    "high_vol_coefficient_standardized": 0.0033036073310331454,
+    "oos_raw_reversal_rate_low_vol": 0.5319307669352432,
+    "oos_raw_reversal_rate_high_vol": 0.5364066446128126
+  },
+  "independent": {
+    "brier_event_weighted": {
+      "baseline": 0.23475265453487357,
+      "augmented": 0.23473657020713498
+    },
+    "log_loss": {
+      "baseline": 0.664015422083604,
+      "augmented": 0.6639757056299612
+    },
+    "roc_auc": {
+      "baseline": 0.6856848164272397,
+      "augmented": 0.685297880395265
+    },
+    "date_first_improvement": 0.0000035502778661638345,
+    "bootstrap_ci95": [
+      -0.0000217442854,
+      0.0000303982843
+    ]
+  },
+  "caveats": [
+    "Related absolute-magnitude reversion feasibility preview occurred before outcome-specific freeze; sign-reversal outcomes were not inspected before freeze.",
+    "Funding settle_time is an event timestamp, not publication/availability time.",
+    "Current-active survivor cohort; historical universe acceptance not established.",
+    "Four OOS metadata groups unsupported in training; 1,795 events excluded.",
+    "Repeated symbol/event dependence is not fully addressed by date-block bootstrap.",
+    "No causal or executable trading claim; no validated/promotable alpha."
+  ]
+}
