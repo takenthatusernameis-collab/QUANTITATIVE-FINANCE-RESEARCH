@@ -24,3 +24,5 @@ The frozen `20261213-minimum-order-notional-feasibility` test is `TEST_COMPLETED
 ## Source and claims
 
 Use only MEXC run `48133793141` / artifact `16212166674` / SHA-256 `eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de`. Keep `source_acceptance` and `historical_universe_acceptance` `NOT_ESTABLISHED`. No validated/promotable trading alpha is established unless a separate policy-compliant chronological portfolio test supports it with a credible benchmark and realistic net costs.
+
+**Tracking issue:** [#120](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/120).
