@@ -323,3 +323,21 @@ This is not forecast, causal evidence or trading alpha. The realized strategy-al
 | Fresh distinct MEXC mechanism after maintenance-margin diagnostic | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #113; strict pre-outcome freeze and independent test required |
 
 Scores are research-priority judgments, not probabilities or alpha estimates.
+
+
+## Latest exploratory calibration diagnostic — 2026-12-13: relative tick granularity rejected
+
+| Study | Disposition | Evidence |
+|---|---|---|
+| Current MEXC relative tick size (priceUnit / 2026-12-07 close) versus trailing RV30, conditional on raw typeLabel, quoteCoin, log close, maxLeverage and maintenanceMarginRate | **REJECT (exploratory cross-sectional association only)** | 1,100/1,167 ready. log-relative-tick coefficient +0.180146 (HC3 SE 0.042258; 95% CI [+0.097321,+0.262971]; p=0.000020); adjusted R² 0.337430 → 0.352944; within-stratum 5,000-permutation p=0.000200. Positive coefficient contradicted frozen negative prediction. Current snapshot only; no historical tick rules. |
+
+This is not causal evidence, a historical forecast or trading alpha. The realized strategy-alpha board remains without validated/promotable trading alpha. Source and historical-universe acceptance remain NOT_ESTABLISHED.
+
+## Next-hypothesis priority after relative-tick granularity
+
+| Candidate | Plausibility | Distinctness | Point-in-time fields | Breadth | Chronological OOS feasibility | Materiality | Total / 12 | Status |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Relative tick granularity → trailing RV30 | 2 | 2 | 1 | 2 | 2 | 1 | **10** | Tested; rejected: coefficient positive, opposite frozen prediction |
+| Fresh distinct MEXC mechanism after relative-tick rejection | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #114; mandatory empirical test |
+
+Scores are research-priority judgments, not probabilities or alpha estimates.
