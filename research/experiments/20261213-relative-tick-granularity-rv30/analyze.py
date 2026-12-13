@@ -17,6 +17,7 @@ def run(path):
     for c in eligible:
         name=f'candles/{c["symbol"]}.csv.gz'
         if name not in z.namelist(): continue
+        assert hashlib.sha256(z.read(name)).hexdigest()==coverage[c["symbol"]]["candle_file_sha256"]
         df=pd.read_csv(io.BytesIO(gzip.decompress(z.read(name))))
         dt=pd.to_datetime(df.time,unit="s",utc=True).dt.strftime("%Y-%m-%d")
         if dt.duplicated().any(): continue
