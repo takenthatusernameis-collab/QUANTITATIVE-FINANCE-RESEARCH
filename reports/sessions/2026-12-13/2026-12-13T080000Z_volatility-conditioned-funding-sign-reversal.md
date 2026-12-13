@@ -22,6 +22,8 @@ Downloaded only the exact existing Actions artifact 16212166674. Its SHA-256 mat
 
 ## Empirical result
 
+A review caught an initial label bug: zero funding had been counted as a sign change. The frozen definition requires strictly opposite nonzero signs. The code was corrected to require a negative product of future and trigger rates, and every final label/model/metric was recomputed. Preliminary zero-counting results are superseded and excluded from the final report.
+
 91,985 extreme funding episode starts with valid volatility features and complete 20–24h follow-up across 1,041 symbols. Train 35,269 events before 2026-04-01. Raw OOS 56,716 events; 54,921 retained in 18 training-supported metadata groups; 1,795 events from four new groups excluded. 252 OOS dates.
 
 The strict outcome requires a subsequent nonzero funding settlement with the opposite sign within 24h; zero funding is not a sign reversal.
