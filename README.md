@@ -661,3 +661,6 @@ The preceding cross-category raw typeLabel=0 shock → typeLabel=2 variance cand
 Issue #117 is complete. The next mandatory task is [fresh MEXC hypothesis after indexOrigin breadth](research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-INDEX-ORIGIN-INCONCLUSIVE-2026-12-13.md), tracked by [issue #118](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/118). The next agent must screen at most three genuinely distinct mechanisms, freeze before outcomes, execute a new empirical test and independently reproduce it. Use only the exact pinned offline artifact; do not access protected separate 256-panel indices 584–730. No new market-data requests, workflow changes/dispatches, future capture, trading, capital, credentials, schedules/cron or external automation changes.
 
 Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED. **No validated/promotable trading alpha is established.**
+
+
+Successor issue #118 is timeboxed from **2026-12-13T10:34:19Z** through **2026-12-18T10:34:19Z** (MEDIUM; maximum four substantive cycles). Its exact UTC start, hard deadline and difficulty rationale are frozen in the task file.
