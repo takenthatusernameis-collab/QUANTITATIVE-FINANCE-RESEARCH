@@ -8,12 +8,12 @@ The experiment registry currently contains **36 entries**: **35 completed tests*
 
 | Completed disposition | Count | Share |
 |---|---:|---:|
-| TEST_COMPLETED_ADVANCE | 6 | 17.6% |
-| TEST_COMPLETED_INCONCLUSIVE | 15 | 42.9% |
-| TEST_COMPLETED_REJECT | 14 | 40.0% |
-| **Total completed** | **35** | **100.0%** |
+| TEST_COMPLETED_ADVANCE | 6 | 16.7% |
+| TEST_COMPLETED_INCONCLUSIVE | 15 | 41.7% |
+| TEST_COMPLETED_REJECT | 15 | 41.7% |
+| **Total completed** | **36** | **100.0%** |
 
-The frozen rules produced a decisive advance-or-reject disposition in **57.1%** of completed tests; **42.9%** remained inconclusive. These are research dispositions, not a trading-strategy hit rate. An advance can be a forecast, descriptive event study or feasibility result and must not be interpreted as positive net trading alpha.
+The frozen rules produced a decisive advance-or-reject disposition in **57.1%** of completed tests; **41.7%** remained inconclusive. These are research dispositions, not a trading-strategy hit rate. An advance can be a forecast, descriptive event study or feasibility result and must not be interpreted as positive net trading alpha.
 
 ## Weighted process assessment
 
@@ -42,7 +42,7 @@ Formula: sum of each dimension score multiplied by its weight. Dimension scores 
 1. **Too many inconclusive results.** Before outcome calculation, record model rank, leverage/influence, effective number of independent dates/contracts, missingness, dependence structure and an approximate detectable-effect / uncertainty assessment. Select inference consistent with the unit of dependence; do not fix a weak design after viewing outcomes.
 2. **Mechanism-family crowding.** Each new candidate must identify its economic channel and nearest prior experiment. A new lookback, threshold, estimator or metadata proxy alone is not a new mechanism. Screen no more than three candidates and document why the selected mechanism is genuinely distinct.
 3. **Forecast-to-alpha gap.** A forecast advance remains forecast-only. Strategy promotion requires a separate point-in-time signal, chronological out-of-sample portfolio, credible benchmark, full turnover, realistic fees/slippage/funding, leg attribution, concentration and date/block-aware uncertainty.
-4. **Board drift.** The README, registry, human alpha board and machine boards now distinguish the latest overall repository experiment from the latest predictive-board entry. Current successor tracking is aligned to [issue #123](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/123).
+4. **Board drift.** The README, registry, human alpha board and machine boards now distinguish the latest overall repository experiment from the latest predictive-board entry. Current successor tracking is aligned to [issue #124](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/124).
 
 ## Current evidence status
 
@@ -57,3 +57,12 @@ Formula: sum of each dimension score multiplied by its weight. Dimension scores 
 [Issue #123 — execute the next distinct MEXC hypothesis](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/123). The next session must execute a new pre-frozen empirical test and independently reproduce it using the permitted pinned offline artifact. No schedule, cron or workflow automation changes are authorized by this scorecard.
 
 Machine-readable companion: [RESEARCH_EFFICIENCY_SCORECARD.json](RESEARCH_EFFICIENCY_SCORECARD.json).
+
+
+## Latest overall experiment — 2026-12-13
+
+The latest experiment is [MEXC index-origin breadth → trailing RV30](experiments/20261213-index-origin-breadth-rv30/RESULTS.md), **TEST_COMPLETED_REJECT**. The distinct `indexOrigin` count coefficient was +0.175949 (HC3 95% CI [+0.116608,+0.235289]), opposite the frozen negative prediction. Independent pandas/statsmodels reproduction passed. This is a current-snapshot descriptive association only; no forecast, causal or trading-alpha claim.
+
+## Canonical successor
+
+[Issue #124](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/124) — [fresh MEXC hypothesis after index-origin breadth rejection](tasks/MEXC-NEXT-HYPOTHESIS-AFTER-INDEX-ORIGIN-BREADTH-REJECTION-2026-12-13.md). Source and historical-universe acceptance remain NOT_ESTABLISHED; no validated/promotable trading alpha is established.
