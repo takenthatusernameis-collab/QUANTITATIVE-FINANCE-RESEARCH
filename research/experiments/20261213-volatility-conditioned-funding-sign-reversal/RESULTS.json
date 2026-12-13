@@ -102,5 +102,6 @@
     "Four OOS metadata groups unsupported in training; 1,795 events excluded.",
     "Repeated symbol/event dependence is not fully addressed by date-block bootstrap.",
     "No causal or executable trading claim; no validated/promotable alpha."
-  ]
+  ],
+  "implementation_correction": "Initial label code counted zero funding as a sign change; corrected to strictly opposite nonzero sign per frozen definition. All final reported metrics and independent checks use corrected labels; preliminary output is superseded."
 }
