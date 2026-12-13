@@ -1,0 +1,76 @@
+{
+  "experiment_id": "20261213-price-coefficient-variation-rv30",
+  "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+  "claim_class": "exploratory_cross_sectional_snapshot_association_not_forecast_not_causal_not_alpha",
+  "source": {
+    "run_id": 48133793141,
+    "artifact_id": 16212166674,
+    "sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+    "zip_crc": "PASS",
+    "selected_candle_hashes_verified": 1167
+  },
+  "cohort": {
+    "catalogue_records": 1180,
+    "eligible_active_cross_margin": 1167,
+    "model_ready": 1100,
+    "not_ready": 67,
+    "typeLabel_counts": {
+      "0": 748,
+      "2": 347,
+      "3": 1,
+      "4": 4
+    },
+    "quote_counts": {
+      "USDT": 1028,
+      "USDC": 41,
+      "USD1": 21,
+      "USD": 10
+    },
+    "feature_values": {
+      "0.004": 8,
+      "0.05": 12,
+      "0.1": 42,
+      "0.2": 169,
+      "0.4": 935,
+      "0.6": 1
+    }
+  },
+  "model": {
+    "baseline": "y ~ C(typeLabel)+C(quoteCoin)+log1p(maxLeverage)",
+    "augmented": "baseline + log(priceCoefficientVariation)",
+    "baseline_adjusted_r2": 0.23510180554448257,
+    "augmented_adjusted_r2": 0.2770142680038715,
+    "coefficient": 0.5612745230853743,
+    "nominal_hc3_se_invalid_due_singleton_leverage_one": 0.12192556086109252,
+    "nominal_ci_diagnostic_only": [
+      0.3223048150027865,
+      0.8002442311679621
+    ],
+    "permutation": {
+      "method": "within typeLabel x quoteCoin residualized-feature permutation",
+      "replications": 5000,
+      "seed": 20261213,
+      "p_value": 0.0001999600079984003,
+      "permutable_strata": 5,
+      "unpermuted_small_stratum_sizes": [
+        4,
+        4,
+        1,
+        2,
+        2
+      ]
+    },
+    "singleton_sensitivity": {
+      "n": 1099,
+      "hc3_se": 0.12192556086109227,
+      "ci95": [
+        0.32230481500278746,
+        0.8002442311679621
+      ]
+    }
+  },
+  "limitation": "Full-sample HC3 non-estimable because singleton typeLabel=3 fixed-effect cell has leverage 1.0. Sensitivity is not primary.",
+  "source_acceptance": "NOT_ESTABLISHED",
+  "historical_universe_acceptance": "NOT_ESTABLISHED",
+  "validated_trading_alpha": false
+}
