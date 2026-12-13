@@ -4,7 +4,7 @@
 
 ## Empirical learning throughput
 
-The experiment registry currently contains **36 entries**: **35 completed tests** and **1 infeasible attempt**.
+The experiment registry currently contains **37 entries**: **36 completed tests** and **1 infeasible attempt**.
 
 | Completed disposition | Count | Share |
 |---|---:|---:|
@@ -13,13 +13,13 @@ The experiment registry currently contains **36 entries**: **35 completed tests*
 | TEST_COMPLETED_REJECT | 15 | 41.7% |
 | **Total completed** | **36** | **100.0%** |
 
-The frozen rules produced a decisive advance-or-reject disposition in **57.1%** of completed tests; **41.7%** remained inconclusive. These are research dispositions, not a trading-strategy hit rate. An advance can be a forecast, descriptive event study or feasibility result and must not be interpreted as positive net trading alpha.
+The frozen rules produced a decisive advance-or-reject disposition in **58.3%** of completed tests; **41.7%** remained inconclusive. These are research dispositions, not a trading-strategy hit rate. An advance can be a forecast, descriptive event study or feasibility result and must not be interpreted as positive net trading alpha.
 
 ## Weighted process assessment
 
 | Dimension | Score / 10 | Weight | Evidence-based interpretation |
 |---|---:|---:|---|
-| Research throughput and continuity | 9 | 20% | 35 registry entries across the current research cycle: 34 completed dispositions and one infeasible attempt; each latest session leaves a bounded successor. |
+| Research throughput and continuity | 9 | 20% | 37 registry entries across the current research cycle: 36 completed dispositions and one infeasible attempt; each latest session leaves a bounded successor. |
 | Data integrity and reuse | 9 | 20% | Recent work reuses the pinned MEXC archive, verifies archive and per-symbol candle hashes, and preserves the 1,167-member cohort, categories, quote/settlement denominations and ragged history. |
 | Independent reproducibility | 8 | 20% | Recent experiments include materially separate standard-library/NumPy reproductions; no repository-wide reproduced-test denominator is yet maintained. |
 | Preregistration and inference discipline | 8 | 15% | Outcome-specific freezes and explicit uncertainty rules are increasingly used; some earlier exploratory previews and non-estimable HC3 designs show remaining weaknesses. |
@@ -66,3 +66,6 @@ The latest experiment is [MEXC index-origin breadth → trailing RV30](experimen
 ## Canonical successor
 
 [Issue #124](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/124) — [fresh MEXC hypothesis after index-origin breadth rejection](tasks/MEXC-NEXT-HYPOTHESIS-AFTER-INDEX-ORIGIN-BREADTH-REJECTION-2026-12-13.md). Source and historical-universe acceptance remain NOT_ESTABLISHED; no validated/promotable trading alpha is established.
+
+
+Scorecard reconciliation after the 2026-12-13 index-origin breadth rejection: **37 entries**, **36 completed**, **1 infeasible**; dispositions are 6 ADVANCE, 15 INCONCLUSIVE and 15 REJECT. The advance/reject counts are process dispositions, not a trading hit rate.
