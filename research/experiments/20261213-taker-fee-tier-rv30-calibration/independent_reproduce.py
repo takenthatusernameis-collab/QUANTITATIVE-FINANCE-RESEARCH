@@ -22,6 +22,8 @@ for sym,f in members:
  for row in csv.DictReader(io.StringIO(gzip.decompress(raw).decode())):
   t=int(row["time"]); day=t//86400
   if start<=day<=end:
+   assert t % 86400 == 0, f"non-midnight daily bar: {sym}"
+   assert day not in byday, f"duplicate daily bar: {sym} {day}"
    o,h,l,cl=[float(row[k]) for k in ("open","high","low","close")]
    if all(math.isfinite(v) and v>0 for v in (o,h,l,cl)) and l<=min(o,cl)<=max(o,cl)<=h and l<=h: byday[day]=cl
  if len(byday)!=31 or sorted(byday)!=list(range(start,end+1)): continue
