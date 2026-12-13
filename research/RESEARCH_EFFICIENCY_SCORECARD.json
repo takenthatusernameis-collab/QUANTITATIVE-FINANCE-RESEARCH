@@ -1,39 +1,38 @@
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-13T15:22:38Z",
+  "as_of_utc": "2026-12-13T18:38:00Z",
   "repository": "takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH",
   "scope": "Internal research-process assessment. Not a public GitHub ranking or externally benchmarked percentile.",
   "registry": {
-    "entries": 35,
-    "completed_experiments": 34,
+    "entries": 36,
+    "completed_experiments": 35,
     "infeasible_attempts": 1,
     "dispositions": {
       "TEST_COMPLETED_ADVANCE": 6,
-      "TEST_COMPLETED_INCONCLUSIVE": 14,
+      "TEST_COMPLETED_INCONCLUSIVE": 15,
       "TEST_COMPLETED_REJECT": 14,
       "INFEASIBLE": 1
     },
     "disposition_percentages": {
-      "advance": 17.65,
-      "inconclusive": 41.18,
-      "reject": 41.18
+      "advance": 17.14,
+      "inconclusive": 42.86,
+      "reject": 40
     },
-    "decisive_disposition_share_pct": 58.82,
-    "inconclusive_share_pct": 41.18,
+    "decisive_disposition_share_pct": 57.14,
+    "inconclusive_share_pct": 42.86,
     "interpretation": "Advance/reject are dispositions under each experiment's frozen rule, not success/failure in trading. Inconclusive is a legitimate result but a high share signals room to improve precision and design feasibility."
   },
   "latest_repository_experiment": {
-    "id": "20261213-funding-interval-normalization",
-    "disposition": "TEST_COMPLETED_REJECT",
-    "claim_class": "descriptive_funding_event_measurement_not_forecast_not_causal_not_alpha",
-    "path": "research/experiments/20261213-funding-interval-normalization/RESULTS.md",
-    "successor_issue": 122
+    "id": "20261213-amihud-illiquidity-forward-rv",
+    "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+    "claim_class": "forecast_diagnostic_not_trading_alpha",
+    "path": "research/experiments/20261213-amihud-illiquidity-forward-rv/RESULTS.md",
+    "successor_issue": 123
   },
   "latest_predictive_board_entry": {
-    "id": "20261213-taker-fee-tier-rv30-calibration",
-    "disposition": "TEST_COMPLETED_ADVANCE",
-    "path": "research/experiments/20261213-taker-fee-tier-rv30-calibration/RESULTS.md",
-    "note": "Current-snapshot calibration association only; not a forecast or trading alpha."
+    "id": "20261213-amihud-illiquidity-forward-rv",
+    "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+    "path": "research/experiments/20261213-amihud-illiquidity-forward-rv/RESULTS.md"
   },
   "efficiency_rating": {
     "score": 7.5,
@@ -102,8 +101,8 @@
     "Synchronize current successor issue and latest-repository-experiment pointers across README and both machine/human boards."
   ],
   "next_task": {
-    "issue": 122,
-    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-FUNDING-INTERVAL-NORMALIZATION-REJECT-2026-12-13.md",
+    "issue": 123,
+    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-AMIHUD-ILLIQUIDITY-INCONCLUSIVE-2026-12-13.md",
     "status": "OPEN"
   }
 }
