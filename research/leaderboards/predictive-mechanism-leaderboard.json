@@ -1,10 +1,10 @@
 {
-  "updated_utc": "2026-12-12T18:50:00Z",
+  "updated_utc": "2026-12-13T06:00:00Z",
   "claim_class": "forecast_only",
   "realized_strategy_alpha": "NONE_VALIDATED",
   "source_acceptance": "NOT_ESTABLISHED",
   "historical_universe_acceptance": "NOT_ESTABLISHED",
-  "latest_test_id": "20261212-volume-conditioned-downside-pressure-next-return",
+  "latest_test_id": "20261213-parkinson-range-forward-rv",
   "experiments": [
     {
       "id": "20261210-volume-surprise-forward-rv",
@@ -223,7 +223,35 @@
       "oos_observations": 170387,
       "oos_dates": 707,
       "note": "The interaction coefficient was opposite the preregistered positive prediction; the seven-date block interval crosses zero. Model-ready cohort had no equity or FX symbols; source and historical-universe acceptance remain NOT_ESTABLISHED."
+    },
+    {
+      "id": "20261213-parkinson-range-forward-rv",
+      "mechanism": "daily Parkinson high-low range variance -> five-session forward RV beyond HAR-RV",
+      "disposition": "TEST_COMPLETED_ADVANCE",
+      "claim_class": "forecast_only_not_trading_alpha_exploratory",
+      "eligible_symbols": 1167,
+      "model_ready_symbols": 160,
+      "training_observations": 105491,
+      "oos_observations": 170196,
+      "oos_dates": 1068,
+      "baseline_qlike": 0.6688209415480808,
+      "augmented_qlike": 0.6543458018793962,
+      "qlike_delta": -0.014475139668684633,
+      "relative_change_pct": -2.1642772780379516,
+      "ci95": [
+        -0.020129516499424672,
+        -0.008605840733138033
+      ],
+      "median_log_parkinson_coefficient": 0.22274451354807717,
+      "positive_coefficient_share": 0.98125,
+      "independent_reproduction": "PASS",
+      "note": "Exploratory; local plan preceded calculation but GitHub commit followed outcome. Forecast-only, not trading alpha."
     }
   ],
-  "note": "Forecast diagnostics, funding-event feasibility checks and descriptive patterns are not trading alpha or causal evidence. Historical source and universe acceptance remain unestablished. No validated/promotable trading alpha is established."
+  "note": "Forecast diagnostics, funding-event feasibility checks and descriptive patterns are not trading alpha or causal evidence. Historical source and universe acceptance remain unestablished. No validated/promotable trading alpha is established.",
+  "next_task": {
+    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-PARKINSON-RANGE-ADVANCE-2026-12-13.md",
+    "issue": 115,
+    "status": "READY"
+  }
 }
