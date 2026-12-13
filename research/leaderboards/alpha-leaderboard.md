@@ -357,3 +357,19 @@ This is forecast-only, not intraday realized variance, causal evidence or tradin
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | Parkinson range variance -> five-session forward RV | 2 | 2 | 2 | 2 | 2 | 1 | **11** | Tested; exploratory forecast advance, not alpha |
 | Fresh distinct MEXC mechanism after Parkinson-range advance | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #115; mandatory next test |
+
+
+## Latest strategy test — 2026-12-13: cross-sectional low beta
+
+| Study | Disposition | Evidence |
+|---|---|---|
+| Trailing-60-session leave-one-out group beta; long lowest quintile / short highest quintile; five-session weekly holding | **INCONCLUSIVE — unranked** | 153 blocks; net mean +0.6251%; 95% circular five-week interval [−0.4087%, +1.6667%] crosses zero. Net compounded +86.67%, Sharpe 0.683, max drawdown −42.40%; low-beta long leg lost 72.98%, short leg drove gains. Narrow 1–3 group coverage and current-active survivor cohort. |
+
+This does not qualify as validated/promotable trading alpha. The point estimate is positive but the uncertainty interval crosses zero, drawdown is substantial, and the long leg is negative. Source and historical-universe acceptance remain NOT_ESTABLISHED.
+
+## Next-hypothesis priority after low-beta test
+
+| Candidate | Plausibility | Distinctness | Point-in-time fields | Breadth | OOS feasibility | Economic materiality | Total / 12 | Status |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Trailing group beta → low-beta long/high-beta short | 2 | 2 | 2 | 1 | 2 | 2 | **11** | Tested; inconclusive, unranked alpha |
+| Fresh distinct MEXC mechanism after low-beta inconclusive result | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #116; strict pre-outcome freeze and independent test required |
