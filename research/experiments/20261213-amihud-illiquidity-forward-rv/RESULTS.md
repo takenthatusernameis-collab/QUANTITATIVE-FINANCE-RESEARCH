@@ -8,11 +8,11 @@
 - Archive SHA-256 verified: `eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de`; ZIP CRC PASS.
 - Exact active cross-margin cohort: 1,167/1,167; every candle-member hash matched coverage.csv.
 - Validated candle rows in the selected members: 619,271.
-- 1,071 symbols had at least one complete model row. 506 had training support and were scored in the 2026 holdout.
+- 1,071 symbols had at least one complete model row. Only 506 had both pre-2026 training support and 2026 holdout observations; all 506 were raw MEXC `typeLabel=0`. The remaining 565 symbols had OOS-only support and 73,057 otherwise-eligible 2026 rows were not scored because their symbol fixed effects could not be estimated from training. Thus, although no category filter was imposed and the full cohort was retained, the evaluated forecast is effectively confined to one raw metadata stratum; it is not an all-category validation.
 - Training: 326,320 symbol-date rows, 506 symbols, 1,793 predictor dates (2021-01-29–2025-12-26).
 - OOS: 169,643 rows, 506 symbols, 337 dates (2026-01-01–2026-12-03).
 
-All catalogue members remain in universe accounting. Model readiness and the requirement for training support are separate. No category, quote-coin or settlement-coin filter was applied. Ragged and missing daily bars were not interpolated or bridged.
+All catalogue members remain in universe accounting. Model readiness and the requirement for training support are separate. Of 573,932 complete feature/target windows, 2,395 were excluded because RV1 was exactly zero and 3 because the five-session target was exactly zero (log-target model requires positive values); 571,534 remained. No category, quote-coin or settlement-coin filter was applied. Ragged and missing daily bars were not interpolated or bridged.
 
 ## Frozen model
 
@@ -39,7 +39,7 @@ The point estimate slightly improves forecast loss, but the improvement is tiny 
 
 **TEST_COMPLETED_INCONCLUSIVE.** Do not tune, reverse or reopen this hypothesis. The test does not show that illiquidity improves forecasting, nor does it establish that it has no effect.
 
-The formal minimum-detectable-effect calculation required by the task was not documented before outcome evaluation. This is recorded as a preregistration-process limitation rather than retroactively represented as completed. MEXC `amount` is a daily quote-turnover field, not direct order-book spread/depth or executable price impact. The cohort is conditioned on a current catalogue snapshot; source acceptance and historical-universe acceptance remain **NOT_ESTABLISHED**. No validated/promotable trading alpha is established.
+The formal minimum-detectable-effect calculation required by the task was not documented before outcome evaluation. The pre-outcome screen also did not break training support down by raw typeLabel; the post-fit audit showed the 506 scored symbols were all typeLabel=0. This category concentration is an additional generalizability limitation. This is recorded as a preregistration-process limitation rather than retroactively represented as completed. MEXC `amount` is a daily quote-turnover field, not direct order-book spread/depth or executable price impact. The cohort is conditioned on a current catalogue snapshot; source acceptance and historical-universe acceptance remain **NOT_ESTABLISHED**. No validated/promotable trading alpha is established.
 
 ## Reproduction
 
