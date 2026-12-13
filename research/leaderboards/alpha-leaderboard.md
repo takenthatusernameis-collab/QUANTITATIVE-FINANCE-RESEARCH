@@ -504,3 +504,12 @@ The point estimate is a very small improvement, uncertainty crosses zero and the
 | Fresh distinct MEXC mechanism after Amihud illiquidity | TBD | TBD | TBD | TBD | TBD | TBD | TBD | [Task specification](../tasks/MEXC-NEXT-HYPOTHESIS-AFTER-AMIHUD-ILLIQUIDITY-INCONCLUSIVE-2026-12-13.md) · Issue #123 |
 
 Scores are ordinal research-priority judgments, not probabilities or alpha estimates. Realized strategy alpha remains **NO VALIDATED/PROMOTABLE TRADING ALPHA ESTABLISHED**; source and historical-universe acceptance remain NOT_ESTABLISHED.
+
+
+## Latest descriptive calibration — index-origin breadth and RV30
+
+**TEST_COMPLETED_REJECT; not forecast, causal evidence or trading alpha.** On 1,087 estimable contracts, the distinct `indexOrigin` count coefficient was +0.175949 (HC3 95% CI [+0.116608,+0.235289]), opposite the frozen negative prediction. Within-typeLabel×quoteCoin permutation two-sided p=0.000200. Independent reproduction passed. The current snapshot does not establish historical index-source composition or causal price-discovery benefits. See [freeze](../experiments/20261213-index-origin-breadth-rv30/PREREGISTRATION.md), [results](../experiments/20261213-index-origin-breadth-rv30/RESULTS.md) and [independent reproduction](../experiments/20261213-index-origin-breadth-rv30/INDEPENDENT_REPRODUCTION.md).
+
+## Next-hypothesis priority after index-origin breadth rejection
+
+The next assignment is [fresh MEXC hypothesis discovery](../tasks/MEXC-NEXT-HYPOTHESIS-AFTER-INDEX-ORIGIN-BREADTH-REJECTION-2026-12-13.md) tracked by [issue #124](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/124). It must screen at most three distinct mechanisms, assess MDE/uncertainty before outcomes, freeze one hypothesis, execute a new empirical test and independently reproduce it. No forecast or descriptive calibration is realized trading alpha.
