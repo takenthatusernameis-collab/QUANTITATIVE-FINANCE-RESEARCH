@@ -468,3 +468,21 @@ No validated/promotable trading alpha is established. Source acceptance and hist
 | Fresh distinct MEXC mechanism after fee-tier calibration | TBD | TBD | TBD | TBD | TBD | TBD | TBD | [Task specification](../tasks/MEXC-NEXT-HYPOTHESIS-AFTER-TAKER-FEE-CALIBRATION-2026-12-13.md) · Issue #121; mandatory empirical test |
 
 Scores are research-priority judgments, not probabilities or alpha estimates. The next task must exclude fee-tier calibration and all prior frozen mechanisms.
+
+
+## Latest overall experiment — 2026-12-13: funding interval normalization
+
+| Mechanism | Disposition | Evidence |
+|---|---|---|
+| Actual MEXC settlement interval → absolute per-event funding-rate magnitude | **TEST_COMPLETED_REJECT** | 1,801,193 consecutive 1/4/8-hour event intervals; 1,164 symbols; 540 UTC dates; 362,960 symbol-date cells. Symbol-date weighted two-way FE coefficient −0.240899; symbol/date clustered 95% CI [−0.323902, −0.157896]. Independent pandas/groupby reproduction passed. Descriptive event measurement only; not forecast, causal, carry or alpha. |
+
+Do not reopen or reverse this frozen result. Funding `settleTime` is event time, not proof of publication/availability time. Source and historical-universe acceptance remain NOT_ESTABLISHED.
+
+## Next-hypothesis priority after funding interval rejection
+
+| Candidate | Plausibility | Distinctness | Point-in-time fields | All-category breadth | Chronological feasibility | Economic materiality | Total / 12 | Status |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Inter-settlement duration → absolute per-event funding-rate magnitude | 2 | 2 | 2 | 2 | 2 | 1 | **11** | Tested; REJECT; descriptive measurement only |
+| Fresh, genuinely distinct MEXC mechanism after funding interval rejection | TBD | TBD | TBD | TBD | TBD | TBD | TBD | [Task specification](../tasks/MEXC-NEXT-HYPOTHESIS-AFTER-FUNDING-INTERVAL-NORMALIZATION-REJECT-2026-12-13.md) · [Issue #122](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/122) |
+
+Scores are ordinal research-priority judgments, not probabilities or alpha estimates. The successor must exclude this test and every prior frozen mechanism. The realized strategy-alpha board remains without validated/promotable trading alpha.
