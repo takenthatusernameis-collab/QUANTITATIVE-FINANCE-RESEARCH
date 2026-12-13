@@ -68,6 +68,10 @@ Independent event-weighted Brier: 0.21814237 baseline vs 0.21814359 augmented. I
 
 The independent implementation's small solver-level difference is explicitly retained rather than hidden. It does not establish a positive predictive effect and does not change the inconclusive disposition.
 
+## Implementation correction
+
+During review, the first label implementation incorrectly treated a zero funding observation as a sign change because it compared sign codes for inequality. The frozen definition requires a strictly opposite sign. The implementation was corrected to require the product of future and trigger rates to be negative, and all final event labels, models, bootstrap intervals and independent checks reported here were recomputed from that strict definition. The preliminary zero-counting output is superseded and is not used in the published results.
+
 ## Interpretation and limitations
 
 - The frozen negative prediction was not supported: the fitted high-vol coefficient was positive, and the OOS raw reversal rate was marginally higher in high-volatility events.
