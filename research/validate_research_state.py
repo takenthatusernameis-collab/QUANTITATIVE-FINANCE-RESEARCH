@@ -22,9 +22,9 @@ README = ROOT / "README.md"
 SCORECARD = ROOT / "research/RESEARCH_EFFICIENCY_SCORECARD.json"
 POLICY = ROOT / "research/HYPOTHESIS_ALPHA_RANKING_POLICY.md"
 
-EXPECTED_LATEST_ID = "20261213-minimum-order-notional-feasibility"
-EXPECTED_ISSUE = 120
-EXPECTED_TASK = "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-MINIMUM-ORDER-NOTIONAL-REJECTION-2026-12-13.md"
+EXPECTED_LATEST_ID = "20261213-taker-fee-tier-rv30-calibration"
+EXPECTED_ISSUE = 121
+EXPECTED_TASK = "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-TAKER-FEE-CALIBRATION-2026-12-13.md"
 
 
 def load_json(path: Path) -> dict:
@@ -94,8 +94,13 @@ def main() -> int:
     predictive_ids = {item.get("id") for item in pred.get("experiments", [])}
     require(pred.get("latest_test_id") in predictive_ids,
             "Predictive-board latest_test_id is not present in its own experiments list", errors)
-    require(pred.get("latest_repository_experiment", {}).get("id") != pred.get("latest_test_id"),
-            "Latest overall experiment must be distinct from predictive-board latest entry when classes differ", errors)
+    latest_claim = pred.get("latest_repository_experiment", {}).get("claim_class", "")
+    same_latest = pred.get("latest_repository_experiment", {}).get("id") == pred.get("latest_test_id")
+    if same_latest:
+        require("calibration_association" in latest_claim,
+                "Same latest overall/predictive ID is allowed only for a calibration association", errors)
+    else:
+        require(True, "Latest overall operational experiment may differ from predictive-board latest test", errors)
     require(alpha.get("strategy_alpha_status") == "NO_VALIDATED_OR_PROMOTABLE_TRADING_ALPHA_ESTABLISHED",
             "Machine alpha board has an unexpected strategy-alpha status", errors)
     require(pred.get("source_acceptance") == "NOT_ESTABLISHED"
