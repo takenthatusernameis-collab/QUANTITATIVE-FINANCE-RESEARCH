@@ -3,6 +3,34 @@
   "strategy_alpha_status": "NO_VALIDATED_OR_PROMOTABLE_TRADING_ALPHA_ESTABLISHED",
   "next_hypothesis_priority": [
     {
+      "candidate": "Fresh distinct MEXC mechanism after funding sign-reversal inconclusive result",
+      "scores": {
+        "economic_mechanism_plausibility": null,
+        "distinct_from_frozen_tests": null,
+        "point_in_time_fields": null,
+        "all_category_breadth": null,
+        "chronological_oos_feasibility": null,
+        "economic_materiality": null
+      },
+      "total": null,
+      "status": "NEXT_SESSION_DISCOVERY_REQUIRED",
+      "decisive_uncertainty": "Issue #117 requires a fresh distinct shortlist, outcome-specific pre-outcome freeze, empirical test and independent reproduction."
+    },
+    {
+      "candidate": "Prior realized-volatility state → 24h funding sign reversal after trailing-q90 extreme funding event",
+      "scores": {
+        "economic_mechanism_plausibility": 2,
+        "distinct_from_frozen_tests": 2,
+        "point_in_time_fields": 2,
+        "all_category_breadth": 1,
+        "chronological_oos_feasibility": 2,
+        "economic_materiality": 1
+      },
+      "total": 10,
+      "status": "TESTED_INCONCLUSIVE_EVENT_TRANSITION_ONLY",
+      "decisive_uncertainty": "Primary date-first Brier improvement −0.00001691 with 95% seven-date interval [−0.00002986,−0.00000599]; independent solver −0.00000438, interval [−0.00001326,+0.00000521]. High-vol coefficient +0.00113, opposite prediction."
+    },
+    {
       "candidate": "Fresh distinct MEXC mechanism after low-beta long/short inconclusive result",
       "scores": {
         "economic_mechanism_plausibility": null,
