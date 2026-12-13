@@ -422,3 +422,22 @@ The current 2026-12-08 snapshot's field semantics and historical values are not 
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | Current priceCoefficientVariation → trailing RV30 | 2 | 2 | 1 | 2 | 2 | 1 | **10** | Tested; INCONCLUSIVE due non-estimable full-sample HC3 |
 | Fresh distinct MEXC mechanism | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #119; mandatory empirical test |
+
+## Latest operational feasibility diagnostic — 2026-12-13: minimum contract-lot notional
+
+| Study | Disposition | Evidence |
+|---|---|---|
+| MEXC minimum-lot quote notional versus illustrative 5 quote-unit per-name line | **TEST_COMPLETED_REJECT** | 1,109/1,167 contracts fit (95.03%); 51 exceed the line and 7 lack a usable pre-snapshot price, so 58 (4.97%) are not feasible/assessable. This is below the frozen 10% materiality threshold. At a 50-unit line, 1,156/1,167 (99.06%) fit. |
+
+A secondary within-quote category permutation found current-snapshot heterogeneity (quote-demeaned partial R² 0.04795; 5,000-draw p=0.000200). It is descriptive only and does not change the primary rejection. This does not establish liquidity, depth, execution, causal category effects or trading alpha. The realized strategy-alpha board remains without validated/promotable trading alpha; source and historical-universe acceptance remain NOT_ESTABLISHED.
+
+**Evidence:** [Pre-outcome freeze](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/blob/main/research/experiments/20261213-minimum-order-notional-feasibility/PREREGISTRATION.md) · [Results](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/blob/main/research/experiments/20261213-minimum-order-notional-feasibility/RESULTS.md) · [Independent reproduction](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/blob/main/research/experiments/20261213-minimum-order-notional-feasibility/INDEPENDENT_REPRODUCTION.md) · [Session report](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/blob/main/reports/sessions/2026-12-13/2026-12-13T133910Z_minimum-order-notional-feasibility.md).
+
+## Next-hypothesis priority after minimum-order feasibility rejection
+
+| Candidate | Plausibility | Distinctness | Point-in-time fields | All-category breadth | Chronological feasibility | Materiality | Total / 12 | Status |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| MEXC minimum contract-lot notional at a 5-unit line | 2 | 2 | 2 | 2 | 1 | 2 | **11** | Tested; REJECTED under the preregistered 10% materiality threshold |
+| Fresh distinct MEXC mechanism after minimum-order feasibility rejection | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue [#120](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/120); mandatory empirical test |
+
+Scores are ordinal research-priority judgments, not probabilities or alpha estimates. Do not reopen the rejected experiment.
