@@ -32,7 +32,7 @@ def eligible(r):
 
 def asset_class(r):
     parts=[]
-    for k in ("typeLabel","conceptPlate","conceptPlateId","displayNameEn","baseCoinName","quoteCoinName"):
+    for k in ("underlyingType","underlyingSubType","category","conceptPlate","assetClass","displayNameEn","baseCoinName"):
         v=r.get(k)
         if v is not None: parts.append(str(v).lower())
     s=" ".join(parts)
