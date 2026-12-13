@@ -371,7 +371,7 @@
       "name": "Current MEXC relative tick granularity (priceUnit / close) versus trailing 30-session RV30, conditional on raw typeLabel, quoteCoin, log close, maxLeverage and maintenanceMarginRate",
       "status": "TEST_COMPLETED_REJECT",
       "classification": "EXPLORATORY_CROSS_SECTIONAL_CALIBRATION_NOT_FORECAST_NOT_CAUSAL_NOT_ALPHA",
-      "note": "1,100/1,167 ready; log-relative-tick coefficient +0.180146 (HC3 95% CI [+0.097321,+0.262971]); adjusted R2 0.337430 -> 0.352944; within-stratum 5,000-permutation p=0.000200. Positive coefficient contradicted frozen negative prediction. Current 2026-12-08 catalogue snapshot only; historical tick rules unknown."
+      "note": "1,100/1,167 ready; log-relative-tick coefficient +0.180146 (HC3 95% CI [+0.097321,+0.262971]); adjusted R2 0.337430 -> 0.352944; within-stratum 5,000-permutation p=0.000200. Positive coefficient contradicted frozen negative prediction. Current 2026-12-08 catalogue snapshot only; historical tick rules unknown. All 1,167 selected candle-member SHA-256 values matched coverage.csv."
     }
   ]
 }
