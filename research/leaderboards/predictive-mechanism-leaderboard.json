@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-13T06:00:00Z",
+  "updated_utc": "2026-12-13T10:36:00Z",
   "claim_class": "forecast_only",
   "realized_strategy_alpha": "NONE_VALIDATED",
   "source_acceptance": "NOT_ESTABLISHED",
@@ -250,8 +250,8 @@
   ],
   "note": "Forecast diagnostics, funding-event feasibility checks and descriptive patterns are not trading alpha or causal evidence. Historical source and universe acceptance remain unestablished. No validated/promotable trading alpha is established.",
   "next_task": {
-    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-PARKINSON-RANGE-ADVANCE-2026-12-13.md",
-    "issue": 115,
+    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-INDEX-ORIGIN-INCONCLUSIVE-2026-12-13.md",
+    "issue": 118,
     "status": "READY"
   }
 }
