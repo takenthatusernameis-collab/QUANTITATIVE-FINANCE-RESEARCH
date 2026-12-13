@@ -488,16 +488,16 @@
     }
   ],
   "latest_repository_experiment": {
-    "id": "20261213-taker-fee-tier-rv30-calibration",
-    "disposition": "TEST_COMPLETED_ADVANCE",
-    "claim_class": "exploratory_current_snapshot_calibration_association_not_forecast_not_causal_not_trading_alpha",
-    "path": "research/experiments/20261213-taker-fee-tier-rv30-calibration/RESULTS.md"
+    "id": "20261213-funding-interval-normalization",
+    "disposition": "TEST_COMPLETED_REJECT",
+    "claim_class": "descriptive_funding_event_measurement_only_not_forecast_not_causal_not_trading_alpha",
+    "path": "research/experiments/20261213-funding-interval-normalization/RESULTS.md"
   },
   "next_task": {
-    "issue": 121,
-    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-TAKER-FEE-CALIBRATION-2026-12-13.md",
+    "issue": 122,
+    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-FUNDING-INTERVAL-NORMALIZATION-REJECT-2026-12-13.md",
     "status": "OPEN",
-    "url": "https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/121"
+    "url": "https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/122"
   },
   "research_efficiency_scorecard": {
     "score": 7.5,
