@@ -3,7 +3,7 @@
   "strategy_alpha_status": "NO_VALIDATED_OR_PROMOTABLE_TRADING_ALPHA_ESTABLISHED",
   "next_hypothesis_priority": [
     {
-      "candidate": "Fresh distinct MEXC mechanism after funding sign-reversal inconclusive result",
+      "candidate": "Fresh distinct MEXC mechanism after indexOrigin breadth inconclusive association",
       "scores": {
         "economic_mechanism_plausibility": null,
         "distinct_from_frozen_tests": null,
@@ -14,7 +14,7 @@
       },
       "total": null,
       "status": "NEXT_SESSION_DISCOVERY_REQUIRED",
-      "decisive_uncertainty": "Issue #117 requires a fresh distinct shortlist, outcome-specific pre-outcome freeze, empirical test and independent reproduction."
+      "decisive_uncertainty": "Issue #118 requires a new distinct shortlist, strict pre-outcome freeze, empirical test and independent reproduction."
     },
     {
       "candidate": "Prior realized-volatility state → 24h funding sign reversal after trailing-q90 extreme funding event",
@@ -448,6 +448,12 @@
       "status": "TEST_COMPLETED_INCONCLUSIVE",
       "classification": "EXPLORATORY_PORTFOLIO_BACKTEST_NOT_VALIDATED_ALPHA",
       "note": "153 blocks; net mean +0.6251%, 95% circular five-week interval [-0.4087%,+1.6667%] crosses zero; compounded net +86.67%, Sharpe 0.683, max drawdown -42.40%; low-beta long leg compounded -72.98%, short leg drove gains; only 1–3 category/quote groups qualified per date."
+    },
+    {
+      "name": "MEXC indexOrigin token breadth versus 30-session leave-one-out market-adjusted residual variance",
+      "status": "TEST_COMPLETED_INCONCLUSIVE",
+      "classification": "EXPLORATORY_CROSS_SECTIONAL_ASSOCIATION_NOT_FORECAST_NOT_CAUSAL_NOT_ALPHA",
+      "note": "1,100/1,167 ready; coefficient -0.139024; full-sample within-typeLabel×quoteCoin permutation p=0.21196. Full-sample HC3 unavailable due singleton typeLabel=3 leverage 1.0; 1,099-row sensitivity HC3 95% CI [-0.335866,+0.057817]."
     }
   ]
 }
