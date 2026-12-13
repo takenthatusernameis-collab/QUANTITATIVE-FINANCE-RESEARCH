@@ -1,5 +1,7 @@
 # Experiment registry
 
+> **Current registry snapshot (2026-12-13):** 33 entries; 32 completed tests (5 ADVANCE, 14 INCONCLUSIVE, 13 REJECT) and 1 infeasible attempt. This is an experiment-disposition count, not a trading-alpha hit rate. See [research-efficiency scorecard](../RESEARCH_EFFICIENCY_SCORECARD.md). The latest overall experiment is minimum-order feasibility (operational diagnostic); the latest predictive-board entry is priceCoefficientVariation/RV30. Canonical successor: [issue #120](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/120).
+
 This is a compact index, not a substitute for the experiment plans and full results.
 
 | Date | Experiment | Disposition | Claim class | Primary evidence |
