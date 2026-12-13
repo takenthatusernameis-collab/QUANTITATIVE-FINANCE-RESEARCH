@@ -465,6 +465,6 @@ No validated/promotable trading alpha is established. Source acceptance and hist
 | Candidate | Plausibility | Distinctness | Point-in-time fields | Breadth | OOS feasibility | Economic materiality | Total / 12 | Status |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
 | Current MEXC taker-fee tier → trailing RV30 | 1 | 2 | 1 | 2 | 2 | 1 | **9** | Tested; advanced for descriptive calibration only; not forecast or alpha |
-| Fresh distinct MEXC mechanism after fee-tier calibration | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #121; mandatory empirical test |
+| Fresh distinct MEXC mechanism after fee-tier calibration | TBD | TBD | TBD | TBD | TBD | TBD | TBD | [Task specification](../tasks/MEXC-NEXT-HYPOTHESIS-AFTER-TAKER-FEE-CALIBRATION-2026-12-13.md) · Issue #121; mandatory empirical test |
 
 Scores are research-priority judgments, not probabilities or alpha estimates. The next task must exclude fee-tier calibration and all prior frozen mechanisms.
