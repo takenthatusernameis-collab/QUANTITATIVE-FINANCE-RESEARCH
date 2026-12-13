@@ -390,3 +390,19 @@ No funding publication-time claim, causal claim or trading alpha. The realized s
 | Fresh distinct MEXC mechanism after funding sign-reversal inconclusive result | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #117; mandatory empirical test |
 
 Scores are research-priority judgments, not probabilities or alpha estimates.
+
+
+## Latest exploratory cross-sectional association — 2026-12-13: indexOrigin breadth
+
+| Study | Disposition | Evidence |
+|---|---|---|
+| Distinct indexOrigin token count versus 30-session leave-one-out market-adjusted residual variance | **INCONCLUSIVE (descriptive association only)** | n=1,100; coefficient −0.139024; full-sample within-typeLabel × quoteCoin permutation p=0.21196. Full-sample HC3 unavailable due singleton raw typeLabel=3; 1,099-row sensitivity HC3 95% CI [−0.335866,+0.057817]. |
+
+The indexOrigin field is a current 2026-12-08 snapshot and its token semantics are not independently established. The outcome window ends 2026-12-07; this is not a historical point-in-time forecast or causal claim. No validated/promotable trading alpha is established.
+
+## Next-hypothesis priority after indexOrigin association
+
+| Candidate | Plausibility | Distinctness | Point-in-time fields | Breadth | Chronological feasibility | Materiality | Total / 12 | Status |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| IndexOrigin token breadth → market-adjusted residual RV30 | 2 | 2 | 1 | 2 | 2 | 1 | **10** | Tested; INCONCLUSIVE |
+| Fresh distinct MEXC mechanism after indexOrigin result | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #118; mandatory empirical test |
