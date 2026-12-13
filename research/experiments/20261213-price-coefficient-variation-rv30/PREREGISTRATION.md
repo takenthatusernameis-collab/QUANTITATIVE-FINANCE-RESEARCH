@@ -1,7 +1,7 @@
 # Pre-outcome freeze — MEXC priceCoefficientVariation and trailing realized variance
 
 **Experiment ID:** 20261213-price-coefficient-variation-rv30  
-**Freeze timestamp:** 2026-12-13T11:46:00Z (UTC)  
+**Pre-outcome Git commit:** `c93fece3bd415af272f396f7107bae2489937f54` (created before the outcome calculation)  
 **Source:** MEXC Futures run 48133793141 / artifact 16212166674  
 **Archive SHA-256:** eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de  
 **Difficulty:** LOW; maximum two substantive cycles or two calendar days, whichever comes first.  
