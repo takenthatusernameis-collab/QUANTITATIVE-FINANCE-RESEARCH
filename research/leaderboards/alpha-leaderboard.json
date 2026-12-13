@@ -452,5 +452,23 @@
       },
       "note": "Below the frozen 10% materiality threshold. 1,167/1,167 candle-member hashes verified; 619,271 rows; all categories, quote/settlement denominations and ragged histories retained. Secondary category heterogeneity is descriptive only. Not a forecast, liquidity/depth or execution guarantee, causal evidence or trading alpha."
     }
-  ]
+  ],
+  "latest_repository_experiment": {
+    "id": "20261213-minimum-order-notional-feasibility",
+    "disposition": "TEST_COMPLETED_REJECT",
+    "claim_class": "current_snapshot_operational_feasibility_not_forecast_not_causal_not_trading_alpha",
+    "path": "research/experiments/20261213-minimum-order-notional-feasibility/RESULTS.md"
+  },
+  "next_task": {
+    "issue": 120,
+    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-MINIMUM-ORDER-NOTIONAL-REJECTION-2026-12-13.md",
+    "status": "OPEN",
+    "url": "https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/120"
+  },
+  "research_efficiency_scorecard": {
+    "score": 7.5,
+    "scale": 10,
+    "path": "research/RESEARCH_EFFICIENCY_SCORECARD.json",
+    "interpretation": "Internal process assessment only; not a global GitHub rank or alpha estimate."
+  }
 }
