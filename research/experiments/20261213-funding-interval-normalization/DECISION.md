@@ -1,0 +1,5 @@
+# Decision — MEXC funding interval normalization
+
+**TEST_COMPLETED_REJECT.** The preregistered positive prediction that longer inter-settlement gaps are associated with larger absolute per-event funding rates is contradicted by the frozen full-sample result. The weighted symbol-date two-way fixed-effect coefficient is **−0.240899**, with two-way symbol/date clustered 95% interval **[−0.323902, −0.157896]**. The interval is wholly negative, satisfying the frozen rejection rule. Chronological training and holdout coefficients are also negative; the later holdout estimate is materially more negative. Independent reproduction matches to floating-point precision.
+
+Do not reverse the hypothesis, re-window the sample, change the interval grid or reinterpret this as a carry strategy. The observed relation does not establish causal accumulation or real-time signal availability. `settleTime` is event time, not publication time. Source and historical-universe acceptance remain **NOT_ESTABLISHED**; no validated/promotable trading alpha is established.
