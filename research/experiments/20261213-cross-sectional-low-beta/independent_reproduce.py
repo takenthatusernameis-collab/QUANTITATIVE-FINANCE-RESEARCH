@@ -1,4 +1,4 @@
-import csv,gzip,json,zipfile,hashlib,math,sys
+import csv,gzip,json,zipfile,hashlib,math,sys,io
 import numpy as np
 ZIP=sys.argv[1] if len(sys.argv)>1 else "mexc-research.zip"
 EXPECTED="eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de"
@@ -64,4 +64,4 @@ net=np.array([b[1]-(b[2]+(exitturn if i==len(blocks)-1 else 0))*.0013 for i,b in
 rng=np.random.default_rng(20261213); n=len(net); boot=[]
 for _ in range(5000):
  starts=rng.integers(0,n,size=math.ceil(n/5)); ix=np.concatenate([(s+np.arange(5))%n for s in starts])[:n]; boot.append(net[ix].mean())
-print(json.dumps({"catalogue":len(catalog),"cohort":len(rows),"symbols_with_candles":len(close),"blocks":len(blocks),"gross_mean":float(np.mean([b[1] for b in blocks])),"net_mean":float(net.mean()),"ci95":np.quantile(boot,[.025,.975]).tolist(),"mean_turnover":float(np.mean([b[2] for b in blocks]))},indent=2))
+print(json.dumps({"catalogue":len(catalog),"cohort":len(rows),"symbols_with_valid_candles":sum(bool(v) for v in close.values()),"blocks":len(blocks),"gross_mean":float(np.mean([b[1] for b in blocks])),"net_mean":float(net.mean()),"ci95":np.quantile(boot,[.025,.975]).tolist(),"mean_turnover":float(np.mean([b[2] for b in blocks]))},indent=2))
