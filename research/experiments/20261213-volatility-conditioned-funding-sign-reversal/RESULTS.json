@@ -53,46 +53,46 @@
   },
   "primary": {
     "brier_event_weighted": {
-      "baseline": 0.23472727200616225,
-      "augmented": 0.23472215509623484
+      "baseline": 0.218134483410513,
+      "augmented": 0.21814196894464832
     },
     "log_loss": {
-      "baseline": 0.663963286835686,
-      "augmented": 0.6639472800079219
+      "baseline": 0.6274022178465194,
+      "augmented": 0.6274161505519995
     },
     "roc_auc": {
-      "baseline": 0.6857722280619667,
-      "augmented": 0.6854273287303411
+      "baseline": 0.7186114974951286,
+      "augmented": 0.7184577373308303
     },
-    "date_first_improvement": -0.000013306391102107413,
+    "date_first_improvement": -0.00001691325842969372,
     "bootstrap_reps": 5000,
     "bootstrap_block_days": 7,
     "bootstrap_seed": 20261213,
     "bootstrap_ci95": [
-      -0.0000403753593,
-      0.0000144084082
+      -0.0000298568361,
+      -0.00000599329315
     ],
-    "high_vol_coefficient_standardized": 0.0033036073310331454,
-    "oos_raw_reversal_rate_low_vol": 0.5319307669352432,
-    "oos_raw_reversal_rate_high_vol": 0.5364066446128126
+    "high_vol_coefficient_standardized": 0.0011349325336766172,
+    "oos_raw_reversal_rate_low_vol": 0.445351984482243,
+    "oos_raw_reversal_rate_high_vol": 0.448689
   },
   "independent": {
     "brier_event_weighted": {
-      "baseline": 0.23475265453487357,
-      "augmented": 0.23473657020713498
+      "baseline": 0.21814236517468086,
+      "augmented": 0.2181435859739764
     },
     "log_loss": {
-      "baseline": 0.664015422083604,
-      "augmented": 0.6639757056299612
+      "baseline": 0.6274137495212587,
+      "augmented": 0.6274152997952924
     },
     "roc_auc": {
-      "baseline": 0.6856848164272397,
-      "augmented": 0.685297880395265
+      "baseline": 0.718636771576955,
+      "augmented": 0.7181933043159425
     },
-    "date_first_improvement": 0.0000035502778661638345,
+    "date_first_improvement": -0.0000043825589500917325,
     "bootstrap_ci95": [
-      -0.0000217442854,
-      0.0000303982843
+      -0.0000132577584,
+      0.00000520611651
     ]
   },
   "caveats": [
