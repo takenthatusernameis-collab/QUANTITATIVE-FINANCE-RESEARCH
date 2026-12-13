@@ -1,4 +1,4 @@
-# Evidence-based alpha and predictive-mechanism leaderboards — 2026-12-11
+# Evidence-based alpha and predictive-mechanism leaderboards — 2026-12-13
 
 ## Realized strategy alpha
 
@@ -441,3 +441,12 @@ A secondary within-quote category permutation found current-snapshot heterogenei
 | Fresh distinct MEXC mechanism after minimum-order feasibility rejection | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue [#120](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/120); mandatory empirical test |
 
 Scores are ordinal research-priority judgments, not probabilities or alpha estimates. Do not reopen the rejected experiment.
+
+
+## Current canonical repository state — 2026-12-13
+
+- Latest overall repository experiment: [minimum-order notional feasibility](../experiments/20261213-minimum-order-notional-feasibility/RESULTS.md), TEST_COMPLETED_REJECT; operational feasibility only.
+- Latest predictive-board entry: [priceCoefficientVariation → RV30](../experiments/20261213-price-coefficient-variation-rv30/RESULTS.md), TEST_COMPLETED_INCONCLUSIVE. It is not the latest overall repository experiment.
+- Canonical successor: [issue #120](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/120).
+- [Research-efficiency scorecard](../RESEARCH_EFFICIENCY_SCORECARD.md): 7.5/10 internal process score; no global GitHub ranking measured.
+- **No validated/promotable trading alpha established.** Source and historical-universe acceptance remain NOT_ESTABLISHED.
