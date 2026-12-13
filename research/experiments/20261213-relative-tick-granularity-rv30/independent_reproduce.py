@@ -7,14 +7,14 @@ def run(path):
     raw=open(path,"rb").read(); assert hashlib.sha256(raw).hexdigest()==EXPECTED
     z=zipfile.ZipFile(io.BytesIO(raw)); assert z.testzip() is None
     m=json.loads(z.read("manifest.json")); assert m["run_id"]=="48133793141"
-    cat=json.loads(z.read("raw/contract_detail.json"))["data"]
+    cat=json.loads(z.read("raw/contract_detail.json"))["data"]\n    coverage={q["symbol"]:q for q in csv.DictReader(io.StringIO(z.read("coverage.csv").decode("utf-8")))}
     eligible=[c for c in cat if c.get("futureType")==1 and c.get("positionOpenType") in (2,3) and c.get("state")==0 and c.get("apiAllowed") is not False and c.get("symbol")]
     assert len(eligible)==1167
     dates=[(dt.date(2026,11,7)+dt.timedelta(days=i)).isoformat() for i in range(31)]
     rows=[]
     for c in eligible:
         member=f'candles/{c["symbol"]}.csv.gz'
-        try: payload=gzip.decompress(z.read(member)).decode()
+        try:\n            member_bytes=z.read(member)\n            assert hashlib.sha256(member_bytes).hexdigest()==coverage[c["symbol"]]["candle_file_sha256"]\n            payload=gzip.decompress(member_bytes).decode()
         except KeyError: continue
         bydate={}
         for q in csv.DictReader(io.StringIO(payload)):
