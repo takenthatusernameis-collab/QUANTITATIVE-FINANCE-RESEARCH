@@ -450,3 +450,21 @@ Scores are ordinal research-priority judgments, not probabilities or alpha estim
 - Canonical successor: [issue #120](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/120) · [task specification](../tasks/MEXC-NEXT-HYPOTHESIS-AFTER-MINIMUM-ORDER-NOTIONAL-REJECTION-2026-12-13.md).
 - [Research-efficiency scorecard](../RESEARCH_EFFICIENCY_SCORECARD.md): 7.5/10 internal process score; no global GitHub ranking measured.
 - **No validated/promotable trading alpha established.** Source and historical-universe acceptance remain NOT_ESTABLISHED.
+
+
+## Latest calibration result — 2026-12-13: MEXC taker-fee tier
+
+| Mechanism | Disposition | Evidence |
+|---|---|---|
+| Current MEXC takerFeeRate → trailing 30-session RV30, conditional on quoteCoin and log(1+maxLeverage) | ADVANCE (descriptive calibration only) | n=1,100/1,167; coefficient −0.707082; HC3 95% interval [−0.959960,−0.454204]; adjusted R² −0.002062→+0.031805; within-typeLabel×quoteCoin residualized-feature permutation p=0.000200 in five eligible strata (n=1,087). Independent stdlib/NumPy reproduction passed. Current 2026-12-08 snapshot only; no historical fee schedule, causality or trading alpha. |
+
+No validated/promotable trading alpha is established. Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED.
+
+## Next-hypothesis priority after taker-fee calibration
+
+| Candidate | Plausibility | Distinctness | Point-in-time fields | Breadth | OOS feasibility | Economic materiality | Total / 12 | Status |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Current MEXC taker-fee tier → trailing RV30 | 1 | 2 | 1 | 2 | 2 | 1 | **9** | Tested; advanced for descriptive calibration only; not forecast or alpha |
+| Fresh distinct MEXC mechanism after fee-tier calibration | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Issue #121; mandatory empirical test |
+
+Scores are research-priority judgments, not probabilities or alpha estimates. The next task must exclude fee-tier calibration and all prior frozen mechanisms.
