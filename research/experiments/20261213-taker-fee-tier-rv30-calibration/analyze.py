@@ -30,6 +30,8 @@ for symbol,f in eligible:
     for k in ("open","high","low","close","time"): d[k]=pd.to_numeric(d[k],errors="coerce")
     d["date"]=pd.to_datetime(d.time,unit="s",utc=True).dt.floor("D")
     d=d.sort_values("time")
+    window=d[d.date.between(pd.Timestamp("2026-11-07",tz="UTC"),pd.Timestamp("2026-12-07",tz="UTC"))]
+    assert not window.date.duplicated().any(), f"duplicate daily candle date: {symbol}"
     valid=np.isfinite(d[["open","high","low","close"]].to_numpy(float)).all(axis=1)
     valid &= (d.low<=d[["open","close"]].min(axis=1)) & (d.high>=d[["open","close"]].max(axis=1)) & (d.low<=d.high) & (d[["open","high","low","close"]]>0).all(axis=1)
     d=d.loc[valid,["date","close"]].drop_duplicates("date",keep="last").set_index("date").sort_index()
