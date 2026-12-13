@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "as_of_utc": "2026-12-13T13:56:16.478Z",
+  "repository": "takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH",
+  "scope": "Internal research-process assessment. Not a public GitHub ranking or externally benchmarked percentile.",
+  "registry": {
+    "entries": 33,
+    "completed_experiments": 32,
+    "infeasible_attempts": 1,
+    "dispositions": {
+      "TEST_COMPLETED_ADVANCE": 5,
+      "TEST_COMPLETED_INCONCLUSIVE": 14,
+      "TEST_COMPLETED_REJECT": 13,
+      "INFEASIBLE": 1
+    },
+    "disposition_percentages": {
+      "advance": 15.63,
+      "inconclusive": 43.75,
+      "reject": 40.63
+    },
+    "decisive_disposition_share_pct": 56.25,
+    "inconclusive_share_pct": 43.75,
+    "interpretation": "Advance/reject are dispositions under each experiment's frozen rule, not success/failure in trading. Inconclusive is a legitimate result but a high share signals room to improve precision and design feasibility."
+  },
+  "latest_repository_experiment": {
+    "id": "20261213-minimum-order-notional-feasibility",
+    "disposition": "TEST_COMPLETED_REJECT",
+    "claim_class": "current_snapshot_operational_feasibility_not_forecast_not_alpha",
+    "path": "research/experiments/20261213-minimum-order-notional-feasibility/RESULTS.md",
+    "successor_issue": 120
+  },
+  "latest_predictive_board_entry": {
+    "id": "20261213-price-coefficient-variation-rv30",
+    "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+    "path": "research/experiments/20261213-price-coefficient-variation-rv30/RESULTS.md",
+    "note": "Retained as the latest entry on the predictive-mechanism board; not the latest overall repository experiment."
+  },
+  "efficiency_rating": {
+    "score": 7.5,
+    "scale": 10,
+    "tier": "Strong research operations; alpha discovery not yet validated",
+    "rubric": [
+      {
+        "dimension": "Research throughput and continuity",
+        "score": 9,
+        "weight_pct": 20,
+        "evidence": "33 registry entries across the current research cycle: 32 completed dispositions and one infeasible attempt; each latest session leaves a bounded successor.",
+        "improvement": "Keep throughput tied to completed empirical tests, not commits, files or workflow activity."
+      },
+      {
+        "dimension": "Data integrity and reuse",
+        "score": 9,
+        "weight_pct": 20,
+        "evidence": "Recent work reuses the pinned MEXC archive, verifies archive and per-symbol candle hashes, and preserves the 1,167-member cohort, categories, quote/settlement denominations and ragged history.",
+        "improvement": "Continue source acceptance and historical-universe audits; current catalogue survivorship remains unresolved."
+      },
+      {
+        "dimension": "Independent reproducibility",
+        "score": 8,
+        "weight_pct": 20,
+        "evidence": "Recent experiments include materially separate standard-library/NumPy reproductions; no repository-wide reproduced-test denominator is yet maintained.",
+        "improvement": "Add a single machine-readable reproduction status and validator for every experiment."
+      },
+      {
+        "dimension": "Preregistration and inference discipline",
+        "score": 8,
+        "weight_pct": 15,
+        "evidence": "Outcome-specific freezes and explicit uncertainty rules are increasingly used; some earlier exploratory previews and non-estimable HC3 designs show remaining weaknesses.",
+        "improvement": "Check rank, leverage, clustering, sample size and attainable uncertainty before outcome access."
+      },
+      {
+        "dimension": "Hypothesis diversity",
+        "score": 6,
+        "weight_pct": 15,
+        "evidence": "The registry spans forecasting, event studies, portfolio tests and operational diagnostics, but many recent candidates still cluster around OHLCV, volatility and exchange metadata.",
+        "improvement": "Track mechanism families and reject cosmetic proxy/lookback substitutions before admission."
+      },
+      {
+        "dimension": "Conversion to validated strategy alpha",
+        "score": 2,
+        "weight_pct": 10,
+        "evidence": "The current strategy-alpha board explicitly reports no validated/promotable trading alpha; forecast and descriptive advances are kept separate.",
+        "improvement": "Promote only through a separate point-in-time, chronological, net-of-cost portfolio test against a credible benchmark."
+      }
+    ],
+    "formula": "sum(dimension_score * weight_pct / 100)",
+    "global_github_rank": "NOT_MEASURED",
+    "caution": "Reviewer-assigned process score, not a statistical metric, alpha estimate, popularity rank or external percentile."
+  },
+  "current_evidence_limits": {
+    "strategy_alpha": "NO_VALIDATED_OR_PROMOTABLE_TRADING_ALPHA_ESTABLISHED",
+    "source_acceptance": "NOT_ESTABLISHED",
+    "historical_universe_acceptance": "NOT_ESTABLISHED",
+    "data_panel": "Pinned MEXC historical-perpetual acquisition; 1,167 observed active cross-margin contracts. Catalogue exhaustiveness and historical delistings remain unproven."
+  },
+  "process_improvements": [
+    "Use a mechanism-family novelty check before admitting a candidate; changing only a proxy, threshold, lookback or estimator is not a new hypothesis.",
+    "Before freezing a test, report effective independent units, date coverage, missingness, design rank/leverage, cross-sectional dependence and expected uncertainty or minimum detectable effect.",
+    "Predeclare inference suitable to the dependence structure; use date/block-aware or clustered methods where warranted and disclose limitations.",
+    "After any forecast-only advance, require a separate point-in-time, chronological, net-of-cost portfolio test before discussing strategy alpha.",
+    "Keep operational feasibility diagnostics outside the predictive-mechanism board and all non-qualifying evidence outside the realized strategy-alpha rank.",
+    "Synchronize current successor issue and latest-repository-experiment pointers across README and both machine/human boards."
+  ],
+  "next_task": {
+    "issue": 120,
+    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-MINIMUM-ORDER-NOTIONAL-REJECTION-2026-12-13.md",
+    "status": "OPEN"
+  }
+}
