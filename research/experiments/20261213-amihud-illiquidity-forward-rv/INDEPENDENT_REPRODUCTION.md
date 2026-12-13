@@ -2,6 +2,8 @@
 
 **Status: PASS.** A separate script independently reopened the pinned ZIP, verified the archive SHA-256 and CRC, reconstructed the 1,167 active cross-margin members from raw catalogue fields, verified all 1,167 candle-member SHA-256 values, and rebuilt the feature panel from the daily OHLC/amount files.
 
+Post-reproduction coverage audit: all 506 symbols with pre-2026 training support were raw `typeLabel=0`; 565 additional symbols had OOS-only data (73,057 rows) and were not scored because their symbol effects could not be estimated from training. The full 1,167-member cohort remains in universe accounting, but this is not an all-category validation. Of 573,932 complete windows, 2,395 had zero RV1 and 3 had zero five-session target, excluded because the frozen log model requires positive values.
+
 The independent implementation used statsmodels OLS on within-symbol demeaned observations rather than the primary notebook's NumPy least-squares solver. It independently reconstructed the training/OOS split, symbol effects, training-only smearing factors, positive forecasts and date-level QLIKE series.
 
 | Quantity | Primary | Independent |
