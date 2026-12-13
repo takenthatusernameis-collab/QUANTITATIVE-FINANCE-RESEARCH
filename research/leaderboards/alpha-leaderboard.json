@@ -3,6 +3,20 @@
   "strategy_alpha_status": "NO_VALIDATED_OR_PROMOTABLE_TRADING_ALPHA_ESTABLISHED",
   "next_hypothesis_priority": [
     {
+      "candidate": "Fresh distinct MEXC mechanism after relative-tick granularity rejection",
+      "scores": {
+        "economic_mechanism_plausibility": null,
+        "distinct_from_frozen_tests": null,
+        "point_in_time_fields": null,
+        "all_category_breadth": null,
+        "chronological_oos_feasibility": null,
+        "economic_materiality": null
+      },
+      "total": null,
+      "status": "NEXT_SESSION_DISCOVERY_REQUIRED",
+      "decisive_uncertainty": "Issue #114 requires a distinct shortlist, strict pre-outcome freeze, new empirical test and independent reproduction."
+    },
+    {
       "candidate": "Fresh distinct MEXC mechanism after maintenance-margin diagnostic",
       "scores": {
         "economic_mechanism_plausibility": null,
@@ -352,6 +366,12 @@
       "status": "TEST_COMPLETED_INCONCLUSIVE",
       "classification": "EXPLORATORY_CROSS_SECTIONAL_CALIBRATION_NOT_FORECAST_NOT_CAUSAL_NOT_ALPHA",
       "note": "1,100/1,167 ready; coefficient -0.605807 (HC3 p=3.30e-12), adjusted R2 0.283465 -> 0.314110; stratified residual-permutation p=0.000200. Candidate selected after an initial descriptive preview; current catalogue snapshot only, historical margin settings unknown."
+    },
+    {
+      "name": "Current MEXC relative tick granularity (priceUnit / close) versus trailing 30-session RV30, conditional on raw typeLabel, quoteCoin, log close, maxLeverage and maintenanceMarginRate",
+      "status": "TEST_COMPLETED_REJECT",
+      "classification": "EXPLORATORY_CROSS_SECTIONAL_CALIBRATION_NOT_FORECAST_NOT_CAUSAL_NOT_ALPHA",
+      "note": "1,100/1,167 ready; log-relative-tick coefficient +0.180146 (HC3 95% CI [+0.097321,+0.262971]); adjusted R2 0.337430 -> 0.352944; within-stratum 5,000-permutation p=0.000200. Positive coefficient contradicted frozen negative prediction. Current 2026-12-08 catalogue snapshot only; historical tick rules unknown."
     }
   ]
 }
