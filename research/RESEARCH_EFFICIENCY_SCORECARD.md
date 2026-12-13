@@ -4,7 +4,7 @@
 
 ## Empirical learning throughput
 
-The experiment registry currently contains **35 entries**: **34 completed tests** and **1 infeasible attempt**.
+The experiment registry currently contains **36 entries**: **35 completed tests** and **1 infeasible attempt**.
 
 | Completed disposition | Count | Share |
 |---|---:|---:|
@@ -42,11 +42,11 @@ Formula: sum of each dimension score multiplied by its weight. Dimension scores 
 1. **Too many inconclusive results.** Before outcome calculation, record model rank, leverage/influence, effective number of independent dates/contracts, missingness, dependence structure and an approximate detectable-effect / uncertainty assessment. Select inference consistent with the unit of dependence; do not fix a weak design after viewing outcomes.
 2. **Mechanism-family crowding.** Each new candidate must identify its economic channel and nearest prior experiment. A new lookback, threshold, estimator or metadata proxy alone is not a new mechanism. Screen no more than three candidates and document why the selected mechanism is genuinely distinct.
 3. **Forecast-to-alpha gap.** A forecast advance remains forecast-only. Strategy promotion requires a separate point-in-time signal, chronological out-of-sample portfolio, credible benchmark, full turnover, realistic fees/slippage/funding, leg attribution, concentration and date/block-aware uncertainty.
-4. **Board drift.** The README, registry, human alpha board and machine boards now distinguish the latest overall repository experiment from the latest predictive-board entry. Current successor tracking is aligned to [issue #120](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/120).
+4. **Board drift.** The README, registry, human alpha board and machine boards now distinguish the latest overall repository experiment from the latest predictive-board entry. Current successor tracking is aligned to [issue #123](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/123).
 
 ## Current evidence status
 
-- Latest overall repository experiment: [Amihud-style illiquidity](experiments/20261213-amihud-illiquidity-forward-rv/RESULTS.md), **TEST_COMPLETED_INCONCLUSIVE** for descriptive event measurement only. QLIKE 0.95757120→0.95740954 (0.01688% reduction); seven-date interval [−0.00083179,+0.00061875] crosses zero. Illiquidity coefficient −0.006418; two-way symbol/date clustered 95% CI [−0.027215,+0.014379]. Forecast only; independent reproduction passed.
+- Latest overall repository experiment: [Amihud-style illiquidity](experiments/20261213-amihud-illiquidity-forward-rv/RESULTS.md), **TEST_COMPLETED_INCONCLUSIVE** for forecast diagnostics only. QLIKE 0.95757120→0.95740954 (0.01688% reduction); seven-date interval [−0.00083179,+0.00061875] crosses zero. Illiquidity coefficient −0.006418; two-way symbol/date clustered 95% CI [−0.027215,+0.014379]. Forecast only; independent reproduction passed.
 - Latest predictive-board entry: [Amihud-style illiquidity → five-session forward RV](experiments/20261213-amihud-illiquidity-forward-rv/RESULTS.md), **TEST_COMPLETED_INCONCLUSIVE**; QLIKE improvement 0.01688%, block interval crosses zero; forecast only.
 - Realized strategy alpha: **NO VALIDATED OR PROMOTABLE TRADING ALPHA ESTABLISHED**.
 - Source acceptance: **NOT_ESTABLISHED**.
