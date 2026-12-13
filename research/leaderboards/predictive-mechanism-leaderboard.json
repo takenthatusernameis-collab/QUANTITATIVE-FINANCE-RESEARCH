@@ -1,10 +1,10 @@
 {
-  "updated_utc": "2026-12-13T13:56:16.478Z",
+  "updated_utc": "2026-12-13T14:00:00Z",
   "claim_class": "forecast_only",
   "realized_strategy_alpha": "NONE_VALIDATED",
   "source_acceptance": "NOT_ESTABLISHED",
   "historical_universe_acceptance": "NOT_ESTABLISHED",
-  "latest_test_id": "20261213-price-coefficient-variation-rv30",
+  "latest_test_id": "20261213-taker-fee-tier-rv30-calibration",
   "experiments": [
     {
       "id": "20261210-volume-surprise-forward-rv",
@@ -261,22 +261,42 @@
       "full_sample_hc3": "NOT_ESTIMABLE_SINGLETON_TYPELABEL_3_LEVERAGE_1",
       "independent_reproduction": "PASS",
       "note": "Positive coefficient and within-stratum permutation, but frozen full-sample HC3 criterion is unavailable due singleton typeLabel=3. Sensitivity excludes singleton and is not primary. Current snapshot only; no forecast/causal/alpha claim."
+    },
+    {
+      "id": "20261213-taker-fee-tier-rv30-calibration",
+      "mechanism": "current MEXC takerFeeRate → trailing 30-session RV30 conditional on quoteCoin and log(1+maxLeverage)",
+      "disposition": "TEST_COMPLETED_ADVANCE",
+      "claim_class": "exploratory_cross_sectional_snapshot_calibration_association_not_forecast_not_causal_not_alpha",
+      "eligible_symbols": 1167,
+      "model_ready_symbols": 1100,
+      "coefficient": -0.7070819073607395,
+      "hc3_se": 0.12902156410268176,
+      "hc3_ci95": [
+        -0.9599595262310217,
+        -0.45420428849045735
+      ],
+      "baseline_adjusted_r2": -0.002062456514065003,
+      "augmented_adjusted_r2": 0.03180496231767871,
+      "permutation_p": 0.0001999600079984003,
+      "permutation_strata": 5,
+      "permutation_n": 1087,
+      "independent_reproduction": "PASS",
+      "note": "Current 2026-12-08 catalogue snapshot only. Five raw typeLabel×quoteCoin strata were permuted; 13 small-stratum observations were not. Not a forecast, causal claim or trading alpha."
     }
   ],
   "note": "Forecast diagnostics, funding-event feasibility checks and descriptive patterns are not trading alpha or causal evidence. Historical source and universe acceptance remain unestablished. No validated/promotable trading alpha is established. Separate non-predictive operational feasibility diagnostic 20261213-minimum-order-notional-feasibility is recorded on alpha-leaderboard.json → other_empirical_research; it is not a forecast or trading-alpha result. Operational feasibility diagnostics are recorded separately and must not be placed in the forecast board or realized-alpha rank.",
   "next_task": {
-    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-MINIMUM-ORDER-NOTIONAL-REJECTION-2026-12-13.md",
-    "issue": 120,
+    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-TAKER-FEE-CALIBRATION-2026-12-13.md",
+    "issue": 121,
     "status": "READY",
-    "url": "https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/120"
+    "url": "https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/121"
   },
-  "latest_predictive_or_calibration_entry_id": "20261213-price-coefficient-variation-rv30",
+  "latest_predictive_or_calibration_entry_id": "20261213-taker-fee-tier-rv30-calibration",
   "latest_repository_experiment": {
-    "id": "20261213-minimum-order-notional-feasibility",
-    "disposition": "TEST_COMPLETED_REJECT",
-    "claim_class": "operational_feasibility_not_forecast_not_alpha",
-    "path": "research/experiments/20261213-minimum-order-notional-feasibility/RESULTS.md",
-    "note": "Kept outside the predictive-mechanism experiments array by design."
+    "id": "20261213-taker-fee-tier-rv30-calibration",
+    "disposition": "TEST_COMPLETED_ADVANCE",
+    "claim_class": "current_snapshot_calibration_association_not_forecast_not_causal_not_trading_alpha",
+    "path": "research/experiments/20261213-taker-fee-tier-rv30-calibration/RESULTS.md"
   },
   "research_efficiency_scorecard": "research/RESEARCH_EFFICIENCY_SCORECARD.json"
 }
