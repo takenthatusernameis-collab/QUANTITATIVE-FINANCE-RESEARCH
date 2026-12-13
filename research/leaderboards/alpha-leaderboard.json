@@ -31,18 +31,18 @@
       "decisive_uncertainty": "Coefficient −0.139024; full-sample permutation p=0.21196. Full-sample HC3 unavailable due singleton typeLabel=3; 1,099-row sensitivity CI crosses zero."
     },
     {
-      "candidate": "Fresh distinct MEXC mechanism after indexOrigin breadth inconclusive association",
+      "candidate": "MEXC indexOrigin token breadth → 30-session leave-one-out market-adjusted residual variance",
       "scores": {
-        "economic_mechanism_plausibility": null,
-        "distinct_from_frozen_tests": null,
-        "point_in_time_fields": null,
-        "all_category_breadth": null,
-        "chronological_oos_feasibility": null,
-        "economic_materiality": null
+        "economic_mechanism_plausibility": 2,
+        "distinct_from_frozen_tests": 2,
+        "point_in_time_fields": 1,
+        "all_category_breadth": 2,
+        "chronological_oos_feasibility": 2,
+        "economic_materiality": 1
       },
-      "total": null,
-      "status": "NEXT_SESSION_DISCOVERY_REQUIRED",
-      "decisive_uncertainty": "Issue #118 requires a new distinct shortlist, strict pre-outcome freeze, empirical test and independent reproduction."
+      "total": 10,
+      "status": "TESTED_INCONCLUSIVE_EXPLORATORY_ASSOCIATION",
+      "decisive_uncertainty": "Coefficient −0.139024; full-sample permutation p=0.21196. Full-sample HC3 unavailable due singleton typeLabel=3; 1,099-row sensitivity CI crosses zero."
     },
     {
       "candidate": "Prior realized-volatility state → 24h funding sign reversal after trailing-q90 extreme funding event",
