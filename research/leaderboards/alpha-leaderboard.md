@@ -447,6 +447,6 @@ Scores are ordinal research-priority judgments, not probabilities or alpha estim
 
 - Latest overall repository experiment: [minimum-order notional feasibility](../experiments/20261213-minimum-order-notional-feasibility/RESULTS.md), TEST_COMPLETED_REJECT; operational feasibility only.
 - Latest predictive-board entry: [priceCoefficientVariation → RV30](../experiments/20261213-price-coefficient-variation-rv30/RESULTS.md), TEST_COMPLETED_INCONCLUSIVE. It is not the latest overall repository experiment.
-- Canonical successor: [issue #120](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/120).
+- Canonical successor: [issue #120](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/120) · [task specification](../tasks/MEXC-NEXT-HYPOTHESIS-AFTER-MINIMUM-ORDER-NOTIONAL-REJECTION-2026-12-13.md).
 - [Research-efficiency scorecard](../RESEARCH_EFFICIENCY_SCORECARD.md): 7.5/10 internal process score; no global GitHub ranking measured.
 - **No validated/promotable trading alpha established.** Source and historical-universe acceptance remain NOT_ESTABLISHED.
