@@ -492,7 +492,7 @@ Scores are ordinal research-priority judgments, not probabilities or alpha estim
 
 | Mechanism | Disposition | Evidence |
 |---|---|---|
-| Trailing 20-session mean absolute return / MEXC daily quote turnover → five-session forward RV, conditional on HAR RV1/RV7/RV28 | **TEST_COMPLETED_INCONCLUSIVE** | 506 train/OOS-supported symbols; 326,320 training rows; 169,643 OOS rows across 337 dates. OOS QLIKE 0.95757120 → 0.95740954 (0.01688% reduction); 95% seven-date interval for augmented-minus-baseline loss [−0.00083179,+0.00061875]. Illiquidity coefficient −0.006418; two-way symbol/date clustered 95% CI [−0.027215,+0.014379]. Independent statsmodels reproduction PASS. Forecast only; no alpha. |
+| Trailing 20-session mean absolute return / MEXC daily quote turnover → five-session forward RV, conditional on HAR RV1/RV7/RV28 | **TEST_COMPLETED_INCONCLUSIVE** | 506 train/OOS-supported symbols; 326,320 training rows; 169,643 OOS rows across 337 dates. OOS QLIKE 0.95757120 → 0.95740954 (0.01688% reduction); 95% seven-date interval for augmented-minus-baseline loss [−0.00083179,+0.00061875]. Illiquidity coefficient −0.006418; two-way symbol/date clustered 95% CI [−0.027215,+0.014379]. Independent statsmodels reproduction PASS. All 506 training-supported symbols were raw typeLabel=0; 565 OOS-only symbols (73,057 rows) were not scored. Forecast only; no alpha. |
 
 The point estimate is a very small improvement, uncertainty crosses zero and the coefficient contradicts the frozen positive direction. The formal MDE was not documented pre-outcome. Do not tune or reopen. See [freeze](../experiments/20261213-amihud-illiquidity-forward-rv/PREREGISTRATION.md), [results](../experiments/20261213-amihud-illiquidity-forward-rv/RESULTS.md) and [independent reproduction](../experiments/20261213-amihud-illiquidity-forward-rv/INDEPENDENT_REPRODUCTION.md).
 
@@ -500,7 +500,7 @@ The point estimate is a very small improvement, uncertainty crosses zero and the
 
 | Candidate | Plausibility | Distinctness | Point-in-time fields | All-category breadth | Chronological feasibility | Economic materiality | Total / 12 | Status |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| Amihud-style illiquidity → five-session forward RV | 2 | 2 | 2 | 2 | 2 | 1 | **11** | Tested; INCONCLUSIVE; forecast only |
+| Amihud-style illiquidity → five-session forward RV | 2 | 2 | 2 | 0 | 2 | 1 | **9** | Tested; INCONCLUSIVE; only raw typeLabel=0 had training support |
 | Fresh distinct MEXC mechanism after Amihud illiquidity | TBD | TBD | TBD | TBD | TBD | TBD | TBD | [Task specification](../tasks/MEXC-NEXT-HYPOTHESIS-AFTER-AMIHUD-ILLIQUIDITY-INCONCLUSIVE-2026-12-13.md) · Issue #123 |
 
 Scores are ordinal research-priority judgments, not probabilities or alpha estimates. Realized strategy alpha remains **NO VALIDATED/PROMOTABLE TRADING ALPHA ESTABLISHED**; source and historical-universe acceptance remain NOT_ESTABLISHED.
