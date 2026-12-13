@@ -95,7 +95,7 @@ def build_events(zf, eligible_rows, coverage):
               "asset_class":asset_class(row),"quoteCoin":row.get("quoteCoin"),"settleCoin":row.get("settleCoin"),
               "rate":rates[i],"q90":f["q90"].iloc[i],"extreme_ratio":abs(rates[i])/f["q90"].iloc[i],
               "high_vol":int(f["rv7"].iloc[i]>f["rvmed"].iloc[i]),
-              "signflip24":int(np.any(np.sign(fut)!=np.sign(rates[i])))})
+              "signflip24":int(np.any(rates[i]*fut<0))})
     return pd.DataFrame(events)
 
 def bootstrap(daily, reps=5000, block=7, seed=20261213):
