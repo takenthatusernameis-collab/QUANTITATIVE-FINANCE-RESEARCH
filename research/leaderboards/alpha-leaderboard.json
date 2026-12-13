@@ -3,6 +3,34 @@
   "strategy_alpha_status": "NO_VALIDATED_OR_PROMOTABLE_TRADING_ALPHA_ESTABLISHED",
   "next_hypothesis_priority": [
     {
+      "candidate": "Fresh distinct MEXC mechanism after low-beta long/short inconclusive result",
+      "scores": {
+        "economic_mechanism_plausibility": null,
+        "distinct_from_frozen_tests": null,
+        "point_in_time_fields": null,
+        "all_category_breadth": null,
+        "chronological_oos_feasibility": null,
+        "economic_materiality": null
+      },
+      "total": null,
+      "status": "NEXT_SESSION_DISCOVERY_REQUIRED",
+      "decisive_uncertainty": "Issue #116 requires a distinct shortlist, pre-outcome GitHub freeze, empirical test and independent reproduction."
+    },
+    {
+      "candidate": "Trailing-60-session leave-one-out group beta; low-beta long / high-beta short",
+      "scores": {
+        "economic_mechanism_plausibility": 2,
+        "distinct_from_frozen_tests": 2,
+        "point_in_time_fields": 2,
+        "all_category_breadth": 1,
+        "chronological_oos_feasibility": 2,
+        "economic_materiality": 2
+      },
+      "total": 11,
+      "status": "TESTED_INCONCLUSIVE_UNRANKED_ALPHA",
+      "decisive_uncertainty": "153 weekly blocks; net mean +0.6251%; 95% circular five-week interval [-0.4087%,+1.6667%] crosses zero. Low-beta long leg loses 72.98%; short leg drives gains; max drawdown -42.40%; only 1–3 groups eligible per date."
+    },
+    {
       "candidate": "Daily Parkinson high-low range variance -> five-session forward RV beyond HAR-RV",
       "scores": {
         "economic_mechanism_plausibility": 2,
@@ -15,20 +43,6 @@
       "total": 11,
       "status": "TESTED_ADVANCE_EXPLORATORY_FORECAST_ONLY",
       "decisive_uncertainty": "Date-first QLIKE improved 2.1643%; 95% seven-date interval [-0.02012952,-0.00860584]; median coefficient +0.2227445; GitHub freeze followed outcomes, so exploratory only."
-    },
-    {
-      "candidate": "Fresh distinct MEXC mechanism after Parkinson-range forecast advance",
-      "scores": {
-        "economic_mechanism_plausibility": null,
-        "distinct_from_frozen_tests": null,
-        "point_in_time_fields": null,
-        "all_category_breadth": null,
-        "chronological_oos_feasibility": null,
-        "economic_materiality": null
-      },
-      "total": null,
-      "status": "NEXT_SESSION_DISCOVERY_REQUIRED",
-      "decisive_uncertainty": "Issue #115 requires a pre-outcome GitHub freeze, new empirical test and independent reproduction."
     },
     {
       "candidate": "Fresh distinct MEXC mechanism after relative-tick granularity rejection",
@@ -400,6 +414,12 @@
       "status": "TEST_COMPLETED_REJECT",
       "classification": "EXPLORATORY_CROSS_SECTIONAL_CALIBRATION_NOT_FORECAST_NOT_CAUSAL_NOT_ALPHA",
       "note": "1,100/1,167 ready; log-relative-tick coefficient +0.180146 (HC3 95% CI [+0.097321,+0.262971]); adjusted R2 0.337430 -> 0.352944; within-stratum 5,000-permutation p=0.000200. Positive coefficient contradicted frozen negative prediction. Current 2026-12-08 catalogue snapshot only; historical tick rules unknown. All 1,167 selected candle-member SHA-256 values matched coverage.csv."
+    },
+    {
+      "name": "Trailing-60-session leave-one-out group beta; long low-beta quintile / short high-beta quintile, five-session weekly holding",
+      "status": "TEST_COMPLETED_INCONCLUSIVE",
+      "classification": "EXPLORATORY_PORTFOLIO_BACKTEST_NOT_VALIDATED_ALPHA",
+      "note": "153 blocks; net mean +0.6251%, 95% circular five-week interval [-0.4087%,+1.6667%] crosses zero; compounded net +86.67%, Sharpe 0.683, max drawdown -42.40%; low-beta long leg compounded -72.98%, short leg drove gains; only 1–3 category/quote groups qualified per date."
     }
   ]
 }
