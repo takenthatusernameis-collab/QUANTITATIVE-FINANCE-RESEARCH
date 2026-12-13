@@ -1,0 +1,64 @@
+{
+  "experiment_id": "20261213-index-origin-breadth-rv30",
+  "disposition": "TEST_COMPLETED_REJECT",
+  "claim_class": "current_snapshot_cross_sectional_descriptive_calibration_not_forecast_or_trading_alpha",
+  "source": {
+    "run_id": "48133793141",
+    "artifact_id": 16212166674,
+    "artifact_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+    "coverage_sha256": "83002bda103a3c796006f5b8e149fb7ac8baadb30e11efee5e3ba23fb45a8193",
+    "zip_crc": "PASS",
+    "used_candle_hashes_verified": 1167
+  },
+  "cohort": {
+    "perpetual_catalogue": 1180,
+    "active_cross_margin": 1167,
+    "all_categories_retained": true,
+    "quote_coins": {"USDT": 1095, "USDC": 41, "USD1": 21, "USD": 10},
+    "type_labels": {"0": 758, "2": 404, "4": 4, "3": 1},
+    "index_origin_nonmissing": 1167
+  },
+  "window": {
+    "start": "2026-11-07",
+    "end_inclusive": "2026-12-07",
+    "returns": 30,
+    "window_ready": 1100,
+    "not_ready": 67,
+    "not_ready_reasons": {"WINDOW_COUNT_NOT_31": 67},
+    "estimable": 1087,
+    "small_or_constant_strata_retained_not_estimated": 13,
+    "estimable_strata": {"0|USD": 10, "0|USD1": 15, "0|USDC": 36, "0|USDT": 687, "2|USDT": 339},
+    "origin_count_distribution_window_ready": {"1": 39, "3": 252, "4": 209, "5": 282, "6": 206, "7": 105, "8": 7}
+  },
+  "model": {
+    "n": 1087,
+    "rank": 6,
+    "controls": ["intercept", "raw typeLabel fixed effects", "quoteCoin fixed effects"],
+    "predictor": "distinct indexOrigin count",
+    "outcome": "log(mean squared 30 close-to-close log returns)",
+    "coefficient": 0.17594858711814113,
+    "hc3_se": 0.030276122959225958,
+    "z": 5.811463619536028,
+    "p_two_sided": 6.192899304480193e-09,
+    "ci95": [0.11660847652655201, 0.23528869770973024],
+    "baseline_adjusted_r2": 0.23494547973568114,
+    "augmented_adjusted_r2": 0.26233355975839834,
+    "adjusted_r2_change": 0.0273880800227172,
+    "spearman_rho": 0.35531187628373373,
+    "spearman_p": 1.0821277833406772e-33,
+    "max_hat_leverage": 0.10083687967433583,
+    "median_hat_leverage": 0.0032900957893182655,
+    "max_cooks_distance": 0.05191134877075255,
+    "max_cooks_symbol": "SOXL_USD1",
+    "permutation": {
+      "n": 5000,
+      "seed": 20261213,
+      "one_sided_p_negative": 1.0,
+      "two_sided_p": 0.0001999600079984003,
+      "observed_fwl_slope": 0.17594858711813036
+    }
+  },
+  "source_acceptance": "NOT_ESTABLISHED",
+  "historical_universe_acceptance": "NOT_ESTABLISHED",
+  "strategy_alpha_status": "NO_VALIDATED_OR_PROMOTABLE_TRADING_ALPHA_ESTABLISHED"
+}
