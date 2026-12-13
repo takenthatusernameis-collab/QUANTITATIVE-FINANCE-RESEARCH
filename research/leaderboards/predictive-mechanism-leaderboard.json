@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-13T13:47:41.010Z",
+  "updated_utc": "2026-12-13T13:56:16.478Z",
   "claim_class": "forecast_only",
   "realized_strategy_alpha": "NONE_VALIDATED",
   "source_acceptance": "NOT_ESTABLISHED",
@@ -263,10 +263,20 @@
       "note": "Positive coefficient and within-stratum permutation, but frozen full-sample HC3 criterion is unavailable due singleton typeLabel=3. Sensitivity excludes singleton and is not primary. Current snapshot only; no forecast/causal/alpha claim."
     }
   ],
-  "note": "Forecast diagnostics, funding-event feasibility checks and descriptive patterns are not trading alpha or causal evidence. Historical source and universe acceptance remain unestablished. No validated/promotable trading alpha is established. Separate non-predictive operational feasibility diagnostic 20261213-minimum-order-notional-feasibility is recorded on alpha-leaderboard.json → other_empirical_research; it is not a forecast or trading-alpha result.",
+  "note": "Forecast diagnostics, funding-event feasibility checks and descriptive patterns are not trading alpha or causal evidence. Historical source and universe acceptance remain unestablished. No validated/promotable trading alpha is established. Separate non-predictive operational feasibility diagnostic 20261213-minimum-order-notional-feasibility is recorded on alpha-leaderboard.json → other_empirical_research; it is not a forecast or trading-alpha result. Operational feasibility diagnostics are recorded separately and must not be placed in the forecast board or realized-alpha rank.",
   "next_task": {
     "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-MINIMUM-ORDER-NOTIONAL-REJECTION-2026-12-13.md",
     "issue": 120,
-    "status": "READY"
-  }
+    "status": "READY",
+    "url": "https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/120"
+  },
+  "latest_predictive_or_calibration_entry_id": "20261213-price-coefficient-variation-rv30",
+  "latest_repository_experiment": {
+    "id": "20261213-minimum-order-notional-feasibility",
+    "disposition": "TEST_COMPLETED_REJECT",
+    "claim_class": "operational_feasibility_not_forecast_not_alpha",
+    "path": "research/experiments/20261213-minimum-order-notional-feasibility/RESULTS.md",
+    "note": "Kept outside the predictive-mechanism experiments array by design."
+  },
+  "research_efficiency_scorecard": "research/RESEARCH_EFFICIENCY_SCORECARD.json"
 }
