@@ -29,6 +29,10 @@ Maximum absolute difference between the two daily QLIKE-difference series: **6.3
 
 Independent 5,000-draw circular seven-date bootstrap (seed 20261214) reproduced the 95% interval **[107.5904, 851113.9201]** to displayed precision.
 
+## Process limitation
+
+The independent reproduction validates the final strict-adjacent-day implementation. The primary session first ran and discarded a preliminary version that used default pandas fill behavior; the correction was committed before the final recomputation, but after preliminary outcomes had been seen. The final result must therefore be treated as exploratory, not fully confirmatory.
+
 ## Audit conclusion
 
 The primary disposition **TEST_COMPLETED_REJECT** is reproduced. The loss is dominated by unstable out-of-sample extrapolation in STRK_USDC and several other contracts. No post-outcome change to the cohort, feature, target, estimator, loss or decision rule was made.
