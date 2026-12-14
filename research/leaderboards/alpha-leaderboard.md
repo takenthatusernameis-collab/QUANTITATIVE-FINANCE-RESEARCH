@@ -1,4 +1,4 @@
-# Evidence-based alpha and predictive-mechanism leaderboards — 2026-12-13
+# Evidence-based alpha and predictive-mechanism leaderboards — 2026-12-14
 
 ## Realized strategy alpha
 
@@ -543,3 +543,16 @@ Canonical successor task: [MEXC-NEXT-SESSION-INDEPENDENT-PORTFOLIO-AUDIT-AND-NEW
 This negative forecast result is not strategy alpha. The alpha board remains **NO VALIDATED/PROMOTABLE TRADING ALPHA ESTABLISHED**. Source and historical-universe acceptance remain NOT_ESTABLISHED.
 
 Canonical successor: [activity-autocorrelation rejection follow-up](../tasks/MEXC-NEXT-HYPOTHESIS-AFTER-ACTIVITY-AUTOCORRELATION-REJECTION-2026-12-14.md) · [Issue #129](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/129).
+
+
+## Latest predictive-mechanism result — 2026-12-14
+
+| Mechanism | Disposition | Evidence |
+|---|---|---|
+| Lower-tail peer beta → five-session forward downside semivariance beyond own downside-HAR | **REJECT (forecast only)** | 404 model-ready symbols (all raw typeLabel 0); baseline date-first QLIKE 5.80535324 vs augmented 281927.77703545; delta +281921.97168; 95% circular seven-date interval [+107.5904,+851113.9201]. STRK_USDC contributes 99.77% of augmented QLIKE through severe out-of-sample feature/coefficient extrapolation. Independent standard-library/NumPy reproduction PASS. |
+
+This is a forecast-model rejection on a current-active survivor cohort, not a causal result or trading alpha. The broad 1,167-contract cohort was retained, but model-ready coverage was 404 typeLabel-0 contracts only. Source and historical-universe acceptance remain NOT_ESTABLISHED. **No validated/promotable trading alpha is established.**
+
+## Canonical successor
+
+[Issue #130](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/130) — [real-checkout validator, #126 integration and fresh MEXC test](../../tasks/MEXC-NEXT-HYPOTHESIS-AFTER-LOWER-TAIL-PEER-BETA-REJECTION-2026-12-14.md). Issue #126 remains open until the exact current-main validator passes in a genuine Git checkout. Forecast-only results remain excluded from the realized strategy-alpha board.
