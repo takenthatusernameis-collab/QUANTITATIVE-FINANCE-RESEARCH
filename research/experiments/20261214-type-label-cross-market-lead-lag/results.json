@@ -1,0 +1,69 @@
+{
+  "id": "20261214-type-label-cross-market-lead-lag",
+  "mechanism": "raw MEXC typeLabel 0 median adjacent-day return at t -> raw typeLabel 2 median next-adjacent-day return, beyond target-label own lag",
+  "disposition": "TEST_COMPLETED_REJECT",
+  "claim_class": "forecast_only_not_causal_not_trading_alpha",
+  "source": {
+    "run_id": "48133793141",
+    "artifact_id": 16212166674,
+    "zip_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+    "zip_crc": "PASS",
+    "active_cross_margin_contracts": 1167,
+    "candle_member_hashes_verified": 1167,
+    "funding_member_hashes_verified": 1167,
+    "candle_rows": 619271,
+    "funding_rows": 1808234
+  },
+  "cohort": {
+    "active_usdt_label0": 697,
+    "active_usdt_label2": 396,
+    "eligible_paired_dates": 403,
+    "first_date": "2025-10-31",
+    "last_date": "2026-12-07",
+    "training_rows": 241,
+    "oos_rows": 162,
+    "oos_first_date": "2026-06-29",
+    "oos_last_date": "2026-12-07",
+    "min_daily_count_label0": 452,
+    "min_daily_count_label2": 22
+  },
+  "primary": {
+    "baseline_oos_mse": 0.00011525420214721075,
+    "augmented_oos_mse": 0.00011770640422236572,
+    "delta": 0.0000024522020751549723,
+    "relative_worsening_pct": 2.127646566866903,
+    "block_bootstrap": {
+      "block_length_dates": 7,
+      "draws": 5000,
+      "seed": 20261214,
+      "ci95": [
+        2.26575222054535e-7,
+        0.0000049625656913293
+      ]
+    },
+    "hac7_cross_label_coefficient": 0.022750594698249346,
+    "hac7_se": 0.04131121576960172,
+    "hac7_p": 0.5818309107265307,
+    "hac7_ci95": [
+      -0.05821790036773315,
+      0.10371908976423184
+    ]
+  },
+  "secondary_reverse": {
+    "baseline_oos_mse": 0.0007430777579730763,
+    "augmented_oos_mse": 0.0007482478481190932,
+    "relative_worsening_pct": 0.6957670432929719,
+    "hac7_cross_label_coefficient": 0.010280319234385025,
+    "hac7_p": 0.9575693977926554
+  },
+  "independent_reproduction": {
+    "status": "PASS",
+    "parser": "Python standard-library zipfile/gzip/csv/json/math plus independent NumPy regression",
+    "max_abs_difference_in_aggregate_input": 3.469446951953614e-18
+  },
+  "source_acceptance": "NOT_ESTABLISHED",
+  "historical_universe_acceptance": "NOT_ESTABLISHED",
+  "strategy_alpha_status": "NO_VALIDATED_OR_PROMOTABLE_TRADING_ALPHA_ESTABLISHED",
+  "validator_status": "NOT_RUN_NO_GENUINE_CHECKOUT_DNS_FAILURE",
+  "successor_issue": 131
+}
