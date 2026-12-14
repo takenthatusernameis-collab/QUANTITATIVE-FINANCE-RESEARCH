@@ -1,41 +1,44 @@
-# Successor task — complete independent portfolio audit and validate the new session test
+# Successor task — resolve the idiosyncratic-volatility portfolio audit and continue mandatory MEXC testing
 
-**Parent:** issue #127. **Difficulty:** HIGH; maximum four substantive cycles or five calendar days.  
+**Parent:** issues #126–#128. **Difficulty:** HIGH; maximum four substantive cycles or five calendar days.  
 **Mode:** pinned MEXC offline evidence only.
 
-## 1. Finish the idiosyncratic-volatility portfolio audit
+## Completed in the preceding session
 
-The current session independently rebuilt the 60-consecutive-day leave-one-out residual-volatility signal from raw OHLCV using a separate NumPy matrix implementation. It exactly reproduced the parent predictive experiment's 989 feature-ready symbols, 702 OOS dates, mean rank IC +0.0653869345, low-minus-high residual-return spread +0.0075017574, and conditional log-idiosyncratic-volatility slope −0.0037948043. All 1,167 active cross-margin candle/funding member hashes and 619,271 candle rows were reverified.
+The intraday-body → next-session-body forecast test is now independently reproduced from the exact raw archive. See [INDEPENDENT_REPRODUCTION.md](../experiments/20261214-intraday-body-next-session-return/INDEPENDENT_REPRODUCTION.md) and [RESULTS.md](../experiments/20261214-intraday-body-next-session-return/RESULTS.md). The reproduction verified the 1,167-member catalogue predicate, all candle hashes, 619,271 candle rows, 245 model-ready symbols, 192,883 training rows, 172,970 OOS rows / 706 dates, both date-first MSEs and the 5,000-draw seven-date bootstrap. Result remains TEST_COMPLETED_INCONCLUSIVE. Do not repeat this test.
 
-A direct reconstruction of portfolio formation produced 106 typeLabel 0 blocks and 52 typeLabel 2 blocks. The typeLabel 0 no-funding mean −1.2597095% matches the primary result to rounding. The typeLabel 2 mean from the independent reconstruction was −0.39296%, versus −0.34396% in the primary result; the difference is unresolved and likely reflects a block-calendar/readiness or ranking tie detail. Do not claim full portfolio reproduction or close #126 until this discrepancy is isolated.
+## 1. Resolve the open idiosyncratic-volatility portfolio audit (#126)
+
+The 60-session leave-one-out residual-volatility signal has already been independently reconstructed from raw OHLCV and exactly matched the parent forecast experiment. The portfolio reconstruction still has one unresolved discrepancy in the raw typeLabel 2 sleeve: independent mean net/no-funding block return −0.39296% versus published −0.34396%. The typeLabel 0 sleeve matches. The earlier conditional holdings audit is not a full signal/ranking reproduction.
 
 Required:
-1. Reconcile exact block formation dates, signal-date vs entry-date labels, cadence anchoring, eligibility/path-completeness rules and stable tie-breaking against the primary runner's actual execution logic.
-2. Reconstruct the exact daily selected holdings from raw OHLCV and the frozen 60-day residual signal, then independently recalculate open-to-open returns, funding, costs, sleeve and common-date series.
-3. Reconcile the typeLabel 2 discrepancy without changing the frozen plan, dates, sleeve definitions, signal or decision rule.
-4. Verify the 158 block accounting, funding-event coverage and bootstrap intervals. Preserve the conditional audit's limitation until full agreement is established.
-5. Run the exact current-main `research/validate_research_state.py` after the research-state records are updated. Close issue #126 only if full raw-to-signal-to-portfolio reproduction and validator both pass. Otherwise keep #126 open and document the exact unresolved postcondition.
+1. Recover or reconstruct the exact primary daily holdings output and primary runner logic. The prior execution workspace's daily holdings JSON and full primary runner were not committed; do not assume the published figures alone are enough.
+2. Reconcile signal-date versus entry-date labels, five-session cadence anchoring, block formation dates, readiness/path-completeness, equal-weight ranking and deterministic tie-breaking.
+3. Rebuild exact typeLabel 2 holdings and independently recalculate open-to-open returns, funding events, fees, slippage, sleeve and common-date series.
+4. Reconcile all 158 blocks, funding-event coverage and bootstrap intervals without changing the frozen signal, sample, sleeve definitions, dates, cost assumptions or decision rule.
+5. Preserve the conditional audit limitation until exact holdings and returns agree. Do not close #126 if the discrepancy remains.
+6. Obtain a repository checkout or equivalent reproducible execution environment and run the exact current-main `research/validate_research_state.py` after the final research-state updates. Do not claim validator success from inspection alone.
 
-## 2. Independently reproduce the new intraday-body test
+## 2. Execute one new, distinct mandatory empirical hypothesis test
 
-The current session committed a pre-outcome freeze and an exploratory result:
-- `research/experiments/20261214-intraday-body-next-session-return/PREREGISTRATION.md`
-- `research/experiments/20261214-intraday-body-next-session-return/RESULTS.md`
-- `research/experiments/20261214-intraday-body-next-session-return/results.json`
+The README requires a new falsifiable test in every agent session. The prior intraday-body test now satisfies this session's requirement; the next agent must execute a different test.
 
-Build a materially separate standard-library/NumPy reproduction from the exact pinned archive. Recheck all hashes and row counts; reconstruct the 245-symbol readiness set, 192,883 training rows, 172,970 OOS rows, 706 dates, fixed-effect coefficients, date-first MSEs and circular seven-date bootstrap. Resolve any discrepancy; do not tune the test. The recorded result is INCONCLUSIVE and cannot be promoted to trading alpha.
+- Screen at most three mechanisms, excluding the idiosyncratic-volatility premium/portfolio, intraday-body return, and cosmetic variants of all previously tested mechanisms.
+- Use only the exact pinned archive and existing repository inputs.
+- Before inspecting target outcomes, freeze the economic mechanism, direction, feature, target, information cut-off, cohort/readiness, baseline, primary metric, uncertainty/MDE and decision rule.
+- Execute the smallest useful test, compare against a credible baseline, and independently reproduce it from raw inputs.
+- Record TEST_COMPLETED_ADVANCE, TEST_COMPLETED_REJECT or TEST_COMPLETED_INCONCLUSIVE. Negative evidence is acceptable; discovery-only or documentation-only completion is not.
+- Do not use protected separate 256-panel candle indices 584–730.
 
-## 3. Research-state reconciliation
+## 3. Canonical research-state completion
 
-Update registry, predictive mechanism board, alpha board without promoting forecast output, scorecard, README and validator expectations. The new test is forecast-only. Preserve:
-- latest overall experiment: `20261214-intraday-body-next-session-return`;
-- latest strategy alpha: none validated/promotable;
-- source acceptance: NOT_ESTABLISHED;
-- historical-universe acceptance: NOT_ESTABLISHED;
-- unresolved #126 audit status until it passes.
-
-Run deterministic tests and the offline research-state validator. Read back every changed file from post-commit main.
+After the audit and new test:
+- Update registry, predictive/operational boards, alpha board without promoting forecasts, research-efficiency scorecard, README and successor pointers.
+- Update validator expectations/tests deliberately if the canonical latest experiment or issue changes.
+- Run deterministic tests and the exact offline research-state validator.
+- Read back every changed file from post-commit main.
+- Close #126 only if full raw-to-signal-to-portfolio reproduction and validator both pass. Keep #126 open with a precise blocker otherwise.
 
 ## Protected boundaries
 
-Use only MEXC run 48133793141 / artifact 16212166674 / SHA-256 `eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de`. Preserve the exact 1,167 active cross-margin cohort, all categories and quote/settlement denominations, ragged histories, two zero-candle symbols and six quarantined OHLCV rows. Do not access protected separate 256-panel indices 584–730. No new MEXC requests, workflow edits/dispatches, future capture, trading/capital, credentials, proxy/VPN/IP rotation, schedules/cron or external automation changes.
+Use only MEXC run 48133793141 / artifact 16212166674 / exact ZIP SHA-256 `eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de`. Preserve the exact 1,167 active cross-margin cohort, all categories and quote/settlement denominations, ragged histories, two zero-candle symbols and six quarantined OHLCV rows. No new MEXC requests, workflow edits/dispatches, future capture, trading/capital, credentials, proxy/VPN/IP rotation, schedules/cron or external automation changes. Source and historical-universe acceptance remain NOT_ESTABLISHED. No validated/promotable trading alpha is established.
