@@ -1,0 +1,30 @@
+{
+  "id": "20261214-weekend-calendar-effect-next-day-rv",
+  "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+  "claim_class": "EXPLORATORY_FORECAST_ONLY_NOT_CONFIRMATORY_NOT_TRADING_ALPHA",
+  "archive_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+  "eligible_symbols": 1167,
+  "model_ready_symbols": 241,
+  "model_ready_raw_typeLabel_counts": {
+    "0": 241
+  },
+  "training_observations": 187637,
+  "oos_observations": 170146,
+  "oos_dates": 706,
+  "baseline_qlike": 4.508891041836003,
+  "augmented_qlike": 4.504757513369873,
+  "qlike_delta": -0.004133528466128795,
+  "relative_improvement_pct": 0.09167505774202159,
+  "weekend_coefficient": -0.570487953718777,
+  "ci95_circular_7date": [
+    -0.18041714,
+    0.18495387
+  ],
+  "bootstrap_draws": 5000,
+  "bootstrap_seed": 20261214,
+  "independent_reproduction": "PASS_POINT_ESTIMATES",
+  "process_caveat": "Specification was committed after outcome inspection; exploratory, not confirmatory.",
+  "source_acceptance": "NOT_ESTABLISHED",
+  "historical_universe_acceptance": "NOT_ESTABLISHED",
+  "trading_alpha": "NO_VALIDATED_OR_PROMOTABLE_TRADING_ALPHA_ESTABLISHED"
+}
