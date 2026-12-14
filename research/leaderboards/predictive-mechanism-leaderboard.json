@@ -1,10 +1,10 @@
 {
-  "updated_utc": "2026-12-13T20:49:00Z",
+  "updated_utc": "2026-12-14T01:55:00Z",
   "claim_class": "forecast_or_descriptive_calibration_not_trading_alpha",
   "realized_strategy_alpha": "NONE_VALIDATED",
   "source_acceptance": "NOT_ESTABLISHED",
   "historical_universe_acceptance": "NOT_ESTABLISHED",
-  "latest_test_id": "20261213-index-origin-breadth-rv30",
+  "latest_test_id": "20261214-idiosyncratic-volatility-premium",
   "experiments": [
     {
       "id": "20261210-volume-surprise-forward-rv",
@@ -320,21 +320,50 @@
       "permutation_two_sided_p": 0.0001999600079984003,
       "independent_reproduction": "PASS",
       "note": "Positive coefficient and interval wholly above zero oppose the frozen negative prediction. Current catalogue snapshot only; no forecast, causal or alpha claim."
+    },
+    {
+      "id": "20261214-idiosyncratic-volatility-premium",
+      "mechanism": "60-session leave-one-out idiosyncratic residual volatility → next-five-session peer-residual return",
+      "disposition": "TEST_COMPLETED_ADVANCE",
+      "claim_class": "FORECAST_NOT_TRADING_ALPHA",
+      "eligible_symbols": 1167,
+      "feature_ready_symbols": 989,
+      "oos_symbols": 964,
+      "oos_rows": 357071,
+      "oos_dates": 702,
+      "mean_rank_ic": 0.06538693451181418,
+      "rank_ic_ci95": [
+        0.04623572831482295,
+        0.08408392309423474
+      ],
+      "predeclared_mde": 0.042,
+      "conditional_log_idio_vol_slope": -0.0037948042558235678,
+      "slope_ci95": [
+        -0.005995980938213005,
+        -0.0016627884374580016
+      ],
+      "low_minus_high_residual_return": 0.00750175738227822,
+      "low_minus_high_ci95": [
+        0.002986306196454529,
+        0.011983180272351438
+      ],
+      "independent_reproduction": "PASS",
+      "note": "Cross-sectional predictive association on the current-active survivor cohort. Not causal, not a fully investable portfolio, and not trading alpha."
     }
   ],
-  "note": "Forecast diagnostics, funding-event feasibility checks and descriptive calibration associations are not trading alpha or causal evidence. Latest overall experiment is the index-origin breadth → RV30 descriptive calibration (rejected against its frozen negative direction). Historical source and universe acceptance remain unestablished. No validated/promotable trading alpha is established.",
+  "note": "Forecast diagnostics, funding-event feasibility checks and descriptive calibration associations are not trading alpha or causal evidence. Latest overall experiment is the idiosyncratic-volatility premium (forecast-only advance). Historical source and universe acceptance remain unestablished. No validated/promotable trading alpha is established.",
   "next_task": {
-    "issue": 124,
-    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-INDEX-ORIGIN-BREADTH-REJECTION-2026-12-13.md",
+    "issue": 126,
+    "path": "research/tasks/MEXC-IDIOSYNCRATIC-VOLATILITY-PREMIUM-PORTFOLIO-VALIDATION-2026-12-14.md",
     "status": "OPEN",
-    "url": "https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/124"
+    "url": "https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/126"
   },
-  "latest_predictive_or_calibration_entry_id": "20261213-index-origin-breadth-rv30",
+  "latest_predictive_or_calibration_entry_id": "20261214-idiosyncratic-volatility-premium",
   "latest_repository_experiment": {
-    "id": "20261213-index-origin-breadth-rv30",
-    "disposition": "TEST_COMPLETED_REJECT",
-    "claim_class": "descriptive_calibration_association_not_forecast_not_trading_alpha",
-    "path": "research/experiments/20261213-index-origin-breadth-rv30/RESULTS.md"
+    "id": "20261214-idiosyncratic-volatility-premium",
+    "disposition": "TEST_COMPLETED_ADVANCE",
+    "claim_class": "forecast_only_cross_sectional_predictive_association_not_trading_alpha",
+    "path": "research/experiments/20261214-idiosyncratic-volatility-premium/RESULTS.md"
   },
   "research_efficiency_scorecard": "research/RESEARCH_EFFICIENCY_SCORECARD.json"
 }
