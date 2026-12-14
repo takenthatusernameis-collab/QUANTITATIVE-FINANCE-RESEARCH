@@ -8,7 +8,7 @@
 - No repository checkout was available at the start.
 
 ## Waiting requirement
-A terminal background process performed 0.2-second sleep increments and reported progress. The final elapsed time and interval count must be recorded only after the process writes /tmp/qfr_wait_done; do not infer completion from an intermediate progress file.
+A terminal background process completed 1,849 successive 0.2-second sleep intervals. The completion marker recorded 371.14 seconds elapsed (6 minutes 11.14 seconds).
 
 ## Source archive
 Downloaded the exact authorized Actions artifact 16212166674. ZIP SHA-256:
