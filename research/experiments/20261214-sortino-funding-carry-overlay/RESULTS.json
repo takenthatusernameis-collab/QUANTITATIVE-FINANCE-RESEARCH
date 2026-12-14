@@ -1,0 +1,98 @@
+{
+  "experiment": "MEXC Sortino-ranked long/short with realized funding carry",
+  "disposition": "ADVANCE_TO_FURTHER_RESEARCH_NOT_PROMOTE",
+  "source": {
+    "run_id": "48133793141",
+    "catalogue_perpetuals": 1180,
+    "active_cross_margin_perpetuals": 1167,
+    "verified_member_pairs": 1167,
+    "candle_rows": 620033,
+    "funding_rows": 1812557,
+    "funding_all_pages_reconciled": true,
+    "source_acceptance": "NOT_ESTABLISHED",
+    "historical_universe_acceptance": "NOT_ESTABLISHED"
+  },
+  "portfolio_universe": {
+    "usdt_settled_contracts": 1095,
+    "other_settlement_contracts_preserved": 72,
+    "symbols_with_any_signal_date": 930,
+    "signal_ready_cross_section": {
+      "min": 335,
+      "median": 516.5,
+      "max": 929
+    }
+  },
+  "design": {
+    "lookback_returns": 60,
+    "sortino_target": 0,
+    "downside": "RMS of all negative daily returns",
+    "long": "top 30% normal-return Sortino",
+    "short": "top 30% inverted-return Sortino",
+    "gross_exposure": 2,
+    "long_notional": 1,
+    "short_notional": 1,
+    "rebalance": "daily",
+    "funding": "realized cashflow only, strict open interval"
+  },
+  "readiness": {
+    "signal_dates": 538,
+    "active_portfolio_dates": 535,
+    "flat_dates": 3,
+    "dropped": {
+      "long_short_overlap": 1,
+      "selected_forward_candle_missing": 2
+    }
+  },
+  "development": {
+    "calendar_dates": 378,
+    "active_dates": 375,
+    "funding_total_additive": 0.1297776836649917,
+    "funding_mean_daily": 0.00034332720546294103,
+    "funding_ci_95_block7": [
+      0.00019299260075871403,
+      0.0003453014278583848,
+      0.0004737825731514894
+    ],
+    "positive_funding_day_share": 0.7946666666666666,
+    "long_funding_total": 0.22239843899296027,
+    "short_funding_total": -0.09262075532796857,
+    "price_only_net_additive_fee8_slip5": 0.5863885714568329,
+    "combined_net_additive_fee8_slip5": 0.7161662551218246,
+    "price_only_net_compounded_fee8_slip5": 0.710147959635796,
+    "combined_net_compounded_fee8_slip5": 0.9463957606212929
+  },
+  "exploratory_validation": {
+    "calendar_dates": 160,
+    "active_dates": 160,
+    "funding_total_additive": 0.04778480114052566,
+    "funding_mean_daily": 0.00029865500712828537,
+    "funding_ci_95_block7": [
+      0.0001720487685891754,
+      0.0002990863176333717,
+      0.00043369553190599126
+    ],
+    "positive_funding_day_share": 0.78125,
+    "long_funding_total": 0.040110680203235376,
+    "short_funding_total": 0.007674120937290288,
+    "price_only_net_additive_fee8_slip5": 0.04733056301179303,
+    "combined_net_additive_fee8_slip5": 0.09511536415231873,
+    "price_only_net_compounded_fee8_slip5": 0.023056573205739506,
+    "combined_net_compounded_fee8_slip5": 0.07308769499202294,
+    "combined_net_compounded_fee8_slip10": 0.04304802540915276
+  },
+  "turnover": {
+    "total_traded_notional_multiple_of_nav": 196.20898358816905,
+    "mean_daily": 0.3647007129891618
+  },
+  "outputs": {
+    "daily_csv_sha256": "dc0826bd5a690927d2971b83889f970af225d326889def12c236b7d4b247215c",
+    "membership_csv_sha256": "032f21faa72a4c34b6860b6181aea340bd96cdd071c06a8294f6a84c09b99dd8"
+  },
+  "limitations": [
+    "current-active survivor cohort",
+    "funding settleTime is event time, not publication time",
+    "entry-notional funding proxy; no intraday mark/fair-price data",
+    "fee/slippage assumptions; no historical spread/depth/market impact",
+    "validation is exploratory, not pristine OOS"
+  ]
+}

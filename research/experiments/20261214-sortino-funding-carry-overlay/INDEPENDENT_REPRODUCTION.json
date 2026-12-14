@@ -1,0 +1,20 @@
+{
+  "independent_reproduction": "PASS",
+  "archive_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+  "verified_active_cross_margin_member_pairs": 1167,
+  "usdt_settled_symbols": 1095,
+  "candidate_rows": 295114,
+  "signal_dates": 538,
+  "active_dates": 535,
+  "dropped": {
+    "long_short_overlap": 1,
+    "selected_forward_candle_missing": 2
+  },
+  "membership_rows": 175586,
+  "max_daily_numeric_difference": 3.469446951953614e-18,
+  "primary_daily_sha256": "dc0826bd5a690927d2971b83889f970af225d326889def12c236b7d4b247215c",
+  "primary_membership_sha256": "032f21faa72a4c34b6860b6181aea340bd96cdd071c06a8294f6a84c09b99dd8",
+  "funding_total_additive": 0.17756248480551753,
+  "development_active": 375,
+  "validation_active": 160
+}
