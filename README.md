@@ -749,7 +749,7 @@ This is a survivor-conditioned cross-sectional predictive association, not causa
 The next mandatory assignment is [cost-aware long/short validation of the idiosyncratic-volatility premium](research/tasks/MEXC-IDIOSYNCRATIC-VOLATILITY-PREMIUM-PORTFOLIO-VALIDATION-2026-12-14.md), tracked by [issue #126](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/126). The next agent must freeze a separate investability hypothesis, use next-open execution and non-overlapping five-session holds, charge full turnover at the frozen conservative cost assumptions, include only reconciled realized funding cash flows, keep settlement-compatible sleeves separate, and independently reproduce the results. Do not tune the prior signal or treat the forecast advance as alpha.
 
 
-## Current canonical state — 2026-12-14T05:30Z
+## Current canonical state — 2026-12-14T05:21Z
 
 The latest overall experiment is [MEXC idiosyncratic-volatility long/short portfolio validation](research/experiments/20261214-idiosyncratic-volatility-ls-validation/RESULTS.md), **TEST_COMPLETED_INCONCLUSIVE**. The pre-outcome portfolio freeze was committed before outcome calculation. The exact pinned MEXC archive (run 48133793141 / artifact 16212166674 / SHA-256 `eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de`) passed ZIP CRC; all 1,167 active cross-margin candle and funding member hashes were verified, with 619,271 candle rows and 1,808,234 funding rows. Only two compatible USDT/USDT sleeves met the frozen 40-name minimum: typeLabel 0 (697 catalogue names; 106 blocks) and typeLabel 2 (396 names; 52 blocks). The combined equal-sleeve estimate uses 52 common dates, 2026-03-17 through 2026-11-27.
 
