@@ -4,22 +4,22 @@
 
 ## Empirical learning throughput
 
-The experiment registry currently contains **39 entries**: **38 completed tests** and **1 infeasible attempt**.
+The experiment registry currently contains **42 entries**: **41 completed tests** and **1 infeasible attempt**.
 
 | Completed disposition | Count | Share |
 |---|---:|---:|
-| TEST_COMPLETED_ADVANCE | 7 | 18.4% |
-| TEST_COMPLETED_INCONCLUSIVE | 16 | 42.1% |
-| TEST_COMPLETED_REJECT | 15 | 39.5% |
-| **Total completed** | **38** | **100.0%** |
+| TEST_COMPLETED_ADVANCE | 7 | 17.1% |
+| TEST_COMPLETED_INCONCLUSIVE | 17 | 41.5% |
+| TEST_COMPLETED_REJECT | 17 | 41.5% |
+| **Total completed** | **41** | **100.0%** |
 
-The frozen rules produced a decisive advance-or-reject disposition in **57.9%** of completed tests; **41.7%** remained inconclusive. These are research dispositions, not a trading-strategy hit rate. An advance can be a forecast, descriptive event study or feasibility result and must not be interpreted as positive net trading alpha.
+The frozen rules produced a decisive advance-or-reject disposition in **58.5%** of completed tests; **41.5%** remained inconclusive. These are research dispositions, not a trading-strategy hit rate. An advance can be a forecast, descriptive event study or feasibility result and must not be interpreted as positive net trading alpha.
 
 ## Weighted process assessment
 
 | Dimension | Score / 10 | Weight | Evidence-based interpretation |
 |---|---:|---:|---|
-| Research throughput and continuity | 9 | 20% | 37 registry entries across the current research cycle: 36 completed dispositions and one infeasible attempt; each latest session leaves a bounded successor. |
+| Research throughput and continuity | 9 | 20% | 42 registry entries across the current research cycle: 41 completed dispositions and one infeasible attempt; each latest session leaves a bounded successor. |
 | Data integrity and reuse | 9 | 20% | Recent work reuses the pinned MEXC archive, verifies archive and per-symbol candle hashes, and preserves the 1,167-member cohort, categories, quote/settlement denominations and ragged history. |
 | Independent reproducibility | 8 | 20% | Recent experiments include materially separate standard-library/NumPy reproductions; no repository-wide reproduced-test denominator is yet maintained. |
 | Preregistration and inference discipline | 8 | 15% | Outcome-specific freezes and explicit uncertainty rules are increasingly used; some earlier exploratory previews and non-estimable HC3 designs show remaining weaknesses. |
@@ -42,7 +42,7 @@ Formula: sum of each dimension score multiplied by its weight. Dimension scores 
 1. **Too many inconclusive results.** Before outcome calculation, record model rank, leverage/influence, effective number of independent dates/contracts, missingness, dependence structure and an approximate detectable-effect / uncertainty assessment. Select inference consistent with the unit of dependence; do not fix a weak design after viewing outcomes.
 2. **Mechanism-family crowding.** Each new candidate must identify its economic channel and nearest prior experiment. A new lookback, threshold, estimator or metadata proxy alone is not a new mechanism. Screen no more than three candidates and document why the selected mechanism is genuinely distinct.
 3. **Forecast-to-alpha gap.** A forecast advance remains forecast-only. Strategy promotion requires a separate point-in-time signal, chronological out-of-sample portfolio, credible benchmark, full turnover, realistic fees/slippage/funding, leg attribution, concentration and date/block-aware uncertainty.
-4. **Board drift.** The README, registry, human alpha board and machine boards now distinguish the latest overall repository experiment from the latest predictive-board entry. Current successor tracking is aligned to [issue #124](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/124).
+4. **Board drift.** The README, registry, human alpha board and machine boards now distinguish the latest overall repository experiment from the latest predictive-board entry. Current successor tracking is aligned to [issue #130](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/130).
 
 ## Current evidence status
 
@@ -84,3 +84,14 @@ Registry reconciliation: **38 entries**, **37 completed**, **1 infeasible**; dis
 ## Latest portfolio validation — 2026-12-14
 
 The idiosyncratic-volatility low/high long-short test is **INCONCLUSIVE**: combined no-funding net mean −0.7876% per five-session block; 95% two-block interval [−1.6343%, +0.1207%]. The conditional independent accounting audit passed for frozen holdings, but full independent signal/rank reproduction and the offline validator remain outstanding. This result is not validated alpha. Canonical successor: issue #127.
+
+
+## Latest overall experiment — 2026-12-14
+
+The latest experiment is [lower-tail peer beta → five-session forward downside semivariance](experiments/20261214-lower-tail-peer-beta-forward-downside-semi/RESULTS.md), **TEST_COMPLETED_REJECT**. Baseline date-first QLIKE 5.80535324; augmented 281927.77703545; augmented-minus-baseline +281921.97168; 95% circular seven-date interval [+107.5904,+851113.9201]. The augmented loss is highly unstable and 99.77% is contributed by STRK_USDC. Independent standard-library/NumPy reproduction passed. This is forecast-only, not alpha. The model-ready sample was 404 symbols, all raw typeLabel 0.
+
+Reconciled registry: **42 entries**, **41 completed**, **1 infeasible**; dispositions are 7 ADVANCE, 17 INCONCLUSIVE and 17 REJECT. Source and historical-universe acceptance remain NOT_ESTABLISHED; no validated/promotable trading alpha is established.
+
+## Canonical successor
+
+[Issue #130](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/130) — [real-checkout validator, #126 integration and fresh MEXC test](tasks/MEXC-NEXT-HYPOTHESIS-AFTER-LOWER-TAIL-PEER-BETA-REJECTION-2026-12-14.md). Issue #126 remains open because the exact validator has not yet been run in a genuine Git checkout.
