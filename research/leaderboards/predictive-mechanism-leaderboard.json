@@ -1,10 +1,10 @@
 {
-  "updated_utc": "2026-12-14T20:52:00Z",
+  "updated_utc": "2026-12-14T21:06:00Z",
   "claim_class": "forecast_or_descriptive_calibration_not_trading_alpha",
   "realized_strategy_alpha": "NONE_VALIDATED",
   "source_acceptance": "NOT_ESTABLISHED",
   "historical_universe_acceptance": "NOT_ESTABLISHED",
-  "latest_test_id": "20261214-weekend-calendar-effect-next-day-rv",
+  "latest_test_id": "20261214-type-label-cross-market-lead-lag",
   "experiments": [
     {
       "id": "20261210-volume-surprise-forward-rv",
@@ -415,20 +415,43 @@
       ],
       "independent_reproduction": "PASS_POINT_ESTIMATES",
       "note": "Only 241 training-ready symbols, all raw typeLabel 0. Seven-date block interval crosses zero. Freeze was written after outcome inspection; exploratory only. No causal, portfolio or alpha claim."
+    },
+    {
+      "id": "20261214-type-label-cross-market-lead-lag",
+      "mechanism": "raw MEXC typeLabel 0 median adjacent-day return → raw typeLabel 2 next-adjacent-day median return beyond target-label own lag",
+      "disposition": "TEST_COMPLETED_REJECT",
+      "claim_class": "forecast_only_not_causal_not_trading_alpha",
+      "eligible_symbols": 1167,
+      "model_ready_symbols": 1093,
+      "training_observations": 241,
+      "oos_observations": 162,
+      "oos_dates": 162,
+      "baseline_mse": 0.00011525420214721075,
+      "augmented_mse": 0.00011770640422236572,
+      "mse_delta": 0.0000024522020751549723,
+      "relative_worsening_pct": 2.127646566866903,
+      "ci95": [
+        2.26575222054535e-7,
+        0.0000049625656913293
+      ],
+      "cross_label_hac7_coefficient": 0.022750594698249346,
+      "cross_label_hac7_p": 0.5818309107265307,
+      "independent_reproduction": "PASS",
+      "note": "403 paired dates (241 train, 162 OOS); primary label-0→label-2 augmented OOS MSE worsened 2.12765%, seven-date block interval wholly worse. Raw labels are metadata; forecast-only, no causal or trading-alpha claim."
     }
   ],
-  "note": "Forecast diagnostics, funding-event feasibility checks and descriptive calibration associations are not trading alpha or causal evidence. Latest repository experiment is the exploratory weekend calendar forecast test; its post-outcome freeze and typeLabel-0-only readiness limit interpretation. Historical source and universe acceptance remain unestablished. No validated/promotable trading alpha is established.",
+  "note": "The latest test is a rejected directional cross-label forecast diagnostic; it is not causal evidence or trading alpha. The exact current-main validator has not been run because a genuine checkout failed on DNS. Source and historical-universe acceptance remain NOT_ESTABLISHED; no validated/promotable trading alpha is established.",
   "next_task": {
-    "issue": 130,
-    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-LOWER-TAIL-PEER-BETA-REJECTION-2026-12-14.md",
+    "issue": 133,
+    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-CROSS-LABEL-LEAD-LAG-REJECTION-2026-12-14.md",
     "status": "OPEN"
   },
-  "latest_predictive_or_calibration_entry_id": "20261214-weekend-calendar-effect-next-day-rv",
+  "latest_predictive_or_calibration_entry_id": "20261214-type-label-cross-market-lead-lag",
   "latest_repository_experiment": {
-    "id": "20261214-weekend-calendar-effect-next-day-rv",
-    "disposition": "TEST_COMPLETED_INCONCLUSIVE",
-    "claim_class": "exploratory_forecast_only_not_trading_alpha",
-    "path": "research/experiments/20261214-weekend-calendar-effect-next-day-rv/RESULTS.md"
+    "id": "20261214-type-label-cross-market-lead-lag",
+    "disposition": "TEST_COMPLETED_REJECT",
+    "claim_class": "forecast_only_not_causal_not_trading_alpha",
+    "path": "research/experiments/20261214-type-label-cross-market-lead-lag/RESULTS.md"
   },
   "research_efficiency_scorecard": "research/RESEARCH_EFFICIENCY_SCORECARD.json"
 }
