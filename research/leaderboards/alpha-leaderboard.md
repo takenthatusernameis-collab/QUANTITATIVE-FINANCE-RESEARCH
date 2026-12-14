@@ -549,7 +549,7 @@ Canonical successor: [activity-autocorrelation rejection follow-up](../tasks/MEX
 
 | Mechanism | Disposition | Evidence |
 |---|---|---|
-| Lower-tail peer beta → five-session forward downside semivariance beyond own downside-HAR | **REJECT (forecast only)** | 404 model-ready symbols (all raw typeLabel 0); baseline date-first QLIKE 5.80535324 vs augmented 281927.77703545; delta +281921.97168; 95% circular seven-date interval [+107.5904,+851113.9201]. STRK_USDC contributes 99.77% of augmented QLIKE through severe out-of-sample feature/coefficient extrapolation. Independent standard-library/NumPy reproduction PASS. |
+| Lower-tail peer beta → five-session forward downside semivariance beyond own downside-HAR | **REJECT (forecast only)** | 404 model-ready symbols (all raw typeLabel 0); baseline date-first QLIKE 5.80535324 vs augmented 281927.77703545; delta +281921.97168; 95% circular seven-date interval [+107.5904,+851113.9201]. STRK_USDC contributes 99.77% of augmented QLIKE through severe out-of-sample feature/coefficient extrapolation. Independent standard-library/NumPy reproduction PASS; strict-adjacent-day final run is exploratory after a discarded preliminary fill-behavior run. |
 
 This is a forecast-model rejection on a current-active survivor cohort, not a causal result or trading alpha. The broad 1,167-contract cohort was retained, but model-ready coverage was 404 typeLabel-0 contracts only. Source and historical-universe acceptance remain NOT_ESTABLISHED. **No validated/promotable trading alpha is established.**
 
