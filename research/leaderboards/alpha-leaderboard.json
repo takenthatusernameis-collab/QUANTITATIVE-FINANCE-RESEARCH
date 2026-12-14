@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-13",
+  "date": "2026-12-14",
   "strategy_alpha_status": "NO_VALIDATED_OR_PROMOTABLE_TRADING_ALPHA_ESTABLISHED",
   "next_hypothesis_priority": [
     {
@@ -17,7 +17,21 @@
       "decisive_uncertainty": "Coefficient +0.175949; HC3 95% CI [+0.116608,+0.235289], opposite frozen negative prediction; current-snapshot metadata only."
     },
     {
-      "candidate": "Fresh distinct MEXC mechanism after index-origin breadth rejection",
+      "candidate": "60-session leave-one-out idiosyncratic volatility → next-five-session peer-residual return",
+      "scores": {
+        "economic_mechanism_plausibility": 2,
+        "distinct_from_frozen_tests": 2,
+        "point_in_time_fields": 2,
+        "all_category_breadth": 2,
+        "chronological_oos_feasibility": 2,
+        "economic_materiality": 2
+      },
+      "total": 12,
+      "status": "TESTED_ADVANCE_FORECAST_ONLY",
+      "decisive_uncertainty": "Mean low-idio-vol rank IC +0.06538693; 95% seven-date block interval [+0.04623573,+0.08408392], above the predeclared +0.042 MDE. Not trading alpha."
+    },
+    {
+      "candidate": "Cost-aware long/short portfolio validation of the idiosyncratic-volatility premium",
       "scores": {
         "economic_mechanism_plausibility": null,
         "distinct_from_frozen_tests": null,
@@ -27,7 +41,7 @@
         "economic_materiality": null
       },
       "total": null,
-      "status": "OPEN_SUCCESSOR_ISSUE_124"
+      "status": "OPEN_SUCCESSOR_ISSUE_126"
     }
   ],
   "predictive_mechanisms": [
@@ -111,6 +125,12 @@
       "status": "TEST_COMPLETED_INCONCLUSIVE",
       "classification": "FORECAST_NOT_TRADING_ALPHA",
       "note": "506 symbols, 169,643 OOS rows, 337 dates; QLIKE 0.95757120→0.95740954 (0.01688% reduction), 95% seven-date interval [−0.00083179,+0.00061875] crosses zero; coefficient −0.006418, two-way symbol/date clustered 95% CI [−0.027215,+0.014379]. Independent statsmodels reproduction PASS. Formal MDE not preregistered."
+    },
+    {
+      "name": "60-session leave-one-out idiosyncratic residual volatility → next-five-session peer-residual return",
+      "status": "TEST_COMPLETED_ADVANCE",
+      "classification": "FORECAST_NOT_TRADING_ALPHA",
+      "note": "Mean low-idiosyncratic-volatility rank IC +0.06538693; 95% seven-date interval [+0.04623573,+0.08408392], above predeclared MDE +0.042. Conditional log-idio-vol slope −0.00379480 (95% interval [−0.00599598,−0.00166279]); independent stdlib/NumPy reproduction PASS. Forecast-only; not causal or trading alpha."
     }
   ],
   "other_empirical_research": [
@@ -195,16 +215,16 @@
     }
   ],
   "latest_repository_experiment": {
-    "id": "20261213-index-origin-breadth-rv30",
-    "disposition": "TEST_COMPLETED_REJECT",
-    "claim_class": "descriptive_calibration_association_not_forecast_not_trading_alpha",
-    "path": "research/experiments/20261213-index-origin-breadth-rv30/RESULTS.md"
+    "id": "20261214-idiosyncratic-volatility-premium",
+    "disposition": "TEST_COMPLETED_ADVANCE",
+    "claim_class": "forecast_only_cross_sectional_predictive_association_not_trading_alpha",
+    "path": "research/experiments/20261214-idiosyncratic-volatility-premium/RESULTS.md"
   },
   "next_task": {
-    "issue": 124,
-    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-INDEX-ORIGIN-BREADTH-REJECTION-2026-12-13.md",
+    "issue": 126,
+    "path": "research/tasks/MEXC-IDIOSYNCRATIC-VOLATILITY-PREMIUM-PORTFOLIO-VALIDATION-2026-12-14.md",
     "status": "OPEN",
-    "url": "https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/124"
+    "url": "https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/126"
   },
   "research_efficiency_scorecard": {
     "score": 7.5,
