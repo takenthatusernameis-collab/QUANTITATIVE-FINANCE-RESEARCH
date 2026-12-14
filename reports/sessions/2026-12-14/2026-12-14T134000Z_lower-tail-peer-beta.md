@@ -26,7 +26,7 @@ The exact MEXC archive was downloaded through the repository's existing artifact
 - ZIP CRC passed;
 - 1,167 active cross-margin candle member hashes matched the coverage manifest.
 
-The pre-outcome freeze was committed before OOS outcome calculation. The selected mechanism was asset-specific lower-tail peer beta: own-return sensitivity to the bottom 20% of leave-one-out peer-market returns, estimated over a trailing 120-calendar-day window. The forecast target was next-five-valid-one-day-return downside semivariance; baseline controls were own downside semivariance over 1/5/22 observations.
+The pre-outcome freeze was committed before the final strict-adjacent-day OOS calculation. An initial preliminary implementation used pandas default fill behavior; that output was discarded after code review, the strict 86,400-second adjacent-day rule was added to the freeze, and the final run was recomputed. Since preliminary outcomes had been seen, the final result is exploratory rather than fully confirmatory. The selected mechanism was asset-specific lower-tail peer beta: own-return sensitivity to the bottom 20% of leave-one-out peer-market returns, estimated over a trailing 120-calendar-day window. The forecast target was next-five-valid-one-day-return downside semivariance; baseline controls were own downside semivariance over 1/5/22 observations.
 
 ## Results
 
