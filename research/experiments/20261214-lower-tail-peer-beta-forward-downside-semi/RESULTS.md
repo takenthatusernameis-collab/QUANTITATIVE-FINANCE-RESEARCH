@@ -63,6 +63,10 @@ A materially separate standard-library CSV/gzip + NumPy implementation rebuilt t
 
 See [independent reproduction](INDEPENDENT_REPRODUCTION.md) and [machine-readable results](results.json).
 
+## Process deviation
+
+**Process deviation:** An initial exploratory implementation used pandas' default `pct_change` fill behavior, which could bridge missing calendar-day bars. That preliminary output was discarded after code review. The strict 86,400-second adjacent-day rule was then added to the freeze and the final result recomputed from raw data. Because a preliminary outcome had been seen before this implementation correction, the final experiment is exploratory rather than fully confirmatory; no threshold, target, cohort or decision rule was changed.
+
 ## Interpretation and limitations
 
 - The frozen lower-tail peer-beta augmentation is rejected for this downside-HAR forecasting design on the pinned current-active survivor cohort.
@@ -70,6 +74,7 @@ See [independent reproduction](INDEPENDENT_REPRODUCTION.md) and [machine-readabl
 - The 404 model-ready contracts were all raw typeLabel 0. The test therefore does not establish all-category predictive performance.
 - Equal-weight peer returns across quote denominations are percentage-return proxies, not numeraire-normalized portfolio P&L.
 - Current-active catalogue survivorship remains; historical listing/delisting completeness is not established.
+- The final result is exploratory, not confirmatory, because the strict adjacent-day return correction followed a discarded preliminary implementation run.
 - The result is forecast-only, not causal evidence, a portfolio test or trading alpha.
 - Source acceptance and historical-universe acceptance remain **NOT_ESTABLISHED**. No validated/promotable trading alpha is established.
 - No new MEXC requests, workflows/dispatches, protected-panel access, trading/capital, credential, schedule or external automation changes were made.
