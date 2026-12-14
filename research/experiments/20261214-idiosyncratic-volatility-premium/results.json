@@ -1,0 +1,86 @@
+{
+  "experiment_id": "20261214-idiosyncratic-volatility-premium",
+  "disposition": "TEST_COMPLETED_ADVANCE",
+  "claim_class": "FORECAST_ONLY_CROSS_SECTIONAL_PREDICTIVE_ASSOCIATION_NOT_TRADING_ALPHA",
+  "source": {
+    "run_id": "48133793141",
+    "artifact_id": 16212166674,
+    "sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+    "catalogue": 1180,
+    "eligible": 1167,
+    "verified_candle_members": 1167,
+    "candle_rows": 619271
+  },
+  "coverage": {
+    "feature_ready_symbols": 989,
+    "feature_ready_rows": 367460,
+    "oos_symbols": 964,
+    "oos_rows": 357071,
+    "oos_dates": 702,
+    "median_symbols_per_date": 473,
+    "min_symbols_per_date": 261,
+    "max_symbols_per_date": 963,
+    "categories": {
+      "crypto": 734,
+      "unclassified": 195,
+      "commodity": 16,
+      "equity": 13,
+      "fx": 6
+    },
+    "groups": {
+      "0|USDC": {
+        "symbols": 36,
+        "dates": 537,
+        "mean_rank_ic": 0.07354858246693297,
+        "mean_low_minus_high": 0.004610735688887867
+      },
+      "0|USDT": {
+        "symbols": 673,
+        "dates": 702,
+        "mean_rank_ic": 0.06669216561543931,
+        "mean_low_minus_high": 0.010073688505197414
+      },
+      "2|USDT": {
+        "symbols": 255,
+        "dates": 340,
+        "mean_rank_ic": 0.03856620568563377,
+        "mean_low_minus_high": 0.003284209330617783
+      }
+    }
+  },
+  "primary": {
+    "mean_rank_ic": 0.06538693451181418,
+    "ci95": [
+      0.04623572831482295,
+      0.08408392309423474
+    ],
+    "mde_predeclared": 0.042,
+    "date_level_sd": 0.14226333244780714
+  },
+  "secondary": {
+    "mean_low_minus_high_residual_return": 0.00750175738227822,
+    "ci95": [
+      0.002986306196454529,
+      0.011983180272351438
+    ],
+    "conditional_log_idio_vol_slope": -0.0037948042558235678,
+    "slope_ci95": [
+      -0.005995980938213005,
+      -0.0016627884374580016
+    ]
+  },
+  "bootstrap": {
+    "replications": 5000,
+    "block_dates": 7,
+    "seeds": {
+      "rank_ic": 20261214,
+      "spread": 20261215,
+      "slope": 20261216
+    }
+  },
+  "source_acceptance": "NOT_ESTABLISHED",
+  "historical_universe_acceptance": "NOT_ESTABLISHED",
+  "strategy_alpha_status": "NO_VALIDATED_OR_PROMOTABLE_TRADING_ALPHA_ESTABLISHED",
+  "independent_reproduction": "PASS",
+  "interpretation": "Forecast-only cross-sectional evidence on the current-active MEXC survivor cohort; not causal, not a fully investable portfolio, and not trading alpha."
+}
