@@ -1,0 +1,100 @@
+{
+  "experiment_id": "20261214-lower-tail-peer-beta-forward-downside-semi",
+  "disposition": "TEST_COMPLETED_REJECT",
+  "claim_class": "forecast_only_not_trading_alpha",
+  "source": {
+    "run_id": "48133793141",
+    "artifact_id": 16212166674,
+    "sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+    "zip_integrity": "PASS",
+    "eligible_contracts": 1167,
+    "verified_candle_member_hashes": 1167,
+    "candle_rows": 619271,
+    "valid_adjacent_day_returns": 618076
+  },
+  "coverage": {
+    "feature_rows": 468557,
+    "feature_symbols": 918,
+    "model_ready_symbols": 404,
+    "training_rows": 249162,
+    "training_dates": 1110,
+    "oos_rows": 136148,
+    "oos_dates": 337,
+    "complete_seven_date_oos_blocks": 48,
+    "rank_deficient_baseline": 0,
+    "rank_deficient_augmented": 0,
+    "model_ready_raw_typeLabel_counts": {
+      "0": 404
+    },
+    "model_ready_quote_counts": {
+      "USDT": 368,
+      "USDC": 26,
+      "USD": 10
+    },
+    "peer_dates_with_minimum_coverage": 1547,
+    "median_peer_count": 257,
+    "median_window_observations": 120,
+    "minimum_window_observations": 96,
+    "median_tail_observations": 24,
+    "minimum_tail_observations": 20
+  },
+  "primary": {
+    "baseline_date_first_qlike": 5.805353243200049,
+    "augmented_date_first_qlike": 281927.77703544544,
+    "augmented_minus_baseline": 281921.97168220213,
+    "relative_worsening_pct": 4856241.470102171,
+    "ci95": [
+      107.59040790967468,
+      851113.9200835949
+    ],
+    "bootstrap": {
+      "replications": 5000,
+      "block_dates": 7,
+      "seed": 20261214
+    },
+    "median_tail_beta_coefficient": 0.009043222745253867,
+    "positive_coefficient_share": 0.504950495049505,
+    "coefficient_min": -34.38813233887816,
+    "coefficient_max": 28.67571934494926
+  },
+  "diagnostics": {
+    "top_loss_symbol": "STRK_USDC",
+    "top_symbol_share_of_total_augmented_qlike_pct": 99.77156965482723,
+    "top_symbol_training_tail_beta_max": 1.6435392054320361,
+    "top_symbol_oos_tail_beta_max": 5.077217072751514,
+    "top_symbol_fitted_tail_beta_coefficient": -7.47952061,
+    "top_symbol_min_log_forecast": -32.75736016,
+    "coefficients_abs_gt_10": 4,
+    "posthoc_without_top_symbol_delta": 639.7888453659116,
+    "posthoc_without_top_symbol_relative_worsening_pct": 10997.120689185755
+  },
+  "feasibility": {
+    "training_only_date_delta_sd": 0.05701222701484581,
+    "complete_seven_date_training_blocks": 158,
+    "rough_mde_qlike_units": 0.012699817896847456,
+    "model_ready_gate_pass": true
+  },
+  "independent_reproduction": {
+    "status": "PASS",
+    "implementation": "Python standard-library csv/gzip/zipfile + NumPy loops and QR regression",
+    "max_abs_daily_delta_difference": 6.332993507385254e-8,
+    "independent_baseline_qlike": 5.8053532432,
+    "independent_augmented_qlike": 281927.7770354446,
+    "independent_delta": 281921.9716822014,
+    "ci95": [
+      107.5904079,
+      851113.9200835949
+    ]
+  },
+  "limitations": [
+    "Model-ready sample is 404 symbols, all raw typeLabel 0; all-category membership retained but forecast coverage is not all-category.",
+    "Equal-weight peer return across quote denominations is a percentage-return proxy, not numeraire-normalized portfolio P&L.",
+    "Current-active survivor cohort; historical listing/delisting completeness not established.",
+    "Funding settleTime is not publication/availability time and no funding predictor is used.",
+    "Augmented QLIKE is dominated by STRK_USDC and severe out-of-sample feature/coefficient extrapolation.",
+    "Exact validator not run in a genuine checkout because container DNS could not resolve github.com; issue #126 remains open."
+  ],
+  "alpha_status": "NO_VALIDATED_OR_PROMOTABLE_TRADING_ALPHA_ESTABLISHED",
+  "source_acceptance": "NOT_ESTABLISHED",
+  "historical_universe_acceptance": "NOT_ESTABLISHED"
+}
