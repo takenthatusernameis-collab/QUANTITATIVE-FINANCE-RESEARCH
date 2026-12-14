@@ -1,10 +1,10 @@
 {
-  "updated_utc": "2026-12-14T05:30:00Z",
+  "updated_utc": "2026-12-14T13:40:00Z",
   "claim_class": "forecast_or_descriptive_calibration_not_trading_alpha",
   "realized_strategy_alpha": "NONE_VALIDATED",
   "source_acceptance": "NOT_ESTABLISHED",
   "historical_universe_acceptance": "NOT_ESTABLISHED",
-  "latest_test_id": "20261214-activity-autocorrelation-forward-rv",
+  "latest_test_id": "20261214-lower-tail-peer-beta-forward-downside-semi",
   "experiments": [
     {
       "id": "20261210-volume-surprise-forward-rv",
@@ -372,20 +372,41 @@
       "positive_coefficient_share": 0.65,
       "independent_reproduction": "PASS",
       "note": "Daily activity-persistence diagnostic; augmented HAR-RV forecast is worse. Not order flow, causal evidence or trading alpha."
+    },
+    {
+      "id": "20261214-lower-tail-peer-beta-forward-downside-semi",
+      "mechanism": "lower-tail peer beta → five-session forward downside semivariance beyond own downside-HAR",
+      "disposition": "TEST_COMPLETED_REJECT",
+      "claim_class": "forecast_only_not_trading_alpha",
+      "eligible_symbols": 1167,
+      "model_ready_symbols": 404,
+      "training_observations": 249162,
+      "oos_observations": 136148,
+      "oos_dates": 337,
+      "baseline_qlike": 5.805353243200049,
+      "augmented_qlike": 281927.77703544544,
+      "qlike_delta": 281921.97168220213,
+      "relative_worsening_pct": 4856241.470102171,
+      "ci95": [
+        107.59040790967468,
+        851113.9200835949
+      ],
+      "independent_reproduction": "PASS",
+      "note": "404 model-ready symbols (all raw typeLabel 0); 249,162 training rows; 136,148 OOS rows across 337 dates. Baseline QLIKE 5.80535324 vs augmented 281927.77703545; delta +281921.97168; 95% circular seven-date interval [+107.5904,+851113.9201], wholly worse. 99.77% of augmented loss is contributed by STRK_USDC due extreme feature/coefficient extrapolation. Independent standard-library/NumPy reproduction PASS (max daily delta difference 6.33e-8). Forecast-only; not alpha."
     }
   ],
   "note": "Forecast diagnostics, funding-event feasibility checks and descriptive calibration associations are not trading alpha or causal evidence. Latest overall experiment is the idiosyncratic-volatility premium (forecast-only advance). Historical source and universe acceptance remain unestablished. No validated/promotable trading alpha is established.",
   "next_task": {
-    "issue": 129,
-    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-ACTIVITY-AUTOCORRELATION-REJECTION-2026-12-14.md",
+    "issue": 130,
+    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-LOWER-TAIL-PEER-BETA-REJECTION-2026-12-14.md",
     "status": "OPEN"
   },
-  "latest_predictive_or_calibration_entry_id": "20261214-activity-autocorrelation-forward-rv",
+  "latest_predictive_or_calibration_entry_id": "20261214-lower-tail-peer-beta-forward-downside-semi",
   "latest_repository_experiment": {
-    "id": "20261214-activity-autocorrelation-forward-rv",
+    "id": "20261214-lower-tail-peer-beta-forward-downside-semi",
     "disposition": "TEST_COMPLETED_REJECT",
     "claim_class": "forecast_only_not_trading_alpha",
-    "path": "research/experiments/20261214-activity-autocorrelation-forward-rv/RESULTS.md"
+    "path": "research/experiments/20261214-lower-tail-peer-beta-forward-downside-semi/RESULTS.md"
   },
   "research_efficiency_scorecard": "research/RESEARCH_EFFICIENCY_SCORECARD.json"
 }
