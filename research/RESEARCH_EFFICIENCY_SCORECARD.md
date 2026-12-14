@@ -13,7 +13,7 @@ The experiment registry currently contains **39 entries**: **38 completed tests*
 | TEST_COMPLETED_REJECT | 15 | 39.5% |
 | **Total completed** | **38** | **100.0%** |
 
-The frozen rules produced a decisive advance-or-reject disposition in **58.3%** of completed tests; **41.7%** remained inconclusive. These are research dispositions, not a trading-strategy hit rate. An advance can be a forecast, descriptive event study or feasibility result and must not be interpreted as positive net trading alpha.
+The frozen rules produced a decisive advance-or-reject disposition in **57.9%** of completed tests; **41.7%** remained inconclusive. These are research dispositions, not a trading-strategy hit rate. An advance can be a forecast, descriptive event study or feasibility result and must not be interpreted as positive net trading alpha.
 
 ## Weighted process assessment
 
