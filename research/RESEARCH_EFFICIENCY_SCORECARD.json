@@ -1,41 +1,41 @@
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-14T13:40:00Z",
+  "as_of_utc": "2026-12-14T20:52:00Z",
   "repository": "takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH",
   "scope": "Internal research-process assessment. Not a public GitHub ranking or externally benchmarked percentile.",
   "registry": {
-    "entries": 42,
-    "completed_experiments": 41,
+    "entries": 43,
+    "completed_experiments": 42,
     "infeasible_attempts": 1,
     "dispositions": {
       "TEST_COMPLETED_ADVANCE": 7,
-      "TEST_COMPLETED_INCONCLUSIVE": 17,
+      "TEST_COMPLETED_INCONCLUSIVE": 18,
       "TEST_COMPLETED_REJECT": 17,
       "INFEASIBLE": 1
     },
     "disposition_percentages": {
-      "advance": 17.07,
-      "inconclusive": 41.46,
-      "reject": 41.46
+      "advance": 16.67,
+      "inconclusive": 42.86,
+      "reject": 40.48
     },
-    "decisive_disposition_share_pct": 58.54,
-    "inconclusive_share_pct": 41.46,
+    "decisive_disposition_share_pct": 57.14,
+    "inconclusive_share_pct": 42.86,
     "interpretation": "Advance/reject are dispositions under each experiment's frozen rule, not success/failure in trading. Inconclusive is a legitimate result but a high share signals room to improve precision and design feasibility."
   },
   "latest_repository_experiment": {
-    "id": "20261214-lower-tail-peer-beta-forward-downside-semi",
-    "disposition": "TEST_COMPLETED_REJECT",
-    "claim_class": "forecast_only_not_trading_alpha",
-    "path": "research/experiments/20261214-lower-tail-peer-beta-forward-downside-semi/RESULTS.md",
+    "id": "20261214-weekend-calendar-effect-next-day-rv",
+    "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+    "claim_class": "exploratory_forecast_only_not_trading_alpha",
+    "path": "research/experiments/20261214-weekend-calendar-effect-next-day-rv/RESULTS.md",
     "successor_issue": 130,
-    "process_status": "EXPLORATORY_PRELIMINARY_FILL_BEHAVIOR_RUN_DISCARDED_BEFORE_STRICT_FINAL_RECOMPUTATION",
-    "process_caveat": "Preliminary outcomes were seen before a strict adjacent-day return implementation correction; final result is exploratory, not fully confirmatory."
+    "process_status": "EXPLORATORY_POST_OUTCOME_FREEZE",
+    "process_caveat": "The specification was committed after outcome inspection; do not treat as confirmatory."
   },
   "latest_predictive_board_entry": {
-    "id": "20261214-lower-tail-peer-beta-forward-downside-semi",
-    "disposition": "TEST_COMPLETED_REJECT",
-    "claim_class": "forecast_only_not_trading_alpha",
-    "path": "research/experiments/20261214-lower-tail-peer-beta-forward-downside-semi/RESULTS.md"
+    "id": "20261214-weekend-calendar-effect-next-day-rv",
+    "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+    "claim_class": "exploratory_forecast_only_not_trading_alpha",
+    "path": "research/experiments/20261214-weekend-calendar-effect-next-day-rv/RESULTS.md"
   },
   "efficiency_rating": {
     "score": 7.5,
