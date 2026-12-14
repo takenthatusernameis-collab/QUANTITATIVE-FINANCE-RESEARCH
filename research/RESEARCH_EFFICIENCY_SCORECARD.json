@@ -1,41 +1,40 @@
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-14T20:52:00Z",
+  "as_of_utc": "2026-12-14T21:06:00Z",
   "repository": "takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH",
   "scope": "Internal research-process assessment. Not a public GitHub ranking or externally benchmarked percentile.",
   "registry": {
-    "entries": 43,
-    "completed_experiments": 42,
+    "entries": 44,
+    "completed_experiments": 43,
     "infeasible_attempts": 1,
     "dispositions": {
       "TEST_COMPLETED_ADVANCE": 7,
       "TEST_COMPLETED_INCONCLUSIVE": 18,
-      "TEST_COMPLETED_REJECT": 17,
+      "TEST_COMPLETED_REJECT": 18,
       "INFEASIBLE": 1
     },
     "disposition_percentages": {
-      "advance": 16.67,
-      "inconclusive": 42.86,
-      "reject": 40.48
+      "advance": 16.28,
+      "inconclusive": 41.86,
+      "reject": 41.86
     },
-    "decisive_disposition_share_pct": 57.14,
-    "inconclusive_share_pct": 42.86,
+    "decisive_disposition_share_pct": 58.14,
+    "inconclusive_share_pct": 41.86,
     "interpretation": "Advance/reject are dispositions under each experiment's frozen rule, not success/failure in trading. Inconclusive is a legitimate result but a high share signals room to improve precision and design feasibility."
   },
   "latest_repository_experiment": {
-    "id": "20261214-weekend-calendar-effect-next-day-rv",
-    "disposition": "TEST_COMPLETED_INCONCLUSIVE",
-    "claim_class": "exploratory_forecast_only_not_trading_alpha",
-    "path": "research/experiments/20261214-weekend-calendar-effect-next-day-rv/RESULTS.md",
-    "successor_issue": 130,
-    "process_status": "EXPLORATORY_POST_OUTCOME_FREEZE",
-    "process_caveat": "The specification was committed after outcome inspection; do not treat as confirmatory."
+    "id": "20261214-type-label-cross-market-lead-lag",
+    "disposition": "TEST_COMPLETED_REJECT",
+    "claim_class": "forecast_only_not_causal_not_trading_alpha",
+    "path": "research/experiments/20261214-type-label-cross-market-lead-lag/RESULTS.md",
+    "successor_issue": 133,
+    "process_status": "PRE_OUTCOME_FREEZE_AND_INDEPENDENT_REPRODUCTION_PASS"
   },
   "latest_predictive_board_entry": {
-    "id": "20261214-weekend-calendar-effect-next-day-rv",
-    "disposition": "TEST_COMPLETED_INCONCLUSIVE",
-    "claim_class": "exploratory_forecast_only_not_trading_alpha",
-    "path": "research/experiments/20261214-weekend-calendar-effect-next-day-rv/RESULTS.md"
+    "id": "20261214-type-label-cross-market-lead-lag",
+    "disposition": "TEST_COMPLETED_REJECT",
+    "claim_class": "forecast_only_not_causal_not_trading_alpha",
+    "path": "research/experiments/20261214-type-label-cross-market-lead-lag/RESULTS.md"
   },
   "efficiency_rating": {
     "score": 7.5,
@@ -46,7 +45,7 @@
         "dimension": "Research throughput and continuity",
         "score": 9,
         "weight_pct": 20,
-        "evidence": "42 registry entries across the current research cycle: 41 completed dispositions and one infeasible attempt; each latest session leaves a bounded successor.",
+        "evidence": "43 completed experiment dispositions plus one infeasible attempt in the current research cycle; each latest session leaves a bounded successor.",
         "improvement": "Keep throughput tied to completed empirical tests, not commits, files or workflow activity."
       },
       {
@@ -60,7 +59,7 @@
         "dimension": "Independent reproducibility",
         "score": 8,
         "weight_pct": 20,
-        "evidence": "Recent experiments include materially separate standard-library/NumPy and pandas/groupby reproductions; this funding event measurement independently matched its primary estimate to floating-point precision.",
+        "evidence": "Recent experiments include materially separate standard-library/NumPy and pandas/groupby reproductions; the latest raw-archive independent parser matched all 1,093 group-eligible histories and the 403-date aggregate input to 3.47e-18.",
         "improvement": "Add a single machine-readable reproduction status and validator for every experiment."
       },
       {
@@ -104,8 +103,8 @@
     "Synchronize current successor issue and latest-repository-experiment pointers across README and both machine/human boards."
   ],
   "next_task": {
-    "issue": 130,
-    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-LOWER-TAIL-PEER-BETA-REJECTION-2026-12-14.md",
+    "issue": 133,
+    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-CROSS-LABEL-LEAD-LAG-REJECTION-2026-12-14.md",
     "status": "OPEN"
   }
 }
