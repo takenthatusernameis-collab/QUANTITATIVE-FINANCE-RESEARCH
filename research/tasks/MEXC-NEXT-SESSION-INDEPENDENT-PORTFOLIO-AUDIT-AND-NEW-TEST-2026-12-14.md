@@ -34,3 +34,12 @@ Update experiment registry, relevant predictive/operational board, alpha board w
 ## Protected boundaries
 
 Use only MEXC run 48133793141 / artifact 16212166674 / SHA-256 eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de. Preserve the 1,167 active cross-margin cohort, categories, quote/settlement denominations, ragged histories, two zero-candle symbols and six quarantined OHLCV rows. Do not access protected separate 256-panel indices 584–730. No new MEXC requests, workflow dispatch/edit, future capture, trading/capital, credentials, proxy/VPN/IP rotation, schedules/cron or external automation changes. Source and historical-universe acceptance remain NOT_ESTABLISHED. No validated/promotable trading alpha is established.
+
+
+## Execution update — 2026-12-14
+
+The full independent raw-to-signal reconstruction for issue #126 has now been completed from the exact pinned archive. The committed runner is [independent_signal_reproduction.py](../experiments/20261214-idiosyncratic-volatility-ls-validation/independent_signal_reproduction.py), and the numerical reconciliation is in [INDEPENDENT_SIGNAL_REPRODUCTION.md](../experiments/20261214-idiosyncratic-volatility-ls-validation/INDEPENDENT_SIGNAL_REPRODUCTION.md). It verifies all 1,167 candle and funding member hashes, reconstructs the 60-session leave-one-out signal and exact sleeve/date rankings, and reproduces 106 typeLabel 0 plus 52 typeLabel 2 blocks. The typeLabel 2 mean net/no-funding result is -0.3439572%, resolving the earlier -0.39296% conditional-audit discrepancy and matching the published -0.3440%. All 158 conditional price/funding/cost blocks also reconcile to 4.17e-17.
+
+**Still mandatory:** execute one genuinely new, distinct pre-frozen empirical hypothesis test; independently reproduce it; update registry, predictive/operational boards, alpha board, scorecard and README; run the exact current-main `research/validate_research_state.py` in a real checkout; read back post-commit state. The prior intraday-body test is already complete and must not be repeated. Issue #126 must remain open until validator and canonical state checks pass. Source and historical-universe acceptance remain NOT_ESTABLISHED; no validated/promotable trading alpha is established.
+
+The current execution environment could not clone GitHub (DNS resolution failure), so no validator success is claimed. No new MEXC requests, workflow edits/dispatches, protected-index access, trading, capital deployment, credentials or external automation changes occurred.
