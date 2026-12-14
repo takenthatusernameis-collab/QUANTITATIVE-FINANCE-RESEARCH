@@ -556,3 +556,8 @@ This is a forecast-model rejection on a current-active survivor cohort, not a ca
 ## Canonical successor
 
 [Issue #130](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/130) — [real-checkout validator, #126 integration and fresh MEXC test](../tasks/MEXC-NEXT-HYPOTHESIS-AFTER-LOWER-TAIL-PEER-BETA-REJECTION-2026-12-14.md). Issue #126 remains open until the exact current-main validator passes in a genuine Git checkout. Forecast-only results remain excluded from the realized strategy-alpha board.
+
+
+## Latest exploratory forecast result — 2026-12-14
+
+The weekend target-date indicator modestly reduced date-first OOS QLIKE by 0.0917%, but its 95% seven-date interval crosses zero. Only 241 symbols were model-ready and all were raw typeLabel 0. The freeze was written after outcome inspection; result is exploratory, not confirmatory. It is not realized strategy alpha. **NO VALIDATED/PROMOTABLE TRADING ALPHA ESTABLISHED.** See [results](../experiments/20261214-weekend-calendar-effect-next-day-rv/RESULTS.md) and [independent reproduction](../experiments/20261214-weekend-calendar-effect-next-day-rv/INDEPENDENT_REPRODUCTION.md).
