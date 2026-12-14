@@ -513,3 +513,15 @@ Scores are ordinal research-priority judgments, not probabilities or alpha estim
 ## Next-hypothesis priority after index-origin breadth rejection
 
 The next assignment is [fresh MEXC hypothesis discovery](../tasks/MEXC-NEXT-HYPOTHESIS-AFTER-INDEX-ORIGIN-BREADTH-REJECTION-2026-12-13.md) tracked by [issue #124](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/124). It must screen at most three distinct mechanisms, assess MDE/uncertainty before outcomes, freeze one hypothesis, execute a new empirical test and independently reproduce it. No forecast or descriptive calibration is realized trading alpha.
+
+## Latest predictive-mechanism result — 2026-12-14
+
+| Mechanism | Disposition | Evidence |
+|---|---|---|
+| 60-session leave-one-out idiosyncratic residual volatility → next-five-session peer-residual return | **TEST_COMPLETED_ADVANCE (forecast-only)** | 964 OOS rankable symbols; 357,071 rows over 702 dates. Mean low-volatility rank IC +0.06538693; 95% seven-date block interval [+0.04623573,+0.08408392], above predeclared MDE +0.042. Conditional log-idio-vol slope −0.00379480 (95% interval [−0.00599598,−0.00166279]); low-minus-high residual return +0.00750176 (95% interval [+0.00298631,+0.01198318]). Independent stdlib/NumPy reproduction PASS. |
+
+This is a survivor-conditioned cross-sectional predictive association, not a portfolio backtest, causal result or trading alpha. The current cohort does not establish historical listings/delistings; peer-residual returns are not numeraire-normalized P&L. Source and historical-universe acceptance remain NOT_ESTABLISHED.
+
+## Canonical successor after idiosyncratic-volatility forecast advance
+
+[Task specification](../tasks/MEXC-IDIOSYNCRATIC-VOLATILITY-PREMIUM-PORTFOLIO-VALIDATION-2026-12-14.md) · [Issue #126](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/126). The next agent must conduct a separate pre-outcome, net-cost long/short portfolio test with next-open execution, full turnover, conservative fees/slippage, realized funding only where reconciled, settlement-compatible sleeves and date-block uncertainty. The forecast-only result is not alpha.
