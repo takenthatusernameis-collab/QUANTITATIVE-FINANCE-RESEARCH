@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-14T01:55:00Z",
+  "updated_utc": "2026-12-14T05:30:00Z",
   "claim_class": "forecast_or_descriptive_calibration_not_trading_alpha",
   "realized_strategy_alpha": "NONE_VALIDATED",
   "source_acceptance": "NOT_ESTABLISHED",
@@ -353,17 +353,16 @@
   ],
   "note": "Forecast diagnostics, funding-event feasibility checks and descriptive calibration associations are not trading alpha or causal evidence. Latest overall experiment is the idiosyncratic-volatility premium (forecast-only advance). Historical source and universe acceptance remain unestablished. No validated/promotable trading alpha is established.",
   "next_task": {
-    "issue": 126,
-    "path": "research/tasks/MEXC-IDIOSYNCRATIC-VOLATILITY-PREMIUM-PORTFOLIO-VALIDATION-2026-12-14.md",
-    "status": "OPEN",
-    "url": "https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/126"
+    "issue": 127,
+    "path": "research/tasks/MEXC-NEXT-SESSION-INDEPENDENT-PORTFOLIO-AUDIT-AND-NEW-TEST-2026-12-14.md",
+    "status": "OPEN"
   },
   "latest_predictive_or_calibration_entry_id": "20261214-idiosyncratic-volatility-premium",
   "latest_repository_experiment": {
-    "id": "20261214-idiosyncratic-volatility-premium",
-    "disposition": "TEST_COMPLETED_ADVANCE",
-    "claim_class": "forecast_only_cross_sectional_predictive_association_not_trading_alpha",
-    "path": "research/experiments/20261214-idiosyncratic-volatility-premium/RESULTS.md"
+    "id": "20261214-idiosyncratic-volatility-ls-validation",
+    "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+    "claim_class": "portfolio_test_not_predictive_mechanism_or_validated_alpha",
+    "path": "research/experiments/20261214-idiosyncratic-volatility-ls-validation/RESULTS.md"
   },
   "research_efficiency_scorecard": "research/RESEARCH_EFFICIENCY_SCORECARD.json"
 }
