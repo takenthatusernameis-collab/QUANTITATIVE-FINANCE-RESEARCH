@@ -28,7 +28,10 @@ The 5,000-draw circular seven-date bootstrap 95% interval for date-level augment
 
 **Disposition: TEST_COMPLETED_INCONCLUSIVE.** The direction is consistent with the frozen hypothesis, but the improvement is economically and statistically unresolved. Do not tune, reverse or re-window this specification.
 
+## Independent reproduction
+A separate raw-archive reconstruction independently reverified the 1,167-member catalogue predicate and candle hashes, rebuilt the 245-symbol panel, fitted the fixed-effect models on training data only, and reproduced both date-first OOS MSEs and the seven-date bootstrap interval. See [INDEPENDENT_REPRODUCTION.md](INDEPENDENT_REPRODUCTION.md). The reproduction confirms the same inconclusive disposition.
+
 ## Claim boundary and limitations
 This is a coarse daily-session decomposition, not actual signed order flow, intraday price discovery, a causal result or trading alpha. Only 245 symbols had sufficient training support, all from raw typeLabel 0; the result cannot be generalized to the complete 1,167-member cohort. Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED. No validated/promotable trading alpha is established.
 
-The primary calculation was run locally from the pinned archive. The independent implementation and full repository state validator have not yet been committed/run; successor issue #128 must complete those reproducibility and state-consistency gates.
+The separate idiosyncratic-volatility portfolio audit still has an unresolved typeLabel 2 sleeve discrepancy. Issue #126 remains open, and the offline research-state validator has not been run. Successor issue #128 owns those remaining gates.
