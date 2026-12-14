@@ -561,3 +561,16 @@ This is a forecast-model rejection on a current-active survivor cohort, not a ca
 ## Latest exploratory forecast result — 2026-12-14
 
 The weekend target-date indicator modestly reduced date-first OOS QLIKE by 0.0917%, but its 95% seven-date interval crosses zero. Only 241 symbols were model-ready and all were raw typeLabel 0. The freeze was written after outcome inspection; result is exploratory, not confirmatory. It is not realized strategy alpha. **NO VALIDATED/PROMOTABLE TRADING ALPHA ESTABLISHED.** See [results](../experiments/20261214-weekend-calendar-effect-next-day-rv/RESULTS.md) and [independent reproduction](../experiments/20261214-weekend-calendar-effect-next-day-rv/INDEPENDENT_REPRODUCTION.md).
+
+
+## Latest predictive-mechanism result — 2026-12-14
+
+| Mechanism | Disposition | Evidence |
+|---|---|---|
+| Raw typeLabel 0 aggregate return → next-adjacent-day raw typeLabel 2 aggregate return beyond own lag | **TEST_COMPLETED_REJECT (forecast-only)** | 403 paired dates; 241 training / 162 OOS. Baseline MSE 0.00011525420; augmented MSE 0.00011770640 (+2.12765% worse); seven-date block interval for loss delta [+2.27e-7,+4.96e-6]. HAC(7) cross-lag coefficient +0.02275, p=0.5818. Independent standard-library raw-archive reproduction PASS. |
+
+This is a directional aggregate forecast test, not causal evidence, portfolio performance or trading alpha. The two raw MEXC labels are metadata and should not be assumed to be homogeneous asset classes. The sample is a current-catalogue survivor cohort with only 403 paired dates; label-2 history is much shorter. Source and historical-universe acceptance remain NOT_ESTABLISHED. **NO VALIDATED/PROMOTABLE TRADING ALPHA ESTABLISHED.** See [freeze](../experiments/20261214-type-label-cross-market-lead-lag/PREREGISTRATION.md), [results](../experiments/20261214-type-label-cross-market-lead-lag/RESULTS.md) and [independent reproduction](../experiments/20261214-type-label-cross-market-lead-lag/INDEPENDENT_REPRODUCTION.md).
+
+## Canonical successor
+
+[Issue #133](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/133) — [real-checkout validator, audit reconciliation and next empirical test](../tasks/MEXC-NEXT-HYPOTHESIS-AFTER-CROSS-LABEL-LEAD-LAG-REJECTION-2026-12-14.md). Issue #126 remains open until the exact current-main validator passes in a genuine Git checkout. Forecast-only results remain excluded from the realized strategy-alpha board.
