@@ -525,3 +525,8 @@ This is a survivor-conditioned cross-sectional predictive association, not a por
 ## Canonical successor after idiosyncratic-volatility forecast advance
 
 [Task specification](../tasks/MEXC-IDIOSYNCRATIC-VOLATILITY-PREMIUM-PORTFOLIO-VALIDATION-2026-12-14.md) · [Issue #126](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/126). The next agent must conduct a separate pre-outcome, net-cost long/short portfolio test with next-open execution, full turnover, conservative fees/slippage, realized funding only where reconciled, settlement-compatible sleeves and date-block uncertainty. The forecast-only result is not alpha.
+
+
+## Portfolio validation — 2026-12-14 (not alpha promotion)
+
+The 60-session idiosyncratic-volatility low/high long-short portfolio test is **INCONCLUSIVE**, not a validated strategy. Combined equal-sleeve no-funding net mean was −0.7876% per five-session block with 95% block interval [−1.6343%, +0.1207%]; the interval crosses zero. The first USDT/USDT sleeve was significantly negative; the second was imprecise. This does not change **NO VALIDATED/PROMOTABLE TRADING ALPHA ESTABLISHED**. Full independent signal/ranking reproduction and offline state validation remain open under issues #126/#127.
