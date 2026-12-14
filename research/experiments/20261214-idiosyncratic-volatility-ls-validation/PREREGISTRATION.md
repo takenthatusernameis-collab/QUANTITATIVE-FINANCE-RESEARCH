@@ -42,3 +42,8 @@ Does the previously advanced 60-session leave-one-out idiosyncratic-volatility s
 - Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED. Current active survivors are not a point-in-time historical universe.
 - Do not access protected separate 256-panel indices 584–730. No new MEXC requests, workflow dispatch/edit, future capture, trading/capital, credentials, proxy/VPN/IP rotation, schedules/cron or external automation changes.
 - Required outputs: deterministic primary runner, materially independent reproduction, tests, machine-readable per-sleeve results, full report, registry/leaderboard/scorecard/README updates, offline state validator, closure of issue #126 and one bounded successor task.
+
+
+## Explicit task deviation frozen before outcome inspection
+
+The parent task's stated nominal start was 2025-01-01. The retained funding artifact is left-censored: the earliest funding event in the full 1,180-contract catalogue is 2025-06-17 and symbol-specific first-settlement dates vary substantially. To avoid representing earlier intervals as funding-audited, the pre-outcome portfolio sample was narrowed to signal dates beginning 2025-06-20. This is a documented deviation from the parent task, chosen before calculating portfolio outcomes. The no-funding price-only series was not separately extended to 2025-01-01; this experiment therefore makes no claim about that earlier period. The pre-outcome block-level MDE was not estimable without an outcome-blind pilot standard deviation and is explicitly not claimed.
