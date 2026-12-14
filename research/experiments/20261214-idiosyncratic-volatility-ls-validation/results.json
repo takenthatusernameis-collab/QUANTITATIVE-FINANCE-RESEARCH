@@ -1,0 +1,134 @@
+{
+  "experiment_id": "20261214-idiosyncratic-volatility-ls-validation",
+  "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+  "source": {
+    "run_id": "48133793141",
+    "artifact_id": 16212166674,
+    "archive_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+    "zip_crc": "PASS",
+    "catalogue": 1180,
+    "eligible": 1167,
+    "verified_candle_members": 1167,
+    "verified_funding_members": 1167,
+    "candle_rows": 619271,
+    "funding_rows": 1808234,
+    "funding_pages_all_reconciled": true
+  },
+  "sleeve_readiness": {
+    "0|USDT|USDT": {
+      "catalogue_names": 697,
+      "eligible_blocks": 106,
+      "median_ready_names": 476.5,
+      "min_ready_names": 337,
+      "max_ready_names": 647
+    },
+    "2|USDT|USDT": {
+      "catalogue_names": 396,
+      "eligible_blocks": 52,
+      "median_ready_names": 117.8654,
+      "min_ready_names": 0,
+      "max_ready_names": 241
+    },
+    "0|USDC|USDC": {
+      "catalogue_names": 36,
+      "status": "BELOW_40"
+    },
+    "0|USD1|USD1": {
+      "catalogue_names": 15,
+      "status": "BELOW_40"
+    }
+  },
+  "per_sleeve": {
+    "0|USDT|USDT": {
+      "blocks": 106,
+      "mean_gross": -0.0073970951,
+      "mean_fee_slippage": -0.0052,
+      "mean_net_no_funding": -0.0125970951,
+      "net_no_funding_ci95": [
+        -0.0183628717,
+        -0.0067000336
+      ],
+      "mean_observed_funding_sensitivity": -0.0008395371,
+      "net_observed_funding_mean": -0.0134366321,
+      "net_observed_funding_ci95": [
+        -0.0191659744,
+        -0.0072798691
+      ],
+      "win_rate": 0.29245,
+      "profit_factor": 0.33647,
+      "sharpe_5d": -3.5048,
+      "sortino_5d": -3.6988,
+      "max_drawdown_compounded": -0.77087,
+      "mean_long": -0.00523325,
+      "mean_short_contribution": -0.00216385,
+      "long_only_benchmark_net": -0.00414901,
+      "random_ls_benchmark_net": -0.00906091,
+      "turnover_gross_notional": 4,
+      "mean_funding_position_coverage": 1,
+      "mean_funding_event_coverage": 1
+    },
+    "2|USDT|USDT": {
+      "blocks": 52,
+      "mean_gross": 0.0017604284,
+      "mean_fee_slippage": -0.0052,
+      "mean_net_no_funding": -0.0034395716,
+      "net_no_funding_ci95": [
+        -0.0140334842,
+        0.0078368352
+      ],
+      "mean_observed_funding_sensitivity": 0.0000843728,
+      "net_observed_funding_mean": -0.0033551989,
+      "net_observed_funding_ci95": [
+        -0.0142908247,
+        0.0078527589
+      ],
+      "win_rate": 0.42308,
+      "profit_factor": 0.81023,
+      "sharpe_5d": -0.72914,
+      "sortino_5d": -0.99909,
+      "max_drawdown_compounded": -0.32148,
+      "mean_long": 0.00250019,
+      "mean_short_contribution": -0.00073976,
+      "long_only_benchmark_net": -0.00091935,
+      "random_ls_benchmark_net": -0.00414774,
+      "turnover_gross_notional": 4,
+      "mean_funding_position_coverage": 1,
+      "mean_funding_event_coverage": 0.99121
+    }
+  },
+  "combined_equal_sleeve_common_dates": {
+    "common_dates": 52,
+    "first": "2026-03-17",
+    "last": "2026-11-27",
+    "mean_net_no_funding": -0.0078758148,
+    "net_no_funding_ci95": [
+      -0.0163434799,
+      0.0012065269
+    ],
+    "mean_observed_funding_sensitivity": -0.0080129049,
+    "observed_funding_sensitivity_ci95": [
+      -0.0169122122,
+      0.0005352468
+    ],
+    "win_rate_no_funding": 0.36538
+  },
+  "cost_sensitivity_bp_per_side": {
+    "0": -0.0028129049,
+    "5": -0.0048129049,
+    "10": -0.0068129049,
+    "13": -0.0080129049,
+    "20": -0.0108129049
+  },
+  "mde": "NOT_ESTIMATED: no outcome-blind pilot estimate of block-level net spread SD.",
+  "independent_audit": {
+    "status": "PASS_CONDITIONAL_ON_FROZEN_HOLDINGS",
+    "selected_symbols": 888,
+    "member_hashes_reverified": 888,
+    "portfolio_blocks_recalculated": 158,
+    "max_abs_error": 0,
+    "limitation": "Recomputed open-to-open returns, observed funding cash flows and costs conditional on frozen holdings; did not independently reconstruct 60-day idiosyncratic-volatility signal/ranking."
+  },
+  "source_acceptance": "NOT_ESTABLISHED",
+  "historical_universe_acceptance": "NOT_ESTABLISHED",
+  "validated_trading_alpha": "NONE"
+}
