@@ -1,17 +1,17 @@
-# Research-efficiency scorecard — 2026-12-13
+# Research-efficiency scorecard — 2026-12-14
 
 **Overall internal process score: 7.5/10.** This is a reviewer-assigned operating assessment, not an external GitHub rank, performance claim or probability of discovering alpha. Global repository ranking is **NOT MEASURED** because no comparable peer set or common benchmark has been defined.
 
 ## Empirical learning throughput
 
-The experiment registry currently contains **37 entries**: **36 completed tests** and **1 infeasible attempt**.
+The experiment registry currently contains **39 entries**: **38 completed tests** and **1 infeasible attempt**.
 
 | Completed disposition | Count | Share |
 |---|---:|---:|
-| TEST_COMPLETED_ADVANCE | 6 | 16.7% |
-| TEST_COMPLETED_INCONCLUSIVE | 15 | 41.7% |
-| TEST_COMPLETED_REJECT | 15 | 41.7% |
-| **Total completed** | **36** | **100.0%** |
+| TEST_COMPLETED_ADVANCE | 7 | 18.4% |
+| TEST_COMPLETED_INCONCLUSIVE | 16 | 42.1% |
+| TEST_COMPLETED_REJECT | 15 | 39.5% |
+| **Total completed** | **38** | **100.0%** |
 
 The frozen rules produced a decisive advance-or-reject disposition in **58.3%** of completed tests; **41.7%** remained inconclusive. These are research dispositions, not a trading-strategy hit rate. An advance can be a forecast, descriptive event study or feasibility result and must not be interpreted as positive net trading alpha.
 
@@ -79,3 +79,8 @@ Registry reconciliation: **38 entries**, **37 completed**, **1 infeasible**; dis
 ## Canonical next task
 
 [Issue #126](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/126) — [cost-aware long/short validation of the idiosyncratic-volatility premium](tasks/MEXC-IDIOSYNCRATIC-VOLATILITY-PREMIUM-PORTFOLIO-VALIDATION-2026-12-14.md). It must freeze the portfolio design before outcomes, test next-open execution with full turnover and realistic costs, keep settlement-compatible sleeves separate, include realized funding only when reconciled, independently reproduce, and update the canonical research state.
+
+
+## Latest portfolio validation — 2026-12-14
+
+The idiosyncratic-volatility low/high long-short test is **INCONCLUSIVE**: combined no-funding net mean −0.7876% per five-session block; 95% two-block interval [−1.6343%, +0.1207%]. The conditional independent accounting audit passed for frozen holdings, but full independent signal/rank reproduction and the offline validator remain outstanding. This result is not validated alpha. Canonical successor: issue #127.
