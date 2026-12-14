@@ -50,6 +50,20 @@ Before computing OOS losses or coefficients, record:
 
 If the frozen requirements produce fewer than 50 model-ready symbols, fewer than 100 OOS dates, or fewer than 20 independent seven-date blocks, classify the design INFEASIBLE and do not relax thresholds after seeing outcomes. The session still must execute another distinct feasible hypothesis if this happens.
 
+
+## Outcome-blind feasibility checkpoint (recorded before OOS outcome calculation)
+
+- Exact cohort: 1,167/1,167; every eligible candle-member SHA-256 matched the coverage manifest; zero hash failures.
+- Feature rows: 468,668 across 918 symbols.
+- Symbols meeting at least 100 training rows and having OOS rows: 404.
+- Training rows: 249,263; training decision dates: 1,111.
+- OOS rows: 136,148; OOS decision dates: 337 (48 complete seven-date blocks, with a partial remainder).
+- All 404 training design matrices were full rank (baseline 4/4; augmented 5/5); zero rank failures.
+- Rolling peer-window count: median 120, minimum 96; tail observations median 24, minimum 20.
+- Model-ready contracts were all raw typeLabel 0. This is a material coverage limitation: the broad cohort was retained, but this test's forecast evidence is crypto-labelled only. No category was filtered ex ante.
+- Training-only precision proxy: the in-sample date-first augmented-minus-baseline QLIKE-difference standard deviation was 0.05650; using 158 complete seven-date training blocks, rough 80%-power / 5%-two-sided detectable mean difference proxy (2.8 × SD / sqrt(blocks)) = 0.01259 QLIKE units. This is a rough planning proxy, not a formal power calculation; it is recorded before OOS losses are inspected.
+- Feasibility gates pass: 404 model-ready symbols, 337 OOS dates and 48 complete seven-date OOS blocks.
+
 ## Frozen disposition
 
 - **ADVANCE:** augmented-minus-baseline QLIKE point estimate is negative, its 95% date-block interval is wholly below zero, and relative improvement is at least 0.5%.
