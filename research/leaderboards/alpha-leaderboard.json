@@ -222,14 +222,14 @@
     }
   ],
   "latest_repository_experiment": {
-    "id": "20261214-idiosyncratic-volatility-ls-validation",
-    "disposition": "TEST_COMPLETED_INCONCLUSIVE",
-    "claim_class": "exploratory_cost_aware_portfolio_validation_not_validated_alpha",
-    "path": "research/experiments/20261214-idiosyncratic-volatility-ls-validation/RESULTS.md"
+    "id": "20261214-activity-autocorrelation-forward-rv",
+    "disposition": "TEST_COMPLETED_REJECT",
+    "claim_class": "forecast_only_not_trading_alpha",
+    "path": "research/experiments/20261214-activity-autocorrelation-forward-rv/RESULTS.md"
   },
   "next_task": {
-    "issue": 127,
-    "path": "research/tasks/MEXC-NEXT-SESSION-INDEPENDENT-PORTFOLIO-AUDIT-AND-NEW-TEST-2026-12-14.md",
+    "issue": 129,
+    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-ACTIVITY-AUTOCORRELATION-REJECTION-2026-12-14.md",
     "status": "OPEN"
   },
   "research_efficiency_scorecard": {
