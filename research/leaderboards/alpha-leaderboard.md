@@ -555,4 +555,4 @@ This is a forecast-model rejection on a current-active survivor cohort, not a ca
 
 ## Canonical successor
 
-[Issue #130](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/130) — [real-checkout validator, #126 integration and fresh MEXC test](../../tasks/MEXC-NEXT-HYPOTHESIS-AFTER-LOWER-TAIL-PEER-BETA-REJECTION-2026-12-14.md). Issue #126 remains open until the exact current-main validator passes in a genuine Git checkout. Forecast-only results remain excluded from the realized strategy-alpha board.
+[Issue #130](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/130) — [real-checkout validator, #126 integration and fresh MEXC test](../tasks/MEXC-NEXT-HYPOTHESIS-AFTER-LOWER-TAIL-PEER-BETA-REJECTION-2026-12-14.md). Issue #126 remains open until the exact current-main validator passes in a genuine Git checkout. Forecast-only results remain excluded from the realized strategy-alpha board.
