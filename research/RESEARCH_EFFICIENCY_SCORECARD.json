@@ -1,39 +1,39 @@
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-13T20:49:00Z",
+  "as_of_utc": "2026-12-14T01:55:00Z",
   "repository": "takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH",
   "scope": "Internal research-process assessment. Not a public GitHub ranking or externally benchmarked percentile.",
   "registry": {
-    "entries": 37,
-    "completed_experiments": 36,
+    "entries": 38,
+    "completed_experiments": 37,
     "infeasible_attempts": 1,
     "dispositions": {
-      "TEST_COMPLETED_ADVANCE": 6,
+      "TEST_COMPLETED_ADVANCE": 7,
       "TEST_COMPLETED_INCONCLUSIVE": 15,
       "TEST_COMPLETED_REJECT": 15,
       "INFEASIBLE": 1
     },
     "disposition_percentages": {
-      "advance": 16.67,
-      "inconclusive": 41.67,
-      "reject": 41.67
+      "advance": 18.92,
+      "inconclusive": 40.54,
+      "reject": 40.54
     },
-    "decisive_disposition_share_pct": 58.33,
-    "inconclusive_share_pct": 41.67,
+    "decisive_disposition_share_pct": 59.46,
+    "inconclusive_share_pct": 40.54,
     "interpretation": "Advance/reject are dispositions under each experiment's frozen rule, not success/failure in trading. Inconclusive is a legitimate result but a high share signals room to improve precision and design feasibility."
   },
   "latest_repository_experiment": {
-    "id": "20261213-index-origin-breadth-rv30",
-    "disposition": "TEST_COMPLETED_REJECT",
-    "claim_class": "descriptive_calibration_association_not_forecast_not_trading_alpha",
-    "path": "research/experiments/20261213-index-origin-breadth-rv30/RESULTS.md",
-    "successor_issue": 124
+    "id": "20261214-idiosyncratic-volatility-premium",
+    "disposition": "TEST_COMPLETED_ADVANCE",
+    "claim_class": "forecast_only_cross_sectional_predictive_association_not_trading_alpha",
+    "path": "research/experiments/20261214-idiosyncratic-volatility-premium/RESULTS.md",
+    "successor_issue": 126
   },
   "latest_predictive_board_entry": {
-    "id": "20261213-index-origin-breadth-rv30",
-    "disposition": "TEST_COMPLETED_REJECT",
-    "claim_class": "descriptive_calibration_association_not_forecast_not_trading_alpha",
-    "path": "research/experiments/20261213-index-origin-breadth-rv30/RESULTS.md"
+    "id": "20261214-idiosyncratic-volatility-premium",
+    "disposition": "TEST_COMPLETED_ADVANCE",
+    "claim_class": "FORECAST_NOT_TRADING_ALPHA",
+    "path": "research/experiments/20261214-idiosyncratic-volatility-premium/RESULTS.md"
   },
   "efficiency_rating": {
     "score": 7.5,
@@ -102,8 +102,8 @@
     "Synchronize current successor issue and latest-repository-experiment pointers across README and both machine/human boards."
   ],
   "next_task": {
-    "issue": 124,
-    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-INDEX-ORIGIN-BREADTH-REJECTION-2026-12-13.md",
+    "issue": 126,
+    "path": "research/tasks/MEXC-IDIOSYNCRATIC-VOLATILITY-PREMIUM-PORTFOLIO-VALIDATION-2026-12-14.md",
     "status": "OPEN"
   }
 }
