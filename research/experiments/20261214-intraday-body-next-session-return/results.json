@@ -1,0 +1,56 @@
+{
+  "experiment_id": "20261214-intraday-body-next-session-return",
+  "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+  "source": {
+    "run_id": "48133793141",
+    "artifact_id": 16212166674,
+    "sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+    "zip_crc": "PASS",
+    "catalogue": 1180,
+    "eligible": 1167,
+    "verified_candle_members": 1167,
+    "verified_funding_members": 1167,
+    "candle_rows": 619271
+  },
+  "design": {
+    "baseline": "per-symbol fixed effect + prior close-to-close return",
+    "augmented": "baseline + prior open-to-close body return",
+    "training_target_end": "2024-12-31",
+    "oos_target_start": "2025-01-01",
+    "oos_target_end": "2026-12-07",
+    "gap_policy": "no bridging",
+    "bootstrap": {
+      "replications": 5000,
+      "block_dates": 7,
+      "seed": 20261214
+    }
+  },
+  "sample": {
+    "model_ready_symbols": 245,
+    "raw_typeLabel": {
+      "0": 245
+    },
+    "quoteCoin": {
+      "USDT": 243,
+      "USD": 2
+    },
+    "training_rows": 192883,
+    "oos_rows": 172970,
+    "oos_dates": 706
+  },
+  "metrics": {
+    "baseline_date_first_mse": 0.002988147156179358,
+    "augmented_date_first_mse": 0.002988146684766231,
+    "augmented_minus_baseline": -4.714131269603918e-10,
+    "incremental_body_coefficient": 7.360725839474678,
+    "bootstrap_ci95": [
+      -1.13984206e-9,
+      1.92954663e-10
+    ]
+  },
+  "claim": "Exploratory forecast only; daily OHLC body proxy, not signed order flow, causal price discovery or trading alpha.",
+  "source_acceptance": "NOT_ESTABLISHED",
+  "historical_universe_acceptance": "NOT_ESTABLISHED",
+  "validated_trading_alpha": "NONE",
+  "reproduction": "Primary local run completed; separate independent runner and offline state validator remain successor requirements."
+}
