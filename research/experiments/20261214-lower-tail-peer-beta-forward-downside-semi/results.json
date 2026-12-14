@@ -92,7 +92,8 @@
     "Current-active survivor cohort; historical listing/delisting completeness not established.",
     "Funding settleTime is not publication/availability time and no funding predictor is used.",
     "Augmented QLIKE is dominated by STRK_USDC and severe out-of-sample feature/coefficient extrapolation.",
-    "Exact validator not run in a genuine checkout because container DNS could not resolve github.com; issue #126 remains open."
+    "Exact validator not run in a genuine checkout because container DNS could not resolve github.com; issue #126 remains open.",
+    "An initial preliminary run used pandas default pct_change fill behavior and was discarded after code review; strict adjacent-day returns were frozen and the final result recomputed afterward. Because preliminary outcomes were seen before this implementation correction, the final test is exploratory rather than fully confirmatory."
   ],
   "alpha_status": "NO_VALIDATED_OR_PROMOTABLE_TRADING_ALPHA_ESTABLISHED",
   "source_acceptance": "NOT_ESTABLISHED",
