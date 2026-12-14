@@ -1,6 +1,6 @@
 # Experiment registry
 
-> **Current registry snapshot (2026-12-14):** 39 entries; 38 completed tests (7 ADVANCE, 16 INCONCLUSIVE, 15 REJECT) and 1 infeasible attempt. This is an experiment-disposition count, not a trading-alpha hit rate. See [research-efficiency scorecard](../RESEARCH_EFFICIENCY_SCORECARD.md). The latest overall experiment is the idiosyncratic-volatility long/short portfolio validation (TEST_COMPLETED_INCONCLUSIVE; cost-aware portfolio test, not validated alpha). Canonical successor: [issue #127](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/127).
+> **Current registry snapshot (2026-12-14):** 42 entries; 41 completed tests (7 ADVANCE, 17 INCONCLUSIVE, 17 REJECT) and 1 infeasible attempt. This is an experiment-disposition count, not a trading-alpha hit rate. See [research-efficiency scorecard](../RESEARCH_EFFICIENCY_SCORECARD.md). The latest overall experiment is lower-tail peer beta → five-session forward downside semivariance (TEST_COMPLETED_REJECT; forecast-only, not alpha). Canonical successor: [issue #130](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/130).
 
 This is a compact index, not a substitute for the experiment plans and full results.
 
@@ -84,3 +84,5 @@ No validated/promotable trading alpha is established. Source acceptance and hist
 | 2026-12-14 | Prior daily open-to-close body return → next-session open-to-close body return, controlling for prior close-to-close return | TEST_COMPLETED_INCONCLUSIVE | Exploratory daily OHLC forecast only; 245 model-ready symbols, 172,970 OOS rows / 706 dates; MSE improvement −4.71e−10 and seven-date interval crosses zero | [Freeze](20261214-intraday-body-next-session-return/PREREGISTRATION.md) · [Results](20261214-intraday-body-next-session-return/RESULTS.md) |
 
 | 2026-12-14 | Lag-1 autocorrelation of 20-session log(1+daily traded amount) → five-session forward RV beyond HAR-RV1/RV5/RV22 | TEST_COMPLETED_REJECT | Forecast only; OOS QLIKE worsened 3.8747%, seven-date interval wholly worse | [Freeze](20261214-activity-autocorrelation-forward-rv/PREREGISTRATION.md) · [Results](20261214-activity-autocorrelation-forward-rv/RESULTS.md) · [Independent reproduction](20261214-activity-autocorrelation-forward-rv/INDEPENDENT_REPRODUCTION.md) |
+
+| 2026-12-14 | Lower-tail peer beta → five-session forward downside semivariance beyond own downside-HAR | TEST_COMPLETED_REJECT | Forecast only | [Pre-outcome freeze](20261214-lower-tail-peer-beta-forward-downside-semi/PREREGISTRATION.md) · [Results](20261214-lower-tail-peer-beta-forward-downside-semi/RESULTS.md) · [Independent reproduction](20261214-lower-tail-peer-beta-forward-downside-semi/INDEPENDENT_REPRODUCTION.md) |
