@@ -4,7 +4,7 @@
   "realized_strategy_alpha": "NONE_VALIDATED",
   "source_acceptance": "NOT_ESTABLISHED",
   "historical_universe_acceptance": "NOT_ESTABLISHED",
-  "latest_test_id": "20261214-idiosyncratic-volatility-premium",
+  "latest_test_id": "20261214-activity-autocorrelation-forward-rv",
   "experiments": [
     {
       "id": "20261210-volume-surprise-forward-rv",
@@ -349,20 +349,43 @@
       ],
       "independent_reproduction": "PASS",
       "note": "Cross-sectional predictive association on the current-active survivor cohort. Not causal, not a fully investable portfolio, and not trading alpha."
+    },
+    {
+      "id": "20261214-activity-autocorrelation-forward-rv",
+      "mechanism": "20-session lag-1 autocorrelation of log(1+daily amount) → five-session forward RV beyond HAR-RV1/RV5/RV22",
+      "disposition": "TEST_COMPLETED_REJECT",
+      "claim_class": "FORECAST_ONLY_NOT_TRADING_ALPHA",
+      "eligible_symbols": 1167,
+      "model_ready_symbols": 160,
+      "training_observations": 105491,
+      "oos_observations": 170196,
+      "oos_dates": 1068,
+      "baseline_qlike": 0.6688209415480808,
+      "augmented_qlike": 0.694735672200913,
+      "qlike_delta": 0.02591473065283224,
+      "relative_worsening_pct": 3.8746888805318993,
+      "ci95": [
+        0.018620329897291402,
+        0.03430452054777496
+      ],
+      "median_activity_autocorrelation_coefficient": 0.15684704047913955,
+      "positive_coefficient_share": 0.65,
+      "independent_reproduction": "PASS",
+      "note": "Daily activity-persistence diagnostic; augmented HAR-RV forecast is worse. Not order flow, causal evidence or trading alpha."
     }
   ],
   "note": "Forecast diagnostics, funding-event feasibility checks and descriptive calibration associations are not trading alpha or causal evidence. Latest overall experiment is the idiosyncratic-volatility premium (forecast-only advance). Historical source and universe acceptance remain unestablished. No validated/promotable trading alpha is established.",
   "next_task": {
-    "issue": 127,
-    "path": "research/tasks/MEXC-NEXT-SESSION-INDEPENDENT-PORTFOLIO-AUDIT-AND-NEW-TEST-2026-12-14.md",
+    "issue": 129,
+    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-ACTIVITY-AUTOCORRELATION-REJECTION-2026-12-14.md",
     "status": "OPEN"
   },
-  "latest_predictive_or_calibration_entry_id": "20261214-idiosyncratic-volatility-premium",
+  "latest_predictive_or_calibration_entry_id": "20261214-activity-autocorrelation-forward-rv",
   "latest_repository_experiment": {
-    "id": "20261214-idiosyncratic-volatility-ls-validation",
-    "disposition": "TEST_COMPLETED_INCONCLUSIVE",
-    "claim_class": "portfolio_test_not_predictive_mechanism_or_validated_alpha",
-    "path": "research/experiments/20261214-idiosyncratic-volatility-ls-validation/RESULTS.md"
+    "id": "20261214-activity-autocorrelation-forward-rv",
+    "disposition": "TEST_COMPLETED_REJECT",
+    "claim_class": "forecast_only_not_trading_alpha",
+    "path": "research/experiments/20261214-activity-autocorrelation-forward-rv/RESULTS.md"
   },
   "research_efficiency_scorecard": "research/RESEARCH_EFFICIENCY_SCORECARD.json"
 }
