@@ -51,3 +51,10 @@ No new MEXC or other market-data requests, workflow edits/dispatches, future cap
 ## Completion evidence
 
 A successful handoff requires the genuine checkout SHA, exact validator output/exit status, deterministic-test output, post-commit readback evidence, accurate issue states, updated canonical pointers and one bounded successor. If the checkout gate remains blocked, the only deliverable is an honest blocker report and another bounded continuation; no empirical test or state integration may be claimed.
+
+
+## Known canonical-pointer drift observed through API inspection (not yet repaired)
+
+The current-main API snapshots are internally inconsistent: the README's latest visible canonical successor still names issue #130; the fetched validator constants expect issue #133 and task `MEXC-NEXT-HYPOTHESIS-AFTER-CROSS-LABEL-LEAD-LAG-REJECTION-2026-12-14.md`; the scorecard snapshot still references issue #130; meanwhile issues #133 and #134 are open continuation tasks and #135 is this new continuation. These are observations from connector-fetched files, not a validator result or a genuine checkout.
+
+After the real-checkout gate passes, determine the single authoritative active task by reconciling all open issues and parent acceptance conditions. Then update README, scorecard, human/machine boards and validator expectations consistently in one controlled integration. Do not blindly set the pointer to #135 if #134 or another parent still owns unfinished acceptance work. Keep all unfinished acceptance issues open.
