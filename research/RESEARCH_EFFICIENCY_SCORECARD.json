@@ -4,22 +4,22 @@
   "repository": "takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH",
   "scope": "Internal research-process assessment. Not a public GitHub ranking or externally benchmarked percentile.",
   "registry": {
-    "entries": 40,
-    "completed_experiments": 39,
+    "entries": 41,
+    "completed_experiments": 40,
     "infeasible_attempts": 1,
     "dispositions": {
       "TEST_COMPLETED_ADVANCE": 7,
-      "TEST_COMPLETED_INCONCLUSIVE": 16,
+      "TEST_COMPLETED_INCONCLUSIVE": 17,
       "TEST_COMPLETED_REJECT": 16,
       "INFEASIBLE": 1
     },
     "disposition_percentages": {
-      "advance": 17.95,
-      "inconclusive": 41.03,
-      "reject": 41.03
+      "advance": 17.5,
+      "inconclusive": 42.5,
+      "reject": 40
     },
-    "decisive_disposition_share_pct": 58.97,
-    "inconclusive_share_pct": 41.03,
+    "decisive_disposition_share_pct": 57.5,
+    "inconclusive_share_pct": 42.5,
     "interpretation": "Advance/reject are dispositions under each experiment's frozen rule, not success/failure in trading. Inconclusive is a legitimate result but a high share signals room to improve precision and design feasibility."
   },
   "latest_repository_experiment": {
