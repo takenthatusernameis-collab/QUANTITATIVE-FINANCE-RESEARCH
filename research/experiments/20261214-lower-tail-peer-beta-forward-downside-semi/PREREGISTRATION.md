@@ -81,3 +81,8 @@ Use only the pinned archive and verify its SHA-256 before parsing. Independently
 
 Do not tune or reopen activity autocorrelation, volume surprise, HHI, Amihud, idiosyncratic volatility or its portfolio, intraday body, HAR/volatility memory, path choppiness, volatility-of-volatility, downside breadth, tail-event incidence, ordinary return correlation/commonality, low-beta, momentum, reversal, all-pairs, drawdown, volatility-spell duration, open-gap, signed-shock, wick, close-location/volume pressure, funding-response/sign-reversal/interval-normalization, index-origin breadth, tick granularity, price coefficient of variation, maintenance margin, max leverage, taker fee tier or minimum-order-notional feasibility.
 
+
+
+## Implementation audit trail
+
+**Process deviation:** An initial exploratory implementation used pandas' default `pct_change` fill behavior, which could bridge missing calendar-day bars. That preliminary output was discarded after code review. The strict 86,400-second adjacent-day rule was then added to the freeze and the final result recomputed from raw data. Because a preliminary outcome had been seen before this implementation correction, the final experiment is exploratory rather than fully confirmatory; no threshold, target, cohort or decision rule was changed.
