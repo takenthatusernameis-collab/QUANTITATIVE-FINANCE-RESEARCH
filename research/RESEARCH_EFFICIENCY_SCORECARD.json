@@ -27,7 +27,9 @@
     "disposition": "TEST_COMPLETED_REJECT",
     "claim_class": "forecast_only_not_trading_alpha",
     "path": "research/experiments/20261214-lower-tail-peer-beta-forward-downside-semi/RESULTS.md",
-    "successor_issue": 130
+    "successor_issue": 130,
+    "process_status": "EXPLORATORY_PRELIMINARY_FILL_BEHAVIOR_RUN_DISCARDED_BEFORE_STRICT_FINAL_RECOMPUTATION",
+    "process_caveat": "Preliminary outcomes were seen before a strict adjacent-day return implementation correction; final result is exploratory, not fully confirmatory."
   },
   "latest_predictive_board_entry": {
     "id": "20261214-lower-tail-peer-beta-forward-downside-semi",
