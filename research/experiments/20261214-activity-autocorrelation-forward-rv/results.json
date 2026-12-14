@@ -1,0 +1,23 @@
+{
+  "source": {
+    "run_id": 48133793141,
+    "artifact_id": 16212166674,
+    "sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+    "zip_crc": "PASS"
+  },
+  "eligible_catalogue": 1167,
+  "model_ready_symbols": 160,
+  "training_rows": 105491,
+  "oos_rows": 170196,
+  "training_dates": 1068,
+  "oos_dates": 1068,
+  "baseline_date_first_qlike": 0.6688209415480808,
+  "augmented_date_first_qlike": 0.694735672200913,
+  "augmented_minus_baseline": 0.02591473065283224,
+  "relative_worsening_pct": 3.8746888805318993,
+  "ci95_circular_7date": [0.018620329897291402, 0.03430452054777496],
+  "median_augmented_activity_autocorr_beta": 0.15684704047913955,
+  "positive_beta_share": 0.65,
+  "decision": "TEST_COMPLETED_REJECT",
+  "ready_symbols_sha256": "e68846294089c18e6dcbeada3d2ce0dc584654332217f5dae19f6c5b59b19edb"
+}
