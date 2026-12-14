@@ -1,10 +1,10 @@
 {
-  "updated_utc": "2026-12-14T13:40:00Z",
+  "updated_utc": "2026-12-14T20:52:00Z",
   "claim_class": "forecast_or_descriptive_calibration_not_trading_alpha",
   "realized_strategy_alpha": "NONE_VALIDATED",
   "source_acceptance": "NOT_ESTABLISHED",
   "historical_universe_acceptance": "NOT_ESTABLISHED",
-  "latest_test_id": "20261214-lower-tail-peer-beta-forward-downside-semi",
+  "latest_test_id": "20261214-weekend-calendar-effect-next-day-rv",
   "experiments": [
     {
       "id": "20261210-volume-surprise-forward-rv",
@@ -393,20 +393,42 @@
       ],
       "independent_reproduction": "PASS",
       "note": "404 model-ready symbols (all raw typeLabel 0); 249,162 training rows; 136,148 OOS rows across 337 dates. Baseline QLIKE 5.80535324 vs augmented 281927.77703545; delta +281921.97168; 95% circular seven-date interval [+107.5904,+851113.9201], wholly worse. 99.77% of augmented loss is contributed by STRK_USDC due extreme feature/coefficient extrapolation. Independent standard-library/NumPy reproduction PASS (max daily delta difference 6.33e-8). Forecast-only; not alpha. Process caveat: preliminary fill-behavior run was discarded; strict adjacent-day final run is exploratory, not confirmatory."
+    },
+    {
+      "id": "20261214-weekend-calendar-effect-next-day-rv",
+      "mechanism": "Saturday/Sunday target-date indicator → next adjacent daily squared-return variance beyond within-symbol HAR-RV1/RV5/RV22",
+      "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+      "claim_class": "EXPLORATORY_FORECAST_ONLY_NOT_CONFIRMATORY_NOT_TRADING_ALPHA",
+      "eligible_symbols": 1167,
+      "model_ready_symbols": 241,
+      "training_observations": 187637,
+      "oos_observations": 170146,
+      "oos_dates": 706,
+      "baseline_qlike": 4.508891041836003,
+      "augmented_qlike": 4.504757513369873,
+      "qlike_delta": -0.004133528466128795,
+      "relative_improvement_pct": 0.09167505774202159,
+      "weekend_coefficient": -0.570487953718777,
+      "ci95": [
+        -0.18041714,
+        0.18495387
+      ],
+      "independent_reproduction": "PASS_POINT_ESTIMATES",
+      "note": "Only 241 training-ready symbols, all raw typeLabel 0. Seven-date block interval crosses zero. Freeze was written after outcome inspection; exploratory only. No causal, portfolio or alpha claim."
     }
   ],
-  "note": "Forecast diagnostics, funding-event feasibility checks and descriptive calibration associations are not trading alpha or causal evidence. Latest overall experiment is the idiosyncratic-volatility premium (forecast-only advance). Historical source and universe acceptance remain unestablished. No validated/promotable trading alpha is established.",
+  "note": "Forecast diagnostics, funding-event feasibility checks and descriptive calibration associations are not trading alpha or causal evidence. Latest repository experiment is the exploratory weekend calendar forecast test; its post-outcome freeze and typeLabel-0-only readiness limit interpretation. Historical source and universe acceptance remain unestablished. No validated/promotable trading alpha is established.",
   "next_task": {
     "issue": 130,
     "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-LOWER-TAIL-PEER-BETA-REJECTION-2026-12-14.md",
     "status": "OPEN"
   },
-  "latest_predictive_or_calibration_entry_id": "20261214-lower-tail-peer-beta-forward-downside-semi",
+  "latest_predictive_or_calibration_entry_id": "20261214-weekend-calendar-effect-next-day-rv",
   "latest_repository_experiment": {
-    "id": "20261214-lower-tail-peer-beta-forward-downside-semi",
-    "disposition": "TEST_COMPLETED_REJECT",
-    "claim_class": "forecast_only_not_trading_alpha",
-    "path": "research/experiments/20261214-lower-tail-peer-beta-forward-downside-semi/RESULTS.md"
+    "id": "20261214-weekend-calendar-effect-next-day-rv",
+    "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+    "claim_class": "exploratory_forecast_only_not_trading_alpha",
+    "path": "research/experiments/20261214-weekend-calendar-effect-next-day-rv/RESULTS.md"
   },
   "research_efficiency_scorecard": "research/RESEARCH_EFFICIENCY_SCORECARD.json"
 }
