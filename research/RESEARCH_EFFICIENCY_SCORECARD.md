@@ -69,3 +69,13 @@ The latest experiment is [MEXC index-origin breadth → trailing RV30](experimen
 
 
 Scorecard reconciliation after the 2026-12-13 index-origin breadth rejection: **37 entries**, **36 completed**, **1 infeasible**; dispositions are 6 ADVANCE, 15 INCONCLUSIVE and 15 REJECT. The advance/reject counts are process dispositions, not a trading hit rate.
+
+## Latest overall experiment — 2026-12-14
+
+The latest experiment is [MEXC idiosyncratic-volatility premium](experiments/20261214-idiosyncratic-volatility-premium/RESULTS.md), **TEST_COMPLETED_ADVANCE (forecast-only)**. Mean low-volatility rank IC +0.06538693; 95% seven-date block interval [+0.04623573,+0.08408392], above predeclared MDE +0.042. The conditional log-idiosyncratic-volatility coefficient is −0.00379480 (95% interval [−0.00599598,−0.00166279]); independent reproduction passed. This is not a portfolio backtest or trading alpha.
+
+Registry reconciliation: **38 entries**, **37 completed**, **1 infeasible**; dispositions are 7 ADVANCE, 15 INCONCLUSIVE and 15 REJECT. These are research dispositions, not a trading hit rate. Source and historical-universe acceptance remain NOT_ESTABLISHED; no validated/promotable trading alpha is established.
+
+## Canonical next task
+
+[Issue #126](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/126) — [cost-aware long/short validation of the idiosyncratic-volatility premium](tasks/MEXC-IDIOSYNCRATIC-VOLATILITY-PREMIUM-PORTFOLIO-VALIDATION-2026-12-14.md). It must freeze the portfolio design before outcomes, test next-open execution with full turnover and realistic costs, keep settlement-compatible sleeves separate, include realized funding only when reconciled, independently reproduce, and update the canonical research state.
