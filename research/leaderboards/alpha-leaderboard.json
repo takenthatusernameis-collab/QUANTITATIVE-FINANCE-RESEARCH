@@ -63,6 +63,20 @@
       "total": null,
       "status": "ISSUE_130_OPEN",
       "decisive_uncertainty": "Issue #130 requires real-checkout validator and #126 canonical integration before the next distinct empirical test."
+    },
+    {
+      "candidate": "Fresh distinct MEXC mechanism after cross-label lead-lag rejection",
+      "scores": {
+        "economic_mechanism_plausibility": null,
+        "distinct_from_frozen_tests": null,
+        "point_in_time_fields": null,
+        "all_category_breadth": null,
+        "chronological_oos_feasibility": null,
+        "economic_materiality": null
+      },
+      "total": null,
+      "status": "ISSUE_133_OPEN",
+      "decisive_uncertainty": "Issue #133 carries forward the genuine-checkout validator and #126 canonical-state blocker before the next distinct test."
     }
   ],
   "predictive_mechanisms": [
@@ -164,6 +178,12 @@
       "status": "TEST_COMPLETED_INCONCLUSIVE",
       "classification": "EXPLORATORY_FORECAST_ONLY_NOT_CONFIRMATORY_NOT_TRADING_ALPHA",
       "note": "Exploratory forecast-only test; 241 model-ready symbols (all raw typeLabel 0), 187,637 training rows, 170,146 OOS rows across 706 dates. Date-first QLIKE 4.5088910418 → 4.5047575134 (0.0917% improvement); 95% circular seven-date interval [−0.18041714,+0.18495387] crosses zero. Independent standard-library/NumPy reproduction matched point estimates. Freeze was written after outcome inspection, so exploratory, not confirmatory. Not causal, portfolio evidence or trading alpha."
+    },
+    {
+      "name": "raw MEXC typeLabel 0 median adjacent-day return → raw typeLabel 2 next-adjacent-day median return beyond target-label own lag",
+      "status": "TEST_COMPLETED_REJECT",
+      "classification": "FORECAST_ONLY_NOT_CAUSAL_NOT_TRADING_ALPHA",
+      "note": "403 paired dates (241 train, 162 OOS); primary label-0→label-2 augmented OOS MSE worsened 2.12765%, seven-date block interval wholly worse. Raw labels are metadata; forecast-only, no causal or trading-alpha claim."
     }
   ],
   "other_empirical_research": [
@@ -248,14 +268,14 @@
     }
   ],
   "latest_repository_experiment": {
-    "id": "20261214-weekend-calendar-effect-next-day-rv",
-    "disposition": "TEST_COMPLETED_INCONCLUSIVE",
-    "claim_class": "exploratory_forecast_only_not_trading_alpha",
-    "path": "research/experiments/20261214-weekend-calendar-effect-next-day-rv/RESULTS.md"
+    "id": "20261214-type-label-cross-market-lead-lag",
+    "disposition": "TEST_COMPLETED_REJECT",
+    "claim_class": "forecast_only_not_causal_not_trading_alpha",
+    "path": "research/experiments/20261214-type-label-cross-market-lead-lag/RESULTS.md"
   },
   "next_task": {
-    "issue": 130,
-    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-LOWER-TAIL-PEER-BETA-REJECTION-2026-12-14.md",
+    "issue": 133,
+    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-CROSS-LABEL-LEAD-LAG-REJECTION-2026-12-14.md",
     "status": "OPEN"
   },
   "research_efficiency_scorecard": {
