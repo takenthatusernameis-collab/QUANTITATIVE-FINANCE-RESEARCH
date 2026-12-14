@@ -36,6 +36,12 @@ def main(path: str) -> None:
     coverage = {r["symbol"]: r for r in coverage_rows}
     assert len(coverage) == 1180
 
+    # Verify all 1,167 active-cohort candle and funding members before analysis.
+    for meta in active:
+        cov = coverage[meta["symbol"]]
+        assert sha256(z.read(cov["candle_file"])) == cov["candle_file_sha256"]
+        assert sha256(z.read(cov["funding_file"])) == cov["funding_file_sha256"]
+
     groups = {0: defaultdict(list), 2: defaultdict(list)}
     active_usdt = {0: 0, 2: 0}
     for meta in active:
