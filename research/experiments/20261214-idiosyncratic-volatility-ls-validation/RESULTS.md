@@ -58,6 +58,10 @@ Additional primary diagnostics (no-funding net series):
 
 Cost sensitivity on common dates, with observed funding sensitivity: 0 bp/side −0.2813%; 5 bp −0.4813%; 10 bp −0.6813%; 13 bp −0.8013%; 20 bp −1.0813% per five-session block. Even zero trading cost does not make the combined observed-funding sensitivity positive.
 
+## Task deviations and limitations
+
+The successor task described a common portfolio window beginning 2025-01-01. The pre-outcome freeze instead began 2025-06-20 because the retained funding archive is left-censored: the earliest funding event in the full catalogue is 2025-06-17, while symbol-specific first settlements vary later. This change was made before portfolio outcomes were calculated, but it is a deviation from the task's stated window and limits representativeness. A no-funding return series from 2025-01-01 was not calculated; do not infer that the present estimates cover that earlier period. The pre-outcome MDE was not estimated because no outcome-blind pilot standard deviation for the portfolio block spread was available.
+
 ## Limitations and disposition
 
 - This is a current-active survivor cohort, not a point-in-time historical listing/delisting universe. Source and historical-universe acceptance remain NOT_ESTABLISHED.
@@ -68,3 +72,6 @@ Cost sensitivity on common dates, with observed funding sensitivity: 0 bp/side �
 - No validated/promotable trading alpha is established.
 
 The primary calculation is locally reproducible from the pinned archive and committed pre-outcome freeze. A materially independent raw-to-portfolio reproduction and the repository offline-state validator remain outstanding; issue #126 is therefore not closed.
+
+
+The full daily holdings/portfolio output and primary analysis runner remain in the execution workspace and have not yet been committed as a complete reproducibility bundle. The committed independent audit script requires the daily holdings JSON as an input. These persistence and full signal/ranking reproduction gaps are assigned to issue #127; issue #126 remains open.
