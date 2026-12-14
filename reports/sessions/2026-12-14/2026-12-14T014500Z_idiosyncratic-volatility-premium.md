@@ -8,13 +8,13 @@ The requested preparation period was completed before repository execution: 19 s
 
 - Latest pre-work main: `4beb8cd6e80ba9d04b1c2f6bee0607f034e2a222`.
 - Current canonical assignment: issue #124; environment prerequisite: issue #125.
-- Exact task: [MEXC-NEXT-HYPOTHESIS-AFTER-INDEX-ORIGIN-BREADTH-REJECTION-2026-12-13.md](../../tasks/MEXC-NEXT-HYPOTHESIS-AFTER-INDEX-ORIGIN-BREADTH-REJECTION-2026-12-13.md).
+- Exact task: [MEXC-NEXT-HYPOTHESIS-AFTER-INDEX-ORIGIN-BREADTH-REJECTION-2026-12-13.md](../../../research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-INDEX-ORIGIN-BREADTH-REJECTION-2026-12-13.md).
 - Prior index-origin breadth result remains REJECT and was not reopened.
 - A terminal runtime and artifact download were available in this run. Git clone was unavailable because the container could not resolve github.com; GitHub connector reads/writes were used for repository operations.
 
 ## Candidate screen and freeze
 
-Three candidates were screened at most: idiosyncratic-volatility premium (selected), volatility-beta premium (too close to existing low-beta/commonality work), and intraday order-flow imbalance (infeasible from daily OHLCV). The selected outcome-level plan was committed as `d08f3c9` before forward-return evaluation. See [PREREGISTRATION.md](../../experiments/20261214-idiosyncratic-volatility-premium/PREREGISTRATION.md).
+Three candidates were screened at most: idiosyncratic-volatility premium (selected), volatility-beta premium (too close to existing low-beta/commonality work), and intraday order-flow imbalance (infeasible from daily OHLCV). The selected outcome-level plan was committed as `d08f3c9` before forward-return evaluation. See [PREREGISTRATION.md](../../../research/experiments/20261214-idiosyncratic-volatility-premium/PREREGISTRATION.md).
 
 ## Empirical outcome
 
@@ -22,7 +22,7 @@ The frozen low-idiosyncratic-volatility signal predicted higher five-session pee
 
 ## Independent reproduction and caveats
 
-A separate standard-library/NumPy implementation verified the archive, all 1,167 eligible candle-member hashes, 619,271 rows, 964 OOS rankable symbols, 357,071 observations, 702 dates, primary rank IC, quintile spread, conditional coefficient and block intervals. See [INDEPENDENT_REPRODUCTION.md](../../experiments/20261214-idiosyncratic-volatility-premium/INDEPENDENT_REPRODUCTION.md).
+A separate standard-library/NumPy implementation verified the archive, all 1,167 eligible candle-member hashes, 619,271 rows, 964 OOS rankable symbols, 357,071 observations, 702 dates, primary rank IC, quintile spread, conditional coefficient and block intervals. See [INDEPENDENT_REPRODUCTION.md](../../../research/experiments/20261214-idiosyncratic-volatility-premium/INDEPENDENT_REPRODUCTION.md).
 
 This is not a portfolio backtest, causal result or trading alpha. The current-active survivor cohort is not a historical point-in-time universe; the cross-sectional residual target is not numeraire-normalized P&L. Source and historical-universe acceptance remain NOT_ESTABLISHED.
 
