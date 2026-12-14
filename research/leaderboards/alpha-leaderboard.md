@@ -532,3 +532,14 @@ This is a survivor-conditioned cross-sectional predictive association, not a por
 The 60-session idiosyncratic-volatility low/high long-short portfolio test is **INCONCLUSIVE**, not a validated strategy. Combined equal-sleeve no-funding net mean was −0.7876% per five-session block with 95% block interval [−1.6343%, +0.1207%]; the interval crosses zero. The first USDT/USDT sleeve was significantly negative; the second was imprecise. This does not change **NO VALIDATED/PROMOTABLE TRADING ALPHA ESTABLISHED**. Full independent signal/ranking reproduction and offline state validation remain open under issues #126/#127.
 
 Canonical successor task: [MEXC-NEXT-SESSION-INDEPENDENT-PORTFOLIO-AUDIT-AND-NEW-TEST-2026-12-14.md](../tasks/MEXC-NEXT-SESSION-INDEPENDENT-PORTFOLIO-AUDIT-AND-NEW-TEST-2026-12-14.md), tracked by issue #127. Issue #126 remains open until full independent signal/ranking reproduction and offline state validation pass.
+
+
+## Latest predictive-mechanism result — 2026-12-14
+
+| Mechanism | Disposition | Evidence |
+|---|---|---|
+| 20-session lag-1 autocorrelation of log daily amount → five-session forward RV beyond HAR-RV | **TEST_COMPLETED_REJECT (forecast-only)** | 160 model-ready symbols; 105,491 training rows; 170,196 OOS rows / 1,068 dates. Date-first QLIKE worsened 3.8747%; 95% seven-date interval for augmented-minus-baseline loss [+0.018620,+0.034305]. Independent raw-archive reproduction PASS. |
+
+This negative forecast result is not strategy alpha. The alpha board remains **NO VALIDATED/PROMOTABLE TRADING ALPHA ESTABLISHED**. Source and historical-universe acceptance remain NOT_ESTABLISHED.
+
+Canonical successor: [activity-autocorrelation rejection follow-up](../tasks/MEXC-NEXT-HYPOTHESIS-AFTER-ACTIVITY-AUTOCORRELATION-REJECTION-2026-12-14.md) · [Issue #129](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/129).
