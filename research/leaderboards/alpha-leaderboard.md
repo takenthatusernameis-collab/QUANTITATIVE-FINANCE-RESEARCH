@@ -530,3 +530,5 @@ This is a survivor-conditioned cross-sectional predictive association, not a por
 ## Portfolio validation — 2026-12-14 (not alpha promotion)
 
 The 60-session idiosyncratic-volatility low/high long-short portfolio test is **INCONCLUSIVE**, not a validated strategy. Combined equal-sleeve no-funding net mean was −0.7876% per five-session block with 95% block interval [−1.6343%, +0.1207%]; the interval crosses zero. The first USDT/USDT sleeve was significantly negative; the second was imprecise. This does not change **NO VALIDATED/PROMOTABLE TRADING ALPHA ESTABLISHED**. Full independent signal/ranking reproduction and offline state validation remain open under issues #126/#127.
+
+Canonical successor task: [MEXC-NEXT-SESSION-INDEPENDENT-PORTFOLIO-AUDIT-AND-NEW-TEST-2026-12-14.md](../tasks/MEXC-NEXT-SESSION-INDEPENDENT-PORTFOLIO-AUDIT-AND-NEW-TEST-2026-12-14.md), tracked by issue #127. Issue #126 remains open until full independent signal/ranking reproduction and offline state validation pass.
