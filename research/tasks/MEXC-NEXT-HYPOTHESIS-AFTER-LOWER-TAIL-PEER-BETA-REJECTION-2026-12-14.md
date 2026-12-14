@@ -43,3 +43,6 @@ Update the experiment registry, predictive/operational boards, alpha board witho
 Use only MEXC run 48133793141 / artifact 16212166674 / exact ZIP SHA-256 `eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de`. Preserve the exact 1,167 active cross-margin cohort, all categories and quote/settlement denominations, ragged histories, two zero-candle symbols and six quarantined OHLCV rows. Do not access protected separate 256-panel indices 584–730.
 
 No new MEXC requests, workflow edits/dispatches, future capture, trading/capital, credentials, proxy/VPN/IP rotation, schedules/cron or external automation changes. Source acceptance and historical-universe acceptance remain **NOT_ESTABLISHED**. No validated/promotable trading alpha is established.
+
+
+**Process caveat for the previous test:** a preliminary implementation using pandas default fill behavior was discarded after code review; the strict adjacent-day final run was recomputed afterward. Because preliminary outcomes had been seen before that implementation correction, the final result is exploratory rather than fully confirmatory. Do not treat it as an untouched confirmatory test.
