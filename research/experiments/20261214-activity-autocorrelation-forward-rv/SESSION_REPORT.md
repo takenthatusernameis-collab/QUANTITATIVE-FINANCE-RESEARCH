@@ -1,0 +1,13 @@
+# Session report — 2026-12-14 — activity persistence test
+
+The session began by reconciling current main and the active successor assignments. Issue #127's full raw-to-signal reconstruction update reports that the idiosyncratic-volatility portfolio holdings/ranking discrepancy has been resolved; issue #126 remains open because the exact canonical research-state validator has not run in a real checkout. Issue #128 is a later overlapping handoff and its intraday-body experiment was already independently reproduced in the prior session. Neither experiment was reopened.
+
+The requested terminal wait was completed as 15 sequential 24-second terminal increments (360 seconds), in addition to the repository reconciliation and test work.
+
+The mandatory new empirical test used the exact pinned MEXC archive. SHA-256 matched the README's frozen value. A pre-outcome freeze selected lag-1 autocorrelation of the latest 20 log(1+daily amount) observations as an incremental predictor for five-session forward RV beyond HAR-RV1/RV5/RV22. The augmented model worsened OOS date-first QLIKE by 3.8747%; the circular seven-date 95% interval for augmented-minus-baseline loss was [+0.018620,+0.034305]. Disposition TEST_COMPLETED_REJECT. A separate standard-library/NumPy raw archive reconstruction matched 160 ready symbols, 105,491 training rows, 170,196 OOS rows, 1,068 dates and daily loss means to 6.51e-10.
+
+Literature screening found established work on volume persistence and volume-volatility dynamics; the daily MEXC test is a limited frequency/venue transfer, not a novelty claim. See Hansen, Kim & Kimbrough, *Periodicity in Cryptocurrency Volatility and Liquidity* (Journal of Financial Econometrics, 2024), and *The Role of Binance in Bitcoin Volatility Transmission* (2022). Those studies use intraday data; the current daily amount panel cannot identify intraday funding-time effects.
+
+The GitHub repository checkout attempt failed because the execution environment could not resolve github.com. Therefore the exact current-main `research/validate_research_state.py` was inspected through the connector but **not executed in a real checkout**. Issue #126 remains open; no validator pass is claimed. The next task explicitly requires a working checkout and the outstanding validator/state integration.
+
+No new MEXC requests, workflow edits/dispatches, future capture, protected 256-panel index access, trading, capital deployment, credentials, proxy/VPN/IP rotation, schedules or external automation changes occurred. Source and historical-universe acceptance remain NOT_ESTABLISHED; no validated/promotable trading alpha is established.
