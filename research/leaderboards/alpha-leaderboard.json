@@ -158,6 +158,12 @@
       "status": "TEST_COMPLETED_REJECT",
       "classification": "FORECAST_NOT_TRADING_ALPHA",
       "note": "404 model-ready symbols (all raw typeLabel 0); 249,162 training rows; 136,148 OOS rows across 337 dates. Baseline QLIKE 5.80535324 vs augmented 281927.77703545; delta +281921.97168; 95% circular seven-date interval [+107.5904,+851113.9201], wholly worse. 99.77% of augmented loss is contributed by STRK_USDC due extreme feature/coefficient extrapolation. Independent standard-library/NumPy reproduction PASS (max daily delta difference 6.33e-8). Forecast-only; not alpha. Preliminary fill-behavior run was discarded; final strict-adjacent-day result is exploratory, not confirmatory."
+    },
+    {
+      "name": "Saturday/Sunday target-date indicator → next adjacent daily squared-return variance beyond HAR-RV",
+      "status": "TEST_COMPLETED_INCONCLUSIVE",
+      "classification": "EXPLORATORY_FORECAST_ONLY_NOT_CONFIRMATORY_NOT_TRADING_ALPHA",
+      "note": "Exploratory forecast-only test; 241 model-ready symbols (all raw typeLabel 0), 187,637 training rows, 170,146 OOS rows across 706 dates. Date-first QLIKE 4.5088910418 → 4.5047575134 (0.0917% improvement); 95% circular seven-date interval [−0.18041714,+0.18495387] crosses zero. Independent standard-library/NumPy reproduction matched point estimates. Freeze was written after outcome inspection, so exploratory, not confirmatory. Not causal, portfolio evidence or trading alpha."
     }
   ],
   "other_empirical_research": [
@@ -242,10 +248,10 @@
     }
   ],
   "latest_repository_experiment": {
-    "id": "20261214-lower-tail-peer-beta-forward-downside-semi",
-    "disposition": "TEST_COMPLETED_REJECT",
-    "claim_class": "forecast_only_not_trading_alpha",
-    "path": "research/experiments/20261214-lower-tail-peer-beta-forward-downside-semi/RESULTS.md"
+    "id": "20261214-weekend-calendar-effect-next-day-rv",
+    "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+    "claim_class": "exploratory_forecast_only_not_trading_alpha",
+    "path": "research/experiments/20261214-weekend-calendar-effect-next-day-rv/RESULTS.md"
   },
   "next_task": {
     "issue": 130,
