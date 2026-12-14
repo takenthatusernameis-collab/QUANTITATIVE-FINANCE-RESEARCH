@@ -43,3 +43,8 @@ The full independent raw-to-signal reconstruction for issue #126 has now been co
 **Still mandatory:** execute one genuinely new, distinct pre-frozen empirical hypothesis test; independently reproduce it; update registry, predictive/operational boards, alpha board, scorecard and README; run the exact current-main `research/validate_research_state.py` in a real checkout; read back post-commit state. The prior intraday-body test is already complete and must not be repeated. Issue #126 must remain open until validator and canonical state checks pass. Source and historical-universe acceptance remain NOT_ESTABLISHED; no validated/promotable trading alpha is established.
 
 The current execution environment could not clone GitHub (DNS resolution failure), so no validator success is claimed. No new MEXC requests, workflow edits/dispatches, protected-index access, trading, capital deployment, credentials or external automation changes occurred.
+
+
+## Successor execution window
+
+The active assignment began at issue #127 creation: **2026-12-14T05:26:38Z**. Its hard deadline is **2026-12-19T05:26:38Z**. Difficulty remains HIGH; maximum four substantive cycles or the hard deadline, whichever comes first. The independent portfolio signal/ranking audit described above is now complete and committed. The remaining substantive work is one genuinely new pre-frozen empirical test, independent reproduction, canonical board/registry/scorecard/README updates, and exact validator execution in a real checkout. Do not reset the clock or reopen the completed idiosyncratic-volatility signal/portfolio.
