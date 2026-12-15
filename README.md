@@ -58,16 +58,15 @@ This is a broader current-catalogue cohort, **not an independently proven exhaus
 
 
 
-## Agent blocker recovery and manual-intervention directive
+## Agent blocker recovery and autonomous-alternatives directive
 
-A blocker must not silently stall the whole research factory. Every agent MUST classify the blocked dependency, make a bounded authorized diagnosis, actively search for compliant implementation alternatives—including alternatives requiring a user/operator/admin action—and prepare an exact manual-intervention package when autonomous execution is insufficient. Do not retry an unchanged failure indefinitely, weaken acceptance criteria, or manufacture a pass.
+A blocker must trigger an active search for an already-authorized **autonomous** implementation route, not a request for the user or another person to perform implementation steps. Every agent MUST classify the dependency, perform bounded diagnostics, inspect available connectors/runtimes/tools and equivalent implementation designs, and verify that any alternative preserves the original acceptance criteria.
 
-The agent must distinguish the blocked workstream from independent work that is authorized and does not depend on the missing prerequisite. Continue such work where permitted, but always respect task-specific stop-until-gate conditions, safety boundaries, and explicit prohibitions. If no parallel work is permitted, provide one concrete human action with the exact command/UI steps, minimum permissions, expected artifact/output and verification procedure.
+Agents MUST NOT ask a person to run commands, export/upload artifacts, repair infrastructure, click through setup, change permissions, dispatch workflows or manually continue the implementation. Do not create human-operated scripts or runbooks as fallback paths. Do not loop on unchanged failures, weaken acceptance gates or manufacture a pass.
 
-For GitHub DNS/checkout failures, the approved manual route is to run [the genuine-checkout PowerShell exporter](tools/manual-intervention/export-genuine-checkout.ps1) in a normal network-enabled Windows environment and upload its ZIP plus SHA-256 manifest. The archive preserves .git metadata and must be independently verified by the receiving agent. A GitHub-generated source ZIP or connector/API file snapshot is not a genuine checkout and cannot satisfy a local validator requirement.
+Continue independent work only when the active task permits it. If no approved autonomous alternative can satisfy the gate, record BLOCKED_AUTONOMOUS, preserve every dependent gate, and leave a machine-actionable continuation that resumes when the approved agent runtime/tool capability changes. Do not use a source ZIP, connector snapshot or reconstructed tree as a genuine Git checkout.
 
-The mandatory recovery sequence, status vocabulary, security boundaries and required human-handoff fields are in [the Agent Blocker Recovery Protocol](docs/AGENT_BLOCKER_RECOVERY_PROTOCOL.md). The current DNS-specific manual handoff is documented in [the checkout continuation task](research/tasks/MEXC-RETRY-GENUINE-CHECKOUT-AFTER-DNS-READINESS-2026-12-15.md).
-
+The mandatory recovery sequence, status vocabulary, security boundaries and required closeout are in [the Agent Blocker Recovery Protocol](docs/AGENT_BLOCKER_RECOVERY_PROTOCOL.md).
 ## The research cycle
 
 At each wake-up, read this README, inspect the latest `main` commit and reconcile any current task or concurrent work. Do not revive an old hypothesis merely because its files or commits exist in Git history.
