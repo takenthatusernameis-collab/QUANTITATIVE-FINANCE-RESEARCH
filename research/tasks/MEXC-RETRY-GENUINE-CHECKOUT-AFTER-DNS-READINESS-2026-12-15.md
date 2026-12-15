@@ -50,27 +50,17 @@ No new MEXC/other-venue requests, workflow edits/dispatches, future capture, tra
 A completed handoff must include genuine checkout SHA, exact validator output/exit status, deterministic-test output, post-commit readback evidence, reconciled issue states and synchronized canonical pointers. If DNS/transport is still blocked, the only acceptable result is a precise blocker report; do not manufacture progress.
 
 
-## Manual-intervention fallback — use instead of repeating an unchanged DNS retry
 
-If the approved agent runtime still cannot resolve github.com, this task is **BLOCKED_AWAITING_HUMAN**, not an invitation to repeat the same probe indefinitely.
+## Autonomous-only fallback — no human-operated implementation
 
-### Preferred human action: export a genuine checkout from a network-enabled Windows environment
+If the approved agent runtime still cannot resolve github.com, classify this task as **BLOCKED_AUTONOMOUS**. Do not ask the user, an administrator or another person to run a clone, export/upload a checkout, repair DNS, modify permissions, dispatch a workflow or perform any implementation step. Do not create or use a manual-export script.
 
-1. Download the repository script [tools/manual-intervention/export-genuine-checkout.ps1](../../tools/manual-intervention/export-genuine-checkout.ps1) from the current main branch to the local Downloads folder.
-2. Open an ordinary PowerShell session on a Windows machine with Git installed and normal authorized HTTPS access. Do not disable organizational execution policy or use a proxy/VPN/IP workaround.
-3. Run:
-   ```powershell
-   & "$HOME\Downloads\export-genuine-checkout.ps1" -OutputPath "$HOME\Desktop\qfr-genuine-checkout-20261215.zip"
-   ```
-   Choose a new output filename if that file already exists.
-4. Upload both the generated ZIP and its adjacent `.manifest.json` file to the active ChatGPT conversation.
+The next agent must:
 
-The script makes a fresh shallow clone of `main`, verifies branch and clean worktree, preserves the real `.git` metadata in the ZIP, checks that Git objects are present, and writes the archive SHA-256 and exact HEAD SHA to the manifest. The receiving agent must independently verify the manifest hash, extract the archive, and verify `git rev-parse HEAD`, branch `main`, clean worktree, `.git/HEAD` and Git object availability before treating it as a genuine checkout. The agent must then run the exact validator and deterministic tests itself. A GitHub-generated “Download ZIP” without `.git` is not acceptable.
+1. Perform one bounded ordinary DNS/HTTPS readiness check and record exact command, error and exit status.
+2. Inspect already-authorized autonomous execution environments and connectors. Use an alternate runtime only if it is already available, authorized, and can obtain a genuine Git checkout via ordinary Git transport while preserving the original acceptance criteria.
+3. Use GitHub API/connector snapshots only for tasks that explicitly allow source inspection without a checkout. Clearly label them as source snapshots; never claim that they satisfy a genuine-checkout or local-validator gate.
+4. If no approved autonomous route qualifies, stop without repeating unchanged retries. Keep this task and dependent acceptance issues open with status BLOCKED_AUTONOMOUS. State the exact machine capability needed to resume: ordinary DNS resolution and HTTPS Git access in an approved agent execution environment.
+5. Resume the exact checkout, validator and deterministic-test sequence automatically on a later agent session when that runtime capability is present. Do not require a person to provide an artifact.
 
-### Alternative human action
-
-If a local Windows environment is unavailable, an authorized administrator may restore ordinary DNS resolution and HTTPS Git access (TCP 443) for the approved agent runtime. Alternatively, the user may run the same exporter in an already-approved Codespace or runner and upload the two artifacts. Do not create or dispatch a workflow, change repository permissions, or introduce a new service unless separately authorized.
-
-### Work allowed while awaiting the artifact
-
-The agent may prepare/verify the intervention package and perform independent, explicitly authorized administrative or documentation work that does not require the checkout. This task's repository-state gate remains controlling: **do not run a new empirical hypothesis test, integrate canonical research state, close acceptance issues, or claim validator success until a genuine checkout is received and the exact validator passes.** Do not create another duplicate DNS-blocker issue; update the existing conditional continuation with fresh evidence.
+The repository-wide [Agent Blocker Recovery Protocol](../../docs/AGENT_BLOCKER_RECOVERY_PROTOCOL.md) is mandatory. The existing hard gate remains unchanged: no new empirical hypothesis test, canonical research-state integration, acceptance-issue closure or validator-success claim until a genuine checkout is obtained and the exact validator passes.
