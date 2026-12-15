@@ -108,7 +108,7 @@ try {
         note = "A genuine shallow checkout package. The receiving agent must independently verify .git metadata, HEAD, branch, clean worktree, archive hash and exact repository acceptance checks."
     }
     $json = $manifest | ConvertTo-Json -Depth 5
-    [System.IO.File]::WriteAllText($manifestPath, $json, (New-Object System.Text.UTF8Encoding($false)))
+    [System.IO.File]::WriteAllText($manifestPath, $json, ([System.Text.UTF8Encoding]::new($false)))
 
     Write-Host ""
     Write-Host "CHECKOUT EXPORT READY"
