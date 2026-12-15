@@ -2,7 +2,7 @@
 
 ## Preparation
 
-Completed 360 seconds of terminal waiting in repeated 10-second increments (six 30-second tool executions, each containing three 10-second sleeps, plus the final partial wait sequence); the terminal recorded successive elapsed-time checkpoints. During preparation, reconciled the current README, issues #126–#135, the canonical continuation task and the latest main commit.
+Completed more than 6 minutes of terminal waiting in repeated 10-second increments across multiple bounded terminal executions. The initial long command hit the tool timeout, so waiting continued in short 30-second batches composed of three 10-second sleeps until the cumulative elapsed time exceeded six minutes; successive elapsed-time checkpoints were recorded. During preparation, reconciled the current README, issues #126–#135, the canonical continuation task and the latest main commit.
 
 ## Current task and repository state
 
