@@ -57,6 +57,17 @@ The committed dataset lives at [`data/mexc/research_universes/20261208-active-cr
 This is a broader current-catalogue cohort, **not an independently proven exhaustive MEXC universe**. `/api/v1/contract/detail` is a single list response with no documented pagination; catalogue exhaustiveness, source acceptance and historical-universe acceptance remain `NOT_ESTABLISHED`. The current catalogue is not a historical delisting archive. The dataset is Futures perpetuals only, not a complete MEXC spot dataset. The frozen 256-contract inputs and their published experiment results are unchanged. Implementation and data lineage are documented in [the Trend Quality universe-parity report](reports/sessions/2026-12-10/2026-12-10_mexc-trend-quality-universe-parity.md). The first reproducible hypothesis test on the expanded panel is [turnover surprise → five-day forward realized variance](research/experiments/20261210-volume-surprise-forward-rv/RESULTS.md): 101 instruments, 14,241 paired OOS observations, and a mean date-level QLIKE reduction of 0.01615 (95% moving-block interval for augmented-minus-baseline loss: [-0.02404, -0.00836]). This is an exploratory variance-forecasting result, not a strategy-return claim.
 
 
+
+## Agent blocker recovery and manual-intervention directive
+
+A blocker must not silently stall the whole research factory. Every agent MUST classify the blocked dependency, make a bounded authorized diagnosis, actively search for compliant implementation alternatives—including alternatives requiring a user/operator/admin action—and prepare an exact manual-intervention package when autonomous execution is insufficient. Do not retry an unchanged failure indefinitely, weaken acceptance criteria, or manufacture a pass.
+
+The agent must distinguish the blocked workstream from independent work that is authorized and does not depend on the missing prerequisite. Continue such work where permitted, but always respect task-specific stop-until-gate conditions, safety boundaries, and explicit prohibitions. If no parallel work is permitted, provide one concrete human action with the exact command/UI steps, minimum permissions, expected artifact/output and verification procedure.
+
+For GitHub DNS/checkout failures, the approved manual route is to run [the genuine-checkout PowerShell exporter](tools/manual-intervention/export-genuine-checkout.ps1) in a normal network-enabled Windows environment and upload its ZIP plus SHA-256 manifest. The archive preserves .git metadata and must be independently verified by the receiving agent. A GitHub-generated source ZIP or connector/API file snapshot is not a genuine checkout and cannot satisfy a local validator requirement.
+
+The mandatory recovery sequence, status vocabulary, security boundaries and required human-handoff fields are in [the Agent Blocker Recovery Protocol](docs/AGENT_BLOCKER_RECOVERY_PROTOCOL.md). The current DNS-specific manual handoff is documented in [the checkout continuation task](research/tasks/MEXC-RETRY-GENUINE-CHECKOUT-AFTER-DNS-READINESS-2026-12-15.md).
+
 ## The research cycle
 
 At each wake-up, read this README, inspect the latest `main` commit and reconcile any current task or concurrent work. Do not revive an old hypothesis merely because its files or commits exist in Git history.
