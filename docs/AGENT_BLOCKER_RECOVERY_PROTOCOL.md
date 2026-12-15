@@ -1,82 +1,77 @@
-# Agent blocker recovery and manual-intervention protocol
+# Agent blocker recovery and autonomous-alternatives protocol
 
 **Status:** Mandatory operating policy  
 **Applies to:** Every research-factory agent, wake-up and handoff  
-**Authority:** This protocol supplements the README operating contract. It does not waive a task-specific acceptance gate, safety boundary, approval requirement or user authorization.
+**Authority:** This protocol supplements the README operating contract. It does not waive task-specific acceptance gates, safety boundaries, permissions or user authorization.
 
 ## 1. Operating rule
 
-A blocked implementation is a blocked workstream, not automatically a reason to stall the entire factory. Agents MUST actively look for a compliant alternative, including a bounded action that requires the user, repository owner, network administrator or another authorized human to intervene.
+The factory MUST seek autonomous ways to complete work. Agents MUST avoid implementation methods, execution paths and handoffs that require a person to perform routine implementation steps, run commands, upload artifacts, approve ordinary workflow steps, repair the runtime, or manually continue the task.
 
-Do not loop on the same failed command, repeatedly restate the blocker, silently weaken acceptance criteria, or wait indefinitely. Separate the blocked dependency from work that can still progress.
+A blocked implementation is not permission to improvise an invalid substitute. The agent must search for an already-authorized automated alternative that preserves the requested semantics, evidence and acceptance conditions. If no such alternative exists, report BLOCKED_AUTONOMOUS, preserve the gate and leave a machine-actionable continuation. Do not turn the user into the missing runtime.
 
-## 2. Required recovery sequence
+Do not loop on the same failed command, wait indefinitely, weaken acceptance criteria or manufacture a pass.
 
-For each material blocker:
+## 2. Required autonomous recovery sequence
 
-1. **Classify it.** Record the exact blocked deliverable, prerequisite, affected task/issue, whether the blocker is environmental, access/authorization, missing input, missing capability, or an implementation defect.
-2. **Make one bounded diagnosis.** Run the smallest ordinary, authorized check that can distinguish the cause. A further attempt is justified only by new evidence, a changed environment, or a specific alternative—not by elapsed time alone.
-3. **Search for equivalent compliant alternatives.** Consider, in order:
-   - an already-authorized tool, runtime, connector or execution environment;
-   - a different implementation that preserves the same semantics, evidence, reproducibility and acceptance conditions;
-   - a human-operated action in an approved environment;
-   - an administrator/operator intervention to restore the missing prerequisite.
-4. **Compare alternatives against the acceptance contract.** State what each route proves, what it does not prove, its risks, required permissions, and whether it preserves the original deliverable. A convenient approximation is not an equivalent substitute.
-5. **Create a manual-intervention package when needed.** Do not merely say “needs manual intervention.” Specify the exact actor, action, commands or UI steps, inputs, expected output/artifact, verification method, and how to return the result to the agent.
-6. **Keep the factory moving safely.** Continue independent work that is explicitly authorized and does not depend on the blocked prerequisite. Do not cross a task's explicit “stop until gate passes” condition, mutate canonical state prematurely, or close an issue to manufacture progress. If no independent work is permitted, leave a precise, actionable manual handoff rather than retrying.
-7. **Resume from evidence.** Verify the human-provided artifact/output before trusting it. Record the evidence and continue from the exact blocked step; do not restart completed work unnecessarily.
+For every material blocker:
 
-## 3. Manual-intervention package — required fields
+1. **Classify the dependency.** Identify the exact blocked deliverable, prerequisite, task/issue, failure class and acceptance conditions.
+2. **Perform one bounded diagnosis.** Use the smallest ordinary, authorized check that can distinguish the cause. Repeat only when there is new evidence, a changed runtime or a specific materially different approved route.
+3. **Search authorized autonomous alternatives.** Inspect available connectors, tools, execution runtimes, existing repository capabilities, cached/previously captured artifacts and permitted implementation designs. Prefer the least complex route that preserves full evidence and semantics.
+4. **Compare against the acceptance contract.** For each plausible route, state what it proves, what it cannot prove, freshness/provenance, limitations, authorization and whether it truly satisfies the original gate. A source snapshot, cached result, partial reconstruction or weaker test is not equivalent unless the task explicitly accepts it.
+5. **Execute the best compliant route.** Continue without asking a person to run commands, upload data, repair infrastructure, approve a routine step or manually operate the implementation. Do not request credentials or attempt to bypass access controls.
+6. **Keep independent work moving only where authorized.** Complete work that does not depend on the missing prerequisite when the active task permits it. A task-specific stop-until-gate instruction takes precedence; do not perform empirical tests, canonical integration or issue closure ahead of such a gate.
+7. **Stop cleanly if no autonomous route qualifies.** Record BLOCKED_AUTONOMOUS, exact diagnostics, alternatives assessed and the precise capability change required for resumption. Do not create a human-operated fallback.
+8. **Resume from verified machine evidence.** On a later agent session, first recheck whether the approved runtime/tool capability has changed. Continue from the exact blocked step; do not redo verified completed work.
 
-Every human-dependent blocker handoff must contain:
+## 3. Prohibited human-dependent implementation paths
 
-- **Blocked outcome:** what cannot currently be completed.
-- **Why automation cannot complete it:** exact observed error and failed prerequisite.
-- **Who must act:** user, repository owner, network administrator, platform operator or other authorized role.
-- **Minimum required permission:** least privilege; never request passwords, API keys, session cookies or other secrets in chat.
-- **Exact action:** copy/paste command or unambiguous UI steps, with platform-specific instructions where helpful.
-- **Inputs and outputs:** exact files, metadata, logs or confirmation to return.
-- **Acceptance check:** how the agent will verify authenticity, freshness, completeness and integrity.
-- **Fallback:** the next safe alternative if the manual action also fails.
-- **Unblocked work:** what can continue in parallel and what remains gated.
+Agents MUST NOT:
 
-Ask for one concrete intervention at a time. Make the smallest action sufficient to unblock the work. Do not ask the user to perform broad troubleshooting or expose credentials.
+- ask the user, repository owner, administrator or another person to run commands, export files, upload artifacts, click through setup, repair DNS, change permissions, dispatch workflows or perform implementation steps as the proposed solution;
+- create scripts, runbooks or task instructions whose purpose is to make a human perform a blocked implementation step;
+- make routine progress conditional on a manual approval when an already-authorized autonomous route exists;
+- rely on a user-supplied export to satisfy a task's machine-execution or genuine-checkout acceptance gate;
+- describe a manually operated route as an autonomous alternative.
+
+Security and authorization rules still apply. If an operation requires approval or permission that has not been granted, do not bypass it or ask someone to perform a prohibited workaround. Record the missing authorization as an autonomous blocker and preserve the gate.
 
 ## 4. GitHub checkout / DNS example
 
-When an exact task requires a **genuine Git checkout** and the agent runtime cannot resolve github.com:
+When a task requires a **genuine Git checkout** and the agent runtime cannot resolve github.com:
 
-- Perform one ordinary DNS/HTTPS readiness check and record the exact command, error and exit status.
-- Do not use proxy/VPN/IP rotation, host pinning, alternate identities, credential workarounds, a GitHub-generated source ZIP, or a connector-reconstructed directory.
-- Offer the operator-assisted route in [the genuine-checkout handoff](../research/tasks/MEXC-RETRY-GENUINE-CHECKOUT-AFTER-DNS-READINESS-2026-12-15.md): run [the PowerShell exporter](../tools/manual-intervention/export-genuine-checkout.ps1) in a normal network-enabled Windows environment, then upload the resulting ZIP **and** manifest to the active conversation.
-- The ZIP must preserve the real .git metadata. The receiving agent must extract it and verify git rev-parse HEAD, the main branch, a clean worktree, .git/HEAD and Git object availability before calling it a genuine checkout. Verify the archive SHA-256 against the manifest.
-- If local execution is not possible, ask an authorized administrator to restore ordinary DNS and HTTPS Git access (TCP 443) for the approved runtime, or ask the user to run the same export in an approved Codespace/runner and return the artifact. Do not change repository workflows or dispatch new runners unless separately authorized.
-- A GitHub API file snapshot may support source inspection or a task-permitted documentation change, but it does not satisfy a genuine-checkout or local-validator requirement.
+- Perform one bounded ordinary DNS/HTTPS Git readiness check and record exact commands, outputs and exit statuses.
+- Use only already-authorized autonomous execution environments and ordinary Git transport. If an approved runtime with working DNS/Git transport is already available, obtain the genuine checkout there.
+- Existing GitHub API/connector tools may be used for source inspection, issue reconciliation or other work explicitly permitted without a checkout. Clearly label those results as API/source snapshots.
+- A GitHub-generated source ZIP, connector-fetched file tree, reconstructed directory or user-uploaded export is not a genuine checkout and cannot satisfy an exact checkout/local-validator requirement.
+- Do not use proxy/VPN/IP rotation, host pinning, alternate identities, credential workarounds, manual exports, manual uploads or an unapproved workflow/runner dispatch.
+- If no approved autonomous runtime can obtain the checkout, set BLOCKED_AUTONOMOUS, retain the validator and dependent integration gates, and specify the machine capability needed to resume: ordinary DNS resolution plus HTTPS Git access in an approved agent execution environment.
 
-This route moves the missing network capability to an approved human-controlled environment; it does not lower the validator's acceptance standard.
+This preserves the original checkout and validator standard. It does not require the user to become the execution environment.
 
 ## 5. Boundaries and precedence
 
-- A manual route must comply with repository, platform, organization and user authorization.
-- Never bypass access controls, network controls, security policy, or review/approval gates.
-- Do not expose or request credentials in chat. Prefer public read-only access and short-lived, least-privilege mechanisms managed by the user.
+- Task-specific acceptance conditions remain controlling. This protocol finds an autonomous way to satisfy them; it does not remove or weaken them.
+- Never bypass access controls, network controls, security policy, permission checks or review gates.
+- Do not request, expose or relay passwords, API keys, session cookies or other secrets.
 - Do not change schedules, cron, automation, workflows, market-data acquisition, trading or capital deployment unless a separate task and explicit authorization permit it.
-- Do not convert an incomplete test, source gap, API snapshot or conditional reproduction into a pass.
-- Task-specific acceptance conditions remain controlling. This protocol finds a way to satisfy them; it does not unilaterally remove them.
+- Do not claim a validator pass from source inspection, an API snapshot, a conditional reproduction or a test not actually executed under the required conditions.
 - Keep source acceptance, historical-universe acceptance and strategy-alpha status unchanged unless independently accepted evidence justifies a change.
 
-## 6. Status and handoff vocabulary
+## 6. Status vocabulary
 
-Use one of these explicit statuses:
+Use these statuses explicitly:
 
-- BLOCKED_AUTONOMOUS — the agent cannot complete the step with current approved capabilities.
-- BLOCKED_AWAITING_HUMAN — an exact manual-intervention package has been issued.
-- PARTIALLY_UNBLOCKED — independent authorized work has progressed, while a named gate remains blocked.
-- RESUMED_AFTER_EVIDENCE — the missing prerequisite was supplied and independently verified.
-- COMPLETED — all original acceptance conditions passed.
+- BLOCKED_AUTONOMOUS — no available authorized autonomous path currently satisfies the required implementation/acceptance gate.
+- PARTIALLY_UNBLOCKED — independent authorized work has progressed, while a named dependency remains blocked.
+- RESUMED_AFTER_CAPABILITY_CHANGE — an approved execution/tool capability changed and the exact missing operation was independently completed.
+- COMPLETED — every original acceptance condition passed.
 
-Every successor task must name the blocked gate, the exact manual action that unblocks it, the artifact/evidence expected, and the work that may proceed meanwhile. Never prepare a successor that merely repeats the same failed command without a changed prerequisite.
+Do not use BLOCKED_AWAITING_HUMAN. Do not prepare a successor that merely repeats the same failed command without new evidence or a changed capability.
 
 ## 7. Required session closeout
 
-Before ending a blocked session, the agent must report: the exact blocker; alternatives evaluated; the selected manual route (or why none is valid); the concrete human action requested; the evidence required; remaining acceptance gates; and any independent work completed. If the task explicitly prohibits parallel work, say so and preserve that gate.
+Before ending a blocked session, report: the exact blocker; commands and diagnostics; approved autonomous alternatives evaluated; why none met the acceptance contract (if blocked); work completed independently; the precise runtime/tool capability required to resume; and the acceptance gates that remain open.
+
+A blocked successor must be machine-actionable and resumable by a later agent without depending on a person to perform the implementation.
