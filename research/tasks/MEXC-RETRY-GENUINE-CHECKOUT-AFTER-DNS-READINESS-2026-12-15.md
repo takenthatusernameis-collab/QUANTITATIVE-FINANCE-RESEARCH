@@ -48,3 +48,29 @@ No new MEXC/other-venue requests, workflow edits/dispatches, future capture, tra
 ## Acceptance
 
 A completed handoff must include genuine checkout SHA, exact validator output/exit status, deterministic-test output, post-commit readback evidence, reconciled issue states and synchronized canonical pointers. If DNS/transport is still blocked, the only acceptable result is a precise blocker report; do not manufacture progress.
+
+
+## Manual-intervention fallback — use instead of repeating an unchanged DNS retry
+
+If the approved agent runtime still cannot resolve github.com, this task is **BLOCKED_AWAITING_HUMAN**, not an invitation to repeat the same probe indefinitely.
+
+### Preferred human action: export a genuine checkout from a network-enabled Windows environment
+
+1. Download the repository script [tools/manual-intervention/export-genuine-checkout.ps1](../../tools/manual-intervention/export-genuine-checkout.ps1) from the current main branch to the local Downloads folder.
+2. Open an ordinary PowerShell session on a Windows machine with Git installed and normal authorized HTTPS access. Do not disable organizational execution policy or use a proxy/VPN/IP workaround.
+3. Run:
+   ```powershell
+   & "$HOME\Downloads\export-genuine-checkout.ps1" -OutputPath "$HOME\Desktop\qfr-genuine-checkout-20261215.zip"
+   ```
+   Choose a new output filename if that file already exists.
+4. Upload both the generated ZIP and its adjacent `.manifest.json` file to the active ChatGPT conversation.
+
+The script makes a fresh shallow clone of `main`, verifies branch and clean worktree, preserves the real `.git` metadata in the ZIP, checks that Git objects are present, and writes the archive SHA-256 and exact HEAD SHA to the manifest. The receiving agent must independently verify the manifest hash, extract the archive, and verify `git rev-parse HEAD`, branch `main`, clean worktree, `.git/HEAD` and Git object availability before treating it as a genuine checkout. The agent must then run the exact validator and deterministic tests itself. A GitHub-generated “Download ZIP” without `.git` is not acceptable.
+
+### Alternative human action
+
+If a local Windows environment is unavailable, an authorized administrator may restore ordinary DNS resolution and HTTPS Git access (TCP 443) for the approved agent runtime. Alternatively, the user may run the same exporter in an already-approved Codespace or runner and upload the two artifacts. Do not create or dispatch a workflow, change repository permissions, or introduce a new service unless separately authorized.
+
+### Work allowed while awaiting the artifact
+
+The agent may prepare/verify the intervention package and perform independent, explicitly authorized administrative or documentation work that does not require the checkout. This task's repository-state gate remains controlling: **do not run a new empirical hypothesis test, integrate canonical research state, close acceptance issues, or claim validator success until a genuine checkout is received and the exact validator passes.** Do not create another duplicate DNS-blocker issue; update the existing conditional continuation with fresh evidence.
