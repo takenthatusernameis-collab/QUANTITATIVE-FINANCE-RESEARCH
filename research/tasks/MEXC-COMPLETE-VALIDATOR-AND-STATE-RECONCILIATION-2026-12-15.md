@@ -28,15 +28,18 @@ No new MEXC requests, workflow edits/dispatches, future capture, trading/capital
 Update all affected records only after independently verified results; fetch/read back changed files from post-commit main; run deterministic tests and validator in the genuine checkout; create one bounded successor task and issue. Report any blocked acceptance gate explicitly.
 
 
-## Mandatory blocker recovery and manual-intervention route
 
-Follow the repository-wide [Agent Blocker Recovery Protocol](../../docs/AGENT_BLOCKER_RECOVERY_PROTOCOL.md). Do not loop on an unchanged DNS failure or leave the successor with only another retry instruction.
+## Mandatory autonomous-only blocker recovery
+
+Follow the repository-wide [Agent Blocker Recovery Protocol](../../docs/AGENT_BLOCKER_RECOVERY_PROTOCOL.md). Agents MUST avoid every implementation path that depends on a person to run commands, export/upload artifacts, repair DNS, change permissions, dispatch workflows or manually continue the task.
 
 If ordinary DNS/HTTPS Git transport is unavailable in the agent runtime:
 
-1. Classify the checkout as BLOCKED_AWAITING_HUMAN after one bounded readiness check.
-2. Ask the user to run [the genuine-checkout PowerShell exporter](../../tools/manual-intervention/export-genuine-checkout.ps1) in a normal network-enabled Windows environment and upload both the generated ZIP and adjacent SHA-256 manifest. The exact command and alternative approved-admin/Codespace route are in [the conditional continuation task](MEXC-RETRY-GENUINE-CHECKOUT-AFTER-DNS-READINESS-2026-12-15.md).
-3. Verify the archive hash and manifest; extract it; independently verify the .git directory, Git objects, current main branch, HEAD commit and clean worktree. Only then call it a genuine checkout.
-4. Resume the exact validator and deterministic tests. Do not treat GitHub-generated source ZIPs, connector/API file snapshots or a pasted validator result as a genuine checkout.
+1. Set status BLOCKED_AUTONOMOUS after one bounded readiness check.
+2. Inspect already-authorized autonomous runtimes and tools. Use an alternate runtime only if it is already available, authorized, and can obtain a genuine Git checkout via ordinary Git transport while preserving all acceptance conditions.
+3. GitHub API/connector reads may support explicitly permitted source inspection and issue reconciliation, but they are not a checkout and do not authorize the exact local validator claim.
+4. Do not use a GitHub-generated source ZIP, connector-reconstructed directory, user-supplied export, manual artifact upload, proxy/VPN/IP workaround, host pinning, alternate identity, credential workaround, or unapproved workflow/runner dispatch.
+5. If no qualifying autonomous route exists, keep #126 and dependent acceptance issues open; do not run empirical work, canonical integration or issue closure ahead of the hard gate. Record exact diagnostics, alternatives assessed, and the precise capability change required for resumption: ordinary DNS resolution plus HTTPS Git access in an approved agent execution environment.
+6. On a later agent session, recheck runtime capability and resume from the checkout step automatically when available.
 
-Until this gate passes, this task still prohibits a new empirical test, canonical research-state integration, acceptance-issue closure or a validator-success claim. Independent work may continue only when separately authorized and not prohibited by an active task gate. Do not change schedules, workflows, market-data acquisition, trading/capital or protected-data boundaries to work around the blocker.
+The genuine-checkout, exact-validator, deterministic-test and canonical-acceptance requirements remain unchanged. Do not ask a person to perform an implementation step, and do not claim a validator pass without executing it under the required conditions.
