@@ -40,8 +40,9 @@ def holm_adjust(p_values):
     return adjusted
 
 def block_inference(values, block=30, reps=5000, seed=20261216):
-    x = np.asarray([v for v in values if v is not None and math.isfinite(float(v))], dtype=float)
-    if not len(x):
+    x = np.asarray([float(v) if v is not None else np.nan for v in values], dtype=float)
+    valid = x[np.isfinite(x)]
+    if not len(valid):
         return {"n": 0, "mean": None, "ci95": [None, None], "p_two_sided": None}
     rng = np.random.default_rng(seed)
     n = len(x)
@@ -51,9 +52,9 @@ def block_inference(values, block=30, reps=5000, seed=20261216):
     for r in range(reps):
         starts = rng.integers(0, n, size=n_blocks)
         idx = np.concatenate([(s + offsets) % n for s in starts])[:n]
-        samples[r] = x[idx].mean()
+        samples[r] = float(np.nanmean(x[idx]))
     p = 2.0 * min(float(np.mean(samples <= 0)), float(np.mean(samples >= 0)))
-    return {"n": n, "mean": float(x.mean()),
+    return {"n": int(len(valid)), "mean": float(valid.mean()),
             "ci95": [float(v) for v in np.quantile(samples, [0.025, 0.975])],
             "p_two_sided": min(1.0, p)}
 
@@ -285,12 +286,9 @@ def main():
                 row[f"{side}_h{h}_mfe"] = (result["mfe_long"] if side == "winner" else result["mfe_short"]) if result else None
                 row[f"{side}_h{h}_mae"] = (result["mae_long"] if side == "winner" else result["mae_short"]) if result else None
                 row[f"{side}_h{h}_close_to_close"] = c2c(winner_i if side == "winner" else loser_i, i, h)
-            if w:
-                horizon_stats[str(h)]["winner"].append(w["return"])
-            if l:
-                horizon_stats[str(h)]["loser"].append(l["return"])
-            if w and l:
-                horizon_stats[str(h)]["spread"].append(w["return"] - l["return"])
+            horizon_stats[str(h)]["winner"].append(w["return"] if w else np.nan)
+            horizon_stats[str(h)]["loser"].append(l["return"] if l else np.nan)
+            horizon_stats[str(h)]["spread"].append(w["return"] - l["return"] if w and l else np.nan)
             valid_forward = []
             for rank_pos, j in enumerate(ranked):
                 res = outcome(j, i, h)
@@ -307,8 +305,7 @@ def main():
             row[f"h{h}_top_decile_mean"] = float(np.mean(top_values)) if top_values else None
             row[f"h{h}_middle_40_60_mean"] = float(np.mean(middle_values)) if middle_values else None
             row[f"h{h}_forward_count"] = len(all_values)
-            if all_values:
-                horizon_stats[str(h)]["universe"].append(float(np.mean(all_values)))
+            horizon_stats[str(h)]["universe"].append(float(np.mean(all_values)) if all_values else np.nan)
         event_rows.append(row)
 
     if len(event_rows) != 2162:
