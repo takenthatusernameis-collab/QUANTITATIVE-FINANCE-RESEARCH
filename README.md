@@ -482,18 +482,14 @@ Full dated record: [RESEARCH_SESSION_HISTORY.md](RESEARCH_SESSION_HISTORY.md).
 
 ## Current research state — 2026-12-16
 
-The current canonical handoff is [issue #139](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/139) and `research/tasks/MEXC-COMPLETE-VALIDATOR-AND-STATE-RECONCILIATION-2026-12-15.md`. The user has explicitly replaced the checkout-first gate with practical offline evidence validation: a genuine local clone and the repository-wide validator are not prerequisites for useful work. The idiosyncratic-volatility portfolio test is now TEST_COMPLETED_REJECT; the daily extreme-perpetual event study is TEST_COMPLETED_INCONCLUSIVE_DESCRIPTIVE. Both use the pinned archive and independent raw-data reproductions. Remaining work is durable retention of the full event/coverage ledgers with reproducible code/tests and verification of the canonical state handoff. No new MEXC requests, protected-panel access, trading or wake-up schedule changes occurred.
+The December 16 research handoff is complete under the user-authorized practical offline standard. The frozen idiosyncratic-volatility portfolio test is TEST_COMPLETED_REJECT; the daily extreme-perpetual event study is TEST_COMPLETED_INCONCLUSIVE_DESCRIPTIVE. Both use the exact pinned archive and independent raw-data reproductions.
 
-Issues #126, #134 and #135 remain open pending their own acceptance gates. Reconcile all open issues on every wake-up; do not assume older archive pointers or create duplicate continuations. Do not claim validator success, canonical integration or a new empirical test from API snapshots.
+The event and coverage ledgers, reproducible builder/checker, checksums and regression evidence are committed under research/experiments/20261216-daily-extreme-perpetual-event-study/. EVENT_LEDGER.csv is 3,965,619 bytes (SHA-256 600c3a42a838c0e6a3f62fa31cd2428bba28554668260d0d44f3d6b2c267aa8e); COVERAGE_LEDGER.csv is 523,831 bytes (SHA-256 a2a8d202402d20f7da5002e72e246bbbe4aa319f1170a0d83f16e6349a4ae83f).
 
-Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED. No validated/promotable trading alpha is established. The detailed prior test dispositions and task history are retained in [RESEARCH_SESSION_HISTORY.md](RESEARCH_SESSION_HISTORY.md); current machine-readable status should be verified from the live registry, issue state and committed reports.
+The pure-Python raw-archive path reproduced 2,162 event identities, returns, breadth and tie checks plus 12,918 selected h1/h5/h30 outcomes. All 1,180 archive member hashes passed in the primary builder; 1,167 eligible members were independently rehashed. The exact research-state validator and 13 focused tests passed in GitHub Actions run [49894948309](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/49894948309); generated-ledger commit 08b0f68dd7232b4a123f63d9fffccfd12d36afdb.
+
+The later chronological split was corrected from 645 to 640 retained events after applying the frozen 30-observed-interval endpoint purge to both selected extremes. The correction is documented in the event-study results and machine-readable audit.
+
+Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED. No validated/promotable trading alpha is established. No new MEXC requests, protected-panel access, trading or wake-up schedule changes occurred.
 
 Canonical navigation: [experiment registry](research/experiments/REGISTRY.md) · [alpha and predictive leaderboard](research/leaderboards/alpha-leaderboard.md) · [hypothesis alpha ranking policy](research/HYPOTHESIS_ALPHA_RANKING_POLICY.md) · [autonomous data/backtesting policy](research/MEXC_AUTONOMOUS_HISTORICAL_BACKTEST_POLICY.md).
-
-
-
-## Current research handoff — 2026-12-16
-
-The revised cost-aware idiosyncratic-volatility portfolio validation is **TEST_COMPLETED_REJECT** (no-funding net −0.933% per five-day block; 95% block interval [−1.409%, −0.426%]). The daily extreme-perpetual winners/losers event study is **TEST_COMPLETED_INCONCLUSIVE_DESCRIPTIVE**: 2,162 daily events, no statistically reliable winner-minus-loser spread at any tested horizon, and no untouched holdout. Neither result establishes trading alpha.
-
-The canonical successor is [issue #139](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/139), with its current task specification at `research/tasks/MEXC-COMPLETE-VALIDATOR-AND-STATE-RECONCILIATION-2026-12-15.md`. The user-authorized standard permits pinned offline evidence and focused autonomous tests without a genuine local clone or a repository-wide validator gate. Full event/coverage ledgers are generated and checksummed but still need durable repository retention alongside the complete reproducible analysis implementation and final state verification. Source and historical-universe acceptance remain NOT_ESTABLISHED.
