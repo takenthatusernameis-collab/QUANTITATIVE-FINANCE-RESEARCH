@@ -62,6 +62,14 @@ def main():
     require(coverage_sha == summary["coverage_ledger_sha256"], "coverage ledger checksum mismatch")
     require(event_path.stat().st_size == summary["event_ledger_bytes"], "event ledger size mismatch")
     require(coverage_path.stat().st_size == summary["coverage_ledger_bytes"], "coverage ledger size mismatch")
+    result["rank_bucket_baselines"] = {
+        h: {
+            "same_date_universe_mean": summary["horizon_means"][h]["universe"],
+            "top_decile_mean": summary["horizon_means"][h]["top_decile"],
+            "bottom_decile_mean": summary["horizon_means"][h]["bottom_decile"],
+            "middle_40_60_mean": summary["horizon_means"][h]["middle_40_60"]
+        } for h in summary["horizon_means"]
+    }
     result["ledgers"] = {
         "event_ledger_file": "EVENT_LEDGER.csv",
         "event_ledger_bytes": event_path.stat().st_size,
@@ -100,6 +108,26 @@ def main():
         "No new MEXC requests, workflow dispatches, protected-panel access or trading occurred.",
         report
     )
+    baseline_lines = [
+        "## Same-date rank-bucket baselines",
+        "",
+        "These are gross open-to-open descriptive baselines, calculated on the same signal dates from the full rankable cohort. Rank buckets are formed from the signal-date close-to-close return ranking; they are not strategies or net tradable returns.",
+        "",
+        "| Horizon | Equal-weight universe | Top return decile | Bottom return decile | Middle 40–60% |",
+        "|---:|---:|---:|---:|---:|"
+    ]
+    for h in sorted(summary["horizon_means"], key=int):
+        values = summary["horizon_means"][h]
+        def pct(value):
+            return "n/a" if value is None or not math.isfinite(float(value)) else f"{float(value):+.2%}"
+        baseline = result["rank_bucket_baselines"][h]
+        baseline_lines.append(
+            f"| {h} | {pct(baseline['same_date_universe_mean'])} | {pct(baseline['top_decile_mean'])} | "
+            f"{pct(baseline['bottom_decile_mean'])} | {pct(baseline['middle_40_60_mean'])} |"
+        )
+    baseline_text = "\\n".join(baseline_lines) + "\\n\\n"
+    if "## Same-date rank-bucket baselines" not in report:
+        report = report.replace("## Chronological stability", baseline_text + "## Chronological stability")
     report_path.write_text(report, encoding="utf-8")
     print(json.dumps({"status":"PASS","event_ledger_sha256":event_sha,"coverage_ledger_sha256":coverage_sha,
                       "event_ledger_bytes":event_path.stat().st_size,"coverage_ledger_bytes":coverage_path.stat().st_size,
