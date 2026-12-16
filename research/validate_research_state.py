@@ -162,7 +162,7 @@ def main() -> int:
     print(f"Efficiency score: {weighted:.1f}/10 (weights sum to 100%)")
     print(f"Latest overall experiment: {EXPECTED_LATEST_ID}")
     print(f"Canonical successor: issue #{EXPECTED_ISSUE}")
-    print("No network, market-data or workflow actions were performed.")
+    print("No new MEXC requests, market-data acquisition, external workflow dispatch or trading actions were performed; only pinned GitHub artifact retrieval and repository operations were used.")
     return 0
 
 
