@@ -492,4 +492,4 @@ The later chronological split was corrected from 645 to 640 retained events afte
 
 Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED. No validated/promotable trading alpha is established. No new MEXC requests, protected-panel access, trading or wake-up schedule changes occurred.
 
-Canonical navigation: [experiment registry](research/experiments/REGISTRY.md) · [alpha and predictive leaderboard](research/leaderboards/alpha-leaderboard.md) · [hypothesis alpha ranking policy](research/HYPOTHESIS_ALPHA_RANKING_POLICY.md) · [autonomous data/backtesting policy](research/MEXC_AUTONOMOUS_HISTORICAL_BACKTEST_POLICY.md).
+Canonical navigation: [experiment registry](research/experiments/REGISTRY.md) · [alpha and predictive leaderboard](research/leaderboards/alpha-leaderboard.md) · [operational/source-coverage evidence](research/leaderboards/operational-evidence.md) · [hypothesis alpha ranking policy](research/HYPOTHESIS_ALPHA_RANKING_POLICY.md) · [autonomous data/backtesting policy](research/MEXC_AUTONOMOUS_HISTORICAL_BACKTEST_POLICY.md).
