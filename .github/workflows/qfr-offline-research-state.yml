@@ -33,6 +33,10 @@ jobs:
     steps:
       - name: Checkout current main
         uses: actions/checkout@v4
+      - name: Rebase runner checkout onto latest main
+        run: |
+          git fetch origin main
+          git rebase origin/main
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
