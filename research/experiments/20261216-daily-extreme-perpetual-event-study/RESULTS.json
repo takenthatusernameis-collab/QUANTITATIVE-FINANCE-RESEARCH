@@ -1,0 +1,229 @@
+{
+  "experiment_id": "20261216-daily-extreme-perpetual-event-study",
+  "disposition": "TEST_COMPLETED_INCONCLUSIVE_DESCRIPTIVE",
+  "source": {
+    "run_id": "48133793141",
+    "artifact_id": 16212166674,
+    "archive_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+    "zip_crc": "PASS",
+    "catalogue_records": 1180,
+    "coverage_rows": 1180,
+    "ranking_cohort": 1167,
+    "outside_ranking_cohort": 13,
+    "exclusion_reasons": {
+      "API_NOT_ALLOWED": 8,
+      "NOT_CROSS_MARGIN": 5
+    },
+    "candle_member_hashes_verified": 1180,
+    "funding_member_hashes_verified": 1180,
+    "candle_rows_all_catalogue": 620033,
+    "funding_rows_all_catalogue": 1812557,
+    "candle_rows_ranking_cohort": 619271,
+    "funding_rows_ranking_cohort": 1808234,
+    "zero_candle_symbols": [
+      "BSTOCK_USDT",
+      "MODSTOCK_USDT"
+    ],
+    "quarantined_ohlcv_rows": 6,
+    "source_acceptance": "NOT_ESTABLISHED",
+    "historical_universe_acceptance": "NOT_ESTABLISHED"
+  },
+  "sample": {
+    "signal_dates": 2162,
+    "breadth": {
+      "mean": 283.20212765957444,
+      "median": 180.5,
+      "min": 44,
+      "max": 1151
+    },
+    "winner_ties": 0,
+    "loser_ties": 0,
+    "mean_extreme_return_gap": 0.6040123689785112,
+    "median_extreme_return_gap": 0.43914122843415904,
+    "winner_unique_symbols": 449,
+    "loser_unique_symbols": 436,
+    "winner_top10_event_share": 0.10638297872340426,
+    "loser_top10_event_share": 0.12904717853839037
+  },
+  "horizons": {
+    "1": {
+      "winner_mean": 0.00525501660534275,
+      "winner_ci95": [
+        -0.00612095634829892,
+        0.01667827794999215
+      ],
+      "loser_mean": 0.004480423427836442,
+      "loser_ci95": [
+        -0.0026462098939219296,
+        0.01185099625665187
+      ],
+      "spread_mean": 0.0007745931775063077,
+      "spread_ci95": [
+        -0.013083995472016073,
+        0.013285734792733997
+      ],
+      "spread_holm_p": 1,
+      "universe_mean": 0.0012890387631509864
+    },
+    "2": {
+      "winner_mean": 0.01760014921044466,
+      "winner_ci95": [
+        -0.0013571899166793092,
+        0.03690816518259418
+      ],
+      "loser_mean": 0.0050122847228001146,
+      "loser_ci95": [
+        -0.005315654488272328,
+        0.015300202961484863
+      ],
+      "spread_mean": 0.012587864487644545,
+      "spread_ci95": [
+        -0.00643069257809904,
+        0.031498586586687166
+      ],
+      "spread_holm_p": 1,
+      "universe_mean": 0.002485988044243644
+    },
+    "3": {
+      "winner_mean": 0.01948064250251014,
+      "winner_ci95": [
+        -0.0038419015213182217,
+        0.043463925761576344
+      ],
+      "loser_mean": 0.013946179924282646,
+      "loser_ci95": [
+        -0.002555131028194328,
+        0.03213801785482702
+      ],
+      "spread_mean": 0.005534462578227492,
+      "spread_ci95": [
+        -0.018819930465096824,
+        0.02951991396080989
+      ],
+      "spread_holm_p": 1,
+      "universe_mean": 0.0037235066849386164
+    },
+    "5": {
+      "winner_mean": 0.03972959902041399,
+      "winner_ci95": [
+        0.007889675534207661,
+        0.0723977639514058
+      ],
+      "loser_mean": 0.027614651973666585,
+      "loser_ci95": [
+        -0.0007611175659261153,
+        0.06087574554552189
+      ],
+      "spread_mean": 0.012114947046747405,
+      "spread_ci95": [
+        -0.02419045717998551,
+        0.04802176568084202
+      ],
+      "spread_holm_p": 1,
+      "universe_mean": 0.006329400324148503
+    },
+    "7": {
+      "winner_mean": 0.052584823155919565,
+      "winner_ci95": [
+        0.012543887679115245,
+        0.09502312424519857
+      ],
+      "loser_mean": 0.033384295963155515,
+      "loser_ci95": [
+        0.00000928056028705042,
+        0.07227491772306945
+      ],
+      "spread_mean": 0.019200527192764043,
+      "spread_ci95": [
+        -0.020323522350166903,
+        0.06234744377501623
+      ],
+      "spread_holm_p": 1,
+      "universe_mean": 0.0090512334823316
+    },
+    "14": {
+      "winner_mean": 0.0698521458107835,
+      "winner_ci95": [
+        0.009253940045913267,
+        0.1353570475416803
+      ],
+      "loser_mean": 0.09622595049666903,
+      "loser_ci95": [
+        0.020499954253955784,
+        0.19221817339266772
+      ],
+      "spread_mean": -0.026373804685885526,
+      "spread_ci95": [
+        -0.11123991861614016,
+        0.03704915604294774
+      ],
+      "spread_holm_p": 1,
+      "universe_mean": 0.019175234986296516
+    },
+    "30": {
+      "winner_mean": 0.1379876593384263,
+      "winner_ci95": [
+        0.04266424821813258,
+        0.24214991020731466
+      ],
+      "loser_mean": 0.1468677505443413,
+      "loser_ci95": [
+        0.043591188677096396,
+        0.2651108845976008
+      ],
+      "spread_mean": -0.008880091205915024,
+      "spread_ci95": [
+        -0.1042691054036597,
+        0.08813365109551442
+      ],
+      "spread_holm_p": 1,
+      "universe_mean": 0.04222738758297957
+    }
+  },
+  "chronological_splits": {
+    "development": {
+      "before_purge": 1094,
+      "after_purge": 1063,
+      "spread_h1": 0.00394,
+      "spread_h5": 0.03198,
+      "spread_h30": 0.05276
+    },
+    "validation": {
+      "before_purge": 335,
+      "after_purge": 304,
+      "spread_h1": 0.00925,
+      "spread_h5": -0.03417,
+      "spread_h30": -0.21834
+    },
+    "later_exploratory_not_untouched": {
+      "before_purge": 671,
+      "after_purge": 645,
+      "spread_h1": -0.01593,
+      "spread_h5": 0.00986,
+      "spread_h30": 0.00499
+    }
+  },
+  "independent_reproduction": {
+    "dates": 2162,
+    "winner_symbol_mismatches": 0,
+    "loser_symbol_mismatches": 0,
+    "max_signal_return_difference": 0,
+    "max_breadth_difference": 0,
+    "max_h1_h5_h30_selected_return_difference": 0,
+    "max_universe_mean_difference": 6.661338147750939e-16
+  },
+  "ledgers": {
+    "event_ledger_sha256": "a2dacfd1d7836f262bd183f3324cfc6affc89aa6a1e75f7afba8a75c4c459621",
+    "event_ledger_bytes": 2319788,
+    "coverage_ledger_sha256": "3a7fe0a804fa8612b6fa9d029d3bab4846a758f225f004136f81bdb97ef1d121",
+    "coverage_ledger_bytes": 164917
+  },
+  "limitations": [
+    "Current active cross-margin survivor cohort; historical listings/delistings incomplete.",
+    "Later exploratory window is not an untouched holdout.",
+    "OHLCV only; no historical spreads, depth, fills or market-impact evidence.",
+    "The cross-sectional breadth varies materially and many catalogue members are not rank-ready on a given date.",
+    "Overlapping horizons and repeated symbol selection are dependent; date-block inference used."
+  ],
+  "interpretation": "Winner-minus-loser spread is statistically indistinguishable from zero at every horizon after date-block inference and Holm correction. Both extremes have positive long-horizon mean price returns, but these are right-skewed and unstable across chronological splits. Descriptive only; no alpha."
+}
