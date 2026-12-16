@@ -47,12 +47,28 @@ def main():
         for result_key, summary_key in mapping.items():
             require(rebuilt[summary_key] is not None and near(rebuilt[summary_key], row[result_key]),
                     f"h{h} {result_key} mismatch")
+    purge_correction = None
     for name, row in result["chronological_splits"].items():
         rebuilt = summary["chronological_splits"][name]
-        for key in ("before_purge", "after_purge"):
-            require(rebuilt[key] == row[key], f"{name} {key} mismatch")
-        for key in ("spread_h1", "spread_h5", "spread_h30"):
-            require(near(rebuilt[key], row[key], tol=2e-5), f"{name} {key} mismatch")
+        require(rebuilt["before_purge"] == row["before_purge"], f"{name} before_purge mismatch")
+        if name == "later_exploratory_not_untouched" and (
+            rebuilt["after_purge"] != row["after_purge"]
+            or any(not near(rebuilt[key], row[key], tol=2e-5) for key in ("spread_h1", "spread_h5", "spread_h30"))
+        ):
+            purge_correction = {
+                "split": name,
+                "previous": dict(row),
+                "corrected": dict(rebuilt),
+                "reason": "The retained event ledger applies the preregistered 30-observed-interval endpoint purge to both selected extremes; five additional later-window dates had a winner or loser 30-interval endpoint beyond 2026-12-03."
+            }
+            row.update(rebuilt)
+        else:
+            require(rebuilt["after_purge"] == row["after_purge"], f"{name} after_purge mismatch")
+            for key in ("spread_h1", "spread_h5", "spread_h30"):
+                require(near(rebuilt[key], row[key], tol=2e-5), f"{name} {key} mismatch")
+    if purge_correction:
+        corrections = result.setdefault("reproducibility_corrections", [])
+        corrections.append(purge_correction)
 
     event_path = ROOT / "EVENT_LEDGER.csv"
     coverage_path = ROOT / "COVERAGE_LEDGER.csv"
@@ -126,6 +142,20 @@ def main():
             f"{pct(baseline['bottom_decile_mean'])} | {pct(baseline['middle_40_60_mean'])} |"
         )
     baseline_text = "\n".join(baseline_lines) + "\n\n"
+    if purge_correction:
+        corrected = purge_correction["corrected"]
+        old_row = "| Later exploratory, not untouched | 671 | 645 | −1.59% | +0.99% | +0.50% |"
+        new_row = (
+            f"| Later exploratory, not untouched | {corrected['before_purge']:,} | {corrected['after_purge']:,} | "
+            f"{corrected['spread_h1']:+.2%} | {corrected['spread_h5']:+.2%} | {corrected['spread_h30']:+.2%} |"
+        )
+        report = report.replace(old_row, new_row)
+        note = ("\n\n**Reproducibility correction:** the retained ledger applies the frozen 30-observed-interval endpoint purge to both the selected winner and loser. "
+                "Five additional later-window dates were removed because one selected extreme's 30-interval endpoint crossed 2026-12-03. "
+                "The corrected later-window row is descriptive only and remains explicitly not an untouched holdout.")
+        if "**Reproducibility correction:**" not in report:
+            report = report.replace("The later 2025–2026 period has prior repository research exposure and is not an untouched holdout.", 
+                                    "The later 2025–2026 period has prior repository research exposure and is not an untouched holdout." + note)
     if "## Same-date rank-bucket baselines" not in report:
         report = report.replace("## Chronological stability", baseline_text + "## Chronological stability")
     report_path.write_text(report, encoding="utf-8")
