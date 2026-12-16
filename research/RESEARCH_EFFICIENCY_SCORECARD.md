@@ -1,25 +1,25 @@
-# Research-efficiency scorecard — 2026-12-14
+# Research-efficiency scorecard — 2026-12-16
 
 **Overall internal process score: 7.5/10.** This is a reviewer-assigned operating assessment, not an external GitHub rank, performance claim or probability of discovering alpha. Global repository ranking is **NOT MEASURED** because no comparable peer set or common benchmark has been defined.
 
 ## Empirical learning throughput
 
-The experiment registry currently contains **42 entries**: **41 completed tests** and **1 infeasible attempt**.
+The experiment registry currently contains **45 entries**: **44 completed tests** and **1 infeasible attempt**.
 
 | Completed disposition | Count | Share |
 |---|---:|---:|
-| TEST_COMPLETED_ADVANCE | 7 | 17.1% |
-| TEST_COMPLETED_INCONCLUSIVE | 17 | 41.5% |
-| TEST_COMPLETED_REJECT | 17 | 41.5% |
-| **Total completed** | **41** | **100.0%** |
+| TEST_COMPLETED_ADVANCE | 7 | 15.9% |
+| TEST_COMPLETED_INCONCLUSIVE | 18 | 40.9% |
+| TEST_COMPLETED_REJECT | 19 | 43.2% |
+| **Total completed** | **44** | **100.0%** |
 
-The frozen rules produced a decisive advance-or-reject disposition in **58.5%** of completed tests; **41.5%** remained inconclusive. These are research dispositions, not a trading-strategy hit rate. An advance can be a forecast, descriptive event study or feasibility result and must not be interpreted as positive net trading alpha.
+The frozen rules produced a decisive advance-or-reject disposition in **59.1%** of completed tests; **40.9%** remained inconclusive. These are research dispositions, not a trading-strategy hit rate. An advance can be a forecast, descriptive event study or feasibility result and must not be interpreted as positive net trading alpha.
 
 ## Weighted process assessment
 
 | Dimension | Score / 10 | Weight | Evidence-based interpretation |
 |---|---:|---:|---|
-| Research throughput and continuity | 9 | 20% | 42 registry entries across the current research cycle: 41 completed dispositions and one infeasible attempt; each latest session leaves a bounded successor. |
+| Research throughput and continuity | 9 | 20% | 45 registry entries across the current research cycle: 44 completed dispositions and one infeasible attempt; each latest session leaves a bounded successor. |
 | Data integrity and reuse | 9 | 20% | Recent work reuses the pinned MEXC archive, verifies archive and per-symbol candle hashes, and preserves the 1,167-member cohort, categories, quote/settlement denominations and ragged history. |
 | Independent reproducibility | 8 | 20% | Recent experiments include materially separate standard-library/NumPy reproductions; no repository-wide reproduced-test denominator is yet maintained. |
 | Preregistration and inference discipline | 8 | 15% | Outcome-specific freezes and explicit uncertainty rules are increasingly used; some earlier exploratory previews and non-estimable HC3 designs show remaining weaknesses. |
@@ -95,3 +95,10 @@ Reconciled registry: **42 entries**, **41 completed**, **1 infeasible**; disposi
 ## Canonical successor
 
 [Issue #130](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/130) — [real-checkout validator, #126 integration and fresh MEXC test](tasks/MEXC-NEXT-HYPOTHESIS-AFTER-LOWER-TAIL-PEER-BETA-REJECTION-2026-12-14.md). Issue #126 remains open because the exact validator has not yet been run in a genuine Git checkout.
+
+
+## Latest overall experiment — 2026-12-16
+
+The daily extreme-perpetual winners/losers event study is [TEST_COMPLETED_INCONCLUSIVE_DESCRIPTIVE](experiments/20261216-daily-extreme-perpetual-event-study/RESULTS.md): 2,162 dates, no significant winner-minus-loser spread at any horizon after 30-date block inference and Holm correction. The revised idiosyncratic-volatility portfolio validation is [TEST_COMPLETED_REJECT](experiments/20261214-idiosyncratic-volatility-premium/PORTFOLIO_RESULTS.md): no-funding net −0.933% per five-day block; 95% block interval [−1.409%, −0.426%]. Neither result establishes trading alpha.
+
+The registry now contains **45 entries**: **44 completed dispositions** (7 ADVANCE, 18 INCONCLUSIVE, 19 REJECT) and one infeasible attempt. The canonical successor is [issue #139](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/139). Remaining handoff work is durable event/coverage ledger retention, reusable analysis code and regression tests, and final post-commit verification.
