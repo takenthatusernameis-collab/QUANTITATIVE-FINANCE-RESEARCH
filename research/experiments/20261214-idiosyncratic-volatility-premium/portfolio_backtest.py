@@ -255,7 +255,7 @@ def main():
         "partial_funding_adjustment_mean_per_5d": summary["partial_funding_adjustment_mean_per_5d"]
     }
     for key, value in checks.items():
-        if abs(value - expected[key]) > 1e-10:
+        if abs(value - expected[{"cost_mean_per_5d": "mean_cost_per_5d", "partial_funding_adjustment_mean_per_5d": "observed_partial_funding_adjustment_mean_per_5d"}.get(key, key)]) > 1e-10:
             raise SystemExit(f"reference mismatch for {key}: {value} != {expected[key]}")
     Path(args.output).write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
     frame.to_csv(args.daily_output, index=False, float_format="%.12g")
