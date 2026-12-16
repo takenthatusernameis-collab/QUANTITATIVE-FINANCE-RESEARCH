@@ -3,7 +3,7 @@
 - Frozen design: PREREGISTRATION.md
 - Results: RESULTS.md
 - Machine-readable results: RESULTS.json
-- BAB data-pipeline reuse notes: DATA_PIPELINE_REUSE.md
+- MEXC data-pipeline architecture notes: DATA_PIPELINE_REUSE.md
 - Independent reproduction: INDEPENDENT_REPRODUCTION.md
 - Independent machine-readable audit: INDEPENDENT_REPRODUCTION.json
 

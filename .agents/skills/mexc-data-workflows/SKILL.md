@@ -9,6 +9,10 @@ Load this skill before changing MEXC data collectors, catalogue ledgers, histori
 
 **Operational status (2026-12-08): PROVISIONAL.** The current public perpetual-data collector now matches the Trend Quality reference's 1.5-second client-side pacing, four bounded retries after the initial attempt, exponential transient-error backoff for transport/HTTP failures and MEXC application code 510, Retry-After seconds/HTTP-date support, per-attempt provenance, row-level OHLCV quarantine and hash-verified quarantine resumption. Deterministic CI has passed these paths. This does not close the 15 unresolved leading-history gaps or establish historical-universe/source acceptance. Keep the distinction explicit; do not describe the data universe as complete or the playbook as fully acceptance-gated until the outstanding evidence tasks are independently closed.
 
+## Governing research architecture
+
+Read [the Autonomous MEXC Data Acquisition and Historical Backtesting Policy](../../../research/MEXC_AUTONOMOUS_HISTORICAL_BACKTEST_POLICY.md) before designing or changing an acquisition pipeline. The policy sets the default: broad official MEXC coverage, per-instrument/per-source resumability, bounded failure-isolated collection, durable provenance, and offline historical backtests with chronological OOS validation. It does not imply these features are all implemented or authorize new requests, workflow dispatches or schedule changes.
+
 ## 1. Hard boundaries
 
 - MEXC is the sole authority for MEXC instrument identity, listing status, universe membership, market prices, funding and other exchange-native fields.
@@ -74,6 +78,16 @@ Official references:
 - Preserve the original settlement timestamp unit and a normalized UTC timestamp; the current collector uses milliseconds.
 - `settleTime`/settlement timestamp is the funding event time, not evidence that the funding value was published or available to a strategy at that time. Keep availability as unknown unless the source explicitly supplies a publication/availability timestamp.
 - Funding retrieval and candle retrieval are independent sources. A funding failure must not invalidate a valid candle file, and vice versa.
+
+### Incremental per-instrument refresh and recovery
+
+The target architecture is an initial full-history bootstrap followed by per-instrument, per-source incremental refresh. Maintain separate candle/funding watermarks, contiguous validated-through timestamps, earliest verified timestamps, unresolved-gap queues, next page/window state, last attempt/success, and source/data hashes. A watermark advances only after the interval is complete and validated; latest-seen is not equivalent to contiguous completeness.
+
+Checkpoint each validated instrument/source/window or page atomically. Resume from the first missing or failed unit, not from the start of the entire universe. Use a bounded overlap to detect late or revised observations and preserve revision lineage. Keep source families independent so one source failure cannot invalidate another.
+
+All workers must share a rate limiter and bounded retry policy. Persist every actual attempt exactly once. Use per-symbol failure isolation, stable pagination reconciliation, deterministic idempotent output and reason-coded calendar/session gaps. Never fabricate missing bars or advance a checkpoint across an unresolved gap.
+
+**Implementation status guard:** the existing historical/recovery collector is a bounded one-time acquisition. Do not claim that per-instrument incremental watermarks are already implemented unless code, tests and persisted state prove it. Do not activate or schedule a new refresh mechanism without a separately authorized task.
 
 ### Rate limits, retries and failure isolation
 

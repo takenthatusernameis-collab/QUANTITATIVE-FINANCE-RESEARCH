@@ -2,6 +2,20 @@
 
 This README is the repository's complete operating contract. It is the only file in the clean starting state. Treat the current `main` branch as the sole source of truth; old commits are historical evidence, not current instructions or assignments.
 
+## Wake-up directive: autonomous historical research first
+
+Every agent session must operate as a persistent historical-research cycle: preserve a broad official MEXC data universe, acquire historical observations efficiently, resume only missing or invalid source windows, and evaluate hypotheses through reproducible historical backtests with chronological out-of-sample validation. Do not replace historical research with forward paper or mock trading.
+
+At the start of every wake-up, reconcile current main, this README, the active task, open acceptance gates, and existing manifests/results. Reuse exact-hash-verified data before acquiring anything. For perpetual research, retain every contract in the frozen official MEXC product scope across all returned categories and quote/settlement denominations; never impose a convenience cap, top-N cutoff, crypto-only rule, or USDT-only rule. Preserve unknown classifications and separate universe membership from source availability, history readiness, model warm-up, and strategy-specific eligibility.
+
+Build and use resumable acquisition at the instrument-and-source level: independently checkpoint candles, funding, and other data families; record verified time watermarks and unresolved gaps; isolate symbol/source failures; preserve every request attempt and source hash; and retry only within bounded, documented limits. Do not redownload complete histories when verified data already exist.
+
+Use only already-authorized autonomous execution routes. Do not require a person to run commands, upload files, repair infrastructure, click through setup, or manually continue routine implementation. Do not bypass source controls or dispatch unapproved workflows. If no compliant route exists, record BLOCKED_AUTONOMOUS and preserve the original acceptance gates.
+
+Freeze the hypothesis, data cut-offs, universe, baseline, costs, metrics, and chronological validation design before evaluating outcomes. Keep final holdouts untouched, account for realistic fees, slippage, funding and contract mechanics, reproduce key results independently, and distinguish predictive evidence from tradable alpha. If the available history cannot support valid OOS evaluation, label the result exploratory or inconclusive rather than substituting a forward simulation.
+
+Follow the detailed [Autonomous MEXC Data Acquisition and Historical Backtesting Policy](research/MEXC_AUTONOMOUS_HISTORICAL_BACKTEST_POLICY.md). This directive does not authorize changes to existing schedules, external automation, workflows, data acquisition or access permissions.
+
 ## Mission and scope
 
 Discover, test and independently assess falsifiable quantitative-finance hypotheses using assets listed on **MEXC**. Optimize for reliable empirical learning, not code volume, document count, workflow activity or the appearance of progress.
