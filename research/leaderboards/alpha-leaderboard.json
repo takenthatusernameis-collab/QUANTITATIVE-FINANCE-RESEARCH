@@ -279,12 +279,13 @@
     "id": "20261216-daily-extreme-perpetual-event-study",
     "disposition": "TEST_COMPLETED_INCONCLUSIVE",
     "claim_class": "descriptive_event_study_not_causal_not_trading_alpha",
-    "path": "research/experiments/20261216-daily-extreme-perpetual-event-study/RESULTS.md"
+    "path": "research/experiments/20261216-daily-extreme-perpetual-event-study/RESULTS.md",
+    "successor_issue": 140
   },
   "next_task": {
-    "issue": 139,
-    "path": "research/tasks/MEXC-COMPLETE-VALIDATOR-AND-STATE-RECONCILIATION-2026-12-15.md",
-    "status": "OPEN_PENDING_DURABLE_LEDGERS_CODE_TESTS_AND_CANONICAL_HANDOFF"
+    "issue": 140,
+    "path": "research/tasks/MEXC-NEXT-BOUNDED-NOVELTY-SCREEN-2026-12-16.md",
+    "status": "OPEN_BOUNDED_NOVELTY_SCREEN"
   },
   "research_efficiency_scorecard": {
     "score": 7.5,
