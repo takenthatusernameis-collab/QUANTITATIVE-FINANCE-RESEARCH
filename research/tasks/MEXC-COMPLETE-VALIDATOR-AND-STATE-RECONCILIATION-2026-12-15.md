@@ -79,3 +79,15 @@ Commit the smallest useful set of code, tests, reports and task-state updates. R
 5. one bounded next action only if further work is justified.
 
 Do not create duplicate continuation issues.
+
+## Execution update — 2026-12-16
+
+The daily extreme-perpetual event study is frozen and completed on the pinned offline archive. See `research/experiments/20261216-daily-extreme-perpetual-event-study/PREREGISTRATION.md`, `RESULTS.md` and `RESULTS.json`.
+
+- Verified all 1,180 candle-member and 1,180 funding-member hashes, archive SHA-256 and ZIP CRC. The raw catalogue has 1,180 perpetuals; the ranking cohort is the 1,167 active cross-margin subset. All 13 out-of-cohort records remain in the coverage ledger (8 API-not-allowed, 5 non-cross-margin).
+- 2,162 daily winner/loser events were selected with exact adjacent-bar return eligibility and symbol-ascending tie-breaks. Median breadth was 180.5 (range 44–1,151); no max/min ties occurred.
+- Next-observed-open returns were evaluated over 1/2/3/5/7/14/30 observed intervals. The winner-minus-loser spread was statistically indistinguishable from zero at every horizon after 30-date moving-block inference and Holm correction. Results were highly heterogeneous across chronological splits; the 2025–2026 period is not an untouched holdout.
+- An independent raw-CSV/NumPy-lexsort implementation reproduced all 2,162 winner/loser identities, signal returns and breadth counts exactly, and h1/h5/h30 event returns to floating-point precision.
+- Full event and coverage ledgers were generated and checksummed; their byte sizes and SHA-256 hashes are in `LEDGER_CHECKSUMS.md`. The ledgers are available as downloadable execution outputs but are not yet committed to the repository.
+
+Disposition: `TEST_COMPLETED_INCONCLUSIVE_DESCRIPTIVE`; no alpha promotion. Source and historical-universe acceptance remain NOT_ESTABLISHED. Remaining handoff work is to retain the full ledgers durably with reproducible analysis code/tests, update canonical registry/boards/scorecard/README pointers where supported, and verify those updates. The exact repository-wide validator remains optional under the user's revised standard; no validator pass is claimed.
