@@ -208,7 +208,7 @@ def main():
     dates = np.arange(START_TS, END_TS + 1, 86400, dtype=np.int64)
     signal_end_index = (SIGNAL_END_TS - START_TS) // 86400
     event_rows = []
-    horizon_stats = {str(h): {"winner": [], "loser": [], "spread": [], "universe": []} for h in HORIZONS}
+    horizon_stats = {str(h): {"winner": [], "loser": [], "spread": [], "universe": [], "top_decile": [], "bottom_decile": [], "middle_40_60": []} for h in HORIZONS}
     winner_symbols, loser_symbols, breadths, gaps = [], [], [], []
     meta_by_symbol = {r["symbol"]: r for r in eligible}
 
@@ -306,6 +306,9 @@ def main():
             row[f"h{h}_middle_40_60_mean"] = float(np.mean(middle_values)) if middle_values else None
             row[f"h{h}_forward_count"] = len(all_values)
             horizon_stats[str(h)]["universe"].append(float(np.mean(all_values)) if all_values else np.nan)
+            horizon_stats[str(h)]["top_decile"].append(float(np.mean(top_values)) if top_values else np.nan)
+            horizon_stats[str(h)]["bottom_decile"].append(float(np.mean(bottom_values)) if bottom_values else np.nan)
+            horizon_stats[str(h)]["middle_40_60"].append(float(np.mean(middle_values)) if middle_values else np.nan)
         event_rows.append(row)
 
     if len(event_rows) != 2162:
