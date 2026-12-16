@@ -70,14 +70,14 @@ def main():
     if len(ledger) != 2162 or len(coverage_ledger) != 1180:
         raise SystemExit(f"retained ledger row-count mismatch: events={len(ledger)} coverage={len(coverage_ledger)}")
 
-    symbol_meta = {r["symbol"]: r for r in eligible}
+    times_by_symbol = {symbol: [row[0] for row in rows] for symbol, rows in bars.items()}
     checks = 0
     selected_horizon_checks = 0
     for event in ledger:
         signal_ts = int(event["signal_ts"])
         rankable = []
         for symbol, rows in bars.items():
-            times = [r[0] for r in rows]
+            times = times_by_symbol[symbol]
             pos = bisect.bisect_left(times, signal_ts)
             if pos <= 0 or pos >= len(rows):
                 continue
@@ -105,7 +105,7 @@ def main():
         checks += 1
         for side, symbol in (("winner", winner_symbol), ("loser", loser_symbol)):
             rows = bars[symbol]
-            times = [r[0] for r in rows]
+            times = times_by_symbol[symbol]
             entry_pos = bisect.bisect_right(times, signal_ts)
             for horizon in HORIZONS:
                 exit_pos = entry_pos + horizon
