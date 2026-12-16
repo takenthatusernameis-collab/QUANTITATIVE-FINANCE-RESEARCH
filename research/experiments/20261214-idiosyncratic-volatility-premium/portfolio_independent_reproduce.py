@@ -32,6 +32,29 @@ def bootstrap_mean(values, block=7, reps=5000, seed=SEED):
         samples[r] = np.mean(x[np.asarray(chosen[:n], dtype=int)])
     return [float(v) for v in np.quantile(samples, [0.025, 0.975])]
 
+def compute_peer_residuals(returns, peer_groups, minimum_peers=9):
+    """Compute leave-one-out peer residuals only where the asset return exists.
+
+    A missing own return must remain missing; a peer mean alone is not an
+    asset-specific residual and must never make a signal window eligible.
+    """
+    residual = np.full_like(returns, np.nan, dtype=float)
+    for indices in peer_groups.values():
+        idx = np.asarray(indices, dtype=int)
+        block = returns[:, idx]
+        valid = np.isfinite(block)
+        counts = valid.sum(axis=1)
+        sums = np.where(valid, block, 0.0).sum(axis=1)
+        for col, j in enumerate(idx):
+            own_ok = valid[:, col]
+            peer_n = counts - own_ok.astype(int)
+            good = own_ok & (peer_n >= minimum_peers)
+            residual[good, j] = (
+                block[good, col]
+                - (sums[good] - block[good, col]) / peer_n[good]
+            )
+    return residual
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--archive", required=True)
@@ -95,17 +118,7 @@ def main():
     returns = np.full_like(closes, np.nan)
     valid = np.isfinite(closes[1:]) & np.isfinite(closes[:-1]) & (closes[1:] > 0) & (closes[:-1] > 0)
     returns[1:][valid] = np.log(closes[1:][valid] / closes[:-1][valid])
-    residual = np.full_like(returns, np.nan)
-    for indices in peer_groups.values():
-        idx = np.asarray(indices, dtype=int)
-        block = returns[:, idx]
-        counts = np.isfinite(block).sum(axis=1)
-        sums = np.nansum(block, axis=1)
-        for col, j in enumerate(idx):
-            own_ok = np.isfinite(block[:, col])
-            peer_n = counts - own_ok.astype(int)
-            good = peer_n >= 9
-            residual[good, j] = (sums[good] - np.where(own_ok[good], block[good, col], 0.0)) / peer_n[good]
+    residual = compute_peer_residuals(returns, peer_groups, minimum_peers=9)
 
     records = []
     rebalance_ts = np.arange(REBALANCE_START_TS, REBALANCE_END_TS + 1, 5 * 86400, dtype=np.int64)
