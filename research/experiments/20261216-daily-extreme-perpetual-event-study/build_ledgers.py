@@ -365,7 +365,7 @@ def main():
         "winner_unique_symbols": len(winner_counts), "loser_unique_symbols": len(loser_counts),
         "winner_top10_event_share": float(sum(n for _, n in winner_counts.most_common(10)) / len(winner_symbols)),
         "loser_top10_event_share": float(sum(n for _, n in loser_counts.most_common(10)) / len(loser_symbols)),
-        "horizon_means": {h: {k: float(np.mean(v)) if v else None for k, v in d.items()} for h, d in horizon_stats.items()},
+        "horizon_means": {h: {k: float(np.nanmean(v)) if np.isfinite(v).any() else None for k, v in d.items()} for h, d in horizon_stats.items()},
         "horizon_inference": inferential, "chronological_splits": split_stats,
         "event_ledger_bytes": event_path.stat().st_size, "event_ledger_sha256": sha(event_path.read_bytes()),
         "coverage_ledger_bytes": coverage_path.stat().st_size, "coverage_ledger_sha256": sha(coverage_path.read_bytes())
