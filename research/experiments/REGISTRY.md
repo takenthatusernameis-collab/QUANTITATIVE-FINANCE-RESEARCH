@@ -1,6 +1,6 @@
 # Experiment registry
 
-> **Current registry snapshot (2026-12-16):** 45 entries; 44 completed tests (7 ADVANCE, 18 INCONCLUSIVE, 19 REJECT) and 1 infeasible attempt. This is an experiment-disposition count, not a trading-alpha hit rate. See [research-efficiency scorecard](../RESEARCH_EFFICIENCY_SCORECARD.md). The latest overall experiment is the daily extreme-perpetual winners/losers event study (TEST_COMPLETED_INCONCLUSIVE; descriptive only). Canonical successor: [issue #139](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/139).
+> **Current registry snapshot (2026-12-16):** 45 entries; 44 completed tests (7 ADVANCE, 18 INCONCLUSIVE, 19 REJECT) and 1 infeasible attempt. This is an experiment-disposition count, not a trading-alpha hit rate. See [research-efficiency scorecard](../RESEARCH_EFFICIENCY_SCORECARD.md). The latest overall experiment is the daily extreme-perpetual winners/losers event study (TEST_COMPLETED_INCONCLUSIVE; descriptive only). Canonical successor: [issue #140](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/140).
 
 This is a compact index, not a substitute for the experiment plans and full results.
 
