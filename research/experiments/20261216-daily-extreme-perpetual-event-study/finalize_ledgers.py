@@ -42,8 +42,11 @@ def main():
     require(summary["loser_unique_symbols"] == sample["loser_unique_symbols"], "loser unique-symbol count mismatch")
     for h, row in result["horizons"].items():
         rebuilt = summary["horizon_means"][h]
-        for key in ("winner_mean", "loser_mean", "spread_mean", "universe_mean"):
-            require(rebuilt[key] is not None and near(rebuilt[key], row[key]), f"h{h} {key} mismatch")
+        mapping = {"winner_mean": "winner", "loser_mean": "loser",
+                   "spread_mean": "spread", "universe_mean": "universe"}
+        for result_key, summary_key in mapping.items():
+            require(rebuilt[summary_key] is not None and near(rebuilt[summary_key], row[result_key]),
+                    f"h{h} {result_key} mismatch")
     for name, row in result["chronological_splits"].items():
         rebuilt = summary["chronological_splits"][name]
         for key in ("before_purge", "after_purge"):
