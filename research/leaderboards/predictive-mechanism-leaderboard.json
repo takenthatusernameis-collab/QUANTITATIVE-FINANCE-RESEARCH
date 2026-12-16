@@ -442,16 +442,17 @@
   ],
   "note": "The latest test is a rejected directional cross-label forecast diagnostic; it is not causal evidence or trading alpha. The exact current-main validator has not been run because a genuine checkout failed on DNS. Source and historical-universe acceptance remain NOT_ESTABLISHED; no validated/promotable trading alpha is established.",
   "next_task": {
-    "issue": 139,
-    "path": "research/tasks/MEXC-COMPLETE-VALIDATOR-AND-STATE-RECONCILIATION-2026-12-15.md",
-    "status": "OPEN_PENDING_DURABLE_LEDGERS_CODE_TESTS_AND_CANONICAL_HANDOFF"
+    "issue": 140,
+    "path": "research/tasks/MEXC-NEXT-BOUNDED-NOVELTY-SCREEN-2026-12-16.md",
+    "status": "OPEN_BOUNDED_NOVELTY_SCREEN"
   },
   "latest_predictive_or_calibration_entry_id": "20261214-type-label-cross-market-lead-lag",
   "latest_repository_experiment": {
     "id": "20261216-daily-extreme-perpetual-event-study",
     "disposition": "TEST_COMPLETED_INCONCLUSIVE",
     "claim_class": "descriptive_event_study_not_causal_not_trading_alpha",
-    "path": "research/experiments/20261216-daily-extreme-perpetual-event-study/RESULTS.md"
+    "path": "research/experiments/20261216-daily-extreme-perpetual-event-study/RESULTS.md",
+    "successor_issue": 140
   },
   "research_efficiency_scorecard": "research/RESEARCH_EFFICIENCY_SCORECARD.json"
 }
