@@ -1,59 +1,81 @@
-# Successor task — multi-route genuine-checkout validation and canonical state reconciliation
+# Successor task — practical offline evidence validation and bounded historical research
 
-**Parent:** issue #133 (partially completed; empirical diagnostic recorded separately; genuine-checkout validator remains blocked).  
+**Parent:** issue #139 (revised by explicit user authorization on 2026-12-16).  
 **Difficulty:** HIGH. **Maximum four substantive cycles or five calendar days, whichever comes first.**  
-**Mode:** pinned MEXC offline evidence only.
+**Mode:** pinned MEXC offline evidence only; autonomous execution.
 
-## Execution-path correction — mandatory first step
+## Purpose and standard
 
-The checkout requirement is about obtaining a genuine Git working copy and executing the exact local validator; it is **not** a requirement to use one specific terminal.
+Use the practical, artifact-driven engineering standard that proved effective in the repository's live paper-simulation pipelines. Do not make a genuine local Git clone, one exact repository-wide validator, or complete issue-tree reconciliation a prerequisite for all useful work.
 
-Before declaring the task blocked:
-1. Inspect the currently available, already-authorized autonomous execution environments and their actual capabilities.
-2. Perform one bounded ordinary DNS/HTTPS Git readiness check in each materially distinct qualifying environment. Do not loop on unchanged failures.
-3. If an already-authorized environment has ordinary Git access plus local Python/file execution, obtain a genuine checkout of current `main` there and continue with the exact acceptance steps below.
-4. Inspect existing GitHub Actions workflows and prior run evidence only to understand their real capabilities. An Actions workflow is not automatically an interactive agent shell or a general-purpose checkout-and-test service. Do not dispatch or edit workflows under this task.
-5. GitHub API/connector reads and writes may support permitted source inspection and repository documentation/issue updates, but they are not a genuine checkout and cannot be used to claim that the exact local validator or deterministic test suite ran.
-6. If no already-authorized environment satisfies the full checkout plus local-execution requirement, record `BLOCKED_AUTONOMOUS`, preserve the gate, and state the exact missing capability. Do not ask a person to intervene and do not use ZIPs, manual exports, proxies, host pinning, alternate identities or credential workarounds.
+Agents may inspect current-main files through the authorized GitHub connector and execute code/tests through an already-authorized GitHub Actions runner or another available autonomous runtime. Clearly distinguish source inspection from actual code execution. A connector snapshot is valid for reviewing source content, but it is not proof that Python tests ran. Record the exact file/blob SHAs, commit or branch refs, runner logs and artifact hashes used.
 
-This correction removes the single-terminal assumption only. It does not relax genuine-checkout, exact-validator, deterministic-test, source-provenance or canonical-acceptance requirements.
+The objective is to validate the pinned data path, complete a bounded historical research test, and leave reproducible evidence—not to satisfy a checkout ritual.
 
-## First priority: exact validator and #126 acceptance
-1. Obtain a genuine Git checkout of current `main` at its exact HEAD using an already-authorized runtime/transport. Do not bypass network controls or use proxy/VPN/IP rotation.
-2. Run exact `python research/validate_research_state.py`; record commit SHA, Python version and complete output.
-3. Run deterministic tests for the idiosyncratic-volatility raw-to-signal-to-portfolio reconstruction.
-4. Reconcile issues #126–#133 against actual current files and acceptance conditions. Close #126 only if every required raw-to-signal-to-portfolio, deterministic, canonical-state and validator condition passes. Do not weaken assertions.
-5. Keep #133 open until its own task acceptance conditions are met. Do not call connector-fetched files a checkout.
+## Priority 1 — verify the available pinned evidence
 
-If checkout remains blocked, record the exact error and retain all affected issues open. A diagnostic reconstruction may be used only if clearly labelled non-checkout.
+Use only MEXC run **48133793141**, artifact **16212166674**, exact ZIP SHA-256:
 
-## Second priority: research-state integration
-Review the 2026-12-15 exploratory zero-volume diagnostic report. Do not promote it to the predictive or alpha leaderboard: it was not frozen before outcome inspection and has material typeLabel heterogeneity. If it is registered, classify it as exploratory/inconclusive and preserve its caveats. Reconcile the registry counts, human/machine boards, scorecard, README and validator expectations only when the complete current files are available and tests can be run.
+`eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de`.
 
-## Third priority: mandatory new empirical test
-After validator/state work, screen at most three genuinely distinct mechanisms using only the pinned archive. Exclude every prior frozen mechanism listed in issue #133 and the README, including the zero-volume diagnostic unless a materially distinct mechanism is justified. Estimate independent units, missingness, rank/leverage and attainable uncertainty before outcome inspection; commit a true pre-outcome freeze; run one test against a credible baseline; independently reproduce from the raw archive. No cosmetic parameter variants or broad sweeps.
+1. Inspect available committed manifests, run metadata, artifact metadata and archive contents using authorized API/connector or runner access.
+2. Verify the archive hash whenever the archive bytes are available. Verify manifest/member hashes, schema, timestamps, row counts and coverage against the strongest available evidence.
+3. Preserve the pinned **1,167 active cross-margin cohort**, all categories/denominations, ragged histories, two zero-candle symbols and six quarantined OHLCV rows. Do not access protected separate 256-panel indices 584–730.
+4. Record any unavailable artifact/member explicitly. Do not claim byte-level verification when only metadata or a connector snapshot is available.
+5. A missing local Git checkout or inability to run the repository-wide validator must not stop independent source inspection, data-quality work, bounded research design or work on independently available pinned files.
 
-## Source boundaries
-Use only MEXC run 48133793141 / artifact 16212166674 / exact ZIP SHA-256 `eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de`. Preserve the exact 1,167 active cross-margin cohort, all categories/denominations, ragged histories, two zero-candle symbols and six quarantined OHLCV rows. Do not access protected separate 256-panel indices 584–730.
+No fresh MEXC requests are needed or permitted for this assignment.
 
-No new MEXC requests, workflow edits/dispatches, future capture, trading/capital, credentials, proxy/VPN/IP rotation, schedules/cron or external automation changes. Source and historical-universe acceptance remain NOT_ESTABLISHED. No validated/promotable trading alpha is established.
+## Priority 2 — practical deterministic validation
+
+Test the actual data-to-signal-to-portfolio path for the idiosyncratic-volatility reconstruction where its inputs and implementation are available. Prefer focused tests over an all-or-nothing repository-wide gate.
+
+At minimum, test:
+- stable instrument identity, timestamp ordering/uniqueness and OHLC invariants;
+- missing/ragged histories and the two zero-candle symbols;
+- exact handling and quarantine of the six malformed OHLCV rows;
+- deterministic feature/signal/ranking/portfolio outputs from the same pinned inputs;
+- no look-ahead in feature/target alignment;
+- persistence/reload consistency and hash mismatch detection where applicable.
+
+Run tests in an authorized Actions runner or another autonomous execution environment. A narrowly scoped offline test workflow may be added or adapted if necessary, provided it only checks out repository code, consumes the pinned offline evidence, performs no network data acquisition, does not touch protected panel indices, and has no trading or external side effects. A normal push-triggered run is preferred over any human-operated dispatch. Do not modify the separate ChatGPT wake-up schedule or external automation.
+
+The exact `python research/validate_research_state.py` command is a useful additional diagnostic if it can be run, but it is **not a prerequisite** for focused tests or the historical experiment. Report its status if attempted; do not block unrelated work on it.
+
+## Priority 3 — one bounded historical empirical test
+
+Proceed once the relevant inputs for the selected test have been verified sufficiently for its stated scope. Do not wait for full issue-tree reconciliation or the repository-wide validator.
+
+- Prioritize the requested daily extreme-perpetual winners/losers event study, using only the pinned archive and only the permitted cohort.
+- State clearly that the 1,167 active cross-margin cohort is a pinned survivor cohort unless independent point-in-time listing/delisting evidence supports a broader historical-universe claim.
+- Freeze the event definition, sample, timing, baseline, costs, metrics, and chronological validation design before evaluating the test outcomes.
+- Estimate independent units, missingness, overlap/dependence, attainable uncertainty and relevant selection bias before interpreting results.
+- Run one bounded test against a credible baseline. Avoid broad sweeps and cosmetic parameter variants.
+- Independently reproduce the material result from the raw archive or from a separately implemented path over the same hash-verified inputs.
+- Keep exploratory/inconclusive results out of predictive and alpha leaderboards. Do not present predictive association as tradable alpha without defensible costs, execution assumptions and out-of-sample evidence.
+
+If a required input is unavailable, continue any independent work that does not depend on it and mark only the affected claim/test as BLOCKED or INCONCLUSIVE. Do not turn a narrow missing capability into a repository-wide stop.
+
+## State and issue reconciliation
+
+Review relevant files and issues #126–#133 as needed to avoid conflicting claims and duplicate work. Do not make full issue-tree reconciliation a prerequisite to the empirical test. Do not close #126 or #133 merely because this task was relaxed; close either only when its own currently stated acceptance criteria are independently satisfied. Update registries, boards, scorecards and README pointers only when the evidence supports the change and relevant checks pass.
+
+## Source, safety and autonomy boundaries
+
+- No new MEXC requests, future capture, live trading/capital, credential creation, proxy/VPN/IP rotation, host pinning, alternate identities or access-control workarounds.
+- Do not use the protected separate 256-panel indices 584–730.
+- Do not dispatch unrelated workflows or modify the separate scheduled wake-up automation.
+- Avoid any implementation path requiring a person to run commands, export/upload artifacts, repair DNS, change permissions or manually continue. Use already-authorized autonomous routes; if none exists, record the narrow blocked deliverable and continue independent work.
+- Never fabricate a test pass, data hash, source acceptance or independent reproduction. Preserve raw evidence, exact hashes, code refs, runner logs and output artifacts.
+- Keep source acceptance and historical-universe acceptance marked NOT_ESTABLISHED unless their own evidence requirements are met. No validated/promotable trading alpha is presumed.
 
 ## Required handoff
-Update all affected records only after independently verified results; fetch/read back changed files from post-commit main; run deterministic tests and validator in the genuine checkout; create one bounded successor task and issue. Report any blocked acceptance gate explicitly.
 
+Commit the smallest useful set of code, tests, reports and task-state updates. Read back changed files and capture the resulting commit/blob SHAs. Report:
+1. exact inputs and evidence verified;
+2. focused tests actually executed, with runner/run IDs and results;
+3. empirical test design, baseline, costs, OOS result and independent reproduction status;
+4. limitations and remaining gates;
+5. one bounded next action only if further work is justified.
 
-
-## Mandatory autonomous-only blocker recovery
-
-Follow the repository-wide [Agent Blocker Recovery Protocol](../../docs/AGENT_BLOCKER_RECOVERY_PROTOCOL.md). Agents MUST avoid every implementation path that depends on a person to run commands, export/upload artifacts, repair DNS, change permissions, dispatch workflows or manually continue the task.
-
-If ordinary DNS/HTTPS Git transport is unavailable in the agent runtime:
-
-1. Set status BLOCKED_AUTONOMOUS after one bounded readiness check.
-2. Inspect already-authorized autonomous runtimes and tools. Use an alternate runtime only if it is already available, authorized, and can obtain a genuine Git checkout via ordinary Git transport while preserving all acceptance conditions.
-3. GitHub API/connector reads may support explicitly permitted source inspection and issue reconciliation, but they are not a checkout and do not authorize the exact local validator claim.
-4. Do not use a GitHub-generated source ZIP, connector-reconstructed directory, user-supplied export, manual artifact upload, proxy/VPN/IP workaround, host pinning, alternate identity, credential workaround, or unapproved workflow/runner dispatch.
-5. If no qualifying autonomous route exists, keep #126 and dependent acceptance issues open; do not run empirical work, canonical integration or issue closure ahead of the hard gate. Record exact diagnostics, alternatives assessed, and the precise capability change required for resumption: ordinary DNS resolution plus HTTPS Git access in an approved agent execution environment.
-6. On a later agent session, recheck runtime capability and resume from the checkout step automatically when available.
-
-The genuine-checkout, exact-validator, deterministic-test and canonical-acceptance requirements remain unchanged. Do not ask a person to perform an implementation step, and do not claim a validator pass without executing it under the required conditions.
+Do not create duplicate continuation issues.
