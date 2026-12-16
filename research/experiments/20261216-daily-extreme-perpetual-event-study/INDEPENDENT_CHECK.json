@@ -1,0 +1,11 @@
+{
+  "archive_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+  "coverage_ledger_rows": 1180,
+  "eligible_members_rehashed": 1167,
+  "event_dates_reproduced": 2162,
+  "event_ledger_rows": 2162,
+  "independent_method": "pure-Python per-symbol timestamp lists, bisect-based adjacency/next-observed-open lookup, and independent tuple sorting",
+  "selected_horizon_open_outcomes_reproduced": 12918,
+  "status": "PASS",
+  "winner_loser_identity_signal_breadth_tie_checks": 2162
+}
