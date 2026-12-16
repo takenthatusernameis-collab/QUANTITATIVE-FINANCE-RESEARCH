@@ -8,6 +8,8 @@ This script does not access the network, market data, GitHub Actions or schedule
 """
 from __future__ import annotations
 
+import csv
+import hashlib
 import json
 import re
 import sys
@@ -21,6 +23,10 @@ PRED_JSON = ROOT / "research/leaderboards/predictive-mechanism-leaderboard.json"
 README = ROOT / "README.md"
 SCORECARD = ROOT / "research/RESEARCH_EFFICIENCY_SCORECARD.json"
 POLICY = ROOT / "research/HYPOTHESIS_ALPHA_RANKING_POLICY.md"
+EVENT_DIR = ROOT / "research/experiments/20261216-daily-extreme-perpetual-event-study"
+EVENT_RESULTS = EVENT_DIR / "RESULTS.json"
+EVENT_LEDGER = EVENT_DIR / "EVENT_LEDGER.csv"
+COVERAGE_LEDGER = EVENT_DIR / "COVERAGE_LEDGER.csv"
 
 EXPECTED_LATEST_ID = "20261216-daily-extreme-perpetual-event-study"
 EXPECTED_ISSUE = 139
@@ -42,6 +48,35 @@ def main() -> int:
     errors: list[str] = []
     for path in (REGISTRY, ALPHA_MD, README, POLICY):
         require(path.is_file(), f"Missing required file: {path.relative_to(ROOT)}", errors)
+    # Durable raw event/coverage ledgers and independent reproduction are part
+    # of the practical offline acceptance standard for the latest event study.
+    require(EVENT_RESULTS.is_file(), "Daily-extreme event-study RESULTS.json is missing", errors)
+    require(EVENT_LEDGER.is_file(), "Durable daily-extreme EVENT_LEDGER.csv is missing", errors)
+    require(COVERAGE_LEDGER.is_file(), "Durable daily-extreme COVERAGE_LEDGER.csv is missing", errors)
+    if EVENT_RESULTS.is_file() and EVENT_LEDGER.is_file() and COVERAGE_LEDGER.is_file():
+        event_result = load_json(EVENT_RESULTS)
+        ledgers = event_result.get("ledgers", {})
+        reproduction = event_result.get("reproducible_code", {})
+        independent = reproduction.get("independent_check", {})
+        event_sha = hashlib.sha256(EVENT_LEDGER.read_bytes()).hexdigest()
+        coverage_sha = hashlib.sha256(COVERAGE_LEDGER.read_bytes()).hexdigest()
+        require(event_sha == ledgers.get("event_ledger_sha256"), "Event ledger SHA-256 disagrees with RESULTS.json", errors)
+        require(coverage_sha == ledgers.get("coverage_ledger_sha256"), "Coverage ledger SHA-256 disagrees with RESULTS.json", errors)
+        require(EVENT_LEDGER.stat().st_size == ledgers.get("event_ledger_bytes"), "Event ledger byte count disagrees with RESULTS.json", errors)
+        require(COVERAGE_LEDGER.stat().st_size == ledgers.get("coverage_ledger_bytes"), "Coverage ledger byte count disagrees with RESULTS.json", errors)
+        require(reproduction.get("status") == "PASS" and independent.get("status") == "PASS",
+                "Daily-extreme independent reproduction is not PASS", errors)
+        require(independent.get("event_dates_reproduced") == 2162,
+                "Daily-extreme independent event-date count is not 2,162", errors)
+        require(independent.get("eligible_members_rehashed") == 1167,
+                "Daily-extreme independent cohort hash count is not 1,167", errors)
+        with EVENT_LEDGER.open(newline="", encoding="utf-8") as handle:
+            event_rows = sum(1 for _ in csv.DictReader(handle))
+        with COVERAGE_LEDGER.open(newline="", encoding="utf-8") as handle:
+            coverage_rows = sum(1 for _ in csv.DictReader(handle))
+        require(event_rows == 2162, "Daily-extreme event ledger does not contain 2,162 rows", errors)
+        require(coverage_rows == 1180, "Daily-extreme coverage ledger does not contain 1,180 rows", errors)
+
     if errors:
         print("\n".join(f"FAIL: {e}" for e in errors))
         return 1
