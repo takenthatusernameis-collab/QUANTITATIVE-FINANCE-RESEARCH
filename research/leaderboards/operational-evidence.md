@@ -4,7 +4,7 @@ This board records diagnostics about acquisition coverage, catalogue metadata an
 
 ## 2026-12-14 — opening-time metadata versus observed candle-history coverage
 
-<badge>TEST_COMPLETED_ADVANCE</badge>
+**Disposition:** TEST_COMPLETED_ADVANCE
 
 **Experiment:** 20261214-opening-time-history-coverage  
 **Claim class:** operational/source-coverage diagnostic only.  
