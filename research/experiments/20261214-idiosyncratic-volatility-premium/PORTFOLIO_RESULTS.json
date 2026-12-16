@@ -1,0 +1,222 @@
+{
+  "experiment_id": "20261214-idiosyncratic-volatility-premium",
+  "subtest": "low-idiosyncratic-volatility-long-high-idiosyncratic-volatility-short",
+  "disposition": "TEST_COMPLETED_REJECT",
+  "execution_standard": "Pinned offline archive; local Python execution; no genuine Git checkout or repository-wide validator prerequisite under user-authorized 2026-12-16 standard.",
+  "source": {
+    "run_id": "48133793141",
+    "artifact_id": 16212166674,
+    "zip_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+    "zip_crc": "PASS",
+    "catalogue_records": 1180,
+    "eligible_active_cross_margin": 1167,
+    "candle_member_hashes_verified": 1167,
+    "funding_member_hashes_verified": 1167,
+    "candle_rows_eligible": 619271,
+    "funding_rows_eligible": 1808234,
+    "zero_candle_symbols": [
+      "BSTOCK_USDT",
+      "MODSTOCK_USDT"
+    ],
+    "quarantined_ohlcv_rows": 6,
+    "raw_contract_detail_sha256": "3fca56bbb63a78cd7201c263f44e423f79d89ea786ddae8412e65314af26fbed",
+    "raw_server_time_sha256": "ab2ca44444a33150da4dd11f318d968c15c3f245ffab4f89fda2dbbc7d3e8f93",
+    "catalogue_snapshot_sha256": "4f204073f6dc31d14355884fb626f9c3567ebdcc900380adfd6c242579c6771d",
+    "coverage_sha256": "83002bda103a3c796006f5b8e149fb7ac8baadb30e11efee5e3ba23fb45a8193",
+    "source_requests_sha256": "54461c29f87f5898e496bfdfd87935209b0882383a5a7fc7b846a965b4f3da62",
+    "member_hash_failures": 0,
+    "funding_reconciliation_failures": 0,
+    "source_acceptance": "NOT_ESTABLISHED",
+    "historical_universe_acceptance": "NOT_ESTABLISHED"
+  },
+  "design": {
+    "signal": "60 consecutive daily residual returns; ddof=1 standard deviation; leave-one-out peer return within raw typeLabel x quoteCoin; at least 9 peers.",
+    "sleeve": "raw typeLabel x quoteCoin x settleCoin",
+    "minimum_signal_ready_names": 20,
+    "selection": "lowest idiosyncratic-volatility quintile long; highest quintile short; k=floor(0.20*N); stable symbol-ascending ties",
+    "gross_exposure": 2,
+    "net_exposure": 0,
+    "signal_close": "t",
+    "entry": "open t+1",
+    "exit": "open t+6",
+    "holding_sessions": 5,
+    "rebalance_cadence": "every 5 calendar days anchored 2025-01-01",
+    "sample_start": "2025-01-01",
+    "sample_end": "2026-12-03",
+    "per_side_cost_bps": 13,
+    "round_trip_cost_at_full_execution_pct_nav": 0.52,
+    "funding": "realized settlement events strictly inside holding interval; only applied to positions whose full interval is within per-symbol reconciled funding history; missing funding intervals treated as unknown, not zero",
+    "benchmarks": [
+      "same-sleeve equal-weight long-only",
+      "same-sleeve deterministic SHA-256 parity equal-weight 1x/1x market-neutral"
+    ],
+    "inference": "date-first equal-sleeve composite; circular moving-block bootstrap, block length 7 rebalance observations, 5000 replications, seed 20261216",
+    "holdout": "No untouched future holdout; exploratory historical validation only"
+  },
+  "sample": {
+    "rebalance_dates": 141,
+    "sleeve_date_observations": 317,
+    "eligible_sleeves": 3,
+    "selected_leg_slots": 28418,
+    "invalid_selected_slots": 4,
+    "full_funding_covered_slots": 24382,
+    "funding_coverage_fraction": 0.857977338306707
+  },
+  "composite": {
+    "gross_mean_per_5d": -0.00412990700686585,
+    "mean_cost_per_5d": 0.005199161185622107,
+    "net_no_funding_mean_per_5d": -0.009329068192487957,
+    "net_no_funding_ci95": [
+      -0.014091884305605448,
+      -0.004263905796642688
+    ],
+    "observed_partial_funding_adjustment_mean_per_5d": -0.0005496679367374745,
+    "net_with_observed_funding_only_mean_per_5d": -0.009878736129225432,
+    "net_with_observed_funding_only_ci95": [
+      -0.014702933759429783,
+      -0.004739907952019566
+    ],
+    "long_only_benchmark_net_mean_per_5d": -0.0080222796673389,
+    "hash_market_neutral_benchmark_net_mean_per_5d": -0.006059080266787996,
+    "annualized_sharpe_no_funding": -2.063380240746429,
+    "annualized_sortino_no_funding": -2.3843286610025705,
+    "max_drawdown_no_funding": -0.78581546925354,
+    "win_rate_no_funding": 0.425531914893617,
+    "profit_factor_no_funding": 0.5337884454157596,
+    "independent_blocks_approx": 20.142857142857142,
+    "observed_date_level_sd": 0.03862961949664958,
+    "approximate_80pct_mde_per_5d": 0.024100048988323332
+  },
+  "cost_sensitivity_no_funding": {
+    "0": {
+      "mean_per_5d": -0.00412990700686585,
+      "ci95": [
+        -0.008893813096888834,
+        0.0009349878203785869
+      ],
+      "win_rate": 0.48226950354609927
+    },
+    "5": {
+      "mean_per_5d": -0.006129584385951277,
+      "ci95": [
+        -0.010893071254087535,
+        -0.00106458664770652
+      ],
+      "win_rate": 0.4397163120567376
+    },
+    "8": {
+      "mean_per_5d": -0.007329390813402533,
+      "ci95": [
+        -0.012092626148406747,
+        -0.0022643313285575823
+      ],
+      "win_rate": 0.4326241134751773
+    },
+    "13": {
+      "mean_per_5d": -0.009329068192487957,
+      "ci95": [
+        -0.014091884305605448,
+        -0.004263905796642688
+      ],
+      "win_rate": 0.425531914893617
+    },
+    "20": {
+      "mean_per_5d": -0.012128616523207557,
+      "ci95": [
+        -0.01689084572568363,
+        -0.007063310051961839
+      ],
+      "win_rate": 0.3971631205673759
+    }
+  },
+  "per_sleeve": {
+    "0|USDC|USDC": {
+      "blocks": 108,
+      "mean_signal_names": 31.287037037037038,
+      "mean_names_per_leg": 5.814814814814815,
+      "mean_long_gross": -0.004230534160759387,
+      "mean_short_pnl_gross": 0.00274584979692011,
+      "mean_gross_spread": -0.0014846843638392795,
+      "mean_net_no_funding": -0.006684684363839276,
+      "net_no_funding_ci95": [
+        -0.014892424186086101,
+        0.0014916973779963668
+      ],
+      "partial_funding_adjustment": -0.00006413467813051155,
+      "mean_net_with_observed_funding_only": -0.0067488190419697875,
+      "long_only_net": -0.006899612704094515,
+      "hash_market_neutral_net": -0.007788975741982623,
+      "funding_coverage_fraction": 0.9907407407407407,
+      "mean_turnover": 4,
+      "beta_to_equal_weight_sleeve": -0.19789623125702258,
+      "mean_max_weight_per_leg": 0.17590388007054672,
+      "max_weight_per_leg": 0.25
+    },
+    "0|USDT|USDT": {
+      "blocks": 141,
+      "mean_signal_names": 436.2695035460993,
+      "mean_names_per_leg": 86.83687943262412,
+      "mean_long_gross": -0.009596954231651616,
+      "mean_short_pnl_gross": -0.0010912774200410784,
+      "mean_gross_spread": -0.010688231651692694,
+      "mean_net_no_funding": -0.015887866508795426,
+      "net_no_funding_ci95": [
+        -0.024096753433864707,
+        -0.008240837814869034
+      ],
+      "partial_funding_adjustment": -0.0014308558794640421,
+      "mean_net_with_observed_funding_only": -0.017318722388259464,
+      "long_only_net": -0.008105398868792225,
+      "hash_market_neutral_net": -0.006156378944335396,
+      "funding_coverage_fraction": 0.7587950284390141,
+      "mean_turnover": 3.9997191208482548,
+      "beta_to_equal_weight_sleeve": -0.034531299133404254,
+      "mean_max_weight_per_leg": 0.012299695943880648,
+      "max_weight_per_leg": 0.019230769230769232
+    },
+    "2|USDT|USDT": {
+      "blocks": 68,
+      "mean_signal_names": 100.42647058823529,
+      "mean_names_per_leg": 19.66176470588235,
+      "mean_long_gross": 0.0016706348209669585,
+      "mean_short_pnl_gross": -0.0005691135230087907,
+      "mean_gross_spread": 0.001101521297958167,
+      "mean_net_no_funding": -0.004094017917728105,
+      "net_no_funding_ci95": [
+        -0.016812952302935752,
+        0.009323674252512005
+      ],
+      "partial_funding_adjustment": 0.0001813796259692704,
+      "mean_net_with_observed_funding_only": -0.0039126382917588345,
+      "long_only_net": -0.0022333462130132045,
+      "hash_market_neutral_net": -0.0033164858012274066,
+      "funding_coverage_fraction": 0.999142156862745,
+      "mean_turnover": 3.99656862745098,
+      "beta_to_equal_weight_sleeve": -1.3784484052496846,
+      "mean_max_weight_per_leg": 0.0879181576272917,
+      "max_weight_per_leg": 0.25
+    }
+  },
+  "independent_reproduction": {
+    "method": "Separate standard-library/NumPy implementation reparsed all raw candle and funding members, reconstructed peer residuals and signal windows directly, and independently recalculated the portfolio.",
+    "rows_compared": 317,
+    "max_abs_differences": {
+      "sample_size": 0,
+      "quintile_size": 0,
+      "gross_spread": 0,
+      "funding_adjustment": 1.0408340855860843e-17,
+      "cost": 0,
+      "net_return": 1.3877787807814457e-17,
+      "long_only_benchmark": 0,
+      "market_neutral_benchmark": 0
+    }
+  },
+  "interpretation": "REJECT: composite 13 bp/side no-funding net spread is negative and its 95% block interval is entirely below zero; all three sleeves have negative mean no-funding net returns; two sleeves are below both benchmarks and the remaining sleeve is only marginally less negative than the long-only benchmark. Observed funding adjustment is coverage-limited and not a fully net result. No validated or promotable trading alpha.",
+  "limitations": [
+    "1,167 contracts are a current active cross-margin survivor cohort, not a historically complete MEXC universe.",
+    "Funding event coverage is incomplete for 14.2% of selected position slots; observed-funding adjustment is sensitivity only.",
+    "No untouched future holdout; all results exploratory.",
+    "Equal-weight composite across quote/settlement-compatible sleeves is descriptive and is not a single common-currency NAV.",
+    "No historical spreads, depth, fills or market-impact data; conservative fixed fees/slippage are assumptions."
+  ]
+}
