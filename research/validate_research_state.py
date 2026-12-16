@@ -23,6 +23,7 @@ PRED_JSON = ROOT / "research/leaderboards/predictive-mechanism-leaderboard.json"
 README = ROOT / "README.md"
 SCORECARD = ROOT / "research/RESEARCH_EFFICIENCY_SCORECARD.json"
 POLICY = ROOT / "research/HYPOTHESIS_ALPHA_RANKING_POLICY.md"
+OPERATIONAL_BOARD = ROOT / "research/leaderboards/operational-evidence.md"
 EVENT_DIR = ROOT / "research/experiments/20261216-daily-extreme-perpetual-event-study"
 EVENT_RESULTS = EVENT_DIR / "RESULTS.json"
 EVENT_LEDGER = EVENT_DIR / "EVENT_LEDGER.csv"
@@ -76,6 +77,16 @@ def main() -> int:
             coverage_rows = sum(1 for _ in csv.DictReader(handle))
         require(event_rows == 2162, "Daily-extreme event ledger does not contain 2,162 rows", errors)
         require(coverage_rows == 1180, "Daily-extreme coverage ledger does not contain 1,180 rows", errors)
+
+    require(OPERATIONAL_BOARD.is_file(), "Operational/source-coverage evidence board is missing", errors)
+    if OPERATIONAL_BOARD.is_file():
+        operational_text = OPERATIONAL_BOARD.read_text(encoding="utf-8")
+        require("20261214-opening-time-history-coverage" in operational_text,
+                "Opening-time history coverage diagnostic is absent from operational evidence board", errors)
+        require("operational/source-coverage diagnostic only" in operational_text,
+                "Operational diagnostic claim class is not explicit", errors)
+        require("not a market forecast" in operational_text,
+                "Operational evidence board does not separate source evidence from prediction", errors)
 
     if errors:
         print("\n".join(f"FAIL: {e}" for e in errors))
