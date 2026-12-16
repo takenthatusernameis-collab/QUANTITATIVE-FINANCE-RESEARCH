@@ -80,14 +80,36 @@ Commit the smallest useful set of code, tests, reports and task-state updates. R
 
 Do not create duplicate continuation issues.
 
-## Execution update — 2026-12-16
+## Final execution and closeout — 2026-12-16
 
-The daily extreme-perpetual event study is frozen and completed on the pinned offline archive. See `research/experiments/20261216-daily-extreme-perpetual-event-study/PREREGISTRATION.md`, `RESULTS.md` and `RESULTS.json`.
+The user-authorized practical offline acceptance standard has been completed. No genuine local clone was required; the exact validator was run in the authorized GitHub Actions checkout.
 
-- Verified all 1,180 candle-member and 1,180 funding-member hashes, archive SHA-256 and ZIP CRC. The raw catalogue has 1,180 perpetuals; the ranking cohort is the 1,167 active cross-margin subset. All 13 out-of-cohort records remain in the coverage ledger (8 API-not-allowed, 5 non-cross-margin).
-- 2,162 daily winner/loser events were selected with exact adjacent-bar return eligibility and symbol-ascending tie-breaks. Median breadth was 180.5 (range 44–1,151); no max/min ties occurred.
-- Next-observed-open returns were evaluated over 1/2/3/5/7/14/30 observed intervals. The winner-minus-loser spread was statistically indistinguishable from zero at every horizon after 30-date moving-block inference and Holm correction. Results were highly heterogeneous across chronological splits; the 2025–2026 period is not an untouched holdout.
-- An independent raw-CSV/NumPy-lexsort implementation reproduced all 2,162 winner/loser identities, signal returns and breadth counts exactly, and h1/h5/h30 event returns to floating-point precision.
-- Full event and coverage ledgers were generated and checksummed; their byte sizes and SHA-256 hashes are in `LEDGER_CHECKSUMS.md`. The ledgers are available as downloadable execution outputs but are not yet committed to the repository.
+### Frozen empirical dispositions
 
-Disposition: `TEST_COMPLETED_INCONCLUSIVE_DESCRIPTIVE`; no alpha promotion. Source and historical-universe acceptance remain NOT_ESTABLISHED. Remaining handoff work is to retain the full ledgers durably with reproducible analysis code/tests, update canonical registry/boards/scorecard/README pointers where supported, and verify those updates. The exact repository-wide validator remains optional under the user's revised standard; no validator pass is claimed.
+- Idiosyncratic-volatility low/high long-short portfolio: **TEST_COMPLETED_REJECT**. No-funding net mean −0.933% per five-day block; 95% seven-rebalance block interval [−1.409%, −0.426%]. The portfolio test was not promoted to alpha.
+- Daily extreme-perpetual winners/losers event study: **TEST_COMPLETED_INCONCLUSIVE_DESCRIPTIVE**. 2,162 daily events; winner-minus-loser open-to-open spread indistinguishable from zero at all 1/2/3/5/7/14/30 observed-interval horizons after 30-date moving-block inference and Holm correction. Later dates are not an untouched holdout.
+
+### Durable event-study artifacts
+
+Committed under research/experiments/20261216-daily-extreme-perpetual-event-study/:
+
+- EVENT_LEDGER.csv: 3,965,619 bytes; SHA-256 600c3a42a838c0e6a3f62fa31cd2428bba28554668260d0d44f3d6b2c267aa8e.
+- COVERAGE_LEDGER.csv: 523,831 bytes; SHA-256 a2a8d202402d20f7da5002e72e246bbbe4aa319f1170a0d83f16e6349a4ae83f.
+- Primary builder: build_ledgers.py; independent checker: independent_check.py; checksums: LEDGER_CHECKSUMS.md; machine evidence: LEDGER_BUILD_SUMMARY.json, INDEPENDENT_CHECK.json, REPRODUCTION_SUMMARY.json.
+
+The primary builder verified all 1,180 candle-member and 1,180 funding-member hashes, 620,033 candle rows and 1,812,557 funding rows; the 1,167 active cross-margin cohort and six quarantined OHLCV rows were preserved. The independent pure-Python raw-archive path independently rehashed 1,167 eligible members and reproduced all 2,162 event identities, signal returns, breadth and tie counts plus 12,918 selected h1/h5/h30 open-to-open outcomes.
+
+### Chronological-purge correction
+
+The retained ledger applies the preregistered 30-observed-interval endpoint purge to both selected extremes. This removes five additional later-window events whose winner or loser 30-interval endpoint crossed 2026-12-03. The later exploratory split is therefore 640/671 after/before purge (not 645/671); corrected spreads are h1 −1.59%, h5 +1.30%, h30 +0.30%. This correction is disclosed in RESULTS.md and RESULTS.json; it does not change the overall inconclusive disposition.
+
+### Validation and state integration
+
+- 13 focused deterministic tests passed.
+- Primary pandas and independent standard-library/NumPy portfolio paths passed the row-level and committed-reference comparison.
+- Exact python research/validate_research_state.py passed in GitHub Actions after checking the committed event and coverage ledger hashes and independent verification state.
+- Actions run: [49894948309](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/49894948309).
+- Generated-ledger commit: 08b0f68dd7232b4a123f63d9fffccfd12d36afdb.
+- The registry, alpha/predictive boards, scorecard and README preserve the inconclusive/rejected dispositions. Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED.
+
+**Disposition: COMPLETED.** No new MEXC requests, protected-panel access, future capture, trading/capital, credential changes or wake-up schedule changes occurred. No validated/promotable trading alpha is established.
