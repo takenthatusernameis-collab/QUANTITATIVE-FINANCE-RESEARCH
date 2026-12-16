@@ -2,13 +2,14 @@
 """Independent stdlib/NumPy reproduction of the frozen portfolio test."""
 from __future__ import annotations
 import argparse, csv, gzip, hashlib, io, json, math, zipfile
+from datetime import datetime, timezone
 from collections import defaultdict
 from pathlib import Path
 import numpy as np
 
 EXPECTED_SHA = "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de"
 START_TS = 1609459200
-END_TS = 1796774400
+END_TS = 1796688000
 REBALANCE_START_TS = 1735689600
 REBALANCE_END_TS = 1796256000
 COST_BPS = 13
@@ -85,8 +86,8 @@ def main():
                 raise SystemExit(s + ": funding count reconciliation mismatch")
             funding[s] = (np.array([int(x["settle_time_ms"]) for x in fr], dtype=np.int64),
                           np.array([float(x["funding_rate"]) for x in fr], dtype=float))
-            first_ms[s] = int(__import__("pandas").Timestamp(cov["funding_first_settle_utc"]).timestamp() * 1000) if cov["funding_first_settle_utc"] else None
-            last_ms[s] = int(__import__("pandas").Timestamp(cov["funding_last_settle_utc"]).timestamp() * 1000) if cov["funding_last_settle_utc"] else None
+            first_ms[s] = int(datetime.fromisoformat(cov["funding_first_settle_utc"].replace("Z", "+00:00")).timestamp() * 1000) if cov["funding_first_settle_utc"] else None
+            last_ms[s] = int(datetime.fromisoformat(cov["funding_last_settle_utc"].replace("Z", "+00:00")).timestamp() * 1000) if cov["funding_last_settle_utc"] else None
     if candle_hashes != 1167 or funding_hashes != 1167:
         raise SystemExit("member hash count mismatch")
 
@@ -164,7 +165,7 @@ def main():
             hash_net = float(asset_returns[hli].sum() / len(hli) - asset_returns[hsi].sum() / len(hsi))
             hash_cost = COST_BPS / 10000.0 * 2.0 * (float(path_ok[hli].sum() / len(hli)) + float(path_ok[hsi].sum() / len(hsi)))
             records.append({
-                "date": __import__("datetime").datetime.fromtimestamp(int(signal_ts), tz=__import__("datetime").timezone.utc).date().isoformat(),
+                "date": datetime.fromtimestamp(int(signal_ts), tz=timezone.utc).date().isoformat(),
                 "sleeve": "|".join(sleeve), "n": n, "k": k,
                 "long_gross": long_gross, "short_pnl_gross": short_pnl, "gross_spread": gross,
                 "cost13": cost, "net_no_funding": gross - cost, "funding_partial": fund,
