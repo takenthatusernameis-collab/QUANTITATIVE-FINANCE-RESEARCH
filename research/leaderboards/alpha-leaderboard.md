@@ -1,4 +1,4 @@
-# Evidence-based alpha and predictive-mechanism leaderboards — 2026-12-14
+# Evidence-based alpha and predictive-mechanism leaderboards — 2026-12-16
 
 ## Realized strategy alpha
 
@@ -574,3 +574,14 @@ This is a directional aggregate forecast test, not causal evidence, portfolio pe
 ## Canonical successor
 
 [Issue #133](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/133) — [real-checkout validator, audit reconciliation and next empirical test](../tasks/MEXC-NEXT-HYPOTHESIS-AFTER-CROSS-LABEL-LEAD-LAG-REJECTION-2026-12-14.md). Issue #126 remains open until the exact current-main validator passes in a genuine Git checkout. Forecast-only results remain excluded from the realized strategy-alpha board.
+
+
+## Latest overall experiment — 2026-12-16: daily extreme-perpetual winners and losers
+
+[Daily extreme-perpetual event study](../experiments/20261216-daily-extreme-perpetual-event-study/RESULTS.md) is **TEST_COMPLETED_INCONCLUSIVE_DESCRIPTIVE**. Across 2,162 daily events, winner-minus-loser open-to-open spread is indistinguishable from zero at all 1/2/3/5/7/14/30 observed-interval horizons after 30-date block inference and Holm correction. Later dates are not an untouched holdout. This is not a forecast or trading-alpha claim.
+
+The revised idiosyncratic-volatility low/high long-short portfolio test is **TEST_COMPLETED_REJECT**: no-funding net −0.933% per five-day block, 95% block interval [−1.409%, −0.426%], and all three sleeves negative. Funding coverage is incomplete; no fully net result is claimed.
+
+## Canonical successor
+
+[Issue #139](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/139) — [practical offline validation and bounded historical research](../tasks/MEXC-COMPLETE-VALIDATOR-AND-STATE-RECONCILIATION-2026-12-15.md). Remaining work: durable event/coverage ledger retention, complete reusable analysis code and regression tests, and post-commit state verification. No validated/promotable trading alpha is established.
