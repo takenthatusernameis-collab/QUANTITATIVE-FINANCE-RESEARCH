@@ -586,4 +586,4 @@ The revised idiosyncratic-volatility low/high long-short portfolio test is **TES
 
 The daily extreme-perpetual event study remains **TEST_COMPLETED_INCONCLUSIVE_DESCRIPTIVE**; the idiosyncratic-volatility portfolio test remains **TEST_COMPLETED_REJECT**. Durable event/coverage ledgers and independent raw-archive reproduction are committed and verified. Neither result is promoted to trading alpha. Source and historical-universe acceptance remain NOT_ESTABLISHED.
 
-The former canonical handoff, issue #139, is complete.
+The former canonical handoff, issue #139, is complete. Its task specification is MEXC-COMPLETE-VALIDATOR-AND-STATE-RECONCILIATION-2026-12-15.md.
