@@ -370,7 +370,7 @@ def main():
         "event_ledger_bytes": event_path.stat().st_size, "event_ledger_sha256": sha(event_path.read_bytes()),
         "coverage_ledger_bytes": coverage_path.stat().st_size, "coverage_ledger_sha256": sha(coverage_path.read_bytes())
     }
-    (out / "LEDGER_BUILD_SUMMARY.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+    (out / "LEDGER_BUILD_SUMMARY.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=2, sort_keys=True))
 
 if __name__ == "__main__":
