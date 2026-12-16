@@ -582,6 +582,8 @@ This is a directional aggregate forecast test, not causal evidence, portfolio pe
 
 The revised idiosyncratic-volatility low/high long-short portfolio test is **TEST_COMPLETED_REJECT**: no-funding net −0.933% per five-day block, 95% block interval [−1.409%, −0.426%], and all three sleeves negative. Funding coverage is incomplete; no fully net result is claimed.
 
-## Canonical successor
+## Latest state — 2026-12-16
 
-[Issue #139](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/139) — [practical offline validation and bounded historical research](../tasks/MEXC-COMPLETE-VALIDATOR-AND-STATE-RECONCILIATION-2026-12-15.md). Remaining work: durable event/coverage ledger retention, complete reusable analysis code and regression tests, and post-commit state verification. No validated/promotable trading alpha is established.
+The daily extreme-perpetual event study remains **TEST_COMPLETED_INCONCLUSIVE_DESCRIPTIVE**; the idiosyncratic-volatility portfolio test remains **TEST_COMPLETED_REJECT**. Durable event/coverage ledgers and independent raw-archive reproduction are committed and verified. Neither result is promoted to trading alpha. Source and historical-universe acceptance remain NOT_ESTABLISHED.
+
+The former canonical handoff, issue #139, is complete.
