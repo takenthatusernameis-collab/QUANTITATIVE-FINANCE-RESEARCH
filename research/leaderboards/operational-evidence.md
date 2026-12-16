@@ -1,6 +1,6 @@
 # Operational and source-coverage evidence
 
-This board records diagnostics about acquisition coverage, catalogue metadata and data-quality selection. Entries here are **not predictive mechanisms, market forecasts, causal findings, trading strategies or alpha**. They must not be copied to the predictive-mechanism or realized strategy-alpha leaderboards.
+This board records diagnostics about acquisition coverage, catalogue metadata and data-quality selection. Entries here are **not predictive mechanisms, market forecasts, causal findings, trading strategies or alpha**. Each entry is explicitly not a market forecast. They must not be copied to the predictive-mechanism or realized strategy-alpha leaderboards.
 
 ## 2026-12-14 — opening-time metadata versus observed candle-history coverage
 
