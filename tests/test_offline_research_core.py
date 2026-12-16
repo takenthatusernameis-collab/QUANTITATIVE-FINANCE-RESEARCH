@@ -9,6 +9,7 @@ sys.path.insert(0, str(ROOT / "research/experiments/20261214-idiosyncratic-volat
 
 from core import directional_excursions, holm_adjust, next_observed_open_outcome, rank_extremes, stable_json_bytes, valid_daily_return
 from portfolio_core import funding_pnl_fraction, rank_long_short, round_trip_cost_per_nav, sha256_parity, valid_forward_open_path
+from portfolio_independent_reproduce import compute_peer_residuals
 
 class EventStudyCoreTests(unittest.TestCase):
     def test_daily_return_requires_exact_adjacent_utc_day(self):
@@ -50,6 +51,24 @@ class EventStudyCoreTests(unittest.TestCase):
     def test_event_ledger_serialization_is_byte_deterministic(self):
         rows = [{"date": "2026-01-01", "winner": "AAA"}, {"date": "2026-01-02", "winner": "BBB"}]
         self.assertEqual(stable_json_bytes(rows), stable_json_bytes(rows))
+
+class IndependentSignalReproductionTests(unittest.TestCase):
+    def test_missing_asset_return_never_becomes_peer_only_residual(self):
+        returns = __import__("numpy").array([
+            [0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 0.11],
+            [float("nan"), 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 0.11],
+        ])
+        result = compute_peer_residuals(returns, {"peer-group": list(range(11))}, minimum_peers=9)
+        self.assertTrue(__import__("numpy").isfinite(result[0, 0]))
+        self.assertTrue(__import__("numpy").isnan(result[1, 0]))
+        self.assertTrue(__import__("numpy").isfinite(result[1, 1]))
+
+    def test_peer_minimum_is_enforced(self):
+        np = __import__("numpy")
+        returns = np.array([[0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09]])
+        result = compute_peer_residuals(returns, {"small": list(range(9))}, minimum_peers=9)
+        self.assertTrue(np.isnan(result).all())
+
 
 class PortfolioCoreTests(unittest.TestCase):
     def test_long_short_rank_and_stable_ties(self):
