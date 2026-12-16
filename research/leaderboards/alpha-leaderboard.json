@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-14",
+  "date": "2026-12-16",
   "strategy_alpha_status": "NO_VALIDATED_OR_PROMOTABLE_TRADING_ALPHA_ESTABLISHED",
   "next_hypothesis_priority": [
     {
@@ -41,14 +41,15 @@
         "economic_materiality": null
       },
       "total": null,
-      "status": "TESTED_INCONCLUSIVE_PORTFOLIO_VALIDATION",
-      "decisive_uncertainty": "Combined equal-sleeve net mean −0.7876% per five-session block; 95% interval [−1.6343%, +0.1207%]. Not validated alpha."
+      "status": "TESTED_REJECTED",
+      "decisive_uncertainty": "Revised frozen 13 bp/side portfolio test: no-funding net −0.933% per five-day block; 95% block CI [−1.409%, −0.426%]; all three sleeves negative and composite underperforms both benchmarks. Funding coverage incomplete; no alpha."
     },
     {
       "candidate": "Independent raw-to-signal reproduction and new distinct MEXC hypothesis test",
       "scores": {},
       "total": null,
-      "status": "OPEN_SUCCESSOR_ISSUE_127"
+      "status": "COMPLETED_AND_SUPERSEDED_BY_ISSUE_139",
+      "decisive_uncertainty": "Independent raw-to-signal and portfolio reconstruction completed; the remaining canonical handoff is tracked in issue #139."
     },
     {
       "candidate": "Fresh distinct MEXC mechanism after lower-tail peer-beta rejection",
@@ -61,11 +62,11 @@
         "economic_materiality": null
       },
       "total": null,
-      "status": "ISSUE_130_OPEN",
-      "decisive_uncertainty": "Issue #130 requires real-checkout validator and #126 canonical integration before the next distinct empirical test."
+      "status": "SUPERSEDED_BY_ISSUE_139",
+      "decisive_uncertainty": "The canonical daily extreme-perpetual event study and offline state handoff are tracked in issue #139; do not create a duplicate fresh-test continuation."
     },
     {
-      "candidate": "Fresh distinct MEXC mechanism after cross-label lead-lag rejection",
+      "candidate": "Daily extreme-perpetual winners/losers event study",
       "scores": {
         "economic_mechanism_plausibility": null,
         "distinct_from_frozen_tests": null,
@@ -75,8 +76,8 @@
         "economic_materiality": null
       },
       "total": null,
-      "status": "ISSUE_133_OPEN",
-      "decisive_uncertainty": "Issue #133 carries forward the genuine-checkout validator and #126 canonical-state blocker before the next distinct test."
+      "status": "TESTED_INCONCLUSIVE_DESCRIPTIVE",
+      "decisive_uncertainty": "2,162 daily events; winner-minus-loser spread statistically indistinguishable from zero at all 1/2/3/5/7/14/30 observed-interval horizons after 30-date block inference and Holm correction; later period not untouched."
     }
   ],
   "predictive_mechanisms": [
@@ -265,18 +266,25 @@
         "independent_reproduction": "research/experiments/20261213-index-origin-breadth-rv30/INDEPENDENT_REPRODUCTION.md"
       },
       "note": "The positive conditional coefficient and interval wholly above zero oppose the frozen negative prediction. Current 2026-12-08 catalogue snapshot only; no historical index-origin changes, causal effect, forecast, executable liquidity/depth or trading alpha established."
+    },
+    {
+      "id": "20261216-daily-extreme-perpetual-event-study",
+      "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+      "claim_class": "descriptive_event_study_not_causal_not_trading_alpha",
+      "path": "research/experiments/20261216-daily-extreme-perpetual-event-study/RESULTS.md",
+      "notes": "No winner-minus-loser spread at any horizon; no alpha promotion."
     }
   ],
   "latest_repository_experiment": {
-    "id": "20261214-type-label-cross-market-lead-lag",
-    "disposition": "TEST_COMPLETED_REJECT",
-    "claim_class": "forecast_only_not_causal_not_trading_alpha",
-    "path": "research/experiments/20261214-type-label-cross-market-lead-lag/RESULTS.md"
+    "id": "20261216-daily-extreme-perpetual-event-study",
+    "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+    "claim_class": "descriptive_event_study_not_causal_not_trading_alpha",
+    "path": "research/experiments/20261216-daily-extreme-perpetual-event-study/RESULTS.md"
   },
   "next_task": {
-    "issue": 133,
-    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-CROSS-LABEL-LEAD-LAG-REJECTION-2026-12-14.md",
-    "status": "OPEN"
+    "issue": 139,
+    "path": "research/tasks/MEXC-COMPLETE-VALIDATOR-AND-STATE-RECONCILIATION-2026-12-15.md",
+    "status": "OPEN_PENDING_DURABLE_LEDGERS_CODE_TESTS_AND_CANONICAL_HANDOFF"
   },
   "research_efficiency_scorecard": {
     "score": 7.5,
