@@ -27,7 +27,7 @@
     "disposition": "TEST_COMPLETED_INCONCLUSIVE",
     "claim_class": "descriptive_event_study_not_causal_not_trading_alpha",
     "path": "research/experiments/20261216-daily-extreme-perpetual-event-study/RESULTS.md",
-    "successor_issue": 140,
+    "successor_issue": 141,
     "process_status": "PASS: pinned archive verified; event and coverage ledgers committed; independent raw-archive reproduction passed; 13 focused tests passed; exact validator passed after issue #140 and operational-board integration in Actions run 49897702546.",
     "ledger_status": "COMMITTED_AND_SHA256_VERIFIED",
     "independent_reproduction_status": "PASS",
@@ -107,8 +107,8 @@
     "Synchronize current successor issue and latest-repository-experiment pointers across README and both machine/human boards."
   ],
   "next_task": {
-    "issue": 140,
-    "path": "research/tasks/MEXC-NEXT-BOUNDED-NOVELTY-SCREEN-2026-12-16.md",
-    "status": "OPEN_BOUNDED_NOVELTY_SCREEN"
+    "issue": 141,
+    "path": "research/tasks/MEXC-MULTI-WINDOW-EXTREME-GAINER-LOSER-TRACKER-2026-12-16.md",
+    "status": "OPEN_USER_DIRECTED_DESCRIPTIVE_TRACKER"
   }
 }
