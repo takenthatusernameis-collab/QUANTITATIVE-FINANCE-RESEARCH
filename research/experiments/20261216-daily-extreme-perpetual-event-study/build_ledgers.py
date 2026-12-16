@@ -30,6 +30,33 @@ def fmt(value):
         return format(float(value), ".12g") if math.isfinite(float(value)) else ""
     return value
 
+def holm_adjust(p_values):
+    order = sorted(range(len(p_values)), key=lambda i: p_values[i])
+    adjusted = [0.0] * len(p_values)
+    running = 0.0
+    for rank, index in enumerate(order):
+        running = max(running, min(1.0, (len(p_values) - rank) * p_values[index]))
+        adjusted[index] = running
+    return adjusted
+
+def block_inference(values, block=30, reps=5000, seed=20261216):
+    x = np.asarray([v for v in values if v is not None and math.isfinite(float(v))], dtype=float)
+    if not len(x):
+        return {"n": 0, "mean": None, "ci95": [None, None], "p_two_sided": None}
+    rng = np.random.default_rng(seed)
+    n = len(x)
+    n_blocks = int(math.ceil(n / block))
+    samples = np.empty(reps)
+    offsets = np.arange(block)
+    for r in range(reps):
+        starts = rng.integers(0, n, size=n_blocks)
+        idx = np.concatenate([(s + offsets) % n for s in starts])[:n]
+        samples[r] = x[idx].mean()
+    p = 2.0 * min(float(np.mean(samples <= 0)), float(np.mean(samples >= 0)))
+    return {"n": n, "mean": float(x.mean()),
+            "ci95": [float(v) for v in np.quantile(samples, [0.025, 0.975])],
+            "p_two_sided": min(1.0, p)}
+
 def write_csv(path: Path, fields, rows):
     with path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore", lineterminator="\n")
@@ -182,6 +209,7 @@ def main():
     event_rows = []
     horizon_stats = {str(h): {"winner": [], "loser": [], "spread": [], "universe": []} for h in HORIZONS}
     winner_symbols, loser_symbols, breadths, gaps = [], [], [], []
+    meta_by_symbol = {r["symbol"]: r for r in eligible}
 
     def outcome(j, signal_i, horizon):
         obs = observed[j]
@@ -223,7 +251,10 @@ def main():
         ranked = sorted(valid_idx.tolist(), key=lambda j: (float(signal_returns[i, j]), symbols[j]))
         if not ranked:
             continue
-        loser_i, winner_i = ranked[0], ranked[-1]
+        minimum_return = float(signal_returns[i, ranked[0]])
+        maximum_return = float(signal_returns[i, ranked[-1]])
+        loser_i = min((j for j in valid_idx if float(signal_returns[i, j]) == minimum_return), key=lambda j: symbols[j])
+        winner_i = min((j for j in valid_idx if float(signal_returns[i, j]) == maximum_return), key=lambda j: symbols[j])
         loser_symbol, winner_symbol = symbols[loser_i], symbols[winner_i]
         winner_ret, loser_ret = float(signal_returns[i, winner_i]), float(signal_returns[i, loser_i])
         breadth = len(ranked)
@@ -234,14 +265,14 @@ def main():
         row = {
             "signal_date": datetime.fromtimestamp(int(dates[i]), tz=timezone.utc).date().isoformat(),
             "signal_ts": int(dates[i]), "breadth": breadth, "winner_symbol": winner_symbol,
-            "winner_typeLabel": next(x.get("typeLabel") for x in eligible if x["symbol"] == winner_symbol),
-            "winner_quoteCoin": next(x.get("quoteCoin") for x in eligible if x["symbol"] == winner_symbol),
-            "winner_settleCoin": next(x.get("settleCoin") for x in eligible if x["symbol"] == winner_symbol),
+            "winner_typeLabel": meta_by_symbol[winner_symbol].get("typeLabel"),
+            "winner_quoteCoin": meta_by_symbol[winner_symbol].get("quoteCoin"),
+            "winner_settleCoin": meta_by_symbol[winner_symbol].get("settleCoin"),
             "winner_signal_return": winner_ret, "winner_ties": winner_ties,
             "loser_symbol": loser_symbol,
-            "loser_typeLabel": next(x.get("typeLabel") for x in eligible if x["symbol"] == loser_symbol),
-            "loser_quoteCoin": next(x.get("quoteCoin") for x in eligible if x["symbol"] == loser_symbol),
-            "loser_settleCoin": next(x.get("settleCoin") for x in eligible if x["symbol"] == loser_symbol),
+            "loser_typeLabel": meta_by_symbol[loser_symbol].get("typeLabel"),
+            "loser_quoteCoin": meta_by_symbol[loser_symbol].get("quoteCoin"),
+            "loser_settleCoin": meta_by_symbol[loser_symbol].get("settleCoin"),
             "loser_signal_return": loser_ret, "loser_ties": loser_ties,
             "extreme_return_gap": winner_ret - loser_ret
         }
@@ -254,16 +285,27 @@ def main():
                 row[f"{side}_h{h}_mfe"] = (result["mfe_long"] if side == "winner" else result["mfe_short"]) if result else None
                 row[f"{side}_h{h}_mae"] = (result["mae_long"] if side == "winner" else result["mae_short"]) if result else None
                 row[f"{side}_h{h}_close_to_close"] = c2c(winner_i if side == "winner" else loser_i, i, h)
-            if w and l:
+            if w:
                 horizon_stats[str(h)]["winner"].append(w["return"])
+            if l:
                 horizon_stats[str(h)]["loser"].append(l["return"])
+            if w and l:
                 horizon_stats[str(h)]["spread"].append(w["return"] - l["return"])
-            all_values = []
-            for j in ranked:
+            valid_forward = []
+            for rank_pos, j in enumerate(ranked):
                 res = outcome(j, i, h)
                 if res:
-                    all_values.append(res["return"])
+                    valid_forward.append((rank_pos, res["return"]))
+            all_values = [value for _, value in valid_forward]
+            decile = max(1, int(math.ceil(0.10 * len(ranked))))
+            lower_cut, upper_cut = int(math.floor(0.40 * len(ranked))), int(math.ceil(0.60 * len(ranked)))
+            bottom_values = [value for pos, value in valid_forward if pos < decile]
+            top_values = [value for pos, value in valid_forward if pos >= len(ranked) - decile]
+            middle_values = [value for pos, value in valid_forward if lower_cut <= pos < upper_cut]
             row[f"h{h}_universe_mean"] = float(np.mean(all_values)) if all_values else None
+            row[f"h{h}_bottom_decile_mean"] = float(np.mean(bottom_values)) if bottom_values else None
+            row[f"h{h}_top_decile_mean"] = float(np.mean(top_values)) if top_values else None
+            row[f"h{h}_middle_40_60_mean"] = float(np.mean(middle_values)) if middle_values else None
             row[f"h{h}_forward_count"] = len(all_values)
             if all_values:
                 horizon_stats[str(h)]["universe"].append(float(np.mean(all_values)))
@@ -286,6 +328,34 @@ def main():
         raise SystemExit("reference winner unique-symbol count mismatch")
     if reference["sample"]["loser_unique_symbols"] != len(set(loser_symbols)):
         raise SystemExit("reference loser unique-symbol count mismatch")
+    inferential = {}
+    raw_p = {"winner": [], "loser": [], "spread": []}
+    for h in HORIZONS:
+        stats = horizon_stats[str(h)]
+        inferential[str(h)] = {side: block_inference(stats[side]) for side in ("winner", "loser", "spread", "universe")}
+        for side in ("winner", "loser", "spread"):
+            raw_p[side].append(inferential[str(h)][side]["p_two_sided"] if inferential[str(h)][side]["p_two_sided"] is not None else 1.0)
+    for side in ("winner", "loser", "spread"):
+        adjusted = holm_adjust(raw_p[side])
+        for pos, h in enumerate(HORIZONS):
+            inferential[str(h)][side]["holm_p"] = adjusted[pos]
+    split_bounds = {
+        "development": (1609459200, 1703980800),
+        "validation": (1706745600, 1735603200),
+        "later_exploratory_not_untouched": (1738368000, SIGNAL_END_TS)
+    }
+    split_stats = {}
+    for name, (start_ts, end_ts) in split_bounds.items():
+        subset = [r for r in event_rows if start_ts <= int(r["signal_ts"]) <= end_ts]
+        kept = [r for r in subset if r["winner_h30_exit_ts"] not in (None, "")
+                and r["loser_h30_exit_ts"] not in (None, "")
+                and max(int(r["winner_h30_exit_ts"]), int(r["loser_h30_exit_ts"])) <= end_ts]
+        split_stats[name] = {"before_purge": len(subset), "after_purge": len(kept),
+            "spread_h1": float(np.mean([float(r["winner_h1_return"]) - float(r["loser_h1_return"]) for r in kept if r["winner_h1_return"] not in ("", None) and r["loser_h1_return"] not in ("", None)])) if kept else None,
+            "spread_h5": float(np.mean([float(r["winner_h5_return"]) - float(r["loser_h5_return"]) for r in kept if r["winner_h5_return"] not in ("", None) and r["loser_h5_return"] not in ("", None)])) if kept else None,
+            "spread_h30": float(np.mean([float(r["winner_h30_return"]) - float(r["loser_h30_return"]) for r in kept if r["winner_h30_return"] not in ("", None) and r["loser_h30_return"] not in ("", None)])) if kept else None}
+    from collections import Counter
+    winner_counts, loser_counts = Counter(winner_symbols), Counter(loser_symbols)
     summary = {
         "event_dates": len(event_rows), "coverage_rows": len(coverage_ledger),
         "eligible_cohort": len(eligible), "candle_member_hashes_verified": verified_candles,
@@ -295,12 +365,15 @@ def main():
         "mean_breadth": float(np.mean(breadths)), "median_breadth": float(np.median(breadths)),
         "min_breadth": int(np.min(breadths)), "max_breadth": int(np.max(breadths)),
         "mean_extreme_return_gap": float(np.mean(gaps)), "median_extreme_return_gap": float(np.median(gaps)),
-        "winner_unique_symbols": len(set(winner_symbols)), "loser_unique_symbols": len(set(loser_symbols)),
+        "winner_unique_symbols": len(winner_counts), "loser_unique_symbols": len(loser_counts),
+        "winner_top10_event_share": float(sum(n for _, n in winner_counts.most_common(10)) / len(winner_symbols)),
+        "loser_top10_event_share": float(sum(n for _, n in loser_counts.most_common(10)) / len(loser_symbols)),
         "horizon_means": {h: {k: float(np.mean(v)) if v else None for k, v in d.items()} for h, d in horizon_stats.items()},
+        "horizon_inference": inferential, "chronological_splits": split_stats,
         "event_ledger_bytes": event_path.stat().st_size, "event_ledger_sha256": sha(event_path.read_bytes()),
         "coverage_ledger_bytes": coverage_path.stat().st_size, "coverage_ledger_sha256": sha(coverage_path.read_bytes())
     }
-    (out / "LEDGER_BUILD_SUMMARY.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    (out / "LEDGER_BUILD_SUMMARY.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
     print(json.dumps(summary, indent=2, sort_keys=True))
 
 if __name__ == "__main__":
