@@ -19,8 +19,12 @@ on:
       - ".github/workflows/qfr-offline-research-state.yml"
 
 permissions:
-  contents: read
+  contents: write
   actions: read
+
+concurrency:
+  group: qfr-offline-research-state-main
+  cancel-in-progress: false
 
 jobs:
   offline-checks:
@@ -49,6 +53,21 @@ jobs:
             -o /tmp/qfr-pinned-mexc.zip
           echo "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de  /tmp/qfr-pinned-mexc.zip" | sha256sum --check
           unzip -t /tmp/qfr-pinned-mexc.zip
+      - name: Rebuild durable daily-extreme event and full coverage ledgers
+        run: |
+          python research/experiments/20261216-daily-extreme-perpetual-event-study/build_ledgers.py \
+            --archive /tmp/qfr-pinned-mexc.zip \
+            --output-dir research/experiments/20261216-daily-extreme-perpetual-event-study \
+            --reference research/experiments/20261216-daily-extreme-perpetual-event-study/RESULTS.json
+      - name: Independently reproduce event identities and selected forward outcomes
+        run: |
+          python research/experiments/20261216-daily-extreme-perpetual-event-study/independent_check.py \
+            --archive /tmp/qfr-pinned-mexc.zip \
+            --event-ledger research/experiments/20261216-daily-extreme-perpetual-event-study/EVENT_LEDGER.csv \
+            --coverage-ledger research/experiments/20261216-daily-extreme-perpetual-event-study/COVERAGE_LEDGER.csv \
+            --output research/experiments/20261216-daily-extreme-perpetual-event-study/INDEPENDENT_CHECK.json
+      - name: Finalize and reconcile durable event-study evidence
+        run: python research/experiments/20261216-daily-extreme-perpetual-event-study/finalize_ledgers.py
       - name: Run primary pandas portfolio reconstruction
         run: |
           python research/experiments/20261214-idiosyncratic-volatility-premium/portfolio_backtest.py \
@@ -72,6 +91,24 @@ jobs:
             --reference research/experiments/20261214-idiosyncratic-volatility-premium/PORTFOLIO_RESULTS.json
       - name: Run exact offline research-state validator
         run: python research/validate_research_state.py
+      - name: Commit reproducible event-study ledgers and verification outputs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/experiments/20261216-daily-extreme-perpetual-event-study/EVENT_LEDGER.csv \
+            research/experiments/20261216-daily-extreme-perpetual-event-study/COVERAGE_LEDGER.csv \
+            research/experiments/20261216-daily-extreme-perpetual-event-study/LEDGER_BUILD_SUMMARY.json \
+            research/experiments/20261216-daily-extreme-perpetual-event-study/INDEPENDENT_CHECK.json \
+            research/experiments/20261216-daily-extreme-perpetual-event-study/REPRODUCTION_SUMMARY.json \
+            research/experiments/20261216-daily-extreme-perpetual-event-study/LEDGER_CHECKSUMS.md \
+            research/experiments/20261216-daily-extreme-perpetual-event-study/RESULTS.json \
+            research/experiments/20261216-daily-extreme-perpetual-event-study/RESULTS.md
+          if git diff --cached --quiet; then
+            echo "No generated ledger changes to commit."
+          else
+            git commit -m "research: retain reproducible extreme-event ledgers"
+            git push origin HEAD:main
+          fi
       - name: Retain primary and independent machine outputs
         uses: actions/upload-artifact@v4
         with:
