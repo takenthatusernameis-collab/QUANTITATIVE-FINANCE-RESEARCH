@@ -1,8 +1,22 @@
-# Successor task — complete genuine-checkout validation and canonical state reconciliation
+# Successor task — multi-route genuine-checkout validation and canonical state reconciliation
 
 **Parent:** issue #133 (partially completed; empirical diagnostic recorded separately; genuine-checkout validator remains blocked).  
 **Difficulty:** HIGH. **Maximum four substantive cycles or five calendar days, whichever comes first.**  
 **Mode:** pinned MEXC offline evidence only.
+
+## Execution-path correction — mandatory first step
+
+The checkout requirement is about obtaining a genuine Git working copy and executing the exact local validator; it is **not** a requirement to use one specific terminal.
+
+Before declaring the task blocked:
+1. Inspect the currently available, already-authorized autonomous execution environments and their actual capabilities.
+2. Perform one bounded ordinary DNS/HTTPS Git readiness check in each materially distinct qualifying environment. Do not loop on unchanged failures.
+3. If an already-authorized environment has ordinary Git access plus local Python/file execution, obtain a genuine checkout of current `main` there and continue with the exact acceptance steps below.
+4. Inspect existing GitHub Actions workflows and prior run evidence only to understand their real capabilities. An Actions workflow is not automatically an interactive agent shell or a general-purpose checkout-and-test service. Do not dispatch or edit workflows under this task.
+5. GitHub API/connector reads and writes may support permitted source inspection and repository documentation/issue updates, but they are not a genuine checkout and cannot be used to claim that the exact local validator or deterministic test suite ran.
+6. If no already-authorized environment satisfies the full checkout plus local-execution requirement, record `BLOCKED_AUTONOMOUS`, preserve the gate, and state the exact missing capability. Do not ask a person to intervene and do not use ZIPs, manual exports, proxies, host pinning, alternate identities or credential workarounds.
+
+This correction removes the single-terminal assumption only. It does not relax genuine-checkout, exact-validator, deterministic-test, source-provenance or canonical-acceptance requirements.
 
 ## First priority: exact validator and #126 acceptance
 1. Obtain a genuine Git checkout of current `main` at its exact HEAD using an already-authorized runtime/transport. Do not bypass network controls or use proxy/VPN/IP rotation.
