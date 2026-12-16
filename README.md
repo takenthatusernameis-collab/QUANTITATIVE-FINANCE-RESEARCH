@@ -482,7 +482,7 @@ Full dated record: [RESEARCH_SESSION_HISTORY.md](RESEARCH_SESSION_HISTORY.md).
 
 ## Current research state — 2026-12-16
 
-The December 16 research handoff is complete under the user-authorized practical offline standard. Completed canonical issue #139 and its task specification research/tasks/MEXC-COMPLETE-VALIDATOR-AND-STATE-RECONCILIATION-2026-12-15.md are retained as the final handoff record. The frozen idiosyncratic-volatility portfolio test is TEST_COMPLETED_REJECT; the daily extreme-perpetual event study is TEST_COMPLETED_INCONCLUSIVE_DESCRIPTIVE. Both use the exact pinned archive and independent raw-data reproductions.
+The December 16 research handoff is complete under the user-authorized practical offline standard. Completed canonical issue #139 and its task specification research/tasks/MEXC-COMPLETE-VALIDATOR-AND-STATE-RECONCILIATION-2026-12-15.md are retained as the final handoff record. The next bounded task is [issue #140](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/140), specified in research/tasks/MEXC-NEXT-BOUNDED-NOVELTY-SCREEN-2026-12-16.md. The frozen idiosyncratic-volatility portfolio test is TEST_COMPLETED_REJECT; the daily extreme-perpetual event study is TEST_COMPLETED_INCONCLUSIVE_DESCRIPTIVE. Both use the exact pinned archive and independent raw-data reproductions.
 
 The event and coverage ledgers, reproducible builder/checker, checksums and regression evidence are committed under research/experiments/20261216-daily-extreme-perpetual-event-study/. EVENT_LEDGER.csv is 3,965,619 bytes (SHA-256 600c3a42a838c0e6a3f62fa31cd2428bba28554668260d0d44f3d6b2c267aa8e); COVERAGE_LEDGER.csv is 523,831 bytes (SHA-256 a2a8d202402d20f7da5002e72e246bbbe4aa319f1170a0d83f16e6349a4ae83f).
 
