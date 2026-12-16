@@ -90,8 +90,10 @@ def main():
         rankable.sort(key=lambda x: (x[0], x[1]))
         if not rankable:
             raise SystemExit(f"{event['signal_date']}: independent rank set is empty")
-        winner_ret, winner_symbol = rankable[-1]
-        loser_ret, loser_symbol = rankable[0]
+        winner_ret = rankable[-1][0]
+        loser_ret = rankable[0][0]
+        winner_symbol = min(symbol for value, symbol in rankable if value == winner_ret)
+        loser_symbol = min(symbol for value, symbol in rankable if value == loser_ret)
         if winner_symbol != event["winner_symbol"] or loser_symbol != event["loser_symbol"]:
             raise SystemExit(f"{event['signal_date']}: independent extreme identity mismatch")
         if len(rankable) != int(event["breadth"]):
