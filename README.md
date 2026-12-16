@@ -482,7 +482,7 @@ Full dated record: [RESEARCH_SESSION_HISTORY.md](RESEARCH_SESSION_HISTORY.md).
 
 ## Current research state — 2026-12-16
 
-The current canonical checkout/validator task is [issue #139](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/139); earlier DNS-retry handoffs #136 and #138 are historical context, not reasons to create another duplicate task. The latest recorded terminal check remains BLOCKED_AUTONOMOUS because that terminal could not resolve github.com or establish ordinary HTTPS Git transport. No genuine checkout was obtained and the exact research-state validator was not run. The active task now requires checking all already-authorized execution routes rather than treating that one terminal as the only possible route. The complete prior terminal diagnostics are in [the December 16 blocker report](reports/sessions/2026-12-16/2026-12-16T073733Z_genuine-checkout-validator-autonomous-blocker.md).
+The current canonical handoff is [issue #139](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/139) and `research/tasks/MEXC-COMPLETE-VALIDATOR-AND-STATE-RECONCILIATION-2026-12-15.md`. The user has explicitly replaced the checkout-first gate with practical offline evidence validation: a genuine local clone and the repository-wide validator are not prerequisites for useful work. The idiosyncratic-volatility portfolio test is now TEST_COMPLETED_REJECT; the daily extreme-perpetual event study is TEST_COMPLETED_INCONCLUSIVE_DESCRIPTIVE. Both use the pinned archive and independent raw-data reproductions. Remaining work is durable retention of the full event/coverage ledgers with reproducible code/tests and verification of the canonical state handoff. No new MEXC requests, protected-panel access, trading or wake-up schedule changes occurred.
 
 Issues #126, #134 and #135 remain open pending their own acceptance gates. Reconcile all open issues on every wake-up; do not assume older archive pointers or create duplicate continuations. Do not claim validator success, canonical integration or a new empirical test from API snapshots.
 
@@ -490,3 +490,10 @@ Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED. No 
 
 Canonical navigation: [experiment registry](research/experiments/REGISTRY.md) · [alpha and predictive leaderboard](research/leaderboards/alpha-leaderboard.md) · [hypothesis alpha ranking policy](research/HYPOTHESIS_ALPHA_RANKING_POLICY.md) · [autonomous data/backtesting policy](research/MEXC_AUTONOMOUS_HISTORICAL_BACKTEST_POLICY.md).
 
+
+
+## Current research handoff — 2026-12-16
+
+The revised cost-aware idiosyncratic-volatility portfolio validation is **TEST_COMPLETED_REJECT** (no-funding net −0.933% per five-day block; 95% block interval [−1.409%, −0.426%]). The daily extreme-perpetual winners/losers event study is **TEST_COMPLETED_INCONCLUSIVE_DESCRIPTIVE**: 2,162 daily events, no statistically reliable winner-minus-loser spread at any tested horizon, and no untouched holdout. Neither result establishes trading alpha.
+
+The canonical successor is [issue #139](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/139), with its current task specification at `research/tasks/MEXC-COMPLETE-VALIDATOR-AND-STATE-RECONCILIATION-2026-12-15.md`. The user-authorized standard permits pinned offline evidence and focused autonomous tests without a genuine local clone or a repository-wide validator gate. Full event/coverage ledgers are generated and checksummed but still need durable repository retention alongside the complete reproducible analysis implementation and final state verification. Source and historical-universe acceptance remain NOT_ESTABLISHED.
