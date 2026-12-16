@@ -125,7 +125,7 @@ def main():
             f"| {h} | {pct(baseline['same_date_universe_mean'])} | {pct(baseline['top_decile_mean'])} | "
             f"{pct(baseline['bottom_decile_mean'])} | {pct(baseline['middle_40_60_mean'])} |"
         )
-    baseline_text = "\\n".join(baseline_lines) + "\\n\\n"
+    baseline_text = "\n".join(baseline_lines) + "\n\n"
     if "## Same-date rank-bucket baselines" not in report:
         report = report.replace("## Chronological stability", baseline_text + "## Chronological stability")
     report_path.write_text(report, encoding="utf-8")
