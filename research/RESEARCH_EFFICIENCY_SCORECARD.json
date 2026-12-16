@@ -1,34 +1,34 @@
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-14T21:06:00Z",
+  "as_of_utc": "2026-12-16",
   "repository": "takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH",
   "scope": "Internal research-process assessment. Not a public GitHub ranking or externally benchmarked percentile.",
   "registry": {
-    "entries": 44,
-    "completed_experiments": 43,
+    "entries": 45,
+    "completed_experiments": 44,
     "infeasible_attempts": 1,
     "dispositions": {
       "TEST_COMPLETED_ADVANCE": 7,
       "TEST_COMPLETED_INCONCLUSIVE": 18,
-      "TEST_COMPLETED_REJECT": 18,
+      "TEST_COMPLETED_REJECT": 19,
       "INFEASIBLE": 1
     },
     "disposition_percentages": {
-      "advance": 16.28,
-      "inconclusive": 41.86,
-      "reject": 41.86
+      "advance": 15.91,
+      "inconclusive": 40.91,
+      "reject": 43.18
     },
-    "decisive_disposition_share_pct": 58.14,
-    "inconclusive_share_pct": 41.86,
+    "decisive_disposition_share_pct": 59.09,
+    "inconclusive_share_pct": 40.91,
     "interpretation": "Advance/reject are dispositions under each experiment's frozen rule, not success/failure in trading. Inconclusive is a legitimate result but a high share signals room to improve precision and design feasibility."
   },
   "latest_repository_experiment": {
-    "id": "20261214-type-label-cross-market-lead-lag",
-    "disposition": "TEST_COMPLETED_REJECT",
-    "claim_class": "forecast_only_not_causal_not_trading_alpha",
-    "path": "research/experiments/20261214-type-label-cross-market-lead-lag/RESULTS.md",
-    "successor_issue": 133,
-    "process_status": "PRE_OUTCOME_FREEZE_AND_INDEPENDENT_REPRODUCTION_PASS"
+    "id": "20261216-daily-extreme-perpetual-event-study",
+    "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+    "claim_class": "descriptive_event_study_not_causal_not_trading_alpha",
+    "path": "research/experiments/20261216-daily-extreme-perpetual-event-study/RESULTS.md",
+    "successor_issue": 139,
+    "process_status": "PRE_OUTCOME_FREEZE_AND_INDEPENDENT_REPRODUCTION_PASS; DURABLE_LEDGER_AND_CODE_TEST_HANDOFF_PENDING"
   },
   "latest_predictive_board_entry": {
     "id": "20261214-type-label-cross-market-lead-lag",
@@ -45,7 +45,7 @@
         "dimension": "Research throughput and continuity",
         "score": 9,
         "weight_pct": 20,
-        "evidence": "43 completed experiment dispositions plus one infeasible attempt in the current research cycle; each latest session leaves a bounded successor.",
+        "evidence": "45 registry entries across the current research cycle: 44 completed dispositions and one infeasible attempt; the latest daily extreme-perpetual event study is inconclusive descriptive evidence.",
         "improvement": "Keep throughput tied to completed empirical tests, not commits, files or workflow activity."
       },
       {
@@ -103,8 +103,8 @@
     "Synchronize current successor issue and latest-repository-experiment pointers across README and both machine/human boards."
   ],
   "next_task": {
-    "issue": 133,
-    "path": "research/tasks/MEXC-NEXT-HYPOTHESIS-AFTER-CROSS-LABEL-LEAD-LAG-REJECTION-2026-12-14.md",
-    "status": "OPEN"
+    "issue": 139,
+    "path": "research/tasks/MEXC-COMPLETE-VALIDATOR-AND-STATE-RECONCILIATION-2026-12-15.md",
+    "status": "OPEN_PENDING_DURABLE_LEDGERS_CODE_TESTS_AND_CANONICAL_HANDOFF"
   }
 }
