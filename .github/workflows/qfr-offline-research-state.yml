@@ -1,0 +1,35 @@
+name: QFR offline research-state checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "README.md"
+      - "research/experiments/REGISTRY.md"
+      - "research/leaderboards/**"
+      - "research/RESEARCH_EFFICIENCY_SCORECARD.*"
+      - "research/validate_research_state.py"
+      - "research/experiments/20261216-daily-extreme-perpetual-event-study/**"
+      - "research/experiments/20261214-idiosyncratic-volatility-premium/PORTFOLIO_*"
+      - "research/experiments/20261214-idiosyncratic-volatility-premium/portfolio_core.py"
+      - "tests/test_offline_research_core.py"
+      - ".github/workflows/qfr-offline-research-state.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  offline-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout current main
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run focused deterministic event and portfolio contract tests
+        run: python -m unittest discover -s tests -p "test_offline_research_core.py" -v
+      - name: Run exact offline research-state validator
+        run: python research/validate_research_state.py
