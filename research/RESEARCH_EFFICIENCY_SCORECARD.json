@@ -28,10 +28,10 @@
     "claim_class": "descriptive_event_study_not_causal_not_trading_alpha",
     "path": "research/experiments/20261216-daily-extreme-perpetual-event-study/RESULTS.md",
     "successor_issue": 140,
-    "process_status": "PASS: pinned archive verified; event and coverage ledgers committed; independent raw-archive reproduction passed; 13 focused tests passed; exact research-state validator passed after issue #140 pointer integration in Actions run 49896963482.",
+    "process_status": "PASS: pinned archive verified; event and coverage ledgers committed; independent raw-archive reproduction passed; 13 focused tests passed; exact validator passed after issue #140 and operational-board integration in Actions run 49897702546.",
     "ledger_status": "COMMITTED_AND_SHA256_VERIFIED",
     "independent_reproduction_status": "PASS",
-    "actions_run": 49896963482,
+    "actions_run": 49897702546,
     "commit": "08b0f68dd7232b4a123f63d9fffccfd12d36afdb"
   },
   "latest_predictive_board_entry": {
