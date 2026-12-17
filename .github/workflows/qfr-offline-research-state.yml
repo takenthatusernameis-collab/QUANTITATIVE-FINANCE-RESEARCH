@@ -10,6 +10,8 @@ on:
       - "research/RESEARCH_EFFICIENCY_SCORECARD.*"
       - "research/validate_research_state.py"
       - "research/experiments/20261216-daily-extreme-perpetual-event-study/**"
+      - "research/experiments/20261216-multi-window-extreme-gainer-loser-tracker/**"
+      - "tests/test_multi_window_tracker.py"
       - "research/experiments/20261214-idiosyncratic-volatility-premium/PORTFOLIO_*"
       - "research/experiments/20261214-idiosyncratic-volatility-premium/portfolio_core.py"
       - "research/experiments/20261214-idiosyncratic-volatility-premium/portfolio_backtest.py"
