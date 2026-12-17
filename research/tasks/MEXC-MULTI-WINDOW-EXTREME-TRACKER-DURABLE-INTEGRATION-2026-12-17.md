@@ -51,3 +51,7 @@ A minimal integration route is to extend the existing `build_ledgers.py` to invo
 - No new MEXC requests, API probes, future capture, workflow dispatch/schedule changes, wake-up automation changes, credentials/proxy/VPN/IP rotation, trading, paper/mock/live simulation or capital deployment.
 - After a successful genuine Actions run, read back the final commit, verify ledger hashes/bytes, full compatibility, independent reproduction, tests and exact validator output. Then update the canonical task/report and close #141 only if all acceptance criteria pass.
 - If the approved Actions route fails, record the exact run/job/step error and keep #141 open. Do not claim completion or create another successor merely to move the queue.
+
+## Canonical validator status update — 2026-12-17
+
+The existing push-triggered workflow completed successfully in a genuine GitHub-hosted checkout: [run 49955761470](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/49955761470). It ran the exact research-state validator and returned `PASS: QFR research-state consistency` (45 registry entries, 44 completed, 1 infeasible). It also rebuilt/reproduced the pre-existing daily-extreme ledger and ran the existing portfolio checks. This run did not execute the new multi-window tracker runner or persist its full 6×6 ledgers. Repeat the exact validator after tracker integration; do not treat the current repository-level pass as certification of tracker-specific code.
