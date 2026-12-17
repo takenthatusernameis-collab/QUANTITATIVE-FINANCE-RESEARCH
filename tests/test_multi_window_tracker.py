@@ -23,6 +23,10 @@ class TrackerContractTests(unittest.TestCase):
                                   np.cumsum(~present,axis=0,dtype=np.int32)])
                 self.assertFalse(bool(tracker.complete_window_mask(prefix,lookback,lookback)[0]))
 
+    def test_explicit_asset_class_labels_without_ticker_inference(self):
+        self.assertEqual(tracker.classify_asset_class("equity", "stock"), "equity")
+        self.assertEqual(tracker.classify_asset_class("unknown label"), "unclassified")
+
     def test_insufficient_breadth_boundary(self):
         self.assertFalse(tracker.has_minimum_breadth(19))
         self.assertTrue(tracker.has_minimum_breadth(20))
