@@ -4062,5 +4062,13 @@
     "sha256": "624ea068b9938381c614e83b915b9f5815b21a58b72b53b3d84ff05fcd475eed",
     "uncompressed_bytes": 22569,
     "uncompressed_sha256": "ef6efa2d9bd0b8c49b4b61573840b8470f98a156d2a617a7b5b7b21978e8190c"
+  },
+  "supertrend_overlay": {
+    "atr_multiplier": 3.0,
+    "atr_period": 10,
+    "event_count": 12918,
+    "path": "supertrend_overlay/RESULTS.json",
+    "status": "PASS",
+    "summary_cells": 36
   }
 }
