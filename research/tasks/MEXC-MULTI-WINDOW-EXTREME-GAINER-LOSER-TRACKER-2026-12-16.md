@@ -1,7 +1,7 @@
 # Multi-window extreme gainer/loser forward-performance tracker
 
 **Task ID:** MEXC-MULTI-WINDOW-EXTREME-GAINER-LOSER-TRACKER-2026-12-16  
-**Status:** DESIGN_FROZEN — implementation and empirical run pending  
+**Status:** LOCAL_EMPIRICAL_RUN_AND_INDEPENDENT_REPRODUCTION_PASS — durable ledger/code integration and exact Actions validator pending  
 **Parent:** user-directed follow-on after issue #140 no-go  
 **Source:** pinned MEXC run 48133793141 / artifact 16212166674 / SHA-256 `eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de`.
 
@@ -55,3 +55,16 @@ Report top-gainer and top-loser returns separately and their gainer-minus-loser 
 ## Boundaries
 
 No fresh MEXC requests, API probes, future capture, protected 256-panel access, external market-data acquisition, workflow dispatch/schedule/cron changes, wake-up automation changes, credential/proxy/VPN/IP rotation, trading, paper/mock/live simulation or capital deployment. Use only already-authorized autonomous execution routes. Do not ask the user to upload files, run commands, repair infrastructure, or manually continue. If an autonomous execution dependency is unavailable, record BLOCKED_AUTONOMOUS and preserve the frozen design; do not ask for human intervention or weaken requirements.
+
+
+## Execution update — 2026-12-17
+
+The frozen 6×6 grid was executed locally from the exact pinned archive. Archive SHA/ZIP CRC, 1,180 catalogue/coverage rows, exact 1,167 active cross-margin cohort, 1,167 eligible candle-member hashes, six quarantined rows and two zero-candle symbols were verified. Ranked dates were 2,162/2,160/2,158/2,156/2,149/2,133 for formation windows 1/3/5/7/14/30; no date failed the 20-contract breadth gate.
+
+The full 36-cell date-first paired spread summary used 5,000 circular 30-date bootstrap replications and Holm correction. No cell survived Holm correction at 5%. L30/H30 was the largest raw result (+26.29%, 95% block interval [+6.68%, +50.05%], raw p=0.002, Holm p=0.072), but it is right-skewed and unstable across splits; it remains descriptive only. Full summary is committed in the experiment RESULTS.json/RESULTS.md.
+
+A materially separate pandas long-form reproduction matched all selected identities across all six formation windows, signal returns, selected forward outcomes and all 36 means/CIs/raw p-values. All mismatch counts and reported summary differences were zero. The L1 compatibility control matched all 2,162 prior event identities and common H1/H3/H5/H7/H14/H30 outcomes; identity hash `172765d4c743f2ed`, full common-outcome hash `e00c306eca7a5f51`.
+
+Chronological split windows were corrected to enforce 30-calendar-day separation and H30 endpoint purging: development 2021-01-01–2023-12-02; validation 2024-01-31–2024-12-02; later exploratory 2025-01-31–2026-12-03. The later period is not an untouched holdout.
+
+**Remaining acceptance gap:** full event and date/window coverage ledgers, executable primary/independent runners and edge-case tests were generated locally but are not yet durably committed. The exact GitHub Actions validator was not run for this tracker. The local terminal still cannot resolve GitHub for a genuine checkout. The bounded continuation is issue #142 and `research/tasks/MEXC-MULTI-WINDOW-EXTREME-TRACKER-DURABLE-INTEGRATION-2026-12-17.md`. Keep this parent issue open until that continuation passes ledger persistence, compatibility, tests, exact validator and post-commit readback. Do not promote the descriptive result to predictive mechanism or alpha.
