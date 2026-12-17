@@ -66,3 +66,8 @@ The available terminal still cannot resolve github.com and has no genuine local 
 ## Governance
 
 Issue #141 remains open until durable implementation, ledger persistence, tests, exact validator and post-commit readback pass. The local result is not promoted to a new predictive mechanism or strategy alpha. Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED. No workflow dispatch, schedule modification, wake-up automation change, trading or capital deployment occurred.
+## Subsequent canonical Actions verification
+
+After the README update, the existing `qfr-offline-research-state.yml` push workflow ran in a genuine GitHub-hosted checkout. [GitHub Actions run 49955761470](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/49955761470) completed successfully. Focused deterministic tests, exact pinned-archive download, existing daily-extreme ledger rebuild, independent event-ledger check, finalizer, primary/independent idiosyncratic-volatility portfolio reproductions and the exact `python research/validate_research_state.py` all passed. Validator output: `PASS: QFR research-state consistency`; registry 45 entries / 44 completed / 1 infeasible; latest overall experiment remains `20261216-daily-extreme-perpetual-event-study`; canonical successor remains issue #141.
+
+Scope distinction: this run did **not** execute the new multi-window tracker runner or persist its full 6×6 event/coverage ledgers, because those scripts have not yet been integrated into the existing Actions pipeline. The canonical repository validator has passed, but tracker-specific durable integration remains pending under issue #142.
