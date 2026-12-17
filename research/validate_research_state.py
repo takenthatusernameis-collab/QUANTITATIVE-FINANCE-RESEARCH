@@ -9,6 +9,7 @@ This script does not access the network, market data, GitHub Actions or schedule
 from __future__ import annotations
 
 import csv
+import gzip
 import hashlib
 import json
 import re
