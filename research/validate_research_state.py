@@ -28,6 +28,9 @@ EVENT_DIR = ROOT / "research/experiments/20261216-daily-extreme-perpetual-event-
 EVENT_RESULTS = EVENT_DIR / "RESULTS.json"
 EVENT_LEDGER = EVENT_DIR / "EVENT_LEDGER.csv"
 COVERAGE_LEDGER = EVENT_DIR / "COVERAGE_LEDGER.csv"
+TRACKER_DIR = ROOT / "research/experiments/20261216-multi-window-extreme-gainer-loser-tracker"
+TRACKER_RESULTS = TRACKER_DIR / "RESULTS.json"
+TRACKER_INDEPENDENT = TRACKER_DIR / "INDEPENDENT_CHECK.json"
 
 EXPECTED_LATEST_ID = "20261216-daily-extreme-perpetual-event-study"
 EXPECTED_ISSUE = 141
@@ -87,6 +90,73 @@ def main() -> int:
                 "Operational diagnostic claim class is not explicit", errors)
         require("not a market forecast" in operational_text,
                 "Operational evidence board does not separate source evidence from prediction", errors)
+
+    tracker_csvs = []
+    if not TRACKER_RESULTS.is_file():
+        errors.append("Multi-window tracker RESULTS.json is missing")
+    if not TRACKER_INDEPENDENT.is_file():
+        errors.append("Multi-window tracker INDEPENDENT_CHECK.json is missing")
+    if TRACKER_RESULTS.is_file() and TRACKER_INDEPENDENT.is_file():
+        tracker = load_json(TRACKER_RESULTS)
+        tracker_check = load_json(TRACKER_INDEPENDENT)
+        require(tracker.get("disposition") == "TEST_COMPLETED_INCONCLUSIVE_DESCRIPTIVE",
+                "Multi-window tracker disposition is not descriptive/inconclusive", errors)
+        require(tracker.get("claim_class", "").startswith("descriptive_forward_performance"),
+                "Multi-window tracker claim class is not explicitly descriptive", errors)
+        require(tracker.get("source", {}).get("zip_sha256") == "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+                "Multi-window tracker pinned archive SHA does not match", errors)
+        require(tracker.get("source", {}).get("source_acceptance") == "NOT_ESTABLISHED",
+                "Multi-window tracker source acceptance was improperly promoted", errors)
+        require(tracker.get("source", {}).get("historical_universe_acceptance") == "NOT_ESTABLISHED",
+                "Multi-window tracker historical-universe acceptance was improperly promoted", errors)
+        require(tracker.get("durable_persistence", {}).get("status") == "PASS",
+                "Multi-window tracker compressed-ledger persistence is not PASS", errors)
+        require(tracker_check.get("status") == "PASS", "Multi-window tracker independent reproduction is not PASS", errors)
+        require(tracker_check.get("full_36_cell_summary_matches") == 36,
+                "Multi-window tracker did not reproduce all 36 cells", errors)
+        require(tracker_check.get("legacy_one_day_compatibility_rows") == 2162,
+                "Multi-window tracker did not reproduce all 2,162 legacy one-day rows", errors)
+        expected_events = sum(tracker.get("sample", {}).get("signal_dates_by_formation", {}).values())
+        require(tracker_check.get("event_selections_reproduced") == expected_events,
+                "Multi-window tracker independent event count does not reconcile", errors)
+        require(tracker_check.get("identity_matches") == expected_events,
+                "Multi-window tracker independent identity count does not reconcile", errors)
+        require(tracker_check.get("max_absolute_summary_difference", 1.0) <= 1e-10,
+                "Multi-window tracker independent summary difference exceeds tolerance", errors)
+        for L in ("1", "3", "5", "7", "14", "30"):
+            info = tracker.get("event_ledgers", {}).get(L, {})
+            tracker_csvs.append(info)
+            require(info.get("path", "").endswith(".csv.gz"),
+                    f"Multi-window tracker L={L} event ledger is not compressed", errors)
+            require(info.get("rows") == tracker.get("sample", {}).get("signal_dates_by_formation", {}).get(L),
+                    f"Multi-window tracker L={L} event row count does not reconcile", errors)
+        for key in ("member_ledger", "date_window_ledger"):
+            info = tracker.get("coverage", {}).get(key, {})
+            tracker_csvs.append(info)
+            require(info.get("path", "").endswith(".csv.gz"),
+                    f"Multi-window tracker {key} is not compressed", errors)
+        summary_info = tracker.get("summary_36_cells_ledger", {})
+        tracker_csvs.append(summary_info)
+        require(summary_info.get("rows") == 36, "Multi-window tracker summary ledger must have 36 rows", errors)
+        require(len(tracker.get("compressed_ledgers", [])) == 9,
+                "Multi-window tracker must retain all nine compressed ledgers", errors)
+        for info in tracker_csvs:
+            path = TRACKER_DIR / str(info.get("path", ""))
+            require(path.is_file(), f"Missing compressed tracker ledger: {path.name}", errors)
+            if path.is_file():
+                packed = path.read_bytes()
+                require(len(packed) == info.get("bytes"), f"Compressed tracker ledger byte count mismatch: {path.name}", errors)
+                require(hashlib.sha256(packed).hexdigest() == info.get("sha256"),
+                        f"Compressed tracker ledger SHA-256 mismatch: {path.name}", errors)
+                try:
+                    raw = gzip.decompress(packed)
+                    rows = sum(1 for _ in csv.DictReader(raw.decode("utf-8").splitlines()))
+                    require(rows == info.get("rows"), f"Compressed tracker ledger row count mismatch: {path.name}", errors)
+                except Exception as exc:
+                    errors.append(f"Compressed tracker ledger cannot be decoded: {path.name}: {exc}")
+        for L in (1, 3, 5, 7, 14, 30):
+            require(not (TRACKER_DIR / f"EVENT_LEDGER_L{L:02d}.csv").exists(),
+                    f"Uncompressed tracker event ledger unexpectedly retained for L={L}", errors)
 
     if errors:
         print("\n".join(f"FAIL: {e}" for e in errors))
