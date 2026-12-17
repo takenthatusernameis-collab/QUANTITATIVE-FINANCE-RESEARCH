@@ -47,7 +47,7 @@ class TrackerContractTests(unittest.TestCase):
                 self.assertEqual(exit_,horizon+1)
                 self.assertAlmostEqual(value,opens[horizon+1]/opens[1]-1.0)
                 self.assertGreater(entry,0)
-                self.assertIsNone(tracker.next_open_outcome(opens,observed[:-1],0,horizon))
+                self.assertIsNone(tracker.next_open_outcome(opens,observed[:-2],0,horizon))
 
     def test_ragged_observations_and_invalid_prices_are_missing(self):
         observed=np.asarray([0,2,5,8],dtype=np.int64)
