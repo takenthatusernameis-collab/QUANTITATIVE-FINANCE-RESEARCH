@@ -1,7 +1,7 @@
 # Multi-window extreme gainer/loser forward-performance tracker
 
 **Task ID:** MEXC-MULTI-WINDOW-EXTREME-GAINER-LOSER-TRACKER-2026-12-16  
-**Status:** LOCAL_EMPIRICAL_RUN_AND_INDEPENDENT_REPRODUCTION_PASS — durable ledger/code integration and exact Actions validator pending  
+**Status:** COMPLETED — durable ledgers, independent reproduction, L1 compatibility, focused tests and exact GitHub Actions validator PASS  
 **Parent:** user-directed follow-on after issue #140 no-go  
 **Source:** pinned MEXC run 48133793141 / artifact 16212166674 / SHA-256 `eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de`.
 
@@ -67,4 +67,10 @@ A materially separate pandas long-form reproduction matched all selected identit
 
 Chronological split windows were corrected to enforce 30-calendar-day separation and H30 endpoint purging: development 2021-01-01–2023-12-02; validation 2024-01-31–2024-12-02; later exploratory 2025-01-31–2026-12-03. The later period is not an untouched holdout.
 
-**Remaining acceptance gap:** full event and date/window coverage ledgers, executable primary/independent runners and edge-case tests were generated locally but are not yet durably committed. The exact GitHub Actions validator was not run for this tracker. The local terminal still cannot resolve GitHub for a genuine checkout. The bounded continuation is issue #142 and `research/tasks/MEXC-MULTI-WINDOW-EXTREME-TRACKER-DURABLE-INTEGRATION-2026-12-17.md`. Keep this parent issue open until that continuation passes ledger persistence, compatibility, tests, exact validator and post-commit readback. Do not promote the descriptive result to predictive mechanism or alpha.
+**Durable completion — 2026-12-17:** The full implementation, deterministic tests and all nine compressed ledgers are committed under `research/experiments/20261216-multi-window-extreme-gainer-loser-tracker/`. The primary builder and materially separate raw-archive checker ran in genuine GitHub Actions run [50027159452](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/50027159452); every step passed, including focused tests, source archive validation, six-window build, independent full reproduction, compressed-ledger verification, portfolio regressions and the exact `python research/validate_research_state.py` validator.
+
+The primary build verified 1,180 catalogue/coverage rows, 1,180 candle-member and 1,180 funding-member hashes, 1,167 active cross-margin contracts, 620,033 candle rows and 1,812,557 funding rows. It retained 12,918 date/window selections across formation windows 1/3/5/7/14/30, with 2,162/2,160/2,158/2,156/2,149/2,133 dates respectively. Nine deterministic gzip CSV ledgers are retained: six event ledgers, a 1,180-row source-coverage ledger, a 12,918-row date/window coverage ledger and the 36-cell summary ledger.
+
+The independent checker reproduced all 12,918 selected identities and formation returns, 155,016 entry/exit timestamps, all 36 summary cells, all category/quote/settlement/concentration breakdowns and the L1 compatibility case of 2,162 legacy event identities. Maximum absolute summary difference was 8.88e-16. The exact validator and all tracker edge-contract tests passed. Latest main commit after generated-ledger persistence: `ccce9e9dcf66927c3865da78131cfb43fecb2afc`.
+
+**Disposition remains TEST_COMPLETED_INCONCLUSIVE_DESCRIPTIVE.** No cell survives 5% Holm correction; the largest raw cell (L30/H30) has Holm-adjusted p=0.072. Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED. This is not predictive alpha or a trading strategy. No new MEXC requests, protected-panel access, workflow schedule/dispatch changes, wake-up automation changes, trading or capital deployment occurred.
