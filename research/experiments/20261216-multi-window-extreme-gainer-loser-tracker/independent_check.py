@@ -294,7 +294,7 @@ def main():
             independent_selection_breakdowns[str(L)][side]=actual
             expected=primary_results["selection_breakdowns"][str(L)][side]
             if actual!=expected:
-                raise SystemExit(f"L={L} {side} category/quote/settlement/concentration breakdown mismatch")
+                raise SystemExit(f"L={L} {side} breakdown mismatch; independent={json.dumps(actual,sort_keys=True)}; primary={json.dumps(expected,sort_keys=True)}")
             selection_breakdowns_reproduced+=1
         primary_path=tracker_dir/f"EVENT_LEDGER_L{L:02d}.csv"
         with primary_path.open(newline="",encoding="utf-8") as handle:
