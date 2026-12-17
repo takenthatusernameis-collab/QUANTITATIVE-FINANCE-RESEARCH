@@ -1,25 +1,25 @@
-# Research-efficiency scorecard — 2026-12-16
+# Research-efficiency scorecard — 2026-12-17
 
 **Overall internal process score: 7.5/10.** This is a reviewer-assigned operating assessment, not an external GitHub rank, performance claim or probability of discovering alpha. Global repository ranking is **NOT MEASURED** because no comparable peer set or common benchmark has been defined.
 
 ## Empirical learning throughput
 
-The experiment registry currently contains **45 entries**: **44 completed tests** and **1 infeasible attempt**.
+The experiment registry currently contains **46 entries**: **45 completed tests** and **1 infeasible attempt**.
 
 | Completed disposition | Count | Share |
 |---|---:|---:|
 | TEST_COMPLETED_ADVANCE | 7 | 15.9% |
-| TEST_COMPLETED_INCONCLUSIVE | 18 | 40.9% |
-| TEST_COMPLETED_REJECT | 19 | 43.2% |
-| **Total completed** | **44** | **100.0%** |
+| TEST_COMPLETED_INCONCLUSIVE | 19 | 42.2% |
+| TEST_COMPLETED_REJECT | 19 | 42.2% |
+| **Total completed** | **45** | **100.0%** |
 
-The frozen rules produced a decisive advance-or-reject disposition in **59.1%** of completed tests; **40.9%** remained inconclusive. These are research dispositions, not a trading-strategy hit rate. An advance can be a forecast, descriptive event study or feasibility result and must not be interpreted as positive net trading alpha.
+The frozen rules produced a decisive advance-or-reject disposition in **57.8%** of completed tests; **42.2%** remained inconclusive. These are research dispositions, not a trading-strategy hit rate. An advance can be a forecast, descriptive event study or feasibility result and must not be interpreted as positive net trading alpha.
 
 ## Weighted process assessment
 
 | Dimension | Score / 10 | Weight | Evidence-based interpretation |
 |---|---:|---:|---|
-| Research throughput and continuity | 9 | 20% | 45 registry entries across the current research cycle: 44 completed dispositions and one infeasible attempt; each latest session leaves a bounded successor. |
+| Research throughput and continuity | 9 | 20% | 46 registry entries across the current research cycle: 45 completed dispositions and one infeasible attempt; completed user-directed work is closed without creating a successor by default. |
 | Data integrity and reuse | 9 | 20% | Recent work reuses the pinned MEXC archive, verifies archive and per-symbol candle hashes, and preserves the 1,167-member cohort, categories, quote/settlement denominations and ragged history. |
 | Independent reproducibility | 8 | 20% | Recent experiments include materially separate standard-library/NumPy reproductions; no repository-wide reproduced-test denominator is yet maintained. |
 | Preregistration and inference discipline | 8 | 15% | Outcome-specific freezes and explicit uncertainty rules are increasingly used; some earlier exploratory previews and non-estimable HC3 designs show remaining weaknesses. |
@@ -42,11 +42,11 @@ Formula: sum of each dimension score multiplied by its weight. Dimension scores 
 1. **Too many inconclusive results.** Before outcome calculation, record model rank, leverage/influence, effective number of independent dates/contracts, missingness, dependence structure and an approximate detectable-effect / uncertainty assessment. Select inference consistent with the unit of dependence; do not fix a weak design after viewing outcomes.
 2. **Mechanism-family crowding.** Each new candidate must identify its economic channel and nearest prior experiment. A new lookback, threshold, estimator or metadata proxy alone is not a new mechanism. Screen no more than three candidates and document why the selected mechanism is genuinely distinct.
 3. **Forecast-to-alpha gap.** A forecast advance remains forecast-only. Strategy promotion requires a separate point-in-time signal, chronological out-of-sample portfolio, credible benchmark, full turnover, realistic fees/slippage/funding, leg attribution, concentration and date/block-aware uncertainty.
-4. **Board drift.** The README, registry, human alpha board and machine boards now distinguish the latest overall repository experiment from the latest predictive-board entry. Current successor tracking is aligned to [issue #130](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/130).
+4. **Board drift.** The README, registry, human alpha board and machine boards now distinguish the latest overall repository experiment from the latest predictive-board entry. User-directed tracker issues #141 and #142 are completed; no new successor is implied by closure.
 
 ## Current evidence status
 
-- Latest overall repository experiment: [Amihud-style illiquidity](experiments/20261213-amihud-illiquidity-forward-rv/RESULTS.md), **TEST_COMPLETED_INCONCLUSIVE** for forecast diagnostics only. QLIKE 0.95757120→0.95740954 (0.01688% reduction); seven-date interval [−0.00083179,+0.00061875] crosses zero. Illiquidity coefficient −0.006418; two-way symbol/date clustered 95% CI [−0.027215,+0.014379]. Forecast only; independent reproduction passed.
+- Latest overall repository experiment: [Multi-window extreme gainer/loser tracker](experiments/20261216-multi-window-extreme-gainer-loser-tracker/RESULTS.md), **TEST_COMPLETED_INCONCLUSIVE_DESCRIPTIVE**. Across 36 formation/forward-horizon cells, no gainer-minus-loser spread survives 5% Holm correction; the strongest raw cell (L30/H30) has adjusted p=0.072. Independent raw-archive reproduction, L1 compatibility, compressed ledgers and exact Actions validator passed. Descriptive only; not predictive alpha or a trading strategy.
 - Latest predictive-board entry: [Amihud-style illiquidity → five-session forward RV](experiments/20261213-amihud-illiquidity-forward-rv/RESULTS.md), **TEST_COMPLETED_INCONCLUSIVE**; QLIKE improvement 0.01688%, block interval crosses zero; forecast only.
 - Realized strategy alpha: **NO VALIDATED OR PROMOTABLE TRADING ALPHA ESTABLISHED**.
 - Source acceptance: **NOT_ESTABLISHED**.
@@ -54,7 +54,7 @@ Formula: sum of each dimension score multiplied by its weight. Dimension scores 
 
 ## Canonical next task
 
-[Issue #123 — execute the next distinct MEXC hypothesis](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/123). The next session must execute a new pre-frozen empirical test and independently reproduce it using the permitted pinned offline artifact. No schedule, cron or workflow automation changes are authorized by this scorecard.
+The user-directed descriptive tracker assignment (#141, with durable-integration continuation #142) is complete. No successor has been created; the next research task should be selected from the current novelty screen rather than inferred from this completed descriptive study. No schedule, cron or workflow automation changes are authorized by this scorecard.
 
 Machine-readable companion: [RESEARCH_EFFICIENCY_SCORECARD.json](RESEARCH_EFFICIENCY_SCORECARD.json).
 
