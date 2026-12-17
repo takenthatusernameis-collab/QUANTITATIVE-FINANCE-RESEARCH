@@ -33,7 +33,7 @@ TRACKER_DIR = ROOT / "research/experiments/20261216-multi-window-extreme-gainer-
 TRACKER_RESULTS = TRACKER_DIR / "RESULTS.json"
 TRACKER_INDEPENDENT = TRACKER_DIR / "INDEPENDENT_CHECK.json"
 
-EXPECTED_LATEST_ID = "20261216-daily-extreme-perpetual-event-study"
+EXPECTED_LATEST_ID = "20261216-multi-window-extreme-gainer-loser-tracker"
 EXPECTED_ISSUE = 141
 EXPECTED_TASK = "research/tasks/MEXC-MULTI-WINDOW-EXTREME-GAINER-LOSER-TRACKER-2026-12-16.md"
 
