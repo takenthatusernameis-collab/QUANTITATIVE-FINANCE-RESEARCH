@@ -124,7 +124,7 @@ class SupertrendOverlayTests(unittest.TestCase):
         opens=np.arange(8,dtype=float)+100
         observed=np.arange(8,dtype=np.int64)
         direction=np.asarray([0,-1,1,1,1,1,1,1],dtype=np.int8)
-        trade=simulate_directional_event(opens,observed,direction,dates,2,3,1)
+        trade=simulate_directional_event(opens,observed,direction,dates,3,3,1)
         self.assertEqual(trade["status"],"NO_POST_EVENT_FLIP")
 
     def test_flip_without_room_for_next_open_is_not_entered(self):
