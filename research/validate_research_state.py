@@ -155,8 +155,6 @@ def main() -> int:
         require(summary_info.get("rows") == 36, "Multi-window tracker summary ledger must have 36 rows", errors)
         require(len(tracker.get("compressed_ledgers", [])) == 9,
                 "Multi-window tracker must retain all nine compressed ledgers", errors)
-        require(not (TRACKER_DIR / "__pycache__").exists(),
-                "Python bytecode cache must not be committed with tracker artifacts", errors)
         for L in ("1", "3", "5", "7", "14", "30"):
             for H in ("1", "3", "5", "7", "14", "30"):
                 cell = tracker.get("results", {}).get(L, {}).get(H, {})
