@@ -72,7 +72,7 @@ jobs:
             --output research/experiments/20261216-daily-extreme-perpetual-event-study/INDEPENDENT_CHECK.json
       - name: Finalize and reconcile durable event-study evidence
         run: python research/experiments/20261216-daily-extreme-perpetual-event-study/finalize_ledgers.py
-      - name: Run multi-window tracker edge-contract tests
+      - name: Run multi-window tracker edge-contract tests (syntax and reproducibility)
         run: python -m unittest discover -s tests -p "test_multi_window_tracker.py" -v
       - name: Build multi-window extreme gainer/loser tracker from pinned archive
         run: |
