@@ -1,7 +1,7 @@
 # Durable integration — multi-window extreme gainer/loser tracker
 
 **Parent:** user-directed issue #141.  
-**Current local result:** primary and independent calculations PASS; durable code/ledger integration and exact Actions validator remain pending.  
+**Status:** COMPLETED — all durable integration and exact Actions acceptance gates passed in run 50027159452.  
 **Difficulty:** HIGH; maximum one substantive implementation cycle or two calendar days.  
 **Mode:** pinned offline archive only; no new research hypothesis or parameter search.
 
@@ -55,3 +55,12 @@ A minimal integration route is to extend the existing `build_ledgers.py` to invo
 ## Canonical validator status update — 2026-12-17
 
 The existing push-triggered workflow completed successfully in a genuine GitHub-hosted checkout: [run 49955761470](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/49955761470). It ran the exact research-state validator and returned `PASS: QFR research-state consistency` (45 registry entries, 44 completed, 1 infeasible). It also rebuilt/reproduced the pre-existing daily-extreme ledger and ran the existing portfolio checks. This run did not execute the new multi-window tracker runner or persist its full 6×6 ledgers. Repeat the exact validator after tracker integration; do not treat the current repository-level pass as certification of tracker-specific code.
+
+
+## Final acceptance — 2026-12-17
+
+The approved GitHub Actions checkout path completed successfully in [run 50027159452](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/50027159452). All 20 substantive workflow steps passed, including the exact tracker unit tests, primary build, independent raw-archive reproduction, compression/hash checks, portfolio regression suite, exact repository validator, and automatic commit/readback. No workflow schedule or dispatch change was made.
+
+The tracker source, independent checker, tests and nine deterministic compressed CSV ledgers are durably committed. Independent reproduction matched all 12,918 event identities and formation returns, 155,016 entry/exit timestamp pairs, 36 summary cells and all selection-breakdown counts. It independently reproduced 12 selection breakdowns (six windows × two sides) for category, typeLabel, quoteCoin, settleCoin, repeated-symbol concentration and top-10 coverage. Maximum absolute summary difference: 8.881784197001252e-16. The L1 compatibility control matched all 2,162 legacy event identities and common forward horizons.
+
+Latest main commit after generated-ledger persistence: `ccce9e9dcf66927c3865da78131cfb43fecb2afc`. Full results and checksums are in the tracker directory. Disposition remains `TEST_COMPLETED_INCONCLUSIVE_DESCRIPTIVE`; no cell passes 5% Holm correction. Source acceptance and historical-universe acceptance remain `NOT_ESTABLISHED`. No predictive/alpha promotion.
