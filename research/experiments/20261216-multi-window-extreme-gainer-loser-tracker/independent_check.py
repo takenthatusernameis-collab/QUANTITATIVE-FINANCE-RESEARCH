@@ -86,8 +86,17 @@ def dist(values):
 
 
 def classify_independent(meta):
-    fields = ("typeLabel", "contractName", "displayName", "baseCoinName", "category", "marketType")
-    value = " ".join(str(meta.get(k, "") or "").lower() for k in fields)
+    # Reimplement the primary's published explicit-label rules without importing it.
+    parts = []
+    for key in ("typeLabel", "contractName", "displayName", "baseCoinName", "category", "marketType"):
+        value = meta.get(key)
+        if value is None:
+            continue
+        if isinstance(value, (list, tuple, set)):
+            parts.extend(str(item).lower() for item in value)
+        else:
+            parts.append(str(value).lower())
+    value = " ".join(parts)
     groups = (
         ("crypto", ("crypto", "digital asset", "digital_asset", "trade-zone-mainly", "layer1", "layer 1", "layer2", "layer 2", "pow", "proof of work", "defi", "meme", "nft", "web3", "gaming", "depin", "infrastructure", "0fees")),
         ("equity", ("equity", "stock", "share", "etf")),
