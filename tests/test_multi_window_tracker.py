@@ -9,6 +9,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"research/experiments/20261216-multi-window-extreme-gainer-loser-tracker"))
 import build_tracker as tracker
 import finalize_tracker as finalizer
+from supertrend_overlay.strategy import calculate_supertrend_direction, simulate_directional_event
 
 class TrackerContractTests(unittest.TestCase):
     def test_all_formation_window_boundaries_and_daily_gaps(self):
@@ -76,6 +77,73 @@ class TrackerContractTests(unittest.TestCase):
             tracker.select_extremes(["A"],np.asarray([],dtype=int),np.asarray([],dtype=float))
         with self.assertRaises(ValueError):
             tracker.select_extremes(["A","B"],np.asarray([0,1]),np.asarray([0.1]))
+
+
+class SupertrendOverlayTests(unittest.TestCase):
+    def test_atr_warmup_and_gap_reset(self):
+        high=np.full(24,101.0); low=np.full(24,99.0); close=np.full(24,100.0)
+        high[10]=np.nan; low[10]=np.nan; close[10]=np.nan
+        direction=calculate_supertrend_direction(high,low,close)
+        self.assertTrue(np.all(direction[:9]==0))
+        self.assertEqual(int(direction[9]),-1)
+        self.assertEqual(int(direction[10]),0)
+        self.assertTrue(np.all(direction[11:20]==0))
+        self.assertEqual(int(direction[20]),-1)
+
+    def test_initialization_is_not_a_fresh_bullish_flip(self):
+        high=np.full(12,101.0); low=np.full(12,99.0); close=np.full(12,100.0)
+        direction=calculate_supertrend_direction(high,low,close)
+        self.assertEqual(int(direction[9]),-1)
+        self.assertNotEqual(int(direction[8]),-1)
+
+    def test_fresh_long_flip_enters_next_open_and_exits_on_opposite_flip(self):
+        dates=np.arange(9,dtype=np.int64)*86400
+        opens=np.asarray([100,101,102,103,104,105,106,107,108],dtype=float)
+        observed=np.arange(9,dtype=np.int64)
+        direction=np.asarray([0,-1,-1,1,1,1,-1,-1,-1],dtype=np.int8)
+        trade=simulate_directional_event(opens,observed,direction,dates,2,5,1)
+        self.assertEqual(trade["status"],"TRADE")
+        self.assertEqual(trade["entry_flip_ts"],dates[3])
+        self.assertEqual(trade["entry_ts"],dates[4])
+        self.assertEqual(trade["exit_flip_ts"],dates[6])
+        self.assertEqual(trade["exit_ts"],dates[7])
+        self.assertAlmostEqual(trade["return"],107/104-1)
+        self.assertEqual(trade["exit_reason"],"OPPOSITE_SUPERTREND_FLIP")
+
+    def test_fresh_short_flip_uses_short_return_convention(self):
+        dates=np.arange(9,dtype=np.int64)*86400
+        opens=np.asarray([100,101,102,103,104,105,106,107,108],dtype=float)
+        observed=np.arange(9,dtype=np.int64)
+        direction=np.asarray([0,1,1,-1,-1,-1,1,1,1],dtype=np.int8)
+        trade=simulate_directional_event(opens,observed,direction,dates,2,5,-1)
+        self.assertEqual(trade["status"],"TRADE")
+        self.assertAlmostEqual(trade["return"],1-107/104)
+
+    def test_already_aligned_trend_does_not_trigger_entry(self):
+        dates=np.arange(8,dtype=np.int64)*86400
+        opens=np.arange(8,dtype=float)+100
+        observed=np.arange(8,dtype=np.int64)
+        direction=np.asarray([0,-1,1,1,1,1,1,1],dtype=np.int8)
+        trade=simulate_directional_event(opens,observed,direction,dates,2,3,1)
+        self.assertEqual(trade["status"],"NO_POST_EVENT_FLIP")
+
+    def test_flip_without_room_for_next_open_is_not_entered(self):
+        dates=np.arange(7,dtype=np.int64)*86400
+        opens=np.arange(7,dtype=float)+100
+        observed=np.arange(7,dtype=np.int64)
+        direction=np.asarray([0,-1,-1,-1,1,1,1],dtype=np.int8)
+        trade=simulate_directional_event(opens,observed,direction,dates,2,2,1)
+        self.assertEqual(trade["status"],"FLIP_TOO_LATE_FOR_HORIZON")
+
+    def test_horizon_endpoint_missing_is_unavailable_not_zero(self):
+        dates=np.arange(4,dtype=np.int64)*86400
+        opens=np.arange(4,dtype=float)+100
+        observed=np.arange(4,dtype=np.int64)
+        direction=np.asarray([0,-1,-1,-1],dtype=np.int8)
+        trade=simulate_directional_event(opens,observed,direction,dates,1,3,1)
+        self.assertEqual(trade["status"],"HORIZON_ENDPOINT_UNAVAILABLE")
+        self.assertIsNone(trade["return"])
+
 
 if __name__=="__main__":
     unittest.main()

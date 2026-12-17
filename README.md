@@ -505,3 +505,10 @@ The durable primary builder, materially separate raw-archive checker, edge-contr
 Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED. No validated/promotable trading alpha is established. No new MEXC requests, workflow dispatch/schedule changes, wake-up automation changes, trading or capital deployment occurred.
 
 Full dated record: [2026-12-17 session report](reports/sessions/2026-12-17/2026-12-17T015200Z_multi-window-extreme-tracker-local-run.md).
+
+
+## 2026-12-17 — daily Supertrend continuation overlay
+
+A preregistered extension now tests daily Supertrend entries and exits on the already-selected top gainer and top loser events in the completed multi-window tracker. The original event identities, formation windows, forward holding horizons and next-observed-open parent results remain unchanged. The pinned source archive contains daily UTC OHLCV only, so this extension uses daily Supertrend (ATR 10, multiplier 3.0, Wilder RMA, HL2); no four-hour candles are manufactured and no new MEXC requests are made.
+
+The extension compares a 50/50 Supertrend-managed gainer-long / loser-short pair with passive holding of the same selected pair over each existing horizon. Fresh post-selection flips are required; an already-aligned trend does not trigger an entry. Results remain event-conditioned, gross price-only descriptive evidence, not a forward simulation or validated alpha. See the [extension task specification](research/tasks/MEXC-SUPERTREND-EXTREME-GAINER-CONTINUATION-2026-12-17.md), [frozen preregistration](research/experiments/20261216-multi-window-extreme-gainer-loser-tracker/supertrend_overlay/PREREGISTRATION.md), and [overlay result report](research/experiments/20261216-multi-window-extreme-gainer-loser-tracker/supertrend_overlay/RESULTS.md).

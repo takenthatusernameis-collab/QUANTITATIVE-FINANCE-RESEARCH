@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 import numpy as np
+from supertrend_overlay.strategy import build_supertrend_overlay
 
 EXPECTED_SHA = "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de"
 RUN_ID = "48133793141"
@@ -495,6 +496,11 @@ def main() -> int:
                 event[f"{side}_category"] = classify_asset_class(m.get("typeLabel"), m.get("conceptPlate"), m.get("displayNameEn"), m.get("displayName"))
 
     print("[7] outcome rows built", flush=True)
+    print("[7a] building daily Supertrend event overlay", flush=True)
+    supertrend_overlay_result = build_supertrend_overlay(
+        out / "supertrend_overlay", dates, o, h, l, c, symbols, observed,
+        event_rows, FORMATION_WINDOWS, FORWARD_HORIZONS,
+    )
     # Build full-grid statistics and multiplicity correction.
     summary_rows: list[dict[str, Any]] = []
     p_values: list[float] = []
@@ -642,6 +648,7 @@ def main() -> int:
                      "zero_candle_symbols": expected_zero, "quarantined_ohlcv_rows": sum(quarantines.values()),
                      "member_ledger": coverage_info, "date_window_ledger": date_coverage_info},
         "event_ledgers": event_ledger_info,
+        "supertrend_overlay": {"path": "supertrend_overlay/RESULTS.json", **supertrend_overlay_result},
         "selection_breakdowns": selection_breakdowns,
         "results": result_grid,
         "interpretation": ["No cell is promoted from a post-selection multi-comparison result.",
@@ -734,6 +741,7 @@ def main() -> int:
         "event_selections": result["sample"]["events_total"], "formation_dates": result["sample"]["signal_dates_by_formation"],
         "event_ledgers": event_ledger_info, "coverage_ledger": coverage_info,
         "date_window_coverage": date_coverage_info,
+        "supertrend_overlay": supertrend_overlay_result,
     }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print("PASS: multi-window primary build")
     print(f"Cohort: {len(eligible)}; date/window selections: {result['sample']['events_total']}")

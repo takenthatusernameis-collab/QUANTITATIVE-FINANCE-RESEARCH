@@ -191,6 +191,92 @@ def main() -> int:
             require(not (TRACKER_DIR / f"EVENT_LEDGER_L{L:02d}.csv").exists(),
                     f"Uncompressed tracker event ledger unexpectedly retained for L={L}", errors)
 
+
+        overlay_dir = TRACKER_DIR / "supertrend_overlay"
+        overlay_results_path = overlay_dir / "RESULTS.json"
+        overlay_independent_path = overlay_dir / "INDEPENDENT_CHECK.json"
+        require(overlay_results_path.is_file(), "Supertrend overlay RESULTS.json is missing", errors)
+        require(overlay_independent_path.is_file(), "Supertrend overlay independent check is missing", errors)
+        if overlay_results_path.is_file() and overlay_independent_path.is_file():
+            overlay = load_json(overlay_results_path)
+            overlay_check = load_json(overlay_independent_path)
+            expected_overlay_events = sum(tracker.get("sample", {}).get("signal_dates_by_formation", {}).values())
+            require(overlay.get("disposition") == "TEST_COMPLETED_DESCRIPTIVE",
+                    "Supertrend overlay disposition is not descriptive", errors)
+            require("event_conditioned_supertrend_overlay" in overlay.get("claim_class", ""),
+                    "Supertrend overlay claim class is not event-conditioned", errors)
+            require(overlay.get("source", {}).get("archive_sha256") ==
+                    "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+                    "Supertrend overlay source archive SHA does not match", errors)
+            require(overlay.get("sample", {}).get("events_total") == expected_overlay_events,
+                    "Supertrend overlay event count does not match parent event tracker", errors)
+            require(overlay.get("sample", {}).get("summary_cells") == 36,
+                    "Supertrend overlay summary must contain 36 cells", errors)
+            require(overlay_check.get("status") == "PASS",
+                    "Supertrend overlay independent raw-archive reproduction is not PASS", errors)
+            require(overlay_check.get("event_rows_reproduced") == expected_overlay_events,
+                    "Supertrend overlay independent event count does not reconcile", errors)
+            require(overlay_check.get("summary_cells_reproduced") == 36,
+                    "Supertrend overlay did not independently reproduce 36 cells", errors)
+            require(overlay_check.get("trade_field_checks", 0) > 0
+                    and overlay_check.get("summary_metric_checks", 0) > 0,
+                    "Supertrend overlay independent trade/summary checks are missing", errors)
+            require(tracker_check.get("supertrend_overlay", {}).get("status") == "PASS",
+                    "Parent independent-check manifest does not include a passing Supertrend overlay check", errors)
+            require(overlay.get("durable_persistence", {}).get("status") == "PASS",
+                    "Supertrend overlay compressed-ledger persistence is not PASS", errors)
+            overlay_ledgers = overlay.get("compressed_ledgers", [])
+            require(len(overlay_ledgers) == 7,
+                    "Supertrend overlay must retain six event ledgers and one summary ledger", errors)
+            overlay_infos = []
+            for L in ("1", "3", "5", "7", "14", "30"):
+                info = overlay.get("event_ledgers", {}).get(L, {})
+                overlay_infos.append(info)
+                require(info.get("path", "").endswith(".csv.gz"),
+                        f"Supertrend overlay L={L} ledger is not compressed", errors)
+                require(info.get("rows") == tracker.get("sample", {}).get("signal_dates_by_formation", {}).get(L),
+                        f"Supertrend overlay L={L} event count does not match parent", errors)
+            summary_info = overlay.get("summary_36_cells", {})
+            overlay_infos.append(summary_info)
+            require(summary_info.get("path", "").endswith("SUMMARY_36_CELLS.csv.gz"),
+                    "Supertrend overlay summary ledger is not compressed", errors)
+            require(summary_info.get("rows") == 36,
+                    "Supertrend overlay summary ledger must have 36 rows", errors)
+            require(len(overlay_ledgers) == 7 and all(
+                item.get("path") in {x.get("path") for x in overlay_infos}
+                for item in overlay_ledgers
+            ), "Supertrend overlay compressed-ledger manifest is inconsistent", errors)
+            for info in overlay_infos:
+                path = overlay_dir / str(info.get("path", ""))
+                require(path.is_file(), f"Missing compressed Supertrend overlay ledger: {path.name}", errors)
+                if path.is_file():
+                    packed = path.read_bytes()
+                    require(len(packed) == info.get("bytes"),
+                            f"Supertrend overlay ledger byte count mismatch: {path.name}", errors)
+                    require(hashlib.sha256(packed).hexdigest() == info.get("sha256"),
+                            f"Supertrend overlay ledger SHA-256 mismatch: {path.name}", errors)
+                    try:
+                        raw = gzip.decompress(packed)
+                        reader = csv.DictReader(raw.decode("utf-8").splitlines())
+                        rows = sum(1 for _ in reader)
+                        require(rows == info.get("rows"),
+                                f"Supertrend overlay ledger row count mismatch: {path.name}", errors)
+                        if path.name.startswith("EVENT_LEDGER_"):
+                            required = {
+                                "gainer_h1_status", "loser_h1_status",
+                                "supertrend_pair_h1_return", "passive_pair_h1_return",
+                                "incremental_h1_return",
+                            }
+                            require(required.issubset(set(reader.fieldnames or [])),
+                                    f"Supertrend overlay event columns missing: {path.name}", errors)
+                    except Exception as exc:
+                        errors.append(f"Supertrend overlay ledger cannot be decoded: {path.name}: {exc}")
+            for L in (1, 3, 5, 7, 14, 30):
+                require(not (overlay_dir / f"EVENT_LEDGER_L{L:02d}.csv").exists(),
+                        f"Uncompressed Supertrend event ledger unexpectedly retained for L={L}", errors)
+            require(not (overlay_dir / "SUMMARY_36_CELLS.csv").exists(),
+                    "Uncompressed Supertrend summary ledger unexpectedly retained", errors)
+
     if errors:
         print("\n".join(f"FAIL: {e}" for e in errors))
         return 1

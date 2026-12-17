@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 import numpy as np
 import pandas as pd
+from supertrend_overlay.independent_check import run_independent_overlay_check
 
 EXPECTED_SHA = "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de"
 RUN_ID = "48133793141"
@@ -437,6 +438,7 @@ def main():
                             raise SystemExit(f"legacy compatibility {date} {side} H{H} {suffix} timestamp mismatch")
             legacy_matches+=1
 
+    supertrend_overlay_check = run_independent_overlay_check(args.archive, tracker_dir)
     result={"status":"PASS","claim_class":"independent_raw_archive_reproduction_not_trading_alpha",
         "archive_sha256":EXPECTED_SHA,"catalogue_records":len(catalogue),"coverage_records":len(coverage),
         "eligible_members":len(eligible_rows),"candle_members_rehashed":verified_candles,
@@ -448,7 +450,8 @@ def main():
         "full_36_cell_summary_matches":len(independent_cells),"max_absolute_summary_difference":tracker_max_abs_difference,
         "legacy_one_day_compatibility_rows":legacy_matches,
         "selection_breakdowns_reproduced":selection_breakdowns_reproduced,
-        "selection_breakdowns":independent_selection_breakdowns,"results":independent_cells}
+        "selection_breakdowns":independent_selection_breakdowns,"results":independent_cells,
+        "supertrend_overlay":supertrend_overlay_check}
     (tracker_dir/"INDEPENDENT_CHECK.json").write_text(json.dumps(result,indent=2,sort_keys=True)+"\n")
     print("PASS: independent pandas/groupby raw-archive reproduction")
     print(f"Selections: {total_selections}; selected forward returns: {forward_matches}; baseline values: {baseline_values}")
