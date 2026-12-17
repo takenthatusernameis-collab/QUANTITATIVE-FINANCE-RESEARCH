@@ -117,6 +117,8 @@ def main() -> int:
                 "Multi-window tracker did not reproduce all 36 cells", errors)
         require(tracker_check.get("legacy_one_day_compatibility_rows") == 2162,
                 "Multi-window tracker did not reproduce all 2,162 legacy one-day rows", errors)
+        require(tracker_check.get("selection_breakdowns_reproduced") == 12,
+                "Multi-window tracker category/quote/settlement/concentration breakdowns were not independently reproduced", errors)
         expected_events = sum(tracker.get("sample", {}).get("signal_dates_by_formation", {}).values())
         require(tracker_check.get("event_selections_reproduced") == expected_events,
                 "Multi-window tracker independent event count does not reconcile", errors)
@@ -131,6 +133,18 @@ def main() -> int:
                     f"Multi-window tracker L={L} event ledger is not compressed", errors)
             require(info.get("rows") == tracker.get("sample", {}).get("signal_dates_by_formation", {}).get(L),
                     f"Multi-window tracker L={L} event row count does not reconcile", errors)
+            for side in ("gainer", "loser"):
+                breakdown = tracker.get("selection_breakdowns", {}).get(L, {}).get(side, {})
+                require(breakdown.get("events") == info.get("rows"),
+                        f"Multi-window tracker L={L} {side} selection event count mismatch", errors)
+                require(breakdown.get("unique_symbols", 0) > 0,
+                        f"Multi-window tracker L={L} {side} unique-symbol count missing", errors)
+                require(0 <= breakdown.get("top1_event_share", -1) <= 1
+                        and 0 <= breakdown.get("top10_event_share", -1) <= 1,
+                        f"Multi-window tracker L={L} {side} concentration shares invalid", errors)
+                require(set(breakdown.get("breakdowns", {}).keys()) ==
+                        {"category", "typeLabel", "quoteCoin", "settleCoin"},
+                        f"Multi-window tracker L={L} {side} metadata breakdown incomplete", errors)
         for key in ("member_ledger", "date_window_ledger"):
             info = tracker.get("coverage", {}).get(key, {})
             tracker_csvs.append(info)
@@ -141,6 +155,16 @@ def main() -> int:
         require(summary_info.get("rows") == 36, "Multi-window tracker summary ledger must have 36 rows", errors)
         require(len(tracker.get("compressed_ledgers", [])) == 9,
                 "Multi-window tracker must retain all nine compressed ledgers", errors)
+        require(not (TRACKER_DIR / "__pycache__").exists(),
+                "Python bytecode cache must not be committed with tracker artifacts", errors)
+        for L in ("1", "3", "5", "7", "14", "30"):
+            for H in ("1", "3", "5", "7", "14", "30"):
+                cell = tracker.get("results", {}).get(L, {}).get(H, {})
+                for side in ("gainer", "loser", "spread"):
+                    stats = cell.get(side, {})
+                    require(all(k in stats for k in ("q01", "q05", "q25", "q75", "q95", "q99",
+                                                     "min", "max", "lower_5pct_mean", "upper_5pct_mean")),
+                            f"Multi-window tracker L={L} H={H} {side} tail statistics incomplete", errors)
         for info in tracker_csvs:
             path = TRACKER_DIR / str(info.get("path", ""))
             require(path.is_file(), f"Missing compressed tracker ledger: {path.name}", errors)
@@ -151,8 +175,18 @@ def main() -> int:
                         f"Compressed tracker ledger SHA-256 mismatch: {path.name}", errors)
                 try:
                     raw = gzip.decompress(packed)
-                    rows = sum(1 for _ in csv.DictReader(raw.decode("utf-8").splitlines()))
+                    reader = csv.DictReader(raw.decode("utf-8").splitlines())
+                    rows = sum(1 for _ in reader)
                     require(rows == info.get("rows"), f"Compressed tracker ledger row count mismatch: {path.name}", errors)
+                    if path.name.startswith("EVENT_LEDGER_"):
+                        required_fields = {"gainer_category", "gainer_typeLabel", "gainer_quoteCoin",
+                                           "gainer_settleCoin", "loser_category", "loser_typeLabel",
+                                           "loser_quoteCoin", "loser_settleCoin"}
+                        require(required_fields.issubset(set(reader.fieldnames or [])),
+                                f"Compressed tracker event ledger metadata columns missing: {path.name}", errors)
+                    if path.name == "COVERAGE_LEDGER.csv.gz":
+                        require("category" in (reader.fieldnames or []),
+                                "Tracker source-coverage ledger is missing category metadata", errors)
                 except Exception as exc:
                     errors.append(f"Compressed tracker ledger cannot be decoded: {path.name}: {exc}")
         for L in (1, 3, 5, 7, 14, 30):
