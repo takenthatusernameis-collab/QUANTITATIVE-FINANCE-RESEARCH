@@ -8,6 +8,7 @@ import numpy as np
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"research/experiments/20261216-multi-window-extreme-gainer-loser-tracker"))
 import build_tracker as tracker
+import finalize_tracker as finalizer
 
 class TrackerContractTests(unittest.TestCase):
     def test_all_formation_window_boundaries_and_daily_gaps(self):
@@ -58,6 +59,13 @@ class TrackerContractTests(unittest.TestCase):
         self.assertIsNone(tracker.next_open_outcome(opens,observed,0,1))
         opens[2]=float("nan")
         self.assertIsNone(tracker.next_open_outcome(opens,observed,0,1))
+
+    def test_gzip_output_is_deterministic_and_round_trips(self):
+        payload=b"signal_date,symbol,return\\n2026-01-01,ABC,0.1\\n"
+        first=finalizer.compress_deterministically(payload)
+        second=finalizer.compress_deterministically(payload)
+        self.assertEqual(first,second)
+        self.assertEqual(__import__("gzip").decompress(first),payload)
 
     def test_extreme_selection_rejects_empty_or_misaligned_inputs(self):
         with self.assertRaises(ValueError):
