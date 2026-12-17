@@ -28,9 +28,7 @@
     "claim_class": "descriptive_forward_performance_event_study_not_predictive_alpha_not_trading_strategy",
     "path": "research/experiments/20261216-multi-window-extreme-gainer-loser-tracker/RESULTS.md",
     "successor_issue": null,
-    "process_status": "PASS: tracker tests, primary build, independent raw-archive reproduction, L1 compatibility, nine compressed ledgers and exact repository validator passed in genuine GitHub Actions run 50027159452.",
-    "ledger_status": "COMMITTED_AND_SHA256_VERIFIED",
-    "independent_reproduction_status": "PASS",
+    "process_status": "PASS: run 50027159452 passed tracker tests, full independent reproduction, L1 compatibility, nine compressed ledgers and exact repository validator.",
     "actions_run": 50027159452,
     "commit": "ccce9e9dcf66927c3865da78131cfb43fecb2afc"
   },
@@ -107,8 +105,8 @@
     "Synchronize current successor issue and latest-repository-experiment pointers across README and both machine/human boards."
   ],
   "next_task": {
-    "issue": null,
+    "issue": 141,
     "path": "research/tasks/MEXC-MULTI-WINDOW-EXTREME-GAINER-LOSER-TRACKER-2026-12-16.md",
-    "status": "COMPLETED_NO_ACTIVE_USER_DIRECTED_SUCCESSOR"
+    "status": "COMPLETED_USER_DIRECTED_DESCRIPTIVE_TRACKER"
   }
 }
