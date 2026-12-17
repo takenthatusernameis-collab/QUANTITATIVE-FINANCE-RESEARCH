@@ -276,16 +276,16 @@
     }
   ],
   "latest_repository_experiment": {
-    "id": "20261216-daily-extreme-perpetual-event-study",
-    "disposition": "TEST_COMPLETED_INCONCLUSIVE",
-    "claim_class": "descriptive_event_study_not_causal_not_trading_alpha",
-    "path": "research/experiments/20261216-daily-extreme-perpetual-event-study/RESULTS.md",
-    "successor_issue": 141
+    "id": "20261216-multi-window-extreme-gainer-loser-tracker",
+    "disposition": "TEST_COMPLETED_INCONCLUSIVE_DESCRIPTIVE",
+    "claim_class": "descriptive_forward_performance_event_study_not_predictive_alpha_not_trading_strategy",
+    "path": "research/experiments/20261216-multi-window-extreme-gainer-loser-tracker/RESULTS.md",
+    "successor_issue": null
   },
   "next_task": {
     "issue": 141,
     "path": "research/tasks/MEXC-MULTI-WINDOW-EXTREME-GAINER-LOSER-TRACKER-2026-12-16.md",
-    "status": "OPEN_USER_DIRECTED_DESCRIPTIVE_TRACKER"
+    "status": "COMPLETED_USER_DIRECTED_DESCRIPTIVE_TRACKER"
   },
   "research_efficiency_scorecard": {
     "score": 7.5,
