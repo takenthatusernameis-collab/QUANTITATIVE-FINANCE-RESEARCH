@@ -1,0 +1,780 @@
+{
+  "all_candle_rows": 620033,
+  "all_funding_rows": 1812557,
+  "archive_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+  "candle_members_rehashed": 1180,
+  "catalogue_records": 1180,
+  "claim_class": "independent_raw_archive_reproduction_not_trading_alpha",
+  "coverage_records": 1180,
+  "date_level_baseline_series": 144,
+  "date_level_baseline_values": 310032,
+  "eligible_members": 1167,
+  "entry_exit_timestamp_matches": 155016,
+  "event_selections_reproduced": 12918,
+  "formation_return_matches": 12918,
+  "full_36_cell_summary_matches": 36,
+  "funding_members_rehashed": 1180,
+  "identity_matches": 12918,
+  "legacy_one_day_compatibility_rows": 2162,
+  "max_absolute_summary_difference": 8.881784197001252e-16,
+  "results": [
+    {
+      "baselines": {
+        "bottom_decile": 0.000986810438734563,
+        "cohort": 0.0012890387631509868,
+        "middle_40_60": 0.0016238594496209586,
+        "top_decile": 0.0011579334736024924
+      },
+      "formation_window": 1,
+      "forward_horizon": 1,
+      "gainer_mean": 0.00525501660534275,
+      "loser_mean": 0.004480423427836442,
+      "paired_n": 2162,
+      "spread_bootstrap_p": 0.8736,
+      "spread_ci95": [
+        -0.013083995472016073,
+        0.013285734792733997
+      ],
+      "spread_holm_adjusted_p": 1.0,
+      "spread_mean": 0.0007745931775063077,
+      "spread_median": -0.0121102695422734
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.004660069926320606,
+        "cohort": 0.0037235066849386164,
+        "middle_40_60": 0.0036656773179139252,
+        "top_decile": 0.005678997868467321
+      },
+      "formation_window": 1,
+      "forward_horizon": 3,
+      "gainer_mean": 0.01948064250251014,
+      "loser_mean": 0.013946179924282646,
+      "paired_n": 2162,
+      "spread_bootstrap_p": 0.6652,
+      "spread_ci95": [
+        -0.019752908043329916,
+        0.03149269954725537
+      ],
+      "spread_holm_adjusted_p": 1.0,
+      "spread_mean": 0.005534462578227492,
+      "spread_median": -0.008523062278580573
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.008023836295603848,
+        "cohort": 0.0063294003241485,
+        "middle_40_60": 0.005804844368436585,
+        "top_decile": 0.011835748070386632
+      },
+      "formation_window": 1,
+      "forward_horizon": 5,
+      "gainer_mean": 0.03972959902041399,
+      "loser_mean": 0.027614651973666585,
+      "paired_n": 2161,
+      "spread_bootstrap_p": 0.5284,
+      "spread_ci95": [
+        -0.02390486274403377,
+        0.050039700210655964
+      ],
+      "spread_holm_adjusted_p": 1.0,
+      "spread_mean": 0.012114947046747405,
+      "spread_median": -0.015400954670798606
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.011136441878091458,
+        "cohort": 0.009051233482331599,
+        "middle_40_60": 0.00814194779287509,
+        "top_decile": 0.016861159290133192
+      },
+      "formation_window": 1,
+      "forward_horizon": 7,
+      "gainer_mean": 0.052584823155919565,
+      "loser_mean": 0.033384295963155515,
+      "paired_n": 2159,
+      "spread_bootstrap_p": 0.3812,
+      "spread_ci95": [
+        -0.02226223280431671,
+        0.06205814582841691
+      ],
+      "spread_holm_adjusted_p": 1.0,
+      "spread_mean": 0.019200527192764043,
+      "spread_median": -0.01660460599819158
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.025869790564629902,
+        "cohort": 0.019175234986296516,
+        "middle_40_60": 0.017153172791103104,
+        "top_decile": 0.03199500360321699
+      },
+      "formation_window": 1,
+      "forward_horizon": 14,
+      "gainer_mean": 0.0698521458107835,
+      "loser_mean": 0.09622595049666903,
+      "paired_n": 2152,
+      "spread_bootstrap_p": 0.5276,
+      "spread_ci95": [
+        -0.1103415361477773,
+        0.036964060110705334
+      ],
+      "spread_holm_adjusted_p": 1.0,
+      "spread_mean": -0.026373804685885526,
+      "spread_median": -0.01419134930853283
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.05489020411419317,
+        "cohort": 0.04222738758297957,
+        "middle_40_60": 0.03604040527095127,
+        "top_decile": 0.06342130167875336
+      },
+      "formation_window": 1,
+      "forward_horizon": 30,
+      "gainer_mean": 0.1379876593384263,
+      "loser_mean": 0.1468677505443413,
+      "paired_n": 2136,
+      "spread_bootstrap_p": 0.8364,
+      "spread_ci95": [
+        -0.10382211175425458,
+        0.0853089470574323
+      ],
+      "spread_holm_adjusted_p": 1.0,
+      "spread_mean": -0.008880091205915024,
+      "spread_median": -0.02291209784489734
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.0017261864744900952,
+        "cohort": 0.001243892626796351,
+        "middle_40_60": 0.001015414517337465,
+        "top_decile": 0.0019462863308447578
+      },
+      "formation_window": 3,
+      "forward_horizon": 1,
+      "gainer_mean": 0.013342054215247586,
+      "loser_mean": 0.0027933084905269836,
+      "paired_n": 2160,
+      "spread_bootstrap_p": 0.0808,
+      "spread_ci95": [
+        -0.0013073019138275812,
+        0.022451713614822375
+      ],
+      "spread_holm_adjusted_p": 1.0,
+      "spread_mean": 0.0105487457247206,
+      "spread_median": -0.009498790334891427
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.0037155251680539092,
+        "cohort": 0.003545575715590162,
+        "middle_40_60": 0.0024406458621057843,
+        "top_decile": 0.007829240295236418
+      },
+      "formation_window": 3,
+      "forward_horizon": 3,
+      "gainer_mean": 0.0387543880455772,
+      "loser_mean": 0.004467226618754235,
+      "paired_n": 2160,
+      "spread_bootstrap_p": 0.0152,
+      "spread_ci95": [
+        0.006776622920304271,
+        0.06342455827746592
+      ],
+      "spread_holm_adjusted_p": 0.456,
+      "spread_mean": 0.03428716142682297,
+      "spread_median": -0.012438095028693308
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.005285069059094236,
+        "cohort": 0.006054253900330067,
+        "middle_40_60": 0.004414296734249846,
+        "top_decile": 0.01405799739650252
+      },
+      "formation_window": 3,
+      "forward_horizon": 5,
+      "gainer_mean": 0.0603328027151305,
+      "loser_mean": 0.010431537794243129,
+      "paired_n": 2159,
+      "spread_bootstrap_p": 0.0068,
+      "spread_ci95": [
+        0.013500600721374052,
+        0.08821115654752797
+      ],
+      "spread_holm_adjusted_p": 0.2244,
+      "spread_mean": 0.04990126492088736,
+      "spread_median": -0.00723840652227814
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.008384711359025014,
+        "cohort": 0.0086782227952697,
+        "middle_40_60": 0.006992179544493651,
+        "top_decile": 0.018328459087597292
+      },
+      "formation_window": 3,
+      "forward_horizon": 7,
+      "gainer_mean": 0.06576522380850434,
+      "loser_mean": 0.017302220902387144,
+      "paired_n": 2157,
+      "spread_bootstrap_p": 0.0164,
+      "spread_ci95": [
+        0.007092368399497894,
+        0.09327854415687506
+      ],
+      "spread_holm_adjusted_p": 0.4756,
+      "spread_mean": 0.04846300290611722,
+      "spread_median": -0.01796598085985246
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.019689468210661778,
+        "cohort": 0.018517761512947224,
+        "middle_40_60": 0.015134956118828412,
+        "top_decile": 0.035604401710526874
+      },
+      "formation_window": 3,
+      "forward_horizon": 14,
+      "gainer_mean": 0.07395515956577721,
+      "loser_mean": 0.05925185624548966,
+      "paired_n": 2150,
+      "spread_bootstrap_p": 0.6216,
+      "spread_ci95": [
+        -0.03927531199073106,
+        0.0707137951276239
+      ],
+      "spread_holm_adjusted_p": 1.0,
+      "spread_mean": 0.014703303320287547,
+      "spread_median": -0.013412789172094486
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.04861777874854268,
+        "cohort": 0.04082206028485065,
+        "middle_40_60": 0.03392634559336876,
+        "top_decile": 0.06434647264258381
+      },
+      "formation_window": 3,
+      "forward_horizon": 30,
+      "gainer_mean": 0.12547632511804194,
+      "loser_mean": 0.1518495507502037,
+      "paired_n": 2134,
+      "spread_bootstrap_p": 0.6796,
+      "spread_ci95": [
+        -0.15170948139782028,
+        0.08597861081842992
+      ],
+      "spread_holm_adjusted_p": 1.0,
+      "spread_mean": -0.026373225632161722,
+      "spread_median": -0.031024738451473632
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.002241107533515476,
+        "cohort": 0.0011661638447374382,
+        "middle_40_60": 0.0006007988879240675,
+        "top_decile": 0.0025460702556859226
+      },
+      "formation_window": 5,
+      "forward_horizon": 1,
+      "gainer_mean": 0.017841278672016334,
+      "loser_mean": 0.0009256506736121015,
+      "paired_n": 2158,
+      "spread_bootstrap_p": 0.0024,
+      "spread_ci95": [
+        0.0068196921788183556,
+        0.02725736301455267
+      ],
+      "spread_holm_adjusted_p": 0.08399999999999999,
+      "spread_mean": 0.016915627998404237,
+      "spread_median": -0.007333399340618663
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.0036994546837895883,
+        "cohort": 0.0034088594499628744,
+        "middle_40_60": 0.0028821766564329997,
+        "top_decile": 0.008771049466030354
+      },
+      "formation_window": 5,
+      "forward_horizon": 3,
+      "gainer_mean": 0.03453879766062775,
+      "loser_mean": 0.0026100933950599266,
+      "paired_n": 2158,
+      "spread_bootstrap_p": 0.0336,
+      "spread_ci95": [
+        0.0025215710187317846,
+        0.06138273831150906
+      ],
+      "spread_holm_adjusted_p": 0.8423999999999999,
+      "spread_mean": 0.03192870426556783,
+      "spread_median": -0.012881287021444754
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.005734080359924743,
+        "cohort": 0.005828464564884398,
+        "middle_40_60": 0.004810795326553036,
+        "top_decile": 0.014481125480608458
+      },
+      "formation_window": 5,
+      "forward_horizon": 5,
+      "gainer_mean": 0.04880532605277732,
+      "loser_mean": 0.002112204971644569,
+      "paired_n": 2157,
+      "spread_bootstrap_p": 0.0264,
+      "spread_ci95": [
+        0.005873578856842941,
+        0.08758618056751205
+      ],
+      "spread_holm_adjusted_p": 0.7128,
+      "spread_mean": 0.04669312108113276,
+      "spread_median": -0.015074955542551782
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.008903753777849827,
+        "cohort": 0.008560087068169953,
+        "middle_40_60": 0.007593509380937868,
+        "top_decile": 0.018704724293052363
+      },
+      "formation_window": 5,
+      "forward_horizon": 7,
+      "gainer_mean": 0.048976388374980175,
+      "loser_mean": 0.001438858219533495,
+      "paired_n": 2155,
+      "spread_bootstrap_p": 0.0464,
+      "spread_ci95": [
+        0.00047834841069277386,
+        0.09782755455316798
+      ],
+      "spread_holm_adjusted_p": 1.0,
+      "spread_mean": 0.04753753015544668,
+      "spread_median": -0.015440433571703327
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.019913934325567855,
+        "cohort": 0.017967146974149854,
+        "middle_40_60": 0.014436300452991113,
+        "top_decile": 0.03663714444730278
+      },
+      "formation_window": 5,
+      "forward_horizon": 14,
+      "gainer_mean": 0.05552463665326022,
+      "loser_mean": 0.03815619140271522,
+      "paired_n": 2148,
+      "spread_bootstrap_p": 0.6084,
+      "spread_ci95": [
+        -0.050593456693067265,
+        0.08406839784588142
+      ],
+      "spread_holm_adjusted_p": 1.0,
+      "spread_mean": 0.017368445250545008,
+      "spread_median": -0.0317233364015026
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.047914022416219566,
+        "cohort": 0.039470646338722125,
+        "middle_40_60": 0.03501092633703691,
+        "top_decile": 0.06356390179607313
+      },
+      "formation_window": 5,
+      "forward_horizon": 30,
+      "gainer_mean": 0.12612247959263345,
+      "loser_mean": 0.09666034638362216,
+      "paired_n": 2132,
+      "spread_bootstrap_p": 0.6292,
+      "spread_ci95": [
+        -0.08450972432597363,
+        0.14484234077916083
+      ],
+      "spread_holm_adjusted_p": 1.0,
+      "spread_mean": 0.029462133209011265,
+      "spread_median": -0.04043322896458157
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.0011461643581960996,
+        "cohort": 0.0011651259675857604,
+        "middle_40_60": 0.0010464544644674223,
+        "top_decile": 0.0028958522013381055
+      },
+      "formation_window": 7,
+      "forward_horizon": 1,
+      "gainer_mean": 0.01701735448690155,
+      "loser_mean": 0.0021629410211650604,
+      "paired_n": 2156,
+      "spread_bootstrap_p": 0.0052,
+      "spread_ci95": [
+        0.004578215962429062,
+        0.025088352377776974
+      ],
+      "spread_holm_adjusted_p": 0.17679999999999998,
+      "spread_mean": 0.014854413465736488,
+      "spread_median": -0.0036319332030261275
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.0029657163782739505,
+        "cohort": 0.0033250479277190403,
+        "middle_40_60": 0.002577555983402086,
+        "top_decile": 0.00910535316903986
+      },
+      "formation_window": 7,
+      "forward_horizon": 3,
+      "gainer_mean": 0.030648736727752927,
+      "loser_mean": 0.0024157943575737182,
+      "paired_n": 2156,
+      "spread_bootstrap_p": 0.05,
+      "spread_ci95": [
+        1.9369597513740394e-05,
+        0.05632658227802651
+      ],
+      "spread_holm_adjusted_p": 1.0,
+      "spread_mean": 0.02823294237017921,
+      "spread_median": -0.006959263822662265
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.005211270383962946,
+        "cohort": 0.005841465322992832,
+        "middle_40_60": 0.004268343150981413,
+        "top_decile": 0.014990892243816056
+      },
+      "formation_window": 7,
+      "forward_horizon": 5,
+      "gainer_mean": 0.046694891724039844,
+      "loser_mean": 0.0015973163644533732,
+      "paired_n": 2155,
+      "spread_bootstrap_p": 0.0324,
+      "spread_ci95": [
+        0.0041392142286120325,
+        0.0887312122157453
+      ],
+      "spread_holm_adjusted_p": 0.8423999999999999,
+      "spread_mean": 0.04509757535958648,
+      "spread_median": -0.011928092569654658
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.008002805206291451,
+        "cohort": 0.008426285174456366,
+        "middle_40_60": 0.006062936539600241,
+        "top_decile": 0.019907294474495567
+      },
+      "formation_window": 7,
+      "forward_horizon": 7,
+      "gainer_mean": 0.050348966561101174,
+      "loser_mean": 0.006182877151848396,
+      "paired_n": 2153,
+      "spread_bootstrap_p": 0.0884,
+      "spread_ci95": [
+        -0.00556841748430563,
+        0.09727959237380651
+      ],
+      "spread_holm_adjusted_p": 1.0,
+      "spread_mean": 0.04416608940925278,
+      "spread_median": -0.015667927155626482
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.016194994496199523,
+        "cohort": 0.01758642721511282,
+        "middle_40_60": 0.013567235140236536,
+        "top_decile": 0.038517281557607704
+      },
+      "formation_window": 7,
+      "forward_horizon": 14,
+      "gainer_mean": 0.0578271687129062,
+      "loser_mean": 0.04145008493365943,
+      "paired_n": 2146,
+      "spread_bootstrap_p": 0.6676,
+      "spread_ci95": [
+        -0.05685965579003362,
+        0.09068590723639569
+      ],
+      "spread_holm_adjusted_p": 1.0,
+      "spread_mean": 0.01637708377924676,
+      "spread_median": -0.014824507889335259
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.04332712427988347,
+        "cohort": 0.038147835171724744,
+        "middle_40_60": 0.03364319305477955,
+        "top_decile": 0.06758564225335496
+      },
+      "formation_window": 7,
+      "forward_horizon": 30,
+      "gainer_mean": 0.12276912133422099,
+      "loser_mean": 0.09122944630682495,
+      "paired_n": 2130,
+      "spread_bootstrap_p": 0.6264,
+      "spread_ci95": [
+        -0.09409089249520061,
+        0.1634362468429413
+      ],
+      "spread_holm_adjusted_p": 1.0,
+      "spread_mean": 0.03153967502739602,
+      "spread_median": -0.03495305224870826
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.0007962845322906752,
+        "cohort": 0.001089256063861813,
+        "middle_40_60": 0.0007588979535161642,
+        "top_decile": 0.003274121874311943
+      },
+      "formation_window": 14,
+      "forward_horizon": 1,
+      "gainer_mean": 0.0025408077352585077,
+      "loser_mean": 0.003716362521804472,
+      "paired_n": 2149,
+      "spread_bootstrap_p": 0.8756,
+      "spread_ci95": [
+        -0.013074779902856843,
+        0.009778510615921703
+      ],
+      "spread_holm_adjusted_p": 1.0,
+      "spread_mean": -0.0011755547865459606,
+      "spread_median": -0.008824413858280256
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.0023719873860253093,
+        "cohort": 0.0030754283049471173,
+        "middle_40_60": 0.0018826845928117113,
+        "top_decile": 0.010220129807049389
+      },
+      "formation_window": 14,
+      "forward_horizon": 3,
+      "gainer_mean": 0.010486114973628582,
+      "loser_mean": 0.005949198789254736,
+      "paired_n": 2149,
+      "spread_bootstrap_p": 0.7332,
+      "spread_ci95": [
+        -0.023769525016297477,
+        0.030453674940808355
+      ],
+      "spread_holm_adjusted_p": 1.0,
+      "spread_mean": 0.004536916184373844,
+      "spread_median": -0.012039283244140608
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.003845062208671508,
+        "cohort": 0.00524667173642473,
+        "middle_40_60": 0.003458337494799564,
+        "top_decile": 0.01584790296609433
+      },
+      "formation_window": 14,
+      "forward_horizon": 5,
+      "gainer_mean": 0.022746393217583386,
+      "loser_mean": 0.009075023521575092,
+      "paired_n": 2148,
+      "spread_bootstrap_p": 0.516,
+      "spread_ci95": [
+        -0.028827646259488415,
+        0.054569612500841885
+      ],
+      "spread_holm_adjusted_p": 1.0,
+      "spread_mean": 0.013671369696008295,
+      "spread_median": -0.0034186244641506436
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.005255488740474134,
+        "cohort": 0.007645335256683636,
+        "middle_40_60": 0.004802570121769622,
+        "top_decile": 0.02168539104595715
+      },
+      "formation_window": 14,
+      "forward_horizon": 7,
+      "gainer_mean": 0.0379016746191864,
+      "loser_mean": 0.014785037904155321,
+      "paired_n": 2146,
+      "spread_bootstrap_p": 0.4076,
+      "spread_ci95": [
+        -0.032653204716127926,
+        0.0803483986130316
+      ],
+      "spread_holm_adjusted_p": 1.0,
+      "spread_mean": 0.02311663671503108,
+      "spread_median": -0.012835621670533981
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.014406768069693123,
+        "cohort": 0.016226411893333403,
+        "middle_40_60": 0.01191518080778287,
+        "top_decile": 0.03883415054512367
+      },
+      "formation_window": 14,
+      "forward_horizon": 14,
+      "gainer_mean": 0.07381728413961382,
+      "loser_mean": 0.02530305701962911,
+      "paired_n": 2139,
+      "spread_bootstrap_p": 0.232,
+      "spread_ci95": [
+        -0.030648040944661312,
+        0.12740678286311882
+      ],
+      "spread_holm_adjusted_p": 1.0,
+      "spread_mean": 0.04851422711998471,
+      "spread_median": -0.02236288748160431
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.03943245913089223,
+        "cohort": 0.03268262451846603,
+        "middle_40_60": 0.030612944148972355,
+        "top_decile": 0.05325763914704158
+      },
+      "formation_window": 14,
+      "forward_horizon": 30,
+      "gainer_mean": 0.1417637848383973,
+      "loser_mean": 0.09982084888357454,
+      "paired_n": 2123,
+      "spread_bootstrap_p": 0.61,
+      "spread_ci95": [
+        -0.11984440129913651,
+        0.1946876462005577
+      ],
+      "spread_holm_adjusted_p": 1.0,
+      "spread_mean": 0.04194293595482278,
+      "spread_median": -0.027537560279115247
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.0011787236834179423,
+        "cohort": 0.0008929889940197035,
+        "middle_40_60": 0.0006504792474269201,
+        "top_decile": 0.0020926699768337048
+      },
+      "formation_window": 30,
+      "forward_horizon": 1,
+      "gainer_mean": 0.010477615641548085,
+      "loser_mean": 0.003794876380987376,
+      "paired_n": 2133,
+      "spread_bootstrap_p": 0.1388,
+      "spread_ci95": [
+        -0.0022147985289602446,
+        0.015555112313017296
+      ],
+      "spread_holm_adjusted_p": 1.0,
+      "spread_mean": 0.006682739260560709,
+      "spread_median": -0.00515607803339857
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.002980202344620392,
+        "cohort": 0.00248446625398675,
+        "middle_40_60": 0.002251378600529627,
+        "top_decile": 0.005454238278014876
+      },
+      "formation_window": 30,
+      "forward_horizon": 3,
+      "gainer_mean": 0.034570044207250065,
+      "loser_mean": 0.013949147839048357,
+      "paired_n": 2133,
+      "spread_bootstrap_p": 0.1296,
+      "spread_ci95": [
+        -0.005684557282741031,
+        0.048190724641105846
+      ],
+      "spread_holm_adjusted_p": 1.0,
+      "spread_mean": 0.02062089636820171,
+      "spread_median": -0.0013959592666697995
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.004320957377380809,
+        "cohort": 0.004135649123636208,
+        "middle_40_60": 0.0034900443581227267,
+        "top_decile": 0.00909138826469289
+      },
+      "formation_window": 30,
+      "forward_horizon": 5,
+      "gainer_mean": 0.05979760380536598,
+      "loser_mean": 0.012293167285398688,
+      "paired_n": 2132,
+      "spread_bootstrap_p": 0.0144,
+      "spread_ci95": [
+        0.007977600674184479,
+        0.09227934538034058
+      ],
+      "spread_holm_adjusted_p": 0.44639999999999996,
+      "spread_mean": 0.04750443651996729,
+      "spread_median": -0.003639670410779672
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.005537558245988222,
+        "cohort": 0.005821418405103326,
+        "middle_40_60": 0.004696238207474802,
+        "top_decile": 0.012559617595367605
+      },
+      "formation_window": 30,
+      "forward_horizon": 7,
+      "gainer_mean": 0.08579189105026619,
+      "loser_mean": 0.015676821330875244,
+      "paired_n": 2130,
+      "spread_bootstrap_p": 0.008,
+      "spread_ci95": [
+        0.01639044396700075,
+        0.12780707948138625
+      ],
+      "spread_holm_adjusted_p": 0.256,
+      "spread_mean": 0.07011506971939095,
+      "spread_median": -0.012134352851367713
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.011367867750917748,
+        "cohort": 0.010775200440486767,
+        "middle_40_60": 0.009522432984069254,
+        "top_decile": 0.020146797163662043
+      },
+      "formation_window": 30,
+      "forward_horizon": 14,
+      "gainer_mean": 0.13088392638253443,
+      "loser_mean": 0.014768462550200406,
+      "paired_n": 2123,
+      "spread_bootstrap_p": 0.02,
+      "spread_ci95": [
+        0.016466592812462957,
+        0.23212630471232248
+      ],
+      "spread_holm_adjusted_p": 0.56,
+      "spread_mean": 0.11611546383233405,
+      "spread_median": -0.024501661129568086
+    },
+    {
+      "baselines": {
+        "bottom_decile": 0.033141340332009786,
+        "cohort": 0.02231648360133769,
+        "middle_40_60": 0.023277253933347924,
+        "top_decile": 0.023575707178297246
+      },
+      "formation_window": 30,
+      "forward_horizon": 30,
+      "gainer_mean": 0.2505045839670531,
+      "loser_mean": -0.012354953107604913,
+      "paired_n": 2107,
+      "spread_bootstrap_p": 0.002,
+      "spread_ci95": [
+        0.06679125894218914,
+        0.5005285511221621
+      ],
+      "spread_holm_adjusted_p": 0.07200000000000001,
+      "spread_mean": 0.262859537074658,
+      "spread_median": -0.029791617463397535
+    }
+  ],
+  "selected_forward_return_matches": 155016,
+  "status": "PASS"
+}

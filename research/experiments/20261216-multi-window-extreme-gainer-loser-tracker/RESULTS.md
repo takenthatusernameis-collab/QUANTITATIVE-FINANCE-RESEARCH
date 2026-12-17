@@ -1,111 +1,103 @@
-# Multi-window extreme gainer/loser tracker — local empirical run
+# Multi-window extreme gainer/loser forward-performance tracker
 
-**Status:** local primary run and independent reproduction PASS; durable repository integration and GitHub Actions validation pending.
-**Claim class:** descriptive forward-performance measurement only; not a new independent predictive mechanism, forecast or trading alpha.
-**Frozen design:** PREREGISTRATION.md.
-**Source:** MEXC run 48133793141 / artifact 16212166674 / SHA-256 eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de.
+**Disposition: TEST_COMPLETED_INCONCLUSIVE_DESCRIPTIVE**  
+**Claim class:** descriptive forward-performance/event study; not predictive alpha or a trading strategy.  
+**Pinned source SHA-256:** `eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de`
 
-## Source and cohort verification
+## Coverage and design
 
-- Exact archive SHA-256 and ZIP CRC passed.
-- 1,180 catalogue records and 1,180 coverage rows reconciled.
-- Exact active cross-margin predicate retained 1,167 contracts; all 1,167 eligible candle-member hashes passed.
-- Six quarantined OHLCV rows were excluded without repair; two zero-candle symbols remain represented in coverage.
-- No category, quote denomination, settlement denomination, age, liquidity, volume or top-N filter was applied.
-- Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED.
+- 1180 catalogue/coverage records; 1167 active cross-margin research contracts.
+- 620,033 candle rows and 1,812,557 funding rows verified; cohort contains 619,271 candle rows and 1,808,234 funding rows.
+- 1180 candle-member and funding-member hashes verified; 6 quarantined OHLCV rows retained; zero-candle symbols: BSTOCK_USDT, MODSTOCK_USDT.
+- 12,918 date/window selections across formation windows 1, 3, 5, 7, 14, 30; forward horizons 1, 3, 5, 7, 14, 30.
+- Signal is ranked after the completed daily close; entry is the next observed open; exit is the open after H subsequent observed intervals. No missing observations are filled or bridged.
+- 95% circular moving-block intervals use 30-date blocks, 5,000 replications and one deterministic RNG stream across the 36-cell family; Holm correction covers all 36 spread comparisons.
 
-## Coverage
+## Full 36-cell results
 
-| Formation intervals | Ranked dates | Insufficient-breadth dates |
-|---:|---:|---:|
-| 1 | 2,162 | 0 |
-| 3 | 2,160 | 0 |
-| 5 | 2,158 | 0 |
-| 7 | 2,156 | 0 |
-| 14 | 2,149 | 0 |
-| 30 | 2,133 | 0 |
+Returns and intervals are percentages. Paired n counts dates where both selected sides have valid forward outcomes.
 
-## Full 36-cell descriptive result
+| Formation | Forward | Paired n | Gainer mean | Loser mean | Spread mean | Spread median | Spread 95% interval | Holm p |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 1 | 2,162 | 0.53% | 0.45% | 0.08% | -1.21% | [-1.31%, 1.33%] | 1.0000 |
+| 1 | 3 | 2,162 | 1.95% | 1.39% | 0.55% | -0.85% | [-1.98%, 3.15%] | 1.0000 |
+| 1 | 5 | 2,161 | 3.97% | 2.76% | 1.21% | -1.54% | [-2.39%, 5.00%] | 1.0000 |
+| 1 | 7 | 2,159 | 5.26% | 3.34% | 1.92% | -1.66% | [-2.23%, 6.21%] | 1.0000 |
+| 1 | 14 | 2,152 | 6.99% | 9.62% | -2.64% | -1.42% | [-11.03%, 3.70%] | 1.0000 |
+| 1 | 30 | 2,136 | 13.80% | 14.69% | -0.89% | -2.29% | [-10.38%, 8.53%] | 1.0000 |
+| 3 | 1 | 2,160 | 1.33% | 0.28% | 1.05% | -0.95% | [-0.13%, 2.25%] | 1.0000 |
+| 3 | 3 | 2,160 | 3.88% | 0.45% | 3.43% | -1.24% | [0.68%, 6.34%] | 0.4560 |
+| 3 | 5 | 2,159 | 6.03% | 1.04% | 4.99% | -0.72% | [1.35%, 8.82%] | 0.2244 |
+| 3 | 7 | 2,157 | 6.58% | 1.73% | 4.85% | -1.80% | [0.71%, 9.33%] | 0.4756 |
+| 3 | 14 | 2,150 | 7.40% | 5.93% | 1.47% | -1.34% | [-3.93%, 7.07%] | 1.0000 |
+| 3 | 30 | 2,134 | 12.55% | 15.18% | -2.64% | -3.10% | [-15.17%, 8.60%] | 1.0000 |
+| 5 | 1 | 2,158 | 1.78% | 0.09% | 1.69% | -0.73% | [0.68%, 2.73%] | 0.0840 |
+| 5 | 3 | 2,158 | 3.45% | 0.26% | 3.19% | -1.29% | [0.25%, 6.14%] | 0.8424 |
+| 5 | 5 | 2,157 | 4.88% | 0.21% | 4.67% | -1.51% | [0.59%, 8.76%] | 0.7128 |
+| 5 | 7 | 2,155 | 4.90% | 0.14% | 4.75% | -1.54% | [0.05%, 9.78%] | 1.0000 |
+| 5 | 14 | 2,148 | 5.55% | 3.82% | 1.74% | -3.17% | [-5.06%, 8.41%] | 1.0000 |
+| 5 | 30 | 2,132 | 12.61% | 9.67% | 2.95% | -4.04% | [-8.45%, 14.48%] | 1.0000 |
+| 7 | 1 | 2,156 | 1.70% | 0.22% | 1.49% | -0.36% | [0.46%, 2.51%] | 0.1768 |
+| 7 | 3 | 2,156 | 3.06% | 0.24% | 2.82% | -0.70% | [0.00%, 5.63%] | 1.0000 |
+| 7 | 5 | 2,155 | 4.67% | 0.16% | 4.51% | -1.19% | [0.41%, 8.87%] | 0.8424 |
+| 7 | 7 | 2,153 | 5.03% | 0.62% | 4.42% | -1.57% | [-0.56%, 9.73%] | 1.0000 |
+| 7 | 14 | 2,146 | 5.78% | 4.15% | 1.64% | -1.48% | [-5.69%, 9.07%] | 1.0000 |
+| 7 | 30 | 2,130 | 12.28% | 9.12% | 3.15% | -3.50% | [-9.41%, 16.34%] | 1.0000 |
+| 14 | 1 | 2,149 | 0.25% | 0.37% | -0.12% | -0.88% | [-1.31%, 0.98%] | 1.0000 |
+| 14 | 3 | 2,149 | 1.05% | 0.59% | 0.45% | -1.20% | [-2.38%, 3.05%] | 1.0000 |
+| 14 | 5 | 2,148 | 2.27% | 0.91% | 1.37% | -0.34% | [-2.88%, 5.46%] | 1.0000 |
+| 14 | 7 | 2,146 | 3.79% | 1.48% | 2.31% | -1.28% | [-3.27%, 8.03%] | 1.0000 |
+| 14 | 14 | 2,139 | 7.38% | 2.53% | 4.85% | -2.24% | [-3.06%, 12.74%] | 1.0000 |
+| 14 | 30 | 2,123 | 14.18% | 9.98% | 4.19% | -2.75% | [-11.98%, 19.47%] | 1.0000 |
+| 30 | 1 | 2,133 | 1.05% | 0.38% | 0.67% | -0.52% | [-0.22%, 1.56%] | 1.0000 |
+| 30 | 3 | 2,133 | 3.46% | 1.39% | 2.06% | -0.14% | [-0.57%, 4.82%] | 1.0000 |
+| 30 | 5 | 2,132 | 5.98% | 1.23% | 4.75% | -0.36% | [0.80%, 9.23%] | 0.4464 |
+| 30 | 7 | 2,130 | 8.58% | 1.57% | 7.01% | -1.21% | [1.64%, 12.78%] | 0.2560 |
+| 30 | 14 | 2,123 | 13.09% | 1.48% | 11.61% | -2.45% | [1.65%, 23.21%] | 0.5600 |
+| 30 | 30 | 2,107 | 25.05% | -1.24% | 26.29% | -2.98% | [6.68%, 50.05%] | 0.0720 |
 
-Returns are open-to-open simple returns. The confidence interval is the 95% circular 30-date moving-block bootstrap interval for the date-level paired gainer-minus-loser spread. Holm correction covers all 36 cells.
+## Interpretation
 
-| Formation | Horizon | Paired dates | Mean spread | 95% CI | Holm p |
-|---:|---:|---:|---:|---:|---:|
-| 1 | 1 | 2,162 | +0.08% | [−1.31%, +1.33%] | 1.000 |
-| 1 | 3 | 2,162 | +0.55% | [−1.98%, +3.15%] | 1.000 |
-| 1 | 5 | 2,161 | +1.21% | [−2.39%, +5.00%] | 1.000 |
-| 1 | 7 | 2,159 | +1.92% | [−2.23%, +6.21%] | 1.000 |
-| 1 | 14 | 2,152 | −2.64% | [−11.03%, +3.70%] | 1.000 |
-| 1 | 30 | 2,136 | −0.89% | [−10.38%, +8.53%] | 1.000 |
-| 3 | 1 | 2,160 | +1.05% | [−0.13%, +2.25%] | 1.000 |
-| 3 | 3 | 2,160 | +3.43% | [+0.68%, +6.34%] | 0.456 |
-| 3 | 5 | 2,159 | +4.99% | [+1.35%, +8.82%] | 0.224 |
-| 3 | 7 | 2,157 | +4.85% | [+0.71%, +9.33%] | 0.476 |
-| 3 | 14 | 2,150 | +1.47% | [−3.93%, +7.07%] | 1.000 |
-| 3 | 30 | 2,134 | −2.64% | [−15.17%, +8.60%] | 1.000 |
-| 5 | 1 | 2,158 | +1.69% | [+0.68%, +2.73%] | 0.084 |
-| 5 | 3 | 2,158 | +3.19% | [+0.25%, +6.14%] | 0.842 |
-| 5 | 5 | 2,157 | +4.67% | [+0.59%, +8.76%] | 0.713 |
-| 5 | 7 | 2,155 | +4.75% | [+0.05%, +9.78%] | 1.000 |
-| 5 | 14 | 2,148 | +1.74% | [−5.06%, +8.41%] | 1.000 |
-| 5 | 30 | 2,132 | +2.95% | [−8.45%, +14.48%] | 1.000 |
-| 7 | 1 | 2,156 | +1.49% | [+0.46%, +2.51%] | 0.177 |
-| 7 | 3 | 2,156 | +2.82% | [+0.00%, +5.63%] | 1.000 |
-| 7 | 5 | 2,155 | +4.51% | [+0.41%, +8.87%] | 0.842 |
-| 7 | 7 | 2,153 | +4.42% | [−0.56%, +9.73%] | 1.000 |
-| 7 | 14 | 2,146 | +1.64% | [−5.69%, +9.07%] | 1.000 |
-| 7 | 30 | 2,130 | +3.15% | [−9.41%, +16.34%] | 1.000 |
-| 14 | 1 | 2,149 | −0.12% | [−1.31%, +0.98%] | 1.000 |
-| 14 | 3 | 2,149 | +0.45% | [−2.38%, +3.05%] | 1.000 |
-| 14 | 5 | 2,148 | +1.37% | [−2.88%, +5.46%] | 1.000 |
-| 14 | 7 | 2,146 | +2.31% | [−3.27%, +8.03%] | 1.000 |
-| 14 | 14 | 2,139 | +4.85% | [−3.06%, +12.74%] | 1.000 |
-| 14 | 30 | 2,123 | +4.19% | [−11.98%, +19.47%] | 1.000 |
-| 30 | 1 | 2,133 | +0.67% | [−0.22%, +1.56%] | 1.000 |
-| 30 | 3 | 2,133 | +2.06% | [−0.57%, +4.82%] | 1.000 |
-| 30 | 5 | 2,132 | +4.75% | [+0.80%, +9.23%] | 0.446 |
-| 30 | 7 | 2,130 | +7.01% | [+1.64%, +12.78%] | 0.256 |
-| 30 | 14 | 2,123 | +11.61% | [+1.65%, +23.21%] | 0.560 |
-| 30 | 30 | 2,107 | +26.29% | [+6.68%, +50.05%] | 0.072 |
+The smallest Holm-adjusted spread probability is 0.0720 (formation 30, forward 30); **no cell passes the 5% family-wise threshold**.
+The large long-horizon mean spreads are right-skewed; the median can be negative. Later exploratory dates are not an untouched holdout. OHLCV does not establish historical spreads, depth, fills, market impact, funding costs, fee schedules or executable capacity.
 
-No cell survives Holm correction at 5%. The most extreme unadjusted cell is 30-interval formation / 30-interval forward horizon: mean spread +26.29%, 95% block interval [+6.68%, +50.05%], raw bootstrap p=0.002, Holm p=0.072. This is not confirmatory evidence and is not promoted.
+## Chronological sample counts
 
-The one-interval formation results for common horizons 1, 3, 5, 7, 14 and 30 reproduce the existing daily-extreme study. Exact 2,162-row identity hash: 172765d4c743f2ed. Hash including signal returns and common-horizon winner/loser outcomes: e00c306eca7a5f51, matching the existing committed event ledger.
+| Formation | Split | Before 30-interval purge | After purge |
+|---:|---|---:|---:|
+| 1 | development | 1,065 | 1,034 |
+| 1 | validation | 307 | 276 |
+| 1 | later_exploratory_not_untouched | 672 | 641 |
+| 3 | development | 1,063 | 1,032 |
+| 3 | validation | 307 | 276 |
+| 3 | later_exploratory_not_untouched | 672 | 641 |
+| 5 | development | 1,061 | 1,030 |
+| 5 | validation | 307 | 276 |
+| 5 | later_exploratory_not_untouched | 672 | 641 |
+| 7 | development | 1,059 | 1,028 |
+| 7 | validation | 307 | 276 |
+| 7 | later_exploratory_not_untouched | 672 | 641 |
+| 14 | development | 1,052 | 1,021 |
+| 14 | validation | 307 | 276 |
+| 14 | later_exploratory_not_untouched | 672 | 641 |
+| 30 | development | 1,036 | 1,005 |
+| 30 | validation | 307 | 276 |
+| 30 | later_exploratory_not_untouched | 672 | 641 |
 
-## Independent reproduction
+Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED. No validated/promotable trading alpha is established.
 
-A materially separate pandas long-form implementation independently parsed the same raw archive, used per-symbol groupby/shift timestamp checks, stable date/return/symbol sorting and independent group aggregation. It reproduced all selected event identities, signal returns, selected forward-horizon winner/loser returns, and all 36 date-level spread means, bootstrap confidence intervals and raw p-values.
+## Durable compressed ledgers
 
-- Event identity mismatches: 0.
-- Signal return mismatches: 0.
-- Selected horizon return mismatches: 0.
-- 36-cell summary mean / CI / raw-p maximum absolute differences: 0 at reported precision.
+Full event, source-coverage, date/window-coverage and 36-cell summary ledgers are retained as deterministic gzip CSV files. The uncompressed build intermediates were verified and removed after independent reproduction.
 
-## Chronological stability
-
-A 30-calendar-day separation was applied around split boundaries, and each retained event's 30-observed-interval endpoint had to remain within its split.
-
-| Split | Signal-date window | L1/H1 events; mean | L1/H5 mean | L30/H30 mean |
-|---|---|---:|---:|---:|
-| Development | 2021-01-01–2023-12-02 | 1,034; +0.22% | +3.36% | +7.47% |
-| Validation | 2024-01-31–2024-12-02 | 276; +1.09% | +1.50% | −9.91% |
-| Later exploratory, not untouched | 2025-01-31–2026-12-03 | 641; −1.52% | +1.39% | +56.75% |
-
-The long-horizon extreme cell is highly right-skewed and unstable across chronological periods. The later period is not an untouched holdout due to prior repository research exposure.
-
-## Concentration and category notes
-
-For one-day formation, winners represented 449 unique symbols and losers 436; the top ten symbols accounted for 10.64% and 12.90% of respective events. With 30-day formation, unique winners/losers fell to 174/238 and top-ten event shares rose to 21.05%/20.63%. Selection counts are dominated by typeLabel 0 and USDT-quoted contracts; full type/quote/settlement breakdowns and per-event elapsed-hour fields must be retained by the durable successor implementation.
-
-## Disposition and remaining work
-
-**TEST_COMPLETED_INCONCLUSIVE_DESCRIPTIVE.** This is a measurement extension, not a predictive-mechanism advance or trading strategy. No lookback/horizon was selected after observing outcomes.
-
-The primary and independent outputs, including a 15.5 MB uncompressed event ledger and 587 KB coverage ledger, were generated locally. They have not yet been committed to the repository. The terminal still cannot resolve GitHub for a genuine local checkout; the exact research-state validator was not run for this tracker. The next agent must persist reproducible code and compressed ledgers through the existing approved GitHub Actions checkout path, run deterministic edge-case tests, compare the L=1 compatibility control to the existing ledger, run the exact validator, and read back the final commit. Do not claim durable completion before that gate passes.
-
-No new MEXC requests, API probes, future capture, protected-panel access, workflow dispatch/schedule changes, wake-up automation changes, trading or capital deployment occurred.
-## Canonical repository validator
-
-The existing push-based GitHub Actions workflow completed successfully in a genuine GitHub-hosted checkout: [run 49955761470](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/49955761470). The exact `python research/validate_research_state.py` passed with `PASS: QFR research-state consistency` (45 registry entries; 44 completed; 1 infeasible). That workflow also rebuilt and independently checked the pre-existing daily-extreme event ledger and reran the existing idiosyncratic-volatility portfolio reproductions.
-
-This validator run did not execute the new multi-window tracker runner or persist its full 6×6 event/coverage ledgers. Therefore canonical repository validation is green, while tracker-specific durable implementation, compressed ledger persistence and edge-case test integration remain pending under issue #142. Do not treat the repository-level validator pass as certification of a tracker runner that has not yet been integrated.
+| File | Rows | Compressed bytes | SHA-256 |
+|---|---:|---:|---|
+| `EVENT_LEDGER_L01.csv.gz` | 2,162 | 1,138,999 | `beb68e5a6d472d14122b99ed6b6090c01350fb56fcf204d4a5fd43e45b2c5c73` |
+| `EVENT_LEDGER_L03.csv.gz` | 2,160 | 1,135,795 | `54fc556f1a9e06de2b1d0459e16b8715664139d13959cf2084928ee72cce664b` |
+| `EVENT_LEDGER_L05.csv.gz` | 2,158 | 1,133,891 | `00c0ee2314101dfc84da24716a8a7a40fe47e2007534a6a2332f7618c9c10ce3` |
+| `EVENT_LEDGER_L07.csv.gz` | 2,156 | 1,130,728 | `c8b8ae777577dffd518068b980004d4cb0bbfd18a968bb09d6e99ae63e0bec09` |
+| `EVENT_LEDGER_L14.csv.gz` | 2,149 | 1,124,376 | `d8e1433c0e6868aea3afaa046b76053be79c6d31b39009c8850c3adb4f6aea87` |
+| `EVENT_LEDGER_L30.csv.gz` | 2,133 | 1,116,099 | `071e1408ec14141cfd26e4c74d0a1c4828ffbf4479cf2181f7fab9cd116d9a2e` |
+| `COVERAGE_LEDGER.csv.gz` | 1,180 | 104,969 | `9c8eff138ef3b701f81a74f37914376427a7d85ee309347906d70358c80ce1c9` |
+| `DATE_WINDOW_COVERAGE.csv.gz` | 12,918 | 3,308,547 | `7d9008b1e937a666511b0d0bbee6052da7664989be7494cec089f7bb8c244a26` |
+| `SUMMARY_36_CELLS.csv.gz` | 36 | 4,308 | `ee0719984c35db164468ce7a3fe3a39b2ac28434f017b42ceac0179ca2192cc4` |
