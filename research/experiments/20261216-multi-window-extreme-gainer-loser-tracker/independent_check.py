@@ -263,9 +263,9 @@ def main():
             compare_num(f"L={L} return gap {key}",gret-lret,pr["formation_return_gap"])
             formation_matches+=1
             event_date=datetime.fromtimestamp(key,tz=timezone.utc).date().isoformat()
-            for split,(d0,d1) in {"development":("2021-01-01","2023-12-31"),
-                                  "validation":("2024-02-01","2024-12-31"),
-                                  "later_exploratory_not_untouched":("2025-02-01","2026-12-03")}.items():
+            for split,(d0,d1) in {"development":("2021-01-01","2023-12-02"),
+                                  "validation":("2024-01-31","2024-12-02"),
+                                  "later_exploratory_not_untouched":("2025-01-31","2026-12-03")}.items():
                 if d0<=event_date<=d1:
                     split_counts[split][0]+=1
                     ge=getattr(row,"gainer_exit_30"); le=getattr(row,"loser_exit_30")
@@ -350,12 +350,21 @@ def main():
                    ("rankable_breadth","breadth"),("top_tie_count","winner_ties"),
                    ("bottom_tie_count","loser_ties"),("formation_return_gap","extreme_return_gap"))
             for a,b in pairs:
-                compare_num(f"legacy compatibility {date} {a}",cur[a],old[b],tol=1e-8) if a.endswith("return") or a=="formation_return_gap" else (None if str(cur[a])==str(old[b]) else (_ for _ in ()).throw(SystemExit(f"legacy compatibility {date} {a} mismatch")))
+                if a in ("top_gainer_symbol","top_loser_symbol","rankable_breadth","top_tie_count","bottom_tie_count"):
+                    if str(cur[a])!=str(old[b]):
+                        raise SystemExit(f"legacy compatibility {date} {a} mismatch")
+                else:
+                    compare_num(f"legacy compatibility {date} {a}",cur[a],old[b],tol=1e-8)
             for H in (1,3,5,7,14,30):
                 for side,oldside in (("gainer","winner"),("loser","loser")):
-                    compare_num(f"legacy compatibility {date} {side} H{H}",cur[f"{side}_h{H}_return"],old[f"{oldside}_open_return_h{H}"],tol=1e-8)
-                    if cur[f"{side}_h{H}_entry_utc"]!=old[f"{oldside}_entry_utc_h{H}"] or cur[f"{side}_h{H}_exit_utc"]!=old[f"{oldside}_exit_utc_h{H}"]:
-                        raise SystemExit(f"legacy compatibility {date} {side} H{H} timestamp mismatch")
+                    compare_num(f"legacy compatibility {date} {side} H{H}",
+                                cur[f"{side}_h{H}_return"],old[f"{oldside}_h{H}_return"],tol=1e-8)
+                    for suffix in ("entry","exit"):
+                        current=cur[f"{side}_h{H}_{suffix}_utc"]
+                        old_ts=old[f"{oldside}_h{H}_{suffix}_ts"]
+                        current_ts=int(datetime.fromisoformat(current).timestamp()) if current else ""
+                        if str(current_ts)!=str(old_ts):
+                            raise SystemExit(f"legacy compatibility {date} {side} H{H} {suffix} timestamp mismatch")
             legacy_matches+=1
 
     result={"status":"PASS","claim_class":"independent_raw_archive_reproduction_not_trading_alpha",
