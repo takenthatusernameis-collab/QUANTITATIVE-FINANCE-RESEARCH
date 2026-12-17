@@ -7,6 +7,7 @@ cross-sectional groupby ranks. It does not import or call the primary builder.
 """
 from __future__ import annotations
 import argparse, csv, gzip, hashlib, io, json, math, zipfile
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 import numpy as np
@@ -38,7 +39,8 @@ def bootstrap(values, rng):
     valid = x[np.isfinite(x)]
     if not len(valid):
         return {"n": 0, "mean": None, "median": None, "std": None,
-                "q05": None, "q25": None, "q75": None, "q95": None,
+                "q01": None, "q05": None, "q25": None, "q75": None, "q95": None, "q99": None,
+                "min": None, "max": None, "lower_5pct_mean": None, "upper_5pct_mean": None,
                 "ci95": [None, None], "p_two_sided": None, "positive_fraction": None}
     # Maintain one explicitly seeded random stream over the full fixed 36-cell
     # family; the order is L asc, then H asc, in both the primary and this path.
@@ -52,10 +54,14 @@ def bootstrap(values, rng):
         ix = ((starts[:, :, None] + offsets[None, None, :]) % n).reshape(stop-start, -1)[:, :n]
         samples[start:stop] = np.nanmean(x[ix], axis=1)
     p = min(1.0, 2 * min(float(np.mean(samples <= 0)), float(np.mean(samples >= 0))))
+    ordered = np.sort(valid); tail_n = max(1, int(math.ceil(len(ordered)*.05)))
     return {"n": int(len(valid)), "mean": float(valid.mean()), "median": float(np.median(valid)),
             "std": float(valid.std(ddof=1)) if len(valid)>1 else 0.0,
-            "q05": float(np.quantile(valid,.05)), "q25": float(np.quantile(valid,.25)),
-            "q75": float(np.quantile(valid,.75)), "q95": float(np.quantile(valid,.95)),
+            "q01": float(np.quantile(valid,.01)), "q05": float(np.quantile(valid,.05)),
+            "q25": float(np.quantile(valid,.25)), "q75": float(np.quantile(valid,.75)),
+            "q95": float(np.quantile(valid,.95)), "q99": float(np.quantile(valid,.99)),
+            "min": float(ordered[0]), "max": float(ordered[-1]),
+            "lower_5pct_mean": float(ordered[:tail_n].mean()), "upper_5pct_mean": float(ordered[-tail_n:].mean()),
             "ci95": [float(v) for v in np.quantile(samples,[.025,.975])],
             "p_two_sided": p, "positive_fraction": float(np.mean(valid>0))}
 
@@ -65,13 +71,35 @@ def dist(values):
     x = x[np.isfinite(x)]
     if not len(x):
         return {"n": 0, "mean": None, "median": None, "std": None,
-                "q05": None, "q25": None, "q75": None, "q95": None,
+                "q01": None, "q05": None, "q25": None, "q75": None, "q95": None, "q99": None,
+                "min": None, "max": None, "lower_5pct_mean": None, "upper_5pct_mean": None,
                 "positive_fraction": None}
+    ordered=np.sort(x); tail_n=max(1,int(math.ceil(len(ordered)*.05)))
     return {"n": int(len(x)), "mean": float(x.mean()), "median": float(np.median(x)),
             "std": float(x.std(ddof=1)) if len(x)>1 else 0.0,
-            "q05": float(np.quantile(x,.05)), "q25": float(np.quantile(x,.25)),
-            "q75": float(np.quantile(x,.75)), "q95": float(np.quantile(x,.95)),
+            "q01": float(np.quantile(x,.01)), "q05": float(np.quantile(x,.05)),
+            "q25": float(np.quantile(x,.25)), "q75": float(np.quantile(x,.75)),
+            "q95": float(np.quantile(x,.95)), "q99": float(np.quantile(x,.99)),
+            "min": float(ordered[0]), "max": float(ordered[-1]),
+            "lower_5pct_mean": float(ordered[:tail_n].mean()), "upper_5pct_mean": float(ordered[-tail_n:].mean()),
             "positive_fraction": float(np.mean(x>0))}
+
+
+def classify_independent(meta):
+    fields = ("typeLabel", "contractName", "displayName", "baseCoinName", "category", "marketType")
+    value = " ".join(str(meta.get(k, "") or "").lower() for k in fields)
+    groups = (
+        ("crypto", ("crypto", "digital asset", "digital_asset", "trade-zone-mainly", "layer1", "layer 1", "layer2", "layer 2", "pow", "proof of work", "defi", "meme", "nft", "web3", "gaming", "depin", "infrastructure", "0fees")),
+        ("equity", ("equity", "stock", "share", "etf")),
+        ("index", ("index", "indices")),
+        ("commodity", ("commodity", "commodities", "energy", "oil", "gas")),
+        ("precious_metal", ("precious metal", "gold", "silver", "copper")),
+        ("fx", ("forex", "foreign exchange", "fx")),
+    )
+    for category, markers in groups:
+        if any(marker in value for marker in markers):
+            return category
+    return "unclassified"
 
 
 def holm(ps):
@@ -114,6 +142,7 @@ def main():
         coverage=list(csv.DictReader(io.StringIO(zf.read("coverage.csv").decode("utf-8"))))
         cov_by_symbol={r["symbol"]:r for r in coverage}
         eligible_rows=sorted([r for r in catalogue if eligible(r)],key=lambda r:r["symbol"])
+        meta_by_symbol={str(r["symbol"]):r for r in eligible_rows}
         if str(manifest.get("run_id"))!=RUN_ID or manifest.get("execution_status")!="COMPLETED":
             raise SystemExit("independent checker: source run/status mismatch")
         if len(eligible_rows)!=1167 or len(catalogue)!=1180 or len(coverage)!=1180 or len(cov_by_symbol)!=1180:
@@ -180,8 +209,9 @@ def main():
     panel=pd.concat(parts,ignore_index=True)
     panel.sort_values(["signal_ts","symbol"],kind="mergesort",inplace=True)
     independent_cells=[]; p_values=[]; p_keys=[]
+    independent_selection_breakdowns={}
     identity_matches=formation_matches=forward_matches=timestamp_matches=0
-    baseline_series=baseline_values=total_selections=0
+    baseline_series=baseline_values=total_selections=selection_breakdowns_reproduced=0
     max_abs_difference=0.0
     rng=np.random.default_rng(BOOTSTRAP_SEED)
 
@@ -238,6 +268,34 @@ def main():
         for key,series in bucket_means.items():
             dates=dates.join(series.rename(key),on="signal_ts")
         dates.sort_values("signal_ts",inplace=True)
+        independent_selection_breakdowns[str(L)]={}
+        for side, symbol_col in (("gainer","symbol_gainer"),("loser","symbol_loser")):
+            selected=[str(x) for x in dates[symbol_col].tolist()]
+            symbol_counts=Counter(selected)
+            ranked_symbols=sorted(symbol_counts.items(),key=lambda item:(-item[1],item[0]))
+            dim_counts={}
+            for dim in ("category","typeLabel","quoteCoin","settleCoin"):
+                values=[]
+                for symbol in selected:
+                    meta=meta_by_symbol[symbol]
+                    if dim=="category":
+                        values.append(classify_independent(meta))
+                    else:
+                        values.append(str(meta.get(dim) or "UNKNOWN"))
+                dim_counts[dim]=dict(sorted(Counter(values).items()))
+            top1_n=ranked_symbols[0][1] if ranked_symbols else 0
+            top10_n=sum(count for _,count in ranked_symbols[:10])
+            actual={"events":len(selected),"unique_symbols":len(symbol_counts),
+                "top1_symbol":ranked_symbols[0][0] if ranked_symbols else None,
+                "top1_events":top1_n,"top1_event_share":top1_n/len(selected) if selected else None,
+                "top10_events":top10_n,"top10_event_share":top10_n/len(selected) if selected else None,
+                "top10_symbols":[{"symbol":symbol,"events":count} for symbol,count in ranked_symbols[:10]],
+                "breakdowns":dim_counts}
+            independent_selection_breakdowns[str(L)][side]=actual
+            expected=primary_results["selection_breakdowns"][str(L)][side]
+            if actual!=expected:
+                raise SystemExit(f"L={L} {side} category/quote/settlement/concentration breakdown mismatch")
+            selection_breakdowns_reproduced+=1
         primary_path=tracker_dir/f"EVENT_LEDGER_L{L:02d}.csv"
         with primary_path.open(newline="",encoding="utf-8") as handle:
             primary_rows={int(r["signal_ts"]):r for r in csv.DictReader(handle)}
@@ -306,9 +364,9 @@ def main():
             primary_cell=primary_results["results"][str(L)][str(H)]
             for name,stats,primary_stats in (("gainer",gstats,primary_cell["gainer"]),
                                              ("loser",lstats,primary_cell["loser"])):
-                for metric in ("n","mean","median","std","q05","q25","q75","q95","positive_fraction"):
+                for metric in ("n","mean","median","std","q01","q05","q25","q75","q95","q99","min","max","lower_5pct_mean","upper_5pct_mean","positive_fraction"):
                     compare_num(f"L={L} H={H} {name} {metric}",stats.get(metric),primary_stats.get(metric))
-            for metric in ("n","mean","median","std","q05","q25","q75","q95","positive_fraction"):
+            for metric in ("n","mean","median","std","q01","q05","q25","q75","q95","q99","min","max","lower_5pct_mean","upper_5pct_mean","positive_fraction"):
                 compare_num(f"L={L} H={H} spread {metric}",sstats.get(metric),primary_cell["spread"].get(metric))
             for j,metric in enumerate(("ci95_low","ci95_high")):
                 compare_num(f"L={L} H={H} spread {metric}",sstats["ci95"][j],primary_cell["spread"]["ci95"][j])
@@ -323,6 +381,9 @@ def main():
             independent_cells.append({"formation_window":L,"forward_horizon":H,"paired_n":sstats["n"],
                 "gainer_mean":gstats["mean"],"loser_mean":lstats["mean"],"spread_mean":sstats["mean"],
                 "spread_median":sstats["median"],"spread_ci95":sstats["ci95"],
+                "spread_q01":sstats["q01"],"spread_q99":sstats["q99"],
+                "spread_lower_5pct_mean":sstats["lower_5pct_mean"],
+                "spread_upper_5pct_mean":sstats["upper_5pct_mean"],
                 "spread_bootstrap_p":sstats["p_two_sided"],"baselines":base_stats})
 
     adjusted=holm(p_values)
@@ -376,7 +437,9 @@ def main():
         "selected_forward_return_matches":forward_matches,"entry_exit_timestamp_matches":timestamp_matches,
         "date_level_baseline_series":baseline_series,"date_level_baseline_values":baseline_values,
         "full_36_cell_summary_matches":len(independent_cells),"max_absolute_summary_difference":tracker_max_abs_difference,
-        "legacy_one_day_compatibility_rows":legacy_matches,"results":independent_cells}
+        "legacy_one_day_compatibility_rows":legacy_matches,
+        "selection_breakdowns_reproduced":selection_breakdowns_reproduced,
+        "selection_breakdowns":independent_selection_breakdowns,"results":independent_cells}
     (tracker_dir/"INDEPENDENT_CHECK.json").write_text(json.dumps(result,indent=2,sort_keys=True)+"\n")
     print("PASS: independent pandas/groupby raw-archive reproduction")
     print(f"Selections: {total_selections}; selected forward returns: {forward_matches}; baseline values: {baseline_values}")
