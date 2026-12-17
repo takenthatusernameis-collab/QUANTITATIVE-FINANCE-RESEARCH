@@ -178,7 +178,9 @@ def bootstrap_mean(values: list[float | None], *, seed: int = BOOTSTRAP_SEED) ->
         "ci95": [float(v) for v in np.quantile(samples, [.025, .975])],
         "p_two_sided": min(1.0, p), "positive_fraction": float(np.mean(valid > 0)),
     }
-\n\ndef holm_adjust(p_values: list[float]) -> list[float]:
+
+
+def holm_adjust(p_values: list[float]) -> list[float]:
     order = sorted(range(len(p_values)), key=lambda i: p_values[i])
     out = [0.0] * len(p_values)
     running = 0.0
