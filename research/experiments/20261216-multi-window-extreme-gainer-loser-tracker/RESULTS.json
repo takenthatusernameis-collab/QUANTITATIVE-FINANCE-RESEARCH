@@ -633,5 +633,16 @@
     "Later exploratory period is not an untouched holdout.",
     "OHLCV only; no spreads, depth, fills, market impact or net tradability evidence.",
     "Current active-survivor cohort; historical listing/delisting completeness is not established."
-  ]
+  ],
+  "canonical_repository_validation": {
+    "status": "PASS",
+    "workflow_run_id": 49955761470,
+    "url": "https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/49955761470",
+    "execution": "genuine GitHub-hosted checkout",
+    "validator_output": "PASS: QFR research-state consistency",
+    "registry_entries": 45,
+    "completed": 44,
+    "infeasible": 1,
+    "scope_note": "The run validated the canonical repository and rebuilt/reproduced the pre-existing daily-extreme ledger and portfolio audit; it did not execute the new multi-window tracker runner or persist its full 6x6 ledgers."
+  }
 }
