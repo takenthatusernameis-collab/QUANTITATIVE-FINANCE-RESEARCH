@@ -52,12 +52,12 @@
       "uncompressed_sha256": "0964b436f5f139b974eade21469a04246753f65053f68843de64ab932fefb823"
     },
     {
-      "bytes": 104969,
+      "bytes": 105307,
       "path": "COVERAGE_LEDGER.csv.gz",
       "rows": 1180,
-      "sha256": "9c8eff138ef3b701f81a74f37914376427a7d85ee309347906d70358c80ce1c9",
-      "uncompressed_bytes": 241603,
-      "uncompressed_sha256": "dd307ade75670b65f709ae472302911d75a9b314cefa90a736c7f15f66ffffc3"
+      "sha256": "35266f0fd4ece80dc7a5fbf35d4d28707f09bea5cd93d4ffdc34ffaf8204f4cc",
+      "uncompressed_bytes": 256810,
+      "uncompressed_sha256": "f14c88ec69a30ec1fb66adce61c026fc8915e520fa47a07c17a4eeace040c156"
     },
     {
       "bytes": 3308547,
@@ -68,21 +68,21 @@
       "uncompressed_sha256": "210f876938c0dd0607160647c8f73b0001f2e4da22219d190c98a6198a10cc80"
     },
     {
-      "bytes": 4308,
+      "bytes": 10931,
       "path": "SUMMARY_36_CELLS.csv.gz",
       "rows": 36,
-      "sha256": "ee0719984c35db164468ce7a3fe3a39b2ac28434f017b42ceac0179ca2192cc4",
-      "uncompressed_bytes": 9265,
-      "uncompressed_sha256": "e75b30b6444506403ac9ca9e3b369183b7015a935d3fdafe4c0e0a5478a801d3"
+      "sha256": "624ea068b9938381c614e83b915b9f5815b21a58b72b53b3d84ff05fcd475eed",
+      "uncompressed_bytes": 22569,
+      "uncompressed_sha256": "ef6efa2d9bd0b8c49b4b61573840b8470f98a156d2a617a7b5b7b21978e8190c"
     }
   ],
   "coverage_ledger": {
-    "bytes": 104969,
+    "bytes": 105307,
     "path": "COVERAGE_LEDGER.csv.gz",
     "rows": 1180,
-    "sha256": "9c8eff138ef3b701f81a74f37914376427a7d85ee309347906d70358c80ce1c9",
-    "uncompressed_bytes": 241603,
-    "uncompressed_sha256": "dd307ade75670b65f709ae472302911d75a9b314cefa90a736c7f15f66ffffc3"
+    "sha256": "35266f0fd4ece80dc7a5fbf35d4d28707f09bea5cd93d4ffdc34ffaf8204f4cc",
+    "uncompressed_bytes": 256810,
+    "uncompressed_sha256": "f14c88ec69a30ec1fb66adce61c026fc8915e520fa47a07c17a4eeace040c156"
   },
   "date_window_coverage": {
     "bytes": 3308547,
@@ -155,11 +155,11 @@
   "funding_members_verified": 1180,
   "status": "PASS",
   "summary_36_cells_ledger": {
-    "bytes": 4308,
+    "bytes": 10931,
     "path": "SUMMARY_36_CELLS.csv.gz",
     "rows": 36,
-    "sha256": "ee0719984c35db164468ce7a3fe3a39b2ac28434f017b42ceac0179ca2192cc4",
-    "uncompressed_bytes": 9265,
-    "uncompressed_sha256": "e75b30b6444506403ac9ca9e3b369183b7015a935d3fdafe4c0e0a5478a801d3"
+    "sha256": "624ea068b9938381c614e83b915b9f5815b21a58b72b53b3d84ff05fcd475eed",
+    "uncompressed_bytes": 22569,
+    "uncompressed_sha256": "ef6efa2d9bd0b8c49b4b61573840b8470f98a156d2a617a7b5b7b21978e8190c"
   }
 }

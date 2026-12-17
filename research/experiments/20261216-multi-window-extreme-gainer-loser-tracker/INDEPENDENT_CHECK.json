@@ -36,8 +36,12 @@
         0.013285734792733997
       ],
       "spread_holm_adjusted_p": 1.0,
+      "spread_lower_5pct_mean": -0.6699927701795202,
       "spread_mean": 0.0007745931775063077,
-      "spread_median": -0.0121102695422734
+      "spread_median": -0.0121102695422734,
+      "spread_q01": -0.799754326374821,
+      "spread_q99": 0.9562391427746855,
+      "spread_upper_5pct_mean": 0.7551555386882209
     },
     {
       "baselines": {
@@ -57,8 +61,12 @@
         0.03149269954725537
       ],
       "spread_holm_adjusted_p": 1.0,
+      "spread_lower_5pct_mean": -1.0732013979393957,
       "spread_mean": 0.005534462578227492,
-      "spread_median": -0.008523062278580573
+      "spread_median": -0.008523062278580573,
+      "spread_q01": -1.0897488127258468,
+      "spread_q99": 1.3710285375729805,
+      "spread_upper_5pct_mean": 1.2481721209746692
     },
     {
       "baselines": {
@@ -78,8 +86,12 @@
         0.050039700210655964
       ],
       "spread_holm_adjusted_p": 1.0,
+      "spread_lower_5pct_mean": -1.495113968340712,
       "spread_mean": 0.012114947046747405,
-      "spread_median": -0.015400954670798606
+      "spread_median": -0.015400954670798606,
+      "spread_q01": -1.5572199944668985,
+      "spread_q99": 2.450257832276775,
+      "spread_upper_5pct_mean": 1.7870904424106684
     },
     {
       "baselines": {
@@ -99,8 +111,12 @@
         0.06205814582841691
       ],
       "spread_holm_adjusted_p": 1.0,
+      "spread_lower_5pct_mean": -1.6403073119731906,
       "spread_mean": 0.019200527192764043,
-      "spread_median": -0.01660460599819158
+      "spread_median": -0.01660460599819158,
+      "spread_q01": -1.846269712716747,
+      "spread_q99": 2.280726319353827,
+      "spread_upper_5pct_mean": 2.1271549650298804
     },
     {
       "baselines": {
@@ -120,8 +136,12 @@
         0.036964060110705334
       ],
       "spread_holm_adjusted_p": 1.0,
+      "spread_lower_5pct_mean": -3.055312383196564,
       "spread_mean": -0.026373804685885526,
-      "spread_median": -0.01419134930853283
+      "spread_median": -0.01419134930853283,
+      "spread_q01": -3.1727926646267535,
+      "spread_q99": 3.732619675051621,
+      "spread_upper_5pct_mean": 2.7277561197230904
     },
     {
       "baselines": {
@@ -141,8 +161,12 @@
         0.0853089470574323
       ],
       "spread_holm_adjusted_p": 1.0,
+      "spread_lower_5pct_mean": -4.176245700336372,
       "spread_mean": -0.008880091205915024,
-      "spread_median": -0.02291209784489734
+      "spread_median": -0.02291209784489734,
+      "spread_q01": -5.1824943927524965,
+      "spread_q99": 5.280734603729699,
+      "spread_upper_5pct_mean": 4.182462403047879
     },
     {
       "baselines": {
@@ -162,8 +186,12 @@
         0.022451713614822375
       ],
       "spread_holm_adjusted_p": 1.0,
+      "spread_lower_5pct_mean": -0.6131965515985845,
       "spread_mean": 0.0105487457247206,
-      "spread_median": -0.009498790334891427
+      "spread_median": -0.009498790334891427,
+      "spread_q01": -0.6699750603857496,
+      "spread_q99": 1.0139445886013825,
+      "spread_upper_5pct_mean": 0.7854833285851603
     },
     {
       "baselines": {
@@ -183,8 +211,12 @@
         0.06342455827746592
       ],
       "spread_holm_adjusted_p": 0.456,
+      "spread_lower_5pct_mean": -0.8808491022215263,
       "spread_mean": 0.03428716142682297,
-      "spread_median": -0.012438095028693308
+      "spread_median": -0.012438095028693308,
+      "spread_q01": -1.0877893374285714,
+      "spread_q99": 1.6898803756703629,
+      "spread_upper_5pct_mean": 1.4564638216883334
     },
     {
       "baselines": {
@@ -204,8 +236,12 @@
         0.08821115654752797
       ],
       "spread_holm_adjusted_p": 0.2244,
+      "spread_lower_5pct_mean": -1.2488508709077366,
       "spread_mean": 0.04990126492088736,
-      "spread_median": -0.00723840652227814
+      "spread_median": -0.00723840652227814,
+      "spread_q01": -1.6565699005320738,
+      "spread_q99": 2.43328202625814,
+      "spread_upper_5pct_mean": 1.9038909393987913
     },
     {
       "baselines": {
@@ -225,8 +261,12 @@
         0.09327854415687506
       ],
       "spread_holm_adjusted_p": 0.4756,
+      "spread_lower_5pct_mean": -1.5346271055677623,
       "spread_mean": 0.04846300290611722,
-      "spread_median": -0.01796598085985246
+      "spread_median": -0.01796598085985246,
+      "spread_q01": -1.7838995427655449,
+      "spread_q99": 2.4950138955143286,
+      "spread_upper_5pct_mean": 2.214575478947915
     },
     {
       "baselines": {
@@ -246,8 +286,12 @@
         0.0707137951276239
       ],
       "spread_holm_adjusted_p": 1.0,
+      "spread_lower_5pct_mean": -2.4789111450701706,
       "spread_mean": 0.014703303320287547,
-      "spread_median": -0.013412789172094486
+      "spread_median": -0.013412789172094486,
+      "spread_q01": -3.1289461804750993,
+      "spread_q99": 3.5633844899516585,
+      "spread_upper_5pct_mean": 2.7239443842465563
     },
     {
       "baselines": {
@@ -267,8 +311,12 @@
         0.08597861081842992
       ],
       "spread_holm_adjusted_p": 1.0,
+      "spread_lower_5pct_mean": -4.443389179911738,
       "spread_mean": -0.026373225632161722,
-      "spread_median": -0.031024738451473632
+      "spread_median": -0.031024738451473632,
+      "spread_q01": -5.054802686327345,
+      "spread_q99": 5.612677209282005,
+      "spread_upper_5pct_mean": 4.210083617041132
     },
     {
       "baselines": {
@@ -288,8 +336,12 @@
         0.02725736301455267
       ],
       "spread_holm_adjusted_p": 0.08399999999999999,
+      "spread_lower_5pct_mean": -0.5683333355590843,
       "spread_mean": 0.016915627998404237,
-      "spread_median": -0.007333399340618663
+      "spread_median": -0.007333399340618663,
+      "spread_q01": -0.6806752937981553,
+      "spread_q99": 0.9029170576040734,
+      "spread_upper_5pct_mean": 0.7657387539157224
     },
     {
       "baselines": {
@@ -309,8 +361,12 @@
         0.06138273831150906
       ],
       "spread_holm_adjusted_p": 0.8423999999999999,
+      "spread_lower_5pct_mean": -0.930059986597228,
       "spread_mean": 0.03192870426556783,
-      "spread_median": -0.012881287021444754
+      "spread_median": -0.012881287021444754,
+      "spread_q01": -1.1168801178686452,
+      "spread_q99": 1.4257382990355913,
+      "spread_upper_5pct_mean": 1.3412020564194027
     },
     {
       "baselines": {
@@ -330,8 +386,12 @@
         0.08758618056751205
       ],
       "spread_holm_adjusted_p": 0.7128,
+      "spread_lower_5pct_mean": -1.1670439488610558,
       "spread_mean": 0.04669312108113276,
-      "spread_median": -0.015074955542551782
+      "spread_median": -0.015074955542551782,
+      "spread_q01": -1.4393491107965513,
+      "spread_q99": 1.8576316236387354,
+      "spread_upper_5pct_mean": 1.786099033854732
     },
     {
       "baselines": {
@@ -351,8 +411,12 @@
         0.09782755455316798
       ],
       "spread_holm_adjusted_p": 1.0,
+      "spread_lower_5pct_mean": -1.3118294296073505,
       "spread_mean": 0.04753753015544668,
-      "spread_median": -0.015440433571703327
+      "spread_median": -0.015440433571703327,
+      "spread_q01": -1.669840760873792,
+      "spread_q99": 2.2030155660020765,
+      "spread_upper_5pct_mean": 2.028004205296836
     },
     {
       "baselines": {
@@ -372,8 +436,12 @@
         0.08406839784588142
       ],
       "spread_holm_adjusted_p": 1.0,
+      "spread_lower_5pct_mean": -2.1683145416711667,
       "spread_mean": 0.017368445250545008,
-      "spread_median": -0.0317233364015026
+      "spread_median": -0.0317233364015026,
+      "spread_q01": -2.827294331580701,
+      "spread_q99": 3.5354349092188526,
+      "spread_upper_5pct_mean": 2.5143658310151866
     },
     {
       "baselines": {
@@ -393,8 +461,12 @@
         0.14484234077916083
       ],
       "spread_holm_adjusted_p": 1.0,
+      "spread_lower_5pct_mean": -3.692814049444175,
       "spread_mean": 0.029462133209011265,
-      "spread_median": -0.04043322896458157
+      "spread_median": -0.04043322896458157,
+      "spread_q01": -5.019689625656176,
+      "spread_q99": 6.07116591024517,
+      "spread_upper_5pct_mean": 4.341945896307232
     },
     {
       "baselines": {
@@ -414,8 +486,12 @@
         0.025088352377776974
       ],
       "spread_holm_adjusted_p": 0.17679999999999998,
+      "spread_lower_5pct_mean": -0.5783305452279998,
       "spread_mean": 0.014854413465736488,
-      "spread_median": -0.0036319332030261275
+      "spread_median": -0.0036319332030261275,
+      "spread_q01": -0.6963928740125056,
+      "spread_q99": 0.8332587482341347,
+      "spread_upper_5pct_mean": 0.7088119350956626
     },
     {
       "baselines": {
@@ -435,8 +511,12 @@
         0.05632658227802651
       ],
       "spread_holm_adjusted_p": 1.0,
+      "spread_lower_5pct_mean": -0.9411235629473172,
       "spread_mean": 0.02823294237017921,
-      "spread_median": -0.006959263822662265
+      "spread_median": -0.006959263822662265,
+      "spread_q01": -1.1564162532056168,
+      "spread_q99": 1.410420044536488,
+      "spread_upper_5pct_mean": 1.2866236824491084
     },
     {
       "baselines": {
@@ -456,8 +536,12 @@
         0.0887312122157453
       ],
       "spread_holm_adjusted_p": 0.8423999999999999,
+      "spread_lower_5pct_mean": -1.2107558209105431,
       "spread_mean": 0.04509757535958648,
-      "spread_median": -0.011928092569654658
+      "spread_median": -0.011928092569654658,
+      "spread_q01": -1.587558283187998,
+      "spread_q99": 1.8034175043464713,
+      "spread_upper_5pct_mean": 1.7394228197729587
     },
     {
       "baselines": {
@@ -477,8 +561,12 @@
         0.09727959237380651
       ],
       "spread_holm_adjusted_p": 1.0,
+      "spread_lower_5pct_mean": -1.322515198121702,
       "spread_mean": 0.04416608940925278,
-      "spread_median": -0.015667927155626482
+      "spread_median": -0.015667927155626482,
+      "spread_q01": -1.8050912761842226,
+      "spread_q99": 2.127231849425696,
+      "spread_upper_5pct_mean": 2.0193341498159496
     },
     {
       "baselines": {
@@ -498,8 +586,12 @@
         0.09068590723639569
       ],
       "spread_holm_adjusted_p": 1.0,
+      "spread_lower_5pct_mean": -2.214998491019377,
       "spread_mean": 0.01637708377924676,
-      "spread_median": -0.014824507889335259
+      "spread_median": -0.014824507889335259,
+      "spread_q01": -2.9831980262911664,
+      "spread_q99": 3.2026725433236694,
+      "spread_upper_5pct_mean": 2.431933988284468
     },
     {
       "baselines": {
@@ -519,8 +611,12 @@
         0.1634362468429413
       ],
       "spread_holm_adjusted_p": 1.0,
+      "spread_lower_5pct_mean": -3.4690526688649843,
       "spread_mean": 0.03153967502739602,
-      "spread_median": -0.03495305224870826
+      "spread_median": -0.03495305224870826,
+      "spread_q01": -4.985000783348704,
+      "spread_q99": 6.156247217543523,
+      "spread_upper_5pct_mean": 4.1266791519011
     },
     {
       "baselines": {
@@ -540,8 +636,12 @@
         0.009778510615921703
       ],
       "spread_holm_adjusted_p": 1.0,
+      "spread_lower_5pct_mean": -0.5945455595944822,
       "spread_mean": -0.0011755547865459606,
-      "spread_median": -0.008824413858280256
+      "spread_median": -0.008824413858280256,
+      "spread_q01": -0.6870053816931034,
+      "spread_q99": 0.6912471041354717,
+      "spread_upper_5pct_mean": 0.5673408327737376
     },
     {
       "baselines": {
@@ -561,8 +661,12 @@
         0.030453674940808355
       ],
       "spread_holm_adjusted_p": 1.0,
+      "spread_lower_5pct_mean": -0.9489414720673928,
       "spread_mean": 0.004536916184373844,
-      "spread_median": -0.012039283244140608
+      "spread_median": -0.012039283244140608,
+      "spread_q01": -1.0164342648828628,
+      "spread_q99": 1.219888459187657,
+      "spread_upper_5pct_mean": 0.9943150102421333
     },
     {
       "baselines": {
@@ -582,8 +686,12 @@
         0.054569612500841885
       ],
       "spread_holm_adjusted_p": 1.0,
+      "spread_lower_5pct_mean": -1.201511609777442,
       "spread_mean": 0.013671369696008295,
-      "spread_median": -0.0034186244641506436
+      "spread_median": -0.0034186244641506436,
+      "spread_q01": -1.435377705630026,
+      "spread_q99": 1.4716944714787008,
+      "spread_upper_5pct_mean": 1.3409385085300114
     },
     {
       "baselines": {
@@ -603,8 +711,12 @@
         0.0803483986130316
       ],
       "spread_holm_adjusted_p": 1.0,
+      "spread_lower_5pct_mean": -1.4385443553630741,
       "spread_mean": 0.02311663671503108,
-      "spread_median": -0.012835621670533981
+      "spread_median": -0.012835621670533981,
+      "spread_q01": -1.797074946844378,
+      "spread_q99": 1.8348300628012133,
+      "spread_upper_5pct_mean": 1.6941847470863658
     },
     {
       "baselines": {
@@ -624,8 +736,12 @@
         0.12740678286311882
       ],
       "spread_holm_adjusted_p": 1.0,
+      "spread_lower_5pct_mean": -1.9996681956568707,
       "spread_mean": 0.04851422711998471,
-      "spread_median": -0.02236288748160431
+      "spread_median": -0.02236288748160431,
+      "spread_q01": -2.5989992237333723,
+      "spread_q99": 3.3268878526915304,
+      "spread_upper_5pct_mean": 2.4277778128863337
     },
     {
       "baselines": {
@@ -645,8 +761,12 @@
         0.1946876462005577
       ],
       "spread_holm_adjusted_p": 1.0,
+      "spread_lower_5pct_mean": -3.9337509379890476,
       "spread_mean": 0.04194293595482278,
-      "spread_median": -0.027537560279115247
+      "spread_median": -0.027537560279115247,
+      "spread_q01": -5.142419326985488,
+      "spread_q99": 5.735351242098974,
+      "spread_upper_5pct_mean": 4.001048474400906
     },
     {
       "baselines": {
@@ -666,8 +786,12 @@
         0.015555112313017296
       ],
       "spread_holm_adjusted_p": 1.0,
+      "spread_lower_5pct_mean": -0.438502939579454,
       "spread_mean": 0.006682739260560709,
-      "spread_median": -0.00515607803339857
+      "spread_median": -0.00515607803339857,
+      "spread_q01": -0.5184574219387187,
+      "spread_q99": 0.5826768465538009,
+      "spread_upper_5pct_mean": 0.4940289181761056
     },
     {
       "baselines": {
@@ -687,8 +811,12 @@
         0.048190724641105846
       ],
       "spread_holm_adjusted_p": 1.0,
+      "spread_lower_5pct_mean": -0.8456098589661205,
       "spread_mean": 0.02062089636820171,
-      "spread_median": -0.0013959592666697995
+      "spread_median": -0.0013959592666697995,
+      "spread_q01": -0.8503463018610463,
+      "spread_q99": 1.2027019114346291,
+      "spread_upper_5pct_mean": 1.043189723733525
     },
     {
       "baselines": {
@@ -708,8 +836,12 @@
         0.09227934538034058
       ],
       "spread_holm_adjusted_p": 0.44639999999999996,
+      "spread_lower_5pct_mean": -0.9318530477786631,
       "spread_mean": 0.04750443651996729,
-      "spread_median": -0.003639670410779672
+      "spread_median": -0.003639670410779672,
+      "spread_q01": -0.9459132279326956,
+      "spread_q99": 1.898757648090538,
+      "spread_upper_5pct_mean": 1.5774195650316483
     },
     {
       "baselines": {
@@ -729,8 +861,12 @@
         0.12780707948138625
       ],
       "spread_holm_adjusted_p": 0.256,
+      "spread_lower_5pct_mean": -1.1173206461948566,
       "spread_mean": 0.07011506971939095,
-      "spread_median": -0.012134352851367713
+      "spread_median": -0.012134352851367713,
+      "spread_q01": -1.1681318467567618,
+      "spread_q99": 2.246958542135696,
+      "spread_upper_5pct_mean": 2.1476087476818804
     },
     {
       "baselines": {
@@ -750,8 +886,12 @@
         0.23212630471232248
       ],
       "spread_holm_adjusted_p": 0.56,
+      "spread_lower_5pct_mean": -1.286254055654326,
       "spread_mean": 0.11611546383233405,
-      "spread_median": -0.024501661129568086
+      "spread_median": -0.024501661129568086,
+      "spread_q01": -1.7100873780789558,
+      "spread_q99": 3.4789289192322186,
+      "spread_upper_5pct_mean": 2.9808031375435573
     },
     {
       "baselines": {
@@ -771,10 +911,873 @@
         0.5005285511221621
       ],
       "spread_holm_adjusted_p": 0.07200000000000001,
+      "spread_lower_5pct_mean": -1.4333163883576001,
       "spread_mean": 0.262859537074658,
-      "spread_median": -0.029791617463397535
+      "spread_median": -0.029791617463397535,
+      "spread_q01": -1.7335749064622754,
+      "spread_q99": 7.11860174964804,
+      "spread_upper_5pct_mean": 5.274927956347933
     }
   ],
   "selected_forward_return_matches": 155016,
+  "selection_breakdowns": {
+    "1": {
+      "gainer": {
+        "breakdowns": {
+          "category": {
+            "commodity": 8,
+            "crypto": 1624,
+            "unclassified": 530
+          },
+          "quoteCoin": {
+            "USD": 5,
+            "USDC": 1,
+            "USDT": 2156
+          },
+          "settleCoin": {
+            "ADA": 1,
+            "BTC": 1,
+            "ETH": 3,
+            "USDC": 1,
+            "USDT": 2156
+          },
+          "typeLabel": {
+            "2": 3,
+            "UNKNOWN": 2159
+          }
+        },
+        "events": 2162,
+        "top10_event_share": 0.10638297872340426,
+        "top10_events": 230,
+        "top10_symbols": [
+          {
+            "events": 31,
+            "symbol": "TURBO_USDT"
+          },
+          {
+            "events": 30,
+            "symbol": "USTC_USDT"
+          },
+          {
+            "events": 26,
+            "symbol": "DOGE_USDT"
+          },
+          {
+            "events": 23,
+            "symbol": "PEOPLE_USDT"
+          },
+          {
+            "events": 21,
+            "symbol": "AXS_USDT"
+          },
+          {
+            "events": 21,
+            "symbol": "HNT_USDT"
+          },
+          {
+            "events": 21,
+            "symbol": "RSR_USDT"
+          },
+          {
+            "events": 20,
+            "symbol": "MTL_USDT"
+          },
+          {
+            "events": 19,
+            "symbol": "LUNC_USDT"
+          },
+          {
+            "events": 18,
+            "symbol": "CHZ_USDT"
+          }
+        ],
+        "top1_event_share": 0.014338575393154487,
+        "top1_events": 31,
+        "top1_symbol": "TURBO_USDT",
+        "unique_symbols": 449
+      },
+      "loser": {
+        "breakdowns": {
+          "category": {
+            "commodity": 3,
+            "crypto": 1609,
+            "unclassified": 550
+          },
+          "quoteCoin": {
+            "USDC": 1,
+            "USDT": 2161
+          },
+          "settleCoin": {
+            "USDC": 1,
+            "USDT": 2161
+          },
+          "typeLabel": {
+            "2": 9,
+            "UNKNOWN": 2153
+          }
+        },
+        "events": 2162,
+        "top10_event_share": 0.12904717853839037,
+        "top10_events": 279,
+        "top10_symbols": [
+          {
+            "events": 41,
+            "symbol": "PEOPLE_USDT"
+          },
+          {
+            "events": 36,
+            "symbol": "TURBO_USDT"
+          },
+          {
+            "events": 35,
+            "symbol": "USTC_USDT"
+          },
+          {
+            "events": 34,
+            "symbol": "HNT_USDT"
+          },
+          {
+            "events": 31,
+            "symbol": "JASMY_USDT"
+          },
+          {
+            "events": 23,
+            "symbol": "KAS_USDT"
+          },
+          {
+            "events": 21,
+            "symbol": "MASK_USDT"
+          },
+          {
+            "events": 20,
+            "symbol": "KNC_USDT"
+          },
+          {
+            "events": 19,
+            "symbol": "CRV_USDT"
+          },
+          {
+            "events": 19,
+            "symbol": "DOGE_USDT"
+          }
+        ],
+        "top1_event_share": 0.018963922294172063,
+        "top1_events": 41,
+        "top1_symbol": "PEOPLE_USDT",
+        "unique_symbols": 436
+      }
+    },
+    "14": {
+      "gainer": {
+        "breakdowns": {
+          "category": {
+            "commodity": 5,
+            "crypto": 1669,
+            "unclassified": 475
+          },
+          "quoteCoin": {
+            "USD": 2,
+            "USDT": 2147
+          },
+          "settleCoin": {
+            "BTC": 2,
+            "USDT": 2147
+          },
+          "typeLabel": {
+            "UNKNOWN": 2149
+          }
+        },
+        "events": 2149,
+        "top10_event_share": 0.16240111679851094,
+        "top10_events": 349,
+        "top10_symbols": [
+          {
+            "events": 40,
+            "symbol": "CHZ_USDT"
+          },
+          {
+            "events": 40,
+            "symbol": "GALA_USDT"
+          },
+          {
+            "events": 40,
+            "symbol": "PEOPLE_USDT"
+          },
+          {
+            "events": 39,
+            "symbol": "KAS_USDT"
+          },
+          {
+            "events": 36,
+            "symbol": "AXS_USDT"
+          },
+          {
+            "events": 34,
+            "symbol": "TRB_USDT"
+          },
+          {
+            "events": 33,
+            "symbol": "USTC_USDT"
+          },
+          {
+            "events": 30,
+            "symbol": "DOGE_USDT"
+          },
+          {
+            "events": 30,
+            "symbol": "TURBO_USDT"
+          },
+          {
+            "events": 27,
+            "symbol": "MYX_USDT"
+          }
+        ],
+        "top1_event_share": 0.018613308515588647,
+        "top1_events": 40,
+        "top1_symbol": "CHZ_USDT",
+        "unique_symbols": 265
+      },
+      "loser": {
+        "breakdowns": {
+          "category": {
+            "commodity": 6,
+            "crypto": 1623,
+            "unclassified": 520
+          },
+          "quoteCoin": {
+            "USD": 1,
+            "USDC": 1,
+            "USDT": 2147
+          },
+          "settleCoin": {
+            "ETH": 1,
+            "USDC": 1,
+            "USDT": 2147
+          },
+          "typeLabel": {
+            "UNKNOWN": 2149
+          }
+        },
+        "events": 2149,
+        "top10_event_share": 0.16798510935318753,
+        "top10_events": 361,
+        "top10_symbols": [
+          {
+            "events": 59,
+            "symbol": "JASMY_USDT"
+          },
+          {
+            "events": 52,
+            "symbol": "TURBO_USDT"
+          },
+          {
+            "events": 47,
+            "symbol": "USTC_USDT"
+          },
+          {
+            "events": 34,
+            "symbol": "PEOPLE_USDT"
+          },
+          {
+            "events": 33,
+            "symbol": "SIREN_USDT"
+          },
+          {
+            "events": 29,
+            "symbol": "CORE_USDT"
+          },
+          {
+            "events": 27,
+            "symbol": "ETHW_USDT"
+          },
+          {
+            "events": 27,
+            "symbol": "ICP_USDT"
+          },
+          {
+            "events": 27,
+            "symbol": "SHIB_USDT"
+          },
+          {
+            "events": 26,
+            "symbol": "ARK_USDT"
+          }
+        ],
+        "top1_event_share": 0.027454630060493253,
+        "top1_events": 59,
+        "top1_symbol": "JASMY_USDT",
+        "unique_symbols": 303
+      }
+    },
+    "3": {
+      "gainer": {
+        "breakdowns": {
+          "category": {
+            "commodity": 7,
+            "crypto": 1674,
+            "unclassified": 479
+          },
+          "quoteCoin": {
+            "USD": 6,
+            "USDC": 1,
+            "USDT": 2153
+          },
+          "settleCoin": {
+            "ADA": 3,
+            "BTC": 2,
+            "ETH": 1,
+            "USDC": 1,
+            "USDT": 2153
+          },
+          "typeLabel": {
+            "UNKNOWN": 2160
+          }
+        },
+        "events": 2160,
+        "top10_event_share": 0.11805555555555555,
+        "top10_events": 255,
+        "top10_symbols": [
+          {
+            "events": 30,
+            "symbol": "AXS_USDT"
+          },
+          {
+            "events": 29,
+            "symbol": "TURBO_USDT"
+          },
+          {
+            "events": 28,
+            "symbol": "PEOPLE_USDT"
+          },
+          {
+            "events": 26,
+            "symbol": "CHZ_USDT"
+          },
+          {
+            "events": 25,
+            "symbol": "HNT_USDT"
+          },
+          {
+            "events": 25,
+            "symbol": "KNC_USDT"
+          },
+          {
+            "events": 23,
+            "symbol": "LUNC_USDT"
+          },
+          {
+            "events": 23,
+            "symbol": "OGN_USDT"
+          },
+          {
+            "events": 23,
+            "symbol": "RSR_USDT"
+          },
+          {
+            "events": 23,
+            "symbol": "TRB_USDT"
+          }
+        ],
+        "top1_event_share": 0.013888888888888888,
+        "top1_events": 30,
+        "top1_symbol": "AXS_USDT",
+        "unique_symbols": 394
+      },
+      "loser": {
+        "breakdowns": {
+          "category": {
+            "commodity": 4,
+            "crypto": 1581,
+            "unclassified": 575
+          },
+          "quoteCoin": {
+            "USDC": 1,
+            "USDT": 2159
+          },
+          "settleCoin": {
+            "USDC": 1,
+            "USDT": 2159
+          },
+          "typeLabel": {
+            "2": 7,
+            "UNKNOWN": 2153
+          }
+        },
+        "events": 2160,
+        "top10_event_share": 0.13796296296296295,
+        "top10_events": 298,
+        "top10_symbols": [
+          {
+            "events": 40,
+            "symbol": "TURBO_USDT"
+          },
+          {
+            "events": 38,
+            "symbol": "JASMY_USDT"
+          },
+          {
+            "events": 37,
+            "symbol": "HNT_USDT"
+          },
+          {
+            "events": 37,
+            "symbol": "PEOPLE_USDT"
+          },
+          {
+            "events": 28,
+            "symbol": "USTC_USDT"
+          },
+          {
+            "events": 25,
+            "symbol": "DYDX_USDT"
+          },
+          {
+            "events": 24,
+            "symbol": "KAS_USDT"
+          },
+          {
+            "events": 24,
+            "symbol": "MTL_USDT"
+          },
+          {
+            "events": 23,
+            "symbol": "OGN_USDT"
+          },
+          {
+            "events": 22,
+            "symbol": "CETUS_USDT"
+          }
+        ],
+        "top1_event_share": 0.018518518518518517,
+        "top1_events": 40,
+        "top1_symbol": "TURBO_USDT",
+        "unique_symbols": 401
+      }
+    },
+    "30": {
+      "gainer": {
+        "breakdowns": {
+          "category": {
+            "crypto": 1799,
+            "unclassified": 334
+          },
+          "quoteCoin": {
+            "USDT": 2133
+          },
+          "settleCoin": {
+            "USDT": 2133
+          },
+          "typeLabel": {
+            "UNKNOWN": 2133
+          }
+        },
+        "events": 2133,
+        "top10_event_share": 0.21050164088138773,
+        "top10_events": 449,
+        "top10_symbols": [
+          {
+            "events": 56,
+            "symbol": "1000BONK_USDT"
+          },
+          {
+            "events": 54,
+            "symbol": "MYX_USDT"
+          },
+          {
+            "events": 52,
+            "symbol": "AXS_USDT"
+          },
+          {
+            "events": 52,
+            "symbol": "DOGE_USDT"
+          },
+          {
+            "events": 48,
+            "symbol": "TRB_USDT"
+          },
+          {
+            "events": 45,
+            "symbol": "KNC_USDT"
+          },
+          {
+            "events": 38,
+            "symbol": "MOODENG_USDT"
+          },
+          {
+            "events": 35,
+            "symbol": "TRX_USDT"
+          },
+          {
+            "events": 35,
+            "symbol": "USELESS_USDT"
+          },
+          {
+            "events": 34,
+            "symbol": "CHZ_USDT"
+          }
+        ],
+        "top1_event_share": 0.02625410220346929,
+        "top1_events": 56,
+        "top1_symbol": "1000BONK_USDT",
+        "unique_symbols": 174
+      },
+      "loser": {
+        "breakdowns": {
+          "category": {
+            "commodity": 6,
+            "crypto": 1649,
+            "unclassified": 478
+          },
+          "quoteCoin": {
+            "USDT": 2133
+          },
+          "settleCoin": {
+            "USDT": 2133
+          },
+          "typeLabel": {
+            "UNKNOWN": 2133
+          }
+        },
+        "events": 2133,
+        "top10_event_share": 0.2062822315986873,
+        "top10_events": 440,
+        "top10_symbols": [
+          {
+            "events": 66,
+            "symbol": "JASMY_USDT"
+          },
+          {
+            "events": 53,
+            "symbol": "TURBO_USDT"
+          },
+          {
+            "events": 49,
+            "symbol": "ETHW_USDT"
+          },
+          {
+            "events": 43,
+            "symbol": "CORE_USDT"
+          },
+          {
+            "events": 43,
+            "symbol": "SIREN_USDT"
+          },
+          {
+            "events": 40,
+            "symbol": "HNT_USDT"
+          },
+          {
+            "events": 39,
+            "symbol": "USTC_USDT"
+          },
+          {
+            "events": 37,
+            "symbol": "MYX_USDT"
+          },
+          {
+            "events": 36,
+            "symbol": "BSV_USDT"
+          },
+          {
+            "events": 34,
+            "symbol": "BEAT_USDT"
+          }
+        ],
+        "top1_event_share": 0.030942334739803096,
+        "top1_events": 66,
+        "top1_symbol": "JASMY_USDT",
+        "unique_symbols": 238
+      }
+    },
+    "5": {
+      "gainer": {
+        "breakdowns": {
+          "category": {
+            "commodity": 6,
+            "crypto": 1665,
+            "unclassified": 487
+          },
+          "quoteCoin": {
+            "USD": 3,
+            "USDT": 2155
+          },
+          "settleCoin": {
+            "ADA": 2,
+            "BTC": 1,
+            "USDT": 2155
+          },
+          "typeLabel": {
+            "UNKNOWN": 2158
+          }
+        },
+        "events": 2158,
+        "top10_event_share": 0.12928637627432807,
+        "top10_events": 279,
+        "top10_symbols": [
+          {
+            "events": 39,
+            "symbol": "PEOPLE_USDT"
+          },
+          {
+            "events": 37,
+            "symbol": "AXS_USDT"
+          },
+          {
+            "events": 28,
+            "symbol": "CHZ_USDT"
+          },
+          {
+            "events": 28,
+            "symbol": "TURBO_USDT"
+          },
+          {
+            "events": 26,
+            "symbol": "LUNC_USDT"
+          },
+          {
+            "events": 26,
+            "symbol": "TRB_USDT"
+          },
+          {
+            "events": 25,
+            "symbol": "GALA_USDT"
+          },
+          {
+            "events": 25,
+            "symbol": "OGN_USDT"
+          },
+          {
+            "events": 24,
+            "symbol": "KAS_USDT"
+          },
+          {
+            "events": 21,
+            "symbol": "SOL_USDT"
+          }
+        ],
+        "top1_event_share": 0.018072289156626505,
+        "top1_events": 39,
+        "top1_symbol": "PEOPLE_USDT",
+        "unique_symbols": 357
+      },
+      "loser": {
+        "breakdowns": {
+          "category": {
+            "commodity": 4,
+            "crypto": 1614,
+            "unclassified": 540
+          },
+          "quoteCoin": {
+            "USD": 1,
+            "USD1": 1,
+            "USDC": 1,
+            "USDT": 2155
+          },
+          "settleCoin": {
+            "ETH": 1,
+            "USD1": 1,
+            "USDC": 1,
+            "USDT": 2155
+          },
+          "typeLabel": {
+            "2": 2,
+            "UNKNOWN": 2156
+          }
+        },
+        "events": 2158,
+        "top10_event_share": 0.1380908248378128,
+        "top10_events": 298,
+        "top10_symbols": [
+          {
+            "events": 48,
+            "symbol": "JASMY_USDT"
+          },
+          {
+            "events": 47,
+            "symbol": "TURBO_USDT"
+          },
+          {
+            "events": 33,
+            "symbol": "PEOPLE_USDT"
+          },
+          {
+            "events": 27,
+            "symbol": "HNT_USDT"
+          },
+          {
+            "events": 27,
+            "symbol": "USTC_USDT"
+          },
+          {
+            "events": 25,
+            "symbol": "ICP_USDT"
+          },
+          {
+            "events": 24,
+            "symbol": "ALICE_USDT"
+          },
+          {
+            "events": 23,
+            "symbol": "ETHW_USDT"
+          },
+          {
+            "events": 22,
+            "symbol": "CETUS_USDT"
+          },
+          {
+            "events": 22,
+            "symbol": "CORE_USDT"
+          }
+        ],
+        "top1_event_share": 0.022242817423540315,
+        "top1_events": 48,
+        "top1_symbol": "JASMY_USDT",
+        "unique_symbols": 374
+      }
+    },
+    "7": {
+      "gainer": {
+        "breakdowns": {
+          "category": {
+            "commodity": 6,
+            "crypto": 1670,
+            "unclassified": 480
+          },
+          "quoteCoin": {
+            "USD": 5,
+            "USDT": 2151
+          },
+          "settleCoin": {
+            "ADA": 1,
+            "BTC": 3,
+            "ETH": 1,
+            "USDT": 2151
+          },
+          "typeLabel": {
+            "UNKNOWN": 2156
+          }
+        },
+        "events": 2156,
+        "top10_event_share": 0.13682745825602968,
+        "top10_events": 295,
+        "top10_symbols": [
+          {
+            "events": 41,
+            "symbol": "PEOPLE_USDT"
+          },
+          {
+            "events": 34,
+            "symbol": "AXS_USDT"
+          },
+          {
+            "events": 33,
+            "symbol": "CHZ_USDT"
+          },
+          {
+            "events": 29,
+            "symbol": "TURBO_USDT"
+          },
+          {
+            "events": 27,
+            "symbol": "GALA_USDT"
+          },
+          {
+            "events": 27,
+            "symbol": "OGN_USDT"
+          },
+          {
+            "events": 27,
+            "symbol": "TRB_USDT"
+          },
+          {
+            "events": 27,
+            "symbol": "USTC_USDT"
+          },
+          {
+            "events": 25,
+            "symbol": "KAS_USDT"
+          },
+          {
+            "events": 25,
+            "symbol": "LUNC_USDT"
+          }
+        ],
+        "top1_event_share": 0.019016697588126158,
+        "top1_events": 41,
+        "top1_symbol": "PEOPLE_USDT",
+        "unique_symbols": 326
+      },
+      "loser": {
+        "breakdowns": {
+          "category": {
+            "commodity": 5,
+            "crypto": 1623,
+            "unclassified": 528
+          },
+          "quoteCoin": {
+            "USD1": 1,
+            "USDT": 2155
+          },
+          "settleCoin": {
+            "USD1": 1,
+            "USDT": 2155
+          },
+          "typeLabel": {
+            "UNKNOWN": 2156
+          }
+        },
+        "events": 2156,
+        "top10_event_share": 0.14842300556586271,
+        "top10_events": 320,
+        "top10_symbols": [
+          {
+            "events": 52,
+            "symbol": "JASMY_USDT"
+          },
+          {
+            "events": 44,
+            "symbol": "PEOPLE_USDT"
+          },
+          {
+            "events": 40,
+            "symbol": "TURBO_USDT"
+          },
+          {
+            "events": 30,
+            "symbol": "USTC_USDT"
+          },
+          {
+            "events": 29,
+            "symbol": "HNT_USDT"
+          },
+          {
+            "events": 27,
+            "symbol": "CETUS_USDT"
+          },
+          {
+            "events": 26,
+            "symbol": "ALICE_USDT"
+          },
+          {
+            "events": 26,
+            "symbol": "CORE_USDT"
+          },
+          {
+            "events": 24,
+            "symbol": "ETHW_USDT"
+          },
+          {
+            "events": 22,
+            "symbol": "ICP_USDT"
+          }
+        ],
+        "top1_event_share": 0.02411873840445269,
+        "top1_events": 52,
+        "top1_symbol": "JASMY_USDT",
+        "unique_symbols": 347
+      }
+    }
+  },
+  "selection_breakdowns_reproduced": 12,
   "status": "PASS"
 }
