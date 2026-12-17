@@ -86,9 +86,9 @@ def dist(values):
 
 
 def classify_independent(meta):
-    # Reimplement the primary's published explicit-label rules without importing it.
+    # Match the event-ledger category definition: MEXC's descriptive concept/display fields.
     parts = []
-    for key in ("typeLabel", "contractName", "displayName", "baseCoinName", "category", "marketType"):
+    for key in ("typeLabel", "conceptPlate", "displayNameEn", "displayName"):
         value = meta.get(key)
         if value is None:
             continue
