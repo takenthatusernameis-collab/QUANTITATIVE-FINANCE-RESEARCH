@@ -493,3 +493,15 @@ The later chronological split was corrected from 645 to 640 retained events afte
 Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED. No validated/promotable trading alpha is established. No new MEXC requests, protected-panel access, trading or wake-up schedule changes occurred.
 
 Canonical navigation: [experiment registry](research/experiments/REGISTRY.md) · [alpha and predictive leaderboard](research/leaderboards/alpha-leaderboard.md) · [operational/source-coverage evidence](research/leaderboards/operational-evidence.md) · [hypothesis alpha ranking policy](research/HYPOTHESIS_ALPHA_RANKING_POLICY.md) · [autonomous data/backtesting policy](research/MEXC_AUTONOMOUS_HISTORICAL_BACKTEST_POLICY.md).
+
+## 2026-12-17 — multi-window extreme gainer/loser tracker execution
+
+The user-directed descriptive tracker in [issue #141](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/141) has completed its local empirical calculation and independent pandas reproduction. The exact pinned MEXC archive was verified (run 48133793141 / artifact 16212166674 / SHA-256 `eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de`); 1,180 catalogue/coverage rows and the exact 1,167 active cross-margin cohort were preserved. Ranked dates by formation window 1/3/5/7/14/30 were 2,162/2,160/2,158/2,156/2,149/2,133.
+
+The full 6×6 descriptive grid found no gainer-minus-loser spread surviving Holm correction at 5%. The largest unadjusted cell was 30-interval formation / 30-interval forward horizon (+26.29%, 95% block interval [+6.68%, +50.05%], raw p=0.002, Holm p=0.072). This is right-skewed, chronologically unstable descriptive measurement, not a predictive-mechanism advance or trading alpha. The L1 compatibility control matched all 2,162 prior event identities and common horizons; the materially separate pandas reproduction matched all six formation windows and all 36 summary cells.
+
+Committed local-run summaries: [RESULTS.md](research/experiments/20261216-multi-window-extreme-gainer-loser-tracker/RESULTS.md) and [RESULTS.json](research/experiments/20261216-multi-window-extreme-gainer-loser-tracker/RESULTS.json). Full event/coverage ledgers, executable runners, edge-case tests and exact GitHub Actions validator evidence remain pending durable integration. The bounded continuation is [issue #142](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/142), with the original user-directed task #141 kept open until all acceptance gates pass.
+
+Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED. No validated/promotable trading alpha is established. No new MEXC requests, workflow dispatch/schedule changes, wake-up automation changes, trading or capital deployment occurred.
+
+Full dated record: [2026-12-17 session report](reports/sessions/2026-12-17/2026-12-17T015200Z_multi-window-extreme-tracker-local-run.md).
