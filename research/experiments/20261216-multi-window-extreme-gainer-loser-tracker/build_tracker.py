@@ -2,6 +2,7 @@
 """Build the preregistered MEXC multi-window extreme gainer/loser tracker."""
 from __future__ import annotations
 import argparse, csv, gzip, hashlib, io, json, math, zipfile
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -140,12 +141,19 @@ def distribution_summary(values: list[float | None]) -> dict[str, Any]:
     x = x[np.isfinite(x)]
     if not len(x):
         return {"n": 0, "mean": None, "median": None, "std": None,
-                "q05": None, "q25": None, "q75": None, "q95": None,
+                "q01": None, "q05": None, "q25": None, "q75": None, "q95": None, "q99": None,
+                "min": None, "max": None, "lower_5pct_mean": None, "upper_5pct_mean": None,
                 "positive_fraction": None}
+    ordered = np.sort(x)
+    tail_n = max(1, int(math.ceil(len(ordered) * 0.05)))
     return {"n": int(len(x)), "mean": float(x.mean()), "median": float(np.median(x)),
             "std": float(x.std(ddof=1)) if len(x) > 1 else 0.0,
-            "q05": float(np.quantile(x, .05)), "q25": float(np.quantile(x, .25)),
-            "q75": float(np.quantile(x, .75)), "q95": float(np.quantile(x, .95)),
+            "q01": float(np.quantile(x, .01)), "q05": float(np.quantile(x, .05)),
+            "q25": float(np.quantile(x, .25)), "q75": float(np.quantile(x, .75)),
+            "q95": float(np.quantile(x, .95)), "q99": float(np.quantile(x, .99)),
+            "min": float(ordered[0]), "max": float(ordered[-1]),
+            "lower_5pct_mean": float(ordered[:tail_n].mean()),
+            "upper_5pct_mean": float(ordered[-tail_n:].mean()),
             "positive_fraction": float(np.mean(x > 0))}
 
 
@@ -154,7 +162,8 @@ def bootstrap_mean(values: list[float | None], *, seed: int = BOOTSTRAP_SEED) ->
     valid = x[np.isfinite(x)]
     if not len(valid):
         return {"n": 0, "mean": None, "median": None, "std": None,
-                "q05": None, "q25": None, "q75": None, "q95": None,
+                "q01": None, "q05": None, "q25": None, "q75": None, "q95": None, "q99": None,
+                "min": None, "max": None, "lower_5pct_mean": None, "upper_5pct_mean": None,
                 "ci95": [None, None], "p_two_sided": None, "positive_fraction": None}
     # One deterministic RNG stream is shared across the full 36-cell family.
     rng = BOOTSTRAP_RNG
@@ -170,11 +179,17 @@ def bootstrap_mean(values: list[float | None], *, seed: int = BOOTSTRAP_SEED) ->
         idx = ((starts[:, :, None] + offsets[None, None, :]) % n).reshape(stop - start, -1)[:, :n]
         samples[start:stop] = np.nanmean(x[idx], axis=1)
     p = 2.0 * min(float(np.mean(samples <= 0)), float(np.mean(samples >= 0)))
+    ordered = np.sort(valid)
+    tail_n = max(1, int(math.ceil(len(ordered) * 0.05)))
     return {
         "n": int(len(valid)), "mean": float(valid.mean()), "median": float(np.median(valid)),
         "std": float(valid.std(ddof=1)) if len(valid) > 1 else 0.0,
-        "q05": float(np.quantile(valid, .05)), "q25": float(np.quantile(valid, .25)),
-        "q75": float(np.quantile(valid, .75)), "q95": float(np.quantile(valid, .95)),
+        "q01": float(np.quantile(valid, .01)), "q05": float(np.quantile(valid, .05)),
+        "q25": float(np.quantile(valid, .25)), "q75": float(np.quantile(valid, .75)),
+        "q95": float(np.quantile(valid, .95)), "q99": float(np.quantile(valid, .99)),
+        "min": float(ordered[0]), "max": float(ordered[-1]),
+        "lower_5pct_mean": float(ordered[:tail_n].mean()),
+        "upper_5pct_mean": float(ordered[-tail_n:].mean()),
         "ci95": [float(v) for v in np.quantile(samples, [.025, .975])],
         "p_two_sided": min(1.0, p), "positive_fraction": float(np.mean(valid > 0)),
     }
@@ -303,7 +318,10 @@ def main() -> int:
             coverage_ledger.append({
                 "symbol": sym, "eligible_active_cross_margin": int(is_eligible), "exclusion_reason": exclusion,
                 "typeLabel": meta.get("typeLabel", ""), "quoteCoin": meta.get("quoteCoin", ""),
-                "settleCoin": meta.get("settleCoin", ""), "candle_rows": candle_count,
+                "settleCoin": meta.get("settleCoin", ""),
+                "category": classify_asset_class(meta.get("typeLabel"), meta.get("contractName"),
+                    meta.get("displayName"), meta.get("baseCoinName"), meta.get("category"), meta.get("marketType")),
+                "candle_rows": candle_count,
                 "funding_rows": funding_count, "candle_sha256": ch, "funding_sha256": fh,
                 "candle_hash_status": "PASS", "funding_hash_status": "PASS",
                 "funding_count_reconciliation": cov["funding_count_reconciliation"],
@@ -361,6 +379,7 @@ def main() -> int:
             bottom_count = decile_n
             middle_count = max(0, mid_end - mid_start)
             date_text = datetime.fromtimestamp(int(dates[i]), tz=timezone.utc).date().isoformat()
+            winner_meta, loser_meta = meta_by_symbol[symbols[win_j]], meta_by_symbol[symbols[lose_j]]
             row = {
                 "signal_date": date_text, "signal_ts": int(dates[i]), "formation_window": L,
                 "rankable_breadth": breadth, "top_gainer_symbol": symbols[win_j],
@@ -370,6 +389,16 @@ def main() -> int:
                 "bottom_tie_count": bottom_ties,
                 "top_decile_n": top_count, "bottom_decile_n": bottom_count,
                 "middle_40_60_n": middle_count,
+                "gainer_typeLabel": winner_meta.get("typeLabel", ""),
+                "gainer_quoteCoin": winner_meta.get("quoteCoin", ""),
+                "gainer_settleCoin": winner_meta.get("settleCoin", ""),
+                "gainer_category": classify_asset_class(winner_meta.get("typeLabel"), winner_meta.get("contractName"),
+                    winner_meta.get("displayName"), winner_meta.get("baseCoinName"), winner_meta.get("category"), winner_meta.get("marketType")),
+                "loser_typeLabel": loser_meta.get("typeLabel", ""),
+                "loser_quoteCoin": loser_meta.get("quoteCoin", ""),
+                "loser_settleCoin": loser_meta.get("settleCoin", ""),
+                "loser_category": classify_asset_class(loser_meta.get("typeLabel"), loser_meta.get("contractName"),
+                    loser_meta.get("displayName"), loser_meta.get("baseCoinName"), loser_meta.get("category"), loser_meta.get("marketType")),
             }
             event_rows[L].append(row)
             event_aux[L].append({
@@ -500,8 +529,18 @@ def main() -> int:
             }
             result_grid[str(L)][str(H)] = cell
             summary_rows.append({"formation_window": L, "forward_horizon": H, "paired_n": len(valid_rows),
-                "gainer_mean": gain_stats["mean"], "loser_mean": lose_stats["mean"],
+                "gainer_mean": gain_stats["mean"], "gainer_median": gain_stats["median"],
+                "gainer_std": gain_stats["std"], "gainer_q05": gain_stats["q05"],
+                "gainer_q95": gain_stats["q95"], "gainer_positive_fraction": gain_stats["positive_fraction"],
+                "loser_mean": lose_stats["mean"], "loser_median": lose_stats["median"],
+                "loser_std": lose_stats["std"], "loser_q05": lose_stats["q05"],
+                "loser_q95": lose_stats["q95"], "loser_positive_fraction": lose_stats["positive_fraction"],
                 "spread_mean": spread_stats["mean"], "spread_median": spread_stats["median"],
+                "spread_std": spread_stats["std"], "spread_q01": spread_stats["q01"],
+                "spread_q05": spread_stats["q05"], "spread_q95": spread_stats["q95"],
+                "spread_q99": spread_stats["q99"], "spread_lower_5pct_mean": spread_stats["lower_5pct_mean"],
+                "spread_upper_5pct_mean": spread_stats["upper_5pct_mean"],
+                "spread_positive_fraction": spread_stats["positive_fraction"],
                 "spread_ci95_low": spread_stats["ci95"][0], "spread_ci95_high": spread_stats["ci95"][1],
                 "spread_bootstrap_p": p, "cohort_baseline_mean": base_stats["cohort"]["mean"],
                 "top_decile_baseline_mean": base_stats["top_decile"]["mean"],
@@ -557,6 +596,28 @@ def main() -> int:
     date_coverage_info = {"path": "DATE_WINDOW_COVERAGE.csv", "rows": len(coverage_all),
                           "bytes": (out / "DATE_WINDOW_COVERAGE.csv").stat().st_size,
                           "sha256": sha_file(out / "DATE_WINDOW_COVERAGE.csv")}
+    selection_breakdowns = {}
+    for L in FORMATION_WINDOWS:
+        selection_breakdowns[str(L)] = {}
+        for side, symbol_field in (("gainer", "top_gainer_symbol"), ("loser", "top_loser_symbol")):
+            selected = [str(row[symbol_field]) for row in event_rows[L]]
+            symbol_counts = Counter(selected)
+            ranked_symbols = sorted(symbol_counts.items(), key=lambda item: (-item[1], item[0]))
+            dim_counts = {}
+            for dim in ("category", "typeLabel", "quoteCoin", "settleCoin"):
+                values = [str(row.get(f"{side}_{dim}") or "UNKNOWN") for row in event_rows[L]]
+                dim_counts[dim] = dict(sorted(Counter(values).items()))
+            top1_n = ranked_symbols[0][1] if ranked_symbols else 0
+            top10_n = sum(count for _, count in ranked_symbols[:10])
+            selection_breakdowns[str(L)][side] = {
+                "events": len(selected), "unique_symbols": len(symbol_counts),
+                "top1_symbol": ranked_symbols[0][0] if ranked_symbols else None,
+                "top1_events": top1_n, "top1_event_share": top1_n / len(selected) if selected else None,
+                "top10_events": top10_n, "top10_event_share": top10_n / len(selected) if selected else None,
+                "top10_symbols": [{"symbol": symbol, "events": count} for symbol, count in ranked_symbols[:10]],
+                "breakdowns": dim_counts,
+            }
+
     result = {
         "schema_version": 1,
         "experiment_id": "20261216-multi-window-extreme-gainer-loser-tracker",
@@ -581,6 +642,7 @@ def main() -> int:
                      "zero_candle_symbols": expected_zero, "quarantined_ohlcv_rows": sum(quarantines.values()),
                      "member_ledger": coverage_info, "date_window_ledger": date_coverage_info},
         "event_ledgers": event_ledger_info,
+        "selection_breakdowns": selection_breakdowns,
         "results": result_grid,
         "interpretation": ["No cell is promoted from a post-selection multi-comparison result.",
                            "Later exploratory dates are not an untouched holdout.",
@@ -615,6 +677,30 @@ def main() -> int:
         low, high = r['spread_ci95_low'], r['spread_ci95_high']
         fmt_pct = lambda v: "—" if v is None else f"{float(v)*100:.2f}%"
         md.append(f"| {r['formation_window']} | {r['forward_horizon']} | {r['paired_n']:,} | {fmt_pct(r['gainer_mean'])} | {fmt_pct(r['loser_mean'])} | {fmt_pct(r['spread_mean'])} | {fmt_pct(r['spread_median'])} | [{fmt_pct(low)}, {fmt_pct(high)}] | {float(r['spread_holm_adjusted_p']):.4f} |")
+    md.extend([
+        "",
+        "## Selection coverage and concentration",
+        "",
+        "| Formation | Side | Events | Unique symbols | Top-1 symbol (share) | Top-10 event share | Category counts | typeLabel counts | quoteCoin counts | settleCoin counts |",
+        "|---:|---|---:|---:|---|---:|---|---|---|---|",
+    ])
+    for L in FORMATION_WINDOWS:
+        for side in ("gainer", "loser"):
+            item = selection_breakdowns[str(L)][side]
+            md.append(f"| {L} | {side} | {item['events']:,} | {item['unique_symbols']:,} | {item['top1_symbol']} ({item['top1_event_share']:.2%}) | {item['top10_event_share']:.2%} | {json.dumps(item['breakdowns']['category'], sort_keys=True)} | {json.dumps(item['breakdowns']['typeLabel'], sort_keys=True)} | {json.dumps(item['breakdowns']['quoteCoin'], sort_keys=True)} | {json.dumps(item['breakdowns']['settleCoin'], sort_keys=True)} |")
+    md.extend([
+        "",
+        "## Distribution tails",
+        "",
+        "| Formation | Horizon | Gainer q05/q95 | Loser q05/q95 | Spread q01/q99 | Spread lower/upper 5% mean | Positive spread fraction |",
+        "|---:|---:|---:|---:|---:|---:|---:|",
+    ])
+    for L in FORMATION_WINDOWS:
+        for H in FORWARD_HORIZONS:
+            cell = result_grid[str(L)][str(H)]
+            g, lo, sp = cell["gainer"], cell["loser"], cell["spread"]
+            fmt = lambda x: "—" if x is None else f"{float(x)*100:.2f}%"
+            md.append(f"| {L} | {H} | {fmt(g['q05'])}/{fmt(g['q95'])} | {fmt(lo['q05'])}/{fmt(lo['q95'])} | {fmt(sp['q01'])}/{fmt(sp['q99'])} | {fmt(sp['lower_5pct_mean'])}/{fmt(sp['upper_5pct_mean'])} | {fmt(sp['positive_fraction'])} |")
     best = min(summary_rows, key=lambda x: float(x['spread_holm_adjusted_p']))
     md.extend([
         "",
