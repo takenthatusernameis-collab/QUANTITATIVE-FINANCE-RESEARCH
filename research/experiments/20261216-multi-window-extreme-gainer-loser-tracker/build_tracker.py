@@ -516,9 +516,9 @@ def main() -> int:
     print("[8] bootstrap complete", flush=True)
     # Chronological split counts with 30-observed-interval endpoint purge.
     split_specs = {
-        "development": ("2021-01-01", "2023-12-31"),
-        "validation": ("2024-02-01", "2024-12-31"),
-        "later_exploratory_not_untouched": ("2025-02-01", "2026-12-03"),
+        "development": ("2021-01-01", "2023-12-02"),
+        "validation": ("2024-01-31", "2024-12-02"),
+        "later_exploratory_not_untouched": ("2025-01-31", "2026-12-03"),
     }
     split_results = {}
     for L in FORMATION_WINDOWS:
