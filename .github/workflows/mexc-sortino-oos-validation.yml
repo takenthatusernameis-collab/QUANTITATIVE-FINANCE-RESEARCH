@@ -77,7 +77,7 @@ jobs:
           for attempt in 1 2 3 4 5; do
             git fetch origin main
             git reset --mixed origin/main
-            git add "$ROOT/OOS_GRID_RESULTS.csv" "$ROOT/OOS_TOP_100_ELIGIBLE.csv" "$ROOT/OOS_SORTINO_MATRIX.csv" "$ROOT/OOS_QA.json"
+            git add "$ROOT/OOS_GRID_RESULTS.csv" "$ROOT/OOS_TOP_100_ELIGIBLE.csv" "$ROOT/OOS_SORTINO_MATRIX.csv" "$ROOT/TRAINING_SELECTED_OOS_TOP_100.csv" "$ROOT/TRAINING_SELECTED_OOS_TOP_100_ROI_VOL.csv" "$ROOT/OOS_QA.json"
             if git diff --cached --quiet; then pushed=1; break; fi
             git commit -m "research: publish chronological Sortino OOS ranking"
             if git push origin HEAD:main; then pushed=1; break; fi
@@ -85,7 +85,7 @@ jobs:
           done
           test "$pushed" -eq 1
           git fetch origin main
-          for file in OOS_GRID_RESULTS.csv OOS_TOP_100_ELIGIBLE.csv OOS_SORTINO_MATRIX.csv OOS_QA.json; do
+          for file in OOS_GRID_RESULTS.csv OOS_TOP_100_ELIGIBLE.csv OOS_SORTINO_MATRIX.csv TRAINING_SELECTED_OOS_TOP_100.csv TRAINING_SELECTED_OOS_TOP_100_ROI_VOL.csv OOS_QA.json; do
             git cat-file -e "origin/main:$ROOT/$file"
           done
           echo "OOS matrix and QA artifacts verified on main."
