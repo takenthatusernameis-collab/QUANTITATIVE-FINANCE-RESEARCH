@@ -1,0 +1,28 @@
+{
+  "archive_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+  "checks": {
+    "best": {
+      "evidence_eligible": true,
+      "ledger_reproduction": "PASS",
+      "ledger_rows": 6,
+      "max_abs_daily_return_difference": 1.386113446244508e-13,
+      "observations": 1800
+    },
+    "best_full_coverage": {
+      "evidence_eligible": true,
+      "ledger_reproduction": "PASS",
+      "ledger_rows": 6,
+      "max_abs_daily_return_difference": 1.386113446244508e-13,
+      "observations": 1800
+    },
+    "top_all_defined_sortino": {
+      "evidence_eligible": false,
+      "ledger_reproduction": "PASS",
+      "ledger_rows": 3,
+      "max_abs_daily_return_difference": 4.825861932289399e-13,
+      "observations": 172
+    }
+  },
+  "independent_reproduction": "PASS",
+  "verified_perpetuals": 1180
+}

@@ -1,0 +1,180 @@
+{
+  "best": {
+    "annualized_volatility": 0.13072535457576004,
+    "calendar_daily_coverage": 1.0,
+    "cumulative_return": 0.24783795275757603,
+    "holding_period_days": 328,
+    "lookback_days": 201,
+    "max_drawdown": -0.0405222956740493,
+    "no_leverage_forced_flat_blocks": 6,
+    "sortino": 4.110182422382579,
+    "valid_daily_observations": 1800
+  },
+  "best_curve": {
+    "ending_equity_index": 1.247837952757468,
+    "first_date": "2022-01-04",
+    "last_date": "2026-12-08",
+    "negative_days": 4,
+    "observations": 1800,
+    "positive_days": 3,
+    "recomputed_max_drawdown": -0.04052229567401455,
+    "zero_days": 1793
+  },
+  "best_position_diagnostics": {
+    "forced_flat_blocks": 6,
+    "interpretation": "The 1x gross-to-current-equity guard may force positions flat before the scheduled holding-period expiry. No replacement positions are opened until the next scheduled rebalance.",
+    "known_cash_days": 1793,
+    "known_position_day_fraction": 0.0038888888888888888,
+    "mean_realized_holding_days_per_selected_block": 1.1666666666666667,
+    "observed_calendar_days": 1800,
+    "realized_position_days_known": 7,
+    "scheduled_holding_period_days": 328,
+    "selected_position_blocks": 6
+  },
+  "grid_rows": 133956,
+  "independent_reproduction": {
+    "archive_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+    "checks": {
+      "best": {
+        "evidence_eligible": true,
+        "ledger_reproduction": "PASS",
+        "ledger_rows": 6,
+        "max_abs_daily_return_difference": 1.386113446244508e-13,
+        "observations": 1800
+      },
+      "best_full_coverage": {
+        "evidence_eligible": true,
+        "ledger_reproduction": "PASS",
+        "ledger_rows": 6,
+        "max_abs_daily_return_difference": 1.386113446244508e-13,
+        "observations": 1800
+      },
+      "top_all_defined_sortino": {
+        "evidence_eligible": false,
+        "ledger_reproduction": "PASS",
+        "ledger_rows": 3,
+        "max_abs_daily_return_difference": 4.825861932289399e-13,
+        "observations": 172
+      }
+    },
+    "independent_reproduction": "PASS",
+    "verified_perpetuals": 1180
+  },
+  "output_hashes": {
+    "BEST_EQUITY_CURVE.csv": {
+      "bytes": 67750,
+      "sha256": "c9af104bd641c94bc9abe87be7f6822f403886789562078ca741820715444fa1"
+    },
+    "BEST_EQUITY_CURVE.png": {
+      "bytes": 96350,
+      "sha256": "7ba413e33b26184c6acd35c96a44020ef58f46ce74b8e2f7ce177b4b286f93fa"
+    },
+    "BEST_FULL_COVERAGE_EQUITY_CURVE.csv": {
+      "bytes": 67750,
+      "sha256": "c9af104bd641c94bc9abe87be7f6822f403886789562078ca741820715444fa1"
+    },
+    "BEST_FULL_COVERAGE_REBALANCE_LEDGER.csv": {
+      "bytes": 1507,
+      "sha256": "3be69961ee278694737181818e083c983fa58ff313e9c8d1cfac74c5271ef492"
+    },
+    "BEST_RAW_SORTINO_EQUITY_CURVE.csv": {
+      "bytes": 91472,
+      "sha256": "efea313aa1f23cec8a8e911329bfcf7776f55b621f43ba1791dd3721494642e7"
+    },
+    "BEST_RAW_SORTINO_EQUITY_CURVE.png": {
+      "bytes": 89250,
+      "sha256": "6413d4a854608d5f2724152c05933955b295cc2ee0c36086535f687294fe3b55"
+    },
+    "BEST_RAW_SORTINO_REBALANCE_LEDGER.csv": {
+      "bytes": 891,
+      "sha256": "da134f133eab0a19cb18d66bca002f2210c9f1bb0f6fcf535680d338c4d06903"
+    },
+    "BEST_REBALANCE_LEDGER.csv": {
+      "bytes": 1507,
+      "sha256": "3be69961ee278694737181818e083c983fa58ff313e9c8d1cfac74c5271ef492"
+    },
+    "GRID_RESULTS.csv.gz": {
+      "bytes": 8731988,
+      "sha256": "76406ecae2c1c51c913c5b17339a64c31085a61773e83d68f1efed33e4b4426c"
+    },
+    "INDEPENDENT_REPRODUCTION.json": {
+      "bytes": 829,
+      "sha256": "322c2b72715130a484803a82b9cecf62c67d17712d0dbf6331eaa8e251a3e4a0"
+    },
+    "METHODS_AND_REFERENCE_INSPIRATION.md": {
+      "bytes": 4821,
+      "sha256": "4fc545a2eb86f3ff45be1a490a4eded3f3d46cfda19861057d940fc9ab1d4b8b"
+    },
+    "PREREGISTRATION.md": {
+      "bytes": 7205,
+      "sha256": "fdf8d65a9c8b0e6249a45aa4252af62ca81f0fc555fcc697d252fd9768f7d466"
+    },
+    "README.md": {
+      "bytes": 2691,
+      "sha256": "29a1c6677ff6490d580a94612d238741a00af6d8fdb7a1962e8d48344f61db54"
+    },
+    "RESULTS.md": {
+      "bytes": 6873,
+      "sha256": "662f877924303607d2f3d04883cffccf3165ebbad4d34444f45e8a340eecd537"
+    },
+    "SORTINO_MATRIX.csv": {
+      "bytes": 2077105,
+      "sha256": "7851fb0a7db4198e07cd2455421c506410dda81ce0b741c38abc45b7def2966a"
+    },
+    "SORTINO_MATRIX_HEATMAP.png": {
+      "bytes": 532522,
+      "sha256": "1a78f963cb5d1d260aa12e8bc52740fb133b22d29a781e78a97766a00db6a607"
+    },
+    "STATUS_MATRIX.csv": {
+      "bytes": 1421584,
+      "sha256": "c7d7e270e4763ec4d7e52391ee1b1e2daec36dc8fadd42c3673d46a6ce2e8a53"
+    },
+    "TASK_CLOSURE.md": {
+      "bytes": 4135,
+      "sha256": "9049f41f910e0a05caed2b9b1b84cf5cba677db9edc0e229bb610d3f9a1d4196"
+    },
+    "TOP_100_ALL_DEFINED.csv": {
+      "bytes": 16087,
+      "sha256": "0cc071216d45685dc0b7f3352aa319af49bcccb1baedc1ccfe00e34de1dc65b4"
+    },
+    "TOP_100_ELIGIBLE.csv": {
+      "bytes": 12869,
+      "sha256": "160635b581242886baf15ddcf34324770d533e10225a6b945278e2da8e89cd65"
+    },
+    "create_visuals.py": {
+      "bytes": 3061,
+      "sha256": "807697d5be3f5e2ccf7a558206f15a2618ea32fee1b98de80061748f3a4c961e"
+    },
+    "independent_reproduce.py": {
+      "bytes": 12008,
+      "sha256": "cb19b755d9e376d5b88b9ee268d52aea751e3eee316f5e43a4b580837991d837"
+    },
+    "sortino_spread_matrix.py": {
+      "bytes": 60601,
+      "sha256": "651b45e5f7096ff62ab09622e016150dfbad77a45c5185b19cc57e4d7ddb2c8a"
+    },
+    "test_sortino_spread_matrix.py": {
+      "bytes": 9249,
+      "sha256": "24e96105efad6ee20194e260f6c9dbb1a9f5f06d0211e83c1e385d72266bf5c9"
+    },
+    "validate_outputs.py": {
+      "bytes": 8139,
+      "sha256": "dcf4ed61d26f6bb35857a8fca474aab703472679e7a9a2857f607a480ac4805d"
+    }
+  },
+  "ranked_all_defined": 133956,
+  "ranked_evidence_eligible": 125340,
+  "raw_top_curve": {
+    "eligibility": "INELIGIBLE_BY_MINIMUM_EVIDENCE_FLOOR",
+    "ending_equity_index": 1.198533050388631,
+    "evidence_status": "INSUFFICIENT_HISTORY_OR_COVERAGE",
+    "holding_period_days": 86,
+    "lookback_days": 51,
+    "observations": 172,
+    "sortino": 23.331506562018056
+  },
+  "sortino_matrix_dimensions": "366x366",
+  "status_matrix_dimensions": "366x366",
+  "unique_parameter_pairs": 133956,
+  "validation": "PASS"
+}

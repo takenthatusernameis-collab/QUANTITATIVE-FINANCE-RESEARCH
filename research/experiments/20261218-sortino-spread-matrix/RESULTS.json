@@ -1,0 +1,286 @@
+{
+  "best": {
+    "annualized_volatility": 0.13072535457576004,
+    "calendar_daily_coverage": 1.0,
+    "cumulative_return": 0.24783795275757603,
+    "entry_missing_blocks": 0,
+    "holding_period_days": 328,
+    "invalid_holding_blocks": 0,
+    "lookback_days": 201,
+    "max_drawdown": -0.0405222956740493,
+    "mean_daily_return": 0.00014274940026059378,
+    "nav_exhausted": false,
+    "no_leverage_forced_flat_blocks": 6,
+    "no_signal_blocks": 0,
+    "scheduled_rebalance_blocks": 6,
+    "sortino": 4.110182422382579,
+    "sortino_rank_all_defined": 640,
+    "sortino_rank_eligible": 1,
+    "status": "COMPUTED",
+    "stop_index": 2008,
+    "stopped_due_data_gap": false,
+    "valid_daily_observations": 1800,
+    "valid_holding_blocks": 6,
+    "win_rate": 0.0016666666666666668,
+    "zero_or_invalid_volatility_blocks": 0
+  },
+  "best_full_coverage": {
+    "annualized_volatility": 0.13072535457576004,
+    "calendar_daily_coverage": 1.0,
+    "cumulative_return": 0.24783795275757603,
+    "entry_missing_blocks": 0,
+    "holding_period_days": 328,
+    "invalid_holding_blocks": 0,
+    "lookback_days": 201,
+    "max_drawdown": -0.0405222956740493,
+    "mean_daily_return": 0.00014274940026059378,
+    "nav_exhausted": false,
+    "no_leverage_forced_flat_blocks": 6,
+    "no_signal_blocks": 0,
+    "scheduled_rebalance_blocks": 6,
+    "sortino": 4.110182422382579,
+    "sortino_rank_all_defined": 640,
+    "sortino_rank_eligible": 1,
+    "status": "COMPUTED",
+    "stop_index": 2008,
+    "stopped_due_data_gap": false,
+    "valid_daily_observations": 1800,
+    "valid_holding_blocks": 6,
+    "win_rate": 0.0016666666666666668,
+    "zero_or_invalid_volatility_blocks": 0
+  },
+  "best_position_diagnostics": {
+    "forced_flat_blocks": 6,
+    "interpretation": "The 1x gross-to-current-equity guard may force positions flat before the scheduled holding-period expiry. No replacement positions are opened until the next scheduled rebalance.",
+    "known_cash_days": 1793,
+    "known_position_day_fraction": 0.0038888888888888888,
+    "mean_realized_holding_days_per_selected_block": 1.1666666666666667,
+    "observed_calendar_days": 1800,
+    "realized_position_days_known": 7,
+    "scheduled_holding_period_days": 328,
+    "selected_position_blocks": 6
+  },
+  "design": {
+    "common_evaluation_start": "2022-01-02 UTC signal close after 366-day maximum warm-up, shared by every configuration",
+    "entry_exit_return": "daily open-to-open quote-normalized PnL return; linear contracts use price ratio return; coin-margined inverse PnL is converted from settlement coin into USD quote at the current mark, yielding the same price ratio return; short PnL is its negative",
+    "exposure_drift": "fixed quantities can cause gross/net exposure to drift between rebalances; no intraperiod resizing is performed; a 1.0x gross/equity breach forces flat and cash until scheduled expiry",
+    "fees_slippage_market_impact": "not included; gross price-return study only",
+    "final_partial_holding_period": "marked to final available open; no premature rebalance",
+    "full_coverage_definition": "100% of evaluated daily observations measured from the first open-to-open interval through the final sample open; no missing return days.",
+    "funding": "excluded; settleTime lacks publication/availability time and funding was not part of this price-spread hypothesis",
+    "holding_period_days": [
+      1,
+      366
+    ],
+    "initial_gross_exposure": 1.0,
+    "long_short_net_exposure": "not constrained to zero; inverse-vol weights can create net directional exposure",
+    "lookback_days": [
+      1,
+      366
+    ],
+    "maximum_gross_exposure_to_equity": 1.0,
+    "minimum_for_eligible_rank": {
+      "valid_daily_observations": 365,
+      "valid_holding_blocks": 3
+    },
+    "missing_data": "no interpolation or substitute contract; if a selected entry is unavailable, stay in cash for that block; if a held position loses its required price observation, stop that parameter path at the last measurable open",
+    "no_leverage_at_entry": true,
+    "no_leverage_control": "mark current quote-notional gross exposure each daily open; if gross exposure exceeds remaining portfolio equity, close both legs at that open and remain in cash until the planned holding-period expiry; this is a conservative synthetic 1x constraint, not an exchange liquidation engine",
+    "ranking_metric": "the configuration's own full-sample annualized Sortino ratio only; tie-break by shorter lookback, then shorter holding period",
+    "ranking_policy": "Sort all defined Sortino values descending; the eligible rank separately requires minimum evidence and a status of COMPUTED, COMPUTED_PARTIAL or NAV_EXHAUSTED. Ties resolve by shorter lookback then shorter holding period.",
+    "rebalance": "signal at UTC daily close; enter at next UTC daily open; hold fixed contract quantities until holding period expires; then recompute the same lookback and size new quantities against current NAV at the next open; final unfinished block is marked to last available open",
+    "signal": "long the single highest, short the single lowest trailing raw long-direction contract Sortino ratio; one contract per side",
+    "sizing": "inverse sample standard deviation of trailing returns (L=1 uses absolute one-day return because sample SD is undefined); normalize both entry weights to 1.0x total gross exposure and hold fixed contract quantities until expiry; weights drift with price",
+    "sortino": "annualized zero-target; arithmetic mean daily return divided by RMS of negative daily returns (zeros retained in denominator), multiplied by sqrt(365)",
+    "universe": "all 1,180 MEXC Futures perpetuals in the pinned 2026-12-08 official contract-detail response (futureType=1); no 1,167 cross-margin restriction"
+  },
+  "experiment": "MEXC single-contract Sortino spread with inverse-volatility sizing",
+  "experiment_id": "20261218-sortino-spread-matrix",
+  "grid": {
+    "holding_periods": 366,
+    "lookbacks": 366,
+    "status_counts": {
+      "COMPUTED": 125143,
+      "COMPUTED_PARTIAL": 84,
+      "INSUFFICIENT_HISTORY_OR_COVERAGE": 8616,
+      "NAV_EXHAUSTED": 113
+    },
+    "total_parameter_combinations": 133956
+  },
+  "output_inventory": {
+    "BEST_EQUITY_CURVE.csv": {
+      "bytes": 67750,
+      "sha256": "c9af104bd641c94bc9abe87be7f6822f403886789562078ca741820715444fa1"
+    },
+    "BEST_EQUITY_CURVE.png": {
+      "bytes": 96350,
+      "sha256": "7ba413e33b26184c6acd35c96a44020ef58f46ce74b8e2f7ce177b4b286f93fa"
+    },
+    "BEST_FULL_COVERAGE_EQUITY_CURVE.csv": {
+      "bytes": 67750,
+      "sha256": "c9af104bd641c94bc9abe87be7f6822f403886789562078ca741820715444fa1"
+    },
+    "BEST_FULL_COVERAGE_REBALANCE_LEDGER.csv": {
+      "bytes": 1507,
+      "sha256": "3be69961ee278694737181818e083c983fa58ff313e9c8d1cfac74c5271ef492"
+    },
+    "BEST_RAW_SORTINO_EQUITY_CURVE.csv": {
+      "bytes": 91472,
+      "sha256": "efea313aa1f23cec8a8e911329bfcf7776f55b621f43ba1791dd3721494642e7"
+    },
+    "BEST_RAW_SORTINO_EQUITY_CURVE.png": {
+      "bytes": 89250,
+      "sha256": "6413d4a854608d5f2724152c05933955b295cc2ee0c36086535f687294fe3b55"
+    },
+    "BEST_RAW_SORTINO_REBALANCE_LEDGER.csv": {
+      "bytes": 891,
+      "sha256": "da134f133eab0a19cb18d66bca002f2210c9f1bb0f6fcf535680d338c4d06903"
+    },
+    "BEST_REBALANCE_LEDGER.csv": {
+      "bytes": 1507,
+      "sha256": "3be69961ee278694737181818e083c983fa58ff313e9c8d1cfac74c5271ef492"
+    },
+    "GRID_RESULTS.csv.gz": {
+      "bytes": 8731988,
+      "sha256": "76406ecae2c1c51c913c5b17339a64c31085a61773e83d68f1efed33e4b4426c"
+    },
+    "INDEPENDENT_REPRODUCTION.json": {
+      "bytes": 829,
+      "sha256": "322c2b72715130a484803a82b9cecf62c67d17712d0dbf6331eaa8e251a3e4a0"
+    },
+    "METHODS_AND_REFERENCE_INSPIRATION.md": {
+      "bytes": 4821,
+      "sha256": "4fc545a2eb86f3ff45be1a490a4eded3f3d46cfda19861057d940fc9ab1d4b8b"
+    },
+    "PREREGISTRATION.md": {
+      "bytes": 7205,
+      "sha256": "fdf8d65a9c8b0e6249a45aa4252af62ca81f0fc555fcc697d252fd9768f7d466"
+    },
+    "README.md": {
+      "bytes": 2691,
+      "sha256": "29a1c6677ff6490d580a94612d238741a00af6d8fdb7a1962e8d48344f61db54"
+    },
+    "RESULTS.md": {
+      "bytes": 6873,
+      "sha256": "662f877924303607d2f3d04883cffccf3165ebbad4d34444f45e8a340eecd537"
+    },
+    "SORTINO_MATRIX.csv": {
+      "bytes": 2077105,
+      "sha256": "7851fb0a7db4198e07cd2455421c506410dda81ce0b741c38abc45b7def2966a"
+    },
+    "SORTINO_MATRIX_HEATMAP.png": {
+      "bytes": 532522,
+      "sha256": "1a78f963cb5d1d260aa12e8bc52740fb133b22d29a781e78a97766a00db6a607"
+    },
+    "STATUS_MATRIX.csv": {
+      "bytes": 1421584,
+      "sha256": "c7d7e270e4763ec4d7e52391ee1b1e2daec36dc8fadd42c3673d46a6ce2e8a53"
+    },
+    "TASK_CLOSURE.md": {
+      "bytes": 4135,
+      "sha256": "9049f41f910e0a05caed2b9b1b84cf5cba677db9edc0e229bb610d3f9a1d4196"
+    },
+    "TOP_100_ALL_DEFINED.csv": {
+      "bytes": 16087,
+      "sha256": "0cc071216d45685dc0b7f3352aa319af49bcccb1baedc1ccfe00e34de1dc65b4"
+    },
+    "TOP_100_ELIGIBLE.csv": {
+      "bytes": 12869,
+      "sha256": "160635b581242886baf15ddcf34324770d533e10225a6b945278e2da8e89cd65"
+    },
+    "create_visuals.py": {
+      "bytes": 3061,
+      "sha256": "807697d5be3f5e2ccf7a558206f15a2618ea32fee1b98de80061748f3a4c961e"
+    },
+    "independent_reproduce.py": {
+      "bytes": 12008,
+      "sha256": "cb19b755d9e376d5b88b9ee268d52aea751e3eee316f5e43a4b580837991d837"
+    },
+    "sortino_spread_matrix.py": {
+      "bytes": 60601,
+      "sha256": "651b45e5f7096ff62ab09622e016150dfbad77a45c5185b19cc57e4d7ddb2c8a"
+    },
+    "test_sortino_spread_matrix.py": {
+      "bytes": 9249,
+      "sha256": "24e96105efad6ee20194e260f6c9dbb1a9f5f06d0211e83c1e385d72266bf5c9"
+    },
+    "validate_outputs.py": {
+      "bytes": 8139,
+      "sha256": "dcf4ed61d26f6bb35857a8fca474aab703472679e7a9a2857f607a480ac4805d"
+    }
+  },
+  "outputs": {
+    "best_equity_curve_csv": "BEST_EQUITY_CURVE.csv",
+    "best_equity_curve_sha256": "c9af104bd641c94bc9abe87be7f6822f403886789562078ca741820715444fa1",
+    "best_full_coverage_equity_curve_csv": "BEST_FULL_COVERAGE_EQUITY_CURVE.csv",
+    "best_full_coverage_equity_curve_sha256": "c9af104bd641c94bc9abe87be7f6822f403886789562078ca741820715444fa1",
+    "best_full_coverage_rebalance_ledger_csv": "BEST_FULL_COVERAGE_REBALANCE_LEDGER.csv",
+    "best_full_coverage_rebalance_ledger_sha256": "3be69961ee278694737181818e083c983fa58ff313e9c8d1cfac74c5271ef492",
+    "best_raw_sortino_equity_curve_csv": "BEST_RAW_SORTINO_EQUITY_CURVE.csv",
+    "best_raw_sortino_equity_curve_sha256": "efea313aa1f23cec8a8e911329bfcf7776f55b621f43ba1791dd3721494642e7",
+    "best_raw_sortino_rebalance_ledger_csv": "BEST_RAW_SORTINO_REBALANCE_LEDGER.csv",
+    "best_raw_sortino_rebalance_ledger_sha256": "da134f133eab0a19cb18d66bca002f2210c9f1bb0f6fcf535680d338c4d06903",
+    "best_rebalance_ledger_csv": "BEST_REBALANCE_LEDGER.csv",
+    "best_rebalance_ledger_sha256": "3be69961ee278694737181818e083c983fa58ff313e9c8d1cfac74c5271ef492",
+    "grid_csv_gz": "GRID_RESULTS.csv.gz",
+    "grid_sha256": "76406ecae2c1c51c913c5b17339a64c31085a61773e83d68f1efed33e4b4426c",
+    "sortino_matrix_csv": "SORTINO_MATRIX.csv",
+    "sortino_matrix_sha256": "7851fb0a7db4198e07cd2455421c506410dda81ce0b741c38abc45b7def2966a",
+    "status_matrix_csv": "STATUS_MATRIX.csv",
+    "status_matrix_sha256": "c7d7e270e4763ec4d7e52391ee1b1e2daec36dc8fadd42c3673d46a6ce2e8a53"
+  },
+  "ranked_combinations_eligible": 125340,
+  "selection_bias": "The winning Sortino is selected from 133,956 full-sample configurations; it is an exploratory in-sample maximum, not independent OOS evidence. The dataset was previously used in related repository research.",
+  "top_all_defined_sortino": {
+    "calendar_daily_coverage": 0.09555555555555556,
+    "holding_period_days": 86,
+    "lookback_days": 51,
+    "sortino": 23.331506562018056,
+    "sortino_rank_all_defined": 1,
+    "status": "INSUFFICIENT_HISTORY_OR_COVERAGE",
+    "valid_daily_observations": 172
+  },
+  "universe_and_source": {
+    "acquisition_retrieved_at_utc": "2026-12-08T20:23:38Z",
+    "acquisition_run_id": "48133793141",
+    "api_allowed_false_contracts_retained": 8,
+    "archive_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+    "candle_rows": 620033,
+    "catalogue_perpetuals": 1180,
+    "daily_rows_are_ragged": true,
+    "date_end_utc": "2026-12-08",
+    "date_start_utc": "2021-01-01",
+    "funding_used": false,
+    "historical_universe_acceptance": "NOT_ESTABLISHED",
+    "inverse_contracts": 10,
+    "isolated_only_contracts_retained": 5,
+    "linear_contracts": 1170,
+    "quarantined_candle_rows": 6,
+    "quote_coin_counts": {
+      "USD": 10,
+      "USD1": 21,
+      "USDC": 41,
+      "USDT": 1108
+    },
+    "settlement_coin_counts": {
+      "ADA": 1,
+      "AVAX": 1,
+      "BTC": 1,
+      "DOGE": 1,
+      "ETH": 1,
+      "LINK": 1,
+      "LTC": 1,
+      "SOL": 1,
+      "SUI": 1,
+      "USD1": 21,
+      "USDC": 41,
+      "USDT": 1108,
+      "XRP": 1
+    },
+    "source_acceptance": "NOT_ESTABLISHED",
+    "symbols_with_candles": 1178,
+    "symbols_with_internal_candle_gaps": 24,
+    "symbols_without_candles": 2,
+    "verified_candle_members": 1180
+  }
+}
