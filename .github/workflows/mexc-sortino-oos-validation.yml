@@ -7,6 +7,13 @@ on:
     paths:
       - "research/experiments/20261218-sortino-spread-matrix/oos_sortino_validation.py"
       - ".github/workflows/mexc-sortino-oos-validation.yml"
+  workflow_dispatch:
+    inputs:
+      force_recompute:
+        description: "Regenerate the permanent full-grid ledger (only after source-data or methodology changes)"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -62,7 +69,40 @@ jobs:
           echo "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de  $SOURCE_ZIP" | sha256sum --check
           unzip -t "$SOURCE_ZIP"
 
+      - name: Check whether the permanent results ledger can be reused
+        id: ledger
+        env:
+          FORCE_RECOMPUTE: ${{ inputs.force_recompute || 'false' }}
+        run: |
+          set -euo pipefail
+          ROOT=research/experiments/20261218-sortino-spread-matrix
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          root = Path("research/experiments/20261218-sortino-spread-matrix")
+          archive = Path(__import__("os").environ["RUNNER_TEMP"]) / "mexc-historical-acquisition-48133793141.zip"
+          qa_path = root / "OOS_QA.json"
+          ledger = root / "OOS_GRID_RESULTS.csv"
+          force = os.environ.get("FORCE_RECOMPUTE", "false").lower() == "true"
+          reusable = False
+          if not force and qa_path.is_file() and ledger.is_file():
+              try:
+                  qa = json.loads(qa_path.read_text())
+                  archive_sha = hashlib.sha256(archive.read_bytes()).hexdigest()
+                  reusable = (qa.get("validation") == "PASS"
+                              and qa.get("grid_rows") == 133956
+                              and qa.get("unique_parameter_pairs") == 133956
+                              and qa.get("archive_sha256") == archive_sha
+                              and ledger.stat().st_size > 0)
+              except (OSError, ValueError, TypeError):
+                  reusable = False
+          print("Reusing validated permanent OOS ledger." if reusable else "A full OOS evaluation is required.")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"reuse={'true' if reusable else 'false'}\\n")
+          PY
+
       - name: Evaluate all 133,956 configurations on the chronological OOS window
+        if: steps.ledger.outputs.reuse != 'true'
         run: |
           set -euo pipefail
           ROOT=research/experiments/20261218-sortino-spread-matrix
