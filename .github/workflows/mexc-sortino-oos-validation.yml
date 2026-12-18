@@ -1,0 +1,91 @@
+name: MEXC Sortino matrix — chronological OOS validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "research/experiments/20261218-sortino-spread-matrix/oos_sortino_validation.py"
+      - ".github/workflows/mexc-sortino-oos-validation.yml"
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: qfr-mexc-sortino-oos-main
+  cancel-in-progress: false
+
+jobs:
+  chronological-oos:
+    if: github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout triggering commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned offline research dependencies
+        run: python -m pip install --disable-pip-version-check --no-input numpy==2.3.5 numba==0.65.1 matplotlib==3.10.8
+
+      - name: Compile and run deterministic regression tests
+        run: |
+          set -euo pipefail
+          ROOT=research/experiments/20261218-sortino-spread-matrix
+          python -m py_compile "$ROOT/sortino_spread_matrix.py" "$ROOT/oos_sortino_validation.py" "$ROOT/test_sortino_spread_matrix.py"
+          python "$ROOT/test_sortino_spread_matrix.py"
+
+      - name: Download exact pinned historical MEXC artifact (no exchange requests)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          API_URL="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/artifacts/16212166674/zip"
+          HEADER_FILE="$(mktemp)"
+          SOURCE_ZIP="${RUNNER_TEMP}/mexc-historical-acquisition-48133793141.zip"
+          curl --silent --show-error --fail --dump-header "$HEADER_FILE" --output /dev/null \
+            -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" "$API_URL"
+          DOWNLOAD_URL="$(awk 'BEGIN { IGNORECASE=1 } /^location:/ { sub(/\r$/, "", $2); print $2 }' "$HEADER_FILE" | tail -n 1)"
+          rm -f "$HEADER_FILE"
+          test -n "$DOWNLOAD_URL"
+          case "$DOWNLOAD_URL" in https://*) ;; *) exit 1 ;; esac
+          curl --fail --silent --show-error --retry 2 "$DOWNLOAD_URL" --output "$SOURCE_ZIP"
+          echo "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de  $SOURCE_ZIP" | sha256sum --check
+          unzip -t "$SOURCE_ZIP"
+
+      - name: Evaluate all 133,956 configurations on the chronological OOS window
+        run: |
+          set -euo pipefail
+          ROOT=research/experiments/20261218-sortino-spread-matrix
+          python "$ROOT/oos_sortino_validation.py" --archive "${RUNNER_TEMP}/mexc-historical-acquisition-48133793141.zip" --output-dir "$ROOT"
+
+      - name: Commit and verify OOS ranking artifacts
+        run: |
+          set -euo pipefail
+          ROOT=research/experiments/20261218-sortino-spread-matrix
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          pushed=0
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --mixed origin/main
+            git add "$ROOT/OOS_GRID_RESULTS.csv" "$ROOT/OOS_TOP_100_ELIGIBLE.csv" "$ROOT/OOS_SORTINO_MATRIX.csv" "$ROOT/OOS_QA.json"
+            if git diff --cached --quiet; then pushed=1; break; fi
+            git commit -m "research: publish chronological Sortino OOS ranking"
+            if git push origin HEAD:main; then pushed=1; break; fi
+            sleep 3
+          done
+          test "$pushed" -eq 1
+          git fetch origin main
+          for file in OOS_GRID_RESULTS.csv OOS_TOP_100_ELIGIBLE.csv OOS_SORTINO_MATRIX.csv OOS_QA.json; do
+            git cat-file -e "origin/main:$ROOT/$file"
+          done
+          echo "OOS matrix and QA artifacts verified on main."
