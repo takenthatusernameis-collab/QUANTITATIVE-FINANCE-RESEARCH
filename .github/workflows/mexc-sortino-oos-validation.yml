@@ -10,6 +10,13 @@ on:
   workflow_dispatch:
     inputs:
       force_recompute:
+        description: "Force a full backtest even when the validated permanent ledger is reusable"
+        required: false
+        default: false
+        type: boolean
+  workflow_dispatch:
+    inputs:
+      force_recompute:
         description: "Regenerate the permanent full-grid ledger (only after source-data or methodology changes)"
         required: true
         type: boolean
@@ -109,6 +116,7 @@ jobs:
           python "$ROOT/oos_sortino_validation.py" --archive "${RUNNER_TEMP}/mexc-historical-acquisition-48133793141.zip" --output-dir "$ROOT"
 
       - name: Commit and verify OOS ranking artifacts
+        if: steps.ledger.outputs.recompute == 'true'
         run: |
           set -euo pipefail
           ROOT=research/experiments/20261218-sortino-spread-matrix
