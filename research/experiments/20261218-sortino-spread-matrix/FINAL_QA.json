@@ -109,7 +109,7 @@
     },
     "GRID_RESULTS.csv.gz": {
       "bytes": 7837420,
-      "sha256": "b9333f023391fc2fbb581a06ffe734ecc3fd3cd097963b7fcf47a9c71582f226"
+      "sha256": "501bc5ac85e89dfcfe4c1d2c1dfdf04e134e83719867dd46f1b2e70c64d7be4f"
     },
     "INDEPENDENT_REPRODUCTION.json": {
       "bytes": 1349,
@@ -156,16 +156,12 @@
       "sha256": "b7880576bab073b55728ce79f7f5015aa049c0cf7550ac13feb12c25dba853b3"
     },
     "VALIDATION_TRIGGER.md": {
-      "bytes": 405,
-      "sha256": "ae2af195b76774ceea829f8d13fdc9847b1967b62100e1fbfced0fd2fc7681ba"
+      "bytes": 239,
+      "sha256": "bc4b53d2019c5ec6510d3bc46ae15cbb7d3853afdffaa34f8ca1d1daa378b7c4"
     },
     "create_visuals.py": {
       "bytes": 3986,
       "sha256": "01a73206a4240e8070314b1b766d6c1609f72c0d77640446702895dc065ce1f5"
-    },
-    "geometric-sortino-correction.patch.gz.b64": {
-      "bytes": 10672,
-      "sha256": "99d328ad1338b702f96f035b130d7f04458d5253e4a32c58979d66d7404db696"
     },
     "independent_reproduce.py": {
       "bytes": 13715,
