@@ -1,6 +1,12 @@
 # MEXC Sortino spread matrix experiment
 
-This folder contains the full reproducible 366 × 366 backtest of a single-contract long/short MEXC perpetual spread, with one raw-highest Sortino long, one raw-lowest Sortino short, inverse-volatility entry sizing, fixed quantities during each scheduled holding block, and a strict no-leverage exposure guard.
+This folder contains the full reproducible 366 × 366 backtest of a single-contract long/short MEXC perpetual spread, with one raw-highest Sortino long, one raw-lowest Sortino short, inverse-volatility entry sizing, fixed contract quantities during each scheduled holding block, and **no exposure-based forced exit or rebalancing**.
+
+## Entry sizing and holding rule
+
+At each scheduled entry, allocate **1.0× the portfolio's starting equity in total gross notional**, split between the selected long and short in proportion to their inverse realized volatilities. The allocations need not be equal or dollar-neutral. Convert each initial notional allocation into a fixed contract quantity at the observed entry open and keep those quantities unchanged until the scheduled holding-period expiry.
+
+Do not re-scale either leg to current NAV, do not rebalance weights, and do not close positions merely because gross exposure/current NAV exceeds 1.0× as prices and equity drift. This is intentionally allowed drift, not a 1.0× current-equity cap. The historical price-P&L simulation does not model exchange margin, maintenance margin, collateral constraints, or liquidation; extreme drawdowns and leverage drift must therefore be interpreted as research diagnostics, not as evidence of executable survival.
 
 ## Main results
 
@@ -10,21 +16,14 @@ This folder contains the full reproducible 366 × 366 backtest of a single-contr
 - [366 × 366 Sortino matrix](SORTINO_MATRIX.csv)
 - [366 × 366 status matrix](STATUS_MATRIX.csv)
 - [Best evidence-eligible equity curve](BEST_EQUITY_CURVE.csv) and [plot](BEST_EQUITY_CURVE.png)
-- [Raw Sortino leaderboard winner, explicitly evidence-ineligible](BEST_RAW_SORTINO_EQUITY_CURVE.csv) and [plot](BEST_RAW_SORTINO_EQUITY_CURVE.png)
-- [Raw and eligible top-100 leaderboards](TOP_100_ALL_DEFINED.csv), [eligible top 100](TOP_100_ELIGIBLE.csv)
+- [Raw Sortino leaderboard winner](BEST_RAW_SORTINO_EQUITY_CURVE.csv) and [plot](BEST_RAW_SORTINO_EQUITY_CURVE.png)
+- [Top-100 raw and eligible leaderboards](TOP_100_ALL_DEFINED.csv), [eligible top 100](TOP_100_ELIGIBLE.csv)
 - [Independent reproduction](INDEPENDENT_REPRODUCTION.json)
 - [Final QA](FINAL_QA.json)
 - [Specification](PREREGISTRATION.md), [method references and safety boundaries](METHODS_AND_REFERENCE_INSPIRATION.md), and [task closure](TASK_CLOSURE.md)
 
 ## Reproduction
 
-The source scripts are stored in the repository's `research/experiments/20261218-sortino-spread-matrix/` directory. They require Python, NumPy, and optionally Numba for faster deterministic execution. The source archive is the existing GitHub Actions acquisition artifact `16212166674` with SHA-256 `eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de`; no new MEXC request is necessary while that artifact remains available.
+The clean-room workflow extracts the hashable source bundle retained under `source-bundle/`, runs deterministic tests, and reuses the existing pinned MEXC acquisition artifact `16212166674` (SHA-256 `eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de`). No new exchange acquisition is needed while that artifact remains available.
 
-```bash
-python -m unittest -v research/experiments/20261218-sortino-spread-matrix/test_sortino_spread_matrix.py
-python research/experiments/20261218-sortino-spread-matrix/sortino_spread_matrix.py --archive /path/to/mexc-historical-acquisition-48133793141.zip --output-dir research/experiments/20261218-sortino-spread-matrix
-python research/experiments/20261218-sortino-spread-matrix/independent_reproduce.py --archive /path/to/mexc-historical-acquisition-48133793141.zip --results-dir research/experiments/20261218-sortino-spread-matrix
-python research/experiments/20261218-sortino-spread-matrix/validate_outputs.py --results-dir research/experiments/20261218-sortino-spread-matrix
-```
-
-The run writes one atomic JSON checkpoint per completed lookback under `.lookback_checkpoints/`. An interrupted run resumes from the last verified lookback; the temporary checkpoint directory is removed after successful result generation. The final results are historical research evidence only and are not an execution or trading system.
+The output includes each of the 133,956 parameter rows, the two 366 × 366 matrices, equity curves, rebalance ledgers, a heatmap, independent scalar reconstruction, and final QA. An interrupted full run can resume from verified per-lookback checkpoints. This is historical research, not a trading or execution system.
