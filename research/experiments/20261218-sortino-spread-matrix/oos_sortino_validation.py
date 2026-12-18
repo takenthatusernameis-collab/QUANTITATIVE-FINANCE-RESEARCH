@@ -106,7 +106,25 @@ def main():
         for r in selected:
             w.writerow({**r,"training_rank":r["training_rank"],
                 "oos_rank_within_training_top100":r["oos_rank_within_training_top100"]})
+    roi_vol=[]
+    for r in selected:
+        vol=r["oos_annualized_volatility"]
+        roi=r["oos_cumulative_return"]
+        r["oos_roi_vol_ratio"]=(float(roi)/float(vol)
+            if roi is not None and vol is not None and math.isfinite(float(roi))
+            and math.isfinite(float(vol)) and float(vol)>0 else None)
+        if r["oos_status"] in ("COMPUTED","COMPUTED_PARTIAL") and r["oos_observations"]>=365 and r["oos_coverage"]>=0.80 and r["oos_valid_blocks"]>=1 and r["oos_roi_vol_ratio"] is not None:
+            roi_vol.append(r)
+    roi_vol.sort(key=lambda r:(num(r["oos_roi_vol_ratio"]),num(r["oos_cumulative_return"])),reverse=True)
+    for i,r in enumerate(roi_vol,1): r["oos_roi_vol_rank"]=i
+    roi_cols=list(rows[0])+["training_rank","oos_roi_vol_ratio","oos_roi_vol_rank"]
+    with (root/"TRAINING_SELECTED_OOS_TOP_100_ROI_VOL.csv").open("w",newline="",encoding="utf-8") as f:
+        w=csv.DictWriter(f,fieldnames=roi_cols); w.writeheader()
+        for r in roi_vol:
+            w.writerow({**r,"training_rank":r["training_rank"],
+                "oos_roi_vol_ratio":r["oos_roi_vol_ratio"],"oos_roi_vol_rank":r["oos_roi_vol_rank"]})
     best=selected[0] if selected else None
+    best_roi_vol=roi_vol[0] if roi_vol else None
     best_training=training_eligible[0] if training_eligible else None
     prior=next((r for r in rows if r["lookback_days"]==2 and r["holding_period_days"]==267),None)
     report={
@@ -120,11 +138,12 @@ def main():
       "oos_descriptive_eligible_count":len(eligible),
       "training_eligible_count":len(training_eligible),
       "best_training_selected_oos":best,
+      "best_training_selected_roi_vol":best_roi_vol,
       "best_training_selected_candidate":best_training,
       "prior_full_sample_winner_oos":prior,
       "protocol":"Select top 100 configurations by training geometric Sortino (training COMPUTED and >=365 daily observations), freeze parameters, then rank those 100 by OOS geometric Sortino. OOS-only full-grid ranking is descriptive and not used for selection.",
       "warning":"The 2025-01-03 to 2026-12-08 holdout evaluates a training-selected top-100 shortlist. Choosing the best of those 100 by OOS score still incurs shortlist multiple-testing bias; treat it as screening, not a pristine confirmatory estimate. A later untouched holdout or nested walk-forward is needed for confirmation.",
-      "files":["OOS_GRID_RESULTS.csv","OOS_TOP_100_ELIGIBLE.csv","OOS_SORTINO_MATRIX.csv","TRAINING_SELECTED_OOS_TOP_100.csv","OOS_QA.json"]
+      "files":["OOS_GRID_RESULTS.csv","OOS_TOP_100_ELIGIBLE.csv","OOS_SORTINO_MATRIX.csv","TRAINING_SELECTED_OOS_TOP_100.csv","TRAINING_SELECTED_OOS_TOP_100_ROI_VOL.csv","OOS_QA.json"]
     }
     (root/"OOS_QA.json").write_text(json.dumps(report,indent=2,sort_keys=True)+"\n")
     print(json.dumps(report,indent=2))
