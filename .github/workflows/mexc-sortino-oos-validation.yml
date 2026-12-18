@@ -51,7 +51,45 @@ jobs:
           python -m py_compile "$ROOT/sortino_spread_matrix.py" "$ROOT/oos_sortino_validation.py" "$ROOT/test_sortino_spread_matrix.py"
           python "$ROOT/test_sortino_spread_matrix.py"
 
+      - name: Check whether the permanent results ledger can be reused
+        id: ledger
+        env:
+          FORCE_RECOMPUTE: ${{ inputs.force_recompute || 'false' }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import csv, json, os
+          from pathlib import Path
+          root = Path("research/experiments/20261218-sortino-spread-matrix")
+          qa_path = root / "OOS_QA.json"
+          ledger = root / "OOS_GRID_RESULTS.csv"
+          expected_archive_sha = "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de"
+          force = os.environ.get("FORCE_RECOMPUTE", "false").lower() == "true"
+          reusable = False
+          if not force and qa_path.is_file() and ledger.is_file():
+              try:
+                  qa = json.loads(qa_path.read_text())
+                  with ledger.open(newline="", encoding="utf-8") as f:
+                      reader = csv.DictReader(f)
+                      header = set(reader.fieldnames or [])
+                      pairs = {(int(row["lookback_days"]), int(row["holding_period_days"])) for row in reader}
+                  required = {"lookback_days", "holding_period_days", "oos_cumulative_return",
+                              "oos_annualized_volatility", "oos_cagr", "oos_geometric_sortino"}
+                  reusable = (qa.get("validation") == "PASS"
+                              and qa.get("grid_rows") == 133956
+                              and qa.get("unique_parameter_pairs") == 133956
+                              and qa.get("archive_sha256") == expected_archive_sha
+                              and len(pairs) == 133956
+                              and required.issubset(header))
+              except (OSError, ValueError, TypeError, KeyError, csv.Error):
+                  reusable = False
+          print("Reusing validated permanent OOS ledger." if reusable else "A full OOS evaluation is required.")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"reuse={'true' if reusable else 'false'}\\n")
+          PY
+
       - name: Download exact pinned historical MEXC artifact (no exchange requests)
+        if: steps.ledger.outputs.reuse != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -59,54 +97,15 @@ jobs:
           API_URL="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/artifacts/16212166674/zip"
           HEADER_FILE="$(mktemp)"
           SOURCE_ZIP="${RUNNER_TEMP}/mexc-historical-acquisition-48133793141.zip"
-          curl --silent --show-error --fail --dump-header "$HEADER_FILE" --output /dev/null \
+          curl --silent --show-error --fail --dump-header "$HEADER_FILE" --output /dev/null \\
             -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" "$API_URL"
-          DOWNLOAD_URL="$(awk 'BEGIN { IGNORECASE=1 } /^location:/ { sub(/\r$/, "", $2); print $2 }' "$HEADER_FILE" | tail -n 1)"
+          DOWNLOAD_URL="$(awk 'BEGIN { IGNORECASE=1 } /^location:/ { sub(/\\r$/, "", $2); print $2 }' "$HEADER_FILE" | tail -n 1)"
           rm -f "$HEADER_FILE"
           test -n "$DOWNLOAD_URL"
           case "$DOWNLOAD_URL" in https://*) ;; *) exit 1 ;; esac
           curl --fail --silent --show-error --retry 2 "$DOWNLOAD_URL" --output "$SOURCE_ZIP"
           echo "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de  $SOURCE_ZIP" | sha256sum --check
           unzip -t "$SOURCE_ZIP"
-
-      - name: Check whether the permanent results ledger can be reused
-        id: ledger
-        env:
-          FORCE_RECOMPUTE: ${{ inputs.force_recompute || 'false' }}
-        run: |
-          set -euo pipefail
-          ROOT=research/experiments/20261218-sortino-spread-matrix
-          python - <<'PY'
-          import csv, hashlib, json, os
-          from pathlib import Path
-          root = Path("research/experiments/20261218-sortino-spread-matrix")
-          archive = Path(os.environ["RUNNER_TEMP"]) / "mexc-historical-acquisition-48133793141.zip"
-          qa_path = root / "OOS_QA.json"
-          ledger = root / "OOS_GRID_RESULTS.csv"
-          force = os.environ.get("FORCE_RECOMPUTE", "false").lower() == "true"
-          reusable = False
-          if not force and qa_path.is_file() and ledger.is_file():
-              try:
-                  qa = json.loads(qa_path.read_text())
-                  archive_sha = hashlib.sha256(archive.read_bytes()).hexdigest()
-                  with ledger.open(newline="", encoding="utf-8") as f:
-                      reader = csv.DictReader(f)
-                      header = set(reader.fieldnames or [])
-                      row_count = sum(1 for _ in reader)
-                  required = {"lookback_days", "holding_period_days", "oos_cumulative_return",
-                              "oos_annualized_volatility", "oos_cagr", "oos_geometric_sortino"}
-                  reusable = (qa.get("validation") == "PASS"
-                              and qa.get("grid_rows") == 133956
-                              and qa.get("unique_parameter_pairs") == 133956
-                              and qa.get("archive_sha256") == archive_sha
-                              and row_count == 133956
-                              and required.issubset(header))
-              except (OSError, ValueError, TypeError, csv.Error):
-                  reusable = False
-          print("Reusing validated permanent OOS ledger." if reusable else "A full OOS evaluation is required.")
-          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
-              out.write(f"reuse={'true' if reusable else 'false'}\n")
-          PY
 
       - name: Evaluate all 133,956 configurations on the chronological OOS window
         if: steps.ledger.outputs.reuse != 'true'
@@ -115,7 +114,7 @@ jobs:
           ROOT=research/experiments/20261218-sortino-spread-matrix
           python "$ROOT/oos_sortino_validation.py" --archive "${RUNNER_TEMP}/mexc-historical-acquisition-48133793141.zip" --output-dir "$ROOT"
 
-      - name: Commit and verify OOS ranking artifacts
+      - name: Commit regenerated OOS ranking artifacts
         if: steps.ledger.outputs.reuse != 'true'
         run: |
           set -euo pipefail
@@ -138,3 +137,28 @@ jobs:
             git cat-file -e "origin/main:$ROOT/$file"
           done
           echo "OOS matrix and QA artifacts verified on main."
+
+      - name: Verify permanent ledger and published artifacts on main
+        run: |
+          set -euo pipefail
+          ROOT=research/experiments/20261218-sortino-spread-matrix
+          git fetch origin main
+          for file in OOS_GRID_RESULTS.csv OOS_TOP_100_ELIGIBLE.csv OOS_SORTINO_MATRIX.csv TRAINING_SELECTED_OOS_TOP_100.csv TRAINING_SELECTED_OOS_TOP_100_ROI_VOL.csv OOS_QA.json; do
+            git cat-file -e "origin/main:$ROOT/$file"
+          done
+          git show "origin/main:$ROOT/OOS_QA.json" > "${RUNNER_TEMP}/OOS_QA.json"
+          git show "origin/main:$ROOT/OOS_GRID_RESULTS.csv" > "${RUNNER_TEMP}/OOS_GRID_RESULTS.csv"
+          python - <<'PY'
+          import csv, json, os
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"])
+          qa = json.loads((root / "OOS_QA.json").read_text())
+          with (root / "OOS_GRID_RESULTS.csv").open(newline="", encoding="utf-8") as f:
+              reader = csv.DictReader(f)
+              pairs = {(int(row["lookback_days"]), int(row["holding_period_days"])) for row in reader}
+          assert qa.get("validation") == "PASS", "OOS QA validation is not PASS"
+          assert qa.get("grid_rows") == 133956, "QA row count mismatch"
+          assert qa.get("unique_parameter_pairs") == 133956, "QA unique-pair count mismatch"
+          assert len(pairs) == 133956, "Permanent CSV does not contain 133,956 unique combinations"
+          print("Permanent full-grid ledger verified on main: 133,956 unique combinations.")
+          PY
