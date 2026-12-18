@@ -108,6 +108,7 @@ jobs:
           ROOT=research/experiments/20261218-sortino-spread-matrix
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          find "$ROOT" -type d -name __pycache__ -prune -exec rm -rf {} +
           git add "$ROOT"
           if git diff --cached --quiet; then
             echo "Experiment and result artifacts are already current."
