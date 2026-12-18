@@ -85,7 +85,7 @@ jobs:
                   reusable = False
           print("Reusing validated permanent OOS ledger." if reusable else "A full OOS evaluation is required.")
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
-              out.write(f"reuse={'true' if reusable else 'false'}\\n")
+              out.write(f"reuse={'true' if reusable else 'false'}\n")
           PY
 
       - name: Download exact pinned historical MEXC artifact (no exchange requests)
@@ -97,9 +97,9 @@ jobs:
           API_URL="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/artifacts/16212166674/zip"
           HEADER_FILE="$(mktemp)"
           SOURCE_ZIP="${RUNNER_TEMP}/mexc-historical-acquisition-48133793141.zip"
-          curl --silent --show-error --fail --dump-header "$HEADER_FILE" --output /dev/null \\
+          curl --silent --show-error --fail --dump-header "$HEADER_FILE" --output /dev/null \
             -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" "$API_URL"
-          DOWNLOAD_URL="$(awk 'BEGIN { IGNORECASE=1 } /^location:/ { sub(/\\r$/, "", $2); print $2 }' "$HEADER_FILE" | tail -n 1)"
+          DOWNLOAD_URL="$(awk 'BEGIN { IGNORECASE=1 } /^location:/ { sub(/\r$/, "", $2); print $2 }' "$HEADER_FILE" | tail -n 1)"
           rm -f "$HEADER_FILE"
           test -n "$DOWNLOAD_URL"
           case "$DOWNLOAD_URL" in https://*) ;; *) exit 1 ;; esac
