@@ -37,7 +37,6 @@ jobs:
           base64 --decode "${RUNNER_TEMP}/qfr-sortino-source.zip.b64" > "${RUNNER_TEMP}/qfr-sortino-source.zip"
           unzip -t "${RUNNER_TEMP}/qfr-sortino-source.zip"
           unzip -oq "${RUNNER_TEMP}/qfr-sortino-source.zip" -d "$ROOT"
-          rm -rf "$ROOT/source-bundle"
 
       - name: Set up Python
         uses: actions/setup-python@v5
