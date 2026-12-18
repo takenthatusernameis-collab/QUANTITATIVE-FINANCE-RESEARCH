@@ -10,13 +10,6 @@ on:
   workflow_dispatch:
     inputs:
       force_recompute:
-        description: "Force a full backtest even when the validated permanent ledger is reusable"
-        required: false
-        default: false
-        type: boolean
-  workflow_dispatch:
-    inputs:
-      force_recompute:
         description: "Regenerate the permanent full-grid ledger (only after source-data or methodology changes)"
         required: true
         type: boolean
@@ -84,10 +77,10 @@ jobs:
           set -euo pipefail
           ROOT=research/experiments/20261218-sortino-spread-matrix
           python - <<'PY'
-          import hashlib, json, os
+          import csv, hashlib, json, os
           from pathlib import Path
           root = Path("research/experiments/20261218-sortino-spread-matrix")
-          archive = Path(__import__("os").environ["RUNNER_TEMP"]) / "mexc-historical-acquisition-48133793141.zip"
+          archive = Path(os.environ["RUNNER_TEMP"]) / "mexc-historical-acquisition-48133793141.zip"
           qa_path = root / "OOS_QA.json"
           ledger = root / "OOS_GRID_RESULTS.csv"
           force = os.environ.get("FORCE_RECOMPUTE", "false").lower() == "true"
@@ -96,12 +89,19 @@ jobs:
               try:
                   qa = json.loads(qa_path.read_text())
                   archive_sha = hashlib.sha256(archive.read_bytes()).hexdigest()
+                  with ledger.open(newline="", encoding="utf-8") as f:
+                      reader = csv.DictReader(f)
+                      header = set(reader.fieldnames or [])
+                      row_count = sum(1 for _ in reader)
+                  required = {"lookback_days", "holding_period_days", "oos_cumulative_return",
+                              "oos_annualized_volatility", "oos_cagr", "oos_geometric_sortino"}
                   reusable = (qa.get("validation") == "PASS"
                               and qa.get("grid_rows") == 133956
                               and qa.get("unique_parameter_pairs") == 133956
                               and qa.get("archive_sha256") == archive_sha
-                              and ledger.stat().st_size > 0)
-              except (OSError, ValueError, TypeError):
+                              and row_count == 133956
+                              and required.issubset(header))
+              except (OSError, ValueError, TypeError, csv.Error):
                   reusable = False
           print("Reusing validated permanent OOS ledger." if reusable else "A full OOS evaluation is required.")
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
@@ -116,7 +116,7 @@ jobs:
           python "$ROOT/oos_sortino_validation.py" --archive "${RUNNER_TEMP}/mexc-historical-acquisition-48133793141.zip" --output-dir "$ROOT"
 
       - name: Commit and verify OOS ranking artifacts
-        if: steps.ledger.outputs.recompute == 'true'
+        if: steps.ledger.outputs.reuse != 'true'
         run: |
           set -euo pipefail
           ROOT=research/experiments/20261218-sortino-spread-matrix
