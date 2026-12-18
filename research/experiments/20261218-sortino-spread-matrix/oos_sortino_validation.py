@@ -88,7 +88,26 @@ def main():
     with (root/"OOS_SORTINO_MATRIX.csv").open("w",newline="",encoding="utf-8") as f:
         w=csv.writer(f); w.writerow(["lookback_days"]+list(range(1,367)))
         for i in range(366): w.writerow([i+1]+[("" if not math.isfinite(x) else f"{x:.12g}") for x in matrix[i]])
-    best=eligible[0] if eligible else None
+    # Freeze parameter selection using training data only; never choose the
+    # final strategy by maximizing the holdout results.
+    training_eligible=[r for r in rows
+        if r["training_status"]=="COMPUTED"
+        and r["training_observations"]>=365
+        and r["training_sortino"] is not None
+        and math.isfinite(float(r["training_sortino"]))]
+    training_eligible.sort(key=lambda r:(num(r["training_sortino"]),num(r["training_cagr"])),reverse=True)
+    for i,r in enumerate(training_eligible,1): r["training_rank"]=i
+    selected=training_eligible[:100]
+    selected.sort(key=lambda r:(num(r["oos_geometric_sortino"]),num(r["oos_cagr"])),reverse=True)
+    for i,r in enumerate(selected,1): r["oos_rank_within_training_top100"]=i
+    selected_cols=list(rows[0])+["training_rank","oos_rank_within_training_top100"]
+    with (root/"TRAINING_SELECTED_OOS_TOP_100.csv").open("w",newline="",encoding="utf-8") as f:
+        w=csv.DictWriter(f,fieldnames=selected_cols); w.writeheader()
+        for r in selected:
+            w.writerow({**r,"training_rank":r["training_rank"],
+                "oos_rank_within_training_top100":r["oos_rank_within_training_top100"]})
+    best=selected[0] if selected else None
+    best_training=training_eligible[0] if training_eligible else None
     prior=next((r for r in rows if r["lookback_days"]==2 and r["holding_period_days"]==267),None)
     report={
       "validation":"PASS" if len(rows)==133956 and best is not None else "FAIL",
@@ -98,10 +117,14 @@ def main():
       "oos_days_available":n_days-oos_start,
       "archive_sha256":meta["archive_sha256"],"verified_perpetuals":meta["verified_candle_members"],
       "eligibility_rule":"COMPUTED/COMPUTED_PARTIAL, >=365 OOS daily observations, >=80% calendar coverage, >=1 valid holding block",
-      "eligible_count":len(eligible),"best_oos":best,
+      "oos_descriptive_eligible_count":len(eligible),
+      "training_eligible_count":len(training_eligible),
+      "best_training_selected_oos":best,
+      "best_training_selected_candidate":best_training,
       "prior_full_sample_winner_oos":prior,
-      "warning":"The OOS leaderboard ranks 133,956 configurations on the same OOS window. It is an OOS performance screen, not a pristine confirmatory estimate for the selected OOS winner; multiple-testing/selection bias remains. Training-only ranks are provided alongside OOS scores.",
-      "files":["OOS_GRID_RESULTS.csv","OOS_TOP_100_ELIGIBLE.csv","OOS_SORTINO_MATRIX.csv","OOS_QA.json"]
+      "protocol":"Select top 100 configurations by training geometric Sortino (training COMPUTED and >=365 daily observations), freeze parameters, then rank those 100 by OOS geometric Sortino. OOS-only full-grid ranking is descriptive and not used for selection.",
+      "warning":"The 2025-01-03 to 2026-12-08 holdout evaluates a training-selected top-100 shortlist. Choosing the best of those 100 by OOS score still incurs shortlist multiple-testing bias; treat it as screening, not a pristine confirmatory estimate. A later untouched holdout or nested walk-forward is needed for confirmation.",
+      "files":["OOS_GRID_RESULTS.csv","OOS_TOP_100_ELIGIBLE.csv","OOS_SORTINO_MATRIX.csv","TRAINING_SELECTED_OOS_TOP_100.csv","OOS_QA.json"]
     }
     (root/"OOS_QA.json").write_text(json.dumps(report,indent=2,sort_keys=True)+"\n")
     print(json.dumps(report,indent=2))
