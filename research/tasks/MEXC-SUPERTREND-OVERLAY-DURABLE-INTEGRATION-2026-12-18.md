@@ -1,6 +1,6 @@
 # Daily Supertrend overlay — durable implementation and independent acceptance
 
-**Status:** BLOCKED_AUTONOMOUS / PARTIAL HANDOFF  
+**Status:** COMPLETED — durable implementation and independent Actions acceptance verified  
 **Parent research:** `20261216-multi-window-extreme-gainer-loser-tracker/supertrend_overlay`  
 **Claim class:** event-conditioned historical indicator overlay only; not predictive alpha, an executable portfolio, or a forward simulation.  
 **Source:** MEXC run 48133793141 / artifact 16212166674 / archive SHA-256 `eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de`.
@@ -11,12 +11,12 @@ The frozen specification is already committed at:
 - `research/tasks/MEXC-SUPERTREND-EXTREME-GAINER-CONTINUATION-2026-12-17.md`
 - `research/experiments/20261216-multi-window-extreme-gainer-loser-tracker/supertrend_overlay/PREREGISTRATION.md`
 
-The readable preliminary/local result is committed at:
+The frozen overlay result report is committed at:
 - `research/experiments/20261216-multi-window-extreme-gainer-loser-tracker/supertrend_overlay/RESULTS.md`
 
 It reports a 36-cell event-conditioned overlay. No cell survives Holm correction at 5%; the most favorable adjusted result is still p=0.072. The 30/30 cell has a -13.98% mean incremental return (95% block interval [-26.31%, -4.36%], Holm p=0.072). Results are gross price-only, event-overlapping and not a capital-constrained portfolio.
 
-**Important gap:** the readable result is not proof that durable primary/independent executable runners, six event-level trade ledgers, a machine-readable 36-cell result, checksums and exact Actions acceptance have been committed. Verify each path on current main; do not assume existence from this report. The previous terminal Git transport probe in this environment failed DNS resolution for github.com. Use the already-authorized GitHub Actions checkout path; connector snapshots are not a local checkout.
+**Completion evidence:** the durable primary runner, independent pandas/raw-archive checker, six event ledgers, compressed 36-cell summary, checksums and deterministic tests are present on main and were executed through the existing push-triggered Actions checkout. See `research/experiments/20261216-multi-window-extreme-gainer-loser-tracker/supertrend_overlay/DURABLE_ACCEPTANCE.md` for the exact run, commit, independent-reproduction counts and disposition. The old local DNS limitation was bypassed using the already-authorized Actions checkout path; no connector file snapshot was represented as a checkout.
 
 ## Frozen design — do not change
 
@@ -63,3 +63,12 @@ Use only the exact pinned offline archive and already-authorized GitHub Actions 
 If the approved Actions route cannot run, record the exact run/job/step failure and leave the task open. Do not claim code execution, independent reproduction or validator success. Keep source acceptance and historical-universe acceptance NOT_ESTABLISHED. No validated/promotable trading alpha is established.
 
 **Acceptance state at handoff:** preliminary readable results exist; durable runner/ledger/independent/Actions acceptance is NOT_ESTABLISHED until verified on current main.
+
+
+## Completion record — 2026-12-18
+
+Issue [#143](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/143) is complete. The exact frozen overlay was rebuilt from the pinned archive in genuine GitHub Actions run [50201331750](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/50201331750), on commit `6f1cfc0f4a868d069a7c9e0f1b0dd7a0261270a4`. The run passed all seven Supertrend edge-contract tests, the primary build, independent pandas/raw-archive reproduction, compression and hash verification for all seven compressed overlay ledgers, and the exact offline research-state validator.
+
+Independent evidence: 12,918 event rows; 2,015,208 trade-field checks; 77,508 pair-field checks; 2,016 summary-metric checks across 36 cells; zero maximum trade, pair or summary difference. All six event ledgers and the 36-cell summary are retained and checksummed. The full overlay remains event-conditioned, gross price-only descriptive evidence; no cell survives Holm correction at 5%, and no predictive or trading-alpha promotion is allowed.
+
+A later full-repository run [50259415567](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/50259415567) again passed every overlay test/build/reproduction/finalization step, then failed the repository-wide validator because the registry had advanced while the scorecard had not. That separate canonical-state repair is assigned to [issue #144](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/144); it does not invalidate the successful overlay-specific acceptance run above.
