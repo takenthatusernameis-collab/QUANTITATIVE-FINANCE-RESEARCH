@@ -24,6 +24,13 @@ class SortinoSpreadMatrixTests(unittest.TestCase):
         self.assertAlmostEqual(wl + ws, 1.0)
         self.assertGreater(wl, ws)
 
+    def test_inverse_vol_weights_are_unequal_and_sum_to_one_x_initial_gross(self):
+        wl, ws = m.inverse_vol_weights(0.01, 0.02)
+        self.assertAlmostEqual(wl, 2.0 / 3.0)
+        self.assertAlmostEqual(ws, 1.0 / 3.0)
+        self.assertNotAlmostEqual(wl, ws)
+        self.assertAlmostEqual(wl + ws, 1.0)
+
     def test_invalid_volatility_is_rejected_without_fallback(self):
         with self.assertRaises(ValueError):
             m.inverse_vol_weights(0.0, 0.02)
@@ -118,7 +125,7 @@ class SortinoSpreadMatrixTests(unittest.TestCase):
         got = m.contract_return(prices[0], prices[-1], True)
         self.assertAlmostEqual(got, 0.21)  # quote-normalized inverse PnL: +21%
 
-    def test_no_leverage_cap_flattens_and_waits_until_scheduled_expiry(self):
+    def test_exposure_may_drift_above_one_x_without_early_exit_until_expiry(self):
         symbols = ["LONG", "SHORT"]
         n_days = 12
         dates = np.arange(2, n_days)
@@ -131,16 +138,28 @@ class SortinoSpreadMatrixTests(unittest.TestCase):
         opened = np.full((2, n_days), np.nan)
         opened[0, 1:] = 100.0
         opened[1, 1:] = 100.0
-        # At open 4, long is down 20% and short is up 20%: equity factor 0.80
-        # but remaining gross exposure is 1.00, so the no-leverage limit is hit.
+        # First mark: combined gross notional remains 1.00x entry NAV, while
+        # portfolio NAV falls to 0.80x; gross/current-NAV is therefore 1.25x.
+        # That drift must NOT trigger an early exit.
         opened[0, 4:] = 80.0
         opened[1, 4:] = 120.0
-        result, daily = m._simulate_holding_period(3, dates, li, si, lv, sv, ls, ss, opened, np.zeros(2,dtype=bool), symbols, 2, n_days)
-        self.assertGreaterEqual(result["no_leverage_forced_flat_blocks"], 1)
+        inverse_mask = np.zeros(2, dtype=bool)
+        result, daily = m._simulate_holding_period(
+            3, dates, li, si, lv, sv, ls, ss, opened, inverse_mask, symbols, 2, n_days
+        )
+        self.assertEqual(result["valid_holding_blocks"], 3)
+        self.assertEqual(result["exposure_guard_forced_flat_blocks"], 0)
         self.assertAlmostEqual(daily[4], -0.20)
         self.assertAlmostEqual(daily[5], 0.0)
         self.assertAlmostEqual(daily[6], 0.0)
-        self.assertFalse(result["nav_exhausted"])
+        ledger = m._build_rebalance_ledger(
+            3, dates, li, si, lv, sv, ls, ss, opened, inverse_mask, symbols, 2, n_days
+        )
+        self.assertEqual(ledger[0]["status"], "COMPLETE")
+        self.assertEqual(ledger[0]["holding_days_observed"], 3)
+        self.assertAlmostEqual(ledger[0]["entry_gross_exposure"], 1.0)
+        self.assertAlmostEqual(ledger[0]["end_gross_exposure_to_current_equity"], 1.25)
+        self.assertAlmostEqual(ledger[0]["max_gross_exposure_to_current_equity"], 1.25)
 
     def test_numba_kernel_matches_python_reference_across_edge_cases(self):
         rng = np.random.default_rng(20261218)
@@ -179,7 +198,7 @@ class SortinoSpreadMatrixTests(unittest.TestCase):
                 self.assertEqual(expected_row["status"], actual_row["status"])
                 for key in ("valid_holding_blocks", "invalid_holding_blocks", "no_signal_blocks",
                             "zero_or_invalid_volatility_blocks", "entry_missing_blocks",
-                            "no_leverage_forced_flat_blocks", "scheduled_rebalance_blocks",
+                            "exposure_guard_forced_flat_blocks", "scheduled_rebalance_blocks",
                             "stopped_due_data_gap", "nav_exhausted", "stop_index"):
                     self.assertEqual(expected_row[key], actual_row[key], (seed, holding, key))
                 self.assertTrue(np.allclose(expected_daily, actual_daily, equal_nan=True, atol=1e-12, rtol=1e-12), (seed, holding))

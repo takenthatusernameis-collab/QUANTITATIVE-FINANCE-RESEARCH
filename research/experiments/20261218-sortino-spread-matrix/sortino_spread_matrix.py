@@ -296,17 +296,18 @@ def _simulate_holding_period_reference(
     short_sortino: np.ndarray, open_prices: np.ndarray, inverse_mask: np.ndarray,
     symbols: list[str], start_index: int, n_days: int,
 ) -> tuple[dict[str, Any], np.ndarray]:
-    """Fixed-quantity blocks with a strict 1.0x gross-to-equity ceiling.
+    """Fixed-quantity blocks sized to 1.0x gross at entry, with unrestricted drift.
 
-    Positions are not resized during a holding block. If mark-to-market gross
-    exposure exceeds remaining equity, both legs are flattened at that observed
-    open and the portfolio remains in cash until the scheduled expiry. A price
-    gap before a valid forced close makes the remaining path unmeasurable and
-    stops that parameter path rather than inventing an exit.
+    Inverse-volatility weights allocate the initial 1.0x gross exposure between
+    the two selected legs. Contract quantities then remain fixed until scheduled
+    expiry. Marked gross/net exposure and leverage relative to current NAV may
+    drift above or below their entry values; exposure drift never triggers an
+    early close. A non-positive NAV is recorded as mathematical NAV exhaustion,
+    while an unobservable held price censors the path at the last valid mark.
     """
     daily = np.full(n_days, np.nan, dtype=np.float64)
     valid_blocks = invalid_blocks = no_signal_blocks = zero_vol_blocks = entry_missing_blocks = 0
-    leverage_stop_blocks = scheduled_blocks = 0
+    scheduled_blocks = 0
     stopped_due_gap = nav_exhausted = False
     stop_index = None
     t = start_index
@@ -333,7 +334,6 @@ def _simulate_holding_period_reference(
             daily[interval_days] = 0.0
             t += holding
             continue
-
         w_long, w_short = inverse_vol_weights(float(long_vol[j]), float(short_vol[j]))
         full_dates = np.arange(entry, end + 1, dtype=np.int32)
         long_path = open_prices[li, full_dates]
@@ -343,7 +343,6 @@ def _simulate_holding_period_reference(
         data_gap = bool(len(bad))
         first_bad = int(bad[0]) if data_gap else None
         if data_gap:
-            # Include only fully observed open-to-open returns before the gap.
             current_dates = full_dates[1:first_bad]
             current_long = long_path[1:first_bad]
             current_short = short_path[1:first_bad]
@@ -351,51 +350,32 @@ def _simulate_holding_period_reference(
             current_dates = full_dates[1:]
             current_long = long_path[1:]
             current_short = short_path[1:]
-
-        forced_flat = False
         if len(current_dates):
-            # Quote-normalized PnL: MEXC inverse coin PnL converted at the mark
-            # is equivalent to the price ratio return in its USD quote.
             cumulative_long = current_long / entry_long - 1.0
             cumulative_short = current_short / entry_short - 1.0
             block_equity_factor = 1.0 + w_long * cumulative_long - w_short * cumulative_short
             prior_factor = np.r_[1.0, block_equity_factor[:-1]]
             block_daily = block_equity_factor / prior_factor - 1.0
-            gross_factor = (
-                w_long * (np.ones_like(current_long) if inverse_mask[li] else current_long / entry_long)
-                + w_short * (np.ones_like(current_short) if inverse_mask[si] else current_short / entry_short)
-            )
-            breached = np.flatnonzero((block_equity_factor <= 0.0) | (gross_factor > block_equity_factor + 1e-12))
-            if len(breached):
-                k = int(breached[0])
+            exhausted = np.flatnonzero(block_equity_factor <= 0.0)
+            if len(exhausted):
+                k = int(exhausted[0])
                 daily[current_dates[:k]] = block_daily[:k]
-                if block_equity_factor[k] <= 0.0:
-                    daily[current_dates[k]] = -1.0
-                    nav_exhausted = True
-                    daily[current_dates[k] + 1:] = 0.0
-                else:
-                    daily[current_dates[k]] = block_daily[k]
-                    leverage_stop_blocks += 1
-                    # Risk liquidation is an exit, not a rebalance. Stay in cash
-                    # through this block and recompute only at scheduled expiry.
-                    daily[current_dates[k] + 1:end + 1] = 0.0
+                daily[current_dates[k]] = -1.0
+                nav_exhausted = True
                 stop_index = int(current_dates[k])
-                forced_flat = True
+                daily[current_dates[k] + 1:] = 0.0
             else:
                 daily[current_dates] = block_daily
-
         if nav_exhausted:
             valid_blocks += 1
             break
-        if data_gap and not forced_flat:
-            # Later NAV cannot be known without an observed exit; do not interpolate.
+        if data_gap:
             stopped_due_gap = True
             stop_index = int(entry + first_bad)
             invalid_blocks += 1
             break
         valid_blocks += 1
         t += holding
-
     observed = int(np.isfinite(daily).sum())
     scheduled_days = max(0, n_days - start_index - 2)
     coverage = observed / scheduled_days if scheduled_days else 0.0
@@ -410,23 +390,15 @@ def _simulate_holding_period_reference(
     elif stopped_due_gap:
         status = "INSUFFICIENT_HISTORY_OR_GAP"
     row = {
-        "holding_period_days": int(holding),
-        "status": status,
-        **m,
-        "valid_holding_blocks": int(valid_blocks),
-        "invalid_holding_blocks": int(invalid_blocks),
-        "no_signal_blocks": int(no_signal_blocks),
-        "zero_or_invalid_volatility_blocks": int(zero_vol_blocks),
-        "entry_missing_blocks": int(entry_missing_blocks),
-        "no_leverage_forced_flat_blocks": int(leverage_stop_blocks),
-        "scheduled_rebalance_blocks": int(scheduled_blocks),
-        "calendar_daily_coverage": float(coverage),
-        "stopped_due_data_gap": bool(stopped_due_gap),
-        "nav_exhausted": bool(nav_exhausted),
+        "holding_period_days": int(holding), "status": status, **m,
+        "valid_holding_blocks": int(valid_blocks), "invalid_holding_blocks": int(invalid_blocks),
+        "no_signal_blocks": int(no_signal_blocks), "zero_or_invalid_volatility_blocks": int(zero_vol_blocks),
+        "entry_missing_blocks": int(entry_missing_blocks), "exposure_guard_forced_flat_blocks": 0,
+        "scheduled_rebalance_blocks": int(scheduled_blocks), "calendar_daily_coverage": float(coverage),
+        "stopped_due_data_gap": bool(stopped_due_gap), "nav_exhausted": bool(nav_exhausted),
         "stop_index": stop_index,
     }
     return row, daily
-
 
 
 @njit(cache=True)
@@ -435,14 +407,13 @@ def _simulate_holding_period_kernel(
     long_vol: np.ndarray, short_vol: np.ndarray, open_prices: np.ndarray,
     inverse_mask: np.ndarray, start_index: int, n_days: int,
 ):
-    """Numba-accelerated deterministic fixed-quantity portfolio path."""
+    """Accelerated fixed-quantity path; only scheduled expiry ends a healthy block."""
     daily = np.full(n_days, np.nan, dtype=np.float64)
     valid_blocks = 0
     invalid_blocks = 0
     no_signal_blocks = 0
     zero_vol_blocks = 0
     entry_missing_blocks = 0
-    leverage_stop_blocks = 0
     scheduled_blocks = 0
     stopped_due_gap = False
     nav_exhausted = False
@@ -459,24 +430,21 @@ def _simulate_holding_period_kernel(
         si = short_idx[j]
         if li < 0 or si < 0:
             no_signal_blocks += 1
-            for d in range(entry + 1, end + 1):
-                daily[d] = 0.0
+            for d in range(entry + 1, end + 1): daily[d] = 0.0
             t += holding
             continue
         vl = long_vol[j]
         vs = short_vol[j]
         if not (math.isfinite(vl) and math.isfinite(vs) and vl > 0.0 and vs > 0.0):
             zero_vol_blocks += 1
-            for d in range(entry + 1, end + 1):
-                daily[d] = 0.0
+            for d in range(entry + 1, end + 1): daily[d] = 0.0
             t += holding
             continue
         ep_l = open_prices[li, entry]
         ep_s = open_prices[si, entry]
         if not (math.isfinite(ep_l) and math.isfinite(ep_s) and ep_l > 0.0 and ep_s > 0.0):
             entry_missing_blocks += 1
-            for d in range(entry + 1, end + 1):
-                daily[d] = 0.0
+            for d in range(entry + 1, end + 1): daily[d] = 0.0
             t += holding
             continue
         il = 1.0 / vl
@@ -485,7 +453,6 @@ def _simulate_holding_period_kernel(
         wl = il / denom
         ws = ishort / denom
         previous_factor = 1.0
-        forced_flat = False
         data_gap = False
         for d in range(entry + 1, end + 1):
             px_l = open_prices[li, d]
@@ -498,43 +465,26 @@ def _simulate_holding_period_kernel(
             cumulative_l = px_l / ep_l - 1.0
             cumulative_s = px_s / ep_s - 1.0
             equity_factor = 1.0 + wl * cumulative_l - ws * cumulative_s
-            if inverse_mask[li]:
-                gross_l = wl
-            else:
-                gross_l = wl * (px_l / ep_l)
-            if inverse_mask[si]:
-                gross_s = ws
-            else:
-                gross_s = ws * (px_s / ep_s)
-            daily[d] = equity_factor / previous_factor - 1.0
             if equity_factor <= 0.0:
                 daily[d] = -1.0
                 nav_exhausted = True
                 stop_index = d
-                for later in range(d + 1, n_days):
-                    daily[later] = 0.0
+                for later in range(d + 1, n_days): daily[later] = 0.0
                 break
-            if gross_l + gross_s > equity_factor + 1e-12:
-                leverage_stop_blocks += 1
-                forced_flat = True
-                stop_index = d
-                for later in range(d + 1, end + 1):
-                    daily[later] = 0.0
-                break
+            daily[d] = equity_factor / previous_factor - 1.0
             previous_factor = equity_factor
         if nav_exhausted:
             valid_blocks += 1
             break
-        if data_gap and not forced_flat:
+        if data_gap:
             invalid_blocks += 1
             break
         valid_blocks += 1
         t += holding
-
     observed = int(np.isfinite(daily).sum())
     return (daily, valid_blocks, invalid_blocks, no_signal_blocks, zero_vol_blocks,
-            entry_missing_blocks, leverage_stop_blocks, scheduled_blocks,
-            stopped_due_gap, nav_exhausted, stop_index, observed)
+            entry_missing_blocks, 0, scheduled_blocks, stopped_due_gap,
+            nav_exhausted, stop_index, observed)
 
 
 def _simulate_holding_period(
@@ -545,7 +495,7 @@ def _simulate_holding_period(
 ) -> tuple[dict[str, Any], np.ndarray]:
     """Fast deterministic kernel plus the same published status/metrics contract."""
     (daily, valid_blocks, invalid_blocks, no_signal_blocks, zero_vol_blocks,
-     entry_missing_blocks, leverage_stop_blocks, scheduled_blocks,
+     entry_missing_blocks, exposure_guard_stop_blocks, scheduled_blocks,
      stopped_due_gap, nav_exhausted, stop_index, observed) = _simulate_holding_period_kernel(
         int(holding), long_idx, short_idx, long_vol, short_vol, open_prices,
         inverse_mask, int(start_index), int(n_days)
@@ -570,7 +520,7 @@ def _simulate_holding_period(
         "no_signal_blocks": int(no_signal_blocks),
         "zero_or_invalid_volatility_blocks": int(zero_vol_blocks),
         "entry_missing_blocks": int(entry_missing_blocks),
-        "no_leverage_forced_flat_blocks": int(leverage_stop_blocks),
+        "exposure_guard_forced_flat_blocks": int(exposure_guard_stop_blocks),
         "scheduled_rebalance_blocks": int(scheduled_blocks),
         "calendar_daily_coverage": float(coverage),
         "stopped_due_data_gap": bool(stopped_due_gap),
@@ -585,6 +535,7 @@ def _build_rebalance_ledger(
     short_sortino: np.ndarray, open_prices: np.ndarray, inverse_mask: np.ndarray,
     symbols: list[str], start_index: int, n_days: int,
 ) -> list[dict[str, Any]]:
+    """Record entry sizing, scheduled exits, and naturally drifting exposure."""
     ledger: list[dict[str, Any]] = []
     t = start_index
     stopped = False
@@ -627,39 +578,47 @@ def _build_rebalance_ledger(
         final_status = "OPEN_AT_SAMPLE_END" if end == n_days - 1 and end < t + holding + 1 else "COMPLETE"
         exit_idx = end
         end_factor = 1.0
-        if len(observed_dates):
-            cl, cs = observed_l / ep_l - 1.0, observed_s / ep_s - 1.0
-            factors = 1.0 + w_l * cl - w_s * cs
-            gross = w_l * (np.ones_like(observed_l) if inverse_mask[li] else observed_l / ep_l) + w_s * (np.ones_like(observed_s) if inverse_mask[si] else observed_s / ep_s)
-            breach = np.flatnonzero((factors <= 0.0) | (gross > factors + 1e-12))
-            if len(breach):
-                k = int(breach[0])
-                exit_idx = int(observed_dates[k])
-                end_factor = float(factors[k])
-                if factors[k] <= 0.0:
-                    final_status = "NAV_EXHAUSTED"
-                    stopped = True
-                else:
-                    final_status = "FORCED_FLAT_NO_LEVERAGE"
-            elif data_gap:
-                final_status = "STOPPED_AT_FIRST_UNMEASURABLE_PRICE_GAP"
-                exit_idx = int(entry + first_bad - 1)
-                stopped = True
-                end_factor = float(factors[-1])
-            else:
-                end_factor = float(factors[-1])
-        elif data_gap:
+        gross_marks, net_marks, gross_to_nav = [1.0], [w_l - w_s], [1.0]
+        nav_exhausted_here = False
+        for k, day in enumerate(observed_dates):
+            ratio_l = float(observed_l[k] / ep_l)
+            ratio_s = float(observed_s[k] / ep_s)
+            cumulative_l, cumulative_s = ratio_l - 1.0, ratio_s - 1.0
+            equity_factor = 1.0 + w_l * cumulative_l - w_s * cumulative_s
+            gross_mark = w_l * (1.0 if inverse_mask[li] else ratio_l) + w_s * (1.0 if inverse_mask[si] else ratio_s)
+            net_mark = w_l * (1.0 if inverse_mask[li] else ratio_l) - w_s * (1.0 if inverse_mask[si] else ratio_s)
+            gross_marks.append(gross_mark)
+            net_marks.append(net_mark)
+            if equity_factor > 0.0:
+                gross_to_nav.append(gross_mark / equity_factor)
+            end_factor = float(equity_factor)
+            if equity_factor <= 0.0:
+                final_status, exit_idx, stopped, nav_exhausted_here = "NAV_EXHAUSTED", int(day), True, True
+                break
+        if not nav_exhausted_here and data_gap:
             final_status = "STOPPED_AT_FIRST_UNMEASURABLE_PRICE_GAP"
             exit_idx = int(entry + first_bad - 1)
             stopped = True
-        ledger.append({**base, "exit_or_mark_date_index": exit_idx,
-                       "holding_days_observed": max(0, exit_idx - entry),
-                       "status": final_status, "long_symbol": symbols[li], "short_symbol": symbols[si],
-                       "long_sortino": float(long_sortino[j]), "short_sortino": float(short_sortino[j]),
-                       "long_volatility": float(long_vol[j]), "short_volatility": float(short_vol[j]),
-                       "long_weight_at_entry": w_l, "short_weight_at_entry": w_s,
-                       "entry_gross_exposure": w_l + w_s,
-                       "end_equity_factor_within_block": float(end_factor)})
+        gross_end = float(gross_marks[-1]) if gross_marks else 1.0
+        net_end = float(net_marks[-1]) if net_marks else 0.0
+        max_gross_to_nav = max(gross_to_nav) if gross_to_nav else None
+        ledger.append({
+            **base,
+            "exit_or_mark_date_index": exit_idx,
+            "holding_days_observed": max(0, exit_idx - entry),
+            "status": final_status,
+            "long_symbol": symbols[li], "short_symbol": symbols[si],
+            "long_sortino": float(long_sortino[j]), "short_sortino": float(short_sortino[j]),
+            "long_volatility": float(long_vol[j]), "short_volatility": float(short_vol[j]),
+            "long_weight_at_entry": w_l, "short_weight_at_entry": w_s,
+            "entry_gross_exposure": w_l + w_s,
+            "end_equity_factor_within_block": float(end_factor),
+            "end_gross_exposure_to_entry_equity": gross_end,
+            "end_gross_exposure_to_current_equity": (gross_end / end_factor if end_factor > 0 else None),
+            "end_net_exposure_to_entry_equity": net_end,
+            "end_net_exposure_to_current_equity": (net_end / end_factor if end_factor > 0 else None),
+            "max_gross_exposure_to_current_equity": max_gross_to_nav,
+        })
         if not stopped:
             t += holding
     return ledger
@@ -797,7 +756,7 @@ def run(archive: Path, output_dir: Path) -> dict[str, Any]:
             values = []
             for hp in range(1, 367):
                 v = by_pair[(lb, hp)]["sortino"]
-                values.append("" if v is None else ("Infinity" if isinstance(v, float) and math.isinf(v) and v > 0 else ("-Infinity" if isinstance(v, float) and math.isinf(v) else f"{float(v):.12g}")))
+                values.append("" if v is None else ("Infinity" if isinstance(v, float) and math.isinf(v) and v > 0 else ("-Infinity" if isinstance(v, float) and math.isinf(v) else f"{float(v):.17g}")))
             writer.writerow([lb, *values])
     status_path = output_dir / "STATUS_MATRIX.csv"
     with status_path.open("w", encoding="utf-8", newline="") as f:
@@ -816,12 +775,14 @@ def run(archive: Path, output_dir: Path) -> dict[str, Any]:
             "lookback_days": [1, 366],
             "holding_period_days": [1, 366],
             "rebalance": "signal at UTC daily close; enter at next UTC daily open; hold fixed contract quantities until holding period expires; then recompute the same lookback and size new quantities against current NAV at the next open; final unfinished block is marked to last available open",
-            "sizing": "inverse sample standard deviation of trailing returns (L=1 uses absolute one-day return because sample SD is undefined); normalize both entry weights to 1.0x total gross exposure and hold fixed contract quantities until expiry; weights drift with price",
+            "sizing": "inverse sample standard deviation of trailing returns (L=1 uses absolute one-day return because sample SD is undefined); the lower-volatility leg receives the larger share; normalize the two potentially unequal entry weights to 1.0x total gross exposure relative to starting NAV; hold fixed contract quantities until scheduled expiry",
             "initial_gross_exposure": 1.0,
-            "no_leverage_at_entry": True,
-            "maximum_gross_exposure_to_equity": 1.0,
-            "no_leverage_control": "mark current quote-notional gross exposure each daily open; if gross exposure exceeds remaining portfolio equity, close both legs at that open and remain in cash until the planned holding-period expiry; this is a conservative synthetic 1x constraint, not an exchange liquidation engine",
-            "exposure_drift": "fixed quantities can cause gross/net exposure to drift between rebalances; no intraperiod resizing is performed; a 1.0x gross/equity breach forces flat and cash until scheduled expiry",
+            "initial_gross_exposure_is_one_x": True,
+            "initial_gross_exposure_to_starting_equity": 1.0,
+            "intraperiod_exposure_guard_enabled": False,
+            "intraperiod_exposure_limit": None,
+            "exposure_drift": "inverse-volatility entry weights are normalized to 1.0x total gross notional at entry; fixed contract quantities are held until scheduled expiry; gross, net and gross-to-current-equity exposure may drift freely; exposure drift never triggers rebalancing or an early close",
+            "solvency_boundary": "if marked portfolio NAV becomes non-positive, record NAV_EXHAUSTED and stop compounding; this is a mathematical insolvency boundary, not a modeled MEXC liquidation rule",
             "long_short_net_exposure": "not constrained to zero; inverse-vol weights can create net directional exposure",
             "entry_exit_return": "daily open-to-open quote-normalized PnL return; linear contracts use price ratio return; coin-margined inverse PnL is converted from settlement coin into USD quote at the current mark, yielding the same price ratio return; short PnL is its negative",
             "funding": "excluded; settleTime lacks publication/availability time and funding was not part of this price-spread hypothesis",
@@ -851,21 +812,37 @@ def run(archive: Path, output_dir: Path) -> dict[str, Any]:
     }
     if best is None or best_daily is None:
         raise RuntimeError("no parameter pair met the frozen minimum evidence threshold")
-    # Explicitly report how much time the selected strategy actually remained
-    # invested under the strict 1x gross-to-current-equity guard. The scheduled
-    # holding horizon is not the same as realized holding time after a forced exit.
+    # Report actual scheduled holding time and the naturally drifting exposure.
     selected_best_blocks = [r for r in best_ledger if r.get("long_symbol") and r.get("short_symbol")]
     realized_position_days = sum(int(r.get("holding_days_observed") or 0) for r in selected_best_blocks)
     forced_flat_blocks = sum(r.get("status") == "FORCED_FLAT_NO_LEVERAGE" for r in best_ledger)
+    max_gross_to_nav = max((float(r["max_gross_exposure_to_current_equity"]) for r in selected_best_blocks if r.get("max_gross_exposure_to_current_equity") is not None), default=1.0)
+    max_gross_to_entry_nav = max((float(r["end_gross_exposure_to_entry_equity"]) for r in selected_best_blocks if r.get("end_gross_exposure_to_entry_equity") is not None), default=1.0)
+    max_abs_net_to_nav = max((abs(float(r["end_net_exposure_to_current_equity"])) for r in selected_best_blocks if r.get("end_net_exposure_to_current_equity") is not None), default=0.0)
     observed_days = int(best.get("valid_daily_observations") or 0)
     summary["top_all_defined_sortino"] = raw_top
     # Preserve the true raw leaderboard winner as its own curve/ledger even
     # when it fails the evidence floor. This avoids hiding a high but sparse
     # Sortino result behind the eligible-rank filter.
+    best_observed_indices = np.flatnonzero(np.isfinite(best_daily))
+    best_observed_returns = best_daily[best_observed_indices]
+    best_equity_path = np.cumprod(1.0 + best_observed_returns)
+    min_equity_pos = int(np.argmin(best_equity_path)) if len(best_equity_path) else 0
+    max_daily_pos = int(np.argmax(best_observed_returns)) if len(best_observed_returns) else 0
+    min_equity_date_index = int(best_observed_indices[min_equity_pos]) if len(best_observed_indices) else None
+    max_daily_date_index = int(best_observed_indices[max_daily_pos]) if len(best_observed_indices) else None
     summary["best_position_diagnostics"] = {
         "scheduled_holding_period_days": int(best["holding_period_days"]),
         "selected_position_blocks": len(selected_best_blocks),
-        "forced_flat_blocks": int(forced_flat_blocks),
+        "exposure_guard_forced_flat_blocks": int(forced_flat_blocks),
+        "initial_gross_exposure_to_starting_equity": 1.0,
+        "maximum_gross_exposure_to_current_equity_observed": float(max_gross_to_nav),
+        "maximum_end_gross_exposure_to_entry_equity_observed": float(max_gross_to_entry_nav),
+        "maximum_absolute_end_net_exposure_to_current_equity_observed": float(max_abs_net_to_nav),
+        "minimum_equity_index_observed": float(best_equity_path[min_equity_pos]) if len(best_equity_path) else None,
+        "minimum_equity_date_utc": datetime.fromtimestamp(1_609_459_200 + min_equity_date_index * DAY_SECONDS, timezone.utc).strftime("%Y-%m-%d") if min_equity_date_index is not None else None,
+        "maximum_single_day_return": float(best_observed_returns[max_daily_pos]) if len(best_observed_returns) else None,
+        "maximum_single_day_return_date_utc": datetime.fromtimestamp(1_609_459_200 + max_daily_date_index * DAY_SECONDS, timezone.utc).strftime("%Y-%m-%d") if max_daily_date_index is not None else None,
         "realized_position_days_known": int(realized_position_days),
         "mean_realized_holding_days_per_selected_block": (
             float(realized_position_days / len(selected_best_blocks)) if selected_best_blocks else None
@@ -873,7 +850,7 @@ def run(archive: Path, output_dir: Path) -> dict[str, Any]:
         "observed_calendar_days": observed_days,
         "known_cash_days": max(0, observed_days - realized_position_days),
         "known_position_day_fraction": float(realized_position_days / observed_days) if observed_days else None,
-        "interpretation": "The 1x gross-to-current-equity guard may force positions flat before the scheduled holding-period expiry. No replacement positions are opened until the next scheduled rebalance."
+        "interpretation": "Each entry targets 1.0x initial gross exposure using asymmetric inverse-volatility weights; fixed quantities remain open until scheduled expiry, and marked gross/net exposure may drift freely without an exposure-triggered exit."
     }
     # Best configuration's daily curve. Missing blocks remain blank rather than
     # being silently interpolated or treated as zero-return cash days.
@@ -887,8 +864,8 @@ def run(archive: Path, output_dir: Path) -> dict[str, Any]:
             if math.isfinite(value):
                 nav *= 1.0 + float(value)
                 status = "OBSERVED"
-                ret = f"{value:.12g}"
-                equity = f"{nav:.12g}"
+                ret = f"{value:.17g}"
+                equity = f"{nav:.17g}"
             else:
                 status = "UNMEASURABLE_AFTER_STOP_OR_MISSING"
                 ret = ""
@@ -917,7 +894,8 @@ def run(archive: Path, output_dir: Path) -> dict[str, Any]:
             date = datetime.fromtimestamp(1_609_459_200 + day_idx * DAY_SECONDS, timezone.utc).strftime("%Y-%m-%d")
             if math.isfinite(value):
                 nav *= 1.0 + float(value)
-                writer.writerow([date, f"{value:.12g}", f"{nav:.12g}", "OBSERVED_RAW_TOP_INSUFFICIENT_EVIDENCE"])
+                raw_status = "OBSERVED_RAW_TOP_EVIDENCE_ELIGIBLE" if raw_top["status"] in ("COMPUTED", "COMPUTED_PARTIAL", "NAV_EXHAUSTED") else "OBSERVED_RAW_TOP_INSUFFICIENT_EVIDENCE"
+                writer.writerow([date, f"{value:.17g}", f"{nav:.17g}", raw_status])
             else:
                 writer.writerow([date, "", "", "UNMEASURABLE_OR_UNOBSERVED_RAW_TOP"])
     raw_ledger_path = output_dir / "BEST_RAW_SORTINO_REBALANCE_LEDGER.csv"
@@ -942,7 +920,7 @@ def run(archive: Path, output_dir: Path) -> dict[str, Any]:
                 value = best_full_daily[day_idx]
                 if math.isfinite(value):
                     nav *= 1.0 + float(value)
-                    writer.writerow([datetime.fromtimestamp(1_609_459_200 + day_idx * DAY_SECONDS, timezone.utc).strftime("%Y-%m-%d"), f"{value:.12g}", f"{nav:.12g}", "OBSERVED"])
+                    writer.writerow([datetime.fromtimestamp(1_609_459_200 + day_idx * DAY_SECONDS, timezone.utc).strftime("%Y-%m-%d"), f"{value:.17g}", f"{nav:.17g}", "OBSERVED"])
                 else:
                     writer.writerow([datetime.fromtimestamp(1_609_459_200 + day_idx * DAY_SECONDS, timezone.utc).strftime("%Y-%m-%d"), "", "", "UNMEASURABLE"])
         full_ledger = output_dir / "BEST_FULL_COVERAGE_REBALANCE_LEDGER.csv"
@@ -965,30 +943,31 @@ def run(archive: Path, output_dir: Path) -> dict[str, Any]:
     diag = summary["best_position_diagnostics"]
     results_md.write_text(
         "# MEXC Sortino spread matrix — results\n\n"
-        f"**Disposition:** exploratory full-sample ranking; not validated or executable trading alpha.\n\n"
+        "**Disposition:** exploratory full-sample ranking; not validated or executable trading alpha.\n\n"
         f"- Universe: {meta['catalogue_perpetuals']:,} perpetuals; {meta['verified_candle_members']:,} candle members SHA-256 verified.\n"
         f"- Grid: {len(results):,} combinations (lookback 1–366 × holding 1–366).\n"
         f"- Statuses: {dict(summary_counts)}.\n"
         f"- Best eligible Sortino: **{b['sortino']:.6g}** at lookback **{b['lookback_days']} days** / scheduled holding **{b['holding_period_days']} days** ({b['status']}; {b['calendar_daily_coverage']:.2%} coverage).\n"
         + (f"- Best 100% coverage setting: **{best_full['sortino']:.6g}** at lookback **{best_full['lookback_days']} days** / holding **{best_full['holding_period_days']} days**.\n" if best_full else "- No fully observed parameter pair met the minimum evidence threshold.\n")
         + f"- Cumulative return: {b['cumulative_return']:.4%}; annualized volatility: {b['annualized_volatility']:.4%}; max drawdown: {b['max_drawdown']:.4%}; valid daily observations: {b['valid_daily_observations']:,}.\n"
-        + f"- Best setting's realised holding: **{diag['realized_position_days_known']} position-days** across {diag['selected_position_blocks']} selected blocks (mean {diag['mean_realized_holding_days_per_selected_block']:.2f} days); **{diag['forced_flat_blocks']} blocks** were flattened early by the strict 1x gross-to-equity rule. It remained in cash on {diag['known_cash_days']:,}/{diag['observed_calendar_days']:,} observed days.\n"
-        + f"- Highest Sortino among all defined rows (not evidence-eligible): lookback {raw_top['lookback_days']} / holding {raw_top['holding_period_days']}, Sortino {raw_top['sortino']:.6g}, {raw_top['valid_daily_observations']} observations and {raw_top['calendar_daily_coverage']:.2%} coverage; excluded from the best designation by the minimum evidence rule. Its separate raw-winner curve and ledger are published.\n\n"
-        "## Frozen implementation choices\n\n"
-        "One highest raw long-direction Sortino contract long and one lowest raw Sortino contract short; one contract per side; inverse-volatility weights normalized to 1.0x total gross exposure at entry; positions held as fixed quantities and never resized during a scheduled holding block. Signals are formed at UTC close and entered at the next UTC open. At every daily open, if marked gross notional exceeds remaining portfolio equity, both positions are forcibly closed at that observed open and the portfolio remains in cash until the original scheduled expiry; no replacement contracts are selected early. At scheduled expiry, the same lookback is recomputed and the next pair is entered at the next open. The 1-day volatility edge case uses absolute one-day return because sample standard deviation is undefined.\n\n"
+        + f"- Best setting's realised holding: **{diag['realized_position_days_known']} position-days** across {diag['selected_position_blocks']} selected blocks (mean {diag['mean_realized_holding_days_per_selected_block']:.2f} days); exposure-guard early exits: **{diag['exposure_guard_forced_flat_blocks']}**.\n"
+        + f"- Entry gross exposure: **1.0× starting NAV**; inverse-volatility weights are asymmetric where realized volatilities differ. Maximum observed gross exposure/current NAV across selected blocks: **{diag['maximum_gross_exposure_to_current_equity_observed']:,.1f}×**.\n"
+        + f"- Highest Sortino among all defined rows: lookback {raw_top['lookback_days']} / holding {raw_top['holding_period_days']}, Sortino {raw_top['sortino']:.6g}, {raw_top['valid_daily_observations']} observations and {raw_top['calendar_daily_coverage']:.2%} coverage; this setting {'also passes' if raw_top['status'] in ('COMPUTED', 'COMPUTED_PARTIAL', 'NAV_EXHAUSTED') else 'does not pass'} the minimum evidence floor. The raw-winner curve and ledger are published separately.\n"
+        + f"- Tail-risk diagnostic: minimum observed equity was **{diag['minimum_equity_index_observed']*100:.5f}%** of starting equity on {diag['minimum_equity_date_utc']}; maximum one-day return was **{diag['maximum_single_day_return']*100:+,.3f}%** on {diag['maximum_single_day_return_date_utc']}. The selected Sortino is dominated by a near-total NAV collapse followed by an extreme rebound; it is not an economically credible risk-adjusted result. The largest observed gross/current-NAV ratio is **{diag['maximum_gross_exposure_to_current_equity_observed']:,.1f}×**.\n\n"
+        "## Final implementation contract\n\n"
+        "One highest raw long-direction Sortino contract long and one lowest raw Sortino contract short; one distinct contract per side. Allocate the initial 1.0× total gross exposure using inverse realized volatility: each leg's entry weight is proportional to 1 / its own trailing sample standard deviation, and the two weights sum to 1.0. The legs are not forced to have equal notionals or equal weights. Signals use completed UTC daily closes; entries occur at the next UTC daily open. Contract quantities stay fixed throughout the scheduled holding block. Do not rebalance, resize, or close positions because gross exposure/current NAV, net exposure, or leverage drifts. Close/reselect only at scheduled expiry. The 1-day volatility edge case uses absolute one-day return because sample standard deviation is undefined.\n\n"
+        "At entry, total gross quote notional is 1.0× starting NAV. There is deliberately **no intraperiod gross-exposure-to-current-equity ceiling**. As prices and NAV change, gross exposure, net exposure and leverage relative to current NAV may move above or below 1.0× until expiry. This is the intended fixed-quantity drift rule, not continuous 1× maintenance. The synthetic calculation does not model exchange margin requirements, maintenance margin, collateral, or liquidation. If NAV reaches or falls below zero, the path is marked `NAV_EXHAUSTED` because subsequent compounding from non-positive equity is not economically meaningful; this is a solvency boundary, not an exposure-triggered early exit. A held position with a missing required price observation is censored at its last measurable open and is never forward-filled or substituted.\n\n"
         "The score is the full-sample annualized zero-target Sortino of daily open-to-open portfolio returns; the denominator is the RMS of negative daily returns, with zero/cash days retained. The final incomplete holding period is marked to the last available open. Coin-margined inverse contract PnL is converted from settlement coin to its USD quote at the current mark, yielding the same quote-normalized price return; stablecoin quotes are treated at par. Funding and transaction costs are excluded.\n\n"
-        "## Interpretation of the no-leverage constraint\n\n"
-        "The 201/328 winner did **not** remain invested for 328 days in each block: all six selected blocks triggered the 1.0x gross-exposure-to-current-equity guard after 1–2 days, for seven known invested days in total. The strategy then stayed in cash until each scheduled rebalance date. This is a material interaction between inverse-volatility long/short weights, fixed quantities, the no-leverage constraint and long scheduled horizons. The +24.78% cumulative return and 4.11 Sortino describe this risk-liquidated, mostly-cash path; they must not be interpreted as a continuously held 328-day position strategy. If strict no-leverage is retained, early forced exits are necessary to prevent exposure from exceeding remaining equity while keeping quantities fixed.\n\n"
         "## Evidence limits\n\n"
         "This is the 1,180-contract current-catalogue survivor cohort observed in one MEXC contract-detail response, not a historically complete or independently proven exhaustive MEXC universe. Historical listing/delisting coverage and catalogue exhaustiveness remain NOT_ESTABLISHED. The snapshot includes 8 `apiAllowed=false` and 5 isolated-only contracts because universe membership was not narrowed by execution eligibility. Data begins 2021-01-01; the common signal formation start is 2022-01-02 and the first portfolio return is 2022-01-04. Ragged bars and missing selected-contract prices are not forward-filled, interpolated or replaced. A selected missing entry remains cash; a held position with an unmeasurable gap stops that parameter path at its last measurable open. The snapshot does not contain a complete category/session calendar, historical spread/depth/fills, or intraday price path. The curve is quote-normalized strategy PnL, not a full collateral/margin account: coin-collateral FX, actual exchange margin tiers, funding, liquidation mechanics, spreads, fees, slippage and market impact are not modeled.\n\n"
-        "The winner is selected from 133,956 configurations on the same full sample, and the repository has prior exposure to this dataset. The maximum is therefore subject to severe multiple-testing and selection bias; no pristine OOS result is claimed. The 201/328 combination is ranked solely by its own Sortino among evidence-eligible settings, not selected by cumulative return.\n\n"
+        "The winner is selected from 133,956 configurations on the same full sample, and the repository has prior exposure to this dataset. The maximum is therefore subject to severe multiple-testing and selection bias; no pristine OOS result is claimed. The winning combination is ranked solely by its own Sortino among evidence-eligible settings, not selected by cumulative return.\n\n"
         "## Files\n\n"
         "- `GRID_RESULTS.csv.gz`: every parameter combination sorted by its own Sortino; overall and eligible ranks, evidence status and coverage are explicit.\n"
         "- `SORTINO_MATRIX.csv`: 366 × 366 pivot of each combination's own Sortino.\n"
         "- `STATUS_MATRIX.csv`: 366 × 366 matrix of history/coverage status.\n"
         "- `BEST_EQUITY_CURVE.csv`: daily best eligible-configuration curve; unmeasurable dates are blank.\n"
-        "- `BEST_REBALANCE_LEDGER.csv`: selected contracts, entry weights, holding duration and early-exit reason.\n"
-        "- `BEST_RAW_SORTINO_EQUITY_CURVE.csv` and `BEST_RAW_SORTINO_REBALANCE_LEDGER.csv`: the unfiltered raw Sortino leader, explicitly marked as insufficient evidence when it fails the minimum coverage floor.\n"
+        "- `BEST_REBALANCE_LEDGER.csv`: selected contracts, inverse-vol entry weights, holding duration, ending exposures and exposure drift.\n"
+        "- `BEST_RAW_SORTINO_EQUITY_CURVE.csv` and `BEST_RAW_SORTINO_REBALANCE_LEDGER.csv`: the unfiltered raw Sortino leader, with its evidence eligibility status retained.\n"
         "- `BEST_FULL_COVERAGE_EQUITY_CURVE.csv`: separate full-coverage comparator when available.\n"
         "- `INDEPENDENT_REPRODUCTION.json`: separate reconstruction of the selected curve and ledger from raw candle members.\n"
         "- `TOP_100_ALL_DEFINED.csv` and `TOP_100_ELIGIBLE.csv`: explicit raw and minimum-evidence leaderboards.\n"
@@ -1000,6 +979,36 @@ def run(archive: Path, output_dir: Path) -> dict[str, Any]:
         "- `sortino_spread_matrix.py`, `test_sortino_spread_matrix.py`, `independent_reproduce.py`, and `validate_outputs.py`: primary engine, deterministic tests, independent engine, and output validator.\n"
         "- `FINAL_QA.json`: deterministic post-run invariants and independent reproduction status.\n"
         "- `RESULTS.json`: machine-readable methodology, coverage, rankings, position diagnostics and output hashes.\n",
+        encoding="utf-8",
+    )
+    closure_path = output_dir / "TASK_CLOSURE.md"
+    closure_path.write_text(
+        "# Task closure — MEXC Sortino inverse-volatility spread matrix\n\n"
+        "**Completion:** `TEST_COMPLETED_INCONCLUSIVE`  \n"
+        "**Research disposition:** do not advance as validated trading alpha  \n"
+        "**Completed:** 2026-12-18  \n"
+        "**Experiment:** `20261218-sortino-spread-matrix`\n\n"
+        "## Corrected implementation and verification\n\n"
+        f"- Evaluated all {len(results):,} lookback/holding combinations (366 × 366).\n"
+        "- Initial total gross exposure is 1.0× starting NAV, allocated asymmetrically by inverse volatility; the lower-volatility leg receives the larger share.\n"
+        "- Contract quantities remain fixed until scheduled holding-period expiry. Gross exposure, net exposure and gross/current-NAV leverage may drift freely; there is no exposure-triggered rebalance or early exit.\n"
+        "- A non-positive NAV is separately recorded as `NAV_EXHAUSTED`; missing held prices censor the path without interpolation or replacement.\n"
+        "- Independent scalar reproduction and deterministic validation are required before the result is considered complete.\n\n"
+        "## Recomputed best evidence-eligible configuration\n\n"
+        f"- Lookback / holding: **{b['lookback_days']} / {b['holding_period_days']} days**.\n"
+        f"- Annualized Sortino: **{b['sortino']:.6g}**; cumulative return: **{b['cumulative_return']:.4%}**; annualized volatility: **{b['annualized_volatility']:.4%}**; max drawdown: **{b['max_drawdown']:.4%}**.\n"
+        f"- Measured daily observations: **{b['valid_daily_observations']:,}**; calendar coverage: **{b['calendar_daily_coverage']:.2%}**.\n"
+        f"- Selected blocks: **{diag['selected_position_blocks']}**; observed position-days: **{diag['realized_position_days_known']}**; exposure-triggered early exits: **{diag['exposure_guard_forced_flat_blocks']}**.\n"
+        f"- Maximum observed gross exposure/current NAV across selected blocks: **{diag['maximum_gross_exposure_to_current_equity_observed']:,.1f}×**.\n"
+        f"- Minimum observed equity: **{diag['minimum_equity_index_observed']*100:.5f}%** of starting equity ({diag['minimum_equity_date_utc']}); maximum one-day return: **{diag['maximum_single_day_return']*100:+,.3f}%** ({diag['maximum_single_day_return_date_utc']}).\n"
+        "- The exceptionally high Sortino is driven by an almost total NAV collapse followed by an extreme rebound. It is a mechanically computed in-sample rank, not a credible standalone risk-adjusted performance result.\n\n"
+        "## Why the result remains inconclusive\n\n"
+        "1. The winner is selected from 133,956 configurations on the same full sample; there is no pristine holdout, walk-forward validation, PBO, or Deflated Sharpe adjustment.\n"
+        "2. The 1,180-contract input is one observed catalogue snapshot; historical listing/delisting completeness and independent exhaustiveness are not established.\n"
+        "3. Funding, fees, spread, slippage, market impact, borrow/financing, and actual collateral/margin/liquidation mechanics are not modeled.\n"
+        "4. Initial 1.0× gross sizing is followed by fixed-quantity drift. Observed leverage relative to current NAV can exceed 1.0×; the study does not claim that MEXC margin could sustain every such path.\n"
+        "5. Multiple-testing and data reuse mean the best in-sample Sortino is exploratory evidence, not proof of persistent alpha.\n\n"
+        "No live trading, paper trading, scheduled automation, or exchange write action was performed.\n",
         encoding="utf-8",
     )
     # The per-lookback checkpoints are scratch state; successful outputs are

@@ -115,31 +115,39 @@ def simulate(holding, lookback, opens, returns, symbols, inverse):
             curr_l=path_l[1:fb]; curr_s=path_s[1:fb]; dates=np.arange(entry+1,entry+fb,dtype=int)
         else:
             curr_l=path_l[1:]; curr_s=path_s[1:]; dates=np.arange(entry+1,end+1,dtype=int)
-        forced=False; exhausted=False; block_end_factor=1.0; exit_idx=end; status="OPEN_AT_SAMPLE_END" if end==nd-1 and end<t+holding+1 else "COMPLETE"
+        exhausted=False; block_end_factor=1.0; exit_idx=end; status="OPEN_AT_SAMPLE_END" if end==nd-1 and end<t+holding+1 else "COMPLETE"
+        gross_marks=[1.0]; net_marks=[wl-ws]; gross_to_nav=[1.0]
         if len(dates):
             prev_eq=1.0
             for k,day in enumerate(dates):
                 cum_l=float(curr_l[k]/ep_l-1); cum_s=float(curr_s[k]/ep_s-1)
                 eq=1+wl*cum_l-ws*cum_s
-                gross=wl*(1.0 if inverse[li] else float(curr_l[k]/ep_l))+ws*(1.0 if inverse[si] else float(curr_s[k]/ep_s))
+                ratio_l=float(curr_l[k]/ep_l); ratio_s=float(curr_s[k]/ep_s)
+                gross_mark=wl*(1.0 if inverse[li] else ratio_l)+ws*(1.0 if inverse[si] else ratio_s)
+                net_mark=wl*(1.0 if inverse[li] else ratio_l)-ws*(1.0 if inverse[si] else ratio_s)
+                gross_marks.append(gross_mark); net_marks.append(net_mark)
+                if eq>0: gross_to_nav.append(gross_mark/eq)
                 dret=eq/prev_eq-1.0
                 daily[day]=dret
                 if eq<=0:
                     daily[day]=-1.0; daily[day+1:]=0.0; exit_idx=int(day); status="NAV_EXHAUSTED"; exhausted=True; stopped=True; block_end_factor=eq; break
-                if gross>eq+1e-12:
-                    daily[day+1:end+1]=0.0; exit_idx=int(day); status="FORCED_FLAT_NO_LEVERAGE"; forced=True; block_end_factor=eq; break
                 prev_eq=eq; block_end_factor=eq
-            if not (exhausted or forced) and gap:
+            if not exhausted and gap:
                 status="STOPPED_AT_FIRST_UNMEASURABLE_PRICE_GAP"; exit_idx=int(entry+fb-1); stopped=True
         elif gap:
             status="STOPPED_AT_FIRST_UNMEASURABLE_PRICE_GAP"; exit_idx=int(entry+fb-1); stopped=True
-        if not stopped or exhausted or forced:
+        if not stopped or exhausted:
             # Note: an ended incomplete holding block remains explicitly marked-to-last-open.
             pass
         ledger.append({**base,"exit_or_mark_date_index":exit_idx,"holding_days_observed":max(0,exit_idx-entry),"status":status,
                        "long_symbol":symbols[li],"short_symbol":symbols[si],"long_sortino":float(lscore[j]),"short_sortino":float(sscore[j]),
                        "long_volatility":vl,"short_volatility":vs,"long_weight_at_entry":wl,"short_weight_at_entry":ws,
-                       "entry_gross_exposure":wl+ws,"end_equity_factor_within_block":float(block_end_factor)})
+                       "entry_gross_exposure":wl+ws,"end_equity_factor_within_block":float(block_end_factor),
+                       "end_gross_exposure_to_entry_equity":float(gross_marks[-1]),
+                       "end_gross_exposure_to_current_equity":float(gross_marks[-1]/block_end_factor) if block_end_factor>0 else None,
+                       "end_net_exposure_to_entry_equity":float(net_marks[-1]),
+                       "end_net_exposure_to_current_equity":float(net_marks[-1]/block_end_factor) if block_end_factor>0 else None,
+                       "max_gross_exposure_to_current_equity":float(max(gross_to_nav))})
         if not stopped: t+=holding
     return daily,ledger
 
@@ -157,10 +165,18 @@ def compare_curve(path, daily, first=FIRST):
             idx=int(date.timestamp()-1609459200)//DAY
             actual.append((idx,float(row["daily_spread_return"])))
     if len(actual)!=len(expected): raise AssertionError(f"curve count mismatch {len(actual)} {len(expected)}")
-    maxdiff=max((abs(a[1]-e[1]) for a,e in zip(actual,expected)),default=0)
+    differences=[abs(a[1]-e[1]) for a,e in zip(actual,expected)]
+    maxdiff=max(differences,default=0.0)
+    max_relative=max((d/max(1.0,abs(e[1])) for d,e in zip(differences,expected)),default=0.0)
     if any(a[0]!=e[0] for a,e in zip(actual,expected)): raise AssertionError("curve dates mismatch")
-    if maxdiff>1e-10: raise AssertionError(f"daily return mismatch {maxdiff}")
-    return {"observations":len(expected),"max_abs_daily_return_difference":maxdiff}
+    # Near-zero within-block NAV makes the next daily percentage return highly
+    # ill-conditioned: tiny independent floating-point differences in the
+    # preceding NAV are amplified by division. Use a scale-aware tolerance,
+    # while still reporting the absolute discrepancy for transparency.
+    if max_relative>1e-10: raise AssertionError(f"relative daily return mismatch {max_relative} (absolute {maxdiff})")
+    return {"observations":len(expected),"max_abs_daily_return_difference":maxdiff,
+            "max_relative_daily_return_difference":max_relative,
+            "comparison_tolerance":"relative error <= 1e-10 after scaling by max(1, abs(expected return))"}
 
 
 def main():
@@ -188,9 +204,15 @@ def main():
         for i,(a,b) in enumerate(zip(ledger_rows,ledger)):
             for k in ("signal_date_index","entry_date_index","exit_or_mark_date_index","status","long_symbol","short_symbol"):
                 if str(a.get(k,""))!=str(b.get(k,"")): raise AssertionError(f"{key} ledger mismatch row {i} field {k}: {a.get(k)} vs {b.get(k)}")
-            for k in ("long_weight_at_entry","short_weight_at_entry","long_sortino","short_sortino","end_equity_factor_within_block"):
-                if k in a and a[k] not in ("",None) and abs(float(a[k])-float(b[k]))>1e-10:
-                    raise AssertionError(f"{key} ledger numeric mismatch row {i} {k}")
+            for k in ("long_weight_at_entry","short_weight_at_entry","long_sortino","short_sortino","end_equity_factor_within_block",
+                      "end_gross_exposure_to_entry_equity","end_gross_exposure_to_current_equity",
+                      "end_net_exposure_to_entry_equity","end_net_exposure_to_current_equity",
+                      "max_gross_exposure_to_current_equity"):
+                if k in a and a[k] not in ("",None):
+                    delta=abs(float(a[k])-float(b[k]))
+                    scale=max(1.0,abs(float(b[k])))
+                    if delta>1e-10*scale:
+                        raise AssertionError(f"{key} ledger numeric mismatch row {i} {k}: abs={delta}, relative={delta/scale}")
         report["checks"][key]={**curve_check,"ledger_rows":len(ledger_rows),"ledger_reproduction":"PASS",
                                "evidence_eligible": key != "top_all_defined_sortino" or cfg.get("status") != "INSUFFICIENT_HISTORY_OR_COVERAGE"}
     out=root/"INDEPENDENT_REPRODUCTION.json"; out.write_text(json.dumps(report,indent=2,sort_keys=True)+"\n")

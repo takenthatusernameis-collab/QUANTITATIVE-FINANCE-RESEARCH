@@ -5,7 +5,7 @@ import argparse, csv, gzip, hashlib, json, math
 from pathlib import Path
 import numpy as np
 
-FIELDS=["sortino_rank_all_defined","sortino_rank_eligible","lookback_days","holding_period_days","status","sortino","cumulative_return","max_drawdown","annualized_volatility","valid_daily_observations","calendar_daily_coverage","valid_holding_blocks","no_leverage_forced_flat_blocks","scheduled_rebalance_blocks","stopped_due_data_gap"]
+FIELDS=["sortino_rank_all_defined","sortino_rank_eligible","lookback_days","holding_period_days","status","sortino","cumulative_return","max_drawdown","annualized_volatility","valid_daily_observations","calendar_daily_coverage","valid_holding_blocks","exposure_guard_forced_flat_blocks","scheduled_rebalance_blocks","stopped_due_data_gap"]
 
 def sha(path:Path)->str: return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -58,21 +58,26 @@ def main():
     assert np.max(np.abs(raw_equity-raw_equity_file))<1e-9
     raw_ledger=list(csv.DictReader((root/'BEST_RAW_SORTINO_REBALANCE_LEDGER.csv').open(newline='',encoding='utf-8')))
     assert len(raw_ledger)>0
-    assert summary['top_all_defined_sortino']['status']=='INSUFFICIENT_HISTORY_OR_COVERAGE'
+    assert summary['top_all_defined_sortino']['status'] in ('COMPUTED', 'COMPUTED_PARTIAL', 'NAV_EXHAUSTED', 'INSUFFICIENT_HISTORY_OR_COVERAGE', 'INSUFFICIENT_HISTORY_OR_GAP')
     ledger=list(csv.DictReader((root/'BEST_REBALANCE_LEDGER.csv').open(newline='',encoding='utf-8')))
     selected=[r for r in ledger if r.get('long_symbol') and r.get('short_symbol')]
     held_days=sum(int(r.get('holding_days_observed') or 0) for r in selected)
     forced=sum(r['status']=='FORCED_FLAT_NO_LEVERAGE' for r in ledger)
     assert all(abs(float(r['entry_gross_exposure'])-1.0)<1e-10 for r in selected)
+    assert all(abs(float(r['long_weight_at_entry'])+float(r['short_weight_at_entry'])-1.0)<1e-10 for r in selected)
+    assert forced==0
+    assert summary['best_position_diagnostics']['exposure_guard_forced_flat_blocks']==0
     assert held_days==summary['best_position_diagnostics']['realized_position_days_known']
-    assert forced==summary['best_position_diagnostics']['forced_flat_blocks']
+    assert len(selected)==summary['best_position_diagnostics']['selected_position_blocks']
+    assert abs(float(summary['best_position_diagnostics']['initial_gross_exposure_to_starting_equity'])-1.0)<1e-12
+    assert abs(float(summary['best_position_diagnostics']['maximum_gross_exposure_to_current_equity_observed'])-max(float(r['max_gross_exposure_to_current_equity']) for r in selected if r.get('max_gross_exposure_to_current_equity') not in ('',None)))<1e-10
     assert len(selected)==summary['best_position_diagnostics']['selected_position_blocks']
     # Independent replication is mandatory for material outputs.
     independent=json.loads((root/'INDEPENDENT_REPRODUCTION.json').read_text(encoding='utf-8'))
     assert independent['independent_reproduction']=='PASS'
     assert independent['verified_perpetuals']==1180
-    assert independent['checks']['best']['max_abs_daily_return_difference']<1e-10
-    assert independent['checks']['top_all_defined_sortino']['max_abs_daily_return_difference']<1e-10
+    assert independent['checks']['best']['max_relative_daily_return_difference']<1e-10
+    assert independent['checks']['top_all_defined_sortino']['max_relative_daily_return_difference']<1e-10
     # Export top-100 tables retaining both raw and eligibility rank.
     for name, source in [('TOP_100_ALL_DEFINED.csv',rows[:100]),('TOP_100_ELIGIBLE.csv',eligible[:100])]:
         with (root/name).open('w',newline='',encoding='utf-8') as f:
@@ -89,10 +94,10 @@ def main():
       'validation':'PASS',
       'grid_rows':len(rows),'unique_parameter_pairs':len(pairset),'ranked_all_defined':len(rank_all),'ranked_evidence_eligible':len(rank_eligible),
       'sortino_matrix_dimensions':'366x366','status_matrix_dimensions':'366x366',
-      'best':{k:summary['best'][k] for k in ('lookback_days','holding_period_days','sortino','cumulative_return','annualized_volatility','max_drawdown','valid_daily_observations','calendar_daily_coverage','no_leverage_forced_flat_blocks')},
+      'best':{k:summary['best'][k] for k in ('lookback_days','holding_period_days','sortino','cumulative_return','annualized_volatility','max_drawdown','valid_daily_observations','calendar_daily_coverage','exposure_guard_forced_flat_blocks')},
       'best_position_diagnostics':summary['best_position_diagnostics'],
       'best_curve':{'first_date':observed[0]['date_utc'],'last_date':observed[-1]['date_utc'],'observations':len(ret),'positive_days':positive,'negative_days':negative,'zero_days':zero,'ending_equity_index':float(eq[-1]),'recomputed_max_drawdown':mdd},
-      'raw_top_curve':{'lookback_days':summary['top_all_defined_sortino']['lookback_days'],'holding_period_days':summary['top_all_defined_sortino']['holding_period_days'],'sortino':summary['top_all_defined_sortino']['sortino'],'evidence_status':summary['top_all_defined_sortino']['status'],'observations':len(raw_returns),'ending_equity_index':float(raw_equity[-1]) if len(raw_equity) else None,'eligibility':'INELIGIBLE_BY_MINIMUM_EVIDENCE_FLOOR'},
+      'raw_top_curve':{'lookback_days':summary['top_all_defined_sortino']['lookback_days'],'holding_period_days':summary['top_all_defined_sortino']['holding_period_days'],'sortino':summary['top_all_defined_sortino']['sortino'],'evidence_status':summary['top_all_defined_sortino']['status'],'observations':len(raw_returns),'ending_equity_index':float(raw_equity[-1]) if len(raw_equity) else None,'eligibility':('EVIDENCE_ELIGIBLE' if summary['top_all_defined_sortino']['status'] in ('COMPUTED','COMPUTED_PARTIAL','NAV_EXHAUSTED') else 'INELIGIBLE_BY_MINIMUM_EVIDENCE_FLOOR')},
       'independent_reproduction':independent,
       'output_hashes':inventory,
     }
