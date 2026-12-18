@@ -62,7 +62,7 @@ Use only the exact pinned offline archive and already-authorized GitHub Actions 
 
 If the approved Actions route cannot run, record the exact run/job/step failure and leave the task open. Do not claim code execution, independent reproduction or validator success. Keep source acceptance and historical-universe acceptance NOT_ESTABLISHED. No validated/promotable trading alpha is established.
 
-**Acceptance state at handoff:** preliminary readable results exist; durable runner/ledger/independent/Actions acceptance is NOT_ESTABLISHED until verified on current main.
+**Acceptance state at handoff:** the original outstanding requirements have since been satisfied and independently accepted in genuine Actions run [50201331750](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/50201331750); see the completion record below and `supertrend_overlay/DURABLE_ACCEPTANCE.md`.
 
 
 ## Completion record — 2026-12-18
