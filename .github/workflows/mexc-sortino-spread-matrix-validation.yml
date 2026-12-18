@@ -28,14 +28,6 @@ jobs:
           fetch-depth: 0
           persist-credentials: true
 
-      - name: Apply versioned geometric Sortino correction
-        run: |
-          set -euo pipefail
-          ROOT=research/experiments/20261218-sortino-spread-matrix
-          base64 --decode "$ROOT/geometric-sortino-correction.patch.gz.b64" | gzip -dc > "${RUNNER_TEMP}/geometric-sortino-correction.patch"
-          git apply --check "${RUNNER_TEMP}/geometric-sortino-correction.patch"
-          git apply "${RUNNER_TEMP}/geometric-sortino-correction.patch"
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
