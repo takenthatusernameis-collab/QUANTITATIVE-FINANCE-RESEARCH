@@ -159,7 +159,7 @@
     },
     "GRID_RESULTS.csv.gz": {
       "bytes": 7837420,
-      "sha256": "e10b9523094d190b639e6c5686ce43742598581bdf7e579d1c16d7085715e59b"
+      "sha256": "b9333f023391fc2fbb581a06ffe734ecc3fd3cd097963b7fcf47a9c71582f226"
     },
     "INDEPENDENT_REPRODUCTION.json": {
       "bytes": 1349,
@@ -205,6 +205,10 @@
       "bytes": 12616,
       "sha256": "b7880576bab073b55728ce79f7f5015aa049c0cf7550ac13feb12c25dba853b3"
     },
+    "VALIDATION_TRIGGER.md": {
+      "bytes": 405,
+      "sha256": "ae2af195b76774ceea829f8d13fdc9847b1967b62100e1fbfced0fd2fc7681ba"
+    },
     "create_visuals.py": {
       "bytes": 3986,
       "sha256": "01a73206a4240e8070314b1b766d6c1609f72c0d77640446702895dc065ce1f5"
@@ -244,7 +248,7 @@
     "best_rebalance_ledger_csv": "BEST_REBALANCE_LEDGER.csv",
     "best_rebalance_ledger_sha256": "1acdb3ecd3041e54cda33ef0b0b49791351eadc477ae344764f5317e2a68f177",
     "grid_csv_gz": "GRID_RESULTS.csv.gz",
-    "grid_sha256": "e10b9523094d190b639e6c5686ce43742598581bdf7e579d1c16d7085715e59b",
+    "grid_sha256": "b9333f023391fc2fbb581a06ffe734ecc3fd3cd097963b7fcf47a9c71582f226",
     "sortino_matrix_csv": "SORTINO_MATRIX.csv",
     "sortino_matrix_sha256": "f18e56465bc10354c14b769e7c8cae4f0bbb5b8f0048037d16a8b04f2e26bdde",
     "status_matrix_csv": "STATUS_MATRIX.csv",
