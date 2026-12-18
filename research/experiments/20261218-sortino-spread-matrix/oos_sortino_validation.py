@@ -119,7 +119,7 @@ def main():
     for i,r in enumerate(roi_vol,1): r["oos_roi_vol_rank"]=i
     roi_cols=list(rows[0])+["training_rank","oos_roi_vol_ratio","oos_roi_vol_rank"]
     with (root/"TRAINING_SELECTED_OOS_TOP_100_ROI_VOL.csv").open("w",newline="",encoding="utf-8") as f:
-        w=csv.DictWriter(f,fieldnames=roi_cols); w.writeheader()
+        w=csv.DictWriter(f,fieldnames=roi_cols,extrasaction="ignore"); w.writeheader()
         for r in roi_vol:
             w.writerow({**r,"training_rank":r["training_rank"],
                 "oos_roi_vol_ratio":r["oos_roi_vol_ratio"],"oos_roi_vol_rank":r["oos_roi_vol_rank"]})
