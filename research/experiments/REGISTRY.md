@@ -1,6 +1,6 @@
 # Experiment registry
 
-> **Current registry snapshot (2026-12-18):** 47 entries; 46 completed tests (7 ADVANCE, 20 INCONCLUSIVE, 19 REJECT) and 1 infeasible attempt. This is an experiment-disposition count, not a trading-alpha hit rate. See [research-efficiency scorecard](../RESEARCH_EFFICIENCY_SCORECARD.md). The latest overall experiment is the multi-window extreme gainer/loser forward-performance tracker (TEST_COMPLETED_INCONCLUSIVE_DESCRIPTIVE; no alpha). Issue #140 completed as NO_GO; see [decision report](../tasks/ISSUE-140-NO-GO-2026-12-16.md). User-directed descriptive tracker issues #141 and #142 are completed.
+> **Current registry snapshot (2026-12-18):** 47 entries; 46 completed tests (7 ADVANCE, 20 INCONCLUSIVE, 19 REJECT) and 1 infeasible attempt. This is an experiment-disposition count, not a trading-alpha hit rate. See [research-efficiency scorecard](../RESEARCH_EFFICIENCY_SCORECARD.md). The latest overall experiment is the 366 × 366 MEXC Sortino spread lookback/holding-period search (TEST_COMPLETED_INCONCLUSIVE; exploratory full-sample portfolio ranking, not validated alpha). Issue #140 completed as NO_GO; see [decision report](../tasks/ISSUE-140-NO-GO-2026-12-16.md). User-directed descriptive tracker issues #141 and #142 are completed.
 
 This is a compact index, not a substitute for the experiment plans and full results.
 
