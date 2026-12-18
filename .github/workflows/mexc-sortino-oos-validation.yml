@@ -98,7 +98,7 @@ jobs:
                   reusable = False
           print("Reusing validated permanent OOS ledger." if reusable else "A full OOS evaluation is required.")
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
-              out.write(f"reuse={'true' if reusable else 'false'}\\n")
+              out.write(f"reuse={'true' if reusable else 'false'}\n")
           PY
 
       - name: Evaluate all 133,956 configurations on the chronological OOS window
