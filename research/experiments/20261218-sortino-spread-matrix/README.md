@@ -28,3 +28,12 @@ python research/experiments/20261218-sortino-spread-matrix/validate_outputs.py -
 ```
 
 The run writes one atomic JSON checkpoint per completed lookback under `.lookback_checkpoints/`. An interrupted run resumes from the last verified lookback; the temporary checkpoint directory is removed after successful result generation. A path is marked `NAV_EXHAUSTED` only if portfolio NAV reaches zero or below, and a held-price data gap censors the path; ordinary exposure drift does not close positions. The final results are historical research evidence only and are not an execution or trading system.
+
+
+## Permanent chronological OOS results ledger
+
+- `OOS_GRID_RESULTS.csv` is the permanent, canonical full-grid ledger for this experiment. It contains all 133,956 lookback/holding-period combinations and their training and out-of-sample summary metrics.
+- Treat this file as the source of truth for subsequent ranking, filtering, and derived-metric analysis. Recalculate metrics from the saved columns without rerunning the historical backtest whenever those columns are sufficient.
+- The ledger and its matching `OOS_QA.json` are retained on `main`. Routine changes to presentation or ranking logic must not overwrite or regenerate the ledger.
+- The GitHub Actions workflow reuses a validated ledger when its QA report matches the pinned source archive. To deliberately regenerate the backtest, manually dispatch the workflow with `force_recompute=true`; use this only when the underlying source data or simulation methodology has intentionally changed. A regenerated ledger must pass the full validation and publication checks.
+- Keep the source archive SHA-256, observation window, universe count, row count, and validation status in `OOS_QA.json` so the ledger remains traceable and reproducible.
