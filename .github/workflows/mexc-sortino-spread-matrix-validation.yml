@@ -106,29 +106,30 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           find "$ROOT" -type d -name __pycache__ -prune -exec rm -rf {} +
-          git add "$ROOT"
-          if git diff --cached --quiet; then
-            echo "Experiment and result artifacts are already current."
-            exit 0
-          fi
-          git commit -m "research: persist MEXC Sortino spread matrix experiment"
           pushed=0
-          for attempt in 1 2 3; do
+          for attempt in 1 2 3 4 5; do
             git fetch origin main
-            if ! git rebase origin/main; then
-              git rebase --abort || true
-              sleep 2
-              continue
+            # Rebase can conflict on generated CSV/JSON outputs when another
+            # workflow publishes while this long matrix run is executing.
+            # Reset the index to the latest main but preserve this run's
+            # validated working tree, then commit the complete experiment tree.
+            git reset --mixed origin/main
+            git add "$ROOT"
+            if git diff --cached --quiet; then
+              echo "Experiment and result artifacts are already current."
+              pushed=1
+              break
             fi
+            git commit -m "research: publish corrected geometric Sortino matrix"
             if git push origin HEAD:main; then
               pushed=1
               break
             fi
-            sleep 2
+            sleep 3
           done
           test "$pushed" -eq 1
           git fetch origin main
           git cat-file -e "origin/main:$ROOT/GRID_RESULTS.csv.gz"
           git cat-file -e "origin/main:$ROOT/SORTINO_MATRIX.csv"
           git cat-file -e "origin/main:$ROOT/FINAL_QA.json"
-          echo "The matrix, full grid, curves, ledgers, and independent verification are committed to main."
+          echo "The corrected source, full matrix, curves, ledgers, and independent verification are committed to main."
