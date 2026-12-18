@@ -1,4 +1,5 @@
 name: MEXC Sortino matrix — chronological OOS validation
+# ROI/volatility export fix is included in the evaluator commit.
 
 on:
   push:
