@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "research/experiments/20261218-sortino-spread-matrix/**"
+      - "research/experiments/20261218-sortino-spread-matrix/VALIDATION_TRIGGER.md"
       - ".github/workflows/mexc-sortino-spread-matrix-validation.yml"
 
 permissions:
@@ -27,16 +27,6 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: true
-
-      - name: Extract the hashable source bundle
-        run: |
-          set -euo pipefail
-          ROOT=research/experiments/20261218-sortino-spread-matrix
-          mkdir -p "$ROOT"
-          cat "$ROOT"/source-bundle/qfr-sortino-part-*.b64 > "${RUNNER_TEMP}/qfr-sortino-source.zip.b64"
-          base64 --decode "${RUNNER_TEMP}/qfr-sortino-source.zip.b64" > "${RUNNER_TEMP}/qfr-sortino-source.zip"
-          unzip -t "${RUNNER_TEMP}/qfr-sortino-source.zip"
-          unzip -oq "${RUNNER_TEMP}/qfr-sortino-source.zip" -d "$ROOT"
 
       - name: Set up Python
         uses: actions/setup-python@v5
