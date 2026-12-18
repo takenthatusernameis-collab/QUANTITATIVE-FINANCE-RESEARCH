@@ -18,7 +18,7 @@ The only two matrix parameters are:
 - Sortino/volatility lookback: every integer from 1 through 366 days inclusive.
 - Scheduled holding period: every integer from 1 through 366 days inclusive.
 
-This produces exactly 366 × 366 = **133,956** parameter combinations. Each row is ranked by that combination's own full-sample annualized Sortino ratio. Sortino is the sole ranking statistic; tie-breaks are shorter lookback and then shorter holding period. The ranking includes every defined row. A separate evidence-eligible rank is published to expose sparse or incomplete rows.
+This produces exactly 366 × 366 = **133,956** parameter combinations. Each row is ranked by that combination's own full-sample geometric annualized Sortino ratio: annualized compounded growth (CAGR, zero minimum acceptable return) divided by annualized downside deviation. The conventional arithmetic-mean Sortino is also retained as a diagnostic but is not the portfolio grid's ranking statistic. Tie-breaks are shorter lookback and then shorter holding period. The ranking includes every defined row. A separate evidence-eligible rank is published to expose sparse or incomplete rows.
 
 ## Signal, entry sizing, and position lifecycle
 
@@ -32,13 +32,19 @@ At entry, let `sigma_L` and `sigma_S` be the trailing realized volatilities of t
 
 Thus `w_L + w_S = 1.0`, but `w_L` and `w_S` need not be equal. The lower-volatility leg receives more initial gross notional. For a one-day lookback, sample standard deviation is undefined; the deterministic one-observation proxy is absolute one-day return. Zero/non-finite volatility is not silently replaced: that scheduled block remains in cash.
 
-## Sortino calculation
+## Signal and portfolio performance ratios
 
-For each candidate contract and decision date, use its trailing `L` completed daily simple returns. The score is zero-target annualized Sortino:
+For each candidate contract and decision date, use its trailing `L` completed daily simple returns. Contract selection retains the original raw long-direction arithmetic Sortino:
 
 `mean(r) / sqrt(mean(min(r, 0)^2)) * sqrt(365)`.
 
-Positive/zero returns contribute zero to the downside-RMS denominator; cash days are retained in the portfolio-level Sortino. If downside RMS is zero and mean return is positive, the score is positive infinity; if both are zero, score is zero. Symbols are sorted alphabetically before rank selection, providing a deterministic tie-break. The long is the raw maximum; the short is the raw minimum after excluding the selected long.
+Positive/zero returns contribute zero to the downside-RMS denominator. If downside RMS is zero and mean return is positive, the signal score is positive infinity; if both are zero, score is zero. Symbols are sorted alphabetically before rank selection, providing a deterministic tie-break. The long is the raw maximum; the short is the raw minimum after excluding the selected long.
+
+For ranking portfolio lookback/holding configurations, use **geometric annualized Sortino** with zero minimum acceptable return:
+
+`CAGR / (sqrt(mean(min(portfolio_daily_return, 0)^2)) * sqrt(365))`.
+
+CAGR is `(ending_equity / starting_equity) ** (365 / measured_daily_observations) - 1`. Zero-return days are retained in the downside-deviation denominator. The conventional arithmetic-mean portfolio Sortino is reported separately as a diagnostic only. This distinction is explicit because arithmetic mean returns can be dominated by a single extreme rebound after a near-total loss, yielding a positive arithmetic Sortino despite negative compounded ROI. Geometric Sortino's sign necessarily follows compounded ROI. If terminal NAV is non-positive, the score is undefined and the path is classified as NAV exhausted.
 
 ## 1.0× initial gross exposure and unrestricted drift
 

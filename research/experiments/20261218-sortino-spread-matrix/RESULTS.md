@@ -4,14 +4,15 @@
 
 - Universe: 1,180 perpetuals; 1,180 candle members SHA-256 verified.
 - Grid: 133,956 combinations (lookback 1–366 × holding 1–366).
-- Statuses: {'COMPUTED': 38717, 'NAV_EXHAUSTED': 70906, 'INSUFFICIENT_HISTORY_OR_COVERAGE': 24297, 'COMPUTED_PARTIAL': 36}.
-- Best eligible Sortino: **2232.96** at lookback **314 days** / scheduled holding **100 days** (COMPUTED; 100.00% coverage).
-- Best 100% coverage setting: **2232.96** at lookback **314 days** / holding **100 days**.
-- Cumulative return: -24.8219%; annualized volatility: 364717.6701%; max drawdown: -99.9968%; valid daily observations: 1,800.
-- Best setting's realised holding: **1800 position-days** across 18 selected blocks (mean 100.00 days); exposure-guard early exits: **0**.
-- Entry gross exposure: **1.0× starting NAV**; inverse-volatility weights are asymmetric where realized volatilities differ. Maximum observed gross exposure/current NAV across selected blocks: **50,722.1×**.
-- Highest Sortino among all defined rows: lookback 314 / holding 100, Sortino 2232.96, 1800 observations and 100.00% coverage; this setting also passes the minimum evidence floor. The raw-winner curve and ledger are published separately.
-- Tail-risk diagnostic: minimum observed equity was **0.00359%** of starting equity on 2024-12-09; maximum one-day return was **+809,928.348%** on 2024-12-10. The selected Sortino is dominated by a near-total NAV collapse followed by an extreme rebound; it is not an economically credible risk-adjusted result. The largest observed gross/current-NAV ratio is **50,722.1×**.
+- Statuses: {'INSUFFICIENT_HISTORY_OR_COVERAGE': 24297, 'COMPUTED': 38717, 'COMPUTED_PARTIAL': 36, 'NAV_EXHAUSTED': 70906}.
+- Best eligible Sortino: **3.405** at lookback **2 days** / scheduled holding **267 days** (COMPUTED; 100.00% coverage).
+- Best 100% coverage setting: **3.405** at lookback **2 days** / holding **267 days**.
+- Geometric Sortino: 3.405; arithmetic Sortino diagnostic: 2.93655; CAGR: 59.8851%.
+- Cumulative return: 911.7672%; annualized volatility: 31.0672%; max drawdown: -28.9427%; valid daily observations: 1,800.
+- Best setting's realised holding: **1800 position-days** across 7 selected blocks (mean 257.14 days); exposure-guard early exits: **0**.
+- Entry gross exposure: **1.0× starting NAV**; inverse-volatility weights are asymmetric where realized volatilities differ. Maximum observed gross exposure/current NAV across selected blocks: **1.2×**.
+- Highest Sortino among all defined rows: lookback 57 / holding 37, Sortino 36.0652, 172 observations and 9.56% coverage; this setting does not pass the minimum evidence floor. The raw-winner curve and ledger are published separately.
+- Tail-risk diagnostic: minimum observed equity was **103.96477%** of starting equity on 2022-01-04; maximum one-day return was **+22.204%** on 2025-10-11. The geometric Sortino numerator is CAGR, so its sign agrees with compounded performance; arithmetic Sortino is retained separately as a diagnostic. The largest observed gross/current-NAV ratio is **1.2×**.
 
 ## Final implementation contract
 
@@ -19,7 +20,7 @@ One highest raw long-direction Sortino contract long and one lowest raw Sortino 
 
 At entry, total gross quote notional is 1.0× starting NAV. There is deliberately **no intraperiod gross-exposure-to-current-equity ceiling**. As prices and NAV change, gross exposure, net exposure and leverage relative to current NAV may move above or below 1.0× until expiry. This is the intended fixed-quantity drift rule, not continuous 1× maintenance. The synthetic calculation does not model exchange margin requirements, maintenance margin, collateral, or liquidation. If NAV reaches or falls below zero, the path is marked `NAV_EXHAUSTED` because subsequent compounding from non-positive equity is not economically meaningful; this is a solvency boundary, not an exposure-triggered early exit. A held position with a missing required price observation is censored at its last measurable open and is never forward-filled or substituted.
 
-The score is the full-sample annualized zero-target Sortino of daily open-to-open portfolio returns; the denominator is the RMS of negative daily returns, with zero/cash days retained. The final incomplete holding period is marked to the last available open. Coin-margined inverse contract PnL is converted from settlement coin to its USD quote at the current mark, yielding the same quote-normalized price return; stablecoin quotes are treated at par. Funding and transaction costs are excluded.
+The portfolio ranking score is geometric annualized zero-target Sortino: annualized CAGR divided by annualized downside deviation (the RMS of negative daily returns multiplied by sqrt(365)); zero-return days remain in the denominator. This deliberately uses compounded growth rather than arithmetic mean daily return in the numerator, preventing isolated rebound days from generating a strongly positive ranking when compounded ROI is negative. The conventional arithmetic-mean Sortino is separately reported as `arithmetic_sortino_diagnostic` and is not used to rank the portfolio parameter grid. Per-contract signal selection remains based on the original raw long-direction arithmetic Sortino, as specified. The final incomplete holding period is marked to the last available open. Coin-margined inverse contract PnL is converted from settlement coin to its USD quote at the current mark, yielding the same quote-normalized price return; stablecoin quotes are treated at par. Funding and transaction costs are excluded.
 
 ## Evidence limits
 
@@ -29,8 +30,8 @@ The winner is selected from 133,956 configurations on the same full sample, and 
 
 ## Files
 
-- `GRID_RESULTS.csv.gz`: every parameter combination sorted by its own Sortino; overall and eligible ranks, evidence status and coverage are explicit.
-- `SORTINO_MATRIX.csv`: 366 × 366 pivot of each combination's own Sortino.
+- `GRID_RESULTS.csv.gz`: every parameter combination sorted by geometric Sortino; arithmetic Sortino diagnostic, CAGR, overall and eligible ranks, evidence status and coverage are explicit.
+- `SORTINO_MATRIX.csv`: 366 × 366 pivot of each combination's own geometric Sortino (CAGR / annualized downside deviation).
 - `STATUS_MATRIX.csv`: 366 × 366 matrix of history/coverage status.
 - `BEST_EQUITY_CURVE.csv`: daily best eligible-configuration curve; unmeasurable dates are blank.
 - `BEST_REBALANCE_LEDGER.csv`: selected contracts, inverse-vol entry weights, holding duration, ending exposures and exposure drift.

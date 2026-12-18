@@ -13,7 +13,21 @@ class SortinoSpreadMatrixTests(unittest.TestCase):
     def test_sortino_zero_target_uses_downside_rms_with_zero_days(self):
         x = np.array([0.10, 0.0, -0.10, 0.0])
         expected = (0.0 / math.sqrt((0.10 ** 2) / 4)) * math.sqrt(365)
-        self.assertAlmostEqual(m.sortino_ratio(x), expected)
+        self.assertAlmostEqual(m.arithmetic_sortino_ratio(x), expected)
+
+    def test_geometric_sortino_cannot_be_positive_when_compounded_roi_is_negative(self):
+        # A spectacular rebound after a near-total loss can make arithmetic
+        # mean-based Sortino misleadingly positive despite negative terminal ROI.
+        x = np.array([-0.9999, 8.0, -0.5, -0.2, 0.0, 0.0])
+        self.assertLess(np.prod(1.0 + x) - 1.0, 0.0)
+        self.assertLess(m.sortino_ratio(x), 0.0)
+        self.assertGreater(m.arithmetic_sortino_ratio(x), 0.0)
+
+    def test_geometric_sortino_matches_cagr_over_annualized_downside_deviation(self):
+        x = np.array([0.01, -0.02, 0.015, 0.005, -0.01, 0.0])
+        cagr = np.prod(1.0 + x) ** (365.0 / len(x)) - 1.0
+        downside = np.sqrt(np.mean(np.minimum(x, 0.0) ** 2) * 365.0)
+        self.assertAlmostEqual(m.sortino_ratio(x), cagr / downside)
 
     def test_positive_no_downside_is_positive_infinity(self):
         self.assertTrue(math.isinf(m.sortino_ratio(np.array([0.01, 0.02]))))

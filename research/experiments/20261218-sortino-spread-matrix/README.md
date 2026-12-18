@@ -7,7 +7,7 @@ This folder contains the full reproducible 366 × 366 backtest of a single-contr
 - [Results and limitations](RESULTS.md)
 - [Machine-readable results](RESULTS.json)
 - [Full 133,956-combination results](GRID_RESULTS.csv.gz)
-- [366 × 366 Sortino matrix](SORTINO_MATRIX.csv)
+- [366 × 366 geometric Sortino matrix](SORTINO_MATRIX.csv)
 - [366 × 366 status matrix](STATUS_MATRIX.csv)
 - [Best evidence-eligible equity curve](BEST_EQUITY_CURVE.csv) and [plot](BEST_EQUITY_CURVE.png)
 - [Raw all-defined Sortino leaderboard winner (evidence status shown in the report)](BEST_RAW_SORTINO_EQUITY_CURVE.csv) and [plot](BEST_RAW_SORTINO_EQUITY_CURVE.png)
@@ -18,7 +18,7 @@ This folder contains the full reproducible 366 × 366 backtest of a single-contr
 
 ## Reproduction
 
-The source scripts are stored in the repository's `research/experiments/20261218-sortino-spread-matrix/` directory. They require Python, NumPy, and optionally Numba for faster deterministic execution. The source archive is the existing GitHub Actions acquisition artifact `16212166674` with SHA-256 `eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de`; no new MEXC request is necessary while that artifact remains available.
+Portfolio configurations are ranked by geometric annualized Sortino (CAGR divided by annualized downside deviation); conventional arithmetic Sortino is retained as a diagnostic. Asset selection continues to use the original raw long-direction Sortino rule. The source scripts are stored in the repository's `research/experiments/20261218-sortino-spread-matrix/` directory. They require Python, NumPy, and optionally Numba for faster deterministic execution. The source archive is the existing GitHub Actions acquisition artifact `16212166674` with SHA-256 `eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de`; no new MEXC request is necessary while that artifact remains available.
 
 ```bash
 python -m unittest -v research/experiments/20261218-sortino-spread-matrix/test_sortino_spread_matrix.py

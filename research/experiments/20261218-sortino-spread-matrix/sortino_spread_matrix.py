@@ -38,8 +38,8 @@ MIN_VALID_DAILY_OBSERVATIONS = 365
 MIN_VALID_BLOCKS = 3
 
 
-def sortino_ratio(values: np.ndarray) -> float:
-    """Annualized zero-target Sortino; downside RMS includes zero/nonnegative days."""
+def arithmetic_sortino_ratio(values: np.ndarray) -> float:
+    """Conventional annualized arithmetic zero-target Sortino diagnostic."""
     x = np.asarray(values, dtype=float)
     x = x[np.isfinite(x)]
     if len(x) == 0:
@@ -51,6 +51,29 @@ def sortino_ratio(values: np.ndarray) -> float:
     else:
         raw = mean / downside
     return raw * math.sqrt(365.0)
+
+
+def sortino_ratio(values: np.ndarray) -> float:
+    """Geometric annualized Sortino used for portfolio ranking.
+
+    Numerator is CAGR (not arithmetic mean daily return), less a zero MAR;
+    denominator is annualized downside deviation (RMS of negative daily
+    returns, including zero-return days). This prevents a single enormous
+    rebound after near-total NAV collapse from producing a spectacular positive
+    score when compounded portfolio performance is negative.
+    """
+    x = np.asarray(values, dtype=float)
+    x = x[np.isfinite(x)]
+    if len(x) == 0 or np.any(x < -1.0):
+        return float("nan")
+    nav = float(np.prod(1.0 + x))
+    if nav <= 0.0:
+        return float("nan")
+    cagr = nav ** (365.0 / len(x)) - 1.0
+    downside = float(np.sqrt(np.mean(np.minimum(x, 0.0) ** 2)) * math.sqrt(365.0))
+    if downside == 0.0:
+        return math.inf if cagr > 0 else (-math.inf if cagr < 0 else 0.0)
+    return cagr / downside
 
 
 def inverse_vol_weights(long_vol: float, short_vol: float) -> tuple[float, float]:
@@ -79,17 +102,22 @@ def _metrics(returns: np.ndarray) -> dict[str, Any]:
     x = np.asarray(returns, dtype=float)
     x = x[np.isfinite(x)]
     if len(x) == 0:
-        return {"sortino": None, "mean_daily_return": None, "annualized_volatility": None,
+        return {"sortino": None, "geometric_sortino": None, "arithmetic_sortino_diagnostic": None,
+                "cagr": None, "mean_daily_return": None, "annualized_volatility": None,
                 "cumulative_return": None, "max_drawdown": None, "win_rate": None,
                 "valid_daily_observations": 0}
     mean = float(np.mean(x))
     sortino = sortino_ratio(x)
+    arithmetic_sortino = arithmetic_sortino_ratio(x)
     vol = float(np.std(x, ddof=1)) if len(x) > 1 else 0.0
     nav = np.cumprod(1.0 + x)
     peaks = np.maximum.accumulate(np.r_[1.0, nav])[1:]
     dd = nav / peaks - 1.0
     return {
         "sortino": sortino,
+        "geometric_sortino": sortino,
+        "arithmetic_sortino_diagnostic": arithmetic_sortino,
+        "cagr": float(nav[-1] ** (365.0 / len(x)) - 1.0) if nav[-1] > 0 else -1.0,
         "mean_daily_return": mean,
         "annualized_volatility": vol * math.sqrt(365.0) if len(x) > 1 else None,
         "cumulative_return": float(nav[-1] - 1.0),
@@ -771,7 +799,8 @@ def run(archive: Path, output_dir: Path) -> dict[str, Any]:
         "design": {
             "universe": "all 1,180 MEXC Futures perpetuals in the pinned 2026-12-08 official contract-detail response (futureType=1); no 1,167 cross-margin restriction",
             "signal": "long the single highest, short the single lowest trailing raw long-direction contract Sortino ratio; one contract per side",
-            "sortino": "annualized zero-target; arithmetic mean daily return divided by RMS of negative daily returns (zeros retained in denominator), multiplied by sqrt(365)",
+            "sortino": "geometric annualized zero-target Sortino used for portfolio ranking: CAGR divided by annualized downside deviation; downside deviation is RMS of negative daily returns (zero/nonnegative days contribute zero)",
+            "arithmetic_sortino_diagnostic": "conventional annualized arithmetic mean daily return divided by downside RMS, retained as a diagnostic only and never used for portfolio ranking",
             "lookback_days": [1, 366],
             "holding_period_days": [1, 366],
             "rebalance": "signal at UTC daily close; enter at next UTC daily open; hold fixed contract quantities until holding period expires; then recompute the same lookback and size new quantities against current NAV at the next open; final unfinished block is marked to last available open",
@@ -949,21 +978,22 @@ def run(archive: Path, output_dir: Path) -> dict[str, Any]:
         f"- Statuses: {dict(summary_counts)}.\n"
         f"- Best eligible Sortino: **{b['sortino']:.6g}** at lookback **{b['lookback_days']} days** / scheduled holding **{b['holding_period_days']} days** ({b['status']}; {b['calendar_daily_coverage']:.2%} coverage).\n"
         + (f"- Best 100% coverage setting: **{best_full['sortino']:.6g}** at lookback **{best_full['lookback_days']} days** / holding **{best_full['holding_period_days']} days**.\n" if best_full else "- No fully observed parameter pair met the minimum evidence threshold.\n")
+        + f"- Geometric Sortino: {b['sortino']:.6g}; arithmetic Sortino diagnostic: {b['arithmetic_sortino_diagnostic']:.6g}; CAGR: {b['cagr']:.4%}.\n"
         + f"- Cumulative return: {b['cumulative_return']:.4%}; annualized volatility: {b['annualized_volatility']:.4%}; max drawdown: {b['max_drawdown']:.4%}; valid daily observations: {b['valid_daily_observations']:,}.\n"
         + f"- Best setting's realised holding: **{diag['realized_position_days_known']} position-days** across {diag['selected_position_blocks']} selected blocks (mean {diag['mean_realized_holding_days_per_selected_block']:.2f} days); exposure-guard early exits: **{diag['exposure_guard_forced_flat_blocks']}**.\n"
         + f"- Entry gross exposure: **1.0× starting NAV**; inverse-volatility weights are asymmetric where realized volatilities differ. Maximum observed gross exposure/current NAV across selected blocks: **{diag['maximum_gross_exposure_to_current_equity_observed']:,.1f}×**.\n"
         + f"- Highest Sortino among all defined rows: lookback {raw_top['lookback_days']} / holding {raw_top['holding_period_days']}, Sortino {raw_top['sortino']:.6g}, {raw_top['valid_daily_observations']} observations and {raw_top['calendar_daily_coverage']:.2%} coverage; this setting {'also passes' if raw_top['status'] in ('COMPUTED', 'COMPUTED_PARTIAL', 'NAV_EXHAUSTED') else 'does not pass'} the minimum evidence floor. The raw-winner curve and ledger are published separately.\n"
-        + f"- Tail-risk diagnostic: minimum observed equity was **{diag['minimum_equity_index_observed']*100:.5f}%** of starting equity on {diag['minimum_equity_date_utc']}; maximum one-day return was **{diag['maximum_single_day_return']*100:+,.3f}%** on {diag['maximum_single_day_return_date_utc']}. The selected Sortino is dominated by a near-total NAV collapse followed by an extreme rebound; it is not an economically credible risk-adjusted result. The largest observed gross/current-NAV ratio is **{diag['maximum_gross_exposure_to_current_equity_observed']:,.1f}×**.\n\n"
+        + f"- Tail-risk diagnostic: minimum observed equity was **{diag['minimum_equity_index_observed']*100:.5f}%** of starting equity on {diag['minimum_equity_date_utc']}; maximum one-day return was **{diag['maximum_single_day_return']*100:+,.3f}%** on {diag['maximum_single_day_return_date_utc']}. The geometric Sortino numerator is CAGR, so its sign agrees with compounded performance; arithmetic Sortino is retained separately as a diagnostic. The largest observed gross/current-NAV ratio is **{diag['maximum_gross_exposure_to_current_equity_observed']:,.1f}×**.\n\n"
         "## Final implementation contract\n\n"
         "One highest raw long-direction Sortino contract long and one lowest raw Sortino contract short; one distinct contract per side. Allocate the initial 1.0× total gross exposure using inverse realized volatility: each leg's entry weight is proportional to 1 / its own trailing sample standard deviation, and the two weights sum to 1.0. The legs are not forced to have equal notionals or equal weights. Signals use completed UTC daily closes; entries occur at the next UTC daily open. Contract quantities stay fixed throughout the scheduled holding block. Do not rebalance, resize, or close positions because gross exposure/current NAV, net exposure, or leverage drifts. Close/reselect only at scheduled expiry. The 1-day volatility edge case uses absolute one-day return because sample standard deviation is undefined.\n\n"
         "At entry, total gross quote notional is 1.0× starting NAV. There is deliberately **no intraperiod gross-exposure-to-current-equity ceiling**. As prices and NAV change, gross exposure, net exposure and leverage relative to current NAV may move above or below 1.0× until expiry. This is the intended fixed-quantity drift rule, not continuous 1× maintenance. The synthetic calculation does not model exchange margin requirements, maintenance margin, collateral, or liquidation. If NAV reaches or falls below zero, the path is marked `NAV_EXHAUSTED` because subsequent compounding from non-positive equity is not economically meaningful; this is a solvency boundary, not an exposure-triggered early exit. A held position with a missing required price observation is censored at its last measurable open and is never forward-filled or substituted.\n\n"
-        "The score is the full-sample annualized zero-target Sortino of daily open-to-open portfolio returns; the denominator is the RMS of negative daily returns, with zero/cash days retained. The final incomplete holding period is marked to the last available open. Coin-margined inverse contract PnL is converted from settlement coin to its USD quote at the current mark, yielding the same quote-normalized price return; stablecoin quotes are treated at par. Funding and transaction costs are excluded.\n\n"
+        "The portfolio ranking score is geometric annualized zero-target Sortino: annualized CAGR divided by annualized downside deviation (the RMS of negative daily returns multiplied by sqrt(365)); zero-return days remain in the denominator. This deliberately uses compounded growth rather than arithmetic mean daily return in the numerator, preventing isolated rebound days from generating a strongly positive ranking when compounded ROI is negative. The conventional arithmetic-mean Sortino is separately reported as `arithmetic_sortino_diagnostic` and is not used to rank the portfolio parameter grid. Per-contract signal selection remains based on the original raw long-direction arithmetic Sortino, as specified. The final incomplete holding period is marked to the last available open. Coin-margined inverse contract PnL is converted from settlement coin to its USD quote at the current mark, yielding the same quote-normalized price return; stablecoin quotes are treated at par. Funding and transaction costs are excluded.\n\n"
         "## Evidence limits\n\n"
         "This is the 1,180-contract current-catalogue survivor cohort observed in one MEXC contract-detail response, not a historically complete or independently proven exhaustive MEXC universe. Historical listing/delisting coverage and catalogue exhaustiveness remain NOT_ESTABLISHED. The snapshot includes 8 `apiAllowed=false` and 5 isolated-only contracts because universe membership was not narrowed by execution eligibility. Data begins 2021-01-01; the common signal formation start is 2022-01-02 and the first portfolio return is 2022-01-04. Ragged bars and missing selected-contract prices are not forward-filled, interpolated or replaced. A selected missing entry remains cash; a held position with an unmeasurable gap stops that parameter path at its last measurable open. The snapshot does not contain a complete category/session calendar, historical spread/depth/fills, or intraday price path. The curve is quote-normalized strategy PnL, not a full collateral/margin account: coin-collateral FX, actual exchange margin tiers, funding, liquidation mechanics, spreads, fees, slippage and market impact are not modeled.\n\n"
         "The winner is selected from 133,956 configurations on the same full sample, and the repository has prior exposure to this dataset. The maximum is therefore subject to severe multiple-testing and selection bias; no pristine OOS result is claimed. The winning combination is ranked solely by its own Sortino among evidence-eligible settings, not selected by cumulative return.\n\n"
         "## Files\n\n"
-        "- `GRID_RESULTS.csv.gz`: every parameter combination sorted by its own Sortino; overall and eligible ranks, evidence status and coverage are explicit.\n"
-        "- `SORTINO_MATRIX.csv`: 366 × 366 pivot of each combination's own Sortino.\n"
+        "- `GRID_RESULTS.csv.gz`: every parameter combination sorted by geometric Sortino; arithmetic Sortino diagnostic, CAGR, overall and eligible ranks, evidence status and coverage are explicit.\n"
+        "- `SORTINO_MATRIX.csv`: 366 × 366 pivot of each combination's own geometric Sortino (CAGR / annualized downside deviation).\n"
         "- `STATUS_MATRIX.csv`: 366 × 366 matrix of history/coverage status.\n"
         "- `BEST_EQUITY_CURVE.csv`: daily best eligible-configuration curve; unmeasurable dates are blank.\n"
         "- `BEST_REBALANCE_LEDGER.csv`: selected contracts, inverse-vol entry weights, holding duration, ending exposures and exposure drift.\n"

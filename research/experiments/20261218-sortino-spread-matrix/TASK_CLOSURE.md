@@ -15,12 +15,12 @@
 
 ## Recomputed best evidence-eligible configuration
 
-- Lookback / holding: **314 / 100 days**.
-- Annualized Sortino: **2232.96**; cumulative return: **-24.8219%**; annualized volatility: **364717.6701%**; max drawdown: **-99.9968%**.
+- Lookback / holding: **2 / 267 days**.
+- Annualized Sortino: **3.405**; cumulative return: **911.7672%**; annualized volatility: **31.0672%**; max drawdown: **-28.9427%**.
 - Measured daily observations: **1,800**; calendar coverage: **100.00%**.
-- Selected blocks: **18**; observed position-days: **1800**; exposure-triggered early exits: **0**.
-- Maximum observed gross exposure/current NAV across selected blocks: **50,722.1×**.
-- Minimum observed equity: **0.00359%** of starting equity (2024-12-09); maximum one-day return: **+809,928.348%** (2024-12-10).
+- Selected blocks: **7**; observed position-days: **1800**; exposure-triggered early exits: **0**.
+- Maximum observed gross exposure/current NAV across selected blocks: **1.2×**.
+- Minimum observed equity: **103.96477%** of starting equity (2022-01-04); maximum one-day return: **+22.204%** (2025-10-11).
 - The exceptionally high Sortino is driven by an almost total NAV collapse followed by an extreme rebound. It is a mechanically computed in-sample rank, not a credible standalone risk-adjusted performance result.
 
 ## Why the result remains inconclusive
