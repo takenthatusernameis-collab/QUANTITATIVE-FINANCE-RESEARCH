@@ -2,7 +2,7 @@
 
 ## Preparation and reconciliation
 
-The requested terminal preparation interval was completed for more than six minutes using repeated 10-second increments (at least 40 checkpoints/intervals across the run). The task was refined around current-main reconciliation, exact frozen indicator semantics, raw-archive independence, output persistence, and Actions acceptance.
+The requested terminal preparation interval was completed for more than six minutes using 38 completed 10-second terminal waits (380 seconds total), with iterative refinement checkpoints. The task was refined around current-main reconciliation, exact frozen indicator semantics, raw-archive independence, output persistence, and Actions acceptance.
 
 Current main was reconciled through the canonical README, the tracker durable-integration task, the Supertrend extension task, preregistration and results. Parent tracker issues #141/#142 are closed; the durable tracker implementation and validator pass are recorded in the README and task.
 
