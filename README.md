@@ -528,3 +528,12 @@ The most recent full QFR workflow [50259415567](https://github.com/takenthatuser
 
 The canonical successor is [issue #144](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/144) and [its task specification](research/tasks/QFR-RESEARCH-STATE-REGISTRY-SCORECARD-RECONCILIATION-2026-12-18.md). The next agent must reconcile all three machine records, human-facing boards, README and validator constants, preserve the distinct latest predictive-test pointer, and obtain a successful genuine push-triggered QFR run. No new MEXC requests, workflow schedule/dispatch/permission changes, wake-up automation changes, human-operated steps, trading or capital deployment are authorized.
 
+
+
+## 2026-12-19 — Canonical research-state reconciliation
+
+The registry now contains **47 entries**: **46 completed** (7 ADVANCE, 20 INCONCLUSIVE, 19 REJECT) and one INFEASIBLE attempt. The reviewer-assigned research-efficiency score remains 7.5/10. The alpha board continues to report **NO VALIDATED OR PROMOTABLE TRADING ALPHA ESTABLISHED**; source acceptance and historical-universe acceptance remain NOT_ESTABLISHED.
+
+The latest overall experiment pointer is `20261218-sortino-spread-matrix`, disposition `TEST_COMPLETED_INCONCLUSIVE`. A material result-lineage discrepancy was identified: current `RESULTS.md`/`RESULTS.json` report lookback 2 / holding 267, geometric Sortino 3.404996 and 1,800 realized position-days with zero exposure-guard exits, while the registry and earlier handoff describe 201 / 328, Sortino 4.11018, seven invested days and six forced flattenings. Neither version is being silently preferred. The experiment remains exploratory, based on a 133,956-configuration same-sample search without pristine OOS or full execution costs. [Issue #147](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/147) and [its task](research/tasks/QFR-SORTINO-RESULTS-LINEAGE-AUDIT-2026-12-19.md) require exact primary/independent output-lineage reconciliation.
+
+Canonical successor: [issue #147](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/147) — [QFR-SORTINO-RESULTS-LINEAGE-AUDIT-2026-12-19.md](research/tasks/QFR-SORTINO-RESULTS-LINEAGE-AUDIT-2026-12-19.md). No new MEXC requests, workflow schedule/dispatch/permission changes, wake-up automation changes, human-operated steps, trading or capital deployment are authorized.
