@@ -257,7 +257,8 @@ def write_outputs(root: Path, records: list[dict[str, Any]], provenance: dict[st
         strongest = f"Strongest valid result: cadence(s) {best_cadences}, Sortino {fmt_num(best)}."
         weakest = f"Weakest valid result: cadence(s) {worst_cadences}, Sortino {fmt_num(worst)}."
     else:
-        strongest = weakest = "No cadence meets the experiment's evidence-eligibility rule."
+        strongest = "Strongest valid result: none; all twelve cadences fail evidence eligibility."
+        weakest = "Weakest valid result: none; no ineligible cadence is ranked as a successful strategy."
 
     performance = []
     diagnostic_lines = []
@@ -312,6 +313,8 @@ def write_outputs(root: Path, records: list[dict[str, Any]], provenance: dict[st
             f"path stop_index={stop_index}, invalid_holding_blocks={invalid_blocks if invalid_blocks is not None else 'not reported'}, "
             f"nav_exhausted={nav_exhausted or 'not reported'}"
         )
+        if invalid_blocks is not None and invalid_blocks >= 1 and str(nav_exhausted).strip().lower() == "false":
+            reason_parts.append("one held-price data-gap block stopped the path; NAV was not exhausted")
     ineligible_reason = "; ".join(reason_parts) if reason_parts else (
         "The source status is non-eligible; inspect the retained source diagnostics."
     )
