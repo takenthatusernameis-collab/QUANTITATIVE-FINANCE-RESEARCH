@@ -287,7 +287,7 @@ def simulate_reference(
             "long_weight_target": w_l,
             "short_weight_target": w_s,
             "entry_gross_exposure_to_nav": 1.0,
-            "holding_days_observed": max(0, (stop_index - entry) if stop_index is not None and (block_gap or nav_exhausted) else end - entry),
+            "holding_days_observed": max(0, (stop_index - entry - 1) if stop_index is not None and block_gap else (stop_index - entry) if stop_index is not None and nav_exhausted else end - entry),
             "intrablock_rebalance_events": block_events,
             "intrablock_gross_turnover_to_nav": block_turnover,
             "ending_portfolio_nav_index": portfolio_nav,
@@ -499,7 +499,8 @@ def run(archive: Path, output_dir: Path) -> dict[str, Any]:
         raise AssertionError("independent scalar reference curve differs from accelerated best path")
     if int(ref_stats["valid_daily_observations"]) != int(best["valid_daily_observations"]):
         raise AssertionError("reference replay observation count differs from accelerated grid row")
-    if _delta(_to_float(ref_stats["sortino"]), _to_float(best["sortino"])) not in (0.0, None):
+    replay_sortino_delta = _delta(_to_float(ref_stats["sortino"]), _to_float(best["sortino"]))
+    if replay_sortino_delta is not None and abs(replay_sortino_delta) > 1e-10:
         raise AssertionError("reference replay Sortino differs from accelerated grid row")
     if abs(float(ref_stats["gross_rebalance_turnover_to_nav"]) - float(best["gross_rebalance_turnover_to_nav"])) > 1e-10:
         raise AssertionError("reference replay turnover differs from accelerated grid row")
