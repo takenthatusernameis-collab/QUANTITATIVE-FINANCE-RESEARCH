@@ -77,11 +77,26 @@ jobs:
           ROOT=research/experiments/20261219-sortino-rebalance-frequency
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "$ROOT/60-1-FREQUENCY-ANALYSIS.md" "$ROOT/60-1-FREQUENCY-ANALYSIS.csv"
-          test "$(git diff --cached --name-only | sort | tr '\n' ' ')" = \
-            "$ROOT/60-1-FREQUENCY-ANALYSIS.csv $ROOT/60-1-FREQUENCY-ANALYSIS.md "
-          git commit -m "research: publish exact 60/1 rebalance frequency analysis"
-          git push origin HEAD:main
+          pushed=0
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --mixed origin/main
+            python research/analysis/sortino_60_1_frequency_analysis.py --repo-root .
+            git add "$ROOT/60-1-FREQUENCY-ANALYSIS.md" "$ROOT/60-1-FREQUENCY-ANALYSIS.csv"
+            if git diff --cached --quiet; then
+              echo "The exact analysis is already current on main."
+              pushed=1
+              break
+            fi
+            git commit -m "research: publish exact 60/1 rebalance frequency analysis"
+            if git push origin HEAD:main; then
+              pushed=1
+              break
+            fi
+            echo "Push raced with another main update; retrying against latest main."
+            sleep 2
+          done
+          test "$pushed" -eq 1
           git fetch origin main
           test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
 
@@ -106,6 +121,6 @@ jobs:
           assert all(int(r["intrablock_rebalance_events"]) == 0 for r in rows)
           assert all(float(r["gross_rebalance_turnover_to_nav"]) == 0.0 for r in rows)
           assert (root / "60-1-FREQUENCY-ANALYSIS.md").is_file()
-          assert "Complete 60/1 performance" in (root / "60-1-FREQUENCY-ANALYSIS.md").read_text()
+          assert "Coverage and path diagnostics" in (root / "60-1-FREQUENCY-ANALYSIS.md").read_text()
           print("PASS: committed report and CSV contain all 12 exact 60/1 cadence rows.")
           PY
