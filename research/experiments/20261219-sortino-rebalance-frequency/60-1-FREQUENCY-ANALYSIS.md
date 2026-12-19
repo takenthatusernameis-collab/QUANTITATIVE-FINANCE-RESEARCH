@@ -55,24 +55,41 @@ Metric conventions: Sortino is the experiment's geometric annualized Sortino (CA
 | 180 | INSUFFICIENT_HISTORY_OR_COVERAGE | no | -0.125215 | -10.39% | -5.04% | 114.23% | -52.18% | 172 | 172 | 0 | 0.000000 |
 | 365 | INSUFFICIENT_HISTORY_OR_COVERAGE | no | -0.125215 | -10.39% | -5.04% | 114.23% | -52.18% | 172 | 172 | 0 | 0.000000 |
 
+## Coverage and path diagnostics
+
+| Cadence | Calendar coverage | Scheduled blocks | Invalid blocks | No-signal blocks | Invalid-volatility blocks | Missing-entry blocks | NAV exhausted | Stop index |
+|---:|---:|---:|---:|---:|---:|---:|---|---:|
+| 0 | 9.56% | — | 1 | 0 | 0 | 0 | False | 540 |
+| 1 | 9.56% | 173 | 1 | 0 | 0 | 0 | False | 540 |
+| 2 | 9.56% | 173 | 1 | 0 | 0 | 0 | False | 540 |
+| 3 | 9.56% | 173 | 1 | 0 | 0 | 0 | False | 540 |
+| 5 | 9.56% | 173 | 1 | 0 | 0 | 0 | False | 540 |
+| 7 | 9.56% | 173 | 1 | 0 | 0 | 0 | False | 540 |
+| 14 | 9.56% | 173 | 1 | 0 | 0 | 0 | False | 540 |
+| 30 | 9.56% | 173 | 1 | 0 | 0 | 0 | False | 540 |
+| 60 | 9.56% | 173 | 1 | 0 | 0 | 0 | False | 540 |
+| 90 | 9.56% | 173 | 1 | 0 | 0 | 0 | False | 540 |
+| 180 | 9.56% | 173 | 1 | 0 | 0 | 0 | False | 540 |
+| 365 | 9.56% | 173 | 1 | 0 | 0 | 0 | False | 540 |
+
 ## Differences versus the two baselines
 
 0d is the no-intrablock-rebalance fixed-quantity baseline. 1d is the daily target-weight-rebalanced experiment. Each cell reports the **absolute difference first** and **percentage change second**. For return, volatility and drawdown metrics, the absolute difference is expressed in percentage points; Sortino differences are in ratio units. Percentage change is (cadence value − baseline value) / baseline value × 100; it is n/a when the baseline is zero or undefined. For negative baselines, the percentage retains the ordinary signed denominator and is not an improvement score.
 
 | Cadence | Δ Sortino vs 0d | Δ CAGR vs 0d | Δ cumulative return vs 0d | Δ ann. vol vs 0d | Δ max DD vs 0d | Δ Sortino vs 1d | Δ CAGR vs 1d | Δ cumulative return vs 1d | Δ ann. vol vs 1d | Δ max DD vs 1d |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 0 | +0.000000 (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (-0.00%) | -0.000000 (+0.00%) | -0.0000 pp (+0.00%) | -0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | -0.0000 pp (+0.00%) |
-| 1 | +0.000000 (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (-0.00%) | +0.000000 (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (-0.00%) |
-| 2 | +0.000000 (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (-0.00%) | +0.000000 (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (-0.00%) |
-| 3 | +0.000000 (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (-0.00%) | +0.000000 (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (-0.00%) |
-| 5 | +0.000000 (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (-0.00%) | +0.000000 (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (-0.00%) |
-| 7 | +0.000000 (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (-0.00%) | +0.000000 (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (-0.00%) |
-| 14 | +0.000000 (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (-0.00%) | +0.000000 (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (-0.00%) |
-| 30 | +0.000000 (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (-0.00%) | +0.000000 (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (-0.00%) |
-| 60 | +0.000000 (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (-0.00%) | +0.000000 (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (-0.00%) |
-| 90 | +0.000000 (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (-0.00%) | +0.000000 (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (-0.00%) |
-| 180 | +0.000000 (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (-0.00%) | +0.000000 (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (-0.00%) |
-| 365 | +0.000000 (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (-0.00%) | +0.000000 (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (-0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (-0.00%) |
+| 0 | +0.000000 (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.000000 (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) |
+| 1 | +0.000000 (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.000000 (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) |
+| 2 | +0.000000 (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.000000 (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) |
+| 3 | +0.000000 (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.000000 (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) |
+| 5 | +0.000000 (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.000000 (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) |
+| 7 | +0.000000 (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.000000 (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) |
+| 14 | +0.000000 (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.000000 (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) |
+| 30 | +0.000000 (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.000000 (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) |
+| 60 | +0.000000 (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.000000 (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) |
+| 90 | +0.000000 (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.000000 (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) |
+| 180 | +0.000000 (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.000000 (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) |
+| 365 | +0.000000 (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.000000 (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) | +0.0000 pp (+0.00%) |
 
 ## Eligibility and status interpretation
 
@@ -81,9 +98,11 @@ The experiment's evidence-eligibility rule is: status COMPUTED or COMPUTED_PARTI
 No cadence meets the experiment's evidence-eligibility rule.
 No cadence meets the experiment's evidence-eligibility rule.
 
+Eligibility diagnosis for the common 60/1 result: 172 valid daily observations, below the 365-observation minimum; path stop_index=540, invalid_holding_blocks=1.0, nav_exhausted=False. The source status is retained as INSUFFICIENT_HISTORY_OR_COVERAGE; this diagnosis does not promote the partial path to an eligible result.
+
 ## Turnover and execution-cost caveats
 
-All 60/1 rows should report zero intrablock rebalance events and zero intrablock gross turnover / NAV. This does **not** imply zero total trading turnover: the experiment's turnover diagnostic excludes the scheduled block-expiry close and pair reselection. For a one-day holding period those scheduled boundaries occur every day. The experiment is frictionless and does not model fees, bid/ask spreads, slippage, funding, financing, market impact, collateral conversion, margin tiers or liquidation mechanics. These are gross historical backtest metrics, not net profitability or executable alpha.
+All 60/1 rows report zero intrablock rebalance events and zero intrablock gross turnover / NAV. This does **not** imply zero total trading turnover: the experiment's turnover diagnostic excludes the scheduled block-expiry close and pair reselection. For a one-day holding period those scheduled boundaries occur every day. The experiment is frictionless and does not model fees, bid/ask spreads, slippage, funding, financing, market impact, collateral conversion, margin tiers or liquidation mechanics. These are gross historical backtest metrics, not net profitability or executable alpha.
 
 ## Validation evidence
 
