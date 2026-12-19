@@ -95,10 +95,10 @@ Metric conventions: Sortino is the experiment's geometric annualized Sortino (CA
 
 The experiment's evidence-eligibility rule is: status COMPUTED or COMPUTED_PARTIAL, at least 365 valid daily observations, at least three valid holding blocks, and a defined Sortino value. NAV_EXHAUSTED, INSUFFICIENT_HISTORY_OR_COVERAGE, INSUFFICIENT_HISTORY_OR_GAP and any other non-eligible status are preserved verbatim and are not treated as successful results. Undefined metrics are not replaced with zero.
 
-No cadence meets the experiment's evidence-eligibility rule.
-No cadence meets the experiment's evidence-eligibility rule.
+Strongest valid result: none; all twelve cadences fail evidence eligibility.
+Weakest valid result: none; no ineligible cadence is ranked as a successful strategy.
 
-Eligibility diagnosis for the common 60/1 result: 172 valid daily observations, below the 365-observation minimum; path stop_index=540, invalid_holding_blocks=1.0, nav_exhausted=False. The source status is retained as INSUFFICIENT_HISTORY_OR_COVERAGE; this diagnosis does not promote the partial path to an eligible result.
+Eligibility diagnosis for the common 60/1 result: 172 valid daily observations, below the 365-observation minimum; path stop_index=540, invalid_holding_blocks=1.0, nav_exhausted=False; one held-price data-gap block stopped the path; NAV was not exhausted. The source status is retained as INSUFFICIENT_HISTORY_OR_COVERAGE; this diagnosis does not promote the partial path to an eligible result.
 
 ## Turnover and execution-cost caveats
 
