@@ -1,0 +1,31 @@
+{
+  "claim_limit": "Same-sample comparison over a previously explored dataset; descriptive sensitivity analysis, not independent OOS confirmation.",
+  "daily_rebalanced": {
+    "annualized_volatility": 0.7402175233572672,
+    "cagr": 1.3642144608129745,
+    "cumulative_return": 68.6368881859265,
+    "gross_rebalance_turnover_to_nav": 93.62314549291399,
+    "intrablock_rebalance_events": 1778,
+    "max_drawdown": -0.5374627991535786,
+    "sortino": 2.727689825814425,
+    "valid_daily_observations": 1800,
+    "valid_holding_blocks": 22
+  },
+  "delta": {
+    "delta_annualized_volatility_vs_fixed_quantity": -0.33134466083135083,
+    "delta_cagr_vs_fixed_quantity": -0.07203895861262888,
+    "delta_cumulative_return_vs_fixed_quantity": -11.109753469718044,
+    "delta_max_drawdown_vs_fixed_quantity": 0.230651007877272,
+    "delta_sortino_vs_fixed_quantity": 0.36849763755179943
+  },
+  "fixed_quantity_baseline": {
+    "baseline_annualized_volatility": 1.071562184188618,
+    "baseline_cagr": 1.4362534194256034,
+    "baseline_cumulative_return": 79.74664165564454,
+    "baseline_max_drawdown": -0.7681138070308506,
+    "baseline_sortino": 2.3591921882626257,
+    "baseline_status": "COMPUTED"
+  },
+  "holding_period_days": 83,
+  "lookback_days": 9
+}

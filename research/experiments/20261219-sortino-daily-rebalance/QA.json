@@ -1,0 +1,52 @@
+{
+  "archive_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+  "baseline_grid_sha256": "501bc5ac85e89dfcfe4c1d2c1dfdf04e134e83719867dd46f1b2e70c64d7be4f",
+  "best_sortino_difference": 0.0,
+  "experiment_id": "20261219-sortino-daily-rebalance",
+  "grid_rows": 133956,
+  "holding_periods": [
+    1,
+    366
+  ],
+  "lookbacks": [
+    1,
+    366
+  ],
+  "outputs": {
+    "BEST_DAILY_REBALANCED_EQUITY_CURVE.csv": {
+      "bytes": 110940,
+      "sha256": "adec1593c9cd439eac4402703838adb30bdc4df3bb603138211ad149d4307e1d"
+    },
+    "BEST_DAILY_REBALANCE_BLOCK_LEDGER.csv": {
+      "bytes": 4079,
+      "sha256": "df05eac31f8ea26ee8c453f697d60db6a6f4a7a8dd2271c85f25aec75879ede0"
+    },
+    "BEST_DAILY_REBALANCE_TURNOVER.csv": {
+      "bytes": 58599,
+      "sha256": "8f6827c4f175c2fe715a66202241f699901be2936901bbb48cdd72cb58d14936"
+    },
+    "DAILY_REBALANCED_GRID_RESULTS.csv.gz": {
+      "bytes": 22200523,
+      "sha256": "2d243e20f83c3b568a2d62db9a4e2ba64850e5d478f451fe7a7250a962a44cf6"
+    },
+    "TOP_100_DAILY_REBALANCED.csv": {
+      "bytes": 50337,
+      "sha256": "dc286ebfef078b0fcff23f0dd7039f2e96b2c58242b7c482108520eb80aa62ff"
+    }
+  },
+  "reference_best_pair": {
+    "holding_period_days": 83,
+    "lookback_days": 9
+  },
+  "reference_observations": 1800,
+  "reference_reproduction": "PASS",
+  "status_counts": {
+    "COMPUTED": 98585,
+    "COMPUTED_PARTIAL": 105,
+    "INSUFFICIENT_HISTORY_OR_COVERAGE": 25320,
+    "NAV_EXHAUSTED": 9946
+  },
+  "unique_parameter_pairs": 133956,
+  "validation": "PASS",
+  "verified_perpetuals": 1180
+}
