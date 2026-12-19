@@ -1,0 +1,182 @@
+name: MEXC Sortino spread — rebalance frequency comparison
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "research/experiments/20261219-sortino-rebalance-frequency/**"
+      - ".github/workflows/mexc-sortino-rebalance-frequency.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: qfr-mexc-sortino-rebalance-frequency-main
+  cancel-in-progress: false
+
+jobs:
+  rebalance-frequency:
+    if: github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Check out the triggering commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned offline research dependencies
+        run: |
+          python -m pip install --disable-pip-version-check --no-input numpy==2.3.5 numba==0.65.1
+
+      - name: Compile engines and run cadence-accounting regression tests
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -euo pipefail
+          BASE=research/experiments/20261218-sortino-spread-matrix
+          DAILY=research/experiments/20261219-sortino-daily-rebalance
+          ROOT=research/experiments/20261219-sortino-rebalance-frequency
+          python -m py_compile "$BASE/sortino_spread_matrix.py" "$DAILY/rebalance_experiment.py" "$ROOT/rebalance_frequency_experiment.py" "$ROOT/test_rebalance_frequency_experiment.py"
+          python "$ROOT/test_rebalance_frequency_experiment.py"
+
+      - name: Verify reusable baseline and daily grids before any calculation
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import csv, gzip, hashlib
+          from pathlib import Path
+          checks = [
+              (Path("research/experiments/20261218-sortino-spread-matrix/GRID_RESULTS.csv.gz"),
+               "501bc5ac85e89dfcfe4c1d2c1dfdf04e134e83719867dd46f1b2e70c64d7be4f"),
+              (Path("research/experiments/20261219-sortino-daily-rebalance/DAILY_REBALANCED_GRID_RESULTS.csv.gz"),
+               "2d243e20f83c3b568a2d62db9a4e2ba64850e5d478f451fe7a7250a962a44cf6"),
+          ]
+          for path, expected in checks:
+              actual = hashlib.sha256(path.read_bytes()).hexdigest()
+              assert actual == expected, f"source grid hash mismatch: {path} {actual}"
+              with gzip.open(path, "rt", encoding="utf-8", newline="") as f:
+                  rows = csv.DictReader(f)
+                  pairs = {(int(r["lookback_days"]), int(r["holding_period_days"])) for r in rows}
+              assert len(pairs) == 133956, f"source pair count mismatch: {path}"
+              print(f"Verified reuse source: {path}; 133,956 unique pairs; SHA-256 {actual}")
+          PY
+
+      - name: Download the exact pinned MEXC acquisition artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          API_URL="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/artifacts/16212166674/zip"
+          HEADER_FILE="$(mktemp)"
+          SOURCE_ZIP="${RUNNER_TEMP}/mexc-historical-acquisition-48133793141.zip"
+          curl --silent --show-error --fail \
+            --dump-header "$HEADER_FILE" --output /dev/null \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" "$API_URL"
+          DOWNLOAD_URL="$(awk 'BEGIN { IGNORECASE=1 } /^location:/ { sub(/\r$/, "", $2); print $2 }' "$HEADER_FILE" | tail -n 1)"
+          rm -f "$HEADER_FILE"
+          test -n "$DOWNLOAD_URL"
+          case "$DOWNLOAD_URL" in https://*) ;; *) echo "Artifact redirect is not HTTPS" >&2; exit 1 ;; esac
+          curl --fail --silent --show-error --retry 2 "$DOWNLOAD_URL" --output "$SOURCE_ZIP"
+          echo "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de  $SOURCE_ZIP" | sha256sum --check
+          unzip -t "$SOURCE_ZIP"
+
+      - name: Evaluate all ten remaining frequencies over the full parameter grid
+        run: |
+          set -euo pipefail
+          ROOT=research/experiments/20261219-sortino-rebalance-frequency
+          python "$ROOT/rebalance_frequency_experiment.py" \
+            --archive "${RUNNER_TEMP}/mexc-historical-acquisition-48133793141.zip" \
+            --output-dir "$ROOT"
+
+      - name: Verify all cadence grids, scalar replays, paired comparisons and hashes
+        run: |
+          set -euo pipefail
+          ROOT=research/experiments/20261219-sortino-rebalance-frequency
+          python - <<'PY'
+          import csv, gzip, hashlib, json
+          from pathlib import Path
+          root = Path("research/experiments/20261219-sortino-rebalance-frequency")
+          qa = json.loads((root / "QA.json").read_text())
+          results = json.loads((root / "RESULTS.json").read_text())
+          expected = [0, 1, 2, 3, 5, 7, 14, 30, 60, 90, 180, 365]
+          new = [2, 3, 5, 7, 14, 30, 60, 90, 180, 365]
+          assert qa["validation"] == "PASS"
+          assert qa["cadences_days"] == expected
+          assert qa["newly_computed_cadences_days"] == new
+          assert qa["grid_rows_per_cadence"] == 133956
+          assert qa["baseline_reuse_verified"] and qa["daily_reuse_verified"]
+          assert qa["archive_sha256"] == "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de"
+          assert qa["baseline_grid_sha256"] == "501bc5ac85e89dfcfe4c1d2c1dfdf04e134e83719867dd46f1b2e70c64d7be4f"
+          assert qa["daily_grid_sha256"] == "2d243e20f83c3b568a2d62db9a4e2ba64850e5d478f451fe7a7250a962a44cf6"
+          assert len(qa["frequency_summaries"]) == len(expected)
+          assert len(results["frequency_summaries"]) == len(expected)
+          for rel, metadata in qa["outputs"].items():
+              p = root / rel
+              assert p.is_file(), f"missing artifact: {rel}"
+              assert p.stat().st_size == metadata["bytes"], f"size mismatch: {rel}"
+              assert hashlib.sha256(p.read_bytes()).hexdigest() == metadata["sha256"], f"hash mismatch: {rel}"
+          for freq in new:
+              p = root / f"frequency-{freq:03d}d/GRID_RESULTS.csv.gz"
+              with gzip.open(p, "rt", encoding="utf-8", newline="") as f:
+                  pairs = {(int(r["lookback_days"]), int(r["holding_period_days"])) for r in csv.DictReader(f)}
+              assert len(pairs) == 133956, f"incomplete grid for cadence {freq}"
+          with (root / "FREQUENCY_COMPARISON.csv").open(newline="", encoding="utf-8") as f:
+              rows = list(csv.DictReader(f))
+          assert len(rows) == len(expected)
+          with (root / "MATCHED_PARAMETER_FREQUENCY_COMPARISON.csv").open(newline="", encoding="utf-8") as f:
+              matched = list(csv.DictReader(f))
+          assert len(matched) == len(expected) * 5
+          with (root / "TOP_100_PER_FREQUENCY.csv").open(newline="", encoding="utf-8") as f:
+              tops = list(csv.DictReader(f))
+          assert len(tops) == len(expected) * 100
+          print("PASS: 12 cadence summaries; ten new complete 133,956-row grids; matched comparisons; top-100s; scalar reference checks; all hashes.")
+          PY
+
+      - name: Commit only the new cadence experiment and its results
+        run: |
+          set -euo pipefail
+          ROOT=research/experiments/20261219-sortino-rebalance-frequency
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          find "$ROOT" -type d -name __pycache__ -prune -exec rm -rf {} +
+          pushed=0
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --mixed origin/main
+            git add "$ROOT"
+            if git diff --cached --quiet; then
+              echo "Cadence experiment and results already current."
+              pushed=1
+              break
+            fi
+            git commit -m "research: publish Sortino rebalance frequency comparison"
+            if git push origin HEAD:main; then
+              pushed=1
+              break
+            fi
+            sleep 3
+          done
+          test "$pushed" -eq 1
+          git fetch origin main
+          git diff --exit-code origin/main -- research/experiments/20261218-sortino-spread-matrix research/experiments/20261219-sortino-daily-rebalance
+          git show "origin/main:$ROOT/QA.json" > "${RUNNER_TEMP}/rebalance-frequency-QA.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          qa = json.loads((Path(os.environ["RUNNER_TEMP"]) / "rebalance-frequency-QA.json").read_text())
+          assert qa.get("validation") == "PASS"
+          assert qa.get("grid_rows_per_cadence") == 133956
+          assert qa.get("cadences_days") == [0, 1, 2, 3, 5, 7, 14, 30, 60, 90, 180, 365]
+          print("Cadence comparison artifacts verified on main; original experiment trees unchanged.")
+          PY
