@@ -781,7 +781,7 @@ def run(archive: Path, output_dir: Path) -> dict[str, Any]:
         w.writerows(matched_rows)
 
     top_path = output_dir / "TOP_100_PER_FREQUENCY.csv"
-    top_columns = list(top_rows[0].keys())
+    top_columns = sorted({key for row in top_rows for key in row})
     with top_path.open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=top_columns)
         w.writeheader()
