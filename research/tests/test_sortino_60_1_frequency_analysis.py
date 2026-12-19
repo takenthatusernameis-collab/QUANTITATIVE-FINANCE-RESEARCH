@@ -101,6 +101,24 @@ class Exact60x1ExtractionTests(unittest.TestCase):
         self.assertTrue(m.same_value("False", "false"))
         self.assertFalse(m.same_value("False", "True"))
 
+    def test_insufficient_coverage_preserves_held_price_gap_diagnostics(self):
+        raw = self.row(60, 1, 0)
+        raw.update({
+            "status": "INSUFFICIENT_HISTORY_OR_COVERAGE",
+            "valid_daily_observations": "172",
+            "valid_holding_blocks": "172",
+            "calendar_daily_coverage": "0.09555555555555556",
+            "invalid_holding_blocks": "1",
+            "nav_exhausted": "False",
+            "stop_index": "540",
+        })
+        result = m.make_record(0, Path("synthetic.csv"), "0" * 64, 1, raw)
+        self.assertEqual(result["status"], "INSUFFICIENT_HISTORY_OR_COVERAGE")
+        self.assertFalse(result["evidence_eligible"])
+        self.assertEqual(result["invalid_holding_blocks"], "1")
+        self.assertEqual(result["stop_index"], "540")
+        self.assertEqual(result["nav_exhausted"], "False")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
