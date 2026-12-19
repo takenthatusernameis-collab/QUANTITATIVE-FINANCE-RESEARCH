@@ -1,0 +1,158 @@
+name: MEXC Sortino spread — daily target-weight rebalance sensitivity
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "research/experiments/20261219-sortino-daily-rebalance/**"
+      - ".github/workflows/mexc-sortino-daily-rebalance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: qfr-mexc-sortino-daily-rebalance-main
+  cancel-in-progress: false
+
+jobs:
+  daily-rebalance:
+    if: github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out the triggering commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned offline research dependencies
+        run: |
+          python -m pip install --disable-pip-version-check --no-input numpy==2.3.5 numba==0.65.1
+
+      - name: Compile and run daily-rebalance regression tests
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -euo pipefail
+          ROOT=research/experiments/20261219-sortino-daily-rebalance
+          BASE=research/experiments/20261218-sortino-spread-matrix
+          python -m py_compile "$BASE/sortino_spread_matrix.py" "$ROOT/rebalance_experiment.py" "$ROOT/test_rebalance_experiment.py"
+          python "$ROOT/test_rebalance_experiment.py"
+
+      - name: Verify the permanent baseline ledger before comparison
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import csv, gzip, hashlib
+          from pathlib import Path
+          p = Path("research/experiments/20261218-sortino-spread-matrix/GRID_RESULTS.csv.gz")
+          expected = "501bc5ac85e89dfcfe4c1d2c1dfdf04e134e83719867dd46f1b2e70c64d7be4f"
+          actual = hashlib.sha256(p.read_bytes()).hexdigest()
+          assert actual == expected, f"baseline ledger hash mismatch: {actual}"
+          with gzip.open(p, "rt", encoding="utf-8", newline="") as f:
+              rows = list(csv.DictReader(f))
+          pairs = {(int(r["lookback_days"]), int(r["holding_period_days"])) for r in rows}
+          assert len(rows) == 133956 and len(pairs) == 133956
+          print("Baseline full-grid ledger verified: 133,956 unique parameter pairs; hash unchanged.")
+          PY
+
+      - name: Download the exact pinned MEXC historical acquisition artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          API_URL="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/artifacts/16212166674/zip"
+          HEADER_FILE="$(mktemp)"
+          SOURCE_ZIP="${RUNNER_TEMP}/mexc-historical-acquisition-48133793141.zip"
+          curl --silent --show-error --fail \
+            --dump-header "$HEADER_FILE" --output /dev/null \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" "$API_URL"
+          DOWNLOAD_URL="$(awk 'BEGIN { IGNORECASE=1 } /^location:/ { sub(/\r$/, "", $2); print $2 }' "$HEADER_FILE" | tail -n 1)"
+          rm -f "$HEADER_FILE"
+          test -n "$DOWNLOAD_URL"
+          case "$DOWNLOAD_URL" in https://*) ;; *) echo "Artifact redirect is not HTTPS" >&2; exit 1 ;; esac
+          curl --fail --silent --show-error --retry 2 "$DOWNLOAD_URL" --output "$SOURCE_ZIP"
+          echo "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de  $SOURCE_ZIP" | sha256sum --check
+          unzip -t "$SOURCE_ZIP"
+
+      - name: Evaluate all 133,956 daily-rebalanced configurations offline
+        run: |
+          set -euo pipefail
+          ROOT=research/experiments/20261219-sortino-daily-rebalance
+          python "$ROOT/rebalance_experiment.py" \
+            --archive "${RUNNER_TEMP}/mexc-historical-acquisition-48133793141.zip" \
+            --output-dir "$ROOT"
+
+      - name: Verify paired grid, reference replay, and output hashes
+        run: |
+          set -euo pipefail
+          ROOT=research/experiments/20261219-sortino-daily-rebalance
+          python - <<'PY'
+          import csv, gzip, hashlib, json
+          from pathlib import Path
+          root = Path("research/experiments/20261219-sortino-daily-rebalance")
+          qa = json.loads((root / "QA.json").read_text())
+          results = json.loads((root / "RESULTS.json").read_text())
+          grid = root / "DAILY_REBALANCED_GRID_RESULTS.csv.gz"
+          assert qa["validation"] == "PASS"
+          assert qa["reference_reproduction"] == "PASS"
+          assert qa["grid_rows"] == qa["unique_parameter_pairs"] == 133956
+          assert qa["archive_sha256"] == "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de"
+          with gzip.open(grid, "rt", encoding="utf-8", newline="") as f:
+              rows = csv.DictReader(f)
+              pairs = {(int(r["lookback_days"]), int(r["holding_period_days"])) for r in rows}
+          assert len(pairs) == 133956
+          assert results["grid_rows"] == 133956
+          print("Daily-rebalanced grid verified: 133,956 unique pairs; scalar reference replay PASS.")
+          PY
+
+      - name: Commit only the separate rebalance experiment and its results
+        run: |
+          set -euo pipefail
+          ROOT=research/experiments/20261219-sortino-daily-rebalance
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          find "$ROOT" -type d -name __pycache__ -prune -exec rm -rf {} +
+          pushed=0
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --mixed origin/main
+            git add "$ROOT"
+            if git diff --cached --quiet; then
+              echo "Daily-rebalance experiment and results already current."
+              pushed=1
+              break
+            fi
+            git commit -m "research: publish daily-rebalanced Sortino sensitivity"
+            if git push origin HEAD:main; then
+              pushed=1
+              break
+            fi
+            sleep 3
+          done
+          test "$pushed" -eq 1
+          git fetch origin main
+          for file in DAILY_REBALANCED_GRID_RESULTS.csv.gz QA.json RESULTS.json RESULTS.md BEST_DAILY_REBALANCED_EQUITY_CURVE.csv BEST_DAILY_REBALANCE_TURNOVER.csv BEST_DAILY_REBALANCE_BLOCK_LEDGER.csv; do
+            git cat-file -e "origin/main:$ROOT/$file"
+          done
+          git show "origin/main:$ROOT/QA.json" > "${RUNNER_TEMP}/daily-rebalance-QA.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          qa = json.loads((Path(os.environ["RUNNER_TEMP"]) / "daily-rebalance-QA.json").read_text())
+          assert qa.get("validation") == "PASS"
+          assert qa.get("grid_rows") == 133956
+          assert qa.get("unique_parameter_pairs") == 133956
+          assert qa.get("reference_reproduction") == "PASS"
+          print("Separate daily-rebalance source and complete results verified on main.")
+          PY
