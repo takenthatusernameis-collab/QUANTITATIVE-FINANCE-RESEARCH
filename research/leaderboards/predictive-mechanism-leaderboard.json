@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-16",
+  "updated_utc": "2026-12-19",
   "claim_class": "forecast_or_descriptive_calibration_not_trading_alpha",
   "realized_strategy_alpha": "NONE_VALIDATED",
   "source_acceptance": "NOT_ESTABLISHED",
@@ -442,17 +442,20 @@
   ],
   "note": "The latest test is a rejected directional cross-label forecast diagnostic; it is not causal evidence or trading alpha. The exact current-main validator has not been run because a genuine checkout failed on DNS. Source and historical-universe acceptance remain NOT_ESTABLISHED; no validated/promotable trading alpha is established.",
   "next_task": {
-    "issue": 141,
-    "path": "research/tasks/MEXC-MULTI-WINDOW-EXTREME-GAINER-LOSER-TRACKER-2026-12-16.md",
-    "status": "COMPLETED_USER_DIRECTED_DESCRIPTIVE_TRACKER"
+    "issue": 147,
+    "path": "research/tasks/QFR-SORTINO-RESULTS-LINEAGE-AUDIT-2026-12-19.md",
+    "status": "READY_FOR_AUTONOMOUS_EXECUTION"
   },
   "latest_predictive_or_calibration_entry_id": "20261214-type-label-cross-market-lead-lag",
   "latest_repository_experiment": {
-    "id": "20261216-multi-window-extreme-gainer-loser-tracker",
-    "disposition": "TEST_COMPLETED_INCONCLUSIVE_DESCRIPTIVE",
-    "claim_class": "descriptive_forward_performance_event_study_not_predictive_alpha_not_trading_strategy",
-    "path": "research/experiments/20261216-multi-window-extreme-gainer-loser-tracker/RESULTS.md",
-    "successor_issue": null
+    "id": "20261218-sortino-spread-matrix",
+    "disposition": "TEST_COMPLETED_INCONCLUSIVE",
+    "claim_class": "exploratory_full_sample_parameter_ranking_not_validated_trading_alpha",
+    "path": "research/experiments/20261218-sortino-spread-matrix/RESULTS.md",
+    "successor_issue": 147,
+    "lineage_status": "CONFLICT_REQUIRES_INDEPENDENT_AUDIT",
+    "current_results_files": "RESULTS.md and RESULTS.json report lookback 2 / holding 267, geometric Sortino 3.404996, 1,800 realized position-days, zero exposure-guard exits.",
+    "conflicting_prior_summary": "Older registry/README/task summaries report lookback 201 / holding 328, Sortino 4.11018, seven invested days and six forced flattenings; issue #147 must resolve lineage."
   },
   "research_efficiency_scorecard": "research/RESEARCH_EFFICIENCY_SCORECARD.json"
 }

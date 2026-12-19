@@ -1,25 +1,25 @@
-# Research-efficiency scorecard — 2026-12-17
+# Research-efficiency scorecard — 2026-12-19
 
 **Overall internal process score: 7.5/10.** This is a reviewer-assigned operating assessment, not an external GitHub rank, performance claim or probability of discovering alpha. Global repository ranking is **NOT MEASURED** because no comparable peer set or common benchmark has been defined.
 
 ## Empirical learning throughput
 
-The experiment registry currently contains **46 entries**: **45 completed tests** and **1 infeasible attempt**.
+The experiment registry currently contains **47 entries**: **46 completed tests** and **1 infeasible attempt**.
 
 | Completed disposition | Count | Share |
 |---|---:|---:|
 | TEST_COMPLETED_ADVANCE | 7 | 15.9% |
-| TEST_COMPLETED_INCONCLUSIVE | 19 | 42.2% |
-| TEST_COMPLETED_REJECT | 19 | 42.2% |
-| **Total completed** | **45** | **100.0%** |
+| TEST_COMPLETED_INCONCLUSIVE | 20 | 43.5% |
+| TEST_COMPLETED_REJECT | 19 | 41.3% |
+| **Total completed** | **46** | **100.0%** |
 
-The frozen rules produced a decisive advance-or-reject disposition in **57.8%** of completed tests; **42.2%** remained inconclusive. These are research dispositions, not a trading-strategy hit rate. An advance can be a forecast, descriptive event study or feasibility result and must not be interpreted as positive net trading alpha.
+The frozen rules produced a decisive advance-or-reject disposition in **56.5%** of completed tests; **43.5%** remained inconclusive. These are research dispositions, not a trading-strategy hit rate. An advance can be a forecast, descriptive event study or feasibility result and must not be interpreted as positive net trading alpha.
 
 ## Weighted process assessment
 
 | Dimension | Score / 10 | Weight | Evidence-based interpretation |
 |---|---:|---:|---|
-| Research throughput and continuity | 9 | 20% | 46 registry entries across the current research cycle: 45 completed dispositions and one infeasible attempt; completed user-directed work is closed without creating a successor by default. |
+| Research throughput and continuity | 9 | 20% | 47 registry entries across the current research cycle: 46 completed dispositions and one infeasible attempt; completed user-directed work is closed without creating a successor by default. |
 | Data integrity and reuse | 9 | 20% | Recent work reuses the pinned MEXC archive, verifies archive and per-symbol candle hashes, and preserves the 1,167-member cohort, categories, quote/settlement denominations and ragged history. |
 | Independent reproducibility | 8 | 20% | Recent experiments include materially separate standard-library/NumPy reproductions; no repository-wide reproduced-test denominator is yet maintained. |
 | Preregistration and inference discipline | 8 | 15% | Outcome-specific freezes and explicit uncertainty rules are increasingly used; some earlier exploratory previews and non-estimable HC3 designs show remaining weaknesses. |
@@ -46,15 +46,15 @@ Formula: sum of each dimension score multiplied by its weight. Dimension scores 
 
 ## Current evidence status
 
-- Latest overall repository experiment: [Multi-window extreme gainer/loser tracker](experiments/20261216-multi-window-extreme-gainer-loser-tracker/RESULTS.md), **TEST_COMPLETED_INCONCLUSIVE_DESCRIPTIVE**. Across 36 formation/forward-horizon cells, no gainer-minus-loser spread survives 5% Holm correction; the strongest raw cell (L30/H30) has adjusted p=0.072. Independent raw-archive reproduction, L1 compatibility, compressed ledgers and exact Actions validator passed. Descriptive only; not predictive alpha or a trading strategy.
-- Latest predictive-board entry: [Amihud-style illiquidity → five-session forward RV](experiments/20261213-amihud-illiquidity-forward-rv/RESULTS.md), **TEST_COMPLETED_INCONCLUSIVE**; QLIKE improvement 0.01688%, block interval crosses zero; forecast only.
+- Latest overall repository experiment: [MEXC Sortino spread matrix](experiments/20261218-sortino-spread-matrix/RESULTS.md), **TEST_COMPLETED_INCONCLUSIVE**; exploratory full-sample ranking, not validated alpha. The current RESULTS.md/RESULTS.json report best evidence-eligible lookback 2 / holding 267, geometric Sortino 3.404996, 1,800 realized position-days and zero exposure-guard exits. However, the registry and older handoff summaries still report lookback 201 / holding 328, Sortino 4.11018 and only seven invested days. This is a material lineage conflict, not a basis to choose whichever result looks better; issue #147 is auditing exact output lineage and independent reproduction.
+- Latest predictive-board entry: [Cross-market typeLabel lead-lag](experiments/20261214-type-label-cross-market-lead-lag/RESULTS.md), **TEST_COMPLETED_REJECT**; forecast only.
 - Realized strategy alpha: **NO VALIDATED OR PROMOTABLE TRADING ALPHA ESTABLISHED**.
 - Source acceptance: **NOT_ESTABLISHED**.
 - Historical-universe acceptance: **NOT_ESTABLISHED**.
 
 ## Canonical next task
 
-The user-directed descriptive tracker assignment (#141, with durable-integration continuation #142) is complete. No successor has been created; the next research task should be selected from the current novelty screen rather than inferred from this completed descriptive study. No schedule, cron or workflow automation changes are authorized by this scorecard.
+[Issue #147](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/147) — [Sortino result-lineage audit](tasks/QFR-SORTINO-RESULTS-LINEAGE-AUDIT-2026-12-19.md). The task must reconcile current machine/human summaries to the exact primary and independent outputs without changing the experiment disposition. No schedule, cron or workflow automation changes are authorized by this scorecard.
 
 Machine-readable companion: [RESEARCH_EFFICIENCY_SCORECARD.json](RESEARCH_EFFICIENCY_SCORECARD.json).
 
@@ -102,3 +102,12 @@ Reconciled registry: **42 entries**, **41 completed**, **1 infeasible**; disposi
 The daily extreme-perpetual winners/losers event study is [TEST_COMPLETED_INCONCLUSIVE_DESCRIPTIVE](experiments/20261216-daily-extreme-perpetual-event-study/RESULTS.md): 2,162 dates, no significant winner-minus-loser spread at any horizon after 30-date block inference and Holm correction. The revised idiosyncratic-volatility portfolio validation is [TEST_COMPLETED_REJECT](experiments/20261214-idiosyncratic-volatility-premium/PORTFOLIO_RESULTS.md): no-funding net −0.933% per five-day block; 95% block interval [−1.409%, −0.426%]. Neither result establishes trading alpha.
 
 The registry contains **46 entries**: **45 completed dispositions** (7 ADVANCE, 19 INCONCLUSIVE, 19 REJECT) and one infeasible attempt. The daily extreme-perpetual event and coverage ledgers are committed with SHA-256 checksums; the pure-Python independent raw-archive checker reproduced 2,162 events and 12,918 selected forward outcomes. The 13 focused tests, portfolio parity comparison and exact research-state validator passed in Actions run [49897702546](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/49896963482). Canonical handoff issue #139 is complete. Issue #140 was completed as NO_GO; see [decision report](tasks/ISSUE-140-NO-GO-2026-12-16.md). The user-directed descriptive tracker [issue #141](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/141) and durable-integration continuation [issue #142](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/142) are complete. The tracker is descriptive, not predictive alpha. Source/historical-universe acceptance remains NOT_ESTABLISHED; no validated/promotable alpha.
+
+
+## Canonical state reconciliation — 2026-12-19
+
+The registry contains **47 entries**: **46 completed** (7 ADVANCE, 20 INCONCLUSIVE, 19 REJECT) and one INFEASIBLE attempt. Percentages among completed tests are 15.22%, 43.48% and 41.30%; decisive disposition share is 56.52%. The reviewer-assigned process score remains 7.5/10; the rubric was not changed.
+
+The latest overall experiment remains `20261218-sortino-spread-matrix`, TEST_COMPLETED_INCONCLUSIVE. Current `RESULTS.md` and `RESULTS.json` report a best evidence-eligible 2-day lookback / 267-day holding, geometric Sortino 3.404996, 1,800 realized position-days and zero exposure-guard exits. Older registry and handoff summaries instead report 201/328, Sortino 4.11018, seven invested days and six forced flattenings. These versions are not reconciled; see [issue #147](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/147). Until lineage is independently established, treat all figures as disputed and the experiment as exploratory full-sample ranking, not validated alpha. The 133,956-configuration same-sample search is not pristine OOS; fees, spread, slippage, funding, financing, collateral/margin mechanics and market impact are not modeled.
+
+Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED. No validated/promotable trading alpha is established.
