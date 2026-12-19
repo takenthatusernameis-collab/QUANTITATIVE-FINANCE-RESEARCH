@@ -587,3 +587,14 @@ The revised idiosyncratic-volatility low/high long-short portfolio test is **TES
 The daily extreme-perpetual event study remains **TEST_COMPLETED_INCONCLUSIVE_DESCRIPTIVE**; the idiosyncratic-volatility portfolio test remains **TEST_COMPLETED_REJECT**. Durable event/coverage ledgers and independent raw-archive reproduction are committed and verified. Neither result is promoted to trading alpha. Source and historical-universe acceptance remain NOT_ESTABLISHED.
 
 The former canonical handoff, issue #139, is complete. Its task specification is MEXC-COMPLETE-VALIDATOR-AND-STATE-RECONCILIATION-2026-12-15.md. Issue #140 completed as NO_GO (see ISSUE-140-NO-GO-2026-12-16.md). The user-directed descriptive tracker [issue #141](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/141) and durable-integration continuation [issue #142](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/142) are complete; the canonical task is `MEXC-MULTI-WINDOW-EXTREME-GAINER-LOSER-TRACKER-2026-12-16.md`. The tracker remains descriptive, not predictive alpha.
+
+
+## Latest overall experiment — 2026-12-19: Sortino spread matrix
+
+The latest overall registered experiment is [the MEXC Sortino spread matrix](../experiments/20261218-sortino-spread-matrix/RESULTS.md), **TEST_COMPLETED_INCONCLUSIVE**. It is an exploratory 133,956-configuration full-sample ranking, not validated trading alpha. The current RESULTS.md/RESULTS.json report best evidence-eligible lookback 2 / holding 267, geometric Sortino 3.404996, 1,800 realized position-days and zero exposure-guard exits. The registry and older handoff summaries still report lookback 201 / holding 328, Sortino 4.11018, seven invested days and six forced flattenings. This cross-artifact conflict is explicitly unresolved; do not promote or select the more favorable version. [Issue #147](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/147) audits the exact lineage. Costs, spread, slippage, funding, financing, collateral/margin and market impact are not modeled; no pristine OOS is claimed.
+
+**No validated/promotable trading alpha established.** Source and historical-universe acceptance remain NOT_ESTABLISHED.
+
+## Canonical successor
+
+[Issue #147](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/147) — [QFR-SORTINO-RESULTS-LINEAGE-AUDIT-2026-12-19.md](../tasks/QFR-SORTINO-RESULTS-LINEAGE-AUDIT-2026-12-19.md).
