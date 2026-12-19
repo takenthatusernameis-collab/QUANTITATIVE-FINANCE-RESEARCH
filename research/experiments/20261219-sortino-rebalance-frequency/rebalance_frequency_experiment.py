@@ -480,13 +480,13 @@ def _normalize_source_row(raw: dict[str, Any], frequency: int,
     for field in ("sortino", "cagr", "cumulative_return", "annualized_volatility", "max_drawdown"):
         row["baseline_" + field] = baseline.get(field)
         row["daily_" + field] = daily_ref.get(field)
+    row["daily_sortino"] = daily_ref.get("sortino")
     row["delta_sortino_vs_fixed_quantity"] = _delta(_to_float(row["sortino"]), _to_float(row["baseline_sortino"]))
     row["delta_cagr_vs_fixed_quantity"] = _delta(_to_float(row["cagr"]), _to_float(row["baseline_cagr"]))
     row["delta_cumulative_return_vs_fixed_quantity"] = _delta(_to_float(row["cumulative_return"]), _to_float(row["baseline_cumulative_return"]))
     row["delta_annualized_volatility_vs_fixed_quantity"] = _delta(_to_float(row["annualized_volatility"]), _to_float(row["baseline_annualized_volatility"]))
     row["delta_max_drawdown_vs_fixed_quantity"] = _delta(_to_float(row["max_drawdown"]), _to_float(row["baseline_max_drawdown"]))
     row["delta_sortino_vs_daily"] = _delta(_to_float(row["sortino"]), _to_float(row["daily_sortino"]))
-    row["daily_sortino"] = daily_ref.get("sortino")
     return row
 
 
