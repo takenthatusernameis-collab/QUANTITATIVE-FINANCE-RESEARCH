@@ -1,0 +1,111 @@
+name: Sortino 60/1 cadence extraction and verification
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/sortino-60-1-frequency-analysis.yml"
+      - "research/analysis/sortino_60_1_frequency_analysis.py"
+      - "research/tests/test_sortino_60_1_frequency_analysis.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: qfr-sortino-60-1-frequency-analysis-main
+  cancel-in-progress: false
+
+jobs:
+  extract-verify-publish:
+    if: github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the triggering main commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned dependencies for the existing experiment regression test
+        run: |
+          python -m pip install --disable-pip-version-check --no-input numpy==2.3.5 numba==0.65.1
+
+      - name: Run extraction tests and existing cadence-accounting regression tests
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -euo pipefail
+          python -m py_compile \
+            research/analysis/sortino_60_1_frequency_analysis.py \
+            research/tests/test_sortino_60_1_frequency_analysis.py \
+            research/experiments/20261219-sortino-rebalance-frequency/rebalance_frequency_experiment.py \
+            research/experiments/20261219-sortino-rebalance-frequency/test_rebalance_frequency_experiment.py
+          python -m unittest -v research/tests/test_sortino_60_1_frequency_analysis.py
+          python research/experiments/20261219-sortino-rebalance-frequency/test_rebalance_frequency_experiment.py
+
+      - name: Verify protected historical sources are unchanged before extraction
+        env:
+          BASE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          test -n "$BASE_SHA"
+          git diff --exit-code "$BASE_SHA" HEAD -- \
+            research/experiments/20261218-sortino-spread-matrix \
+            research/experiments/20261219-sortino-daily-rebalance
+          test "$(git rev-parse HEAD:research/experiments/20261218-sortino-spread-matrix/OOS_GRID_RESULTS.csv)" = \
+               "e49a3ce0756969bee39743ad8aaf8dab677384bd"
+          test "$(git rev-parse HEAD:research/experiments/20261218-sortino-spread-matrix/OOS_QA.json)" = \
+               "fbdb4479afaf87c9824b1622d1ca2d847cc5b77e"
+
+      - name: Extract exact 60/1 rows and validate all twelve source grids
+        run: |
+          set -euo pipefail
+          python research/analysis/sortino_60_1_frequency_analysis.py --repo-root .
+
+      - name: Commit only the requested report and CSV
+        env:
+          BASE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          ROOT=research/experiments/20261219-sortino-rebalance-frequency
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$ROOT/60-1-FREQUENCY-ANALYSIS.md" "$ROOT/60-1-FREQUENCY-ANALYSIS.csv"
+          test "$(git diff --cached --name-only | sort | tr '\n' ' ')" = \
+            "$ROOT/60-1-FREQUENCY-ANALYSIS.csv $ROOT/60-1-FREQUENCY-ANALYSIS.md "
+          git commit -m "research: publish exact 60/1 rebalance frequency analysis"
+          git push origin HEAD:main
+          git fetch origin main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+
+          git diff --exit-code "$BASE_SHA" origin/main -- \
+            research/experiments/20261218-sortino-spread-matrix \
+            research/experiments/20261219-sortino-daily-rebalance
+          test "$(git rev-parse origin/main:research/experiments/20261218-sortino-spread-matrix/OOS_GRID_RESULTS.csv)" = \
+               "e49a3ce0756969bee39743ad8aaf8dab677384bd"
+          test "$(git rev-parse origin/main:research/experiments/20261218-sortino-spread-matrix/OOS_QA.json)" = \
+               "fbdb4479afaf87c9824b1622d1ca2d847cc5b77e"
+
+          python - <<'PY'
+          import csv
+          from pathlib import Path
+          root = Path("research/experiments/20261219-sortino-rebalance-frequency")
+          expected = [0, 1, 2, 3, 5, 7, 14, 30, 60, 90, 180, 365]
+          with (root / "60-1-FREQUENCY-ANALYSIS.csv").open(newline="", encoding="utf-8") as f:
+              rows = list(csv.DictReader(f))
+          assert len(rows) == 12
+          assert [int(r["cadence_days"]) for r in rows] == expected
+          assert all(int(r["lookback_days"]) == 60 and int(r["holding_period_days"]) == 1 for r in rows)
+          assert all(int(r["intrablock_rebalance_events"]) == 0 for r in rows)
+          assert all(float(r["gross_rebalance_turnover_to_nav"]) == 0.0 for r in rows)
+          assert (root / "60-1-FREQUENCY-ANALYSIS.md").is_file()
+          assert "Complete 60/1 performance" in (root / "60-1-FREQUENCY-ANALYSIS.md").read_text()
+          print("PASS: committed report and CSV contain all 12 exact 60/1 cadence rows.")
+          PY
