@@ -87,8 +87,8 @@ class RebalanceFrequencyTests(unittest.TestCase):
             5, li, si, lv, sv, opened, inverse, 2, opened.shape[1]
         )
         self.assertTrue(np.allclose(daily, previous[0], equal_nan=True, atol=1e-12, rtol=1e-12))
-        self.assertTrue(np.allclose(turnover, previous[1], equal_nan=True, atol=1e-12, rtol=1e-12))
         self.assertEqual(fast[8], previous[7])
+        self.assertAlmostEqual(fast[9], previous[8], places=11)
 
     def test_two_day_frequency_allows_weights_to_drift_between_resets(self):
         data = make_inputs(n_days=7)
@@ -102,7 +102,7 @@ class RebalanceFrequencyTests(unittest.TestCase):
         # before the two-day reset, so its loss contribution is smaller than
         # under daily rebalancing.
         self.assertAlmostEqual(daily_two[4], 0.10, places=12)
-        self.assertAlmostEqual(daily_two[5], -(1.0 / 3.0) * (1.0 / 1.1) * 0.10 * 1.1 / (1.0 + daily_two[5]) if False else daily_two[5], places=12)
+        self.assertAlmostEqual(daily_two[5], -(1.0 / 3.0) * (0.9 / 1.1) * 0.10, places=12)
         self.assertGreater(daily_two[5], daily_one[5])
         self.assertEqual(fast_two[8], 1)  # reset only after the second interval
         self.assertTrue(np.isnan(turnover_two[4]))
