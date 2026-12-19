@@ -37,9 +37,25 @@ The 133,956-configuration same-sample ranking has no pristine OOS; fees, spread,
 - Preserved strategy-alpha status `NO_VALIDATED_OR_PROMOTABLE_TRADING_ALPHA_ESTABLISHED` and source/historical-universe acceptance `NOT_ESTABLISHED`.
 - Did not add a registry row or alter prior experiment dispositions.
 
-## Validation status
+## Genuine GitHub Actions validation — PASS
 
-The coordinated changes are prepared on a dedicated branch and require a genuine push-triggered QFR run after merge. No validator success is claimed until the run is read back and its exact output confirms PASS. The local terminal cannot be treated as a Git checkout; all repository mutations use the authorized GitHub repository interface, and only the resulting Actions run can establish checkout-based execution.
+The coordinated changes were merged to main as commit `3de52977584d02ff4b920065380597ac3ed08807` through [PR #148](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/pull/148). Existing push-triggered QFR run [50427687822](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/50427687822) completed successfully on the genuine GitHub-hosted checkout. All workflow steps passed: checkout, rebase, environment setup, focused deterministic tests, pinned archive retrieval, daily-extreme rebuild and independent reproduction, multi-window tracker tests/build/independent reproduction, compressed-ledger verification, portfolio primary/independent reproduction, exact research-state validator, generated-output retention and cleanup.
+
+Exact validator output:
+
+```text
+PASS: QFR research-state consistency
+Registry: 47 entries; 46 completed; 1 infeasible
+Dispositions: {'TEST_COMPLETED_ADVANCE': 7, 'TEST_COMPLETED_INCONCLUSIVE': 20, 'TEST_COMPLETED_REJECT': 19, 'INFEASIBLE': 1}
+Efficiency score: 7.5/10 (weights sum to 100%)
+Latest overall experiment: 20261218-sortino-spread-matrix
+Canonical successor: issue #147
+No new MEXC requests, market-data acquisition, external workflow dispatch or trading actions were performed; only pinned GitHub artifact retrieval and repository operations were used.
+```
+
+The run's single job `offline-checks` completed successfully. Artifact [17283794466](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/50427687822/artifacts/17283794466), `qfr-offline-portfolio-reproduction-50427687822`, was uploaded (48,521 bytes; SHA-256 `7ae6fdedd223b1f3961afa630bd1c9526de5ca9ab2cb50c90d6c965a19613a2a`). No generated-ledger commit was needed because the rebuilt outputs matched the committed versions.
+
+The scorecard Markdown rounding was corrected to 15.2% for 7/46 advance dispositions so it agrees with the machine scorecard's 15.22%. This documentation-only correction is being pushed separately and will trigger the same validator workflow again.
 
 ## Successor
 

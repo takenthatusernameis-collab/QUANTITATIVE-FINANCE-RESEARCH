@@ -8,7 +8,7 @@ The experiment registry currently contains **47 entries**: **46 completed tests*
 
 | Completed disposition | Count | Share |
 |---|---:|---:|
-| TEST_COMPLETED_ADVANCE | 7 | 15.9% |
+| TEST_COMPLETED_ADVANCE | 7 | 15.2% |
 | TEST_COMPLETED_INCONCLUSIVE | 20 | 43.5% |
 | TEST_COMPLETED_REJECT | 19 | 41.3% |
 | **Total completed** | **46** | **100.0%** |
