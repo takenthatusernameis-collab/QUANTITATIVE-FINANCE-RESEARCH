@@ -1,0 +1,393 @@
+{
+  "archive_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+  "baseline_grid_sha256": "501bc5ac85e89dfcfe4c1d2c1dfdf04e134e83719867dd46f1b2e70c64d7be4f",
+  "cadences_days": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    7,
+    14,
+    30,
+    60,
+    90,
+    180,
+    365
+  ],
+  "claim_class": "same_sample_rebalance_frequency_sensitivity_not_validated_trading_alpha",
+  "daily_grid_sha256": "2d243e20f83c3b568a2d62db9a4e2ba64850e5d478f451fe7a7250a962a44cf6",
+  "experiment_id": "20261219-sortino-rebalance-frequency",
+  "frequency_summaries": [
+    {
+      "best": {
+        "annualized_volatility": 0.3106724195094081,
+        "baseline_sortino": 3.4049960971124182,
+        "cagr": 0.5988510768270479,
+        "cumulative_return": 9.117672458944579,
+        "delta_sortino_vs_daily": 1.026009235680022,
+        "delta_sortino_vs_fixed_quantity": 0.0,
+        "gross_rebalance_turnover_to_nav": 0,
+        "holding_period_days": 267,
+        "intrablock_rebalance_events": 0,
+        "lookback_days": 2,
+        "max_drawdown": -0.28942656903704,
+        "sortino": 3.4049960971124182,
+        "valid_daily_observations": 1800.0,
+        "valid_holding_blocks": 7.0
+      },
+      "eligible_count": 38753,
+      "frequency_days": 0,
+      "label": "no intrablock rebalance",
+      "source": "reused permanent fixed-quantity baseline grid",
+      "status_counts": {
+        "COMPUTED": 38717,
+        "COMPUTED_PARTIAL": 36,
+        "INSUFFICIENT_HISTORY_OR_COVERAGE": 24297,
+        "NAV_EXHAUSTED": 70906
+      }
+    },
+    {
+      "best": {
+        "annualized_volatility": 0.7402175233572672,
+        "baseline_sortino": 2.3591921882626257,
+        "cagr": 1.3642144608129745,
+        "cumulative_return": 68.6368881859265,
+        "delta_sortino_vs_daily": 0.0,
+        "delta_sortino_vs_fixed_quantity": 0.36849763755179943,
+        "gross_rebalance_turnover_to_nav": 93.62314549291399,
+        "holding_period_days": 83,
+        "intrablock_rebalance_events": 1778.0,
+        "lookback_days": 9,
+        "max_drawdown": -0.5374627991535786,
+        "sortino": 2.727689825814425,
+        "valid_daily_observations": 1800.0,
+        "valid_holding_blocks": 22.0
+      },
+      "eligible_count": 98690,
+      "frequency_days": 1,
+      "label": "every 1 day(s)",
+      "source": "reused verified daily-rebalanced grid",
+      "status_counts": {
+        "COMPUTED": 98585,
+        "COMPUTED_PARTIAL": 105,
+        "INSUFFICIENT_HISTORY_OR_COVERAGE": 25320,
+        "NAV_EXHAUSTED": 9946
+      }
+    },
+    {
+      "best": {
+        "annualized_volatility": 0.7358298957056576,
+        "baseline_sortino": 2.3591921882626257,
+        "cagr": 1.3766421800026043,
+        "cumulative_return": 70.46083026668875,
+        "delta_sortino_vs_daily": 0.05527484557792928,
+        "delta_sortino_vs_fixed_quantity": 0.4237724831297287,
+        "gross_rebalance_turnover_to_nav": 66.16669476142806,
+        "holding_period_days": 83,
+        "intrablock_rebalance_events": 889,
+        "lookback_days": 9,
+        "max_drawdown": -0.548384462923587,
+        "sortino": 2.7829646713923544,
+        "valid_daily_observations": 1800,
+        "valid_holding_blocks": 22
+      },
+      "eligible_count": 85883,
+      "frequency_days": 2,
+      "label": "every 2 day(s)",
+      "source": "computed full 2-day cadence grid",
+      "status_counts": {
+        "COMPUTED": 85782,
+        "COMPUTED_PARTIAL": 101,
+        "INSUFFICIENT_HISTORY_OR_COVERAGE": 25319,
+        "NAV_EXHAUSTED": 22754
+      }
+    },
+    {
+      "best": {
+        "annualized_volatility": 0.77344027545411,
+        "baseline_sortino": 2.0200519148280947,
+        "cagr": 1.210442616347374,
+        "cumulative_return": 48.98063346102889,
+        "delta_sortino_vs_daily": 0.15346366824000146,
+        "delta_sortino_vs_fixed_quantity": 0.8555484026263791,
+        "gross_rebalance_turnover_to_nav": 43.02663080739977,
+        "holding_period_days": 306,
+        "intrablock_rebalance_events": 594,
+        "lookback_days": 38,
+        "max_drawdown": -0.46072821687919163,
+        "sortino": 2.8756003174544738,
+        "valid_daily_observations": 1800,
+        "valid_holding_blocks": 6
+      },
+      "eligible_count": 79668,
+      "frequency_days": 3,
+      "label": "every 3 day(s)",
+      "source": "computed full 3-day cadence grid",
+      "status_counts": {
+        "COMPUTED": 79574,
+        "COMPUTED_PARTIAL": 94,
+        "INSUFFICIENT_HISTORY_OR_COVERAGE": 25319,
+        "NAV_EXHAUSTED": 28969
+      }
+    },
+    {
+      "best": {
+        "annualized_volatility": 0.7114142232354629,
+        "baseline_sortino": 2.8582531185873115,
+        "cagr": 1.3079338380998902,
+        "cumulative_return": 60.835583233004215,
+        "delta_sortino_vs_daily": 0.3040087361032775,
+        "delta_sortino_vs_fixed_quantity": -0.05926091168656722,
+        "gross_rebalance_turnover_to_nav": 44.84951227616775,
+        "holding_period_days": 244,
+        "intrablock_rebalance_events": 354,
+        "lookback_days": 41,
+        "max_drawdown": -0.5010795599547861,
+        "sortino": 2.7989922069007442,
+        "valid_daily_observations": 1800,
+        "valid_holding_blocks": 8
+      },
+      "eligible_count": 72752,
+      "frequency_days": 5,
+      "label": "every 5 day(s)",
+      "source": "computed full 5-day cadence grid",
+      "status_counts": {
+        "COMPUTED": 72676,
+        "COMPUTED_PARTIAL": 76,
+        "INSUFFICIENT_HISTORY_OR_COVERAGE": 24771,
+        "NAV_EXHAUSTED": 36433
+      }
+    },
+    {
+      "best": {
+        "annualized_volatility": 0.710410197981345,
+        "baseline_sortino": 2.1360523765440624,
+        "cagr": 1.340856575143119,
+        "cumulative_return": 65.30929060279747,
+        "delta_sortino_vs_daily": 0.4342141595106508,
+        "delta_sortino_vs_fixed_quantity": 0.8663964836736437,
+        "gross_rebalance_turnover_to_nav": 32.06735674122886,
+        "holding_period_days": 198,
+        "intrablock_rebalance_events": 254,
+        "lookback_days": 61,
+        "max_drawdown": -0.6012952352853849,
+        "sortino": 3.002448860217706,
+        "valid_daily_observations": 1800,
+        "valid_holding_blocks": 10
+      },
+      "eligible_count": 68534,
+      "frequency_days": 7,
+      "label": "every 7 day(s)",
+      "source": "computed full 7-day cadence grid",
+      "status_counts": {
+        "COMPUTED": 68460,
+        "COMPUTED_PARTIAL": 74,
+        "INSUFFICIENT_HISTORY_OR_COVERAGE": 24786,
+        "NAV_EXHAUSTED": 40636
+      }
+    },
+    {
+      "best": {
+        "annualized_volatility": 0.7092647851898669,
+        "baseline_sortino": 2.1360523765440624,
+        "cagr": 1.4621825264109494,
+        "cumulative_return": 84.07431637290247,
+        "delta_sortino_vs_daily": 0.8270434011014518,
+        "delta_sortino_vs_fixed_quantity": 1.2592257252644448,
+        "gross_rebalance_turnover_to_nav": 22.503021181734812,
+        "holding_period_days": 198,
+        "intrablock_rebalance_events": 127,
+        "lookback_days": 61,
+        "max_drawdown": -0.5691721318986429,
+        "sortino": 3.395278101808507,
+        "valid_daily_observations": 1800,
+        "valid_holding_blocks": 10
+      },
+      "eligible_count": 63607,
+      "frequency_days": 14,
+      "label": "every 14 day(s)",
+      "source": "computed full 14-day cadence grid",
+      "status_counts": {
+        "COMPUTED": 63551,
+        "COMPUTED_PARTIAL": 56,
+        "INSUFFICIENT_HISTORY_OR_COVERAGE": 24062,
+        "NAV_EXHAUSTED": 46287
+      }
+    },
+    {
+      "best": {
+        "annualized_volatility": 0.6478946299297685,
+        "baseline_sortino": 2.7552986545260345,
+        "cagr": 1.3858405396847968,
+        "cumulative_return": 71.83518346037148,
+        "delta_sortino_vs_daily": 1.5118843246339808,
+        "delta_sortino_vs_fixed_quantity": 0.648101690071385,
+        "gross_rebalance_turnover_to_nav": 12.915730232246833,
+        "holding_period_days": 200,
+        "intrablock_rebalance_events": 54,
+        "lookback_days": 66,
+        "max_drawdown": -0.5134346884186967,
+        "sortino": 3.4034003445974195,
+        "valid_daily_observations": 1800,
+        "valid_holding_blocks": 9
+      },
+      "eligible_count": 54718,
+      "frequency_days": 30,
+      "label": "every 30 day(s)",
+      "source": "computed full 30-day cadence grid",
+      "status_counts": {
+        "COMPUTED": 54664,
+        "COMPUTED_PARTIAL": 54,
+        "INSUFFICIENT_HISTORY_OR_COVERAGE": 24245,
+        "NAV_EXHAUSTED": 54993
+      }
+    },
+    {
+      "best": {
+        "annualized_volatility": 1.6267458511228081,
+        "baseline_sortino": 1.3739220093067854,
+        "cagr": 2.123530625619281,
+        "cumulative_return": 274.01032241742547,
+        "delta_sortino_vs_daily": 2.5512461466286114,
+        "delta_sortino_vs_fixed_quantity": 1.975435783958357,
+        "gross_rebalance_turnover_to_nav": 7.051863394388278,
+        "holding_period_days": 119,
+        "intrablock_rebalance_events": 15,
+        "lookback_days": 17,
+        "max_drawdown": -0.6963869333024902,
+        "sortino": 3.3493577932651424,
+        "valid_daily_observations": 1800,
+        "valid_holding_blocks": 16
+      },
+      "eligible_count": 43087,
+      "frequency_days": 60,
+      "label": "every 60 day(s)",
+      "source": "computed full 60-day cadence grid",
+      "status_counts": {
+        "COMPUTED": 43054,
+        "COMPUTED_PARTIAL": 33,
+        "INSUFFICIENT_HISTORY_OR_COVERAGE": 24297,
+        "NAV_EXHAUSTED": 66572
+      }
+    },
+    {
+      "best": {
+        "annualized_volatility": 0.6964320651518429,
+        "baseline_sortino": 3.089770394954384,
+        "cagr": 1.4104924917716142,
+        "cumulative_return": 75.62267088728167,
+        "delta_sortino_vs_daily": 1.4276497457641073,
+        "delta_sortino_vs_fixed_quantity": 0.09800439512961878,
+        "gross_rebalance_turnover_to_nav": 6.901983483584659,
+        "holding_period_days": 366,
+        "intrablock_rebalance_events": 19,
+        "lookback_days": 38,
+        "max_drawdown": -0.5479273266468769,
+        "sortino": 3.1877747900840028,
+        "valid_daily_observations": 1800,
+        "valid_holding_blocks": 5
+      },
+      "eligible_count": 37327,
+      "frequency_days": 90,
+      "label": "every 90 day(s)",
+      "source": "computed full 90-day cadence grid",
+      "status_counts": {
+        "COMPUTED": 37294,
+        "COMPUTED_PARTIAL": 33,
+        "INSUFFICIENT_HISTORY_OR_COVERAGE": 24297,
+        "NAV_EXHAUSTED": 72332
+      }
+    },
+    {
+      "best": {
+        "annualized_volatility": 0.9846612708826303,
+        "baseline_sortino": 3.340559360549089,
+        "cagr": 1.6210687701653845,
+        "cumulative_return": 114.80549684595923,
+        "delta_sortino_vs_daily": 2.7535539848304245,
+        "delta_sortino_vs_fixed_quantity": 8.881784197001252e-16,
+        "gross_rebalance_turnover_to_nav": 0.0,
+        "holding_period_days": 133,
+        "intrablock_rebalance_events": 0,
+        "lookback_days": 40,
+        "max_drawdown": -0.5468416641906546,
+        "sortino": 3.34055936054909,
+        "valid_daily_observations": 1800,
+        "valid_holding_blocks": 14
+      },
+      "eligible_count": 36994,
+      "frequency_days": 180,
+      "label": "every 180 day(s)",
+      "source": "computed full 180-day cadence grid",
+      "status_counts": {
+        "COMPUTED": 36958,
+        "COMPUTED_PARTIAL": 36,
+        "INSUFFICIENT_HISTORY_OR_COVERAGE": 24297,
+        "NAV_EXHAUSTED": 72665
+      }
+    },
+    {
+      "best": {
+        "annualized_volatility": 0.3106724195094081,
+        "baseline_sortino": 3.4049960971124182,
+        "cagr": 0.5988510768270485,
+        "cumulative_return": 9.117672458944602,
+        "delta_sortino_vs_daily": 1.026009235680028,
+        "delta_sortino_vs_fixed_quantity": 6.217248937900877e-15,
+        "gross_rebalance_turnover_to_nav": 0.0,
+        "holding_period_days": 267,
+        "intrablock_rebalance_events": 0,
+        "lookback_days": 2,
+        "max_drawdown": -0.28942656903703967,
+        "sortino": 3.4049960971124245,
+        "valid_daily_observations": 1800,
+        "valid_holding_blocks": 7
+      },
+      "eligible_count": 38753,
+      "frequency_days": 365,
+      "label": "every 365 day(s)",
+      "source": "computed full 365-day cadence grid",
+      "status_counts": {
+        "COMPUTED": 38717,
+        "COMPUTED_PARTIAL": 36,
+        "INSUFFICIENT_HISTORY_OR_COVERAGE": 24297,
+        "NAV_EXHAUSTED": 70906
+      }
+    }
+  ],
+  "matched_parameter_pairs": [
+    [
+      9,
+      83
+    ],
+    [
+      290,
+      262
+    ],
+    [
+      313,
+      124
+    ],
+    [
+      228,
+      310
+    ],
+    [
+      324,
+      188
+    ]
+  ],
+  "newly_computed_cadences_days": [
+    2,
+    3,
+    5,
+    7,
+    14,
+    30,
+    60,
+    90,
+    180,
+    365
+  ]
+}

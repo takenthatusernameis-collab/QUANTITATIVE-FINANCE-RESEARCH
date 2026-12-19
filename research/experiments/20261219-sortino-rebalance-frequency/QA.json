@@ -1,0 +1,619 @@
+{
+  "archive_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+  "baseline_grid_sha256": "501bc5ac85e89dfcfe4c1d2c1dfdf04e134e83719867dd46f1b2e70c64d7be4f",
+  "baseline_reuse_verified": true,
+  "cadences_days": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    7,
+    14,
+    30,
+    60,
+    90,
+    180,
+    365
+  ],
+  "daily_grid_sha256": "2d243e20f83c3b568a2d62db9a4e2ba64850e5d478f451fe7a7250a962a44cf6",
+  "daily_reuse_verified": true,
+  "experiment_id": "20261219-sortino-rebalance-frequency",
+  "frequency_summaries": [
+    {
+      "best": {
+        "annualized_volatility": 0.3106724195094081,
+        "baseline_sortino": 3.4049960971124182,
+        "cagr": 0.5988510768270479,
+        "cumulative_return": 9.117672458944579,
+        "delta_sortino_vs_daily": 1.026009235680022,
+        "delta_sortino_vs_fixed_quantity": 0.0,
+        "gross_rebalance_turnover_to_nav": 0,
+        "holding_period_days": 267,
+        "intrablock_rebalance_events": 0,
+        "lookback_days": 2,
+        "max_drawdown": -0.28942656903704,
+        "sortino": 3.4049960971124182,
+        "valid_daily_observations": 1800.0,
+        "valid_holding_blocks": 7.0
+      },
+      "eligible_count": 38753,
+      "frequency_days": 0,
+      "label": "no intrablock rebalance",
+      "source": "reused permanent fixed-quantity baseline grid",
+      "status_counts": {
+        "COMPUTED": 38717,
+        "COMPUTED_PARTIAL": 36,
+        "INSUFFICIENT_HISTORY_OR_COVERAGE": 24297,
+        "NAV_EXHAUSTED": 70906
+      }
+    },
+    {
+      "best": {
+        "annualized_volatility": 0.7402175233572672,
+        "baseline_sortino": 2.3591921882626257,
+        "cagr": 1.3642144608129745,
+        "cumulative_return": 68.6368881859265,
+        "delta_sortino_vs_daily": 0.0,
+        "delta_sortino_vs_fixed_quantity": 0.36849763755179943,
+        "gross_rebalance_turnover_to_nav": 93.62314549291399,
+        "holding_period_days": 83,
+        "intrablock_rebalance_events": 1778.0,
+        "lookback_days": 9,
+        "max_drawdown": -0.5374627991535786,
+        "sortino": 2.727689825814425,
+        "valid_daily_observations": 1800.0,
+        "valid_holding_blocks": 22.0
+      },
+      "eligible_count": 98690,
+      "frequency_days": 1,
+      "label": "every 1 day(s)",
+      "source": "reused verified daily-rebalanced grid",
+      "status_counts": {
+        "COMPUTED": 98585,
+        "COMPUTED_PARTIAL": 105,
+        "INSUFFICIENT_HISTORY_OR_COVERAGE": 25320,
+        "NAV_EXHAUSTED": 9946
+      }
+    },
+    {
+      "best": {
+        "annualized_volatility": 0.7358298957056576,
+        "baseline_sortino": 2.3591921882626257,
+        "cagr": 1.3766421800026043,
+        "cumulative_return": 70.46083026668875,
+        "delta_sortino_vs_daily": 0.05527484557792928,
+        "delta_sortino_vs_fixed_quantity": 0.4237724831297287,
+        "gross_rebalance_turnover_to_nav": 66.16669476142806,
+        "holding_period_days": 83,
+        "intrablock_rebalance_events": 889,
+        "lookback_days": 9,
+        "max_drawdown": -0.548384462923587,
+        "sortino": 2.7829646713923544,
+        "valid_daily_observations": 1800,
+        "valid_holding_blocks": 22
+      },
+      "eligible_count": 85883,
+      "frequency_days": 2,
+      "label": "every 2 day(s)",
+      "source": "computed full 2-day cadence grid",
+      "status_counts": {
+        "COMPUTED": 85782,
+        "COMPUTED_PARTIAL": 101,
+        "INSUFFICIENT_HISTORY_OR_COVERAGE": 25319,
+        "NAV_EXHAUSTED": 22754
+      }
+    },
+    {
+      "best": {
+        "annualized_volatility": 0.77344027545411,
+        "baseline_sortino": 2.0200519148280947,
+        "cagr": 1.210442616347374,
+        "cumulative_return": 48.98063346102889,
+        "delta_sortino_vs_daily": 0.15346366824000146,
+        "delta_sortino_vs_fixed_quantity": 0.8555484026263791,
+        "gross_rebalance_turnover_to_nav": 43.02663080739977,
+        "holding_period_days": 306,
+        "intrablock_rebalance_events": 594,
+        "lookback_days": 38,
+        "max_drawdown": -0.46072821687919163,
+        "sortino": 2.8756003174544738,
+        "valid_daily_observations": 1800,
+        "valid_holding_blocks": 6
+      },
+      "eligible_count": 79668,
+      "frequency_days": 3,
+      "label": "every 3 day(s)",
+      "source": "computed full 3-day cadence grid",
+      "status_counts": {
+        "COMPUTED": 79574,
+        "COMPUTED_PARTIAL": 94,
+        "INSUFFICIENT_HISTORY_OR_COVERAGE": 25319,
+        "NAV_EXHAUSTED": 28969
+      }
+    },
+    {
+      "best": {
+        "annualized_volatility": 0.7114142232354629,
+        "baseline_sortino": 2.8582531185873115,
+        "cagr": 1.3079338380998902,
+        "cumulative_return": 60.835583233004215,
+        "delta_sortino_vs_daily": 0.3040087361032775,
+        "delta_sortino_vs_fixed_quantity": -0.05926091168656722,
+        "gross_rebalance_turnover_to_nav": 44.84951227616775,
+        "holding_period_days": 244,
+        "intrablock_rebalance_events": 354,
+        "lookback_days": 41,
+        "max_drawdown": -0.5010795599547861,
+        "sortino": 2.7989922069007442,
+        "valid_daily_observations": 1800,
+        "valid_holding_blocks": 8
+      },
+      "eligible_count": 72752,
+      "frequency_days": 5,
+      "label": "every 5 day(s)",
+      "source": "computed full 5-day cadence grid",
+      "status_counts": {
+        "COMPUTED": 72676,
+        "COMPUTED_PARTIAL": 76,
+        "INSUFFICIENT_HISTORY_OR_COVERAGE": 24771,
+        "NAV_EXHAUSTED": 36433
+      }
+    },
+    {
+      "best": {
+        "annualized_volatility": 0.710410197981345,
+        "baseline_sortino": 2.1360523765440624,
+        "cagr": 1.340856575143119,
+        "cumulative_return": 65.30929060279747,
+        "delta_sortino_vs_daily": 0.4342141595106508,
+        "delta_sortino_vs_fixed_quantity": 0.8663964836736437,
+        "gross_rebalance_turnover_to_nav": 32.06735674122886,
+        "holding_period_days": 198,
+        "intrablock_rebalance_events": 254,
+        "lookback_days": 61,
+        "max_drawdown": -0.6012952352853849,
+        "sortino": 3.002448860217706,
+        "valid_daily_observations": 1800,
+        "valid_holding_blocks": 10
+      },
+      "eligible_count": 68534,
+      "frequency_days": 7,
+      "label": "every 7 day(s)",
+      "source": "computed full 7-day cadence grid",
+      "status_counts": {
+        "COMPUTED": 68460,
+        "COMPUTED_PARTIAL": 74,
+        "INSUFFICIENT_HISTORY_OR_COVERAGE": 24786,
+        "NAV_EXHAUSTED": 40636
+      }
+    },
+    {
+      "best": {
+        "annualized_volatility": 0.7092647851898669,
+        "baseline_sortino": 2.1360523765440624,
+        "cagr": 1.4621825264109494,
+        "cumulative_return": 84.07431637290247,
+        "delta_sortino_vs_daily": 0.8270434011014518,
+        "delta_sortino_vs_fixed_quantity": 1.2592257252644448,
+        "gross_rebalance_turnover_to_nav": 22.503021181734812,
+        "holding_period_days": 198,
+        "intrablock_rebalance_events": 127,
+        "lookback_days": 61,
+        "max_drawdown": -0.5691721318986429,
+        "sortino": 3.395278101808507,
+        "valid_daily_observations": 1800,
+        "valid_holding_blocks": 10
+      },
+      "eligible_count": 63607,
+      "frequency_days": 14,
+      "label": "every 14 day(s)",
+      "source": "computed full 14-day cadence grid",
+      "status_counts": {
+        "COMPUTED": 63551,
+        "COMPUTED_PARTIAL": 56,
+        "INSUFFICIENT_HISTORY_OR_COVERAGE": 24062,
+        "NAV_EXHAUSTED": 46287
+      }
+    },
+    {
+      "best": {
+        "annualized_volatility": 0.6478946299297685,
+        "baseline_sortino": 2.7552986545260345,
+        "cagr": 1.3858405396847968,
+        "cumulative_return": 71.83518346037148,
+        "delta_sortino_vs_daily": 1.5118843246339808,
+        "delta_sortino_vs_fixed_quantity": 0.648101690071385,
+        "gross_rebalance_turnover_to_nav": 12.915730232246833,
+        "holding_period_days": 200,
+        "intrablock_rebalance_events": 54,
+        "lookback_days": 66,
+        "max_drawdown": -0.5134346884186967,
+        "sortino": 3.4034003445974195,
+        "valid_daily_observations": 1800,
+        "valid_holding_blocks": 9
+      },
+      "eligible_count": 54718,
+      "frequency_days": 30,
+      "label": "every 30 day(s)",
+      "source": "computed full 30-day cadence grid",
+      "status_counts": {
+        "COMPUTED": 54664,
+        "COMPUTED_PARTIAL": 54,
+        "INSUFFICIENT_HISTORY_OR_COVERAGE": 24245,
+        "NAV_EXHAUSTED": 54993
+      }
+    },
+    {
+      "best": {
+        "annualized_volatility": 1.6267458511228081,
+        "baseline_sortino": 1.3739220093067854,
+        "cagr": 2.123530625619281,
+        "cumulative_return": 274.01032241742547,
+        "delta_sortino_vs_daily": 2.5512461466286114,
+        "delta_sortino_vs_fixed_quantity": 1.975435783958357,
+        "gross_rebalance_turnover_to_nav": 7.051863394388278,
+        "holding_period_days": 119,
+        "intrablock_rebalance_events": 15,
+        "lookback_days": 17,
+        "max_drawdown": -0.6963869333024902,
+        "sortino": 3.3493577932651424,
+        "valid_daily_observations": 1800,
+        "valid_holding_blocks": 16
+      },
+      "eligible_count": 43087,
+      "frequency_days": 60,
+      "label": "every 60 day(s)",
+      "source": "computed full 60-day cadence grid",
+      "status_counts": {
+        "COMPUTED": 43054,
+        "COMPUTED_PARTIAL": 33,
+        "INSUFFICIENT_HISTORY_OR_COVERAGE": 24297,
+        "NAV_EXHAUSTED": 66572
+      }
+    },
+    {
+      "best": {
+        "annualized_volatility": 0.6964320651518429,
+        "baseline_sortino": 3.089770394954384,
+        "cagr": 1.4104924917716142,
+        "cumulative_return": 75.62267088728167,
+        "delta_sortino_vs_daily": 1.4276497457641073,
+        "delta_sortino_vs_fixed_quantity": 0.09800439512961878,
+        "gross_rebalance_turnover_to_nav": 6.901983483584659,
+        "holding_period_days": 366,
+        "intrablock_rebalance_events": 19,
+        "lookback_days": 38,
+        "max_drawdown": -0.5479273266468769,
+        "sortino": 3.1877747900840028,
+        "valid_daily_observations": 1800,
+        "valid_holding_blocks": 5
+      },
+      "eligible_count": 37327,
+      "frequency_days": 90,
+      "label": "every 90 day(s)",
+      "source": "computed full 90-day cadence grid",
+      "status_counts": {
+        "COMPUTED": 37294,
+        "COMPUTED_PARTIAL": 33,
+        "INSUFFICIENT_HISTORY_OR_COVERAGE": 24297,
+        "NAV_EXHAUSTED": 72332
+      }
+    },
+    {
+      "best": {
+        "annualized_volatility": 0.9846612708826303,
+        "baseline_sortino": 3.340559360549089,
+        "cagr": 1.6210687701653845,
+        "cumulative_return": 114.80549684595923,
+        "delta_sortino_vs_daily": 2.7535539848304245,
+        "delta_sortino_vs_fixed_quantity": 8.881784197001252e-16,
+        "gross_rebalance_turnover_to_nav": 0.0,
+        "holding_period_days": 133,
+        "intrablock_rebalance_events": 0,
+        "lookback_days": 40,
+        "max_drawdown": -0.5468416641906546,
+        "sortino": 3.34055936054909,
+        "valid_daily_observations": 1800,
+        "valid_holding_blocks": 14
+      },
+      "eligible_count": 36994,
+      "frequency_days": 180,
+      "label": "every 180 day(s)",
+      "source": "computed full 180-day cadence grid",
+      "status_counts": {
+        "COMPUTED": 36958,
+        "COMPUTED_PARTIAL": 36,
+        "INSUFFICIENT_HISTORY_OR_COVERAGE": 24297,
+        "NAV_EXHAUSTED": 72665
+      }
+    },
+    {
+      "best": {
+        "annualized_volatility": 0.3106724195094081,
+        "baseline_sortino": 3.4049960971124182,
+        "cagr": 0.5988510768270485,
+        "cumulative_return": 9.117672458944602,
+        "delta_sortino_vs_daily": 1.026009235680028,
+        "delta_sortino_vs_fixed_quantity": 6.217248937900877e-15,
+        "gross_rebalance_turnover_to_nav": 0.0,
+        "holding_period_days": 267,
+        "intrablock_rebalance_events": 0,
+        "lookback_days": 2,
+        "max_drawdown": -0.28942656903703967,
+        "sortino": 3.4049960971124245,
+        "valid_daily_observations": 1800,
+        "valid_holding_blocks": 7
+      },
+      "eligible_count": 38753,
+      "frequency_days": 365,
+      "label": "every 365 day(s)",
+      "source": "computed full 365-day cadence grid",
+      "status_counts": {
+        "COMPUTED": 38717,
+        "COMPUTED_PARTIAL": 36,
+        "INSUFFICIENT_HISTORY_OR_COVERAGE": 24297,
+        "NAV_EXHAUSTED": 70906
+      }
+    }
+  ],
+  "grid_rows_per_cadence": 133956,
+  "matched_parameter_pairs": [
+    [
+      9,
+      83
+    ],
+    [
+      290,
+      262
+    ],
+    [
+      313,
+      124
+    ],
+    [
+      228,
+      310
+    ],
+    [
+      324,
+      188
+    ]
+  ],
+  "newly_computed_cadences_days": [
+    2,
+    3,
+    5,
+    7,
+    14,
+    30,
+    60,
+    90,
+    180,
+    365
+  ],
+  "outputs": {
+    "FREQUENCY_COMPARISON.csv": {
+      "bytes": 3239,
+      "sha256": "d9c1661f4edfe6e9dbc54ee68cc79d5af23320f3f9abee2a05d9de3fbbab3fb2"
+    },
+    "MATCHED_PARAMETER_FREQUENCY_COMPARISON.csv": {
+      "bytes": 10634,
+      "sha256": "7a95657a4500f81d00a8ea2c826a77bfc0f013013d3123f094115d023e0ab0e5"
+    },
+    "RESULTS.json": {
+      "bytes": 12729,
+      "sha256": "ccc78b2feffe8079457bfa1677b6ec3cb364cf0655f49b21cba62e41676a566e"
+    },
+    "RESULTS.md": {
+      "bytes": 4622,
+      "sha256": "a068490844835955f9953d5c91c19388415e918b7c6514a3b6ef6a589026e5bc"
+    },
+    "TOP_100_PER_FREQUENCY.csv": {
+      "bytes": 701488,
+      "sha256": "25b9d7563279675927e15cb55bec717d98298b9aaac9927f65e173da6a67d8db"
+    },
+    "frequency-002d/BEST_BLOCK_LEDGER.csv": {
+      "bytes": 4076,
+      "sha256": "6773917a17d00e5f52277829c800329257c5606f16c90ac812918ff27342ea09"
+    },
+    "frequency-002d/BEST_EQUITY_CURVE.csv": {
+      "bytes": 110898,
+      "sha256": "17937961db5a4a3ed7d612baa9bcf0d67c10eb29686924544fcdd14dee76fd79"
+    },
+    "frequency-002d/BEST_TURNOVER.csv": {
+      "bytes": 29183,
+      "sha256": "ffe9e2bd3960ba9544e3046ab31e82f19ef9f09c7bba8d8435b7c085aadfa2d3"
+    },
+    "frequency-002d/GRID_RESULTS.csv.gz": {
+      "bytes": 27648324,
+      "sha256": "9e680aa5b5ba2e5328351681f54c0876efcf125b8dd611370593a120cc6beca3"
+    },
+    "frequency-002d/TOP_100_ELIGIBLE.csv": {
+      "bytes": 61431,
+      "sha256": "c0bfd84c1d32fcf4a44b6279723ccea1e3e7a1295a3ce4c890c7e6b1629d50ac"
+    },
+    "frequency-003d/BEST_BLOCK_LEDGER.csv": {
+      "bytes": 1349,
+      "sha256": "351d48ac55a9b6a436d79676620c8b6070fd4b5efc24736f2c7251df45068a75"
+    },
+    "frequency-003d/BEST_EQUITY_CURVE.csv": {
+      "bytes": 111112,
+      "sha256": "69fe8f65d8956f2a1e7768a4c58267e93bf8b28465ee9c65fdf0a7fc4009efb6"
+    },
+    "frequency-003d/BEST_TURNOVER.csv": {
+      "bytes": 19495,
+      "sha256": "c4637456b13ccc6611faa7347b10789bda4fac7ae50b391be84e72611c022751"
+    },
+    "frequency-003d/GRID_RESULTS.csv.gz": {
+      "bytes": 27170152,
+      "sha256": "e81d98faa14280c9fef72df4fe0c22709ac42524346957af09815ca6c2b6d3cf"
+    },
+    "frequency-003d/TOP_100_ELIGIBLE.csv": {
+      "bytes": 61372,
+      "sha256": "26b4939e5841cb6efe967daa24d73e498ab700dc48902ab77cd172ba3377946e"
+    },
+    "frequency-005d/BEST_BLOCK_LEDGER.csv": {
+      "bytes": 1687,
+      "sha256": "0d66ee49d49f83a9c4ab80d325979f85727200bd5587d2ed6d6b4179dd1801e2"
+    },
+    "frequency-005d/BEST_EQUITY_CURVE.csv": {
+      "bytes": 110890,
+      "sha256": "dd86ce19a8a8d08d22383879315497d94575f2404c0ebfc5cc4da90ee14759b3"
+    },
+    "frequency-005d/BEST_TURNOVER.csv": {
+      "bytes": 11518,
+      "sha256": "5ec30d77ec8b42df8ae28ac54cf9ffced74bdf71914916b981d304b265a72a45"
+    },
+    "frequency-005d/GRID_RESULTS.csv.gz": {
+      "bytes": 26527850,
+      "sha256": "c53d1a902c523511ce6d0621d0c230f48d28a752180ec0f577a5bf43b48f20dd"
+    },
+    "frequency-005d/TOP_100_ELIGIBLE.csv": {
+      "bytes": 61331,
+      "sha256": "d20581ba97e1ee8fa408b9119743dd090d837475ed692887bf1d3a8b372d6888"
+    },
+    "frequency-007d/BEST_BLOCK_LEDGER.csv": {
+      "bytes": 2051,
+      "sha256": "fccdc89514df67b8912db85c80d5b1edf9749d890400a9fc811dbb5b4b49899c"
+    },
+    "frequency-007d/BEST_EQUITY_CURVE.csv": {
+      "bytes": 111233,
+      "sha256": "7ebd3f19662b80d36e20281d252ada389156b91eba6eba9be041dda83470fdbf"
+    },
+    "frequency-007d/BEST_TURNOVER.csv": {
+      "bytes": 8331,
+      "sha256": "7adea6af21818d9d80606ca170a262cd5360a46f58c8112594b90f6c334c483a"
+    },
+    "frequency-007d/GRID_RESULTS.csv.gz": {
+      "bytes": 26151595,
+      "sha256": "bd19fca01a34bb123108f9624a0263197c9aea87e021753ff1b86656f795eb72"
+    },
+    "frequency-007d/TOP_100_ELIGIBLE.csv": {
+      "bytes": 61538,
+      "sha256": "45ff9ca87ab21b6937e2a815a08594b020348e6f8e9b538476fa0286d605ad0a"
+    },
+    "frequency-014d/BEST_BLOCK_LEDGER.csv": {
+      "bytes": 2056,
+      "sha256": "9e47cca43a15924f17b2e2e56b4e33ae6d1d3c72087266457b4e7ae55a000e4d"
+    },
+    "frequency-014d/BEST_EQUITY_CURVE.csv": {
+      "bytes": 111236,
+      "sha256": "738746361f6fd3a324a7f4ef9f632212dff219ce37736ad09d32293c3d939c93"
+    },
+    "frequency-014d/BEST_TURNOVER.csv": {
+      "bytes": 4175,
+      "sha256": "e56500b9f40e3c0b397bbdce570bab3dfcf72dbc7990d4790bd9dfa1ed70a03f"
+    },
+    "frequency-014d/GRID_RESULTS.csv.gz": {
+      "bytes": 25528918,
+      "sha256": "5960e6bb28e1e2f0f91076827f5b1b0898e01bddae668df22ade4654c4f536a0"
+    },
+    "frequency-014d/TOP_100_ELIGIBLE.csv": {
+      "bytes": 61431,
+      "sha256": "0c43eb37c1c17de3e8dbea42bdc5859615d159b625e801754ce87b0bf50ee327"
+    },
+    "frequency-030d/BEST_BLOCK_LEDGER.csv": {
+      "bytes": 1863,
+      "sha256": "65c74be6f1db1c1dfeffcd62a32a918d1d7e6f3beacd806fd99c2a5b863d1586"
+    },
+    "frequency-030d/BEST_EQUITY_CURVE.csv": {
+      "bytes": 111026,
+      "sha256": "c1328d832aa27303184587ce03580a3f0ece24369ba38f1c3e9d9df2d9266cd6"
+    },
+    "frequency-030d/BEST_TURNOVER.csv": {
+      "bytes": 1785,
+      "sha256": "0296b9a77d97ddd6e020af95b41548f975c296fb72fdb7f41009e3ff1b19e5f3"
+    },
+    "frequency-030d/GRID_RESULTS.csv.gz": {
+      "bytes": 24413087,
+      "sha256": "f932bab2cb1e3d4cd37b94d478975f61bd5b90c28dd4def11be33c97c2ee01cc"
+    },
+    "frequency-030d/TOP_100_ELIGIBLE.csv": {
+      "bytes": 61377,
+      "sha256": "20c892719e1d54cffe5ad28da9d6d19a607f61350ca525e52fb162455ba239f6"
+    },
+    "frequency-060d/BEST_BLOCK_LEDGER.csv": {
+      "bytes": 3078,
+      "sha256": "ffe87cde4b1451a559cc25db0b5339e3b5c88f5ec82afb1b1aa7a94978706197"
+    },
+    "frequency-060d/BEST_EQUITY_CURVE.csv": {
+      "bytes": 111437,
+      "sha256": "6f335c108949a88263e66e37c3cba9f8133a242e21f1407bd616554a3417c9f3"
+    },
+    "frequency-060d/BEST_TURNOVER.csv": {
+      "bytes": 536,
+      "sha256": "a46a5a396d898f82d5d8dd060b1c1883fa8fd9d0ae95ab8ec1d761718c7b8dc8"
+    },
+    "frequency-060d/GRID_RESULTS.csv.gz": {
+      "bytes": 22758187,
+      "sha256": "0b48bd4a2695f008b4f199a2fb69d7485a10cce6f2f6d5c842e4ff6f6fbb3dce"
+    },
+    "frequency-060d/TOP_100_ELIGIBLE.csv": {
+      "bytes": 61145,
+      "sha256": "9260bd87565f91cca20ae42f61058454aa75e7681dda4e1e86131d1443516c6e"
+    },
+    "frequency-090d/BEST_BLOCK_LEDGER.csv": {
+      "bytes": 1181,
+      "sha256": "797a7b16c636535c3be34ca4242f8c2fdf8737a24774daed062adfac35b3cdfb"
+    },
+    "frequency-090d/BEST_EQUITY_CURVE.csv": {
+      "bytes": 111122,
+      "sha256": "b1d23a6b3d115f5afbc507114fb6520608d958ad91e80f71b23abaac5415cc4e"
+    },
+    "frequency-090d/BEST_TURNOVER.csv": {
+      "bytes": 663,
+      "sha256": "0d42edf07f23daf6cd23fe1011d0d8509f58c1eb55afcf1776c775cc85e7fcbe"
+    },
+    "frequency-090d/GRID_RESULTS.csv.gz": {
+      "bytes": 21490938,
+      "sha256": "00864e9c06f3efff0fb2aa40183b8f5045c97f8d4e03e8c5f062c61f67f74788"
+    },
+    "frequency-090d/TOP_100_ELIGIBLE.csv": {
+      "bytes": 60999,
+      "sha256": "7eed09d524424ba22e1f684576fa2b5aec0b00f2031ee2b4972d36f80eec0e0c"
+    },
+    "frequency-180d/BEST_BLOCK_LEDGER.csv": {
+      "bytes": 2539,
+      "sha256": "16be2c82652ac6317b374b8ae5b5bb072109d23e5e2028e0b1083729af492010"
+    },
+    "frequency-180d/BEST_EQUITY_CURVE.csv": {
+      "bytes": 111300,
+      "sha256": "efbb2a25123f36b6982eedbc684c5d5376c873d6a57bd676d41429bc18bd7332"
+    },
+    "frequency-180d/BEST_TURNOVER.csv": {
+      "bytes": 56,
+      "sha256": "cf43b9076d81d0e0ffd20a8920a617881a35b2734c8b188e4135a979c123d869"
+    },
+    "frequency-180d/GRID_RESULTS.csv.gz": {
+      "bytes": 19597814,
+      "sha256": "d563a5ab7a2af8fa0131fa9eb5ec0a9583e93b4011b6857cb36e6a5cea45ffdb"
+    },
+    "frequency-180d/TOP_100_ELIGIBLE.csv": {
+      "bytes": 60487,
+      "sha256": "bececfd64979bb610b82268e24abb2043e7afdb6a335e903780a53138886da73"
+    },
+    "frequency-365d/BEST_BLOCK_LEDGER.csv": {
+      "bytes": 1451,
+      "sha256": "11c18268dd99646a21bb3b446d8cfd44fec3a925714b1be85effac749209b77f"
+    },
+    "frequency-365d/BEST_EQUITY_CURVE.csv": {
+      "bytes": 111967,
+      "sha256": "fdecabd5c659668529534d13b98fc4b776a82c78995cb1163488e27665fbacf9"
+    },
+    "frequency-365d/BEST_TURNOVER.csv": {
+      "bytes": 56,
+      "sha256": "cf43b9076d81d0e0ffd20a8920a617881a35b2734c8b188e4135a979c123d869"
+    },
+    "frequency-365d/GRID_RESULTS.csv.gz": {
+      "bytes": 16740082,
+      "sha256": "f1a3da07ebc7065a11623cd1bba28c3004ad6dc8a33cbb72c6fb683e0378347c"
+    },
+    "frequency-365d/TOP_100_ELIGIBLE.csv": {
+      "bytes": 57929,
+      "sha256": "3e25b5b1b9e02367c63e5a2aa42d08a7e4c982b0a05c7896826c409d77aec987"
+    }
+  },
+  "validation": "PASS",
+  "verified_perpetuals": 1180
+}
