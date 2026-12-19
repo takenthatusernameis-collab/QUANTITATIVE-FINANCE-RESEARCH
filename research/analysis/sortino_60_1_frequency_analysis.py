@@ -21,6 +21,9 @@ EXPECTED_OOS_LEDGER_GIT_BLOB = "e49a3ce0756969bee39743ad8aaf8dab677384bd"
 EXPECTED_OOS_QA_GIT_BLOB = "fbdb4479afaf87c9824b1622d1ca2d847cc5b77e"
 METRICS = ("sortino", "cagr", "cumulative_return", "annualized_volatility", "max_drawdown")
 COUNT_FIELDS = ("valid_daily_observations", "valid_holding_blocks")
+DIAGNOSTIC_FIELDS = ("calendar_daily_coverage", "scheduled_holding_blocks", "invalid_holding_blocks",
+                     "no_signal_blocks", "zero_or_invalid_volatility_blocks", "entry_missing_blocks",
+                     "nav_exhausted", "stop_index")
 
 def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
@@ -47,11 +50,16 @@ def finite_number(value: Any) -> float | None:
 
 def absolute_delta(new: Any, old: Any) -> float | None:
     a, b = finite_number(new), finite_number(old)
-    return None if a is None or b is None else a - b
+    if a is None or b is None:
+        return None
+    return 0.0 if math.isclose(a, b, rel_tol=1e-11, abs_tol=1e-12) else a - b
 
 def percentage_change(new: Any, old: Any) -> float | None:
     a, b = finite_number(new), finite_number(old)
-    return None if a is None or b is None or b == 0 else (a - b) / b * 100.0
+    if a is None or b is None or b == 0:
+        return None
+    delta = absolute_delta(a, b)
+    return 0.0 if delta == 0.0 else delta / b * 100.0
 
 def is_eligible(row: dict[str, Any]) -> bool:
     obs, blocks, score = (number(row.get(k)) for k in ("valid_daily_observations", "valid_holding_blocks", "sortino"))
@@ -139,7 +147,7 @@ def make_record(cadence: int, path: Path, digest: str, row_count: int,
         "source_grid_sha256": digest, "source_grid_rows": row_count,
         "selected_row_key": "lookback_days=60;holding_period_days=1",
     }
-    for field in METRICS + COUNT_FIELDS:
+    for field in METRICS + COUNT_FIELDS + DIAGNOSTIC_FIELDS:
         row[field] = source_value(raw, field)
     # Expiry opens are not intrablock resets; H=1 has no intervening open.
     for field, zero in (("intrablock_rebalance_events", 0), ("gross_rebalance_turnover_to_nav", 0.0)):
@@ -151,6 +159,11 @@ def make_record(cadence: int, path: Path, digest: str, row_count: int,
     return row
 
 def same_value(a: Any, b: Any) -> bool:
+    true_values = {"true", "1"}
+    false_values = {"false", "0"}
+    sa, sb = str(a).strip().lower(), str(b).strip().lower()
+    if sa in true_values | false_values or sb in true_values | false_values:
+        return sa == sb
     x, y = number(a), number(b)
     if x is None or y is None:
         return x is None and y is None
@@ -166,6 +179,10 @@ def verify_cadence_invariance(records: list[dict[str, Any]]) -> None:
         for field in METRICS + COUNT_FIELDS:
             if not same_value(row[field], ref[field]):
                 raise AssertionError(f"60/1 cadence invariance failed for {field} at {row['cadence_days']}d")
+        for field in DIAGNOSTIC_FIELDS:
+            values = [r.get(field, "") for r in records]
+            if all(str(v).strip() for v in values) and not same_value(row.get(field), ref.get(field)):
+                raise AssertionError(f"60/1 diagnostic invariance failed for {field} at {row['cadence_days']}d")
         if number(row["intrablock_rebalance_events"]) != 0 or number(row["gross_rebalance_turnover_to_nav"]) != 0:
             raise AssertionError(f"nonzero intrablock event/turnover at {row['cadence_days']}d")
 
@@ -215,7 +232,7 @@ def write_outputs(root: Path, records: list[dict[str, Any]], provenance: dict[st
     csv_path = root / "60-1-FREQUENCY-ANALYSIS.csv"
     md_path = root / "60-1-FREQUENCY-ANALYSIS.md"
     fields = ["cadence_days", "cadence_label", "lookback_days", "holding_period_days",
-              "status", "evidence_eligible", *METRICS, *COUNT_FIELDS,
+              "status", "evidence_eligible", *METRICS, *COUNT_FIELDS, *DIAGNOSTIC_FIELDS,
               "intrablock_rebalance_events", "gross_rebalance_turnover_to_nav",
               "source_grid_path", "source_grid_sha256", "source_grid_rows", "selected_row_key"]
     for base in ("0d", "1d"):
@@ -243,6 +260,7 @@ def write_outputs(root: Path, records: list[dict[str, Any]], provenance: dict[st
         strongest = weakest = "No cadence meets the experiment's evidence-eligibility rule."
 
     performance = []
+    diagnostic_lines = []
     sources = []
     deltas = []
     for r in records:
@@ -252,6 +270,13 @@ def write_outputs(root: Path, records: list[dict[str, Any]], provenance: dict[st
             f"| {fmt_pct(r['annualized_volatility'])} | {fmt_pct(r['max_drawdown'])} "
             f"| {fmt_num(r['valid_daily_observations'],0)} | {fmt_num(r['valid_holding_blocks'],0)} "
             f"| {fmt_num(r['intrablock_rebalance_events'],0)} | {fmt_num(r['gross_rebalance_turnover_to_nav'])} |"
+        )
+        diagnostic_lines.append(
+            f"| {r['cadence_days']} | {fmt_pct(r.get('calendar_daily_coverage'))} "
+            f"| {fmt_num(r.get('scheduled_holding_blocks'),0)} | {fmt_num(r.get('invalid_holding_blocks'),0)} "
+            f"| {fmt_num(r.get('no_signal_blocks'),0)} | {fmt_num(r.get('zero_or_invalid_volatility_blocks'),0)} "
+            f"| {fmt_num(r.get('entry_missing_blocks'),0)} | {r.get('nav_exhausted') or '—'} "
+            f"| {r.get('stop_index') or '—'} |"
         )
         sources.append(
             f"| {r['cadence_days']} | {r['source_grid_path']} | {r['source_grid_sha256']} "
@@ -265,7 +290,30 @@ def write_outputs(root: Path, records: list[dict[str, Any]], provenance: dict[st
     same_all = all(
         r["status"] == baseline["status"] and r["evidence_eligible"] == baseline["evidence_eligible"]
         and all(same_value(r[m], baseline[m]) for m in METRICS + COUNT_FIELDS)
+        and all(
+            same_value(r.get(m), baseline.get(m))
+            for m in DIAGNOSTIC_FIELDS
+            if all(str(x.get(m, "")).strip() for x in records)
+        )
         for r in records
+    )
+    obs = number(baseline.get("valid_daily_observations"))
+    blocks = number(baseline.get("valid_holding_blocks"))
+    invalid_blocks = number(baseline.get("invalid_holding_blocks"))
+    stop_index = baseline.get("stop_index", "")
+    nav_exhausted = baseline.get("nav_exhausted", "")
+    reason_parts = []
+    if obs is not None and obs < 365:
+        reason_parts.append(f"{int(obs)} valid daily observations, below the 365-observation minimum")
+    if blocks is not None and blocks < 3:
+        reason_parts.append(f"{int(blocks)} valid holding blocks, below the three-block minimum")
+    if str(stop_index).strip() and str(stop_index).lower() not in {"none", "nan"}:
+        reason_parts.append(
+            f"path stop_index={stop_index}, invalid_holding_blocks={invalid_blocks if invalid_blocks is not None else 'not reported'}, "
+            f"nav_exhausted={nav_exhausted or 'not reported'}"
+        )
+    ineligible_reason = "; ".join(reason_parts) if reason_parts else (
+        "The source status is non-eligible; inspect the retained source diagnostics."
     )
     conclusion = (
         "All 12 cadence rows reproduce the same 60/1 metrics, status and evidence counts. "
@@ -312,6 +360,12 @@ Metric conventions: Sortino is the experiment's geometric annualized Sortino (CA
 |---:|---|:---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 {chr(10).join(performance)}
 
+## Coverage and path diagnostics
+
+| Cadence | Calendar coverage | Scheduled blocks | Invalid blocks | No-signal blocks | Invalid-volatility blocks | Missing-entry blocks | NAV exhausted | Stop index |
+|---:|---:|---:|---:|---:|---:|---:|---|---:|
+{chr(10).join(diagnostic_lines)}
+
 ## Differences versus the two baselines
 
 0d is the no-intrablock-rebalance fixed-quantity baseline. 1d is the daily target-weight-rebalanced experiment. Each cell reports the **absolute difference first** and **percentage change second**. For return, volatility and drawdown metrics, the absolute difference is expressed in percentage points; Sortino differences are in ratio units. Percentage change is (cadence value − baseline value) / baseline value × 100; it is n/a when the baseline is zero or undefined. For negative baselines, the percentage retains the ordinary signed denominator and is not an improvement score.
@@ -327,9 +381,11 @@ The experiment's evidence-eligibility rule is: status COMPUTED or COMPUTED_PARTI
 {strongest}
 {weakest}
 
+Eligibility diagnosis for the common 60/1 result: {ineligible_reason}. The source status is retained as INSUFFICIENT_HISTORY_OR_COVERAGE; this diagnosis does not promote the partial path to an eligible result.
+
 ## Turnover and execution-cost caveats
 
-All 60/1 rows should report zero intrablock rebalance events and zero intrablock gross turnover / NAV. This does **not** imply zero total trading turnover: the experiment's turnover diagnostic excludes the scheduled block-expiry close and pair reselection. For a one-day holding period those scheduled boundaries occur every day. The experiment is frictionless and does not model fees, bid/ask spreads, slippage, funding, financing, market impact, collateral conversion, margin tiers or liquidation mechanics. These are gross historical backtest metrics, not net profitability or executable alpha.
+All 60/1 rows report zero intrablock rebalance events and zero intrablock gross turnover / NAV. This does **not** imply zero total trading turnover: the experiment's turnover diagnostic excludes the scheduled block-expiry close and pair reselection. For a one-day holding period those scheduled boundaries occur every day. The experiment is frictionless and does not model fees, bid/ask spreads, slippage, funding, financing, market impact, collateral conversion, margin tiers or liquidation mechanics. These are gross historical backtest metrics, not net profitability or executable alpha.
 
 ## Validation evidence
 
