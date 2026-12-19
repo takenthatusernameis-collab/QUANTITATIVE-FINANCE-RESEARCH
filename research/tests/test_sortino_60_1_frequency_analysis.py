@@ -93,6 +93,14 @@ class Exact60x1ExtractionTests(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "unexpected intrablock_rebalance_events"):
             m.make_record(14, Path("synthetic.csv"), "0" * 64, 1, raw)
 
+    def test_floating_point_noise_is_normalized_to_zero(self):
+        self.assertEqual(m.absolute_delta(1.0, 1.0 + 1e-15), 0.0)
+        self.assertEqual(m.percentage_change(1.0, 1.0 + 1e-15), 0.0)
+
+    def test_boolean_diagnostics_are_compared_as_booleans(self):
+        self.assertTrue(m.same_value("False", "false"))
+        self.assertFalse(m.same_value("False", "True"))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
