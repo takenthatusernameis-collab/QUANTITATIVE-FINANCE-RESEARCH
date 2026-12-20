@@ -115,7 +115,7 @@ def build_db(root,dbpath):
                 ratio,reason=cagr_mdd_ratio(cagr,mdd)
                 defined=ratio is not None
                 eligible=cagr_mdd_evidence_eligible(status,obs,blocks,defined)
-                repo_eligible=repository_sortino_eligible(status,obs,blocks,sortino)
+                repo_eligible=defined and repository_sortino_eligible(status,obs,blocks,sortino)
                 baseline_eligible=(cadence==0 and status in BASELINE_STATUSES and obs>=MIN_OBS and blocks>=MIN_BLOCKS and defined)
                 batch.append((cadence,lb,hp,ratio,cagr,mdd,status,obs,blocks,coverage,sortino,turnover,reason,
                               int(defined),int(eligible),int(repo_eligible),int(baseline_eligible),rel,actual))
@@ -163,7 +163,7 @@ def write_full(con,path):
                         turnover if turnover is not None else "",reason or "",evid,repo,base,source,sha])
     return counts
 
-def write_top(con,path,where):
+def write_top(con,path,where,rank_field):
     sql=("SELECT cadence,lb,hp,ratio,cagr,mdd,status,obs,blocks,coverage,sortino,turnover,reason,metric_defined,evidence_eligible,repo_eligible,baseline_eligible,source,sha "
          f"FROM rows {ordered(where)} LIMIT 1000")
     count=0
@@ -172,7 +172,9 @@ def write_top(con,path,where):
       for r in con.execute(sql):
         count+=1
         cd,lb,hp,ratio,cagr,mdd,status,obs,blocks,cov,sortino,turnover,reason,defined,evid,repo,base,source,sha=r
-        w.writerow([count if defined else "",count if evid else "",count if repo else "",count if base else "",cd,lb,hp,
+        ranks={"all":"","evidence":"","repo":"","baseline":""}
+        ranks[rank_field]=count
+        w.writerow([ranks["all"],ranks["evidence"],ranks["repo"],ranks["baseline"],cd,lb,hp,
                     ratio if defined else "",cagr if cagr is not None else "",mdd if mdd is not None else "",status,
                     obs,blocks,cov if cov is not None else "",sortino if sortino is not None else "",
                     turnover if turnover is not None else "",reason or "",evid,repo,base,source,sha])
@@ -208,9 +210,9 @@ def main():
     db=out/".ranking.sqlite3"
     con,inputs,statuses=build_db(root,db)
     counts=write_full(con,out/"FULL_CAGR_MDD_RANKING.csv.gz")
-    n_all=write_top(con,out/"TOP_1000_ALL_DEFINED.csv","metric_defined=1")
-    n_evid=write_top(con,out/"TOP_1000_CAGR_MDD_EVIDENCE_ELIGIBLE.csv","evidence_eligible=1")
-    n_repo=write_top(con,out/"TOP_1000_REPOSITORY_SORTINO_ELIGIBLE.csv","repo_eligible=1")
+    n_all=write_top(con,out/"TOP_1000_ALL_DEFINED.csv","metric_defined=1","all")
+    n_evid=write_top(con,out/"TOP_1000_CAGR_MDD_EVIDENCE_ELIGIBLE.csv","evidence_eligible=1","evidence")
+    n_repo=write_top(con,out/"TOP_1000_REPOSITORY_SORTINO_ELIGIBLE.csv","repo_eligible=1","repo")
     leaders=make_leaders(con,out/"CADENCE_LEADERS_CAGR_MDD.csv")
     per=[]
     for cd in CADENCES:
