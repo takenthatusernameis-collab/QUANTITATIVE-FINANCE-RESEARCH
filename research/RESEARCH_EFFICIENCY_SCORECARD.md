@@ -116,4 +116,4 @@ Source acceptance and historical-universe acceptance remain NOT_ESTABLISHED. No 
 
 ## Canonical successor
 
-[Issue #146](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/146) — [QFR-SORTINO-CHRONOLOGICAL-WALK-FORWARD-VALIDATION-2026-12-20.md](tasks/QFR-SORTINO-CHRONOLOGICAL-WALK-FORWARD-VALIDATION-2026-12-20.md).
+[Issue #154](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/154) — [conditional Sortino walk-forward retry](tasks/QFR-SORTINO-WALK-FORWARD-CONDITIONAL-RETRY-2026-12-20.md). This task is parked until an already-authorized pinned archive contains at least 1,830 consecutive daily observations and passes exact cohort/member-hash coverage checks. No new MEXC requests are authorized.

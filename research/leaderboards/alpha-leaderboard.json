@@ -280,15 +280,15 @@
     "disposition": "TEST_COMPLETED_INCONCLUSIVE",
     "claim_class": "exploratory_full_sample_parameter_ranking_not_validated_trading_alpha",
     "path": "research/experiments/20261218-sortino-spread-matrix/RESULTS.md",
-    "successor_issue": 146,
+    "successor_issue": 154,
     "lineage_status": "RECONCILED_BY_PRIMARY_AND_INDEPENDENT_REPLAY_2026-12-20",
     "current_results_files": "December 20 pinned-archive replay, independent reproduction, and cross-artifact assertions agree: lookback 2 / holding 267, geometric Sortino 3.4049960971124182, CAGR 0.5988510768270479, cumulative return 9.117672458944579, 1,800 realized position-days, seven scheduled blocks, zero exposure-guard exits, maximum gross/current-NAV exposure 1.2399579584407139.",
     "conflicting_prior_summary": "The older 201/328 exposure-guard result (Sortino 4.11018, seven invested days, six forced flattenings) is superseded by the corrected fixed-quantity implementation and retained only as historical evidence."
   },
   "next_task": {
-    "issue": 146,
-    "path": "research/tasks/QFR-SORTINO-CHRONOLOGICAL-WALK-FORWARD-VALIDATION-2026-12-20.md",
-    "status": "READY_FOR_AUTONOMOUS_EXECUTION"
+    "issue": 154,
+    "path": "research/tasks/QFR-SORTINO-WALK-FORWARD-CONDITIONAL-RETRY-2026-12-20.md",
+    "status": "PARKED_PENDING_DATA_COVERAGE"
   },
   "research_efficiency_scorecard": {
     "score": 7.5,
