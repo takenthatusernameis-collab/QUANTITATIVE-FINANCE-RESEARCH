@@ -38,7 +38,24 @@ This lower bound is necessary, not sufficient. A future archive must also pass e
 - No paper/mock/live trading, capital deployment or schedule/automation change.
 - No protected-panel access.
 - No code, full-sample result, or single-holdout output was altered.
-- No validator or CI pass is claimed for this documentation-only decision.
+- ## Repository acceptance
+
+The first push-triggered QFR run, [#50678002691](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/50678002691), exposed one documentation-link omission: the README did not include the full canonical task path. That was corrected in commit `2f129c37ea363ad36ad06c49d5045352ee1a5bb5`.
+
+The subsequent genuine current-main run, [#50678436800](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/50678436800), completed successfully. It passed the focused deterministic tests, exact pinned-artifact SHA-256/ZIP integrity check, daily-extreme and multi-window ledger rebuilds, independent reproductions, primary/independent portfolio comparison, and the exact command `python research/validate_research_state.py`.
+
+Literal validator output:
+
+```text
+PASS: QFR research-state consistency
+Registry: 47 entries; 46 completed; 1 infeasible
+Dispositions: 7 ADVANCE / 20 INCONCLUSIVE / 19 REJECT / 1 INFEASIBLE
+Efficiency score: 7.5/10
+Latest overall experiment: 20261218-sortino-spread-matrix
+Canonical successor: issue #154
+```
+
+This validates repository consistency and the existing offline regression suite. It does **not** constitute a walk-forward backtest or change the no-go decision for the current 1,800-observation archive.
 
 ## Successor
 
