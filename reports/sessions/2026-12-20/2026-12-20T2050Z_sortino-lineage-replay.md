@@ -28,4 +28,11 @@ The old 201/328 exposure-guard result is superseded and preserved historically. 
 
 ## Remaining acceptance
 
-The genuine full QFR offline research-state workflow and exact `python research/validate_research_state.py` run are pending. Do not close #147 or #150 until that workflow passes and the literal validator output/exit status are verified. Source acceptance and historical-universe acceptance remain `NOT_ESTABLISHED`.
+## Full QFR acceptance passed
+
+- Full QFR offline research-state workflow: [run 50666137023](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/50666137023), push event on commit `6a9555cd7fadb28c81497be7fee6c1628997d8fa`, conclusion SUCCESS. All substantive jobs/steps passed: checkout/rebase, deterministic tests, pinned archive hash/ZIP validation, event and tracker rebuilds, independent reproductions, primary and independent portfolio reconstruction, exact validator, and output artifact retention.
+- Exact command executed in the genuine runner checkout: `python research/validate_research_state.py`.
+- Literal validator output: `PASS: QFR research-state consistency`; `Registry: 47 entries; 46 completed; 1 infeasible`; dispositions `7 ADVANCE / 20 INCONCLUSIVE / 19 REJECT / 1 INFEASIBLE`; efficiency score `7.5/10`; latest experiment `20261218-sortino-spread-matrix`; canonical successor issue `#147`.
+- Retained machine-output artifact: [artifact 17381249934](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/50666137023), 48,521 bytes, SHA-256 `a020f3d6ba41f30e49f18b73124664ad64988894821da0830beaf046bd12395f`, expires 2027-03-20.
+
+The full QFR acceptance gates now pass. Source acceptance and historical-universe acceptance remain `NOT_ESTABLISHED`; the Sortino experiment remains `TEST_COMPLETED_INCONCLUSIVE` and is not trading alpha.
