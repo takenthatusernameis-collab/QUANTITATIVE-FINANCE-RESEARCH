@@ -22,7 +22,7 @@ SOURCES = {
   60: ("research/experiments/20261219-sortino-rebalance-frequency/frequency-060d/GRID_RESULTS.csv.gz", "0b48bd4a2695f008b4f199a2fb69d7485a10cce6f2f6d5c842e4ff6f6fbb3dce"),
   90: ("research/experiments/20261219-sortino-rebalance-frequency/frequency-090d/GRID_RESULTS.csv.gz", "00864e9c06f3efff0fb2aa40183b8f5045c97f8d4e03e8c5f062c61f67f74788"),
   180: ("research/experiments/20261219-sortino-rebalance-frequency/frequency-180d/GRID_RESULTS.csv.gz", "d563a5ab7a2af8fa0131fa9eb5ec0a9583e93b4011b6857cb36e6a5cea45ffdb"),
-  365: ("research/experiments/20261219-sortino-rebalance-frequency/frequency-365d/GRID_RESULTS.csv.gz", "f1a3da07eb7065a11623cd1bba28c3004ad6dc8a33cbb72c6fb683e0378347c"),
+  365: ("research/experiments/20261219-sortino-rebalance-frequency/frequency-365d/GRID_RESULTS.csv.gz", "f1a3da07ebc7065a11623cd1bba28c3004ad6dc8a33cbb72c6fb683e0378347c"),
 }
 FIELDS = [
  "rank_all_defined","rank_cagr_mdd_evidence_eligible","rank_repository_sortino_eligible",
