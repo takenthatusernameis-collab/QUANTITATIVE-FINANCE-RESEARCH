@@ -24,7 +24,7 @@ Validate the archive SHA-256 and ZIP CRC. For every perpetual, require `candle_s
 - Formation window: exactly 60 consecutive observed close-to-close daily simple returns ending at `t`; every one of the 61 closes must be observed.
 - Sortino feature: `mean(r) / sqrt(mean(min(r, 0)^2))`; annualization is omitted because it does not affect same-date ranks. If downside RMS is zero and mean is positive, score is `+infinity`; if all returns are zero, score is zero.
 - Momentum control: compounded return over the same 60 returns, `product(1+r)-1`.
-- Volatility control: sample standard deviation (`ddof=1`) of those 60 returns. Rank-transform `log(max(volatility, 1e-12)`, so zero-volatility observations remain explicit ties at the floor rather than being dropped.
+- Volatility control: sample standard deviation (`ddof=1`) of those 60 returns. Rank-transform `log(max(volatility, 1e-12))`, so zero-volatility observations remain explicit ties at the floor rather than being dropped.
 - Minimum cross-section: 50 instruments with all three signal features and a valid horizon-specific outcome endpoint.
 
 ## Outcomes and horizon
