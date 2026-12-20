@@ -1,0 +1,37 @@
+{
+  "archive_crc_test": "PASS",
+  "archive_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+  "catalogue_perpetual_count": 1180,
+  "daily_panel_rows": 5380,
+  "expected_date_horizon_keys": 5380,
+  "horizons": [1, 5, 20],
+  "independent_reproduction": {
+    "date_horizon_cells_checked": 72,
+    "dates_checked": 24,
+    "max_abs_error_all_compared_metrics": 2.498001805406602e-16,
+    "method": "independent Python scalar average-rank and Pearson-correlation implementation",
+    "status": "PASS",
+    "tolerance": 1e-12
+  },
+  "minimum_cross_section": 50,
+  "no_lookahead_test": {
+    "features_unchanged": true,
+    "note": "A post-signal close perturbation did not change any trailing feature.",
+    "perturbed_future_date": "2025-02-06",
+    "signal_date": "2025-02-01",
+    "status": "PASS"
+  },
+  "output_file_hashes_sha256": {
+    "BLOCK_LENGTH_SENSITIVITY.csv": "c0d45b39cfd68fe6f742907b18e11974270a9ab592bce73638c26a613463a93a",
+    "BOOTSTRAP_SUMMARY.csv": "ba5e4b111115c3bb19bf07b805da9586a18074c4b97037e593b31b526d10437d",
+    "COVERAGE_SUMMARY.csv": "154463e758b2e2ffc650359d570a33c176ad0ad8faa671aca20f4e695377be3c",
+    "DAILY_CROSS_SECTIONAL_PANEL.csv.gz": "5f2e6395985e20de7b8eda5d949668553888faa540d1679a9f43234f00118458",
+    "RESULTS.json": "227bb64e8722f156c1c706cb3d2461d867c8d080e762c457c04453e9546df00a",
+    "RESULTS.md": "e8c84092dc3a65b98eecb7c25727e11a3d78d7f1051ad7317f4ddfedd6058a6c",
+    "UNIVERSE_COMPOSITION.csv": "a041a83d6bf29ac071dcbfe73caea9057d765823cf0fd7d6c86cf19df4327294"
+  },
+  "per_symbol_candle_hashes": "1180/1180 PASS",
+  "previous_experiment_files_modified": false,
+  "status": "PASS",
+  "unique_date_horizon_keys": 5380
+}
