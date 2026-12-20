@@ -544,3 +544,5 @@ The full 366×366 walk-forward assignment [#146](https://github.com/takenthatuse
 The existing 705-observation single-holdout top-100 screen and full-sample matrix remain unchanged and do not satisfy the multi-fold assignment. The next task is conditional [issue #154](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/154), parked until an already-authorized pinned archive passes the 1,830-date and exact-cohort coverage gate. No new MEXC requests, workflow dispatches/configuration changes, schedule changes, trading or capital deployment occurred. Source and historical-universe acceptance remain NOT_ESTABLISHED; no validated/promotable trading alpha is established.
 
 Full report: [Sortino walk-forward feasibility no-go](reports/sessions/2026-12-20/2026-12-20T2230Z_sortino-walk-forward-feasibility-no-go.md).
+
+Conditional task specification: [QFR-SORTINO-WALK-FORWARD-CONDITIONAL-RETRY-2026-12-20.md](research/tasks/QFR-SORTINO-WALK-FORWARD-CONDITIONAL-RETRY-2026-12-20.md).
