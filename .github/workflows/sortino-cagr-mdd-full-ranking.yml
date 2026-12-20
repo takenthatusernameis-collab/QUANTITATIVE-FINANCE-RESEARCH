@@ -1,0 +1,55 @@
+name: Exhaustive Sortino CAGR MDD ranking
+
+on:
+  pull_request:
+    paths:
+      - "research/analysis/build_sortino_cagr_mdd_full_ranking.py"
+      - "research/analysis/test_sortino_cagr_mdd_full_ranking.py"
+      - ".github/workflows/sortino-cagr-mdd-full-ranking.yml"
+      - "research/experiments/20261218-sortino-spread-matrix/GRID_RESULTS.csv.gz"
+      - "research/experiments/20261219-sortino-daily-rebalance/DAILY_REBALANCED_GRID_RESULTS.csv.gz"
+      - "research/experiments/20261219-sortino-rebalance-frequency/frequency-*/GRID_RESULTS.csv.gz"
+  push:
+    branches: [main]
+    paths:
+      - "research/analysis/build_sortino_cagr_mdd_full_ranking.py"
+      - "research/analysis/test_sortino_cagr_mdd_full_ranking.py"
+      - ".github/workflows/sortino-cagr-mdd-full-ranking.yml"
+      - "research/experiments/20261218-sortino-spread-matrix/GRID_RESULTS.csv.gz"
+      - "research/experiments/20261219-sortino-daily-rebalance/DAILY_REBALANCED_GRID_RESULTS.csv.gz"
+      - "research/experiments/20261219-sortino-rebalance-frequency/frequency-*/GRID_RESULTS.csv.gz"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sortino-cagr-mdd-full-ranking-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  exhaustive-ranking:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out source grids and ranking implementation
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run deterministic ranking contract tests
+        run: python -m unittest discover -s research/analysis -p "test_sortino_cagr_mdd_full_ranking.py" -v
+      - name: Rank every lookback, holding and rebalance combination
+        run: |
+          python research/analysis/build_sortino_cagr_mdd_full_ranking.py \
+            --repo-root . \
+            --output-dir /tmp/qfr-sortino-cagr-mdd-full-ranking
+      - name: Upload complete ranked output and verification evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: qfr-sortino-cagr-mdd-full-ranking-${{ github.run_id }}
+          path: /tmp/qfr-sortino-cagr-mdd-full-ranking/
+          if-no-files-found: error
+          retention-days: 90
