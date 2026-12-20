@@ -26,13 +26,15 @@ The corrected fixed-quantity implementation is authoritative:
 
 The old 201/328 exposure-guard result is superseded and preserved historically. The experiment remains `TEST_COMPLETED_INCONCLUSIVE`: same-sample selection across 133,956 configurations, no pristine OOS, and no funding/fees/spread/slippage/financing/margin/liquidation model. It is not validated trading alpha.
 
-## Remaining acceptance
-
 ## Full QFR acceptance passed
 
-- Full QFR offline research-state workflow: [run 50666137023](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/50666137023), push event on commit `6a9555cd7fadb28c81497be7fee6c1628997d8fa`, conclusion SUCCESS. All substantive jobs/steps passed: checkout/rebase, deterministic tests, pinned archive hash/ZIP validation, event and tracker rebuilds, independent reproductions, primary and independent portfolio reconstruction, exact validator, and output artifact retention.
+- First full QFR offline research-state workflow: [run 50666137023](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/50666137023), conclusion SUCCESS. It validated the December 20 README and produced a retained artifact.
+- The canonical pointer was then advanced to the chronological walk-forward successor, and the exact validator expectation was updated to issue #146 and the new task file.
+- Final full QFR offline research-state workflow: [run 50667086893](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/50667086893), push event on commit `f8bd0b6dcc2351df7f80b118c0731d9caa843cd0`, conclusion SUCCESS. All substantive steps passed: checkout/rebase, deterministic tests, pinned archive hash/ZIP validation, event and tracker rebuilds, independent reproductions, primary and independent portfolio reconstruction, exact validator, and output artifact retention.
 - Exact command executed in the genuine runner checkout: `python research/validate_research_state.py`.
-- Literal validator output: `PASS: QFR research-state consistency`; `Registry: 47 entries; 46 completed; 1 infeasible`; dispositions `7 ADVANCE / 20 INCONCLUSIVE / 19 REJECT / 1 INFEASIBLE`; efficiency score `7.5/10`; latest experiment `20261218-sortino-spread-matrix`; canonical successor issue `#147`.
-- Retained machine-output artifact: [artifact 17381249934](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/50666137023), 48,521 bytes, SHA-256 `a020f3d6ba41f30e49f18b73124664ad64988894821da0830beaf046bd12395f`, expires 2027-03-20.
+- Literal validator output: `PASS: QFR research-state consistency`; `Registry: 47 entries; 46 completed; 1 infeasible`; dispositions `7 ADVANCE / 20 INCONCLUSIVE / 19 REJECT / 1 INFEASIBLE`; efficiency score `7.5/10`; latest experiment `20261218-sortino-spread-matrix`; canonical successor issue `#146`.
+- Retained machine-output artifact: [artifact 17382926768](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/actions/runs/50667086893), 48,521 bytes, SHA-256 `a885ccc12ffc8875cd87feefd3da0ca1849763f944dc8cee06397b75db4d8720`, expires 2027-03-20.
 
-The full QFR acceptance gates now pass. Source acceptance and historical-universe acceptance remain `NOT_ESTABLISHED`; the Sortino experiment remains `TEST_COMPLETED_INCONCLUSIVE` and is not trading alpha.
+Parent issue #147 and continuation issue #150 are closed as completed. The canonical successor is [issue #146](https://github.com/takenthatusernameis-collab/QUANTITATIVE-FINANCE-RESEARCH/issues/146), with its frozen specification at [QFR-SORTINO-CHRONOLOGICAL-WALK-FORWARD-VALIDATION-2026-12-20.md](../../research/tasks/QFR-SORTINO-CHRONOLOGICAL-WALK-FORWARD-VALIDATION-2026-12-20.md). The existing single-holdout top-100 OOS screen remains distinct and does not satisfy the multi-fold walk-forward requirement.
+
+Source acceptance and historical-universe acceptance remain `NOT_ESTABLISHED`; the Sortino experiment remains `TEST_COMPLETED_INCONCLUSIVE` and is not trading alpha.
