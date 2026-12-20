@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-19",
+  "updated_utc": "2026-12-20T19:03:09Z",
   "claim_class": "forecast_or_descriptive_calibration_not_trading_alpha",
   "realized_strategy_alpha": "NONE_VALIDATED",
   "source_acceptance": "NOT_ESTABLISHED",
@@ -440,10 +440,10 @@
       "note": "403 paired dates (241 train, 162 OOS); primary label-0→label-2 augmented OOS MSE worsened 2.12765%, seven-date block interval wholly worse. Raw labels are metadata; forecast-only, no causal or trading-alpha claim."
     }
   ],
-  "note": "The latest test is a rejected directional cross-label forecast diagnostic; it is not causal evidence or trading alpha. The exact current-main validator has not been run because a genuine checkout failed on DNS. Source and historical-universe acceptance remain NOT_ESTABLISHED; no validated/promotable trading alpha is established.",
+  "note": "The latest predictive/calibration test remains a rejected cross-label forecast diagnostic, not causal evidence or trading alpha. The overall Sortino spread matrix remains TEST_COMPLETED_INCONCLUSIVE after exact primary/independent replay; source and historical-universe acceptance remain NOT_ESTABLISHED. The full QFR offline validator passed on 2026-12-20.",
   "next_task": {
-    "issue": 147,
-    "path": "research/tasks/QFR-SORTINO-RESULTS-LINEAGE-AUDIT-2026-12-19.md",
+    "issue": 146,
+    "path": "research/tasks/QFR-SORTINO-CHRONOLOGICAL-WALK-FORWARD-VALIDATION-2026-12-20.md",
     "status": "READY_FOR_AUTONOMOUS_EXECUTION"
   },
   "latest_predictive_or_calibration_entry_id": "20261214-type-label-cross-market-lead-lag",
@@ -452,10 +452,10 @@
     "disposition": "TEST_COMPLETED_INCONCLUSIVE",
     "claim_class": "exploratory_full_sample_parameter_ranking_not_validated_trading_alpha",
     "path": "research/experiments/20261218-sortino-spread-matrix/RESULTS.md",
-    "successor_issue": 147,
-    "lineage_status": "CONFLICT_REQUIRES_INDEPENDENT_AUDIT",
-    "current_results_files": "RESULTS.md and RESULTS.json report lookback 2 / holding 267, geometric Sortino 3.404996, 1,800 realized position-days, zero exposure-guard exits.",
-    "conflicting_prior_summary": "Older registry/README/task summaries report lookback 201 / holding 328, Sortino 4.11018, seven invested days and six forced flattenings; issue #147 must resolve lineage."
+    "successor_issue": 146,
+    "lineage_status": "RECONCILED_BY_PRIMARY_AND_INDEPENDENT_REPLAY_2026-12-20",
+    "current_results_files": "December 20 pinned-archive replay, independent reproduction, and cross-artifact assertions agree: lookback 2 / holding 267, geometric Sortino 3.4049960971124182, CAGR 0.5988510768270479, cumulative return 9.117672458944579, 1,800 realized position-days, seven scheduled blocks, zero exposure-guard exits, maximum gross/current-NAV exposure 1.2399579584407139.",
+    "conflicting_prior_summary": "The older 201/328 exposure-guard result (Sortino 4.11018, seven invested days, six forced flattenings) is superseded by the corrected fixed-quantity implementation and retained only as historical evidence."
   },
   "research_efficiency_scorecard": "research/RESEARCH_EFFICIENCY_SCORECARD.json"
 }
