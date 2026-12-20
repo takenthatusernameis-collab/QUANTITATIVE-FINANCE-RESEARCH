@@ -159,7 +159,7 @@
     },
     "GRID_RESULTS.csv.gz": {
       "bytes": 7837420,
-      "sha256": "e2e4c11b21a3e889833542c4a5a6eb90ccb44ddf04b9abec86dbcfad3d65a80c"
+      "sha256": "c0358202665e16342eae6c4660997dd97022bf7bc46f3e44c6193257fedfb9c6"
     },
     "INDEPENDENT_REPRODUCTION.json": {
       "bytes": 1349,
@@ -234,8 +234,8 @@
       "sha256": "b1e31f0b1bafde60fff21edf7bedb7976e118f71a24a7396e0a6cab319a29c93"
     },
     "VALIDATION_TRIGGER.md": {
-      "bytes": 308,
-      "sha256": "b1fbcec8e33c2dfeb85431547f29df881c323ff17bf220b9dfb697609ce484d7"
+      "bytes": 558,
+      "sha256": "d30391208e01a6d945327f8ebf68a80c1f2016317761cd00fead80a40fee447a"
     },
     "create_visuals.py": {
       "bytes": 3986,
@@ -258,8 +258,8 @@
       "sha256": "19f6f10701fea84bdd2586839a6d9490ee15e8e23a72a8b0bd09772eef7afa7a"
     },
     "validate_outputs.py": {
-      "bytes": 8975,
-      "sha256": "5ae0e3a99e38e5ed999469e34673bc04e24e95f8f603c772b11821ce78bf0018"
+      "bytes": 11449,
+      "sha256": "f83d5730573c7bed869edb1d0036b0b890f1ed8387720bb29ee2afd738555ab9"
     }
   },
   "outputs": {
@@ -276,7 +276,7 @@
     "best_rebalance_ledger_csv": "BEST_REBALANCE_LEDGER.csv",
     "best_rebalance_ledger_sha256": "1acdb3ecd3041e54cda33ef0b0b49791351eadc477ae344764f5317e2a68f177",
     "grid_csv_gz": "GRID_RESULTS.csv.gz",
-    "grid_sha256": "e2e4c11b21a3e889833542c4a5a6eb90ccb44ddf04b9abec86dbcfad3d65a80c",
+    "grid_sha256": "c0358202665e16342eae6c4660997dd97022bf7bc46f3e44c6193257fedfb9c6",
     "sortino_matrix_csv": "SORTINO_MATRIX.csv",
     "sortino_matrix_sha256": "f18e56465bc10354c14b769e7c8cae4f0bbb5b8f0048037d16a8b04f2e26bdde",
     "status_matrix_csv": "STATUS_MATRIX.csv",
