@@ -1,1 +1,1 @@
-Validation attempt 3: run the committed geometric Sortino implementation directly from main, without the temporary patch overlay. Verify the complete 366 × 366 matrix, independent path reconstruction, QA, and concurrency-safe publication.
+Validation attempt 4 (2026-12-20): execute the exact committed primary 366 × 366 geometric Sortino implementation on the pinned offline archive, independently reconstruct the selected and raw winners, verify all output hashes and lifecycle diagnostics, and publish only validated outputs. No MEXC requests.
