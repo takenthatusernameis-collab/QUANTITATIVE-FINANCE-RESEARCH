@@ -12,6 +12,48 @@ def sha(path:Path)->str: return hashlib.sha256(path.read_bytes()).hexdigest()
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument('--results-dir',required=True,type=Path); args=ap.parse_args(); root=args.results_dir
     summary=json.loads((root/'RESULTS.json').read_text(encoding='utf-8'))
+    # Frozen cross-artifact lineage contract: fail if any canonical summary drifts.
+    expected = {
+        "lookback_days": 2, "holding_period_days": 267,
+        "geometric_sortino": 3.4049960971124182,
+        "cagr": 0.5988510768270479,
+        "cumulative_return": 9.117672458944579,
+        "valid_daily_observations": 1800,
+    }
+    for key, value in expected.items():
+        actual = summary["best"].get(key)
+        assert actual == value, f"RESULTS.json best.{key}: {actual!r} != {value!r}"
+    diag = summary["best_position_diagnostics"]
+    for key, value in {
+        "realized_position_days_known": 1800,
+        "selected_position_blocks": 7,
+        "exposure_guard_forced_flat_blocks": 0,
+    }.items():
+        assert diag.get(key) == value, f"RESULTS.json diagnostics.{key} mismatch"
+    assert abs(diag["maximum_gross_exposure_to_current_equity_observed"] - 1.2399579584407139) < 1e-12
+    qa = json.loads((root/"FINAL_QA.json").read_text(encoding="utf-8"))
+    for key in ("lookback_days", "holding_period_days", "sortino", "cumulative_return", "valid_daily_observations", "exposure_guard_forced_flat_blocks"):
+        source_key = "geometric_sortino" if key == "sortino" else key
+        assert qa["best"][key] == summary["best"][source_key], f"FINAL_QA best.{key} disagrees with RESULTS.json"
+    assert qa["best_curve"]["ending_equity_index"] == 10.117672458944579
+    assert qa["best_position_diagnostics"]["realized_position_days_known"] == 1800
+    assert qa["best_position_diagnostics"]["selected_position_blocks"] == 7
+    assert qa["best_position_diagnostics"]["exposure_guard_forced_flat_blocks"] == 0
+    independent_lineage = json.loads((root/"INDEPENDENT_REPRODUCTION.json").read_text(encoding="utf-8"))
+    assert independent_lineage["independent_reproduction"] == "PASS"
+    assert independent_lineage["checks"]["best"]["ledger_rows"] == 7
+    assert independent_lineage["checks"]["best"]["observations"] == 1800
+    assert independent_lineage["checks"]["best"]["max_relative_daily_return_difference"] < 1e-10
+    human = (root/"RESULTS.md").read_text(encoding="utf-8")
+    for fragment in (
+        "lookback **2 days** / scheduled holding **267 days**",
+        "Geometric Sortino: 3.405",
+        "CAGR: 59.8851%",
+        "Cumulative return: 911.7672%",
+        "1800 position-days",
+        "exposure-guard early exits: **0**",
+    ):
+        assert fragment in human, f"RESULTS.md missing canonical lineage fragment: {fragment}"
     with gzip.open(root/'GRID_RESULTS.csv.gz','rt',encoding='utf-8',newline='') as f: rows=list(csv.DictReader(f))
     assert len(rows)==366*366, len(rows)
     pairset={(int(r['lookback_days']),int(r['holding_period_days'])) for r in rows}
