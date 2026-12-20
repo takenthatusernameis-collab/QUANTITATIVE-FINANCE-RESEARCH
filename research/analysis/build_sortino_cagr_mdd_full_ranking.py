@@ -242,7 +242,6 @@ def main():
         "Common CAGR/MDD evidence gate: COMPUTED or COMPUTED_PARTIAL, at least 365 measured observations and at least 3 valid blocks; no Sortino gate.",
         "A separate repository-sortino-eligible ranking reproduces the rebalance-frequency implementation's extra requirement that Sortino be defined.",
         "The cadence-0 original preregistration also permitted NAV_EXHAUSTED; that baseline-only flag is kept separate."]}
-    }
     (out/"RESULTS.json").write_text(json.dumps(safe(summary),indent=2,sort_keys=True,allow_nan=False)+"\n",encoding="utf-8")
     (out/"README.md").write_text(
       "# Exhaustive CAGR / maximum-drawdown ranking\n\n"
