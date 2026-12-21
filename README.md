@@ -546,3 +546,10 @@ The existing 705-observation single-holdout top-100 screen and full-sample matri
 Full report: [Sortino walk-forward feasibility no-go](reports/sessions/2026-12-20/2026-12-20T2230Z_sortino-walk-forward-feasibility-no-go.md).
 
 Conditional task specification: [QFR-SORTINO-WALK-FORWARD-CONDITIONAL-RETRY-2026-12-20.md](research/tasks/QFR-SORTINO-WALK-FORWARD-CONDITIONAL-RETRY-2026-12-20.md).
+
+
+## 2026-12-22 — daily-extreme mirrored Futures Combo simulation
+
+The user-directed historical simulation rules are frozen in [the task specification](research/tasks/MEXC-DAILY-EXTREME-MIRRORED-COMBO-30M-2026-12-22.md) and [the preregistration](research/experiments/20261222-daily-extreme-mirrored-combo-30m/PREREGISTRATION.md). Combo A is long the daily trailing-24h top gainer / short the top loser; Combo B is the exact mirror. Combined NAV is split 50/50 between combos, and each combo is split 50/50 between its long and short legs. Selected symbols remain fixed until the next UTC daily close; only target notionals are rebalanced on the 30-minute schedule.
+
+**Status: FROZEN — DATA BLOCKED.** The established 1,167-contract MEXC panel contains 619,271 candle rows and documents daily history; it does not establish a native 30-minute execution panel. Daily candles cannot validate 30-minute rebalancing, fills, turnover or intraday drawdown. No backtest result is claimed. First verify an already-authorized native 30-minute or finer archive; if unavailable, retain BLOCKED_DATA_RESOLUTION. No new MEXC acquisition, workflow dispatch, schedule/cron or wake-up automation change is authorized by this task.
