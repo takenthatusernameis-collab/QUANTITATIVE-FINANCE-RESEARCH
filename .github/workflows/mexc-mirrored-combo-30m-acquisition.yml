@@ -1,6 +1,8 @@
 name: MEXC mirrored combo 30m one-time historical acquisition
 
 on:
+  issues:
+    types: [edited, reopened]
   push:
     branches: [main]
     paths:
@@ -16,9 +18,15 @@ jobs:
   acquire:
     if: >-
       ${{ github.ref == 'refs/heads/main' &&
-          github.event_name == 'push' &&
-          github.actor == 'takenthatusernameis-collab' &&
-          github.event.head_commit.message == 'ops: authorize one-time MEXC mirrored combo 30m acquisition' }}
+          ((github.event_name == 'push' &&
+            github.actor == 'takenthatusernameis-collab' &&
+            github.event.head_commit.message == 'ops: authorize one-time MEXC mirrored combo 30m acquisition') ||
+           (github.event_name == 'issues' &&
+            github.event.issue.number == 156 &&
+            github.event.action == 'edited' &&
+            github.event.issue.state == 'open' &&
+            github.event.issue.user.login == 'takenthatusernameis-collab' &&
+            contains(github.event.issue.body, 'QFR-ONE-TIME-TRIGGER-20261222'))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
     permissions:
