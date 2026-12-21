@@ -12,6 +12,10 @@ MAX_ROWS = 2000
 MIN_REQUEST_SPACING = 1.5
 MAX_ATTEMPTS = 5
 USER_AGENT = "QFR-MEXC-Mirrored-Combo-30m/1.0"
+
+class FatalAccessError(RuntimeError):
+    pass
+
 DAILY_PATH = pathlib.Path("data/mexc/research_universes/20261208-active-cross-margin-all-categories/candles_panel.csv.gz")
 
 def sha(data: bytes) -> str:
@@ -108,9 +112,12 @@ class Client:
                               "http_status":response.status,"request_started_utc":began,
                               "response_received_utc":dt.datetime.now(dt.timezone.utc).isoformat(),
                               "response_bytes":len(raw),"response_sha256":sha(raw),"outcome":"SUCCESS"}
-                    self.requests.append(record)
                     if not isinstance(payload,dict) or payload.get("success") is not True or payload.get("code") not in (0,"0",None):
+                        record.update({"outcome":"FAILED","error_class":"MEXC_APPLICATION_ERROR",
+                                       "error":json.dumps(payload,sort_keys=True)[:400]})
+                        self.requests.append(record)
                         raise ValueError(f"MEXC application response: {payload!r}")
+                    self.requests.append(record)
                     return payload, raw
             except urllib.error.HTTPError as exc:
                 body = exc.read(4096) if exc.fp else b""
@@ -118,9 +125,19 @@ class Client:
                        "http_status":exc.code,"request_started_utc":began,"outcome":"FAILED",
                        "response_body_sha256":sha(body),"error":body.decode("utf-8","replace")[:400]}
                 self.requests.append(rec)
-                if exc.code in (401,403,451): raise RuntimeError(f"access/legal restriction HTTP {exc.code}; stopped")
+                if exc.code in (401,403,451): raise FatalAccessError(f"access/legal restriction HTTP {exc.code}; stopped")
                 if exc.code != 429 and exc.code < 500: raise
-                delay = max(60.0 if exc.code == 429 else 3.0, float(exc.headers.get("Retry-After","0") or 0))
+                retry_after = (exc.headers.get("Retry-After") or "").strip()
+                try:
+                    server_delay = max(0.0, float(retry_after))
+                except ValueError:
+                    try:
+                        retry_at = parsedate_to_datetime(retry_after)
+                        if retry_at.tzinfo is None: retry_at = retry_at.replace(tzinfo=dt.timezone.utc)
+                        server_delay = max(0.0, (retry_at - dt.datetime.now(dt.timezone.utc)).total_seconds())
+                    except (TypeError, ValueError, OverflowError):
+                        server_delay = 0.0
+                delay = max(60.0 if exc.code == 429 else 3.0, server_delay)
                 if attempt == MAX_ATTEMPTS: raise
                 time.sleep(delay)
                 last_error = exc
@@ -189,23 +206,26 @@ def main():
     client = Client()
     all_rows, coverage, raw_members = [], [], []
     raw_dir = output / "raw"
-    for symbol in sorted(selected):
+    for symbol_index, symbol in enumerate(sorted(selected), 1):
         wanted_days = selected[symbol]
+        print(f"Acquiring {symbol_index}/{len(selected)}: {symbol} ({len(wanted_days)} selected days)", flush=True)
         symbol_rows, missing = {}, []
         segments = merge_ranges(wanted_days)
         for seg_index, (seg_start, seg_end) in enumerate(segments, 1):
             try:
                 payload, raw = client.get(symbol, seg_start, seg_end)
-                parsed = parse_rows(payload, symbol, seg_start, seg_end)
                 raw_path = raw_dir / f"{symbol}" / f"{seg_start}.json.gz"
                 raw_path.parent.mkdir(parents=True, exist_ok=True)
                 raw_path.write_bytes(gzip.compress(raw, compresslevel=6, mtime=0))
                 raw_members.append({"path":raw_path.relative_to(output).as_posix(),"sha256":sha(raw_path.read_bytes()),
                                     "raw_response_sha256":sha(raw),"symbol":symbol,"start":seg_start,"end":seg_end})
+                parsed = parse_rows(payload, symbol, seg_start, seg_end)
                 for row in parsed:
                     if row["time"] in symbol_rows and symbol_rows[row["time"]] != row:
                         raise ValueError(f"{symbol}: conflicting duplicate timestamp")
                     symbol_rows[row["time"]] = row
+            except FatalAccessError:
+                raise
             except Exception as exc:
                 missing.append({"start":seg_start,"end":seg_end,"reason":f"{type(exc).__name__}:{str(exc)[:250]}"})
         expected = sorted({t for day in wanted_days for t in range(day, day + 86400 + STEP, STEP)})
