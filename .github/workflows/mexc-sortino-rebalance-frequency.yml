@@ -57,9 +57,9 @@ jobs:
           from pathlib import Path
           checks = [
               (Path("research/experiments/20261218-sortino-spread-matrix/GRID_RESULTS.csv.gz"),
-               "501bc5ac85e89dfcfe4c1d2c1dfdf04e134e83719867dd46f1b2e70c64d7be4f"),
+               "c0358202665e16342eae6c4660997dd97022bf7bc46f3e44c6193257fedfb9c6"),
               (Path("research/experiments/20261219-sortino-daily-rebalance/DAILY_REBALANCED_GRID_RESULTS.csv.gz"),
-               "2d243e20f83c3b568a2d62db9a4e2ba64850e5d478f451fe7a7250a962a44cf6"),
+               "b903f4670e84073c0c71d361385772f009a170283da9a2eb88df26039b68dcad"),
           ]
           for path, expected in checks:
               actual = hashlib.sha256(path.read_bytes()).hexdigest()
@@ -117,8 +117,8 @@ jobs:
           assert qa["grid_rows_per_cadence"] == 133956
           assert qa["baseline_reuse_verified"] and qa["daily_reuse_verified"]
           assert qa["archive_sha256"] == "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de"
-          assert qa["baseline_grid_sha256"] == "501bc5ac85e89dfcfe4c1d2c1dfdf04e134e83719867dd46f1b2e70c64d7be4f"
-          assert qa["daily_grid_sha256"] == "2d243e20f83c3b568a2d62db9a4e2ba64850e5d478f451fe7a7250a962a44cf6"
+          assert qa["baseline_grid_sha256"] == "c0358202665e16342eae6c4660997dd97022bf7bc46f3e44c6193257fedfb9c6"
+          assert qa["daily_grid_sha256"] == "b903f4670e84073c0c71d361385772f009a170283da9a2eb88df26039b68dcad"
           assert len(qa["frequency_summaries"]) == len(expected)
           assert len(results["frequency_summaries"]) == len(expected)
           for rel, metadata in qa["outputs"].items():
