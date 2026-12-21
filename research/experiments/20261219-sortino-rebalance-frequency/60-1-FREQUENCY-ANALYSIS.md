@@ -13,7 +13,7 @@ The selected long/short pair and entry target weights remain fixed within each s
 - Cadence 1 reuses research/experiments/20261219-sortino-daily-rebalance/DAILY_REBALANCED_GRID_RESULTS.csv.gz; it is not a new frequency-001d grid.
 - Cadences 2, 3, 5, 7, 14, 30, 60, 90, 180 and 365 use their respective frequency-NNNd/GRID_RESULTS.csv.gz files.
 - All source grids were read directly; no full-grid backtest was run or regenerated.
-- Frequency QA Git blob SHA: 148679edea1b2ebbd0f205662a36e1a172444ff1; QA SHA-256: 34ffad687a93d765a0d7fccd82496b4b9c8749de573b1aaf0d4c19177ce7e44f.
+- Frequency QA Git blob SHA: 637bf04ce19933bf263c5b6925e49fa8035164e8; QA SHA-256: 36d952645d622ba196b27a7b62034df1b58f338ecf9811f563f729de3ba5c446.
 - The reused baseline and daily grids were checked against their preregistered SHA-256 values. Each newly computed grid was checked against its hash in the pinned experiment QA.
 - Every grid contains exactly 133,956 rows and 133,956 unique pairs spanning the full 366 × 366 parameter space. The selected key is lookback_days=60;holding_period_days=1, exactly once per cadence.
 - A second independent csv.reader pass matched the primary csv.DictReader selection for every source grid.
@@ -23,18 +23,18 @@ The selected long/short pair and entry target weights remain fixed within each s
 
 | Cadence | Authoritative source | SHA-256 | Grid rows | Selected row |
 |---:|---|---|---:|---|
-| 0 | research/experiments/20261218-sortino-spread-matrix/GRID_RESULTS.csv.gz | 501bc5ac85e89dfcfe4c1d2c1dfdf04e134e83719867dd46f1b2e70c64d7be4f | 133,956 | lookback_days=60;holding_period_days=1 |
-| 1 | research/experiments/20261219-sortino-daily-rebalance/DAILY_REBALANCED_GRID_RESULTS.csv.gz | 2d243e20f83c3b568a2d62db9a4e2ba64850e5d478f451fe7a7250a962a44cf6 | 133,956 | lookback_days=60;holding_period_days=1 |
-| 2 | research/experiments/20261219-sortino-rebalance-frequency/frequency-002d/GRID_RESULTS.csv.gz | 9e680aa5b5ba2e5328351681f54c0876efcf125b8dd611370593a120cc6beca3 | 133,956 | lookback_days=60;holding_period_days=1 |
-| 3 | research/experiments/20261219-sortino-rebalance-frequency/frequency-003d/GRID_RESULTS.csv.gz | e81d98faa14280c9fef72df4fe0c22709ac42524346957af09815ca6c2b6d3cf | 133,956 | lookback_days=60;holding_period_days=1 |
-| 5 | research/experiments/20261219-sortino-rebalance-frequency/frequency-005d/GRID_RESULTS.csv.gz | c53d1a902c523511ce6d0621d0c230f48d28a752180ec0f577a5bf43b48f20dd | 133,956 | lookback_days=60;holding_period_days=1 |
-| 7 | research/experiments/20261219-sortino-rebalance-frequency/frequency-007d/GRID_RESULTS.csv.gz | bd19fca01a34bb123108f9624a0263197c9aea87e021753ff1b86656f795eb72 | 133,956 | lookback_days=60;holding_period_days=1 |
-| 14 | research/experiments/20261219-sortino-rebalance-frequency/frequency-014d/GRID_RESULTS.csv.gz | 5960e6bb28e1e2f0f91076827f5b1b0898e01bddae668df22ade4654c4f536a0 | 133,956 | lookback_days=60;holding_period_days=1 |
-| 30 | research/experiments/20261219-sortino-rebalance-frequency/frequency-030d/GRID_RESULTS.csv.gz | f932bab2cb1e3d4cd37b94d478975f61bd5b90c28dd4def11be33c97c2ee01cc | 133,956 | lookback_days=60;holding_period_days=1 |
-| 60 | research/experiments/20261219-sortino-rebalance-frequency/frequency-060d/GRID_RESULTS.csv.gz | 0b48bd4a2695f008b4f199a2fb69d7485a10cce6f2f6d5c842e4ff6f6fbb3dce | 133,956 | lookback_days=60;holding_period_days=1 |
-| 90 | research/experiments/20261219-sortino-rebalance-frequency/frequency-090d/GRID_RESULTS.csv.gz | 00864e9c06f3efff0fb2aa40183b8f5045c97f8d4e03e8c5f062c61f67f74788 | 133,956 | lookback_days=60;holding_period_days=1 |
-| 180 | research/experiments/20261219-sortino-rebalance-frequency/frequency-180d/GRID_RESULTS.csv.gz | d563a5ab7a2af8fa0131fa9eb5ec0a9583e93b4011b6857cb36e6a5cea45ffdb | 133,956 | lookback_days=60;holding_period_days=1 |
-| 365 | research/experiments/20261219-sortino-rebalance-frequency/frequency-365d/GRID_RESULTS.csv.gz | f1a3da07ebc7065a11623cd1bba28c3004ad6dc8a33cbb72c6fb683e0378347c | 133,956 | lookback_days=60;holding_period_days=1 |
+| 0 | research/experiments/20261218-sortino-spread-matrix/GRID_RESULTS.csv.gz | c0358202665e16342eae6c4660997dd97022bf7bc46f3e44c6193257fedfb9c6 | 133,956 | lookback_days=60;holding_period_days=1 |
+| 1 | research/experiments/20261219-sortino-daily-rebalance/DAILY_REBALANCED_GRID_RESULTS.csv.gz | b903f4670e84073c0c71d361385772f009a170283da9a2eb88df26039b68dcad | 133,956 | lookback_days=60;holding_period_days=1 |
+| 2 | research/experiments/20261219-sortino-rebalance-frequency/frequency-002d/GRID_RESULTS.csv.gz | 0a5dc1c040a588d1d2db9138cac5a3c6dbc6e2ec22391ebb3095019e50736016 | 133,956 | lookback_days=60;holding_period_days=1 |
+| 3 | research/experiments/20261219-sortino-rebalance-frequency/frequency-003d/GRID_RESULTS.csv.gz | 8be05462cbfd535067c5ad7ea461fb02543d2a9ba30ebb4932acee9894853a67 | 133,956 | lookback_days=60;holding_period_days=1 |
+| 5 | research/experiments/20261219-sortino-rebalance-frequency/frequency-005d/GRID_RESULTS.csv.gz | f0d632e78008c3a73348470f341237ed276b2bf336856d3d6983d8e016a37a19 | 133,956 | lookback_days=60;holding_period_days=1 |
+| 7 | research/experiments/20261219-sortino-rebalance-frequency/frequency-007d/GRID_RESULTS.csv.gz | d00edb048b29b8985fde61d5348ba2f9547bc7345e0ed52de99da2b6d8148848 | 133,956 | lookback_days=60;holding_period_days=1 |
+| 14 | research/experiments/20261219-sortino-rebalance-frequency/frequency-014d/GRID_RESULTS.csv.gz | 9c591bc56266499edf829baf718c38e4eededbd5b210d3384bf598ef44dbb789 | 133,956 | lookback_days=60;holding_period_days=1 |
+| 30 | research/experiments/20261219-sortino-rebalance-frequency/frequency-030d/GRID_RESULTS.csv.gz | efaf0757d02521a55210d349585ba198abb59f6e083114fbec6aa03421bc4d08 | 133,956 | lookback_days=60;holding_period_days=1 |
+| 60 | research/experiments/20261219-sortino-rebalance-frequency/frequency-060d/GRID_RESULTS.csv.gz | d9d2e32a1121cd7ff5f8b3e0b8d6a3933487a194c0a27da91bb15ca88467a710 | 133,956 | lookback_days=60;holding_period_days=1 |
+| 90 | research/experiments/20261219-sortino-rebalance-frequency/frequency-090d/GRID_RESULTS.csv.gz | 88383e65a598e10f5b3e199eca9aee1ccca0baaf1cf2fdbb263300c4ff5c4e29 | 133,956 | lookback_days=60;holding_period_days=1 |
+| 180 | research/experiments/20261219-sortino-rebalance-frequency/frequency-180d/GRID_RESULTS.csv.gz | 7383858cb7b2aeb27626498049f453b13ed24d82fdb8ea934507bf4042e36775 | 133,956 | lookback_days=60;holding_period_days=1 |
+| 365 | research/experiments/20261219-sortino-rebalance-frequency/frequency-365d/GRID_RESULTS.csv.gz | c462c0b18d9bce9521181967abf8dc817ea974a715e74779cf8c0d76d8ab858f | 133,956 | lookback_days=60;holding_period_days=1 |
 
 ## Complete 60/1 performance
 
@@ -111,8 +111,8 @@ All 60/1 rows report zero intrablock rebalance events and zero intrablock gross 
 - Independent extraction: second csv.reader pass matched the selected csv.DictReader row for every grid.
 - Rebalance invariant: zero events and zero intrablock turnover for all 12 rows.
 - Cadence invariance across status, eligibility, five performance metrics and both evidence counts: **PASS**.
-- Reused baseline SHA-256: 501bc5ac85e89dfcfe4c1d2c1dfdf04e134e83719867dd46f1b2e70c64d7be4f.
-- Reused daily-grid SHA-256: 2d243e20f83c3b568a2d62db9a4e2ba64850e5d478f451fe7a7250a962a44cf6.
+- Reused baseline SHA-256: c0358202665e16342eae6c4660997dd97022bf7bc46f3e44c6193257fedfb9c6.
+- Reused daily-grid SHA-256: b903f4670e84073c0c71d361385772f009a170283da9a2eb88df26039b68dcad.
 - Permanent OOS ledger Git blob SHA: e49a3ce0756969bee39743ad8aaf8dab677384bd; SHA-256: 0c6e1f0bba752ca02b7767867151294bc43735fd8129296dca6ce565c6e32bf1.
 - Permanent OOS QA Git blob SHA: fbdb4479afaf87c9824b1622d1ca2d847cc5b77e.
 - The extraction workflow separately verifies that neither historical experiment tree nor the permanent OOS ledger/QA changes in the publication commit.
