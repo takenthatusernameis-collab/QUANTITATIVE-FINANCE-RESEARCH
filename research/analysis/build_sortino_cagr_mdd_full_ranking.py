@@ -11,7 +11,7 @@ MIN_OBS, MIN_BLOCKS = 365, 3
 COMMON = {"COMPUTED", "COMPUTED_PARTIAL"}
 BASELINE_STATUSES = COMMON | {"NAV_EXHAUSTED"}
 SOURCES = {
-  0: ("research/experiments/20261218-sortino-spread-matrix/GRID_RESULTS.csv.gz", "501bc5ac85e89dfcfe4c1d2c1dfdf04e134e83719867dd46f1b2e70c64d7be4f"),
+  0: ("research/experiments/20261218-sortino-spread-matrix/GRID_RESULTS.csv.gz", "c0358202665e16342eae6c4660997dd97022bf7bc46f3e44c6193257fedfb9c6"),
   1: ("research/experiments/20261219-sortino-daily-rebalance/DAILY_REBALANCED_GRID_RESULTS.csv.gz", "2d243e20f83c3b568a2d62db9a4e2ba64850e5d478f451fe7a7250a962a44cf6"),
   2: ("research/experiments/20261219-sortino-rebalance-frequency/frequency-002d/GRID_RESULTS.csv.gz", "9e680aa5b5ba2e5328351681f54c0876efcf125b8dd611370593a120cc6beca3"),
   3: ("research/experiments/20261219-sortino-rebalance-frequency/frequency-003d/GRID_RESULTS.csv.gz", "e81d98faa14280c9fef72df4fe0c22709ac42524346957af09815ca6c2b6d3cf"),
@@ -214,6 +214,28 @@ def main():
     n_evid=write_top(con,out/"TOP_1000_CAGR_MDD_EVIDENCE_ELIGIBLE.csv","evidence_eligible=1","evidence")
     n_repo=write_top(con,out/"TOP_1000_REPOSITORY_SORTINO_ELIGIBLE.csv","repo_eligible=1","repo")
     leaders=make_leaders(con,out/"CADENCE_LEADERS_CAGR_MDD.csv")
+    baseline_results_path=root/"research/experiments/20261218-sortino-spread-matrix/RESULTS.json"
+    baseline_results=json.loads(baseline_results_path.read_text(encoding="utf-8"))
+    current_baseline_hash=baseline_results["output_inventory"]["GRID_RESULTS.csv.gz"]["sha256"]
+    if current_baseline_hash != SOURCES[0][1]:
+        raise AssertionError(f"baseline RESULTS.json/grid hash mismatch: {current_baseline_hash} != {SOURCES[0][1]}")
+    lineage_warnings=[]
+    downstream_results=(
+      "research/experiments/20261219-sortino-daily-rebalance/RESULTS.json",
+      "research/experiments/20261219-sortino-rebalance-frequency/RESULTS.json",
+    )
+    for rel in downstream_results:
+      candidate=root/rel
+      if candidate.is_file():
+        downstream=json.loads(candidate.read_text(encoding="utf-8"))
+        recorded=downstream.get("baseline_grid_sha256")
+        if recorded and recorded != current_baseline_hash:
+          lineage_warnings.append({
+            "path":rel,
+            "recorded_baseline_grid_sha256":recorded,
+            "current_baseline_grid_sha256":current_baseline_hash,
+            "status":"STALE_BASELINE_REFERENCE",
+          })
     per=[]
     for cd in CADENCES:
       sums=con.execute("SELECT COUNT(*),SUM(metric_defined),SUM(evidence_eligible),SUM(repo_eligible),SUM(baseline_eligible) FROM rows WHERE cadence=?",(cd,)).fetchone()
@@ -231,6 +253,7 @@ def main():
     summary={
       "experiment_id":"sortino-full-cagr-mdd-ranking","metric":"CAGR / abs(max_drawdown)",
       "cadences_days":list(CADENCES),"lookback_day_range":[1,366],"holding_period_day_range":[1,366],
+      "source_lineage_warnings":lineage_warnings,
       "expected_combinations":inputs["expected_total_rows"],"input_validation":inputs,
       "ranking_tie_break":["higher unrounded CAGR / abs(max_drawdown)","shorter rebalance cadence","shorter lookback","shorter holding period"],
       "counts":counts,"top_file_rows":{"all_defined":n_all,"cagr_mdd_evidence_eligible":n_evid,"repository_sortino_eligible":n_repo},
@@ -262,7 +285,7 @@ def main():
       if f.is_file() and f.name not in {"QA.json",".ranking.sqlite3"}:
         inventory[f.name]={"bytes":f.stat().st_size,"sha256":digest(f)}
     qa={"validation":"PASS","expected_rows":inputs["expected_total_rows"],"database_rows":inputs["actual_total_rows"],
-        "cadences":list(CADENCES),"inputs":inputs["input_manifest"],"counts":counts,"outputs":inventory}
+        "cadences":list(CADENCES),"inputs":inputs["input_manifest"],"counts":counts,"outputs":inventory,"source_lineage_warnings":lineage_warnings}
     (out/"QA.json").write_text(json.dumps(safe(qa),indent=2,sort_keys=True,allow_nan=False)+"\n",encoding="utf-8")
     con.close();db.unlink(missing_ok=True)
     print(json.dumps(safe({"summary":summary,"qa":qa}),indent=2,sort_keys=True,allow_nan=False))
