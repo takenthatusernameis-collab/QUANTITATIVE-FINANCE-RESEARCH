@@ -1,8 +1,10 @@
 name: MEXC mirrored combo 30m one-time historical acquisition
 
 on:
-  issues:
-    types: [opened]
+  push:
+    branches: [main]
+    paths:
+      - "data/mexc/acquisition_authorizations/mirrored-combo-30m-20261222.json"
 
 permissions: {}
 
@@ -13,24 +15,19 @@ concurrency:
 jobs:
   acquire:
     if: >-
-      ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
-          github.event_name == 'issues' &&
-          github.event.action == 'opened' &&
-          github.event.issue.state == 'open' &&
-          github.event.issue.pull_request == null &&
-          github.event.issue.title == 'MEXC daily-extreme mirrored combo 30m acquisition — 2021-01-01 to 2026-12-10' &&
-          github.event.issue.user.login == 'takenthatusernameis-collab' &&
-          github.event.issue.body == 'ONE-TIME OWNER AUTHORIZATION: acquire native MEXC Futures Min30 bars for the frozen daily-extreme mirrored combo study. Use only the pinned repository daily panel and official contract.mexc.com public endpoint. Fixed window: 2021-01-01T00:00:00Z through 2026-12-10T00:00:00Z exclusive. Do not change any schedule, recurring workflow, live/paper trading, or bot/account settings.' }}
+      ${{ github.ref == 'refs/heads/main' &&
+          github.event_name == 'push' &&
+          github.actor == 'takenthatusernameis-collab' &&
+          github.event.head_commit.message == 'ops: authorize one-time MEXC mirrored combo 30m acquisition' }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
     permissions:
       contents: write
-      issues: write
     steps:
-      - name: Check out main
+      - name: Check out the exact authorization commit
         uses: actions/checkout@v7
         with:
-          ref: main
+          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: true
 
@@ -42,48 +39,38 @@ jobs:
 
       - name: Consume one-time authorization before any MEXC request
         env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPOSITORY: ${{ github.repository }}
           RUN_ID: ${{ github.run_id }}
-          ISSUE_NUMBER: ${{ github.event.issue.number }}
-          ISSUE_ID: ${{ github.event.issue.id }}
-          ISSUE_URL: ${{ github.event.issue.html_url }}
-          ISSUE_ACTOR: ${{ github.event.issue.user.login }}
+          AUTHORIZED_ACTOR: ${{ github.actor }}
         run: |
           set -euo pipefail
-          MARKER="data/mexc/acquisition_dispatches/mirrored-combo-30m-20261222.json"
-          test ! -e "$MARKER"
-          mkdir -p "$(dirname "$MARKER")"
+          MARKER="data/mexc/acquisition_authorizations/mirrored-combo-30m-20261222.json"
           python3 - <<'PY'
           import json, os, pathlib
-          marker = {
+          path = pathlib.Path("data/mexc/acquisition_authorizations/mirrored-combo-30m-20261222.json")
+          marker = json.loads(path.read_text(encoding="utf-8"))
+          expected = {
               "schema_version": 1,
               "purpose": "ONE_TIME_USER_AUTHORIZED_NATIVE_MEXC_MIN30_ACQUISITION",
-              "issue_number": int(os.environ["ISSUE_NUMBER"]),
-              "issue_id": int(os.environ["ISSUE_ID"]),
-              "issue_url": os.environ["ISSUE_URL"],
-              "authorized_actor": os.environ["ISSUE_ACTOR"],
-              "workflow_run_id": os.environ["RUN_ID"],
+              "authorized_by": "takenthatusernameis-collab",
               "fixed_start_utc": "2021-01-01T00:00:00Z",
               "fixed_end_exclusive_utc": "2026-12-10T00:00:00Z",
-              "state": "CONSUMED_BEFORE_MEXC_REQUESTS"
+              "state": "AUTHORIZED"
           }
-          pathlib.Path("data/mexc/acquisition_dispatches/mirrored-combo-30m-20261222.json").write_text(
-              json.dumps(marker, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+          for key, value in expected.items():
+              if marker.get(key) != value:
+                  raise SystemExit(f"authorization marker mismatch for {key}: {marker.get(key)!r}")
+          marker["state"] = "CONSUMED_BEFORE_MEXC_REQUESTS"
+          marker["workflow_run_id"] = os.environ["RUN_ID"]
+          marker["consumed_by"] = os.environ["AUTHORIZED_ACTOR"]
+          path.write_text(json.dumps(marker, indent=2, sort_keys=True) + "\n", encoding="utf-8")
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$MARKER"
-          git commit -m "ops: consume one-time mirrored combo 30m acquisition authorization"
+          git commit -m "ops: consume one-time MEXC mirrored combo 30m authorization"
           git fetch origin main
           git rebase origin/main
           git push origin HEAD:main
-          curl --fail --silent --show-error --location -X PATCH \
-            -H "Accept: application/vnd.github+json" \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H "X-GitHub-Api-Version: 2022-11-28" \
-            "https://api.github.com/repos/$GH_REPOSITORY/issues/$ISSUE_NUMBER" \
-            -d '{"state":"closed","state_reason":"completed"}'
 
       - name: Acquire only selected-symbol execution windows
         id: acquisition
