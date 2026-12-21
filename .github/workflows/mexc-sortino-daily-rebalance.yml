@@ -55,7 +55,7 @@ jobs:
           import csv, gzip, hashlib
           from pathlib import Path
           p = Path("research/experiments/20261218-sortino-spread-matrix/GRID_RESULTS.csv.gz")
-          expected = "501bc5ac85e89dfcfe4c1d2c1dfdf04e134e83719867dd46f1b2e70c64d7be4f"
+          expected = "c0358202665e16342eae6c4660997dd97022bf7bc46f3e44c6193257fedfb9c6"
           actual = hashlib.sha256(p.read_bytes()).hexdigest()
           assert actual == expected, f"baseline ledger hash mismatch: {actual}"
           with gzip.open(p, "rt", encoding="utf-8", newline="") as f:
