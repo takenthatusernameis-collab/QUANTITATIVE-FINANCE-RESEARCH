@@ -1,6 +1,6 @@
 {
   "archive_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
-  "baseline_grid_sha256": "501bc5ac85e89dfcfe4c1d2c1dfdf04e134e83719867dd46f1b2e70c64d7be4f",
+  "baseline_grid_sha256": "c0358202665e16342eae6c4660997dd97022bf7bc46f3e44c6193257fedfb9c6",
   "best_sortino_difference": 0.0,
   "experiment_id": "20261219-sortino-daily-rebalance",
   "grid_rows": 133956,
@@ -27,7 +27,7 @@
     },
     "DAILY_REBALANCED_GRID_RESULTS.csv.gz": {
       "bytes": 22200523,
-      "sha256": "2d243e20f83c3b568a2d62db9a4e2ba64850e5d478f451fe7a7250a962a44cf6"
+      "sha256": "b903f4670e84073c0c71d361385772f009a170283da9a2eb88df26039b68dcad"
     },
     "TOP_100_DAILY_REBALANCED.csv": {
       "bytes": 50337,

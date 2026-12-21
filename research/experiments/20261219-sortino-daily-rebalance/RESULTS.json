@@ -1,7 +1,7 @@
 {
   "archive_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
   "baseline_experiment_id": "20261218-sortino-spread-matrix",
-  "baseline_grid_sha256": "501bc5ac85e89dfcfe4c1d2c1dfdf04e134e83719867dd46f1b2e70c64d7be4f",
+  "baseline_grid_sha256": "c0358202665e16342eae6c4660997dd97022bf7bc46f3e44c6193257fedfb9c6",
   "best": {
     "annualized_volatility": 0.7402175233572672,
     "arithmetic_sortino_diagnostic": 2.27477651016673,
