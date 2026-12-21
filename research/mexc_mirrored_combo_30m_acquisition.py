@@ -184,7 +184,7 @@ def write_gzip_csv(path, columns, rows):
         with gzip.GzipFile(filename="", fileobj=raw, mode="wb", compresslevel=6, mtime=0) as zipped:
             import io
             text = io.TextIOWrapper(zipped, encoding="utf-8", newline="")
-            writer = csv.DictWriter(text, fieldnames=columns, lineterminator="\\n")
+            writer = csv.DictWriter(text, fieldnames=columns, lineterminator="\n")
             writer.writeheader()
             writer.writerows(rows)
             text.flush()
@@ -247,7 +247,7 @@ def main():
     write_gzip_csv(output/"coverage.csv",
                    ["symbol","selected_execution_days","segments_requested","expected_boundary_marks","observed_boundary_marks","missing_boundary_marks","missing_examples_utc","segment_failures","status"],coverage)
     with (output/"source_requests.jsonl").open("w",encoding="utf-8") as f:
-        for record in client.requests: f.write(json.dumps(record,sort_keys=True)+"\\n")
+        for record in client.requests: f.write(json.dumps(record,sort_keys=True)+"\n")
     manifest = {
         "schema_version":1,"task":"MEXC daily-extreme mirrored combo selected 30m execution panel",
         "execution_status":"COMPLETED" if all(r["status"]=="COMPLETE" for r in coverage) else "PARTIAL",
@@ -273,7 +273,7 @@ def main():
           "Missing 30m boundary marks remain missing; no interpolation, forward-fill or synthetic bars are used.",
           "Raw API response bodies are retained as gzip members and individually hashed."],
     }
-    (output/"manifest.json").write_text(json.dumps(manifest,indent=2,sort_keys=True)+"\\n",encoding="utf-8")
+    (output/"manifest.json").write_text(json.dumps(manifest,indent=2,sort_keys=True)+"\n",encoding="utf-8")
     print(json.dumps({k:manifest[k] for k in ("execution_status","signal_closes","selected_symbols","selected_symbol_days","selected_30m_rows","request_attempts","coverage_complete_symbols","coverage_partial_symbols")},sort_keys=True))
     return 0 if manifest["execution_status"]=="COMPLETED" else 2
 
