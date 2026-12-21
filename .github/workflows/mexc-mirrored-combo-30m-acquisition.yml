@@ -1,0 +1,125 @@
+name: MEXC mirrored combo 30m one-time historical acquisition
+
+on:
+  issues:
+    types: [opened]
+
+permissions: {}
+
+concurrency:
+  group: qfr-mexc-mirrored-combo-30m-20261222
+  cancel-in-progress: false
+
+jobs:
+  acquire:
+    if: >-
+      ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+          github.event_name == 'issues' &&
+          github.event.action == 'opened' &&
+          github.event.issue.state == 'open' &&
+          github.event.issue.pull_request == null &&
+          github.event.issue.title == 'MEXC daily-extreme mirrored combo 30m acquisition — 2021-01-01 to 2026-12-10' &&
+          github.event.issue.user.login == 'takenthatusernameis-collab' &&
+          github.event.issue.body == 'ONE-TIME OWNER AUTHORIZATION: acquire native MEXC Futures Min30 bars for the frozen daily-extreme mirrored combo study. Use only the pinned repository daily panel and official contract.mexc.com public endpoint. Fixed window: 2021-01-01T00:00:00Z through 2026-12-10T00:00:00Z exclusive. Do not change any schedule, recurring workflow, live/paper trading, or bot/account settings.' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Validate source and deterministic tests before consuming authorization
+        run: |
+          set -euo pipefail
+          python3 -m py_compile research/mexc_mirrored_combo_30m_acquisition.py research/test_mexc_mirrored_combo_30m_acquisition.py
+          PYTHONPATH=research python3 -m unittest research.test_mexc_mirrored_combo_30m_acquisition -v
+
+      - name: Consume one-time authorization before any MEXC request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_ID: ${{ github.event.issue.id }}
+          ISSUE_URL: ${{ github.event.issue.html_url }}
+          ISSUE_ACTOR: ${{ github.event.issue.user.login }}
+        run: |
+          set -euo pipefail
+          MARKER="data/mexc/acquisition_dispatches/mirrored-combo-30m-20261222.json"
+          test ! -e "$MARKER"
+          mkdir -p "$(dirname "$MARKER")"
+          python3 - <<'PY'
+          import json, os, pathlib
+          marker = {
+              "schema_version": 1,
+              "purpose": "ONE_TIME_USER_AUTHORIZED_NATIVE_MEXC_MIN30_ACQUISITION",
+              "issue_number": int(os.environ["ISSUE_NUMBER"]),
+              "issue_id": int(os.environ["ISSUE_ID"]),
+              "issue_url": os.environ["ISSUE_URL"],
+              "authorized_actor": os.environ["ISSUE_ACTOR"],
+              "workflow_run_id": os.environ["RUN_ID"],
+              "fixed_start_utc": "2021-01-01T00:00:00Z",
+              "fixed_end_exclusive_utc": "2026-12-10T00:00:00Z",
+              "state": "CONSUMED_BEFORE_MEXC_REQUESTS"
+          }
+          pathlib.Path("data/mexc/acquisition_dispatches/mirrored-combo-30m-20261222.json").write_text(
+              json.dumps(marker, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$MARKER"
+          git commit -m "ops: consume one-time mirrored combo 30m acquisition authorization"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
+          curl --fail --silent --show-error --location -X PATCH \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/$GH_REPOSITORY/issues/$ISSUE_NUMBER" \
+            -d '{"state":"closed","state_reason":"completed"}'
+
+      - name: Acquire only selected-symbol execution windows
+        id: acquisition
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/mexc-mirrored-combo-30m
+          python3 research/mexc_mirrored_combo_30m_acquisition.py \
+            --start-utc "2021-01-01T00:00:00Z" \
+            --end-exclusive-utc "2026-12-10T00:00:00Z" \
+            --output-dir artifacts/mexc-mirrored-combo-30m
+
+      - name: Upload acquisition artifact
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mexc-mirrored-combo-30m-${{ github.run_id }}
+          path: artifacts/mexc-mirrored-combo-30m/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Persist normalized panel, raw responses and provenance on main
+        if: always() && hashFiles('artifacts/mexc-mirrored-combo-30m/manifest.json') != ''
+        env:
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          git checkout -B "persist-mexc-mirrored-combo-30m-$RUN_ID" origin/main
+          DEST="data/mexc/strategy_inputs/20261222-daily-extreme-mirrored-combo-30m"
+          mkdir -p "$DEST"
+          cp -a artifacts/mexc-mirrored-combo-30m/. "$DEST/"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$DEST"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "data: persist selected MEXC 30m execution panel $RUN_ID"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
