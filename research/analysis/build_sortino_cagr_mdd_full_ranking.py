@@ -12,17 +12,17 @@ COMMON = {"COMPUTED", "COMPUTED_PARTIAL"}
 BASELINE_STATUSES = COMMON | {"NAV_EXHAUSTED"}
 SOURCES = {
   0: ("research/experiments/20261218-sortino-spread-matrix/GRID_RESULTS.csv.gz", "c0358202665e16342eae6c4660997dd97022bf7bc46f3e44c6193257fedfb9c6"),
-  1: ("research/experiments/20261219-sortino-daily-rebalance/DAILY_REBALANCED_GRID_RESULTS.csv.gz", "2d243e20f83c3b568a2d62db9a4e2ba64850e5d478f451fe7a7250a962a44cf6"),
-  2: ("research/experiments/20261219-sortino-rebalance-frequency/frequency-002d/GRID_RESULTS.csv.gz", "9e680aa5b5ba2e5328351681f54c0876efcf125b8dd611370593a120cc6beca3"),
-  3: ("research/experiments/20261219-sortino-rebalance-frequency/frequency-003d/GRID_RESULTS.csv.gz", "e81d98faa14280c9fef72df4fe0c22709ac42524346957af09815ca6c2b6d3cf"),
-  5: ("research/experiments/20261219-sortino-rebalance-frequency/frequency-005d/GRID_RESULTS.csv.gz", "c53d1a902c523511ce6d0621d0c230f48d28a752180ec0f577a5bf43b48f20dd"),
-  7: ("research/experiments/20261219-sortino-rebalance-frequency/frequency-007d/GRID_RESULTS.csv.gz", "bd19fca01a34bb123108f9624a0263197c9aea87e021753ff1b86656f795eb72"),
-  14: ("research/experiments/20261219-sortino-rebalance-frequency/frequency-014d/GRID_RESULTS.csv.gz", "5960e6bb28e1e2f0f91076827f5b1b0898e01bddae668df22ade4654c4f536a0"),
-  30: ("research/experiments/20261219-sortino-rebalance-frequency/frequency-030d/GRID_RESULTS.csv.gz", "f932bab2cb1e3d4cd37b94d478975f61bd5b90c28dd4def11be33c97c2ee01cc"),
-  60: ("research/experiments/20261219-sortino-rebalance-frequency/frequency-060d/GRID_RESULTS.csv.gz", "0b48bd4a2695f008b4f199a2fb69d7485a10cce6f2f6d5c842e4ff6f6fbb3dce"),
-  90: ("research/experiments/20261219-sortino-rebalance-frequency/frequency-090d/GRID_RESULTS.csv.gz", "00864e9c06f3efff0fb2aa40183b8f5045c97f8d4e03e8c5f062c61f67f74788"),
-  180: ("research/experiments/20261219-sortino-rebalance-frequency/frequency-180d/GRID_RESULTS.csv.gz", "d563a5ab7a2af8fa0131fa9eb5ec0a9583e93b4011b6857cb36e6a5cea45ffdb"),
-  365: ("research/experiments/20261219-sortino-rebalance-frequency/frequency-365d/GRID_RESULTS.csv.gz", "f1a3da07ebc7065a11623cd1bba28c3004ad6dc8a33cbb72c6fb683e0378347c"),
+  1: ("research/experiments/20261219-sortino-daily-rebalance/DAILY_REBALANCED_GRID_RESULTS.csv.gz", "b903f4670e84073c0c71d361385772f009a170283da9a2eb88df26039b68dcad"),
+  2: ("research/experiments/20261219-sortino-rebalance-frequency/frequency-002d/GRID_RESULTS.csv.gz", "0a5dc1c040a588d1d2db9138cac5a3c6dbc6e2ec22391ebb3095019e50736016"),
+  3: ("research/experiments/20261219-sortino-rebalance-frequency/frequency-003d/GRID_RESULTS.csv.gz", "8be05462cbfd535067c5ad7ea461fb02543d2a9ba30ebb4932acee9894853a67"),
+  5: ("research/experiments/20261219-sortino-rebalance-frequency/frequency-005d/GRID_RESULTS.csv.gz", "f0d632e78008c3a73348470f341237ed276b2bf336856d3d6983d8e016a37a19"),
+  7: ("research/experiments/20261219-sortino-rebalance-frequency/frequency-007d/GRID_RESULTS.csv.gz", "d00edb048b29b8985fde61d5348ba2f9547bc7345e0ed52de99da2b6d8148848"),
+  14: ("research/experiments/20261219-sortino-rebalance-frequency/frequency-014d/GRID_RESULTS.csv.gz", "9c591bc56266499edf829baf718c38e4eededbd5b210d3384bf598ef44dbb789"),
+  30: ("research/experiments/20261219-sortino-rebalance-frequency/frequency-030d/GRID_RESULTS.csv.gz", "efaf0757d02521a55210d349585ba198abb59f6e083114fbec6aa03421bc4d08"),
+  60: ("research/experiments/20261219-sortino-rebalance-frequency/frequency-060d/GRID_RESULTS.csv.gz", "d9d2e32a1121cd7ff5f8b3e0b8d6a3933487a194c0a27da91bb15ca88467a710"),
+  90: ("research/experiments/20261219-sortino-rebalance-frequency/frequency-090d/GRID_RESULTS.csv.gz", "88383e65a598e10f5b3e199eca9aee1ccca0baaf1cf2fdbb263300c4ff5c4e29"),
+  180: ("research/experiments/20261219-sortino-rebalance-frequency/frequency-180d/GRID_RESULTS.csv.gz", "7383858cb7b2aeb27626498049f453b13ed24d82fdb8ea934507bf4042e36775"),
+  365: ("research/experiments/20261219-sortino-rebalance-frequency/frequency-365d/GRID_RESULTS.csv.gz", "c462c0b18d9bce9521181967abf8dc817ea974a715e74779cf8c0d76d8ab858f"),
 }
 FIELDS = [
  "rank_all_defined","rank_cagr_mdd_evidence_eligible","rank_repository_sortino_eligible",
