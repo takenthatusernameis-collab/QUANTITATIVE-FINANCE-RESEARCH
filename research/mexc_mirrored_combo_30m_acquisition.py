@@ -181,7 +181,7 @@ def parse_rows(payload, symbol, start, end):
 def write_gzip_csv(path, columns, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("wb") as raw:
-        with gzip.GzipFile(fileobj=raw, mode="wb", compresslevel=6, mtime=0) as zipped:
+        with gzip.GzipFile(filename="", fileobj=raw, mode="wb", compresslevel=6, mtime=0) as zipped:
             import io
             text = io.TextIOWrapper(zipped, encoding="utf-8", newline="")
             writer = csv.DictWriter(text, fieldnames=columns, lineterminator="\\n")
