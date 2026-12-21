@@ -64,8 +64,15 @@ The exact fixed-day monthly approximations below use lookback_days=365 and rebal
 
 **Disposition:** the 30- and 31-day variants exhaust NAV. The 29-day result is effectively flat after an 85.7% drawdown; the 28-day result loses 68.4% annualized and experiences a 99.9% drawdown. This is not evidence of a robust monthly edge.
 
-### Lineage qualification
+### Refreshed downstream lineage and ranking (2026-12-21)
 
-The refreshed ranking artifact also detected that the daily-rebalance and rebalance-frequency reports still record the older baseline grid hash 501bc5ac85e89dfcfe4c1d2c1dfdf04e134e83719867dd46f1b2e70c64d7be4f, while the current baseline grid hash is c0358202665e16342eae6c4660997dd97022bf7bc46f3e44c6193257fedfb9c6. Those downstream baseline comparisons are flagged STALE_BASELINE_REFERENCE; do not treat their paired deltas as current until those experiments are refreshed. The baseline 365/28–31 rows above are sourced directly from the current hash-verified baseline grid.
+The earlier `STALE_BASELINE_REFERENCE` warnings have been resolved by regenerating the downstream experiments against the committed source hashes:
 
-The latest full ranking artifact is GitHub Actions artifact 17400407043 from run 50710484134; the ranking contract tests, including the current baseline-manifest hash assertion, passed, and QA reports PASS with 1,607,472 expected and actual rows.
+- Daily target-weight rebalance was fully recalculated over all 133,956 parameter pairs using the pinned MEXC archive. Workflow run 50717130148 passed regression tests, full-grid validation, scalar-reference replay and output-hash checks. The regenerated grid SHA-256 is `b903f4670e84073c0c71d361385772f009a170283da9a2eb88df26039b68dcad`.
+- Rebalance-frequency sensitivity was recalculated for all ten additional cadences (2, 3, 5, 7, 14, 30, 60, 90, 180 and 365 days), each across all 133,956 parameter pairs. Workflow run 50717364541 passed cadence-accounting regression tests, source-grid integrity checks, scalar-reference checks and output hashes. Its QA manifest records the refreshed baseline and daily-grid hashes.
+- The exact 60/1 extraction was rerun against all 12 current grids. Workflow run 50719880856 passed. All twelve rows are cadence-invariant and correctly report zero *intrablock* rebalance events/turnover, but the configuration is **not evidence-eligible**: it has only 172 valid daily observations (below 365) and one held-price data-gap block. This is not a successful 60/1 result.
+- The full CAGR / absolute maximum-drawdown ranking was rebuilt from the 12 current grids. Workflow run 50719880859 passed its contract tests and QA with **1,607,472 / 1,607,472** combinations and no source-lineage warnings. The current ranking artifact is GitHub Actions artifact **17403289728**; the complete input and output SHA-256 manifest is in its QA file.
+
+The highest same-sample CAGR / absolute-drawdown ratio in the refreshed evidence-eligible ranking is 3.2647 at a 21-day lookback, 90-day holding period and 7-day intrablock reset (CAGR 155.41%, maximum drawdown -47.60%, gross turnover / NAV 35.97). This is an in-sample, full-grid-selected leader with substantial multiple-testing bias; it is not OOS validation or net profitability. Fees, spread, slippage, funding, financing, collateral/margin, market impact and liquidation remain unmodeled.
+
+The original fixed-quantity baseline grid and permanent OOS ledger/QA were not overwritten. The refreshed daily and cadence experiments are separate sensitivity variants, and the 365/28–31 monthly-approximation rows above remain sourced from the hash-verified fixed-quantity baseline grid.
