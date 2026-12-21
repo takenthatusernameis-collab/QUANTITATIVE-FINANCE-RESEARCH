@@ -1,8 +1,18 @@
+import json
 import math
 import unittest
-from build_sortino_cagr_mdd_full_ranking import cagr_mdd_evidence_eligible, cagr_mdd_ratio, repository_sortino_eligible
+from pathlib import Path
+from build_sortino_cagr_mdd_full_ranking import SOURCES, cagr_mdd_evidence_eligible, cagr_mdd_ratio, repository_sortino_eligible
 
 class CagrMddRankingTests(unittest.TestCase):
+
+    def test_baseline_grid_hash_matches_committed_results_manifest(self):
+        repo_root = Path(__file__).resolve().parents[2]
+        manifest_path = repo_root / "research/experiments/20261218-sortino-spread-matrix/RESULTS.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        expected = manifest["output_inventory"]["GRID_RESULTS.csv.gz"]["sha256"]
+        self.assertEqual(SOURCES[0][1], expected)
+
     def test_normal_ratio(self):
         ratio, reason = cagr_mdd_ratio(0.80, -0.25)
         self.assertAlmostEqual(ratio, 3.2)
