@@ -47,3 +47,25 @@ The winner is selected from 133,956 configurations on the same full sample, and 
 - `sortino_spread_matrix.py`, `test_sortino_spread_matrix.py`, `independent_reproduce.py`, and `validate_outputs.py`: primary engine, deterministic tests, independent engine, and output validator.
 - `FINAL_QA.json`: deterministic post-run invariants and independent reproduction status.
 - `RESULTS.json`: machine-readable methodology, coverage, rankings, position diagnostics and output hashes.
+
+
+## Monthly-holding configuration check — current committed grid
+
+The user-requested one-year Sortino / monthly reselection configuration is already represented in this experiment's 366 × 366 grid. The current committed baseline grid was re-ranked after correcting the full-ranking input hash to match the committed RESULTS.json manifest.
+
+The exact fixed-day monthly approximations below use lookback_days=365 and rebalance_days=0 (no intrablock reset; the pair is reselected at scheduled holding expiry). The ranking artifact passed its full 1,607,472-row QA check and records the current baseline source SHA-256 as c0358202665e16342eae6c4660997dd97022bf7bc46f3e44c6193257fedfb9c6.
+
+| Holding days | CAGR | Maximum drawdown | Geometric Sortino | Valid holding blocks | Status |
+|---:|---:|---:|---:|---:|---|
+| 28 | -68.4223% | -99.9011% | -0.738548 | 65 | COMPUTED |
+| 29 | +0.0575% | -85.6821% | 0.000939 | 63 | COMPUTED |
+| 30 | -100.0000% | -100.0000% | Undefined | 28 | NAV_EXHAUSTED |
+| 31 | -100.0000% | -100.0000% | Undefined | 27 | NAV_EXHAUSTED |
+
+**Disposition:** the 30- and 31-day variants exhaust NAV. The 29-day result is effectively flat after an 85.7% drawdown; the 28-day result loses 68.4% annualized and experiences a 99.9% drawdown. This is not evidence of a robust monthly edge.
+
+### Lineage qualification
+
+The refreshed ranking artifact also detected that the daily-rebalance and rebalance-frequency reports still record the older baseline grid hash 501bc5ac85e89dfcfe4c1d2c1dfdf04e134e83719867dd46f1b2e70c64d7be4f, while the current baseline grid hash is c0358202665e16342eae6c4660997dd97022bf7bc46f3e44c6193257fedfb9c6. Those downstream baseline comparisons are flagged STALE_BASELINE_REFERENCE; do not treat their paired deltas as current until those experiments are refreshed. The baseline 365/28–31 rows above are sourced directly from the current hash-verified baseline grid.
+
+The full ranking artifact is GitHub Actions artifact 17399983488 from run 50710472477; its QA reports PASS, 1,607,472 expected and actual rows, and the current baseline hash.
