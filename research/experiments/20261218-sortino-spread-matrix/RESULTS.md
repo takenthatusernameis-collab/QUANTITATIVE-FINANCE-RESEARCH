@@ -68,4 +68,4 @@ The exact fixed-day monthly approximations below use lookback_days=365 and rebal
 
 The refreshed ranking artifact also detected that the daily-rebalance and rebalance-frequency reports still record the older baseline grid hash 501bc5ac85e89dfcfe4c1d2c1dfdf04e134e83719867dd46f1b2e70c64d7be4f, while the current baseline grid hash is c0358202665e16342eae6c4660997dd97022bf7bc46f3e44c6193257fedfb9c6. Those downstream baseline comparisons are flagged STALE_BASELINE_REFERENCE; do not treat their paired deltas as current until those experiments are refreshed. The baseline 365/28–31 rows above are sourced directly from the current hash-verified baseline grid.
 
-The full ranking artifact is GitHub Actions artifact 17399983488 from run 50710472477; its QA reports PASS, 1,607,472 expected and actual rows, and the current baseline hash.
+The latest full ranking artifact is GitHub Actions artifact 17400407043 from run 50710484134; the ranking contract tests, including the current baseline-manifest hash assertion, passed, and QA reports PASS with 1,607,472 expected and actual rows.
