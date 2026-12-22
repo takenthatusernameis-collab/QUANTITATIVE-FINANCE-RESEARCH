@@ -42,7 +42,7 @@ def reconstruct(archive, outdir, cutoff=DEFAULT_CUTOFF):
         while t+2<opens.shape[1] and t<=ci:
             bn+=1; j=t-base.FIRST_SIGNAL_INDEX
             if int(dates[j])!=t: raise AssertionError("signal index mismatch")
-            entry=t+1; exit_open=min(t+holding+1,opens.shape[1]-1)
+            entry=t+1; exit_open=t+holding+1
             li,si=int(li_arr[j]),int(si_arr[j])
             row={"configuration":cfg,"lookback_days":lookback,"holding_days":holding,
                  "block_number":bn,"signal_date_utc":date_at(t),"entry_date_utc":date_at(entry),
