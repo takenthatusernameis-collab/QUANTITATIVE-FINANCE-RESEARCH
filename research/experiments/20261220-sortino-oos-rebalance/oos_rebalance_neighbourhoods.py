@@ -22,7 +22,7 @@ import rebalance_frequency_experiment as freq
 ARCHIVE_SHA256 = "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de"
 OOS_START_EPOCH = 1735689600
 FIRST_EPOCH = 1609459200
-CENTRES = ((290,262),(38,306),(61,198),(66,200))
+CENTRES = ((290,262),(38,306),(61,198),(66,200),(39,305),(39,306))
 CADENCES = (0,3,14,30)
 
 def finite(x):
@@ -124,21 +124,23 @@ def main():
                 "centre_metrics":centre_row,
                 "neighbourhood":summarize_neighbourhood(neighbourhood),
                 "neighbours_excluding_centre":summarize_neighbourhood(
-                    [r for r in neighbourhood if not r["is_centre"]]),
+                    [r for r in neighbourhood if (r["lookback_days"],r["holding_period_days"]) != centre]),
             })
     report={
         "validation":"PASS" if len(rows)==len(cells)*len(CADENCES) and all(len([rowmap[(l,h,c)] for l in range(max(1,a-1),min(366,a+1)+1) for h in range(max(1,b-1),min(366,b+1)+1)])==9 for a,b in CENTRES for c in CADENCES) else "FAIL",
-        "experiment":"chronological OOS rebalance cadence neighbourhood replay",
+        "experiment":"expanded chronological OOS neighbourhood robustness for top six Sortino-ranked rows",
         "archive_sha256":digest,"verified_perpetuals":meta["verified_candle_members"],
         "training_period":{"end":"2024-12-31"},
         "oos_period":{"signal_start":"2025-01-01","first_return":"2025-01-03","end":meta["date_end_utc"]},
         "oos_start_index":oos_start,"cadences_days":list(CADENCES),
         "centres":[f"{a}/{b}" for a,b in CENTRES],
+        "top_six_unique_centres":["39/305","38/306","39/306"],
+        "top_six_mapping":{"ranks_1_to_4":"39/305 (cadences 14, 30, 3, 0)","rank_5":"38/306 (cadence 0)","rank_6":"39/306 (cadence 0)"},
         "unique_parameter_pairs":len(cells),"rows":len(rows),
         "costs":"GROSS; funding, fees, spread, slippage and market impact are not modeled. Gross rebalance turnover is reported for later cost sensitivity.",
         "method":"Signals and selected pair are frozen within each scheduled holding block; entries at next daily open; weights inverse-vol at entry; rebalance cadence resets weights at intervening daily opens; no rebalance at block expiry. Identical archive, signal formation and OOS boundary across all cadences.",
         "frequency_neighbourhood_summaries":summaries,
-        "warning":"These are OOS results for a small, previously examined candidate set, not a pristine confirmatory holdout. Cadence/centre choices informed by prior full-sample exploration; multiple testing and data reuse remain. No trading costs or funding are deducted.",
+        "warning":"These are OOS results for a small, previously examined candidate set, not a pristine confirmatory holdout. Candidate selection and centre choices informed by prior ranking; multiple testing and data reuse remain. No trading costs or funding are deducted.",
         "outputs":["OOS_REBALANCE_NEIGHBOURHOODS.csv"]
     }
     (args.output_dir/"OOS_REBALANCE_QA.json").write_text(json.dumps(report,indent=2,sort_keys=True,allow_nan=False)+"\n")
