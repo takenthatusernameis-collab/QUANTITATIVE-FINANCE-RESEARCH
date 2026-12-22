@@ -1,0 +1,99 @@
+name: MEXC Sortino — chronological OOS rebalance neighbourhoods
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "research/experiments/20261220-sortino-oos-rebalance/**"
+      - ".github/workflows/mexc-sortino-oos-rebalance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: qfr-mexc-sortino-oos-rebalance-main
+  cancel-in-progress: false
+
+jobs:
+  oos-replay:
+    if: github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned dependencies
+        run: python -m pip install --disable-pip-version-check --no-input numpy==2.3.5 numba==0.65.1
+      - name: Download and verify pinned historical acquisition
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          API_URL="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/artifacts/16212166674/zip"
+          HEADER_FILE="$(mktemp)"
+          SOURCE_ZIP="${RUNNER_TEMP}/mexc-historical-acquisition.zip"
+          curl --silent --show-error --fail --dump-header "$HEADER_FILE" --output /dev/null \
+            -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" "$API_URL"
+          DOWNLOAD_URL="$(awk 'BEGIN { IGNORECASE=1 } /^location:/ { sub(/\r$/, "", $2); print $2 }' "$HEADER_FILE" | tail -n 1)"
+          rm -f "$HEADER_FILE"
+          test -n "$DOWNLOAD_URL"
+          case "$DOWNLOAD_URL" in https://*) ;; *) exit 1 ;; esac
+          curl --fail --silent --show-error --retry 2 "$DOWNLOAD_URL" --output "$SOURCE_ZIP"
+          echo "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de  $SOURCE_ZIP" | sha256sum --check
+          unzip -t "$SOURCE_ZIP"
+      - name: Compile and run OOS neighbourhood replay
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -euo pipefail
+          ROOT=research/experiments/20261220-sortino-oos-rebalance
+          python -m py_compile research/experiments/20261218-sortino-spread-matrix/sortino_spread_matrix.py research/experiments/20261219-sortino-rebalance-frequency/rebalance_frequency_experiment.py "$ROOT/oos_rebalance_neighbourhoods.py"
+          python "$ROOT/oos_rebalance_neighbourhoods.py" --archive "${RUNNER_TEMP}/mexc-historical-acquisition.zip" --output-dir "$ROOT"
+          python - <<'PY'
+          import csv, json
+          from pathlib import Path
+          root=Path("research/experiments/20261220-sortino-oos-rebalance")
+          qa=json.loads((root/"OOS_REBALANCE_QA.json").read_text())
+          assert qa["validation"]=="PASS"
+          assert qa["unique_parameter_pairs"]>=27 and qa["rows"]==qa["unique_parameter_pairs"]*4
+          assert qa["cadences_days"]==[0,3,14,30]
+          with (root/"OOS_REBALANCE_NEIGHBOURHOODS.csv").open(newline="",encoding="utf-8") as f:
+              rows=list(csv.DictReader(f))
+          assert len(rows)==qa["rows"]
+          assert len({(r["lookback_days"],r["holding_period_days"],r["frequency_days"]) for r in rows})==len(rows)
+          assert all(sum(1 for r in rows if r["frequency_days"]==c and centre in r["neighbourhood_centres"].split(";"))==9 for c in qa["cadences_days"] for centre in qa["centres"])
+          print("PASS: complete 3x3 neighbourhoods for all four centres and four cadences.")
+          PY
+      - name: Publish OOS results to main
+        run: |
+          set -euo pipefail
+          ROOT=research/experiments/20261220-sortino-oos-rebalance
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          find "$ROOT" -type d -name __pycache__ -prune -exec rm -rf {} +
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --mixed origin/main
+            git add "$ROOT"
+            if git diff --cached --quiet; then break; fi
+            git commit -m "research: publish chronological OOS rebalance neighbourhood replay"
+            if git push origin HEAD:main; then break; fi
+            sleep 3
+          done
+          git fetch origin main
+          git show "origin/main/$ROOT/OOS_REBALANCE_QA.json" > "${RUNNER_TEMP}/oos-qa.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          q=json.loads((Path(os.environ["RUNNER_TEMP"])/"oos-qa.json").read_text())
+          assert q["validation"]=="PASS"
+          print("Verified OOS neighbourhood results on main.")
+          PY
