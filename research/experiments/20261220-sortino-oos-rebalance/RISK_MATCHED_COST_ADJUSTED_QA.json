@@ -1,0 +1,403 @@
+{
+  "validation": "PASS",
+  "archive_sha256": "eb205261bbfae43945414a1a264e729cee93ceeb6dc6830fff6f794ab1d9d9de",
+  "oos_signal_start": "2025-01-01",
+  "first_return": "2025-01-03",
+  "oos_end": "2026-12-08",
+  "observations": 705,
+  "perpetuals": 1180,
+  "centres": [
+    "290/262",
+    "39/306"
+  ],
+  "unique_parameter_cells": 18,
+  "rows": 54,
+  "risk_target_annualized_volatility": 0.20604866624268722,
+  "cost_bps_per_one_way_gross_notional": [
+    2.0,
+    5.0,
+    10.0
+  ],
+  "cost_model": "Each completed holding block incurs 1.0x gross turnover on entry and 1.0x on exit. All-in execution cost sensitivity is 2/5/10 bps per one-way traded notional. Each cell's gross return stream is scaled to 20.6049% annualized volatility before costs.",
+  "funding": "Unavailable in pinned OHLC archive; excluded, not assumed zero.",
+  "limitations": [
+    "Execution costs are sensitivities, not verified historical MEXC fee/spread/slippage observations.",
+    "Daily OHLC cannot identify intraday fills, market impact, queue position or liquidation path.",
+    "No intrablock rebalancing; this compares the fixed-quantity variants.",
+    "Candidate selection used earlier research; this is not a pristine confirmatory holdout."
+  ],
+  "summaries": [
+    {
+      "centre": "290/262",
+      "cost_bps": 2.0,
+      "centre_metrics": {
+        "centre": "290/262",
+        "lookback_days": 290,
+        "holding_period_days": 262,
+        "cost_bps": 2.0,
+        "status": "COMPUTED",
+        "gross_sortino": 2.777687212583871,
+        "gross_volatility": 0.20604866624268722,
+        "risk_target_volatility": 0.20604866624268722,
+        "risk_match_leverage": 1.0,
+        "net_sortino": 2.770513334255478,
+        "net_cagr": 0.3769400260041256,
+        "net_cumulative_return": 0.8548778766663376,
+        "net_volatility": 0.20607802667384204,
+        "net_max_drawdown": -0.18109936601207033,
+        "annualized_gross_turnover": 3.1063829787234045,
+        "total_gross_turnover": 6.0,
+        "entry_events": 3,
+        "exit_events": 3,
+        "observations": 705
+      },
+      "neighbour_count": 8,
+      "neighbour_net_sortino": {
+        "n": 8,
+        "mean": 2.7424362163802236,
+        "median": 2.7255124756869202,
+        "min": 2.5626595010470017,
+        "max": 2.8920123347987627
+      },
+      "neighbour_net_cagr": {
+        "n": 8,
+        "mean": 0.37651748752660585,
+        "median": 0.37368728657201633,
+        "min": 0.3547432612967827,
+        "max": 0.39634660237478436
+      },
+      "neighbour_net_volatility": {
+        "n": 8,
+        "mean": 0.2060629049778401,
+        "median": 0.20606958583886062,
+        "min": 0.20604510820731575,
+        "max": 0.20607802945279868
+      },
+      "neighbour_net_max_drawdown": {
+        "n": 8,
+        "mean": -0.1836627054612749,
+        "median": -0.18464407618349987,
+        "min": -0.21098742271916937,
+        "max": -0.15943456123668975
+      },
+      "neighbour_annualized_turnover": {
+        "n": 8,
+        "mean": 3.1063829787234045,
+        "median": 3.1063829787234045,
+        "min": 3.1063829787234045,
+        "max": 3.1063829787234045
+      },
+      "positive_sortino_neighbours": 8
+    },
+    {
+      "centre": "290/262",
+      "cost_bps": 5.0,
+      "centre_metrics": {
+        "centre": "290/262",
+        "lookback_days": 290,
+        "holding_period_days": 262,
+        "cost_bps": 5.0,
+        "status": "COMPUTED",
+        "gross_sortino": 2.777687212583871,
+        "gross_volatility": 0.20604866624268722,
+        "risk_target_volatility": 0.20604866624268722,
+        "risk_match_leverage": 1.0,
+        "net_sortino": 2.7597371222438634,
+        "net_cagr": 0.37564554492228086,
+        "net_cumulative_return": 0.8515111950259289,
+        "net_volatility": 0.20612318174326333,
+        "net_max_drawdown": -0.18159510474587504,
+        "annualized_gross_turnover": 3.1063829787234045,
+        "total_gross_turnover": 6.0,
+        "entry_events": 3,
+        "exit_events": 3,
+        "observations": 705
+      },
+      "neighbour_count": 8,
+      "neighbour_net_sortino": {
+        "n": 8,
+        "mean": 2.732027443658839,
+        "median": 2.7148880784654748,
+        "min": 2.552745579969971,
+        "max": 2.881404955787393
+      },
+      "neighbour_net_cagr": {
+        "n": 8,
+        "mean": 0.3752378115578592,
+        "median": 0.3723998084329443,
+        "min": 0.35351063299378804,
+        "max": 0.3950338157515072
+      },
+      "neighbour_net_volatility": {
+        "n": 8,
+        "mean": 0.20608536783294062,
+        "median": 0.20610208195940782,
+        "min": 0.20604084508365503,
+        "max": 0.20612318866778062
+      },
+      "neighbour_net_max_drawdown": {
+        "n": 8,
+        "mean": -0.18397244051582523,
+        "median": -0.18489193323438824,
+        "min": -0.21098742271917004,
+        "max": -0.1599393911497965
+      },
+      "neighbour_annualized_turnover": {
+        "n": 8,
+        "mean": 3.1063829787234045,
+        "median": 3.1063829787234045,
+        "min": 3.1063829787234045,
+        "max": 3.1063829787234045
+      },
+      "positive_sortino_neighbours": 8
+    },
+    {
+      "centre": "290/262",
+      "cost_bps": 10.0,
+      "centre_metrics": {
+        "centre": "290/262",
+        "lookback_days": 290,
+        "holding_period_days": 262,
+        "cost_bps": 10.0,
+        "status": "COMPUTED",
+        "gross_sortino": 2.777687212583871,
+        "gross_volatility": 0.20604866624268722,
+        "risk_target_volatility": 0.20604866624268722,
+        "risk_match_leverage": 1.0,
+        "net_sortino": 2.741731343184926,
+        "net_cagr": 0.3734899105139704,
+        "net_cumulative_return": 0.8459113750468021,
+        "net_volatility": 0.20620140980081153,
+        "net_max_drawdown": -0.1824210024333397,
+        "annualized_gross_turnover": 3.1063829787234045,
+        "total_gross_turnover": 6.0,
+        "entry_events": 3,
+        "exit_events": 3,
+        "observations": 705
+      },
+      "neighbour_count": 8,
+      "neighbour_net_sortino": {
+        "n": 8,
+        "mean": 2.7146429266462366,
+        "median": 2.697140208327117,
+        "min": 2.536200526098906,
+        "max": 2.863677941844264
+      },
+      "neighbour_net_cagr": {
+        "n": 8,
+        "mean": 0.37310681131402545,
+        "median": 0.3702558301105251,
+        "min": 0.35145794241308637,
+        "max": 0.39284769812224374
+      },
+      "neighbour_net_volatility": {
+        "n": 8,
+        "mean": 0.2061257508350614,
+        "median": 0.20615921851610544,
+        "min": 0.2060366038718686,
+        "max": 0.20620142357344498
+      },
+      "neighbour_net_max_drawdown": {
+        "n": 8,
+        "mean": -0.18448845871582925,
+        "median": -0.1853048615607389,
+        "min": -0.21098742271917004,
+        "max": -0.16078043736102843
+      },
+      "neighbour_annualized_turnover": {
+        "n": 8,
+        "mean": 3.1063829787234045,
+        "median": 3.1063829787234045,
+        "min": 3.1063829787234045,
+        "max": 3.1063829787234045
+      },
+      "positive_sortino_neighbours": 8
+    },
+    {
+      "centre": "39/306",
+      "cost_bps": 2.0,
+      "centre_metrics": {
+        "centre": "39/306",
+        "lookback_days": 39,
+        "holding_period_days": 306,
+        "cost_bps": 2.0,
+        "status": "COMPUTED",
+        "gross_sortino": 2.900127092079966,
+        "gross_volatility": 0.48215872994106007,
+        "risk_target_volatility": 0.20604866624268722,
+        "risk_match_leverage": 0.4273461278361069,
+        "net_sortino": 2.655699512606817,
+        "net_cagr": 0.3562922236369659,
+        "net_cumulative_return": 0.8015289722145689,
+        "net_volatility": 0.20605511040547897,
+        "net_max_drawdown": -0.09952858594325431,
+        "annualized_gross_turnover": 3.1063829787234045,
+        "total_gross_turnover": 6.0,
+        "entry_events": 3,
+        "exit_events": 3,
+        "observations": 705
+      },
+      "neighbour_count": 8,
+      "neighbour_net_sortino": {
+        "n": 8,
+        "mean": 2.3930898704215893,
+        "median": 2.663585963682094,
+        "min": 1.5985536104828528,
+        "max": 2.955124860683133
+      },
+      "neighbour_net_cagr": {
+        "n": 8,
+        "mean": 0.3234303885249619,
+        "median": 0.35687121662012355,
+        "min": 0.20561203345586243,
+        "max": 0.3907559876969995
+      },
+      "neighbour_net_volatility": {
+        "n": 8,
+        "mean": 0.20605742174785613,
+        "median": 0.20605632108517258,
+        "min": 0.20605472942116226,
+        "max": 0.20606631295767408
+      },
+      "neighbour_net_max_drawdown": {
+        "n": 8,
+        "mean": -0.13073576380950996,
+        "median": -0.12125791651909157,
+        "min": -0.19740191556960773,
+        "max": -0.0987720496131479
+      },
+      "neighbour_annualized_turnover": {
+        "n": 8,
+        "mean": 2.8302880630008294,
+        "median": 3.1063829787234045,
+        "min": 2.3701298701298703,
+        "max": 3.1063829787234045
+      },
+      "positive_sortino_neighbours": 8
+    },
+    {
+      "centre": "39/306",
+      "cost_bps": 5.0,
+      "centre_metrics": {
+        "centre": "39/306",
+        "lookback_days": 39,
+        "holding_period_days": 306,
+        "cost_bps": 5.0,
+        "status": "COMPUTED",
+        "gross_sortino": 2.900127092079966,
+        "gross_volatility": 0.48215872994106007,
+        "risk_target_volatility": 0.20604866624268722,
+        "risk_match_leverage": 0.4273461278361069,
+        "net_sortino": 2.6511965474764674,
+        "net_cagr": 0.3557498252414213,
+        "net_cumulative_return": 0.8001376691953048,
+        "net_volatility": 0.2060649812824209,
+        "net_max_drawdown": -0.09952858594325453,
+        "annualized_gross_turnover": 3.1063829787234045,
+        "total_gross_turnover": 6.0,
+        "entry_events": 3,
+        "exit_events": 3,
+        "observations": 705
+      },
+      "neighbour_count": 8,
+      "neighbour_net_sortino": {
+        "n": 8,
+        "mean": 2.389612436403578,
+        "median": 2.6590976403811752,
+        "min": 1.5964882967113272,
+        "max": 2.9511623989468934
+      },
+      "neighbour_net_cagr": {
+        "n": 8,
+        "mean": 0.32301524555731914,
+        "median": 0.3563311511957299,
+        "min": 0.20537419439398574,
+        "max": 0.3902855503923939
+      },
+      "neighbour_net_volatility": {
+        "n": 8,
+        "mean": 0.20607069939013328,
+        "median": 0.2060679946744135,
+        "min": 0.20606387324145448,
+        "max": 0.20609294109736032
+      },
+      "neighbour_net_max_drawdown": {
+        "n": 8,
+        "mean": -0.13073576380951,
+        "median": -0.12125791651909146,
+        "min": -0.19740191556960807,
+        "max": -0.09877204961314623
+      },
+      "neighbour_annualized_turnover": {
+        "n": 8,
+        "mean": 2.8302880630008294,
+        "median": 3.1063829787234045,
+        "min": 2.3701298701298703,
+        "max": 3.1063829787234045
+      },
+      "positive_sortino_neighbours": 8
+    },
+    {
+      "centre": "39/306",
+      "cost_bps": 10.0,
+      "centre_metrics": {
+        "centre": "39/306",
+        "lookback_days": 39,
+        "holding_period_days": 306,
+        "cost_bps": 10.0,
+        "status": "COMPUTED",
+        "gross_sortino": 2.900127092079966,
+        "gross_volatility": 0.48215872994106007,
+        "risk_target_volatility": 0.20604866624268722,
+        "risk_match_leverage": 0.4273461278361069,
+        "net_sortino": 2.6436865894501453,
+        "net_cagr": 0.35484615477781767,
+        "net_cumulative_return": 0.7978208205946069,
+        "net_volatility": 0.2060819783436698,
+        "net_max_drawdown": -0.09952858594325342,
+        "annualized_gross_turnover": 3.1063829787234045,
+        "total_gross_turnover": 6.0,
+        "entry_events": 3,
+        "exit_events": 3,
+        "observations": 705
+      },
+      "neighbour_count": 8,
+      "neighbour_net_sortino": {
+        "n": 8,
+        "mean": 2.3838143746826184,
+        "median": 2.6516120641102625,
+        "min": 1.5930462107635563,
+        "max": 2.944553462219991
+      },
+      "neighbour_net_cagr": {
+        "n": 8,
+        "mean": 0.3223235366254369,
+        "median": 0.3554313660757251,
+        "min": 0.20497786665512452,
+        "max": 0.3895016926533479
+      },
+      "neighbour_net_volatility": {
+        "n": 8,
+        "mean": 0.20609321373635064,
+        "median": 0.20608796076104352,
+        "min": 0.20607924372944328,
+        "max": 0.20613774266089868
+      },
+      "neighbour_net_max_drawdown": {
+        "n": 8,
+        "mean": -0.13073576380951024,
+        "median": -0.12125791651909179,
+        "min": -0.1974019155696083,
+        "max": -0.09877204961314712
+      },
+      "neighbour_annualized_turnover": {
+        "n": 8,
+        "mean": 2.8302880630008294,
+        "median": 3.1063829787234045,
+        "min": 2.3701298701298703,
+        "max": 3.1063829787234045
+      },
+      "positive_sortino_neighbours": 8
+    }
+  ]
+}
