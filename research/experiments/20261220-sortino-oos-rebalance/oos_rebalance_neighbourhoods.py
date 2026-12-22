@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Chronological OOS replay of fixed-quantity and intrablock rebalance cadences.
 
+Validation follow-up: this script is executed by the main-branch workflow.
+
 The OOS boundary is 2025-01-01 UTC. Signals use trailing completed daily
 returns only; each cadence is replayed from the same OOS start and source archive.
 """
