@@ -91,7 +91,7 @@ jobs:
             sleep 3
           done
           git fetch origin main
-          git show "origin/main/$ROOT/OOS_REBALANCE_QA.json" > "${RUNNER_TEMP}/oos-qa.json"
+          git show "origin/main:$ROOT/OOS_REBALANCE_QA.json" > "${RUNNER_TEMP}/oos-qa.json"
           python - <<'PY'
           import json, os
           from pathlib import Path
