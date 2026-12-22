@@ -34,7 +34,9 @@ def read_signals(path: pathlib.Path, start: int, end: int):
     closes: dict[str, dict[int, float]] = {}
     with gzip.open(path, "rt", encoding="utf-8", newline="") as stream:
         reader = csv.DictReader(stream)
-        if reader.fieldnames != ["symbol", "time", "open", "high", "low", "close"]:
+        base_schema = ["symbol", "time", "open", "high", "low", "close"]
+        supported_schemas = (base_schema, base_schema + ["vol", "amount"])
+        if reader.fieldnames not in supported_schemas:
             raise ValueError(f"daily panel schema mismatch: {reader.fieldnames}")
         for row in reader:
             symbol, ts = row["symbol"], int(row["time"])
