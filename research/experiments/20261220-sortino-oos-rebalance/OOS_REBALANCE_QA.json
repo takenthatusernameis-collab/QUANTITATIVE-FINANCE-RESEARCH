@@ -10,10 +10,12 @@
     "290/262",
     "38/306",
     "61/198",
-    "66/200"
+    "66/200",
+    "39/305",
+    "39/306"
   ],
   "costs": "GROSS; funding, fees, spread, slippage and market impact are not modeled. Gross rebalance turnover is reported for later cost sensitivity.",
-  "experiment": "chronological OOS rebalance cadence neighbourhood replay",
+  "experiment": "expanded chronological OOS neighbourhood robustness for top six Sortino-ranked rows",
   "frequency_neighbourhood_summaries": [
     {
       "centre": "290/262",
@@ -139,7 +141,7 @@
         "mean_daily_return": 0.0021051590042297317,
         "mean_gross_turnover_per_rebalance": 0.0,
         "nav_exhausted": false,
-        "neighbourhood_centres": "38/306",
+        "neighbourhood_centres": "38/306;39/305;39/306",
         "scheduled_holding_blocks": 3,
         "sortino": 2.9236925777053435,
         "status": "COMPUTED",
@@ -428,6 +430,212 @@
       }
     },
     {
+      "centre": "39/305",
+      "centre_metrics": {
+        "annualized_volatility": 0.8582619948283823,
+        "arithmetic_sortino_diagnostic": 2.4368864549899176,
+        "cagr": 1.763956982552831,
+        "calendar_daily_coverage": 1.0,
+        "cumulative_return": 6.1255877153399245,
+        "frequency_days": 0,
+        "geometric_sortino": 3.0985533238789333,
+        "gross_rebalance_turnover_to_nav": 0.0,
+        "holding_period_days": 305,
+        "intrablock_rebalance_events": 0,
+        "invalid_holding_blocks": 0,
+        "is_centre": true,
+        "lookback_days": 39,
+        "max_drawdown": -0.5394240490236659,
+        "max_gross_turnover_per_rebalance": 0.0,
+        "mean_daily_return": 0.0038007687350138444,
+        "mean_gross_turnover_per_rebalance": 0.0,
+        "nav_exhausted": false,
+        "neighbourhood_centres": "38/306;39/305;39/306",
+        "scheduled_holding_blocks": 3,
+        "sortino": 3.0985533238789333,
+        "status": "COMPUTED",
+        "stop_index": null,
+        "stopped_due_data_gap": false,
+        "valid_daily_observations": 705,
+        "valid_holding_blocks": 3,
+        "win_rate": 0.5588652482269504
+      },
+      "frequency_days": 0,
+      "neighbourhood": {
+        "annualized_volatility": {
+          "maximum": 0.982364377757221,
+          "mean": 0.62064285324158,
+          "median": 0.5640413971184597,
+          "minimum": 0.48215872994106007
+        },
+        "cagr": {
+          "maximum": 1.763956982552831,
+          "mean": 0.9705231522057489,
+          "median": 0.9155314289033756,
+          "minimum": 0.6563107948766311
+        },
+        "computed_cells": 9,
+        "cumulative_return": {
+          "maximum": 6.1255877153399245,
+          "mean": 2.736017921851027,
+          "median": 2.5094873531282884,
+          "minimum": 1.6501713224206132
+        },
+        "expected_cells": 9,
+        "max_drawdown": {
+          "maximum": -0.2313198205875825,
+          "mean": -0.3457250991475944,
+          "median": -0.30999644086860534,
+          "minimum": -0.5758486496869708
+        },
+        "positive_sortino_cells": 9,
+        "sortino": {
+          "maximum": 3.0985533238789333,
+          "mean": 2.4092807041078608,
+          "median": 2.733317055458054,
+          "minimum": 1.133589237595486
+        }
+      },
+      "neighbours_excluding_centre": {
+        "annualized_volatility": {
+          "maximum": 0.982364377757221,
+          "mean": 0.5909404605432297,
+          "median": 0.5455456834986055,
+          "minimum": 0.48215872994106007
+        },
+        "cagr": {
+          "maximum": 1.084942350384353,
+          "mean": 0.8713439234123637,
+          "median": 0.9129474978186978,
+          "minimum": 0.6563107948766311
+        },
+        "computed_cells": 8,
+        "cumulative_return": {
+          "maximum": 3.1336370879595874,
+          "mean": 2.3123216976649146,
+          "median": 2.500354941217138,
+          "minimum": 1.6501713224206132
+        },
+        "expected_cells": 9,
+        "max_drawdown": {
+          "maximum": -0.2313198205875825,
+          "mean": -0.32151273041308553,
+          "median": -0.3093335705454269,
+          "minimum": -0.5758486496869708
+        },
+        "positive_sortino_cells": 8,
+        "sortino": {
+          "maximum": 2.9236925777053435,
+          "mean": 2.323121626636477,
+          "median": 2.5262099290178384,
+          "minimum": 1.133589237595486
+        }
+      }
+    },
+    {
+      "centre": "39/306",
+      "centre_metrics": {
+        "annualized_volatility": 0.48215872994106007,
+        "arithmetic_sortino_diagnostic": 2.4324740430816325,
+        "cagr": 0.91036356673402,
+        "calendar_daily_coverage": 1.0,
+        "cumulative_return": 2.491222529305988,
+        "frequency_days": 0,
+        "geometric_sortino": 2.900127092079966,
+        "gross_rebalance_turnover_to_nav": 0.0,
+        "holding_period_days": 306,
+        "intrablock_rebalance_events": 0,
+        "invalid_holding_blocks": 0,
+        "is_centre": true,
+        "lookback_days": 39,
+        "max_drawdown": -0.23137771842834187,
+        "max_gross_turnover_per_rebalance": 0.0,
+        "mean_daily_return": 0.002091959095677649,
+        "mean_gross_turnover_per_rebalance": 0.0,
+        "nav_exhausted": false,
+        "neighbourhood_centres": "38/306;39/305;39/306",
+        "scheduled_holding_blocks": 3,
+        "sortino": 2.900127092079966,
+        "status": "COMPUTED",
+        "stop_index": null,
+        "stopped_due_data_gap": false,
+        "valid_daily_observations": 705,
+        "valid_holding_blocks": 3,
+        "win_rate": 0.550354609929078
+      },
+      "frequency_days": 0,
+      "neighbourhood": {
+        "annualized_volatility": {
+          "maximum": 0.982364377757221,
+          "mean": 0.5912742067959784,
+          "median": 0.4857216737862898,
+          "minimum": 0.4357873030531842
+        },
+        "cagr": {
+          "maximum": 1.763956982552831,
+          "mean": 0.9420962327501076,
+          "median": 0.9122320332961518,
+          "minimum": 0.6025113690139434
+        },
+        "computed_cells": 9,
+        "cumulative_return": {
+          "maximum": 6.1255877153399245,
+          "mean": 2.5219173409743068,
+          "median": 1.9867413729906382,
+          "minimum": 1.4864215699343974
+        },
+        "expected_cells": 9,
+        "max_drawdown": {
+          "maximum": -0.2313198205875825,
+          "mean": -0.3440584334690108,
+          "median": -0.2332272678043502,
+          "minimum": -0.5758486496869708
+        },
+        "positive_sortino_cells": 9,
+        "sortino": {
+          "maximum": 3.2621966141456245,
+          "mean": 2.5616096304676037,
+          "median": 2.900127092079966,
+          "minimum": 1.133589237595486
+        }
+      },
+      "neighbours_excluding_centre": {
+        "annualized_volatility": {
+          "maximum": 0.982364377757221,
+          "mean": 0.6049136414028431,
+          "median": 0.5149681751021419,
+          "minimum": 0.4357873030531842
+        },
+        "cagr": {
+          "maximum": 1.763956982552831,
+          "mean": 0.9460628160021185,
+          "median": 0.9122968223558454,
+          "minimum": 0.6025113690139434
+        },
+        "computed_cells": 8,
+        "cumulative_return": {
+          "maximum": 6.1255877153399245,
+          "mean": 2.5257541924328466,
+          "median": 1.9865706047880873,
+          "minimum": 1.4864215699343974
+        },
+        "expected_cells": 9,
+        "max_drawdown": {
+          "maximum": -0.2313198205875825,
+          "mean": -0.35814352284909445,
+          "median": -0.301231040995043,
+          "minimum": -0.5758486496869708
+        },
+        "positive_sortino_cells": 8,
+        "sortino": {
+          "maximum": 3.2621966141456245,
+          "mean": 2.519294947766058,
+          "median": 2.9117760667106127,
+          "minimum": 1.133589237595486
+        }
+      }
+    },
+    {
       "centre": "290/262",
       "centre_metrics": {
         "annualized_volatility": 0.5194594745877167,
@@ -551,7 +759,7 @@
         "mean_daily_return": 0.0027669142792128747,
         "mean_gross_turnover_per_rebalance": 0.13805966445809476,
         "nav_exhausted": false,
-        "neighbourhood_centres": "38/306",
+        "neighbourhood_centres": "38/306;39/305;39/306",
         "scheduled_holding_blocks": 3,
         "sortino": 0.9820177527741961,
         "status": "COMPUTED",
@@ -840,6 +1048,212 @@
       }
     },
     {
+      "centre": "39/305",
+      "centre_metrics": {
+        "annualized_volatility": 0.9179217110695139,
+        "arithmetic_sortino_diagnostic": 2.558768961606809,
+        "cagr": 2.4246002224825065,
+        "calendar_daily_coverage": 1.0,
+        "cumulative_return": 9.77960000693498,
+        "frequency_days": 3,
+        "geometric_sortino": 3.7277159764287906,
+        "gross_rebalance_turnover_to_nav": 29.66624833152554,
+        "holding_period_days": 305,
+        "intrablock_rebalance_events": 233,
+        "invalid_holding_blocks": 0,
+        "is_centre": true,
+        "lookback_days": 39,
+        "max_drawdown": -0.5524210461548997,
+        "max_gross_turnover_per_rebalance": 0.9487947642341663,
+        "mean_daily_return": 0.0045596922882922865,
+        "mean_gross_turnover_per_rebalance": 0.12732295421255596,
+        "nav_exhausted": false,
+        "neighbourhood_centres": "38/306;39/305;39/306",
+        "scheduled_holding_blocks": 3,
+        "sortino": 3.7277159764287906,
+        "status": "COMPUTED",
+        "stop_index": null,
+        "stopped_due_data_gap": false,
+        "valid_daily_observations": 705,
+        "valid_holding_blocks": 3,
+        "win_rate": 0.5900709219858156
+      },
+      "frequency_days": 3,
+      "neighbourhood": {
+        "annualized_volatility": {
+          "maximum": 1.0853816153606124,
+          "mean": 0.9037707517165252,
+          "median": 0.9179217110695139,
+          "minimum": 0.7630034962775175
+        },
+        "cagr": {
+          "maximum": 2.4246002224825065,
+          "mean": 1.2187286301745832,
+          "median": 1.112698919978151,
+          "minimum": 0.6964053452602001
+        },
+        "computed_cells": 9,
+        "cumulative_return": {
+          "maximum": 9.77960000693498,
+          "mean": 3.8731346778437703,
+          "median": 2.533613864546982,
+          "minimum": 1.7754797097880513
+        },
+        "expected_cells": 9,
+        "max_drawdown": {
+          "maximum": -0.5521034847816926,
+          "mean": -0.5879971140039325,
+          "median": -0.5625625163192602,
+          "minimum": -0.6572318557939836
+        },
+        "positive_sortino_cells": 9,
+        "sortino": {
+          "maximum": 3.7277159764287906,
+          "mean": 1.8732055435141062,
+          "median": 1.7606731295789997,
+          "minimum": 0.9820177527741961
+        }
+      },
+      "neighbours_excluding_centre": {
+        "annualized_volatility": {
+          "maximum": 1.0853816153606124,
+          "mean": 0.9020018817974016,
+          "median": 0.8964094453710261,
+          "minimum": 0.7630034962775175
+        },
+        "cagr": {
+          "maximum": 1.7629117651782025,
+          "mean": 1.0679946811360927,
+          "median": 0.9179879633100614,
+          "minimum": 0.6964053452602001
+        },
+        "computed_cells": 8,
+        "cumulative_return": {
+          "maximum": 6.120383972999599,
+          "mean": 3.1348265117073684,
+          "median": 2.1973188687564726,
+          "minimum": 1.7754797097880513
+        },
+        "expected_cells": 9,
+        "max_drawdown": {
+          "maximum": -0.5521034847816926,
+          "mean": -0.5924441224850615,
+          "median": -0.5625625163192602,
+          "minimum": -0.6572318557939836
+        },
+        "positive_sortino_cells": 8,
+        "sortino": {
+          "maximum": 2.845528676392781,
+          "mean": 1.6413917393997708,
+          "median": 1.4844732141261194,
+          "minimum": 0.9820177527741961
+        }
+      }
+    },
+    {
+      "centre": "39/306",
+      "centre_metrics": {
+        "annualized_volatility": 0.9564964764898056,
+        "arithmetic_sortino_diagnostic": 1.4285835778391993,
+        "cagr": 0.7005303581666491,
+        "calendar_daily_coverage": 1.0,
+        "cumulative_return": 1.788530041090615,
+        "frequency_days": 3,
+        "geometric_sortino": 0.9920669308391618,
+        "gross_rebalance_turnover_to_nav": 31.902122139198532,
+        "holding_period_days": 306,
+        "intrablock_rebalance_events": 232,
+        "invalid_holding_blocks": 0,
+        "is_centre": true,
+        "lookback_days": 39,
+        "max_drawdown": -0.6568401837273038,
+        "max_gross_turnover_per_rebalance": 0.9487947642341663,
+        "mean_daily_return": 0.0027637501317733944,
+        "mean_gross_turnover_per_rebalance": 0.1375091471517178,
+        "nav_exhausted": false,
+        "neighbourhood_centres": "38/306;39/305;39/306",
+        "scheduled_holding_blocks": 3,
+        "sortino": 0.9920669308391618,
+        "status": "COMPUTED",
+        "stop_index": null,
+        "stopped_due_data_gap": false,
+        "valid_daily_observations": 705,
+        "valid_holding_blocks": 3,
+        "win_rate": 0.5645390070921986
+      },
+      "frequency_days": 3,
+      "neighbourhood": {
+        "annualized_volatility": {
+          "maximum": 1.0853816153606124,
+          "mean": 0.9338378309548178,
+          "median": 0.9479117463277615,
+          "minimum": 0.7964977341743588
+        },
+        "cagr": {
+          "maximum": 2.4246002224825065,
+          "mean": 0.9460926096415138,
+          "median": 0.7005303581666491,
+          "minimum": 0.2777581672595284
+        },
+        "computed_cells": 9,
+        "cumulative_return": {
+          "maximum": 9.77960000693498,
+          "mean": 2.909054271109166,
+          "median": 1.788530041090615,
+          "minimum": 0.5123431747842198
+        },
+        "expected_cells": 9,
+        "max_drawdown": {
+          "maximum": -0.5521034847816926,
+          "mean": -0.6293207722609844,
+          "median": -0.6437278920023995,
+          "minimum": -0.7384294618820666
+        },
+        "positive_sortino_cells": 9,
+        "sortino": {
+          "maximum": 3.7277159764287906,
+          "mean": 1.4091600139903075,
+          "median": 0.9920669308391618,
+          "minimum": 0.3747083100049127
+        }
+      },
+      "neighbours_excluding_centre": {
+        "annualized_volatility": {
+          "maximum": 1.0853816153606124,
+          "mean": 0.9310055002629443,
+          "median": 0.9477050398517672,
+          "minimum": 0.7964977341743588
+        },
+        "cagr": {
+          "maximum": 2.4246002224825065,
+          "mean": 0.9767878910758718,
+          "median": 0.709841175951086,
+          "minimum": 0.2777581672595284
+        },
+        "computed_cells": 8,
+        "cumulative_return": {
+          "maximum": 9.77960000693498,
+          "mean": 3.0491197998614847,
+          "median": 1.8182517913770073,
+          "minimum": 0.5123431747842198
+        },
+        "expected_cells": 9,
+        "max_drawdown": {
+          "maximum": -0.5521034847816926,
+          "mean": -0.6258808458276944,
+          "median": -0.6031452041608298,
+          "minimum": -0.7384294618820666
+        },
+        "positive_sortino_cells": 8,
+        "sortino": {
+          "maximum": 3.7277159764287906,
+          "mean": 1.4612966493842006,
+          "median": 1.0082836687574672,
+          "minimum": 0.3747083100049127
+        }
+      }
+    },
+    {
       "centre": "290/262",
       "centre_metrics": {
         "annualized_volatility": 0.6276480159140388,
@@ -963,7 +1377,7 @@
         "mean_daily_return": 0.004488224398616358,
         "mean_gross_turnover_per_rebalance": 0.2602247165793281,
         "nav_exhausted": false,
-        "neighbourhood_centres": "38/306",
+        "neighbourhood_centres": "38/306;39/305;39/306",
         "scheduled_holding_blocks": 3,
         "sortino": 1.4963362412513328,
         "status": "COMPUTED",
@@ -1252,6 +1666,212 @@
       }
     },
     {
+      "centre": "39/305",
+      "centre_metrics": {
+        "annualized_volatility": 0.9344917072542865,
+        "arithmetic_sortino_diagnostic": 2.814820853724987,
+        "cagr": 2.9707949387790076,
+        "calendar_daily_coverage": 1.0,
+        "cumulative_return": 13.346168095993663,
+        "frequency_days": 14,
+        "geometric_sortino": 4.579094390455924,
+        "gross_rebalance_turnover_to_nav": 12.233936799229031,
+        "holding_period_days": 305,
+        "intrablock_rebalance_events": 48,
+        "invalid_holding_blocks": 0,
+        "is_centre": true,
+        "lookback_days": 39,
+        "max_drawdown": -0.5245304878478482,
+        "max_gross_turnover_per_rebalance": 1.459090294392697,
+        "mean_daily_return": 0.005003235839464214,
+        "mean_gross_turnover_per_rebalance": 0.2548736833172715,
+        "nav_exhausted": false,
+        "neighbourhood_centres": "38/306;39/305;39/306",
+        "scheduled_holding_blocks": 3,
+        "sortino": 4.579094390455924,
+        "status": "COMPUTED",
+        "stop_index": null,
+        "stopped_due_data_gap": false,
+        "valid_daily_observations": 705,
+        "valid_holding_blocks": 3,
+        "win_rate": 0.5858156028368794
+      },
+      "frequency_days": 14,
+      "neighbourhood": {
+        "annualized_volatility": {
+          "maximum": 1.3298608207465092,
+          "mean": 1.0211679918546919,
+          "median": 0.9344917072542865,
+          "minimum": 0.7582535899529309
+        },
+        "cagr": {
+          "maximum": 2.9707949387790076,
+          "mean": 1.5675948915371154,
+          "median": 1.4730583119799294,
+          "minimum": 0.9803787248646343
+        },
+        "computed_cells": 9,
+        "cumulative_return": {
+          "maximum": 13.346168095993663,
+          "mean": 5.3116646432548995,
+          "median": 3.7722789674340396,
+          "minimum": 2.7425816284975504
+        },
+        "expected_cells": 9,
+        "max_drawdown": {
+          "maximum": -0.5242042470620136,
+          "mean": -0.6105647149904265,
+          "median": -0.5349591719964917,
+          "minimum": -0.7816247858361465
+        },
+        "positive_sortino_cells": 9,
+        "sortino": {
+          "maximum": 4.579094390455924,
+          "mean": 2.3591126087031844,
+          "median": 2.299734829844333,
+          "minimum": 1.4963362412513328
+        }
+      },
+      "neighbours_excluding_centre": {
+        "annualized_volatility": {
+          "maximum": 1.3298608207465092,
+          "mean": 1.0320025274297426,
+          "median": 0.960882262572802,
+          "minimum": 0.7582535899529309
+        },
+        "cagr": {
+          "maximum": 1.892850647693356,
+          "mean": 1.3921948856318787,
+          "median": 1.3594963303633043,
+          "minimum": 0.9803787248646343
+        },
+        "computed_cells": 8,
+        "cumulative_return": {
+          "maximum": 6.781339299109196,
+          "mean": 4.307351711662555,
+          "median": 3.733106993838116,
+          "minimum": 2.7425816284975504
+        },
+        "expected_cells": 9,
+        "max_drawdown": {
+          "maximum": -0.5242042470620136,
+          "mean": -0.621318993383249,
+          "median": -0.5349591719964917,
+          "minimum": -0.7816247858361465
+        },
+        "positive_sortino_cells": 8,
+        "sortino": {
+          "maximum": 3.2319962812493914,
+          "mean": 2.0816148859840924,
+          "median": 2.0214585666656184,
+          "minimum": 1.4963362412513328
+        }
+      }
+    },
+    {
+      "centre": "39/306",
+      "centre_metrics": {
+        "annualized_volatility": 1.3262430954987887,
+        "arithmetic_sortino_diagnostic": 2.0003109829015298,
+        "cagr": 1.2267692854073164,
+        "calendar_daily_coverage": 1.0,
+        "cumulative_return": 3.6939350202421926,
+        "frequency_days": 14,
+        "geometric_sortino": 1.5020141127145434,
+        "gross_rebalance_turnover_to_nav": 12.426112337140037,
+        "holding_period_days": 306,
+        "intrablock_rebalance_events": 48,
+        "invalid_holding_blocks": 0,
+        "is_centre": true,
+        "lookback_days": 39,
+        "max_drawdown": -0.781140221328892,
+        "max_gross_turnover_per_rebalance": 1.459090294392697,
+        "mean_daily_return": 0.004476035639050538,
+        "mean_gross_turnover_per_rebalance": 0.2588773403570841,
+        "nav_exhausted": false,
+        "neighbourhood_centres": "38/306;39/305;39/306",
+        "scheduled_holding_blocks": 3,
+        "sortino": 1.5020141127145434,
+        "status": "COMPUTED",
+        "stop_index": null,
+        "stopped_due_data_gap": false,
+        "valid_daily_observations": 705,
+        "valid_holding_blocks": 3,
+        "win_rate": 0.5574468085106383
+      },
+      "frequency_days": 14,
+      "neighbourhood": {
+        "annualized_volatility": {
+          "maximum": 1.4927435893634275,
+          "mean": 1.1774380532462816,
+          "median": 1.282660907374856,
+          "minimum": 0.8189916811292154
+        },
+        "cagr": {
+          "maximum": 2.9707949387790076,
+          "mean": 1.4936333775212924,
+          "median": 1.3980133651709656,
+          "minimum": 0.899350218600409
+        },
+        "computed_cells": 9,
+        "cumulative_return": {
+          "maximum": 13.346168095993663,
+          "mean": 4.741033808726446,
+          "median": 3.6921221207894437,
+          "minimum": 2.452451325923951
+        },
+        "expected_cells": 9,
+        "max_drawdown": {
+          "maximum": -0.5242042470620136,
+          "mean": -0.6741608660068945,
+          "median": -0.7649296139360947,
+          "minimum": -0.8108389133645909
+        },
+        "positive_sortino_cells": 9,
+        "sortino": {
+          "maximum": 4.579094390455924,
+          "mean": 2.0573659196073883,
+          "median": 1.5990119116999668,
+          "minimum": 1.4963362412513328
+        }
+      },
+      "neighbours_excluding_centre": {
+        "annualized_volatility": {
+          "maximum": 1.4927435893634275,
+          "mean": 1.1588374229647183,
+          "median": 1.1747076041497588,
+          "minimum": 0.8189916811292154
+        },
+        "cagr": {
+          "maximum": 2.9707949387790076,
+          "mean": 1.5269913890355395,
+          "median": 1.3984804963907012,
+          "minimum": 0.899350218600409
+        },
+        "computed_cells": 8,
+        "cumulative_return": {
+          "maximum": 13.346168095993663,
+          "mean": 4.871921157286977,
+          "median": 3.6507924450454867,
+          "minimum": 2.452451325923951
+        },
+        "expected_cells": 9,
+        "max_drawdown": {
+          "maximum": -0.5242042470620136,
+          "mean": -0.6607884465916448,
+          "median": -0.6499443929662931,
+          "minimum": -0.8108389133645909
+        },
+        "positive_sortino_cells": 8,
+        "sortino": {
+          "maximum": 4.579094390455924,
+          "mean": 2.126784895468994,
+          "median": 1.600368734156716,
+          "minimum": 1.4963362412513328
+        }
+      }
+    },
+    {
       "centre": "290/262",
       "centre_metrics": {
         "annualized_volatility": 0.7464226120906804,
@@ -1375,7 +1995,7 @@
         "mean_daily_return": 0.0014716505537352865,
         "mean_gross_turnover_per_rebalance": 3.3959844327469715,
         "nav_exhausted": false,
-        "neighbourhood_centres": "38/306",
+        "neighbourhood_centres": "38/306;39/305;39/306",
         "scheduled_holding_blocks": 3,
         "sortino": -0.5405861413871664,
         "status": "COMPUTED",
@@ -1662,6 +2282,212 @@
           "minimum": 0.07645893443750938
         }
       }
+    },
+    {
+      "centre": "39/305",
+      "centre_metrics": {
+        "annualized_volatility": 0.9711088809223312,
+        "arithmetic_sortino_diagnostic": 2.7361084722951463,
+        "cagr": 2.838206993227752,
+        "calendar_daily_coverage": 1.0,
+        "cumulative_return": 12.43531925561798,
+        "frequency_days": 30,
+        "geometric_sortino": 4.252544570589434,
+        "gross_rebalance_turnover_to_nav": 8.454877802039295,
+        "holding_period_days": 305,
+        "intrablock_rebalance_events": 23,
+        "invalid_holding_blocks": 0,
+        "is_centre": true,
+        "lookback_days": 39,
+        "max_drawdown": -0.5602303767730653,
+        "max_gross_turnover_per_rebalance": 1.512664485032972,
+        "mean_daily_return": 0.005003059157275664,
+        "mean_gross_turnover_per_rebalance": 0.36760338269736065,
+        "nav_exhausted": false,
+        "neighbourhood_centres": "38/306;39/305;39/306",
+        "scheduled_holding_blocks": 3,
+        "sortino": 4.252544570589434,
+        "status": "COMPUTED",
+        "stop_index": null,
+        "stopped_due_data_gap": false,
+        "valid_daily_observations": 705,
+        "valid_holding_blocks": 3,
+        "win_rate": 0.577304964539007
+      },
+      "frequency_days": 30,
+      "neighbourhood": {
+        "annualized_volatility": {
+          "maximum": 1.2319608010889616,
+          "mean": 0.9990911941713291,
+          "median": 0.9711088809223312,
+          "minimum": 0.7814267665442179
+        },
+        "cagr": {
+          "maximum": 2.838206993227752,
+          "mean": 1.044251837065774,
+          "median": 1.5015143367212862,
+          "minimum": -0.5442460373260939
+        },
+        "computed_cells": 9,
+        "cumulative_return": {
+          "maximum": 12.43531925561798,
+          "mean": 4.011422377848325,
+          "median": 3.6993278161781955,
+          "minimum": -0.7808025319318525
+        },
+        "expected_cells": 9,
+        "max_drawdown": {
+          "maximum": -0.5600732777808803,
+          "mean": -0.6947599551195789,
+          "median": -0.5652853282958775,
+          "minimum": -0.9710208531764356
+        },
+        "positive_sortino_cells": 6,
+        "sortino": {
+          "maximum": 4.252544570589434,
+          "mean": 1.7695551206016629,
+          "median": 2.27770649253381,
+          "minimum": -0.5405861413871664
+        }
+      },
+      "neighbours_excluding_centre": {
+        "annualized_volatility": {
+          "maximum": 1.2319608010889616,
+          "mean": 1.0025889833274537,
+          "median": 0.9685681659409963,
+          "minimum": 0.7814267665442179
+        },
+        "cagr": {
+          "maximum": 2.0851546675231765,
+          "mean": 0.8200074425455269,
+          "median": 1.3392119931437003,
+          "minimum": -0.5442460373260939
+        },
+        "computed_cells": 8,
+        "cumulative_return": {
+          "maximum": 7.811336020351781,
+          "mean": 2.9584352681271175,
+          "median": 3.5961878922256743,
+          "minimum": -0.7808025319318525
+        },
+        "expected_cells": 9,
+        "max_drawdown": {
+          "maximum": -0.5600732777808803,
+          "mean": -0.7115761524128931,
+          "median": -0.5652853282958775,
+          "minimum": -0.9710208531764356
+        },
+        "positive_sortino_cells": 5,
+        "sortino": {
+          "maximum": 3.588960920365043,
+          "mean": 1.4591814393531912,
+          "median": 2.1859484750607647,
+          "minimum": -0.5405861413871664
+        }
+      }
+    },
+    {
+      "centre": "39/306",
+      "centre_metrics": {
+        "annualized_volatility": 1.2268849949096778,
+        "arithmetic_sortino_diagnostic": 0.5295681542615166,
+        "cagr": -0.5386094770031844,
+        "calendar_daily_coverage": 1.0,
+        "cumulative_return": -0.7755361876174373,
+        "frequency_days": 30,
+        "geometric_sortino": -0.536888195841287,
+        "gross_rebalance_turnover_to_nav": 75.95278226964356,
+        "holding_period_days": 306,
+        "intrablock_rebalance_events": 23,
+        "invalid_holding_blocks": 0,
+        "is_centre": true,
+        "lookback_days": 39,
+        "max_drawdown": -0.970124601660152,
+        "max_gross_turnover_per_rebalance": 67.82921157187016,
+        "mean_daily_return": 0.0014555231976166167,
+        "mean_gross_turnover_per_rebalance": 3.3022948812888506,
+        "nav_exhausted": false,
+        "neighbourhood_centres": "38/306;39/305;39/306",
+        "scheduled_holding_blocks": 3,
+        "sortino": -0.536888195841287,
+        "status": "COMPUTED",
+        "stop_index": null,
+        "stopped_due_data_gap": false,
+        "valid_daily_observations": 705,
+        "valid_holding_blocks": 3,
+        "win_rate": 0.550354609929078
+      },
+      "frequency_days": 30,
+      "neighbourhood": {
+        "annualized_volatility": {
+          "maximum": 1.2319608010889616,
+          "mean": 1.0550306489850874,
+          "median": 1.0627607235090897,
+          "minimum": 0.8384695446914338
+        },
+        "cagr": {
+          "maximum": 2.838206993227752,
+          "mean": 0.7689716428413088,
+          "median": 0.8975137521059784,
+          "minimum": -0.5442460373260939
+        },
+        "computed_cells": 7,
+        "cumulative_return": {
+          "maximum": 12.43531925561798,
+          "mean": 3.0958569714645896,
+          "median": 2.4460065748212574,
+          "minimum": -0.7808025319318525
+        },
+        "expected_cells": 9,
+        "max_drawdown": {
+          "maximum": -0.5600732777808803,
+          "mean": -0.7332194202174663,
+          "median": -0.5652853282958775,
+          "minimum": -0.9710208531764356
+        },
+        "positive_sortino_cells": 4,
+        "sortino": {
+          "maximum": 4.252544570589434,
+          "mean": 1.2824560464824055,
+          "median": 1.522440566558931,
+          "minimum": -0.5405861413871664
+        }
+      },
+      "neighbours_excluding_centre": {
+        "annualized_volatility": {
+          "maximum": 1.2319608010889616,
+          "mean": 1.0263882579976555,
+          "median": 1.0169348022157103,
+          "minimum": 0.8384695446914338
+        },
+        "cagr": {
+          "maximum": 2.838206993227752,
+          "mean": 0.9869018294820577,
+          "median": 1.1995140444136323,
+          "minimum": -0.5442460373260939
+        },
+        "computed_cells": 6,
+        "cumulative_return": {
+          "maximum": 12.43531925561798,
+          "mean": 3.741089164644928,
+          "median": 3.0726671954997267,
+          "minimum": -0.7808025319318525
+        },
+        "expected_cells": 9,
+        "max_drawdown": {
+          "maximum": -0.5600732777808803,
+          "mean": -0.6937352233103521,
+          "median": -0.5652853282958775,
+          "minimum": -0.9710208531764356
+        },
+        "positive_sortino_cells": 4,
+        "sortino": {
+          "maximum": 4.252544570589434,
+          "mean": 1.5856800868696876,
+          "median": 1.9000735295463704,
+          "minimum": -0.5405861413871664
+        }
+      }
     }
   ],
   "method": "Signals and selected pair are frozen within each scheduled holding block; entries at next daily open; weights inverse-vol at entry; rebalance cadence resets weights at intervening daily opens; no rebalance at block expiry. Identical archive, signal formation and OOS boundary across all cadences.",
@@ -1674,12 +2500,22 @@
   "outputs": [
     "OOS_REBALANCE_NEIGHBOURHOODS.csv"
   ],
-  "rows": 144,
+  "rows": 168,
+  "top_six_mapping": {
+    "rank_5": "38/306 (cadence 0)",
+    "rank_6": "39/306 (cadence 0)",
+    "ranks_1_to_4": "39/305 (cadences 14, 30, 3, 0)"
+  },
+  "top_six_unique_centres": [
+    "39/305",
+    "38/306",
+    "39/306"
+  ],
   "training_period": {
     "end": "2024-12-31"
   },
-  "unique_parameter_pairs": 36,
+  "unique_parameter_pairs": 42,
   "validation": "PASS",
   "verified_perpetuals": 1180,
-  "warning": "These are OOS results for a small, previously examined candidate set, not a pristine confirmatory holdout. Cadence/centre choices informed by prior full-sample exploration; multiple testing and data reuse remain. No trading costs or funding are deducted."
+  "warning": "These are OOS results for a small, previously examined candidate set, not a pristine confirmatory holdout. Candidate selection and centre choices informed by prior ranking; multiple testing and data reuse remain. No trading costs or funding are deducted."
 }
