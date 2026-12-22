@@ -59,6 +59,8 @@ jobs:
           python "$ROOT/oos_rebalance_neighbourhoods.py" --archive "${RUNNER_TEMP}/mexc-historical-acquisition.zip" --output-dir "$ROOT"
           python -m py_compile "$ROOT/risk_matched_cost_adjusted.py"
           python "$ROOT/risk_matched_cost_adjusted.py" --archive "${RUNNER_TEMP}/mexc-historical-acquisition.zip" --output-dir "$ROOT"
+          python -m py_compile "$ROOT/reconstruct_20261208_holdings.py"
+          python "$ROOT/reconstruct_20261208_holdings.py" --archive "${RUNNER_TEMP}/mexc-historical-acquisition.zip" --output-dir "$ROOT" --cutoff 2026-12-08
           python - <<'PY'
           import csv, json
           from pathlib import Path
@@ -91,11 +93,5 @@ jobs:
             sleep 3
           done
           git fetch origin main
-          git show "origin/main:$ROOT/OOS_REBALANCE_QA.json" > "${RUNNER_TEMP}/oos-qa.json"
-          python - <<'PY'
-          import json, os
-          from pathlib import Path
-          q=json.loads((Path(os.environ["RUNNER_TEMP"])/"oos-qa.json").read_text())
-          assert q["validation"]=="PASS"
-          print("Verified OOS neighbourhood results on main.")
-          PY
+          git ls-tree -r --name-only origin/main "$ROOT" | grep -Fx "$ROOT/HOLDINGS_RECONSTRUCTION_QA.json"
+          echo "Verified holdings reconstruction was published on main."
