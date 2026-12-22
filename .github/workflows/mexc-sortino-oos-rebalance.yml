@@ -69,7 +69,7 @@ jobs:
               rows=list(csv.DictReader(f))
           assert len(rows)==qa["rows"]
           assert len({(r["lookback_days"],r["holding_period_days"],r["frequency_days"]) for r in rows})==len(rows)
-          assert all(sum(1 for r in rows if r["frequency_days"]==c and centre in r["neighbourhood_centres"].split(";"))==9 for c in qa["cadences_days"] for centre in qa["centres"])
+          assert all(sum(1 for r in rows if int(r["frequency_days"])==c and centre in r["neighbourhood_centres"].split(";"))==9 for c in qa["cadences_days"] for centre in qa["centres"])
           print("PASS: complete 3x3 neighbourhoods for all four centres and four cadences.")
           PY
       - name: Publish OOS results to main
