@@ -13,7 +13,7 @@ import sortino_spread_matrix as base
 
 FIRST_EPOCH=1609459200
 OOS_START_EPOCH=1735689600
-CONFIGS=((39,306),(290,262))
+CONFIGS=((39,306),(290,262),(66,200))
 DEFAULT_CUTOFF="2026-12-08"
 
 def date_at(i):
