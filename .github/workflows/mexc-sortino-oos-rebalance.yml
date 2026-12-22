@@ -57,6 +57,8 @@ jobs:
           ROOT=research/experiments/20261220-sortino-oos-rebalance
           python -m py_compile research/experiments/20261218-sortino-spread-matrix/sortino_spread_matrix.py research/experiments/20261219-sortino-rebalance-frequency/rebalance_frequency_experiment.py "$ROOT/oos_rebalance_neighbourhoods.py"
           python "$ROOT/oos_rebalance_neighbourhoods.py" --archive "${RUNNER_TEMP}/mexc-historical-acquisition.zip" --output-dir "$ROOT"
+          python -m py_compile "$ROOT/risk_matched_cost_adjusted.py"
+          python "$ROOT/risk_matched_cost_adjusted.py" --archive "${RUNNER_TEMP}/mexc-historical-acquisition.zip" --output-dir "$ROOT"
           python - <<'PY'
           import csv, json
           from pathlib import Path
