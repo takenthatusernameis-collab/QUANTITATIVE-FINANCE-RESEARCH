@@ -661,3 +661,10 @@ Primary and research references consulted on 2026-12-31. These references suppor
 ---
 
 **Final status:** A substantive design and red-team specification has been recorded. No market data were acquired, no backtest was run, no strategy was promoted, no workflow or schedule was changed, and no trading activity was authorized. The short-grid/CLMM direction mismatch is the first issue that any subsequent empirical work must resolve.
+
+
+---
+
+## Companion opportunity-selection rulebook
+
+The systematic pool/range/hedge/grid screening rules, hard eligibility gates, net-yield ranking methodology, conservative scorecard, capital allocation constraints and red-team criteria are maintained in [OPPORTUNITY_SELECTION_RULES.md](OPPORTUNITY_SELECTION_RULES.md). That companion document is the operational decision framework for deciding which candidate configurations deserve further research. It does not change this document's research-only status or authorize DEX data acquisition or trading.
