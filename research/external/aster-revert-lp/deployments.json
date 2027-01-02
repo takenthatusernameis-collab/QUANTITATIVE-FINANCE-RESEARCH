@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "source_policy": "Factory addresses below are drawn from official Uniswap and PancakeSwap deployment documentation. Deployment blocks are set to zero intentionally so the factory event scan does not silently omit earlier pools. RPC endpoints are supplied through GitHub Actions secrets.",
+  "deployments": [
+    {"chain":"ethereum","chain_id":1,"protocol":"uniswap-v3","kind":"uniswap_v3_factory","factory":"0x1F98431c8aD98523631AE4a59f267346ea31F984","deployment_block":0,"max_log_range":5000,"rpc_env":"RPC_ETHEREUM_URL","subgraph_env":"GRAPH_UNISWAP_ETHEREUM_V3_URL"},
+    {"chain":"arbitrum","chain_id":42161,"protocol":"uniswap-v3","kind":"uniswap_v3_factory","factory":"0x1F98431c8aD98523631AE4a59f267346ea31F984","deployment_block":0,"max_log_range":5000,"rpc_env":"RPC_ARBITRUM_URL","subgraph_env":"GRAPH_UNISWAP_ARBITRUM_V3_URL"},
+    {"chain":"optimism","chain_id":10,"protocol":"uniswap-v3","kind":"uniswap_v3_factory","factory":"0x1F98431c8aD98523631AE4a59f267346ea31F984","deployment_block":0,"max_log_range":5000,"rpc_env":"RPC_OPTIMISM_URL","subgraph_env":"GRAPH_UNISWAP_OPTIMISM_V3_URL"},
+    {"chain":"polygon","chain_id":137,"protocol":"uniswap-v3","kind":"uniswap_v3_factory","factory":"0x1F98431c8aD98523631AE4a59f267346ea31F984","deployment_block":0,"max_log_range":5000,"rpc_env":"RPC_POLYGON_URL","subgraph_env":"GRAPH_UNISWAP_POLYGON_V3_URL"},
+    {"chain":"base","chain_id":8453,"protocol":"uniswap-v3","kind":"uniswap_v3_factory","factory":"0x33128a8fC17869897dcE68Ed026d694621f6FDfD","deployment_block":0,"max_log_range":5000,"rpc_env":"RPC_BASE_URL","subgraph_env":"GRAPH_UNISWAP_BASE_V3_URL"},
+    {"chain":"ethereum","chain_id":1,"protocol":"pancakeswap-v3","kind":"uniswap_v3_factory","factory":"0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865","deployment_block":0,"max_log_range":5000,"rpc_env":"RPC_ETHEREUM_URL","subgraph_env":"GRAPH_PANCAKE_ETHEREUM_V3_URL"},
+    {"chain":"bsc","chain_id":56,"protocol":"pancakeswap-v3","kind":"uniswap_v3_factory","factory":"0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865","deployment_block":0,"max_log_range":5000,"rpc_env":"RPC_BSC_URL","subgraph_env":"GRAPH_PANCAKE_BSC_V3_URL"},
+    {"chain":"arbitrum","chain_id":42161,"protocol":"pancakeswap-v3","kind":"uniswap_v3_factory","factory":"0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865","deployment_block":0,"max_log_range":5000,"rpc_env":"RPC_ARBITRUM_URL","subgraph_env":"GRAPH_PANCAKE_ARBITRUM_V3_URL"},
+    {"chain":"linea","chain_id":59144,"protocol":"pancakeswap-v3","kind":"uniswap_v3_factory","factory":"0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865","deployment_block":0,"max_log_range":5000,"rpc_env":"RPC_LINEA_URL","subgraph_env":"GRAPH_PANCAKE_LINEA_V3_URL"},
+    {"chain":"base","chain_id":8453,"protocol":"pancakeswap-v3","kind":"uniswap_v3_factory","factory":"0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865","deployment_block":0,"max_log_range":5000,"rpc_env":"RPC_BASE_URL","subgraph_env":"GRAPH_PANCAKE_BASE_V3_URL"},
+    {"chain":"opbnb","chain_id":204,"protocol":"pancakeswap-v3","kind":"uniswap_v3_factory","factory":"0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865","deployment_block":0,"max_log_range":5000,"rpc_env":"RPC_OPBNB_URL","subgraph_env":"GRAPH_PANCAKE_OPBNB_V3_URL"}
+  ]
+}
