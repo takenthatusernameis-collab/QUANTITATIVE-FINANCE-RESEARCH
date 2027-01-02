@@ -13,10 +13,10 @@ FEE_DENOMINATOR=1_000_000
 PUBLIC_RPC_BY_CHAIN={
     "ethereum":"https://eth.drpc.org",
     "arbitrum":"https://arb1.arbitrum.io/rpc",
-    "optimism":"https://optimism.drpc.org",
+    "optimism":"https://mainnet.optimism.io",
     "polygon":"https://polygon-bor-rpc.publicnode.com",
     "base":"https://base-rpc.publicnode.com",
-    "bsc":"https://bsc.drpc.org",
+    "bsc":"https://bsc-rpc.blockreq.com/v1/rpc/public",
     "linea":"https://linea.drpc.org",
     "opbnb":"https://opbnb-rpc.publicnode.com",
     "unichain":"https://mainnet.unichain.org",
