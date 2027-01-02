@@ -29,40 +29,52 @@ jobs:
       run:
         working-directory: research/external/aster-revert-lp
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Run deterministic tests
-        run: python -m unittest -v test_aster_revert_scan.py
+      - name: Run all deterministic tests
+        run: python -m unittest -v
 
   scan:
     if: github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     needs: test
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 360
     defaults:
       run:
         working-directory: research/external/aster-revert-lp
+    env:
+      RPC_ETHEREUM_URL: ${{ secrets.RPC_ETHEREUM_URL }}
+      RPC_ARBITRUM_URL: ${{ secrets.RPC_ARBITRUM_URL }}
+      RPC_OPTIMISM_URL: ${{ secrets.RPC_OPTIMISM_URL }}
+      RPC_POLYGON_URL: ${{ secrets.RPC_POLYGON_URL }}
+      RPC_BASE_URL: ${{ secrets.RPC_BASE_URL }}
+      RPC_BSC_URL: ${{ secrets.RPC_BSC_URL }}
+      RPC_LINEA_URL: ${{ secrets.RPC_LINEA_URL }}
+      RPC_OPBNB_URL: ${{ secrets.RPC_OPBNB_URL }}
+      GRAPH_UNISWAP_ETHEREUM_V3_URL: ${{ secrets.GRAPH_UNISWAP_ETHEREUM_V3_URL }}
+      GRAPH_UNISWAP_ARBITRUM_V3_URL: ${{ secrets.GRAPH_UNISWAP_ARBITRUM_V3_URL }}
+      GRAPH_UNISWAP_OPTIMISM_V3_URL: ${{ secrets.GRAPH_UNISWAP_OPTIMISM_V3_URL }}
+      GRAPH_UNISWAP_POLYGON_V3_URL: ${{ secrets.GRAPH_UNISWAP_POLYGON_V3_URL }}
+      GRAPH_UNISWAP_BASE_V3_URL: ${{ secrets.GRAPH_UNISWAP_BASE_V3_URL }}
+      GRAPH_PANCAKE_ETHEREUM_V3_URL: ${{ secrets.GRAPH_PANCAKE_ETHEREUM_V3_URL }}
+      GRAPH_PANCAKE_BSC_V3_URL: ${{ secrets.GRAPH_PANCAKE_BSC_V3_URL }}
+      GRAPH_PANCAKE_ARBITRUM_V3_URL: ${{ secrets.GRAPH_PANCAKE_ARBITRUM_V3_URL }}
+      GRAPH_PANCAKE_LINEA_V3_URL: ${{ secrets.GRAPH_PANCAKE_LINEA_V3_URL }}
+      GRAPH_PANCAKE_BASE_V3_URL: ${{ secrets.GRAPH_PANCAKE_BASE_V3_URL }}
+      GRAPH_PANCAKE_OPBNB_V3_URL: ${{ secrets.GRAPH_PANCAKE_OPBNB_V3_URL }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-      - name: Set up Python
-        uses: actions/setup-python@v6
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - name: Fetch catalogues and build candidate outputs
-        env:
-          DEFILLAMA_API_KEY: ${{ secrets.DEFILLAMA_API_KEY }}
-        run: python aster_revert_scan.py --output output
-      - name: Upload timestamped research evidence
+      - name: Run complete configured factory scan and independent RPC reconciliation
+        run: python multichain_pipeline.py --strict
+      - name: Upload discovery and reconciliation evidence
         uses: actions/upload-artifact@v4
         with:
-          name: aster-clp-candidate-scan-${{ github.run_id }}
-          path: |
-            research/external/aster-revert-lp/output/*.csv
-            research/external/aster-revert-lp/output/*.json
+          name: aster-multichain-reconciliation-${{ github.run_id }}
+          path: research/external/aster-revert-lp/output/multichain/*
           if-no-files-found: error
           retention-days: 90
