@@ -10,6 +10,38 @@ POOL_CREATED_TOPIC="0x783cca1c0412dd0d695e784568c96da2e9c22ff989357a2e8b1d9b2b4e
 SWAP_TOPIC="0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67"
 FEE_DENOMINATOR=1_000_000
 
+PLATFORM_BY_CHAIN={
+    "ethereum":(1,"ethereum"),"arbitrum":(42161,"arbitrum-one"),
+    "optimism":(10,"optimistic-ethereum"),"polygon":(137,"polygon-pos"),
+    "base":(8453,"base"),"bsc":(56,"binance-smart-chain"),
+    "linea":(59144,"linea"),"opbnb":(204,"opbnb")
+}
+
+def identity_candidate_rows(aster_bases,coins):
+    """Symbol-only suggestions from CoinGecko; never promoted to approved mappings."""
+    by_symbol={str(s).upper() for s in aster_bases}; rows=[]; seen=set()
+    for coin in coins:
+        symbol=str(coin.get("symbol","")).upper()
+        if symbol not in by_symbol: continue
+        platforms=coin.get("platforms") or {}
+        for chain,(chain_id,platform_id) in PLATFORM_BY_CHAIN.items():
+            token=str(platforms.get(platform_id) or "").lower()
+            if not token or token in ("0x","0x"+"0"*40): continue
+            try: token=addr(token)
+            except ValueError: continue
+            key=(symbol,chain_id,token,str(coin.get("id","")))
+            if key in seen: continue
+            seen.add(key)
+            coin_id=str(coin.get("id",""))
+            rows.append({"aster_base_asset":symbol,"chain":chain,"chain_id":chain_id,
+                "token_address":token,"canonical_asset_id_candidate":coin_id,
+                "candidate_name":str(coin.get("name","")),
+                "source_url":f"https://www.coingecko.com/en/coins/{coin_id}",
+                "status":"REVIEW_REQUIRED_SYMBOL_ONLY_CANDIDATE",
+                "approved_for_matching":False})
+    return sorted(rows,key=lambda x:(x["aster_base_asset"],x["chain"],x["candidate_name"],x["token_address"]))
+
+
 def now():
     return dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
 
@@ -253,6 +285,17 @@ def main():
         aster=request_json("https://fapi.asterdex.com/fapi/v3/exchangeInfo")
         bases={str(x.get("baseAsset","")).upper() for x in aster.get("symbols",[])
                if x.get("status")=="TRADING" and x.get("contractType")=="PERPETUAL"}
+        cg_url=os.getenv("COINGECKO_COINS_LIST_URL","https://api.coingecko.com/api/v3/coins/list?include_platform=true")
+        cg_key=os.getenv("COINGECKO_DEMO_API_KEY","").strip()
+        try:
+            cg_headers={"x-cg-demo-api-key":cg_key} if cg_key else {}
+            cg_coins=request_json(cg_url,headers=cg_headers)
+            if not isinstance(cg_coins,list): raise ValueError("CoinGecko coins/list response is not a list")
+            identity_suggestions=identity_candidate_rows(bases,cg_coins)
+            identity_source_status={"status":"OK","coin_rows":len(cg_coins),"candidate_rows":len(identity_suggestions),"url":cg_url}
+        except Exception as e:
+            identity_suggestions=[]
+            identity_source_status={"status":"ERROR","url":cg_url,"error":str(e)}
         rpc_by_chain={}
         for d in ds:
             u=os.getenv(d["rpc_env"],"").strip()
@@ -312,6 +355,8 @@ def main():
         out=Path(a.output); out.mkdir(parents=True,exist_ok=True)
         dump(out/"factory_pools.json",allp); dump(out/"pool_reconciliation.json",reconciled)
         dump(out/"deployment_coverage.json",cover); dump(out/"identity_verification.json",checks)
+        dump(out/"identity_candidate_source.json",identity_source_status)
+        csvout(out/"identity_candidates.csv",identity_suggestions,["aster_base_asset","chain","chain_id","token_address","canonical_asset_id_candidate","candidate_name","source_url","status","approved_for_matching"])
         fields=["chain","chain_id","protocol","factory","pool_address","token0","token1","fee_tier","tick_spacing",
           "created_block","matched_aster_base_asset","matched_token_address","canonical_asset_id","identity_source_url",
           "identity_verified_at","subgraph_match"]
@@ -319,6 +364,7 @@ def main():
         partial=bool(missing or a.max_pools_per_deployment or any(x["status"]!="RPC_FACTORY_SCAN_COMPLETE" for x in cover))
         summary={"generated_at":now(),"read_only":True,"aster_live_unique_base_assets":len(bases),
           "identity_registry_entries":len(registry),"identity_mappings_rpc_verified":len(approved),
+          "identity_candidate_suggestions":len(identity_suggestions),"identity_candidate_source_status":identity_source_status["status"],
           "identity_mapping_failures":sum(x["status"]=="FAILED" for x in checks),
           "unmapped_aster_assets":sorted(bases-{m["aster_base_asset"] for m in approved}),
           "deployments_configured":len(ds),"deployments_rpc_scanned":sum(x["status"] in ("RPC_FACTORY_SCAN_COMPLETE","TEST_CAPPED") for x in cover),

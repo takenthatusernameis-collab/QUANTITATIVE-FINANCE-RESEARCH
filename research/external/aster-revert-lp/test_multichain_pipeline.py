@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch
-from multichain_pipeline import POOL_CREATED_TOPIC, SWAP_TOPIC, decode_created, scan_swaps, topic_addr, validate_deployments, validate_registry, word
+from multichain_pipeline import POOL_CREATED_TOPIC, SWAP_TOPIC, decode_created, identity_candidate_rows, scan_swaps, topic_addr, validate_deployments, validate_registry, word
 
 class MultiChainTests(unittest.TestCase):
     def test_event_topics_are_full_keccak_hashes(self):
@@ -32,6 +32,18 @@ class MultiChainTests(unittest.TestCase):
     def test_word_and_topic_address(self):
         self.assertEqual(word("0x"+"0"*63+"a"),10)
         self.assertEqual(topic_addr("0x"+"0"*24+"a"*40),"0x"+"a"*40)
+    def test_symbol_candidates_are_unapproved_and_exact_address_scoped(self):
+        coins=[{"id":"asset-one","symbol":"abc","name":"ABC One",
+                "platforms":{"ethereum":"0x"+"1"*40,"base":"0x"+"2"*40}},
+               {"id":"asset-two","symbol":"abc","name":"ABC Two",
+                "platforms":{"ethereum":"0x"+"3"*40}},
+               {"id":"unrelated","symbol":"xyz","name":"Other",
+                "platforms":{"ethereum":"0x"+"4"*40}}]
+        rows=identity_candidate_rows({"ABC"},coins)
+        self.assertEqual(len(rows),3)
+        self.assertTrue(all(x["status"]=="REVIEW_REQUIRED_SYMBOL_ONLY_CANDIDATE" for x in rows))
+        self.assertTrue(all(x["approved_for_matching"] is False for x in rows))
+        self.assertTrue(all(x["token_address"].startswith("0x") and len(x["token_address"])==42 for x in rows))
     def test_registry_requires_approval_and_provenance(self):
         row={"chain":"ethereum","chain_id":1,"aster_base_asset":"BTC","token_address":"0x"+"a"*40,
              "expected_decimals":8,"identity_approved":True,"canonical_asset_id":"bitcoin",
