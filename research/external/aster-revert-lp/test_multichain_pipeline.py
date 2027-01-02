@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch
-from multichain_pipeline import POOL_CREATED_TOPIC, SWAP_TOPIC, decode_created, discover, identity_candidate_rows, resolve_rpc, scan_swaps, topic_addr, validate_deployments, validate_registry, word
+from multichain_pipeline import POOL_CREATED_TOPIC, SWAP_TOPIC, candidate_pool_intersections, decode_created, discover, identity_candidate_rows, resolve_rpc, scan_swaps, topic_addr, validate_deployments, validate_registry, word
 
 class MultiChainTests(unittest.TestCase):
     def test_event_topics_are_full_keccak_hashes(self):
@@ -69,6 +69,19 @@ class MultiChainTests(unittest.TestCase):
         self.assertEqual(meta["start_block"],900)
         self.assertEqual(meta["latest_block"],1000)
         self.assertEqual(meta["blocks_scanned"],101)
+
+    def test_candidate_pool_intersections_remain_unapproved(self):
+        token="0x"+"1"*40
+        pool={"chain":"ethereum","chain_id":1,"protocol":"uniswap-v3","factory":"0x"+"2"*40,
+              "pool_address":"0x"+"3"*40,"token0":token,"token1":"0x"+"4"*40,"fee_tier":3000}
+        candidate={"chain":"ethereum","chain_id":1,"token_address":token,"aster_base_asset":"AAA",
+                   "candidate_symbol":"AAA","candidate_name":"Asset AAA","canonical_asset_id_candidate":"asset-aaa",
+                   "source_url":"https://example.org/asset-aaa","approved_for_matching":False}
+        rows=candidate_pool_intersections([pool],[candidate])
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]["candidate_aster_base_asset"],"AAA")
+        self.assertFalse(rows[0]["approved_for_matching"])
+        self.assertEqual(rows[0]["identity_approval_status"],"UNAPPROVED_SYMBOL_ONLY_CANDIDATE")
 
     def test_registry_requires_approval_and_provenance(self):
         row={"chain":"ethereum","chain_id":1,"aster_base_asset":"BTC","token_address":"0x"+"a"*40,
