@@ -55,6 +55,8 @@ jobs:
       RPC_BSC_URL: ${{ secrets.RPC_BSC_URL }}
       RPC_LINEA_URL: ${{ secrets.RPC_LINEA_URL }}
       RPC_OPBNB_URL: ${{ secrets.RPC_OPBNB_URL }}
+      RPC_UNICHAIN_URL: ${{ secrets.RPC_UNICHAIN_URL }}
+      RPC_ROBINHOOD_URL: ${{ secrets.RPC_ROBINHOOD_URL }}
       COINGECKO_DEMO_API_KEY: ${{ secrets.COINGECKO_DEMO_API_KEY }}
       GRAPH_UNISWAP_ETHEREUM_V3_URL: ${{ secrets.GRAPH_UNISWAP_ETHEREUM_V3_URL }}
       GRAPH_UNISWAP_ARBITRUM_V3_URL: ${{ secrets.GRAPH_UNISWAP_ARBITRUM_V3_URL }}
@@ -77,7 +79,7 @@ jobs:
       - name: Run configured factory scan and independent RPC reconciliation
         shell: bash
         run: |
-          required=(RPC_ETHEREUM_URL RPC_ARBITRUM_URL RPC_OPTIMISM_URL RPC_POLYGON_URL RPC_BASE_URL RPC_BSC_URL RPC_LINEA_URL RPC_OPBNB_URL)
+          required=(RPC_ETHEREUM_URL RPC_ARBITRUM_URL RPC_OPTIMISM_URL RPC_POLYGON_URL RPC_BASE_URL RPC_BSC_URL RPC_UNICHAIN_URL RPC_ROBINHOOD_URL)
           missing=0
           for name in "${required[@]}"; do
             if [[ -z "${!name}" ]]; then
