@@ -160,11 +160,16 @@ def discover(url,d):
                  "blocks_scanned":scanned,"pool_created_logs":len(rows),"final_chunk_size":chunk}
 
 def scan_swaps(url,pool,fee,protocol_fee,start,latest,chunk,swap_topic,protocol_mode):
-    gross0=gross1=lp0=lp1=count=parts=0; cur=start
+    gross0=gross1=lp0=lp1=count=parts=0; cur=start; active_chunk=chunk
     while cur<=latest:
-        end=min(cur+chunk-1,latest)
-        logs=rpc(url,"eth_getLogs",[{"fromBlock":hex(cur),"toBlock":hex(end),
-             "address":pool,"topics":[swap_topic]}])
+        end=min(cur+active_chunk-1,latest)
+        try:
+            logs=rpc(url,"eth_getLogs",[{"fromBlock":hex(cur),"toBlock":hex(end),
+                 "address":pool,"topics":[swap_topic]}])
+        except Exception as e:
+            if active_chunk<=64: raise RuntimeError(f"Swap getLogs failed at {cur}-{end}: {e}") from e
+            active_chunk=max(64,active_chunk//2)
+            continue
         for log in logs:
             a0=word(log["data"],0); a1=word(log["data"],1)
             if a0>=2**255: a0-=2**256
