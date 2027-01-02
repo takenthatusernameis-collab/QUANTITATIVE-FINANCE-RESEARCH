@@ -16,7 +16,7 @@ PUBLIC_RPC_BY_CHAIN={
     "optimism":"https://mainnet.optimism.io",
     "polygon":"https://polygon-bor-rpc.publicnode.com",
     "base":"https://base-rpc.publicnode.com",
-    "bsc":"https://bnb.api.onfinality.io/public",
+    "bsc":"https://bsc-rpc.blockreq.com/v1/rpc/public",
     "linea":"https://linea.drpc.org",
     "opbnb":"https://opbnb-rpc.publicnode.com",
     "unichain":"https://mainnet.unichain.org",
@@ -387,12 +387,13 @@ def main():
                 missing.append(d["rpc_env"]); cover.append({"chain":d["chain"],"protocol":d["protocol"],"status":"RPC_NOT_CONFIGURED","rpc_source":"unavailable"}); continue
             try:
                 latest_hint=hx(rpc(u,"eth_blockNumber",[]))
-                start_override=max(d["deployment_block"],latest_hint-a.recent_block_window+1) if a.recent_block_window>0 else None
+                recent_window=int(d.get("recent_block_window",a.recent_block_window))
+                start_override=max(d["deployment_block"],latest_hint-recent_window+1) if recent_window>0 else None
                 pools,meta=discover(u,d,start_override)
             except Exception as e:
                 cover.append({"chain":d["chain"],"chain_id":d["chain_id"],"protocol":d["protocol"],
                     "status":"RPC_SCAN_FAILED","rpc_source":rpc_source,"error":str(e),
-                    "requested_recent_block_window":a.recent_block_window or None})
+                    "requested_recent_block_window":int(d.get("recent_block_window",a.recent_block_window)) or None})
                 continue
             if a.max_pools_per_deployment: pools=pools[:a.max_pools_per_deployment]
             sgurl=os.getenv(d.get("subgraph_env",""),"").strip() if d.get("subgraph_env") else ""
@@ -416,8 +417,8 @@ def main():
                            "identity_source_url":m["source_url"],"identity_verified_at":m["verified_at"]}
                         candidates.append(x); local.append(x)
             cover.append({"chain":d["chain"],"chain_id":d["chain_id"],"protocol":d["protocol"],
-              "status":("RECENT_WINDOW_ONLY" if a.recent_block_window>0 else ("RPC_FACTORY_SCAN_COMPLETE" if not a.max_pools_per_deployment else "TEST_CAPPED")),
-              "rpc_source":rpc_source,"requested_recent_block_window":a.recent_block_window or None,
+              "status":("RECENT_WINDOW_ONLY" if int(d.get("recent_block_window",a.recent_block_window))>0 else ("RPC_FACTORY_SCAN_COMPLETE" if not a.max_pools_per_deployment else "TEST_CAPPED")),
+              "rpc_source":rpc_source,"requested_recent_block_window":int(d.get("recent_block_window",a.recent_block_window)) or None,
               **meta,"subgraph":sstatus})
             for p in {x["pool_address"]:x for x in local}.values():
                 try: reconciled.append(reconcile(u,p,d,meta["latest_block"],smap.get(p["pool_address"]),sgurl))
@@ -482,7 +483,7 @@ def main():
           "created_block","matched_aster_base_asset","matched_token_address","canonical_asset_id","identity_source_url",
           "identity_verified_at","subgraph_match"]
         csvout(out/"aster_pool_intersections.csv",candidates,fields)
-        partial=bool(missing or a.max_pools_per_deployment or a.recent_block_window>0 or any(x["status"]!="RPC_FACTORY_SCAN_COMPLETE" for x in cover))
+        partial=bool(missing or a.max_pools_per_deployment or any(int(d.get("recent_block_window",a.recent_block_window))>0 for d in ds) or any(x["status"]!="RPC_FACTORY_SCAN_COMPLETE" for x in cover))
         summary={"generated_at":now(),"read_only":True,"aster_live_unique_base_assets":len(bases),
           "identity_registry_entries":len(registry),"identity_mappings_rpc_verified":len(approved),
           "identity_candidate_suggestions":len(identity_suggestions),
