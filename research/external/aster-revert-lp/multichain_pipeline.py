@@ -16,7 +16,7 @@ PUBLIC_RPC_BY_CHAIN={
     "optimism":"https://mainnet.optimism.io",
     "polygon":"https://polygon-bor-rpc.publicnode.com",
     "base":"https://base-rpc.publicnode.com",
-    "bsc":"https://bsc-rpc.blockreq.com/v1/rpc/public",
+    "bsc":"https://bnb.api.onfinality.io/public",
     "linea":"https://linea.drpc.org",
     "opbnb":"https://opbnb-rpc.publicnode.com",
     "unichain":"https://mainnet.unichain.org",
@@ -118,6 +118,13 @@ def word(data,i=0):
     s=data[2:] if data.startswith("0x") else data
     if len(s)<(i+1)*64: raise ValueError("short ABI data")
     return int(s[i*64:(i+1)*64],16)
+def signed_word(data,i=0,bits=24):
+    value=word(data,i)
+    if value >= 2**255: value -= 2**256
+    if not -(2**(bits-1)) <= value < 2**(bits-1):
+        raise ValueError(f"ABI int{bits} out of range: {value}")
+    return value
+
 def addr(v):
     v=v.lower()
     if not re.fullmatch(r"0x[0-9a-f]{40}",v): raise ValueError(f"invalid EVM address {v}")
@@ -137,7 +144,7 @@ def decode_string(raw):
 def token_meta(url,a):
     code=rpc(url,"eth_getCode",[a,"latest"])
     if not code or code=="0x": raise ValueError(f"no token bytecode at {a}")
-    return {"symbol":decode_string(rpc_call(url,a,"0x95d89b41")),
+    return {"name":decode_string(rpc_call(url,a,"0x06fdde03")),"symbol":decode_string(rpc_call(url,a,"0x95d89b41")),
             "decimals":word(rpc_call(url,a,"0x313ce567"))}
 def load(p): return json.loads(Path(p).read_text(encoding="utf-8"))
 def dump(p,x):
@@ -219,8 +226,7 @@ def subgraph_days(url,pool,days=90):
 def decode_created(log,d):
     t=log.get("topics",[])
     if len(t)<4 or t[0].lower()!=POOL_CREATED_TOPIC: raise ValueError("invalid PoolCreated log")
-    spacing=word(log["data"],0)
-    if spacing>=2**23: spacing-=2**24
+    spacing=signed_word(log["data"],0,24)
     return {"chain":d["chain"],"chain_id":d["chain_id"],"protocol":d["protocol"],"version":"v3",
       "factory":d["factory"],"pool_address":addr("0x"+log["data"][-40:]),
       "token0":topic_addr(t[1]),"token1":topic_addr(t[2]),"fee_tier":hx(t[3]),
@@ -283,8 +289,7 @@ def reconcile(url,p,d,latest,sg,sgurl):
     t1="0x"+rpc_call(url,a,"0xd21220a7")[-40:].lower()
     fee=word(rpc_call(url,a,"0xddca3f43"))
     liq=word(rpc_call(url,a,"0x1a686502"))
-    slot=rpc_call(url,a,"0x3850c7bd"); sqrtp=word(slot,0); tick=word(slot,1)
-    if tick>=2**23: tick-=2**24
+    slot=rpc_call(url,a,"0x3850c7bd"); sqrtp=word(slot,0); tick=signed_word(slot,1,24)
     fp=word(slot,5)&255
     fg0=word(rpc_call(url,a,"0xf3058399")); fg1=word(rpc_call(url,a,"0x46141319"))
     dec0=word(rpc_call(url,t0,"0x313ce567")); dec1=word(rpc_call(url,t1,"0x313ce567"))
@@ -434,8 +439,9 @@ def main():
                 if hx(rpc(ctx["url"],"eth_chainId",[]))!=chain_id: raise RuntimeError("RPC chain ID mismatch")
                 meta=token_meta(ctx["url"],token_address)
                 expected=set(check["candidate_symbols"])
-                check.update({"onchain_symbol":meta["symbol"],"onchain_decimals":meta["decimals"],
+                check.update({"onchain_name":meta["name"],"onchain_symbol":meta["symbol"],"onchain_decimals":meta["decimals"],
                     "candidate_symbol_matches_onchain":meta["symbol"].upper() in expected,
+                    "candidate_name_matches_onchain":meta["name"].strip().casefold() in {x.casefold() for x in {y["candidate_name"] for y in matching}},
                     "status":"RPC_METADATA_VERIFIED_CANDIDATE_ONLY"})
             except Exception as e:
                 check.update({"status":"RPC_METADATA_CHECK_FAILED","error":str(e)})
