@@ -157,12 +157,12 @@ def discover(url,d):
     return rows,{"latest_block":latest,"start_block":d["deployment_block"],
                  "blocks_scanned":scanned,"pool_created_logs":len(rows),"final_chunk_size":chunk}
 
-def scan_swaps(url,pool,fee,protocol_fee,start,latest,chunk):
+def scan_swaps(url,pool,fee,protocol_fee,start,latest,chunk,swap_topic):
     f0=f1=count=parts=0; cur=start
     while cur<=latest:
         end=min(cur+chunk-1,latest)
         logs=rpc(url,"eth_getLogs",[{"fromBlock":hex(cur),"toBlock":hex(end),
-             "address":pool,"topics":[SWAP_TOPIC]}])
+             "address":pool,"topics":[swap_topic]}])
         for log in logs:
             a0=word(log["data"],0); a1=word(log["data"],1)
             if a0>=2**255: a0-=2**256
@@ -192,7 +192,7 @@ def reconcile(url,p,d,latest,sg,sgurl):
     if factory!=d["factory"]: raise ValueError("pool factory() mismatch")
     if (t0,t1)!=(p["token0"],p["token1"]): raise ValueError("pool token addresses mismatch")
     if fee!=int(p["fee_tier"]): raise ValueError("pool fee tier mismatch")
-    count,f0,f1,parts=scan_swaps(url,a,fee,fp,max(d["deployment_block"],p["created_block"]),latest,d["max_log_range"])
+    count,f0,f1,parts=scan_swaps(url,a,fee,fp,max(d["deployment_block"],p["created_block"]),latest,d["max_log_range"],d.get("swap_topic",SWAP_TOPIC))
     out={"chain":p["chain"],"protocol":p["protocol"],"pool_address":a,"factory_verified":True,
       "rpc_token0":t0,"rpc_token1":t1,"rpc_fee_tier":fee,"rpc_active_liquidity":str(liq),
       "rpc_sqrt_price_x96":str(sqrtp),"rpc_tick":tick,"rpc_fee_protocol_packed":fp,
