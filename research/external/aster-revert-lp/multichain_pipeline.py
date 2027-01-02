@@ -1,2 +1,328 @@
 #!/usr/bin/env python3
-# test update
+"""Read-only multi-chain v3 CLP factory discovery and RPC reconciliation."""
+from __future__ import annotations
+import argparse, csv, datetime as dt, json, os, re, sys, urllib.request
+from pathlib import Path
+from typing import Any
+
+POOL_CREATED_TOPIC="0x783cca1c0412dd0d695e784568c96da2e9c22ff989357a2e8b1d9b2b4e6b7118"
+SWAP_TOPIC="0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67"
+FEE_DENOMINATOR=1_000_000
+
+def now():
+    return dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
+
+def request_json(url,payload=None,headers=None,timeout=60):
+    body=None if payload is None else json.dumps(payload).encode()
+    h={"User-Agent":"QFR-Aster-Multichain-Research/2.2","Accept":"application/json"}
+    if body is not None: h["Content-Type"]="application/json"
+    h.update(headers or {})
+    req=urllib.request.Request(url,data=body,headers=h)
+    with urllib.request.urlopen(req,timeout=timeout) as response:
+        return json.loads(response.read().decode())
+
+def rpc(url,method,params):
+    result=request_json(url,{"jsonrpc":"2.0","id":1,"method":method,"params":params})
+    if "error" in result: raise RuntimeError(f"{method}: {result['error']}")
+    return result.get("result")
+
+def hx(v): return int(v,16) if isinstance(v,str) and v.startswith("0x") else int(v)
+def word(data,i=0):
+    s=data[2:] if data.startswith("0x") else data
+    if len(s)<(i+1)*64: raise ValueError("short ABI data")
+    return int(s[i*64:(i+1)*64],16)
+def addr(v):
+    v=v.lower()
+    if not re.fullmatch(r"0x[0-9a-f]{40}",v): raise ValueError(f"invalid EVM address {v}")
+    return v
+def topic_addr(v): return addr("0x"+v[-40:])
+def rpc_call(url,a,selector,args=""):
+    r=rpc(url,"eth_call",[{"to":a,"data":selector+args},"latest"])
+    if not isinstance(r,str) or not r.startswith("0x"): raise RuntimeError("invalid eth_call")
+    return r
+def decode_string(raw):
+    s=raw[2:]
+    try:
+        if len(s)==64: return bytes.fromhex(s).rstrip(b"\0").decode("utf-8","replace")
+        off=int(s[:64],16)*2; n=int(s[off:off+64],16)
+        return bytes.fromhex(s[off+64:off+64+n*2]).decode("utf-8","replace")
+    except (ValueError,IndexError): return ""
+def token_meta(url,a):
+    code=rpc(url,"eth_getCode",[a,"latest"])
+    if not code or code=="0x": raise ValueError(f"no token bytecode at {a}")
+    return {"symbol":decode_string(rpc_call(url,a,"0x95d89b41")),
+            "decimals":word(rpc_call(url,a,"0x313ce567"))}
+def load(p): return json.loads(Path(p).read_text(encoding="utf-8"))
+def dump(p,x):
+    p=Path(p); p.parent.mkdir(parents=True,exist_ok=True)
+    p.write_text(json.dumps(x,indent=2,sort_keys=True)+"\n",encoding="utf-8")
+def csvout(p,rows,fields):
+    p=Path(p); p.parent.mkdir(parents=True,exist_ok=True)
+    with p.open("w",newline="",encoding="utf-8") as f:
+        w=csv.DictWriter(f,fieldnames=fields,extrasaction="ignore"); w.writeheader(); w.writerows(rows)
+
+def validate_registry(x):
+    if not isinstance(x,dict) or x.get("version")!=1 or not isinstance(x.get("mappings"),list):
+        raise ValueError("identity registry requires version=1 and mappings[]")
+    out=[]; seen=set()
+    for m in x["mappings"]:
+        chain=str(m.get("chain","")).lower(); base=str(m.get("aster_base_asset","")).upper()
+        a=addr(str(m.get("token_address",""))); cid=int(m.get("chain_id",0)); dec=int(m.get("expected_decimals",-1))
+        if not chain or not base or cid<=0 or not 0<=dec<=36: raise ValueError(f"invalid mapping {m}")
+        if m.get("identity_approved") is not True: raise ValueError(f"{chain}/{base} is not approved")
+        if not m.get("canonical_asset_id") or not str(m.get("source_url","")).startswith("https://"):
+            raise ValueError("approved identity needs canonical_asset_id and HTTPS source_url")
+        if not m.get("verified_at") or not m.get("reviewed_by"): raise ValueError("verified_at and reviewed_by required")
+        if (cid,base) in seen: raise ValueError(f"duplicate mapping {(cid,base)}")
+        seen.add((cid,base)); out.append({**m,"chain":chain,"aster_base_asset":base,"token_address":a,
+                                        "chain_id":cid,"expected_decimals":dec})
+    return out
+
+def validate_deployments(x):
+    if not isinstance(x,dict) or x.get("version")!=1 or not isinstance(x.get("deployments"),list):
+        raise ValueError("deployments config requires version=1 and deployments[]")
+    out=[]
+    for d in x["deployments"]:
+        if d.get("kind")!="uniswap_v3_factory": raise ValueError("unsupported factory event adapter")
+        out.append({**d,"factory":addr(d["factory"]),"chain_id":int(d["chain_id"]),
+                    "deployment_block":int(d.get("deployment_block",0)),
+                    "max_log_range":int(d.get("max_log_range",5000))})
+    return out
+
+def gql(url,q,variables=None):
+    x=request_json(url,{"query":q,"variables":variables or {}},{"Content-Type":"application/json"})
+    if x.get("errors"): raise RuntimeError("GraphQL: "+json.dumps(x["errors"])[:1000])
+    return x.get("data",{})
+
+def subgraph_pools(url):
+    q="""query Pools($lastID: ID!) { pools(first:1000,orderBy:id,orderDirection:asc,where:{id_gt:$lastID}) {
+      id feeTier liquidity token0{id symbol decimals} token1{id symbol decimals}
+      totalValueLockedToken0 totalValueLockedToken1 totalValueLockedUSD volumeUSD txCount
+    }}"""
+    rows=[]; cursor=""; pages=0
+    while True:
+        page=gql(url,q,{"lastID":cursor}).get("pools")
+        if not isinstance(page,list): raise ValueError("subgraph schema missing pools[]")
+        if not page: break
+        rows.extend(page); pages+=1; nxt=str(page[-1].get("id",""))
+        if not nxt or nxt==cursor: raise RuntimeError("subgraph cursor failed to advance")
+        cursor=nxt
+        if len(page)<1000: break
+    return rows,{"status":"OK","pages":pages,"pool_rows":len(rows),"endpoint_host":url.split("/")[2]}
+
+def subgraph_days(url,pool,days=90):
+    start=int((dt.datetime.now(dt.timezone.utc)-dt.timedelta(days=days)).timestamp())//86400*86400
+    q="""query Days($pool:String!,$start:Int!){poolDayDatas(first:1000,orderBy:date,orderDirection:asc,
+      where:{pool:$pool,date_gte:$start}){date feesUSD volumeUSD tvlUSD}}"""
+    rows=gql(url,q,{"pool":pool.lower(),"start":start}).get("poolDayDatas")
+    if not isinstance(rows,list): raise ValueError("subgraph schema missing poolDayDatas[]")
+    out={}; today=int(dt.datetime.now(dt.timezone.utc).timestamp())//86400*86400
+    for n in (1,7,30,90):
+        chosen=[r for r in rows if today-n*86400<=int(r.get("date",0))<today]
+        fees=sum(float(r.get("feesUSD") or 0) for r in chosen)
+        tvls=[float(r.get("tvlUSD") or 0) for r in chosen if float(r.get("tvlUSD") or 0)>0]
+        avg=sum(tvls)/len(tvls) if tvls else 0
+        out[f"subgraph_fee_usd_{n}d"]=fees
+        out[f"subgraph_avg_tvl_usd_{n}d"]=avg
+        out[f"subgraph_fee_apr_pct_{n}d"]=fees/avg*365/n*100 if avg else ""
+        out[f"subgraph_observed_days_{n}d"]=len(chosen)
+    return out
+
+def decode_created(log,d):
+    t=log.get("topics",[])
+    if len(t)<4 or t[0].lower()!=POOL_CREATED_TOPIC: raise ValueError("invalid PoolCreated log")
+    spacing=word(log["data"],0)
+    if spacing>=2**23: spacing-=2**24
+    return {"chain":d["chain"],"chain_id":d["chain_id"],"protocol":d["protocol"],"version":"v3",
+      "factory":d["factory"],"pool_address":addr("0x"+log["data"][-40:]),
+      "token0":topic_addr(t[1]),"token1":topic_addr(t[2]),"fee_tier":hx(t[3]),
+      "tick_spacing":spacing,"created_block":hx(log["blockNumber"]),
+      "created_tx":log.get("transactionHash",""),"source":"factory_PoolCreated_eth_getLogs"}
+
+def discover(url,d):
+    chain=hx(rpc(url,"eth_chainId",[]))
+    if chain!=d["chain_id"]: raise RuntimeError(f"RPC chain mismatch expected={d['chain_id']} actual={chain}")
+    latest=hx(rpc(url,"eth_blockNumber",[])); cur=d["deployment_block"]; chunk=d["max_log_range"]
+    rows=[]; scanned=0
+    while cur<=latest:
+        end=min(cur+chunk-1,latest)
+        try:
+            logs=rpc(url,"eth_getLogs",[{"fromBlock":hex(cur),"toBlock":hex(end),
+                 "address":d["factory"],"topics":[POOL_CREATED_TOPIC]}])
+        except Exception as e:
+            if chunk<=64: raise RuntimeError(f"getLogs {cur}-{end}: {e}") from e
+            chunk=max(64,chunk//2); continue
+        rows.extend(decode_created(x,d) for x in logs)
+        scanned+=end-cur+1; cur=end+1
+    return rows,{"latest_block":latest,"start_block":d["deployment_block"],
+                 "blocks_scanned":scanned,"pool_created_logs":len(rows),"final_chunk_size":chunk}
+
+def scan_swaps(url,pool,fee,protocol_fee,start,latest,chunk):
+    f0=f1=count=parts=0; cur=start
+    while cur<=latest:
+        end=min(cur+chunk-1,latest)
+        logs=rpc(url,"eth_getLogs",[{"fromBlock":hex(cur),"toBlock":hex(end),
+             "address":pool,"topics":[SWAP_TOPIC]}])
+        for log in logs:
+            a0=word(log["data"],0); a1=word(log["data"],1)
+            if a0>=2**255: a0-=2**256
+            if a1>=2**255: a1-=2**256
+            if a0>0:
+                gross=(a0*fee+FEE_DENOMINATOR-1)//FEE_DENOMINATOR
+                div=protocol_fee&15; f0+=gross-(gross//div if div else 0)
+            elif a1>0:
+                gross=(a1*fee+FEE_DENOMINATOR-1)//FEE_DENOMINATOR
+                div=(protocol_fee>>4)&15; f1+=gross-(gross//div if div else 0)
+            count+=1
+        parts+=1; cur=end+1
+    return count,f0,f1,parts
+
+def reconcile(url,p,d,latest,sg,sgurl):
+    a=p["pool_address"]
+    if rpc(url,"eth_getCode",[a,"latest"]) in ("0x",None): raise ValueError("pool has no bytecode")
+    factory="0x"+rpc_call(url,a,"0xc45a0155")[-40:].lower()
+    t0="0x"+rpc_call(url,a,"0x0dfe1681")[-40:].lower()
+    t1="0x"+rpc_call(url,a,"0xd21220a7")[-40:].lower()
+    fee=word(rpc_call(url,a,"0xddca3f43"))
+    liq=word(rpc_call(url,a,"0x1a686502"))
+    slot=rpc_call(url,a,"0x3850c7bd"); sqrtp=word(slot,0); tick=word(slot,1)
+    if tick>=2**23: tick-=2**24
+    fp=word(slot,5)&255
+    fg0=word(rpc_call(url,a,"0xf3058399")); fg1=word(rpc_call(url,a,"0x46141319"))
+    if factory!=d["factory"]: raise ValueError("pool factory() mismatch")
+    if (t0,t1)!=(p["token0"],p["token1"]): raise ValueError("pool token addresses mismatch")
+    if fee!=int(p["fee_tier"]): raise ValueError("pool fee tier mismatch")
+    count,f0,f1,parts=scan_swaps(url,a,fee,fp,max(d["deployment_block"],p["created_block"]),latest,d["max_log_range"])
+    out={"chain":p["chain"],"protocol":p["protocol"],"pool_address":a,"factory_verified":True,
+      "rpc_token0":t0,"rpc_token1":t1,"rpc_fee_tier":fee,"rpc_active_liquidity":str(liq),
+      "rpc_sqrt_price_x96":str(sqrtp),"rpc_tick":tick,"rpc_fee_protocol_packed":fp,
+      "rpc_fee_growth_global0_x128":str(fg0),"rpc_fee_growth_global1_x128":str(fg1),
+      "onchain_swap_count":count,"onchain_lp_fee_token0_raw":str(f0),"onchain_lp_fee_token1_raw":str(f1),
+      "swap_log_chunks":parts,"fee_usd":"","fee_apr_verified_pct":"",
+      "fee_method":"Swap event input deltas × pool fee tier; protocol share estimated using latest slot0 feeProtocol",
+      "fee_reconciliation_status":"ONCHAIN_TOKEN_UNITS_ONLY_HISTORICAL_USD_PRICES_AND_FEE_PROTOCOL_REPLAY_REQUIRED",
+      "reconciliation_status":"RPC_POOL_CONTRACT_VERIFIED"}
+    if sg:
+        sg0=str((sg.get("token0") or {}).get("id","")).lower()
+        sg1=str((sg.get("token1") or {}).get("id","")).lower()
+        sl=str(sg.get("liquidity",""))
+        out.update({"subgraph_match":True,"subgraph_token_order_matches_rpc":(sg0,sg1)==(t0,t1),
+          "subgraph_fee_tier_matches_rpc":str(sg.get("feeTier",""))==str(fee),
+          "subgraph_liquidity":sl,"subgraph_liquidity_matches_rpc":sl==str(liq),
+          "subgraph_tvl_usd":sg.get("totalValueLockedUSD",""),
+          "subgraph_tvl_token0":sg.get("totalValueLockedToken0",""),
+          "subgraph_tvl_token1":sg.get("totalValueLockedToken1","")})
+        if sgurl:
+            try: out.update(subgraph_days(sgurl,a))
+            except Exception as e: out["subgraph_daily_fee_error"]=str(e)
+    else:
+        out.update({"subgraph_match":False,"subgraph_token_order_matches_rpc":"",
+          "subgraph_fee_tier_matches_rpc":"","subgraph_liquidity_matches_rpc":""})
+    return out
+
+def main():
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--config",default="deployments.json")
+    ap.add_argument("--identity-registry",default="asset_identity_registry.json")
+    ap.add_argument("--output",default="output/multichain")
+    ap.add_argument("--strict",action="store_true")
+    ap.add_argument("--max-pools-per-deployment",type=int,default=0,help="test-only cap")
+    a=ap.parse_args()
+    try:
+        ds=validate_deployments(load(a.config)); registry=validate_registry(load(a.identity_registry))
+        aster=request_json("https://fapi.asterdex.com/fapi/v3/exchangeInfo")
+        bases={str(x.get("baseAsset","")).upper() for x in aster.get("symbols",[])
+               if x.get("status")=="TRADING" and x.get("contractType")=="PERPETUAL"}
+        rpc_by_chain={}
+        for d in ds:
+            u=os.getenv(d["rpc_env"],"").strip()
+            if u: rpc_by_chain.setdefault(d["chain_id"],(u,d))
+        approved=[]; checks=[]
+        for m in registry:
+            pair=rpc_by_chain.get(m["chain_id"])
+            if not pair:
+                checks.append({"chain":m["chain"],"base_asset":m["aster_base_asset"],"token_address":m["token_address"],"status":"RPC_NOT_CONFIGURED"}); continue
+            u,d=pair
+            try:
+                if hx(rpc(u,"eth_chainId",[]))!=m["chain_id"]: raise ValueError("RPC chain ID mismatch")
+                meta=token_meta(u,m["token_address"])
+                if meta["decimals"]!=m["expected_decimals"]: raise ValueError("on-chain decimals mismatch")
+                if m.get("expected_symbol") and meta["symbol"].upper()!=str(m["expected_symbol"]).upper():
+                    raise ValueError("on-chain symbol mismatch")
+                approved.append({**m,"onchain_symbol":meta["symbol"],"onchain_decimals":meta["decimals"]})
+                checks.append({"chain":m["chain"],"base_asset":m["aster_base_asset"],"token_address":m["token_address"],
+                               "onchain_symbol":meta["symbol"],"onchain_decimals":meta["decimals"],"status":"RPC_METADATA_VERIFIED"})
+            except Exception as e:
+                checks.append({"chain":m["chain"],"base_asset":m["aster_base_asset"],"token_address":m["token_address"],"status":"FAILED","error":str(e)})
+        address_map={(m["chain_id"],m["token_address"]):m for m in approved}
+        allp=[]; cover=[]; candidates=[]; reconciled=[]; missing=[]
+        for d in ds:
+            u=os.getenv(d["rpc_env"],"").strip()
+            if not u:
+                missing.append(d["rpc_env"]); cover.append({"chain":d["chain"],"protocol":d["protocol"],"status":"RPC_NOT_CONFIGURED"}); continue
+            pools,meta=discover(u,d)
+            if a.max_pools_per_deployment: pools=pools[:a.max_pools_per_deployment]
+            sgurl=os.getenv(d.get("subgraph_env",""),"").strip() if d.get("subgraph_env") else ""
+            srows=[]; sstatus={"status":"NOT_CONFIGURED"}
+            if sgurl:
+                try: srows,sstatus=subgraph_pools(sgurl)
+                except Exception as e: sstatus={"status":"ERROR","error":str(e)}
+            smap={str(x.get("id","")).lower():x for x in srows}; local=[]
+            for p in pools:
+                sg=smap.get(p["pool_address"]); p["subgraph_match"]=bool(sg)
+                if sg:
+                    p["subgraph_liquidity"]=str(sg.get("liquidity",""))
+                    p["subgraph_tvl_usd"]=str(sg.get("totalValueLockedUSD",""))
+                allp.append(p)
+                for side in ("token0","token1"):
+                    m=address_map.get((d["chain_id"],p[side]))
+                    if m and m["aster_base_asset"] in bases:
+                        x={**p,"matched_aster_base_asset":m["aster_base_asset"],
+                           "matched_token_address":p[side],"canonical_asset_id":m["canonical_asset_id"],
+                           "identity_source_url":m["source_url"],"identity_verified_at":m["verified_at"]}
+                        candidates.append(x); local.append(x)
+            cover.append({"chain":d["chain"],"chain_id":d["chain_id"],"protocol":d["protocol"],
+              "status":"RPC_FACTORY_SCAN_COMPLETE" if not a.max_pools_per_deployment else "TEST_CAPPED",
+              **meta,"subgraph":sstatus})
+            for p in {x["pool_address"]:x for x in local}.values():
+                try: reconciled.append(reconcile(u,p,d,meta["latest_block"],smap.get(p["pool_address"]),sgurl))
+                except Exception as e:
+                    reconciled.append({"chain":d["chain"],"protocol":d["protocol"],"pool_address":p["pool_address"],
+                                       "reconciliation_status":"FAILED","error":str(e)})
+        out=Path(a.output); out.mkdir(parents=True,exist_ok=True)
+        dump(out/"factory_pools.json",allp); dump(out/"pool_reconciliation.json",reconciled)
+        dump(out/"deployment_coverage.json",cover); dump(out/"identity_verification.json",checks)
+        fields=["chain","chain_id","protocol","factory","pool_address","token0","token1","fee_tier","tick_spacing",
+          "created_block","matched_aster_base_asset","matched_token_address","canonical_asset_id","identity_source_url",
+          "identity_verified_at","subgraph_match"]
+        csvout(out/"aster_pool_intersections.csv",candidates,fields)
+        partial=bool(missing or a.max_pools_per_deployment or any(x["status"]!="RPC_FACTORY_SCAN_COMPLETE" for x in cover))
+        summary={"generated_at":now(),"read_only":True,"aster_live_unique_base_assets":len(bases),
+          "identity_registry_entries":len(registry),"identity_mappings_rpc_verified":len(approved),
+          "identity_mapping_failures":sum(x["status"]=="FAILED" for x in checks),
+          "unmapped_aster_assets":sorted(bases-{m["aster_base_asset"] for m in approved}),
+          "deployments_configured":len(ds),"deployments_rpc_scanned":sum(x["status"] in ("RPC_FACTORY_SCAN_COMPLETE","TEST_CAPPED") for x in cover),
+          "factory_pools_discovered":len(allp),"exact_address_aster_pool_intersections":len(candidates),
+          "pool_reconciliations_attempted":len(reconciled),
+          "pool_reconciliations_passed":sum(x.get("reconciliation_status")=="RPC_POOL_CONTRACT_VERIFIED" for x in reconciled),
+          "pool_reconciliations_failed":sum(x.get("reconciliation_status")=="FAILED" for x in reconciled),
+          "missing_rpc_environment_variables":sorted(set(missing)),
+          "coverage_status":"PARTIAL_NOT_EXHAUSTIVE" if partial else "FACTORY_LOG_SCAN_COMPLETE_FOR_CONFIGURED_DEPLOYMENTS",
+          "fee_status":"ONCHAIN_TOKEN_UNIT_FEES_PLUS_SUBGRAPH_DAILY_FEE_APR_WHERE_AVAILABLE_NOT_FULLY_RECONCILED_USD",
+          "limitations":[
+            "Only configured Uniswap v3-compatible factories are included; Uniswap v4, Algebra, Aerodrome Slipstream and other custom factories need protocol-specific adapters.",
+            "Coverage is only for configured deployments from configured start blocks through the sampled latest block.",
+            "Subgraphs are optional independent indexes and must be schema/currentness checked.",
+            "Asset identity requires explicit human approval; RPC verifies bytecode, chain and decimals, not economic identity.",
+            "Historical on-chain fee sums use the latest feeProtocol setting; historical protocol fee changes are not replayed.",
+            "Subgraph daily fee APR is not independently reconciled to historical token prices and on-chain fee units.",
+            "Current active liquidity is a point-in-time state, not time-weighted liquidity or complete TVL."
+          ]}
+        dump(out/"pipeline_manifest.json",{"summary":summary,"deployment_coverage":cover})
+        print(json.dumps(summary,indent=2,sort_keys=True))
+        if a.strict and summary["coverage_status"]!="FACTORY_LOG_SCAN_COMPLETE_FOR_CONFIGURED_DEPLOYMENTS": return 2
+        return 0
+    except Exception as e:
+        print(f"MULTICHAIN_SCAN_FAILED: {e}",file=sys.stderr); return 1
+
+if __name__=="__main__": raise SystemExit(main())
