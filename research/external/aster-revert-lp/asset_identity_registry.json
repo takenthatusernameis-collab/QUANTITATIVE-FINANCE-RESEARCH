@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "mappings": [],
+  "instructions": "Only add an entry after independently identifying the canonical asset and chain token address. Set identity_approved=true only after human review; record canonical_asset_id, expected_decimals, source_url, verified_at and reviewed_by. On-chain symbol/decimals/bytecode are cross-checks, not proof of identity."
+}
