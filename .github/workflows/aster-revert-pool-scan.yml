@@ -1,0 +1,43 @@
+name: Aster concentrated-liquidity candidate scan
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aster-clp-candidate-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: research/external/aster-revert-lp
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run deterministic tests
+        run: python -m unittest -v test_aster_revert_scan.py
+      - name: Fetch catalogues and build candidate outputs
+        env:
+          DEFILLAMA_API_KEY: ${{ secrets.DEFILLAMA_API_KEY }}
+        run: python aster_revert_scan.py --output output
+      - name: Upload timestamped research evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: aster-clp-candidate-scan-${{ github.run_id }}
+          path: |
+            research/external/aster-revert-lp/output/*.csv
+            research/external/aster-revert-lp/output/*.json
+          if-no-files-found: error
+          retention-days: 90
