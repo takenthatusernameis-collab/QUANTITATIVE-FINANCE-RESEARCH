@@ -48,12 +48,32 @@ def identity_candidate_rows(aster_bases,coins):
             coin_id=str(coin.get("id",""))
             rows.append({"aster_base_asset":symbol,"chain":chain,"chain_id":chain_id,
                 "token_address":token,"canonical_asset_id_candidate":coin_id,
-                "candidate_name":str(coin.get("name","")),
+                "candidate_name":str(coin.get("name","")),"candidate_symbol":symbol,
                 "source_url":f"https://www.coingecko.com/en/coins/{coin_id}",
                 "status":"REVIEW_REQUIRED_SYMBOL_ONLY_CANDIDATE",
                 "approved_for_matching":False})
     return sorted(rows,key=lambda x:(x["aster_base_asset"],x["chain"],x["candidate_name"],x["token_address"]))
 
+
+def candidate_pool_intersections(pools,candidates):
+    """Expose address-level candidate pool hits without promoting symbol suggestions to identity approval."""
+    by_address={}
+    for c in candidates:
+        key=(int(c["chain_id"]),addr(str(c["token_address"])))
+        by_address.setdefault(key,[]).append(c)
+    rows=[]
+    for p in pools:
+        for side in ("token0","token1"):
+            for c in by_address.get((int(p["chain_id"]),addr(p[side])),[]):
+                rows.append({**p,"matched_token_side":side,
+                    "candidate_aster_base_asset":c["aster_base_asset"],
+                    "candidate_symbol":c.get("candidate_symbol",""),
+                    "candidate_name":c.get("candidate_name",""),
+                    "candidate_canonical_asset_id":c.get("canonical_asset_id_candidate",""),
+                    "candidate_source_url":c.get("source_url",""),
+                    "identity_approval_status":"UNAPPROVED_SYMBOL_ONLY_CANDIDATE",
+                    "approved_for_matching":False})
+    return sorted(rows,key=lambda x:(x["chain_id"],x["protocol"],x["pool_address"],x["candidate_aster_base_asset"]))
 
 def now():
     return dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
@@ -355,7 +375,7 @@ def main():
             except Exception as e:
                 checks.append({"chain":m["chain"],"base_asset":m["aster_base_asset"],"token_address":m["token_address"],"status":"FAILED","error":str(e)})
         address_map={(m["chain_id"],m["token_address"]):m for m in approved}
-        allp=[]; cover=[]; candidates=[]; reconciled=[]; missing=[]
+        allp=[]; cover=[]; candidates=[]; reconciled=[]; missing=[]; scan_context={}
         for d in ds:
             u,rpc_source=resolve_rpc(d,a.allow_public_rpc)
             if not u:
@@ -376,6 +396,7 @@ def main():
                 try: srows,sstatus=subgraph_pools(sgurl)
                 except Exception as e: sstatus={"status":"ERROR","error":str(e)}
             smap={str(x.get("id","")).lower():x for x in srows}; local=[]
+            scan_context[(d["chain_id"],d["protocol"])]={"url":u,"deployment":d,"latest":meta["latest_block"],"subgraph_map":smap,"subgraph_url":sgurl}
             for p in pools:
                 sg=smap.get(p["pool_address"]); p["subgraph_match"]=bool(sg)
                 if sg:
@@ -398,11 +419,59 @@ def main():
                 except Exception as e:
                     reconciled.append({"chain":d["chain"],"protocol":d["protocol"],"pool_address":p["pool_address"],
                                        "reconciliation_status":"FAILED","error":str(e)})
+        candidate_pool_rows=candidate_pool_intersections(allp,identity_suggestions)
+        candidate_token_keys=sorted({(int(x["chain_id"]),x["matched_token_address"]) for x in candidate_pool_rows})
+        candidate_checks=[]
+        for chain_id,token_address in candidate_token_keys:
+            ctx=next((v for (cid,_),v in scan_context.items() if cid==chain_id),None)
+            matching=[x for x in candidate_pool_rows if int(x["chain_id"])==chain_id and x["matched_token_address"]==token_address]
+            check={"chain_id":chain_id,"token_address":token_address,
+                   "candidate_aster_assets":sorted({x["candidate_aster_base_asset"] for x in matching}),
+                   "candidate_symbols":sorted({x["candidate_symbol"] for x in matching}),
+                   "identity_approval_status":"UNAPPROVED_SYMBOL_ONLY_CANDIDATE"}
+            try:
+                if not ctx: raise RuntimeError("no successful RPC deployment on candidate chain")
+                if hx(rpc(ctx["url"],"eth_chainId",[]))!=chain_id: raise RuntimeError("RPC chain ID mismatch")
+                meta=token_meta(ctx["url"],token_address)
+                expected=set(check["candidate_symbols"])
+                check.update({"onchain_symbol":meta["symbol"],"onchain_decimals":meta["decimals"],
+                    "candidate_symbol_matches_onchain":meta["symbol"].upper() in expected,
+                    "status":"RPC_METADATA_VERIFIED_CANDIDATE_ONLY"})
+            except Exception as e:
+                check.update({"status":"RPC_METADATA_CHECK_FAILED","error":str(e)})
+            candidate_checks.append(check)
+        candidate_pool_reconciliations=[]
+        candidate_pool_groups={}
+        for x in candidate_pool_rows:
+            candidate_pool_groups.setdefault((int(x["chain_id"]),x["protocol"],x["pool_address"]),[]).append(x)
+        for key,matching in candidate_pool_groups.items():
+            ctx=scan_context.get((key[0],key[1]))
+            if not ctx: continue
+            p=next(x for x in allp if int(x["chain_id"])==key[0] and x["protocol"]==key[1] and x["pool_address"]==key[2])
+            try:
+                row=reconcile(ctx["url"],p,ctx["deployment"],ctx["latest"],
+                    ctx["subgraph_map"].get(key[2]),ctx["subgraph_url"])
+                row.update({"identity_approval_status":"UNAPPROVED_SYMBOL_ONLY_CANDIDATE",
+                    "candidate_aster_assets":sorted({x["candidate_aster_base_asset"] for x in matching}),
+                    "candidate_canonical_asset_ids":sorted({x["candidate_canonical_asset_id"] for x in matching}),
+                    "eligible_for_approved_aster_ranking":False})
+            except Exception as e:
+                row={"chain":p["chain"],"protocol":p["protocol"],"pool_address":p["pool_address"],
+                    "reconciliation_status":"FAILED","error":str(e),
+                    "identity_approval_status":"UNAPPROVED_SYMBOL_ONLY_CANDIDATE",
+                    "eligible_for_approved_aster_ranking":False}
+            candidate_pool_reconciliations.append(row)
         out=Path(a.output); out.mkdir(parents=True,exist_ok=True)
         dump(out/"factory_pools.json",allp); dump(out/"pool_reconciliation.json",reconciled)
+        dump(out/"identity_candidate_rpc_checks.json",candidate_checks)
+        dump(out/"identity_candidate_pool_reconciliation.json",candidate_pool_reconciliations)
+        csvout(out/"identity_candidate_pool_intersections.csv",candidate_pool_rows,
+          ["chain","chain_id","protocol","factory","pool_address","token0","token1","fee_tier","tick_spacing",
+           "created_block","matched_token_side","candidate_aster_base_asset","candidate_symbol","candidate_name",
+           "candidate_canonical_asset_id","candidate_source_url","identity_approval_status","approved_for_matching"])
         dump(out/"deployment_coverage.json",cover); dump(out/"identity_verification.json",checks)
         dump(out/"identity_candidate_source.json",identity_source_status)
-        csvout(out/"identity_candidates.csv",identity_suggestions,["aster_base_asset","chain","chain_id","token_address","canonical_asset_id_candidate","candidate_name","source_url","status","approved_for_matching"])
+        csvout(out/"identity_candidates.csv",identity_suggestions,["aster_base_asset","chain","chain_id","token_address","canonical_asset_id_candidate","candidate_name","candidate_symbol","source_url","status","approved_for_matching"])
         fields=["chain","chain_id","protocol","factory","pool_address","token0","token1","fee_tier","tick_spacing",
           "created_block","matched_aster_base_asset","matched_token_address","canonical_asset_id","identity_source_url",
           "identity_verified_at","subgraph_match"]
@@ -410,7 +479,13 @@ def main():
         partial=bool(missing or a.max_pools_per_deployment or a.recent_block_window>0 or any(x["status"]!="RPC_FACTORY_SCAN_COMPLETE" for x in cover))
         summary={"generated_at":now(),"read_only":True,"aster_live_unique_base_assets":len(bases),
           "identity_registry_entries":len(registry),"identity_mappings_rpc_verified":len(approved),
-          "identity_candidate_suggestions":len(identity_suggestions),"identity_candidate_source_status":identity_source_status["status"],
+          "identity_candidate_suggestions":len(identity_suggestions),
+          "identity_candidate_pool_intersections":len(candidate_pool_rows),
+          "identity_candidate_unique_pools":len(candidate_pool_groups),
+          "candidate_identity_rpc_checks_attempted":len(candidate_checks),
+          "candidate_identity_rpc_checks_passed":sum(x["status"]=="RPC_METADATA_VERIFIED_CANDIDATE_ONLY" for x in candidate_checks),
+          "candidate_pool_reconciliations_attempted":len(candidate_pool_reconciliations),
+          "candidate_pool_reconciliations_passed":sum(x.get("reconciliation_status")=="RPC_POOL_CONTRACT_VERIFIED" for x in candidate_pool_reconciliations),"identity_candidate_source_status":identity_source_status["status"],
           "identity_mapping_failures":sum(x["status"]=="FAILED" for x in checks),
           "unmapped_aster_assets":sorted(bases-{m["aster_base_asset"] for m in approved}),
           "deployments_configured":len(ds),"deployments_rpc_scanned":sum(x["status"] in ("RPC_FACTORY_SCAN_COMPLETE","TEST_CAPPED","RECENT_WINDOW_ONLY") for x in cover),
@@ -429,6 +504,7 @@ def main():
             "Shared public RPC endpoints are rate-limited and are not assumed to provide archival guarantees; provider errors or pruned history must remain visible.",
             "Subgraphs are optional independent indexes and must be schema/currentness checked.",
             "Asset identity requires explicit human approval; RPC verifies bytecode, chain and decimals, not economic identity.",
+            "Candidate pool intersections and their metrics are quarantined review leads, never approved Aster intersections or ranking inputs.",
             "Historical on-chain fee sums use the latest feeProtocol setting; historical protocol fee changes are not replayed.",
             "Subgraph daily fee APR is not independently reconciled to historical token prices and on-chain fee units.",
             "Current active liquidity is a point-in-time state, not time-weighted liquidity or complete TVL."
