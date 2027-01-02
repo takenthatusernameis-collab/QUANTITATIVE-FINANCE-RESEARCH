@@ -51,7 +51,7 @@ class MultiChainTests(unittest.TestCase):
             self.assertEqual(resolve_rpc(d,True),("https://eth.drpc.org","public_shared_fallback"))
         for chain,endpoint in {
             "optimism":"https://mainnet.optimism.io",
-            "bsc":"https://bnb.api.onfinality.io/public",
+            "bsc":"https://bsc-rpc.blockreq.com/v1/rpc/public",
             "linea":"https://linea.drpc.org",
             "unichain":"https://mainnet.unichain.org",
             "robinhood":"https://rpc.mainnet.chain.robinhood.com",
