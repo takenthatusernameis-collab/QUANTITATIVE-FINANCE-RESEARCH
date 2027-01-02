@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch
-from multichain_pipeline import POOL_CREATED_TOPIC, SWAP_TOPIC, candidate_pool_intersections, decode_created, discover, identity_candidate_rows, resolve_rpc, scan_swaps, topic_addr, validate_deployments, validate_registry, word
+from multichain_pipeline import POOL_CREATED_TOPIC, SWAP_TOPIC, candidate_pool_intersections, decode_created, discover, identity_candidate_rows, resolve_rpc, signed_word, scan_swaps, topic_addr, validate_deployments, validate_registry, word
 
 class MultiChainTests(unittest.TestCase):
     def test_event_topics_are_full_keccak_hashes(self):
@@ -51,7 +51,7 @@ class MultiChainTests(unittest.TestCase):
             self.assertEqual(resolve_rpc(d,True),("https://eth.drpc.org","public_shared_fallback"))
         for chain,endpoint in {
             "optimism":"https://mainnet.optimism.io",
-            "bsc":"https://bsc-rpc.blockreq.com/v1/rpc/public",
+            "bsc":"https://bnb.api.onfinality.io/public",
             "linea":"https://linea.drpc.org",
             "unichain":"https://mainnet.unichain.org",
             "robinhood":"https://rpc.mainnet.chain.robinhood.com",
@@ -83,6 +83,12 @@ class MultiChainTests(unittest.TestCase):
         self.assertEqual(rows[0]["matched_token_address"],token)
         self.assertFalse(rows[0]["approved_for_matching"])
         self.assertEqual(rows[0]["identity_approval_status"],"UNAPPROVED_SYMBOL_ONLY_CANDIDATE")
+
+    def test_signed_abi_int24_decoding(self):
+        negative=(2**256-123).to_bytes(32,"big").hex()
+        positive=(123).to_bytes(32,"big").hex()
+        self.assertEqual(signed_word("0x"+negative,0,24),-123)
+        self.assertEqual(signed_word("0x"+positive,0,24),123)
 
     def test_registry_requires_approval_and_provenance(self):
         row={"chain":"ethereum","chain_id":1,"aster_base_asset":"BTC","token_address":"0x"+"a"*40,
