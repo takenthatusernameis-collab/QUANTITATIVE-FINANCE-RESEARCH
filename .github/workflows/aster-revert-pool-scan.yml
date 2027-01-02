@@ -73,8 +73,23 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - name: Run complete configured factory scan and independent RPC reconciliation
-        run: python multichain_pipeline.py --strict
+      - name: Run configured factory scan and independent RPC reconciliation
+        shell: bash
+        run: |
+          required=(RPC_ETHEREUM_URL RPC_ARBITRUM_URL RPC_OPTIMISM_URL RPC_POLYGON_URL RPC_BASE_URL RPC_BSC_URL RPC_LINEA_URL RPC_OPBNB_URL)
+          missing=0
+          for name in "${required[@]}"; do
+            if [[ -z "${!name}" ]]; then
+              echo "Missing optional RPC secret: $name"
+              missing=1
+            fi
+          done
+          if [[ "$missing" -eq 0 ]]; then
+            python multichain_pipeline.py --strict
+          else
+            echo "Running available deployments only; manifest will explicitly mark incomplete coverage."
+            python multichain_pipeline.py
+          fi
       - name: Upload discovery and reconciliation evidence
         uses: actions/upload-artifact@v4
         with:
