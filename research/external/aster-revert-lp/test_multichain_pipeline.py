@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch
-from multichain_pipeline import POOL_CREATED_TOPIC, SWAP_TOPIC, candidate_pool_intersections, decode_created, discover, identity_candidate_rows, resolve_rpc, signed_word, scan_swaps, topic_addr, validate_deployments, validate_registry, word
+from multichain_pipeline import POOL_CREATED_TOPIC, SWAP_TOPIC, candidate_pool_intersections, decode_created, discover, fee_window_start, identity_candidate_rows, resolve_rpc, signed_word, scan_swaps, topic_addr, validate_deployments, validate_registry, word
 
 class MultiChainTests(unittest.TestCase):
     def test_event_topics_are_full_keccak_hashes(self):
@@ -89,6 +89,13 @@ class MultiChainTests(unittest.TestCase):
         positive=(123).to_bytes(32,"big").hex()
         self.assertEqual(signed_word("0x"+negative,0,24),-123)
         self.assertEqual(signed_word("0x"+positive,0,24),123)
+
+    def test_fee_window_is_recent_and_respects_pool_creation(self):
+        self.assertEqual(fee_window_start(100,950,10000,1000),9001)
+        self.assertEqual(fee_window_start(100,9950,10000,1000),9950)
+        self.assertEqual(fee_window_start(9900,9950,10000,1000),9950)
+        with self.assertRaises(ValueError):
+            fee_window_start(0,0,100,0)
 
     def test_registry_requires_approval_and_provenance(self):
         row={"chain":"ethereum","chain_id":1,"aster_base_asset":"BTC","token_address":"0x"+"a"*40,
