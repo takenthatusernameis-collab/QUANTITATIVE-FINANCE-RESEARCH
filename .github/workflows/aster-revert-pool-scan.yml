@@ -89,7 +89,7 @@ jobs:
             python multichain_pipeline.py --strict
           else
             echo "Running available deployments only; manifest will explicitly mark incomplete coverage."
-            python multichain_pipeline.py
+            python multichain_pipeline.py --allow-public-rpc --recent-block-window 100000
           fi
       - name: Upload discovery and reconciliation evidence
         uses: actions/upload-artifact@v4

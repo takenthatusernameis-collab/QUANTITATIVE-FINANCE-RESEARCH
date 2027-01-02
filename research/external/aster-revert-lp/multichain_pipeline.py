@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read-only multi-chain v3 CLP factory discovery and RPC reconciliation."""
 from __future__ import annotations
-import argparse, csv, datetime as dt, json, os, re, sys, urllib.request
+import argparse, csv, datetime as dt, json, os, re, sys, time, urllib.error, urllib.request
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -9,6 +9,17 @@ from typing import Any
 POOL_CREATED_TOPIC="0x783cca1c0412dd0d695e784568c96da2e9c22ff989357a2e8b1d9b2b4e6b7118"
 SWAP_TOPIC="0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67"
 FEE_DENOMINATOR=1_000_000
+
+PUBLIC_RPC_BY_CHAIN={
+    "ethereum":"https://ethereum-rpc.publicnode.com",
+    "arbitrum":"https://arb1.arbitrum.io/rpc",
+    "optimism":"https://optimism-rpc.publicnode.com",
+    "polygon":"https://polygon-bor-rpc.publicnode.com",
+    "base":"https://base-rpc.publicnode.com",
+    "bsc":"https://bsc-rpc.publicnode.com",
+    "linea":"https://linea-rpc.publicnode.com",
+    "opbnb":"https://opbnb-rpc.publicnode.com",
+}
 
 PLATFORM_BY_CHAIN={
     "ethereum":(1,"ethereum"),"arbitrum":(42161,"arbitrum-one"),
@@ -45,14 +56,35 @@ def identity_candidate_rows(aster_bases,coins):
 def now():
     return dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
 
-def request_json(url,payload=None,headers=None,timeout=60):
+def request_json(url,payload=None,headers=None,timeout=60,attempts=5):
     body=None if payload is None else json.dumps(payload).encode()
-    h={"User-Agent":"QFR-Aster-Multichain-Research/2.2","Accept":"application/json"}
+    h={"User-Agent":"QFR-Aster-Multichain-Research/2.3","Accept":"application/json"}
     if body is not None: h["Content-Type"]="application/json"
     h.update(headers or {})
-    req=urllib.request.Request(url,data=body,headers=h)
-    with urllib.request.urlopen(req,timeout=timeout) as response:
-        return json.loads(response.read().decode())
+    last_error=None
+    for attempt in range(1,attempts+1):
+        req=urllib.request.Request(url,data=body,headers=h)
+        try:
+            with urllib.request.urlopen(req,timeout=timeout) as response:
+                return json.loads(response.read().decode())
+        except urllib.error.HTTPError as e:
+            last_error=e
+            if e.code not in (408,425,429,500,502,503,504) or attempt==attempts: raise
+            retry=e.headers.get("Retry-After","")
+            delay=min(float(retry),30.0) if retry.isdigit() else min(2**(attempt-1),16)
+        except (urllib.error.URLError,TimeoutError,json.JSONDecodeError) as e:
+            last_error=e
+            if attempt==attempts: raise
+            delay=min(2**(attempt-1),16)
+        time.sleep(delay)
+    raise RuntimeError(f"request failed after {attempts} attempts: {last_error}")
+
+def resolve_rpc(d,allow_public=False):
+    configured=os.getenv(d["rpc_env"],"").strip()
+    if configured: return configured,"repository_secret"
+    if allow_public and d["chain"] in PUBLIC_RPC_BY_CHAIN:
+        return PUBLIC_RPC_BY_CHAIN[d["chain"]],"public_shared_fallback"
+    return "","unavailable"
 
 def rpc(url,method,params):
     result=request_json(url,{"jsonrpc":"2.0","id":1,"method":method,"params":params})
@@ -173,10 +205,11 @@ def decode_created(log,d):
       "tick_spacing":spacing,"created_block":hx(log["blockNumber"]),
       "created_tx":log.get("transactionHash",""),"source":"factory_PoolCreated_eth_getLogs"}
 
-def discover(url,d):
+def discover(url,d,start_override=None):
     chain=hx(rpc(url,"eth_chainId",[]))
     if chain!=d["chain_id"]: raise RuntimeError(f"RPC chain mismatch expected={d['chain_id']} actual={chain}")
-    latest=hx(rpc(url,"eth_blockNumber",[])); cur=d["deployment_block"]; chunk=d["max_log_range"]
+    latest=hx(rpc(url,"eth_blockNumber",[])); cur=max(d["deployment_block"],int(start_override)) if start_override is not None else d["deployment_block"]
+    scan_start=cur; chunk=d["max_log_range"]
     rows=[]; scanned=0
     while cur<=latest:
         end=min(cur+chunk-1,latest)
@@ -188,7 +221,7 @@ def discover(url,d):
             chunk=max(64,chunk//2); continue
         rows.extend(decode_created(x,d) for x in logs)
         scanned+=end-cur+1; cur=end+1
-    return rows,{"latest_block":latest,"start_block":d["deployment_block"],
+    return rows,{"latest_block":latest,"start_block":scan_start,
                  "blocks_scanned":scanned,"pool_created_logs":len(rows),"final_chunk_size":chunk}
 
 def scan_swaps(url,pool,fee,protocol_fee,start,latest,chunk,swap_topic,protocol_mode):
@@ -279,6 +312,8 @@ def main():
     ap.add_argument("--output",default="output/multichain")
     ap.add_argument("--strict",action="store_true")
     ap.add_argument("--max-pools-per-deployment",type=int,default=0,help="test-only cap")
+    ap.add_argument("--allow-public-rpc",action="store_true",help="use documented shared public RPC endpoints only when a repository secret is absent")
+    ap.add_argument("--recent-block-window",type=int,default=0,help="scan only this many most-recent blocks; always marks coverage partial")
     a=ap.parse_args()
     try:
         ds=validate_deployments(load(a.config)); registry=validate_registry(load(a.identity_registry))
@@ -298,7 +333,7 @@ def main():
             identity_source_status={"status":"ERROR","url":cg_url,"error":str(e)}
         rpc_by_chain={}
         for d in ds:
-            u=os.getenv(d["rpc_env"],"").strip()
+            u,source=resolve_rpc(d,a.allow_public_rpc)
             if u: rpc_by_chain.setdefault(d["chain_id"],(u,d))
         approved=[]; checks=[]
         for m in registry:
@@ -320,10 +355,12 @@ def main():
         address_map={(m["chain_id"],m["token_address"]):m for m in approved}
         allp=[]; cover=[]; candidates=[]; reconciled=[]; missing=[]
         for d in ds:
-            u=os.getenv(d["rpc_env"],"").strip()
+            u,rpc_source=resolve_rpc(d,a.allow_public_rpc)
             if not u:
-                missing.append(d["rpc_env"]); cover.append({"chain":d["chain"],"protocol":d["protocol"],"status":"RPC_NOT_CONFIGURED"}); continue
-            pools,meta=discover(u,d)
+                missing.append(d["rpc_env"]); cover.append({"chain":d["chain"],"protocol":d["protocol"],"status":"RPC_NOT_CONFIGURED","rpc_source":"unavailable"}); continue
+            latest_hint=hx(rpc(u,"eth_blockNumber",[]))
+            start_override=max(d["deployment_block"],latest_hint-a.recent_block_window+1) if a.recent_block_window>0 else None
+            pools,meta=discover(u,d,start_override)
             if a.max_pools_per_deployment: pools=pools[:a.max_pools_per_deployment]
             sgurl=os.getenv(d.get("subgraph_env",""),"").strip() if d.get("subgraph_env") else ""
             srows=[]; sstatus={"status":"NOT_CONFIGURED"}
@@ -345,7 +382,8 @@ def main():
                            "identity_source_url":m["source_url"],"identity_verified_at":m["verified_at"]}
                         candidates.append(x); local.append(x)
             cover.append({"chain":d["chain"],"chain_id":d["chain_id"],"protocol":d["protocol"],
-              "status":"RPC_FACTORY_SCAN_COMPLETE" if not a.max_pools_per_deployment else "TEST_CAPPED",
+              "status":("RECENT_WINDOW_ONLY" if a.recent_block_window>0 else ("RPC_FACTORY_SCAN_COMPLETE" if not a.max_pools_per_deployment else "TEST_CAPPED")),
+              "rpc_source":rpc_source,"requested_recent_block_window":a.recent_block_window or None,
               **meta,"subgraph":sstatus})
             for p in {x["pool_address"]:x for x in local}.values():
                 try: reconciled.append(reconcile(u,p,d,meta["latest_block"],smap.get(p["pool_address"]),sgurl))
@@ -361,13 +399,15 @@ def main():
           "created_block","matched_aster_base_asset","matched_token_address","canonical_asset_id","identity_source_url",
           "identity_verified_at","subgraph_match"]
         csvout(out/"aster_pool_intersections.csv",candidates,fields)
-        partial=bool(missing or a.max_pools_per_deployment or any(x["status"]!="RPC_FACTORY_SCAN_COMPLETE" for x in cover))
+        partial=bool(missing or a.max_pools_per_deployment or a.recent_block_window>0 or any(x["status"]!="RPC_FACTORY_SCAN_COMPLETE" for x in cover))
         summary={"generated_at":now(),"read_only":True,"aster_live_unique_base_assets":len(bases),
           "identity_registry_entries":len(registry),"identity_mappings_rpc_verified":len(approved),
           "identity_candidate_suggestions":len(identity_suggestions),"identity_candidate_source_status":identity_source_status["status"],
           "identity_mapping_failures":sum(x["status"]=="FAILED" for x in checks),
           "unmapped_aster_assets":sorted(bases-{m["aster_base_asset"] for m in approved}),
-          "deployments_configured":len(ds),"deployments_rpc_scanned":sum(x["status"] in ("RPC_FACTORY_SCAN_COMPLETE","TEST_CAPPED") for x in cover),
+          "deployments_configured":len(ds),"deployments_rpc_scanned":sum(x["status"] in ("RPC_FACTORY_SCAN_COMPLETE","TEST_CAPPED","RECENT_WINDOW_ONLY") for x in cover),
+          "public_rpc_fallback_deployments":sum(x.get("rpc_source")=="public_shared_fallback" for x in cover),
+          "recent_block_window":a.recent_block_window or None,
           "factory_pools_discovered":len(allp),"exact_address_aster_pool_intersections":len(candidates),
           "pool_reconciliations_attempted":len(reconciled),
           "pool_reconciliations_passed":sum(x.get("reconciliation_status")=="RPC_POOL_CONTRACT_VERIFIED" for x in reconciled),
@@ -377,7 +417,8 @@ def main():
           "fee_status":"ONCHAIN_TOKEN_UNIT_FEES_PLUS_SUBGRAPH_DAILY_FEE_APR_WHERE_AVAILABLE_NOT_FULLY_RECONCILED_USD",
           "limitations":[
             "Only configured Uniswap v3-compatible factories are included; Uniswap v4, Algebra, Aerodrome Slipstream and other custom factories need protocol-specific adapters.",
-            "Coverage is only for configured deployments from configured start blocks through the sampled latest block.",
+            "Coverage is only for configured deployments from configured start blocks through the sampled latest block; recent-window mode is explicitly partial.",
+            "Shared public RPC endpoints are rate-limited and are not assumed to provide archival guarantees; provider errors or pruned history must remain visible.",
             "Subgraphs are optional independent indexes and must be schema/currentness checked.",
             "Asset identity requires explicit human approval; RPC verifies bytecode, chain and decimals, not economic identity.",
             "Historical on-chain fee sums use the latest feeProtocol setting; historical protocol fee changes are not replayed.",

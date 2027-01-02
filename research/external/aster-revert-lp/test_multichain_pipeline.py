@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch
-from multichain_pipeline import POOL_CREATED_TOPIC, SWAP_TOPIC, decode_created, identity_candidate_rows, scan_swaps, topic_addr, validate_deployments, validate_registry, word
+from multichain_pipeline import POOL_CREATED_TOPIC, SWAP_TOPIC, decode_created, discover, identity_candidate_rows, resolve_rpc, scan_swaps, topic_addr, validate_deployments, validate_registry, word
 
 class MultiChainTests(unittest.TestCase):
     def test_event_topics_are_full_keccak_hashes(self):
@@ -44,6 +44,24 @@ class MultiChainTests(unittest.TestCase):
         self.assertTrue(all(x["status"]=="REVIEW_REQUIRED_SYMBOL_ONLY_CANDIDATE" for x in rows))
         self.assertTrue(all(x["approved_for_matching"] is False for x in rows))
         self.assertTrue(all(x["token_address"].startswith("0x") and len(x["token_address"])==42 for x in rows))
+    def test_public_rpc_fallback_is_opt_in_and_explicit(self):
+        d={"chain":"ethereum","rpc_env":"RPC_ETHEREUM_URL"}
+        with patch.dict("os.environ",{"RPC_ETHEREUM_URL":""},clear=False):
+            self.assertEqual(resolve_rpc(d,False),("","unavailable"))
+            self.assertEqual(resolve_rpc(d,True),("https://ethereum-rpc.publicnode.com","public_shared_fallback"))
+        with patch.dict("os.environ",{"RPC_ETHEREUM_URL":"https://private.example/rpc"},clear=False):
+            self.assertEqual(resolve_rpc(d,True),("https://private.example/rpc","repository_secret"))
+
+    def test_recent_window_discovery_records_actual_start_block(self):
+        d={"chain":"ethereum","chain_id":1,"protocol":"uniswap-v3","factory":"0x"+"4"*40,
+           "deployment_block":0,"max_log_range":5000}
+        with patch("multichain_pipeline.rpc",side_effect=["0x1","0x3e8",[]]):
+            pools,meta=discover("rpc",d,start_override=900)
+        self.assertEqual(pools,[])
+        self.assertEqual(meta["start_block"],900)
+        self.assertEqual(meta["latest_block"],1000)
+        self.assertEqual(meta["blocks_scanned"],101)
+
     def test_registry_requires_approval_and_provenance(self):
         row={"chain":"ethereum","chain_id":1,"aster_base_asset":"BTC","token_address":"0x"+"a"*40,
              "expected_decimals":8,"identity_approved":True,"canonical_asset_id":"bitcoin",
