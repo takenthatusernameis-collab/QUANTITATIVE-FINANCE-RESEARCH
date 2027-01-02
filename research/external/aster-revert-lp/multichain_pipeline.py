@@ -281,7 +281,11 @@ def scan_swaps(url,pool,fee,protocol_fee,start,latest,chunk,swap_topic,protocol_
         parts+=1; cur=end+1
     return count,gross0,gross1,lp0,lp1,parts
 
-def reconcile(url,p,d,latest,sg,sgurl):
+def fee_window_start(deployment_start,created_block,latest,window_blocks):
+    if window_blocks<=0: raise ValueError("fee window must be positive")
+    return max(int(deployment_start),int(created_block),int(latest)-int(window_blocks)+1)
+
+def reconcile(url,p,d,latest,sg,sgurl,fee_window_blocks=10000):
     a=p["pool_address"]
     if rpc(url,"eth_getCode",[a,"latest"]) in ("0x",None): raise ValueError("pool has no bytecode")
     factory="0x"+rpc_call(url,a,"0xc45a0155")[-40:].lower()
@@ -298,7 +302,8 @@ def reconcile(url,p,d,latest,sg,sgurl):
     if factory!=d["factory"]: raise ValueError("pool factory() mismatch")
     if (t0,t1)!=(p["token0"],p["token1"]): raise ValueError("pool token addresses mismatch")
     if fee!=int(p["fee_tier"]): raise ValueError("pool fee tier mismatch")
-    count,g0,g1,f0,f1,parts=scan_swaps(url,a,fee,fp,max(d["deployment_block"],p["created_block"]),latest,d["max_log_range"],d.get("swap_topic",SWAP_TOPIC),d.get("protocol_fee_mode","unknown"))
+    fee_start=fee_window_start(d["deployment_block"],p["created_block"],latest,fee_window_blocks)
+    count,g0,g1,f0,f1,parts=scan_swaps(url,a,fee,fp,fee_start,latest,d["max_log_range"],d.get("swap_topic",SWAP_TOPIC),d.get("protocol_fee_mode","unknown"))
     out={"chain":p["chain"],"protocol":p["protocol"],"pool_address":a,"factory_verified":True,
       "rpc_token0":t0,"rpc_token1":t1,"rpc_fee_tier":fee,"rpc_active_liquidity":str(liq),
       "rpc_sqrt_price_x96":str(sqrtp),"rpc_tick":tick,"rpc_fee_protocol_packed":fp,
@@ -310,7 +315,7 @@ def reconcile(url,p,d,latest,sg,sgurl):
       "onchain_swap_count":count,"onchain_gross_fee_token0_raw":str(g0),"onchain_gross_fee_token1_raw":str(g1),
       "onchain_lp_fee_token0_raw":str(f0) if d.get("protocol_fee_mode")=="uniswap_v3_divisor_latest" else "",
       "onchain_lp_fee_token1_raw":str(f1) if d.get("protocol_fee_mode")=="uniswap_v3_divisor_latest" else "",
-      "swap_log_chunks":parts,"fee_usd":"","fee_apr_verified_pct":"",
+      "swap_log_chunks":parts,"swap_fee_window_start_block":fee_start,"swap_fee_window_end_block":latest,"swap_fee_window_blocks":latest-fee_start+1,"swap_fee_window_scope":"RECENT_BLOCK_WINDOW_NOT_LIFETIME","fee_usd":"","fee_apr_verified_pct":"",
       "fee_method":"Swap event input deltas × pool fee tier; LP split only when deployment protocol_fee_mode is explicitly supported",
       "fee_reconciliation_status":"GROSS_TOKEN_FEES_ONLY_PROTOCOL_SPLIT_UNVERIFIED" if d.get("protocol_fee_mode")!="uniswap_v3_divisor_latest" else "LP_FEE_ESTIMATE_USES_LATEST_PROTOCOL_SETTING_HISTORICAL_REPLAY_REQUIRED",
       "reconciliation_status":"RPC_POOL_CONTRACT_VERIFIED"}
@@ -341,6 +346,7 @@ def main():
     ap.add_argument("--max-pools-per-deployment",type=int,default=0,help="test-only cap")
     ap.add_argument("--allow-public-rpc",action="store_true",help="use documented shared public RPC endpoints only when a repository secret is absent")
     ap.add_argument("--recent-block-window",type=int,default=0,help="scan only this many most-recent blocks; always marks coverage partial")
+    ap.add_argument("--fee-window-blocks",type=int,default=10000,help="maximum recent blocks used for pool swap-fee estimates; not lifetime fees")
     a=ap.parse_args()
     try:
         ds=validate_deployments(load(a.config)); registry=validate_registry(load(a.identity_registry))
@@ -421,7 +427,7 @@ def main():
               "rpc_source":rpc_source,"requested_recent_block_window":int(d.get("recent_block_window",a.recent_block_window)) or None,
               **meta,"subgraph":sstatus})
             for p in {x["pool_address"]:x for x in local}.values():
-                try: reconciled.append(reconcile(u,p,d,meta["latest_block"],smap.get(p["pool_address"]),sgurl))
+                try: reconciled.append(reconcile(u,p,d,meta["latest_block"],smap.get(p["pool_address"]),sgurl,a.fee_window_blocks))
                 except Exception as e:
                     reconciled.append({"chain":d["chain"],"protocol":d["protocol"],"pool_address":p["pool_address"],
                                        "reconciliation_status":"FAILED","error":str(e)})
@@ -457,7 +463,7 @@ def main():
             p=next(x for x in allp if int(x["chain_id"])==key[0] and x["protocol"]==key[1] and x["pool_address"]==key[2])
             try:
                 row=reconcile(ctx["url"],p,ctx["deployment"],ctx["latest"],
-                    ctx["subgraph_map"].get(key[2]),ctx["subgraph_url"])
+                    ctx["subgraph_map"].get(key[2]),ctx["subgraph_url"],a.fee_window_blocks)
                 row.update({"identity_approval_status":"UNAPPROVED_SYMBOL_ONLY_CANDIDATE",
                     "candidate_aster_assets":sorted({x["candidate_aster_base_asset"] for x in matching}),
                     "candidate_canonical_asset_ids":sorted({x["candidate_canonical_asset_id"] for x in matching}),
@@ -498,6 +504,7 @@ def main():
           "deployments_configured":len(ds),"deployments_rpc_scanned":sum(x["status"] in ("RPC_FACTORY_SCAN_COMPLETE","TEST_CAPPED","RECENT_WINDOW_ONLY") for x in cover),
           "public_rpc_fallback_deployments":sum(x.get("rpc_source")=="public_shared_fallback" for x in cover),
           "recent_block_window":a.recent_block_window or None,
+          "fee_window_blocks":a.fee_window_blocks,
           "factory_pools_discovered":len(allp),"exact_address_aster_pool_intersections":len(candidates),
           "pool_reconciliations_attempted":len(reconciled),
           "pool_reconciliations_passed":sum(x.get("reconciliation_status")=="RPC_POOL_CONTRACT_VERIFIED" for x in reconciled),
