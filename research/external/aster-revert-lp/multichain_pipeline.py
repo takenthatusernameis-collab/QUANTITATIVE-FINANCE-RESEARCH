@@ -159,8 +159,8 @@ def discover(url,d):
     return rows,{"latest_block":latest,"start_block":d["deployment_block"],
                  "blocks_scanned":scanned,"pool_created_logs":len(rows),"final_chunk_size":chunk}
 
-def scan_swaps(url,pool,fee,protocol_fee,start,latest,chunk,swap_topic):
-    f0=f1=count=parts=0; cur=start
+def scan_swaps(url,pool,fee,protocol_fee,start,latest,chunk,swap_topic,protocol_mode):
+    gross0=gross1=lp0=lp1=count=parts=0; cur=start
     while cur<=latest:
         end=min(cur+chunk-1,latest)
         logs=rpc(url,"eth_getLogs",[{"fromBlock":hex(cur),"toBlock":hex(end),
@@ -171,13 +171,17 @@ def scan_swaps(url,pool,fee,protocol_fee,start,latest,chunk,swap_topic):
             if a1>=2**255: a1-=2**256
             if a0>0:
                 gross=(a0*fee+FEE_DENOMINATOR-1)//FEE_DENOMINATOR
-                div=protocol_fee&15; f0+=gross-(gross//div if div else 0)
+                gross0+=gross
+                if protocol_mode=="uniswap_v3_divisor_latest":
+                    div=protocol_fee&15; lp0+=gross-(gross//div if div else 0)
             elif a1>0:
                 gross=(a1*fee+FEE_DENOMINATOR-1)//FEE_DENOMINATOR
-                div=(protocol_fee>>4)&15; f1+=gross-(gross//div if div else 0)
+                gross1+=gross
+                if protocol_mode=="uniswap_v3_divisor_latest":
+                    div=(protocol_fee>>4)&15; lp1+=gross-(gross//div if div else 0)
             count+=1
         parts+=1; cur=end+1
-    return count,f0,f1,parts
+    return count,gross0,gross1,lp0,lp1,parts
 
 def reconcile(url,p,d,latest,sg,sgurl):
     a=p["pool_address"]
@@ -197,7 +201,7 @@ def reconcile(url,p,d,latest,sg,sgurl):
     if factory!=d["factory"]: raise ValueError("pool factory() mismatch")
     if (t0,t1)!=(p["token0"],p["token1"]): raise ValueError("pool token addresses mismatch")
     if fee!=int(p["fee_tier"]): raise ValueError("pool fee tier mismatch")
-    count,f0,f1,parts=scan_swaps(url,a,fee,fp,max(d["deployment_block"],p["created_block"]),latest,d["max_log_range"],d.get("swap_topic",SWAP_TOPIC))
+    count,g0,g1,f0,f1,parts=scan_swaps(url,a,fee,fp,max(d["deployment_block"],p["created_block"]),latest,d["max_log_range"],d.get("swap_topic",SWAP_TOPIC),d.get("protocol_fee_mode","unknown"))
     out={"chain":p["chain"],"protocol":p["protocol"],"pool_address":a,"factory_verified":True,
       "rpc_token0":t0,"rpc_token1":t1,"rpc_fee_tier":fee,"rpc_active_liquidity":str(liq),
       "rpc_sqrt_price_x96":str(sqrtp),"rpc_tick":tick,"rpc_fee_protocol_packed":fp,
@@ -206,10 +210,12 @@ def reconcile(url,p,d,latest,sg,sgurl):
       "rpc_token0_balance_raw":str(bal0),"rpc_token1_balance_raw":str(bal1),
       "rpc_token0_balance_units":str(Decimal(bal0)/(Decimal(10)**dec0)),
       "rpc_token1_balance_units":str(Decimal(bal1)/(Decimal(10)**dec1)),
-      "onchain_swap_count":count,"onchain_lp_fee_token0_raw":str(f0),"onchain_lp_fee_token1_raw":str(f1),
+      "onchain_swap_count":count,"onchain_gross_fee_token0_raw":str(g0),"onchain_gross_fee_token1_raw":str(g1),
+      "onchain_lp_fee_token0_raw":str(f0) if d.get("protocol_fee_mode")=="uniswap_v3_divisor_latest" else "",
+      "onchain_lp_fee_token1_raw":str(f1) if d.get("protocol_fee_mode")=="uniswap_v3_divisor_latest" else "",
       "swap_log_chunks":parts,"fee_usd":"","fee_apr_verified_pct":"",
-      "fee_method":"Swap event input deltas × pool fee tier; protocol share estimated using latest slot0 feeProtocol",
-      "fee_reconciliation_status":"ONCHAIN_TOKEN_UNITS_ONLY_HISTORICAL_USD_PRICES_AND_FEE_PROTOCOL_REPLAY_REQUIRED",
+      "fee_method":"Swap event input deltas × pool fee tier; LP split only when deployment protocol_fee_mode is explicitly supported",
+      "fee_reconciliation_status":"GROSS_TOKEN_FEES_ONLY_PROTOCOL_SPLIT_UNVERIFIED" if d.get("protocol_fee_mode")!="uniswap_v3_divisor_latest" else "LP_FEE_ESTIMATE_USES_LATEST_PROTOCOL_SETTING_HISTORICAL_REPLAY_REQUIRED",
       "reconciliation_status":"RPC_POOL_CONTRACT_VERIFIED"}
     if sg:
         sg0=str((sg.get("token0") or {}).get("id","")).lower()
