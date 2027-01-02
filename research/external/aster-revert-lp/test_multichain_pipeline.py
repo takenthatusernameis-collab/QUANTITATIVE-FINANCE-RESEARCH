@@ -1,4 +1,6 @@
+import json
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 from multichain_pipeline import POOL_CREATED_TOPIC, SWAP_TOPIC, candidate_pool_intersections, decode_created, discover, fee_window_start, identity_candidate_rows, resolve_rpc, signed_word, scan_swaps, topic_addr, validate_deployments, validate_registry, word
 
@@ -96,6 +98,12 @@ class MultiChainTests(unittest.TestCase):
         self.assertEqual(fee_window_start(9900,9950,10000,1000),9950)
         with self.assertRaises(ValueError):
             fee_window_start(0,0,100,0)
+
+    def test_bsc_public_history_window_has_sliding_headroom(self):
+        config=json.loads((Path(__file__).parent/"deployments.json").read_text())
+        bsc=[x for x in config["deployments"] if x["chain"]=="bsc"]
+        self.assertTrue(bsc)
+        self.assertTrue(all(x["recent_block_window"]==8000 for x in bsc))
 
     def test_registry_requires_approval_and_provenance(self):
         row={"chain":"ethereum","chain_id":1,"aster_base_asset":"BTC","token_address":"0x"+"a"*40,
