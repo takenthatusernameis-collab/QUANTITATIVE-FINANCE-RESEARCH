@@ -8,6 +8,7 @@ from typing import Any
 
 POOL_CREATED_TOPIC="0x783cca1c0412dd0d695e784568c96da2e9c22ff989357a2e8b1d9b2b4e6b7118"
 SWAP_TOPIC="0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67"
+V4_INITIALIZE_TOPIC="0xdd466e674ea557f56295e2d0218a125ea4b4f0f6f3307b95f85e6110838d6438"
 FEE_DENOMINATOR=1_000_000
 
 PUBLIC_RPC_BY_CHAIN={
@@ -177,10 +178,16 @@ def validate_deployments(x):
         raise ValueError("deployments config requires version=1 and deployments[]")
     out=[]
     for d in x["deployments"]:
-        if d.get("kind")!="uniswap_v3_factory": raise ValueError("unsupported factory event adapter")
-        out.append({**d,"factory":addr(d["factory"]),"chain_id":int(d["chain_id"]),
-                    "deployment_block":int(d.get("deployment_block",0)),
-                    "max_log_range":int(d.get("max_log_range",5000))})
+        base={**d,"chain_id":int(d["chain_id"]),
+              "deployment_block":int(d.get("deployment_block",0)),
+              "max_log_range":int(d.get("max_log_range",5000))}
+        if d.get("kind")=="uniswap_v3_factory":
+            base["factory"]=addr(d["factory"])
+        elif d.get("kind")=="uniswap_v4_pool_manager":
+            base["manager"]=addr(d["manager"]); base["state_view"]=addr(d["state_view"])
+        else:
+            raise ValueError("unsupported factory/pool-manager event adapter")
+        out.append(base)
     return out
 
 def gql(url,q,variables=None):
@@ -251,6 +258,69 @@ def discover(url,d,start_override=None):
         scanned+=end-cur+1; cur=end+1
     return rows,{"latest_block":latest,"start_block":scan_start,
                  "blocks_scanned":scanned,"pool_created_logs":len(rows),"final_chunk_size":chunk}
+
+def decode_v4_initialized(log,d):
+    t=log.get("topics",[])
+    if len(t)<4 or t[0].lower()!=V4_INITIALIZE_TOPIC: raise ValueError("invalid Uniswap v4 Initialize log")
+    return {"chain":d["chain"],"chain_id":d["chain_id"],"protocol":"uniswap-v4","version":"v4",
+        "manager":d["manager"],"pool_id":t[1].lower(),"token0":topic_addr(t[2]),"token1":topic_addr(t[3]),
+        "fee_tier":word(log["data"],0),"tick_spacing":signed_word(log["data"],1,24),
+        "hooks":addr("0x"+hex(word(log["data"],2))[2:].rjust(40,"0")[-40:]),
+        "initialized_sqrt_price_x96":str(word(log["data"],3)),"initialized_tick":signed_word(log["data"],4,24),
+        "created_block":hx(log["blockNumber"]),"created_tx":log.get("transactionHash",""),
+        "source":"PoolManager_Initialize_eth_getLogs"}
+
+def discover_v4(url,d,start_override=None):
+    chain=hx(rpc(url,"eth_chainId",[]))
+    if chain!=d["chain_id"]: raise RuntimeError(f"RPC chain mismatch expected={d['chain_id']} actual={chain}")
+    latest=hx(rpc(url,"eth_blockNumber",[]))
+    cur=max(d["deployment_block"],int(start_override)) if start_override is not None else d["deployment_block"]
+    scan_start=cur; chunk=d["max_log_range"]; rows=[]; scanned=0
+    while cur<=latest:
+        end=min(cur+chunk-1,latest)
+        try:
+            logs=rpc(url,"eth_getLogs",[{"fromBlock":hex(cur),"toBlock":hex(end),
+                "address":d["manager"],"topics":[V4_INITIALIZE_TOPIC]}])
+        except Exception as e:
+            if chunk<=64: raise RuntimeError(f"v4 Initialize getLogs {cur}-{end}: {e}") from e
+            chunk=max(64,chunk//2); continue
+        rows.extend(decode_v4_initialized(x,d) for x in logs)
+        scanned+=end-cur+1; cur=end+1
+    return rows,{"latest_block":latest,"start_block":scan_start,"blocks_scanned":scanned,
+        "pool_initialized_logs":len(rows),"final_chunk_size":chunk}
+
+def candidate_v4_pool_intersections(pools,candidates):
+    by_address={}
+    for c in candidates:
+        by_address.setdefault((int(c["chain_id"]),addr(c["token_address"])),[]).append(c)
+    rows=[]
+    for p in pools:
+        for side in ("token0","token1"):
+            for c in by_address.get((int(p["chain_id"]),addr(p[side])),[]):
+                rows.append({**p,"matched_token_side":side,"matched_token_address":p[side],
+                    "candidate_aster_base_asset":c["aster_base_asset"],"candidate_symbol":c.get("candidate_symbol",""),
+                    "candidate_name":c.get("candidate_name",""),"candidate_canonical_asset_id":c.get("canonical_asset_id_candidate",""),
+                    "candidate_source_url":c.get("source_url",""),
+                    "identity_approval_status":"UNAPPROVED_SYMBOL_ONLY_CANDIDATE","approved_for_matching":False})
+    return sorted(rows,key=lambda x:(x["chain_id"],x["pool_id"],x["candidate_aster_base_asset"]))
+
+def reconcile_v4_state(url,p,d):
+    if rpc(url,"eth_getCode",[d["manager"],"latest"]) in ("0x",None): raise ValueError("PoolManager has no bytecode")
+    if rpc(url,"eth_getCode",[d["state_view"],"latest"]) in ("0x",None): raise ValueError("StateView has no bytecode")
+    arg=p["pool_id"][2:].rjust(64,"0")
+    slot=rpc_call(url,d["state_view"],"0xc815641c",arg)
+    liquidity=word(rpc_call(url,d["state_view"],"0xfa6793d5",arg))
+    t0=p["token0"]; t1=p["token1"]
+    dec0=18 if t0=="0x"+"0"*40 else word(rpc_call(url,t0,"0x313ce567"))
+    dec1=18 if t1=="0x"+"0"*40 else word(rpc_call(url,t1,"0x313ce567"))
+    return {"chain":p["chain"],"chain_id":p["chain_id"],"protocol":"uniswap-v4","manager":d["manager"],
+        "state_view":d["state_view"],"pool_id":p["pool_id"],"token0":t0,"token1":t1,
+        "fee_tier_initialized":p["fee_tier"],"tick_spacing":p["tick_spacing"],"hooks":p["hooks"],
+        "rpc_sqrt_price_x96":str(word(slot,0)),"rpc_tick":signed_word(slot,1,24),
+        "rpc_protocol_fee":word(slot,2),"rpc_lp_fee":word(slot,3),"rpc_active_liquidity":str(liquidity),
+        "rpc_token0_decimals":dec0,"rpc_token1_decimals":dec1,
+        "reconciliation_status":"RPC_V4_POOL_STATE_VERIFIED","fee_usd":"","fee_apr_verified_pct":"",
+        "fee_status":"STATE_ONLY_NO_HISTORICAL_SWAP_FEE_RECONCILIATION"}
 
 def scan_swaps(url,pool,fee,protocol_fee,start,latest,chunk,swap_topic,protocol_mode):
     gross0=gross1=lp0=lp1=count=parts=0; cur=start; active_chunk=chunk
@@ -386,7 +456,7 @@ def main():
             except Exception as e:
                 checks.append({"chain":m["chain"],"base_asset":m["aster_base_asset"],"token_address":m["token_address"],"status":"FAILED","error":str(e)})
         address_map={(m["chain_id"],m["token_address"]):m for m in approved}
-        allp=[]; cover=[]; candidates=[]; reconciled=[]; missing=[]; scan_context={}
+        allp=[]; cover=[]; candidates=[]; reconciled=[]; missing=[]; scan_context={}; v4_pools=[]; v4_context={}
         for d in ds:
             u,rpc_source=resolve_rpc(d,a.allow_public_rpc)
             if not u:
@@ -395,6 +465,15 @@ def main():
                 latest_hint=hx(rpc(u,"eth_blockNumber",[]))
                 recent_window=int(d.get("recent_block_window",a.recent_block_window))
                 start_override=max(d["deployment_block"],latest_hint-recent_window+1) if recent_window>0 else None
+                if d["kind"]=="uniswap_v4_pool_manager":
+                    pools,meta=discover_v4(u,d,start_override)
+                    if a.max_pools_per_deployment: pools=pools[:a.max_pools_per_deployment]
+                    v4_pools.extend(pools)
+                    v4_context[(d["chain_id"],d["protocol"])]={"url":u,"deployment":d,"latest":meta["latest_block"]}
+                    cover.append({"chain":d["chain"],"chain_id":d["chain_id"],"protocol":d["protocol"],
+                        "status":("RECENT_WINDOW_ONLY" if recent_window>0 else ("RPC_V4_INITIALIZATION_SCAN_COMPLETE" if not a.max_pools_per_deployment else "TEST_CAPPED")),
+                        "rpc_source":rpc_source,"requested_recent_block_window":recent_window or None,**meta})
+                    continue
                 pools,meta=discover(u,d,start_override)
             except Exception as e:
                 cover.append({"chain":d["chain"],"chain_id":d["chain_id"],"protocol":d["protocol"],
@@ -474,10 +553,53 @@ def main():
                     "identity_approval_status":"UNAPPROVED_SYMBOL_ONLY_CANDIDATE",
                     "eligible_for_approved_aster_ranking":False}
             candidate_pool_reconciliations.append(row)
+        v4_candidate_rows=candidate_v4_pool_intersections(v4_pools,identity_suggestions)
+        v4_candidate_token_keys=sorted({(int(x["chain_id"]),x["matched_token_address"]) for x in v4_candidate_rows})
+        v4_candidate_checks=[]
+        for chain_id,token_address in v4_candidate_token_keys:
+            ctx=next((v for (cid,_),v in v4_context.items() if cid==chain_id),None)
+            matching=[x for x in v4_candidate_rows if int(x["chain_id"])==chain_id and x["matched_token_address"]==token_address]
+            check={"chain_id":chain_id,"token_address":token_address,
+                "candidate_aster_assets":sorted({x["candidate_aster_base_asset"] for x in matching}),
+                "candidate_symbols":sorted({x["candidate_symbol"] for x in matching}),
+                "identity_approval_status":"UNAPPROVED_SYMBOL_ONLY_CANDIDATE"}
+            try:
+                if not ctx: raise RuntimeError("no successful v4 RPC deployment on candidate chain")
+                if hx(rpc(ctx["url"],"eth_chainId",[]))!=chain_id: raise RuntimeError("RPC chain ID mismatch")
+                meta=token_meta(ctx["url"],token_address)
+                check.update({"onchain_name":meta["name"],"onchain_symbol":meta["symbol"],"onchain_decimals":meta["decimals"],
+                    "candidate_symbol_matches_onchain":meta["symbol"].upper() in set(check["candidate_symbols"]),
+                    "status":"RPC_METADATA_VERIFIED_CANDIDATE_ONLY"})
+            except Exception as e: check.update({"status":"RPC_METADATA_CHECK_FAILED","error":str(e)})
+            v4_candidate_checks.append(check)
+        v4_candidate_state=[]
+        v4_candidate_groups={}
+        for x in v4_candidate_rows:
+            v4_candidate_groups.setdefault((int(x["chain_id"]),x["pool_id"]),[]).append(x)
+        for key,matching in v4_candidate_groups.items():
+            ctx=v4_context.get((key[0],"uniswap-v4"))
+            if not ctx: continue
+            p=next(x for x in v4_pools if int(x["chain_id"])==key[0] and x["pool_id"]==key[1])
+            try:
+                row=reconcile_v4_state(ctx["url"],p,ctx["deployment"])
+                row.update({"identity_approval_status":"UNAPPROVED_SYMBOL_ONLY_CANDIDATE",
+                    "candidate_aster_assets":sorted({x["candidate_aster_base_asset"] for x in matching}),
+                    "eligible_for_approved_aster_ranking":False})
+            except Exception as e:
+                row={"chain":p["chain"],"pool_id":p["pool_id"],"reconciliation_status":"FAILED","error":str(e),
+                    "identity_approval_status":"UNAPPROVED_SYMBOL_ONLY_CANDIDATE","eligible_for_approved_aster_ranking":False}
+            v4_candidate_state.append(row)
         out=Path(a.output); out.mkdir(parents=True,exist_ok=True)
         dump(out/"factory_pools.json",allp); dump(out/"pool_reconciliation.json",reconciled)
         dump(out/"identity_candidate_rpc_checks.json",candidate_checks)
         dump(out/"identity_candidate_pool_reconciliation.json",candidate_pool_reconciliations)
+        dump(out/"uniswap_v4_pools.json",v4_pools)
+        dump(out/"uniswap_v4_candidate_token_rpc_checks.json",v4_candidate_checks)
+        dump(out/"uniswap_v4_candidate_pool_state.json",v4_candidate_state)
+        csvout(out/"uniswap_v4_candidate_pool_intersections.csv",v4_candidate_rows,
+          ["chain","chain_id","manager","pool_id","token0","token1","fee_tier","tick_spacing","hooks",
+           "created_block","matched_token_side","matched_token_address","candidate_aster_base_asset",
+           "candidate_symbol","candidate_name","candidate_canonical_asset_id","identity_approval_status","approved_for_matching"])
         csvout(out/"identity_candidate_pool_intersections.csv",candidate_pool_rows,
           ["chain","chain_id","protocol","factory","pool_address","token0","token1","fee_tier","tick_spacing",
            "created_block","matched_token_side","candidate_aster_base_asset","candidate_symbol","candidate_name",
@@ -489,7 +611,7 @@ def main():
           "created_block","matched_aster_base_asset","matched_token_address","canonical_asset_id","identity_source_url",
           "identity_verified_at","subgraph_match"]
         csvout(out/"aster_pool_intersections.csv",candidates,fields)
-        partial=bool(missing or a.max_pools_per_deployment or any(int(d.get("recent_block_window",a.recent_block_window))>0 for d in ds) or any(x["status"]!="RPC_FACTORY_SCAN_COMPLETE" for x in cover))
+        partial=bool(missing or a.max_pools_per_deployment or any(int(d.get("recent_block_window",a.recent_block_window))>0 for d in ds) or any(x["status"] not in ("RPC_FACTORY_SCAN_COMPLETE","RPC_V4_INITIALIZATION_SCAN_COMPLETE") for x in cover))
         summary={"generated_at":now(),"read_only":True,"aster_live_unique_base_assets":len(bases),
           "identity_registry_entries":len(registry),"identity_mappings_rpc_verified":len(approved),
           "identity_candidate_suggestions":len(identity_suggestions),
@@ -501,7 +623,13 @@ def main():
           "candidate_pool_reconciliations_passed":sum(x.get("reconciliation_status")=="RPC_POOL_CONTRACT_VERIFIED" for x in candidate_pool_reconciliations),"identity_candidate_source_status":identity_source_status["status"],
           "identity_mapping_failures":sum(x["status"]=="FAILED" for x in checks),
           "unmapped_aster_assets":sorted(bases-{m["aster_base_asset"] for m in approved}),
-          "deployments_configured":len(ds),"deployments_rpc_scanned":sum(x["status"] in ("RPC_FACTORY_SCAN_COMPLETE","TEST_CAPPED","RECENT_WINDOW_ONLY") for x in cover),
+          "deployments_configured":len(ds),
+          "uniswap_v4_deployments_configured":sum(d["kind"]=="uniswap_v4_pool_manager" for d in ds),
+          "uniswap_v4_pools_discovered":len(v4_pools),
+          "uniswap_v4_candidate_pool_intersections":len(v4_candidate_rows),
+          "uniswap_v4_candidate_unique_pools":len(v4_candidate_groups),
+          "uniswap_v4_candidate_token_checks_passed":sum(x["status"]=="RPC_METADATA_VERIFIED_CANDIDATE_ONLY" for x in v4_candidate_checks),
+          "uniswap_v4_candidate_pool_state_reads_passed":sum(x.get("reconciliation_status")=="RPC_V4_POOL_STATE_VERIFIED" for x in v4_candidate_state),"deployments_rpc_scanned":sum(x["status"] in ("RPC_FACTORY_SCAN_COMPLETE","RPC_V4_INITIALIZATION_SCAN_COMPLETE","TEST_CAPPED","RECENT_WINDOW_ONLY") for x in cover),
           "public_rpc_fallback_deployments":sum(x.get("rpc_source")=="public_shared_fallback" for x in cover),
           "recent_block_window":a.recent_block_window or None,
           "fee_window_blocks":a.fee_window_blocks,
@@ -513,7 +641,7 @@ def main():
           "coverage_status":"PARTIAL_NOT_EXHAUSTIVE" if partial else "FACTORY_LOG_SCAN_COMPLETE_FOR_CONFIGURED_DEPLOYMENTS",
           "fee_status":"ONCHAIN_TOKEN_UNIT_FEES_PLUS_SUBGRAPH_DAILY_FEE_APR_WHERE_AVAILABLE_NOT_FULLY_RECONCILED_USD",
           "limitations":[
-            "Only configured Uniswap v3-compatible factories are included; Uniswap v4, Algebra, Aerodrome Slipstream and other custom factories need protocol-specific adapters.",
+            "Configured Uniswap v3, PancakeSwap v3 and Uniswap v4 adapters are included; Aerodrome Slipstream and other custom protocols still need protocol-specific adapters.",
             "Coverage is only for configured deployments from configured start blocks through the sampled latest block; recent-window mode is explicitly partial.",
             "Shared public RPC endpoints are rate-limited and are not assumed to provide archival guarantees; provider errors or pruned history must remain visible.",
             "Subgraphs are optional independent indexes and must be schema/currentness checked.",
@@ -521,7 +649,8 @@ def main():
             "Candidate pool intersections and their metrics are quarantined review leads, never approved Aster intersections or ranking inputs.",
             "Historical on-chain fee sums use the latest feeProtocol setting; historical protocol fee changes are not replayed.",
             "Subgraph daily fee APR is not independently reconciled to historical token prices and on-chain fee units.",
-            "Current active liquidity is a point-in-time state, not time-weighted liquidity or complete TVL."
+            "Current active liquidity is a point-in-time state, not time-weighted liquidity or complete TVL.",
+            "Uniswap v4 candidate pool state reads verify StateView slot0 and active liquidity only; v4 historical swap-fee attribution is not implemented."
           ]}
         dump(out/"pipeline_manifest.json",{"summary":summary,"deployment_coverage":cover})
         print(json.dumps(summary,indent=2,sort_keys=True))
