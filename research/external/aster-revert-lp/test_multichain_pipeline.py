@@ -2,7 +2,7 @@ import json
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from multichain_pipeline import POOL_CREATED_TOPIC, SWAP_TOPIC, candidate_pool_intersections, decode_created, discover, fee_window_start, identity_candidate_rows, resolve_rpc, signed_word, scan_swaps, topic_addr, validate_deployments, validate_registry, word
+from multichain_pipeline import POOL_CREATED_TOPIC, SWAP_TOPIC, candidate_pool_intersections, candidate_v4_pool_intersections, decode_created, decode_v4_initialized, discover, fee_window_start, identity_candidate_rows, resolve_rpc, signed_word, validate_deployments, V4_INITIALIZE_TOPIC, scan_swaps, topic_addr, validate_deployments, validate_registry, word
 
 class MultiChainTests(unittest.TestCase):
     def test_event_topics_are_full_keccak_hashes(self):
@@ -104,6 +104,37 @@ class MultiChainTests(unittest.TestCase):
         bsc=[x for x in config["deployments"] if x["chain"]=="bsc"]
         self.assertTrue(bsc)
         self.assertTrue(all(x["recent_block_window"]==8000 for x in bsc))
+
+    def test_v4_initialize_event_decode_and_pool_id(self):
+        pool_id="0x"+"a"*64
+        token0="0x"+"1"*40; token1="0x"+"2"*40
+        topics=[V4_INITIALIZE_TOPIC,pool_id,"0x"+"0"*24+token0[2:],"0x"+"0"*24+token1[2:]]
+        words=[500,2**256-60,int("3"*40,16),123456,2**256-77]
+        data="0x"+"".join(f"{x:064x}" for x in words)
+        d={"chain":"ethereum","chain_id":1,"manager":"0x"+"4"*40}
+        row=decode_v4_initialized({"topics":topics,"data":data,"blockNumber":"0x10"},d)
+        self.assertEqual(row["pool_id"],pool_id)
+        self.assertEqual(row["token0"],token0)
+        self.assertEqual(row["token1"],token1)
+        self.assertEqual(row["tick_spacing"],-60)
+        self.assertEqual(row["initialized_tick"],-77)
+
+    def test_v4_candidate_pool_hits_remain_unapproved(self):
+        token="0x"+"1"*40
+        pool={"chain":"ethereum","chain_id":1,"protocol":"uniswap-v4","manager":"0x"+"4"*40,
+              "pool_id":"0x"+"a"*64,"token0":token,"token1":"0x"+"2"*40,"fee_tier":3000,"tick_spacing":60,"hooks":"0x"+"0"*40}
+        candidate={"chain_id":1,"token_address":token,"aster_base_asset":"AAA","candidate_symbol":"AAA",
+                   "candidate_name":"Asset AAA","canonical_asset_id_candidate":"asset-aaa","source_url":"https://example.org"}
+        rows=candidate_v4_pool_intersections([pool],[candidate])
+        self.assertEqual(len(rows),1)
+        self.assertFalse(rows[0]["approved_for_matching"])
+        self.assertEqual(rows[0]["identity_approval_status"],"UNAPPROVED_SYMBOL_ONLY_CANDIDATE")
+
+    def test_v4_deployment_adapter_validates_manager_and_state_view(self):
+        cfg={"version":1,"deployments":[{"chain":"ethereum","chain_id":1,"protocol":"uniswap-v4",
+            "kind":"uniswap_v4_pool_manager","manager":"0x"+"1"*40,"state_view":"0x"+"2"*40,
+            "rpc_env":"RPC_ETHEREUM_URL"}]}
+        self.assertEqual(validate_deployments(cfg)[0]["manager"],"0x"+"1"*40)
 
     def test_registry_requires_approval_and_provenance(self):
         row={"chain":"ethereum","chain_id":1,"aster_base_asset":"BTC","token_address":"0x"+"a"*40,
