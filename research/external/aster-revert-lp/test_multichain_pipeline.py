@@ -1,5 +1,6 @@
 import unittest
-from multichain_pipeline import POOL_CREATED_TOPIC, SWAP_TOPIC, decode_created, topic_addr, validate_deployments, validate_registry, word
+from unittest.mock import patch
+from multichain_pipeline import POOL_CREATED_TOPIC, SWAP_TOPIC, decode_created, scan_swaps, topic_addr, validate_deployments, validate_registry, word
 
 class MultiChainTests(unittest.TestCase):
     def test_event_topics_are_full_keccak_hashes(self):
@@ -15,6 +16,19 @@ class MultiChainTests(unittest.TestCase):
         row=decode_created(log,d)
         self.assertEqual((row["token0"],row["token1"]),(t0,t1))
         self.assertEqual((row["fee_tier"],row["tick_spacing"],row["pool_address"],row["created_block"]),(3000,10,pool,16))
+    def test_swap_fee_aggregation_and_protocol_split_mode(self):
+        amount0=1_000_000
+        amount1=(1<<256)-500_000
+        data="0x"+f"{amount0:064x}"+f"{amount1:064x}"
+        fake_log={"data":data}
+        with patch("multichain_pipeline.rpc",return_value=[fake_log]):
+            count,gross0,gross1,lp0,lp1,chunks=scan_swaps(
+                "rpc","0x"+"a"*40,3000,4,10,10,100,SWAP_TOPIC,"uniswap_v3_divisor_latest")
+        self.assertEqual((count,gross0,gross1,lp0,lp1,chunks),(1,3000,0,2250,0,1))
+        with patch("multichain_pipeline.rpc",return_value=[fake_log]):
+            count,gross0,gross1,lp0,lp1,chunks=scan_swaps(
+                "rpc","0x"+"a"*40,3000,4,10,10,100,SWAP_TOPIC,"unknown")
+        self.assertEqual((gross0,lp0),(3000,0))
     def test_word_and_topic_address(self):
         self.assertEqual(word("0x"+"0"*63+"a"),10)
         self.assertEqual(topic_addr("0x"+"0"*24+"a"*40),"0x"+"a"*40)
