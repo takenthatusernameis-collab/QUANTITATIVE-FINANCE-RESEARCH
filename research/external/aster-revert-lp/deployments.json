@@ -11,7 +11,8 @@
       "deployment_block": 0,
       "max_log_range": 5000,
       "rpc_env": "RPC_ETHEREUM_URL",
-      "subgraph_env": "GRAPH_UNISWAP_ETHEREUM_V3_URL"
+      "subgraph_env": "GRAPH_UNISWAP_ETHEREUM_V3_URL",
+      "protocol_fee_mode": "uniswap_v3_divisor_latest"
     },
     {
       "chain": "arbitrum",
@@ -22,7 +23,8 @@
       "deployment_block": 0,
       "max_log_range": 5000,
       "rpc_env": "RPC_ARBITRUM_URL",
-      "subgraph_env": "GRAPH_UNISWAP_ARBITRUM_V3_URL"
+      "subgraph_env": "GRAPH_UNISWAP_ARBITRUM_V3_URL",
+      "protocol_fee_mode": "uniswap_v3_divisor_latest"
     },
     {
       "chain": "optimism",
@@ -33,7 +35,8 @@
       "deployment_block": 0,
       "max_log_range": 5000,
       "rpc_env": "RPC_OPTIMISM_URL",
-      "subgraph_env": "GRAPH_UNISWAP_OPTIMISM_V3_URL"
+      "subgraph_env": "GRAPH_UNISWAP_OPTIMISM_V3_URL",
+      "protocol_fee_mode": "uniswap_v3_divisor_latest"
     },
     {
       "chain": "polygon",
@@ -44,7 +47,8 @@
       "deployment_block": 0,
       "max_log_range": 5000,
       "rpc_env": "RPC_POLYGON_URL",
-      "subgraph_env": "GRAPH_UNISWAP_POLYGON_V3_URL"
+      "subgraph_env": "GRAPH_UNISWAP_POLYGON_V3_URL",
+      "protocol_fee_mode": "uniswap_v3_divisor_latest"
     },
     {
       "chain": "base",
@@ -55,7 +59,8 @@
       "deployment_block": 0,
       "max_log_range": 5000,
       "rpc_env": "RPC_BASE_URL",
-      "subgraph_env": "GRAPH_UNISWAP_BASE_V3_URL"
+      "subgraph_env": "GRAPH_UNISWAP_BASE_V3_URL",
+      "protocol_fee_mode": "uniswap_v3_divisor_latest"
     },
     {
       "chain": "ethereum",
@@ -67,7 +72,8 @@
       "max_log_range": 5000,
       "rpc_env": "RPC_ETHEREUM_URL",
       "subgraph_env": "GRAPH_PANCAKE_ETHEREUM_V3_URL",
-      "swap_topic": "0x19b47279256b2a23a1665c810c8d55a1758940ee09377d4f8d26497a3577dc83"
+      "swap_topic": "0x19b47279256b2a23a1665c810c8d55a1758940ee09377d4f8d26497a3577dc83",
+      "protocol_fee_mode": "unknown"
     },
     {
       "chain": "bsc",
@@ -79,7 +85,8 @@
       "max_log_range": 5000,
       "rpc_env": "RPC_BSC_URL",
       "subgraph_env": "GRAPH_PANCAKE_BSC_V3_URL",
-      "swap_topic": "0x19b47279256b2a23a1665c810c8d55a1758940ee09377d4f8d26497a3577dc83"
+      "swap_topic": "0x19b47279256b2a23a1665c810c8d55a1758940ee09377d4f8d26497a3577dc83",
+      "protocol_fee_mode": "unknown"
     },
     {
       "chain": "arbitrum",
@@ -91,7 +98,8 @@
       "max_log_range": 5000,
       "rpc_env": "RPC_ARBITRUM_URL",
       "subgraph_env": "GRAPH_PANCAKE_ARBITRUM_V3_URL",
-      "swap_topic": "0x19b47279256b2a23a1665c810c8d55a1758940ee09377d4f8d26497a3577dc83"
+      "swap_topic": "0x19b47279256b2a23a1665c810c8d55a1758940ee09377d4f8d26497a3577dc83",
+      "protocol_fee_mode": "unknown"
     },
     {
       "chain": "linea",
@@ -103,7 +111,8 @@
       "max_log_range": 5000,
       "rpc_env": "RPC_LINEA_URL",
       "subgraph_env": "GRAPH_PANCAKE_LINEA_V3_URL",
-      "swap_topic": "0x19b47279256b2a23a1665c810c8d55a1758940ee09377d4f8d26497a3577dc83"
+      "swap_topic": "0x19b47279256b2a23a1665c810c8d55a1758940ee09377d4f8d26497a3577dc83",
+      "protocol_fee_mode": "unknown"
     },
     {
       "chain": "base",
@@ -115,7 +124,8 @@
       "max_log_range": 5000,
       "rpc_env": "RPC_BASE_URL",
       "subgraph_env": "GRAPH_PANCAKE_BASE_V3_URL",
-      "swap_topic": "0x19b47279256b2a23a1665c810c8d55a1758940ee09377d4f8d26497a3577dc83"
+      "swap_topic": "0x19b47279256b2a23a1665c810c8d55a1758940ee09377d4f8d26497a3577dc83",
+      "protocol_fee_mode": "unknown"
     },
     {
       "chain": "opbnb",
@@ -127,7 +137,8 @@
       "max_log_range": 5000,
       "rpc_env": "RPC_OPBNB_URL",
       "subgraph_env": "GRAPH_PANCAKE_OPBNB_V3_URL",
-      "swap_topic": "0x19b47279256b2a23a1665c810c8d55a1758940ee09377d4f8d26497a3577dc83"
+      "swap_topic": "0x19b47279256b2a23a1665c810c8d55a1758940ee09377d4f8d26497a3577dc83",
+      "protocol_fee_mode": "unknown"
     }
   ]
 }
