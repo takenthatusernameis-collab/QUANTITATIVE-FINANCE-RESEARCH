@@ -15,9 +15,10 @@ python -m unittest -v
 
 Factory `PoolCreated` logs are the discovery authority for configured Uniswap v3-compatible deployments. The scanner verifies the RPC chain ID, scans from each configured deployment block (currently zero, avoiding silent historical truncation), adapts log chunk sizes, and records the latest block and scanned range. Subgraphs are optional independent indexes; pagination uses `id_gt` cursors rather than `skip`.
 
-Configured Revert-supported v3 deployments:
+Configured Revert-supported v3 and v4 deployments:
 - Uniswap v3: Ethereum, Arbitrum, Optimism, Polygon, BNB Smart Chain, Base, Unichain and Robinhood Chain.
 - PancakeSwap v3: BNB Smart Chain, Arbitrum and Base.
+- Uniswap v4: Ethereum, Arbitrum, Base, Unichain and Robinhood Chain.
 
 This scope follows Revert's current integration coverage; unsupported protocol/chain combinations are excluded rather than inferred from factory deployment alone. Aerodrome, Uniswap v4 and other supported protocol families require separate adapters.
 
