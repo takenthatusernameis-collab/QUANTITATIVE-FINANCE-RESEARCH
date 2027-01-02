@@ -1,0 +1,48 @@
+import unittest
+from unittest.mock import patch
+from multichain_pipeline import POOL_CREATED_TOPIC, SWAP_TOPIC, decode_created, scan_swaps, topic_addr, validate_deployments, validate_registry, word
+
+class MultiChainTests(unittest.TestCase):
+    def test_event_topics_are_full_keccak_hashes(self):
+        self.assertEqual(len(POOL_CREATED_TOPIC),66)
+        self.assertEqual(POOL_CREATED_TOPIC,"0x783cca1c0412dd0d695e784568c96da2e9c22ff989357a2e8b1d9b2b4e6b7118")
+        self.assertEqual(len(SWAP_TOPIC),66)
+    def test_pool_created_indexed_fee_and_data_layout(self):
+        t0="0x"+"1"*40; t1="0x"+"2"*40; pool="0x"+"3"*40
+        topic=lambda a:"0x"+"0"*24+a[2:]
+        log={"topics":[POOL_CREATED_TOPIC,topic(t0),topic(t1),"0x"+"0"*60+"0bb8"],
+             "data":"0x"+"0"*60+"000a"+"0"*24+pool[2:],"blockNumber":"0x10"}
+        d={"chain":"ethereum","chain_id":1,"protocol":"uniswap-v3","factory":"0x"+"4"*40}
+        row=decode_created(log,d)
+        self.assertEqual((row["token0"],row["token1"]),(t0,t1))
+        self.assertEqual((row["fee_tier"],row["tick_spacing"],row["pool_address"],row["created_block"]),(3000,10,pool,16))
+    def test_swap_fee_aggregation_and_protocol_split_mode(self):
+        amount0=1_000_000
+        amount1=(1<<256)-500_000
+        data="0x"+f"{amount0:064x}"+f"{amount1:064x}"
+        fake_log={"data":data}
+        with patch("multichain_pipeline.rpc",return_value=[fake_log]):
+            count,gross0,gross1,lp0,lp1,chunks=scan_swaps(
+                "rpc","0x"+"a"*40,3000,4,10,10,100,SWAP_TOPIC,"uniswap_v3_divisor_latest")
+        self.assertEqual((count,gross0,gross1,lp0,lp1,chunks),(1,3000,0,2250,0,1))
+        with patch("multichain_pipeline.rpc",return_value=[fake_log]):
+            count,gross0,gross1,lp0,lp1,chunks=scan_swaps(
+                "rpc","0x"+"a"*40,3000,4,10,10,100,SWAP_TOPIC,"unknown")
+        self.assertEqual((gross0,lp0),(3000,0))
+    def test_word_and_topic_address(self):
+        self.assertEqual(word("0x"+"0"*63+"a"),10)
+        self.assertEqual(topic_addr("0x"+"0"*24+"a"*40),"0x"+"a"*40)
+    def test_registry_requires_approval_and_provenance(self):
+        row={"chain":"ethereum","chain_id":1,"aster_base_asset":"BTC","token_address":"0x"+"a"*40,
+             "expected_decimals":8,"identity_approved":True,"canonical_asset_id":"bitcoin",
+             "source_url":"https://example.org/token","verified_at":"2027-01-02","reviewed_by":"researcher"}
+        self.assertEqual(len(validate_registry({"version":1,"mappings":[row]})),1)
+        row["identity_approved"]=False
+        with self.assertRaises(ValueError): validate_registry({"version":1,"mappings":[row]})
+    def test_deployments_validate_factory(self):
+        row={"chain":"ethereum","chain_id":1,"protocol":"uniswap-v3","kind":"uniswap_v3_factory","factory":"0x"+"a"*40}
+        self.assertEqual(validate_deployments({"version":1,"deployments":[row]})[0]["chain_id"],1)
+        row["factory"]="invalid"
+        with self.assertRaises(ValueError): validate_deployments({"version":1,"deployments":[row]})
+
+if __name__=="__main__": unittest.main()
