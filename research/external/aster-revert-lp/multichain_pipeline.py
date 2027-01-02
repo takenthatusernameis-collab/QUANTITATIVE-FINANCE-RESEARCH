@@ -13,19 +13,21 @@ FEE_DENOMINATOR=1_000_000
 PUBLIC_RPC_BY_CHAIN={
     "ethereum":"https://eth.drpc.org",
     "arbitrum":"https://arb1.arbitrum.io/rpc",
-    "optimism":"https://optimism-rpc.publicnode.com",
+    "optimism":"https://optimism.drpc.org",
     "polygon":"https://polygon-bor-rpc.publicnode.com",
     "base":"https://base-rpc.publicnode.com",
-    "bsc":"https://bsc-rpc.publicnode.com",
-    "linea":"https://linea-rpc.publicnode.com",
+    "bsc":"https://bsc.drpc.org",
+    "linea":"https://linea.drpc.org",
     "opbnb":"https://opbnb-rpc.publicnode.com",
+    "unichain":"https://mainnet.unichain.org",
+    "robinhood":"https://rpc.mainnet.chain.robinhood.com",
 }
 
 PLATFORM_BY_CHAIN={
     "ethereum":(1,"ethereum"),"arbitrum":(42161,"arbitrum-one"),
     "optimism":(10,"optimistic-ethereum"),"polygon":(137,"polygon-pos"),
     "base":(8453,"base"),"bsc":(56,"binance-smart-chain"),
-    "linea":(59144,"linea"),"opbnb":(204,"opbnb")
+    "linea":(59144,"linea"),"opbnb":(204,"opbnb"),"unichain":(130,"unichain"),"robinhood":(4663,"robinhood-chain")
 }
 
 def identity_candidate_rows(aster_bases,coins):
