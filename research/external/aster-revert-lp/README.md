@@ -15,9 +15,11 @@ python -m unittest -v
 
 Factory `PoolCreated` logs are the discovery authority for configured Uniswap v3-compatible deployments. The scanner verifies the RPC chain ID, scans from each configured deployment block (currently zero, avoiding silent historical truncation), adapts log chunk sizes, and records the latest block and scanned range. Subgraphs are optional independent indexes; pagination uses `id_gt` cursors rather than `skip`.
 
-Configured deployments:
-- Uniswap v3: Ethereum, Arbitrum, Optimism, Polygon and Base.
-- PancakeSwap v3: Ethereum, BNB Smart Chain, Arbitrum, Linea, Base and opBNB.
+Configured Revert-supported v3 deployments:
+- Uniswap v3: Ethereum, Arbitrum, Optimism, Polygon, BNB Smart Chain, Base, Unichain and Robinhood Chain.
+- PancakeSwap v3: BNB Smart Chain, Arbitrum and Base.
+
+This scope follows Revert's current integration coverage; unsupported protocol/chain combinations are excluded rather than inferred from factory deployment alone. Aerodrome, Uniswap v4 and other supported protocol families require separate adapters.
 
 Factory addresses are sourced from the official [Uniswap deployment registry](https://developers.uniswap.org/docs/protocols/v3/deployments) and [PancakeSwap v3 address reference](https://developer.pancakeswap.finance/contracts/v3/addresses). Confirm deployment status and RPC availability before interpreting coverage. Other chains and protocol families are not yet included.
 
@@ -49,7 +51,7 @@ The on-chain fee sums are in raw token units. They are **not USD realized fee AP
 
 ## GitHub Actions secrets
 Configure archival-capable RPC endpoints:
-- `RPC_ETHEREUM_URL`, `RPC_ARBITRUM_URL`, `RPC_OPTIMISM_URL`, `RPC_POLYGON_URL`, `RPC_BASE_URL`, `RPC_BSC_URL`, `RPC_LINEA_URL`, `RPC_OPBNB_URL`.
+- `RPC_ETHEREUM_URL`, `RPC_ARBITRUM_URL`, `RPC_OPTIMISM_URL`, `RPC_POLYGON_URL`, `RPC_BASE_URL`, `RPC_BSC_URL`, `RPC_UNICHAIN_URL`, `RPC_ROBINHOOD_URL`.
 
 Optional GraphQL endpoint secrets:
 - `GRAPH_UNISWAP_ETHEREUM_V3_URL`, `GRAPH_UNISWAP_ARBITRUM_V3_URL`, `GRAPH_UNISWAP_OPTIMISM_V3_URL`, `GRAPH_UNISWAP_POLYGON_V3_URL`, `GRAPH_UNISWAP_BASE_V3_URL`;
