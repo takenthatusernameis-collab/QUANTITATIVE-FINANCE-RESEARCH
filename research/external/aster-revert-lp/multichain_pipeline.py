@@ -65,7 +65,7 @@ def candidate_pool_intersections(pools,candidates):
     for p in pools:
         for side in ("token0","token1"):
             for c in by_address.get((int(p["chain_id"]),addr(p[side])),[]):
-                rows.append({**p,"matched_token_side":side,
+                rows.append({**p,"matched_token_side":side,"matched_token_address":p[side],
                     "candidate_aster_base_asset":c["aster_base_asset"],
                     "candidate_symbol":c.get("candidate_symbol",""),
                     "candidate_name":c.get("candidate_name",""),

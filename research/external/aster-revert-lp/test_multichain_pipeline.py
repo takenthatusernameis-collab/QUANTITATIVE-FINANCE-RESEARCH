@@ -80,6 +80,7 @@ class MultiChainTests(unittest.TestCase):
         rows=candidate_pool_intersections([pool],[candidate])
         self.assertEqual(len(rows),1)
         self.assertEqual(rows[0]["candidate_aster_base_asset"],"AAA")
+        self.assertEqual(rows[0]["matched_token_address"],token)
         self.assertFalse(rows[0]["approved_for_matching"])
         self.assertEqual(rows[0]["identity_approval_status"],"UNAPPROVED_SYMBOL_ONLY_CANDIDATE")
 
