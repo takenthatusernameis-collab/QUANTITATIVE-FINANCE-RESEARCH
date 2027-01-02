@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "clp_project_slugs": [
+    "uniswap-v3",
+    "uniswap-v4",
+    "pancakeswap-amm-v3",
+    "aerodrome-slipstream",
+    "velodrome-v2",
+    "camelot-v3",
+    "sushiswap-v3",
+    "quickswap-v3",
+    "thena-v3",
+    "baseswap-v3",
+    "retro-v3",
+    "ramses-v2",
+    "algebra"
+  ],
+  "note": "Candidate allowlist only. Verify each slug against current DefiLlama adapter metadata; it is not proof of exhaustive protocol coverage."
+}
