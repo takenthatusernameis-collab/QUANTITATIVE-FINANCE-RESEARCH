@@ -1,47 +1,64 @@
 # Aster × concentrated-liquidity pool research
 
-This is an isolated **external-venue research module**. It does not change the repository's canonical MEXC-only research universe, MEXC validators, existing workflows, or MEXC conclusions. It is read-only and has no wallet, signing, order-placement, or capital-deployment functionality.
+Read-only research module. No wallet access, signing, transactions, orders, or capital deployment. Existing repository MEXC research remains unchanged.
 
-## Phase 1: candidate discovery
+## Phase 1 candidate index
+`aster_revert_scan.py` retrieves Aster's live perpetual catalogue and an indexed yield candidate list. It does not claim exhaustive coverage or verified returns.
 
-The scanner retrieves:
-
-- Aster's public Futures v3 `exchangeInfo` endpoint (`https://fapi.asterdex.com/fapi/v3/exchangeInfo`). It retains live `TRADING` perpetual contracts and excludes test symbols.
-- DefiLlama's yield-pool catalogue, filtered to the configured concentrated-liquidity protocol project slugs.
-- Exact token-address intersections from `token_mappings.json`.
-
-**Token identity is address-based, never symbol-based.** Aster contract symbols do not establish token contract addresses. Populate mappings only after independently verifying chain, token address, decimals, chain ID, and provenance. The initial mapping file is intentionally empty, so the first run can inventory Aster contracts but will return zero matched pools until verified mappings are added.
-
-`source_config.json` contains a candidate protocol allowlist. It is not proof that each project currently publishes CLP data or that every supported pool is represented. Audit slugs against live source metadata and retain unknowns as unresolved.
-
-## Data outputs
-
-- `output/aster_live_contracts.csv`: filtered Aster contract catalogue.
-- `output/pool_candidates.csv`: exact-address candidate intersections ranked by reported base APY, then TVL.
-- `output/source_manifest.json`: retrieval timestamps, payload SHA-256 hashes, counts, access mode, and explicit coverage limitations.
-
-The scanner deliberately labels DefiLlama `apyBase` as **reported base APY**, not realized fee APR. No fee APR is considered independently verified and no net-yield estimate is emitted in Phase 1. DefiLlama's API documentation marks its free `/pools` route deprecated; configure `DEFILLAMA_API_KEY` in GitHub Actions secrets to use the Pro route. Do not place API keys in files or commit history.
-
-## Reproducible local run
+## Phase 2: multi-chain factory discovery
+Run from this directory:
 
 ```bash
-cd research/external/aster-revert-lp
-python aster_revert_scan.py --output output
-python -m unittest -v test_aster_revert_scan.py
+python multichain_pipeline.py
+python -m unittest -v
 ```
 
-Python 3.11+; standard library only.
+Factory `PoolCreated` logs are the discovery authority for configured Uniswap v3-compatible deployments. The scanner verifies the RPC chain ID, scans from each configured deployment block (currently zero, avoiding silent historical truncation), adapts log chunk sizes, and records the latest block and scanned range. Subgraphs are optional independent indexes; pagination uses `id_gt` cursors rather than `skip`.
 
-## Acceptance gates before calling the catalogue exhaustive
+Configured deployments:
+- Uniswap v3: Ethereum, Arbitrum, Optimism, Polygon and Base.
+- PancakeSwap v3: Ethereum, BNB Smart Chain, Arbitrum, Linea, Base and opBNB.
 
-1. Reconcile all live Aster contracts, pagination/contract-type semantics, and snapshot hashes.
-2. Verify each token mapping against authoritative token contracts and chain explorers; record address, decimals, chain ID, source URL and verification timestamp.
-3. Enumerate pools from each supported protocol's factory/deployment contracts or maintained subgraph, with cursor pagination and deployment/chain coverage ledgers. DefiLlama yields is a candidate index, not an exhaustive pool registry.
-4. Fetch historical pool-level volume, fees, and active liquidity; calculate realized fee APR over fixed 1d/7d/30d/90d windows with time-weighted liquidity and explicit fee-tier mechanics.
-5. Independently reconcile a stratified sample against on-chain Swap events, fee growth, pool state and token balances via independent RPC providers.
-6. Estimate net yield only after explicit IL/divergence, hedge funding/borrow, rebalance, gas, slippage and downtime models. Keep reward APY separate from fee yield.
-7. Verify Revert Auto-Exit support separately for each chain/protocol/position type. This scanner does not assert that capability.
+Factory addresses are sourced from the official [Uniswap deployment registry](https://developers.uniswap.org/docs/protocols/v3/deployments) and [PancakeSwap v3 address reference](https://developer.pancakeswap.finance/contracts/v3/addresses). Confirm deployment status and RPC availability before interpreting coverage. Other chains and protocol families are not yet included.
 
-## Status semantics
+## Exact Aster asset identity
+`asset_identity_registry.json` is intentionally empty. Never join by symbol alone. Each mapping must be manually reviewed and contain the Aster base asset, chain ID, exact token address, canonical asset ID, source URL, expected decimals, verification timestamp, reviewer, and `identity_approved: true`.
 
-`PARTIAL_CANDIDATE_DISCOVERY_NOT_EXHAUSTIVE` is the only permitted current coverage label. Empty matches are not evidence that no matching pool exists: they may mean missing token mappings or missing source coverage. A successful API response is not an exhaustive-universe acceptance result.
+Before a mapping is used, RPC checks chain ID, token bytecode, `symbol()`, and `decimals()`. The expected decimals are enforced; an optional `expected_symbol` is also enforced. These checks validate contract metadata, not economic identity. Human provenance approval remains mandatory. Unmapped or ambiguous assets remain unmatched.
+
+## Independent pool reconciliation
+For every exact-address Aster intersection, the scanner:
+- verifies pool bytecode, `factory()`, `token0()`, `token1()`, and `fee()` against the factory event;
+- reads current active liquidity, sqrt price, tick, fee tier, packed protocol-fee setting, and fee-growth globals directly from the pool;
+- scans pool Swap logs from creation through the sampled latest block;
+- calculates token-denominated LP-fee estimates from event input deltas and fee tier, subtracting the protocol share using the current `slot0.feeProtocol` divisor;
+- compares subgraph token order, fee tier and active liquidity when an endpoint is configured;
+- calculates indexed daily fee APR over 1d/7d/30d/90d windows from subgraph `poolDayDatas`, with observed-day counts and average daily TVL.
+
+The on-chain fee sums are in raw token units. They are **not USD realized fee APR**: historical token prices and historical protocol-fee setting replay are still required. Subgraph daily fee APR remains an indexed metric, not yet reconciled to those on-chain raw fees. Active liquidity is a point-in-time in-range value, not TVL or time-weighted liquidity.
+
+## Outputs
+- `output/multichain/factory_pools.json`: decoded factory discoveries.
+- `output/multichain/aster_pool_intersections.csv`: exact-address Aster matches.
+- `output/multichain/pool_reconciliation.json`: direct RPC pool-state and Swap-event checks.
+- `output/multichain/deployment_coverage.json`: per-deployment scan range and subgraph status.
+- `output/multichain/identity_verification.json`: identity registry RPC checks.
+- `output/multichain/pipeline_manifest.json`: counts, coverage and limitations.
+
+## GitHub Actions secrets
+Configure archival-capable RPC endpoints:
+- `RPC_ETHEREUM_URL`, `RPC_ARBITRUM_URL`, `RPC_OPTIMISM_URL`, `RPC_POLYGON_URL`, `RPC_BASE_URL`, `RPC_BSC_URL`, `RPC_LINEA_URL`, `RPC_OPBNB_URL`.
+
+Optional GraphQL endpoint secrets:
+- `GRAPH_UNISWAP_ETHEREUM_V3_URL`, `GRAPH_UNISWAP_ARBITRUM_V3_URL`, `GRAPH_UNISWAP_OPTIMISM_V3_URL`, `GRAPH_UNISWAP_POLYGON_V3_URL`, `GRAPH_UNISWAP_BASE_V3_URL`;
+- `GRAPH_PANCAKE_ETHEREUM_V3_URL`, `GRAPH_PANCAKE_BSC_V3_URL`, `GRAPH_PANCAKE_ARBITRUM_V3_URL`, `GRAPH_PANCAKE_LINEA_V3_URL`, `GRAPH_PANCAKE_BASE_V3_URL`, `GRAPH_PANCAKE_OPBNB_V3_URL`.
+
+Do not commit RPC credentials or Graph API keys. For exhaustive historical scans, providers must support broad `eth_getLogs` queries. Missing RPC endpoints are reported as unconfigured; strict CI mode fails instead of falsely claiming full coverage.
+
+## Remaining protocol and research gates
+- Uniswap v4 uses a singleton PoolManager and bytes32 PoolIds, not per-pool v3 factories. It needs a separate PoolCreated/Swap/StateView adapter.
+- Algebra, Aerodrome Slipstream, Velodrome, Ramses and other custom factories need protocol-specific event signatures and fee accounting; they are not silently treated as v3.
+- Historical feeProtocol changes must be replayed for exact historical LP fees.
+- Historical token prices and daily time-weighted active liquidity are required for USD fee APR.
+- Use independent RPC providers for a second reconciliation pass and compare event counts, volumes, token fee amounts, balances and subgraph aggregates.
+- Do not interpret missing matches as proof of no pools: first resolve missing identity mappings and missing deployment coverage.
