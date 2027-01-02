@@ -49,6 +49,14 @@ class MultiChainTests(unittest.TestCase):
         with patch.dict("os.environ",{"RPC_ETHEREUM_URL":""},clear=False):
             self.assertEqual(resolve_rpc(d,False),("","unavailable"))
             self.assertEqual(resolve_rpc(d,True),("https://eth.drpc.org","public_shared_fallback"))
+        for chain,endpoint in {
+            "optimism":"https://optimism.drpc.org",
+            "bsc":"https://bsc.drpc.org",
+            "linea":"https://linea.drpc.org",
+            "unichain":"https://mainnet.unichain.org",
+            "robinhood":"https://rpc.mainnet.chain.robinhood.com",
+        }.items():
+            self.assertEqual(resolve_rpc({"chain":chain,"rpc_env":"MISSING_"+chain.upper()},True),(endpoint,"public_shared_fallback"))
         with patch.dict("os.environ",{"RPC_ETHEREUM_URL":"https://private.example/rpc"},clear=False):
             self.assertEqual(resolve_rpc(d,True),("https://private.example/rpc","repository_secret"))
 
