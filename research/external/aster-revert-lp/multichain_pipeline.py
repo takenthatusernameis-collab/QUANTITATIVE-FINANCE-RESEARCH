@@ -11,7 +11,7 @@ SWAP_TOPIC="0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67"
 FEE_DENOMINATOR=1_000_000
 
 PUBLIC_RPC_BY_CHAIN={
-    "ethereum":"https://ethereum-rpc.publicnode.com",
+    "ethereum":"https://eth.drpc.org",
     "arbitrum":"https://arb1.arbitrum.io/rpc",
     "optimism":"https://optimism-rpc.publicnode.com",
     "polygon":"https://polygon-bor-rpc.publicnode.com",
@@ -358,9 +358,15 @@ def main():
             u,rpc_source=resolve_rpc(d,a.allow_public_rpc)
             if not u:
                 missing.append(d["rpc_env"]); cover.append({"chain":d["chain"],"protocol":d["protocol"],"status":"RPC_NOT_CONFIGURED","rpc_source":"unavailable"}); continue
-            latest_hint=hx(rpc(u,"eth_blockNumber",[]))
-            start_override=max(d["deployment_block"],latest_hint-a.recent_block_window+1) if a.recent_block_window>0 else None
-            pools,meta=discover(u,d,start_override)
+            try:
+                latest_hint=hx(rpc(u,"eth_blockNumber",[]))
+                start_override=max(d["deployment_block"],latest_hint-a.recent_block_window+1) if a.recent_block_window>0 else None
+                pools,meta=discover(u,d,start_override)
+            except Exception as e:
+                cover.append({"chain":d["chain"],"chain_id":d["chain_id"],"protocol":d["protocol"],
+                    "status":"RPC_SCAN_FAILED","rpc_source":rpc_source,"error":str(e),
+                    "requested_recent_block_window":a.recent_block_window or None})
+                continue
             if a.max_pools_per_deployment: pools=pools[:a.max_pools_per_deployment]
             sgurl=os.getenv(d.get("subgraph_env",""),"").strip() if d.get("subgraph_env") else ""
             srows=[]; sstatus={"status":"NOT_CONFIGURED"}
