@@ -63,7 +63,8 @@
       "rpc_env": "RPC_BSC_URL",
       "subgraph_env": "GRAPH_PANCAKE_BSC_V3_URL",
       "swap_topic": "0x19b47279256b2a23a1665c810c8d55a1758940ee09377d4f8d26497a3577dc83",
-      "protocol_fee_mode": "unknown"
+      "protocol_fee_mode": "unknown",
+      "recent_block_window": 10000
     },
     {
       "chain": "bsc",
@@ -75,7 +76,8 @@
       "max_log_range": 5000,
       "rpc_env": "RPC_BSC_URL",
       "subgraph_env": "GRAPH_UNISWAP_BSC_V3_URL",
-      "protocol_fee_mode": "uniswap_v3_divisor_latest"
+      "protocol_fee_mode": "uniswap_v3_divisor_latest",
+      "recent_block_window": 10000
     },
     {
       "chain": "ethereum",
