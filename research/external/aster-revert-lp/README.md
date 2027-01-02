@@ -47,7 +47,7 @@ The on-chain fee sums are in raw token units. They are **not USD realized fee AP
 - `output/multichain/identity_verification.json`: identity registry RPC checks.
 - `output/multichain/identity_candidates.csv`: CoinGecko address candidates requiring canonical-asset review.
 - `output/multichain/identity_candidate_pool_intersections.csv`: pool addresses whose tokens match unapproved CoinGecko symbol candidates; these are review leads only.
-- `output/multichain/identity_candidate_rpc_checks.json`: on-chain bytecode/symbol/decimals checks for candidate tokens, without approving identity.
+- `output/multichain/identity_candidate_rpc_checks.json`: on-chain bytecode/name/symbol/decimals checks for candidate tokens, without approving identity.
 - `output/multichain/identity_candidate_pool_reconciliation.json`: pool state and token-unit fee estimates for candidate pools, quarantined from approved Aster rankings.
 - `output/multichain/identity_candidate_source.json`: source status and candidate counts.
 - `output/multichain/pipeline_manifest.json`: counts, coverage and limitations.
