@@ -24,7 +24,7 @@ Factory addresses are sourced from the official [Uniswap deployment registry](ht
 ## Exact Aster asset identity
 `asset_identity_registry.json` is intentionally empty. Never join by symbol alone. Each mapping must be manually reviewed and contain the Aster base asset, chain ID, exact token address, canonical asset ID, source URL, expected decimals, verification timestamp, reviewer, and `identity_approved: true`.
 
-Before a mapping is used, RPC checks chain ID, token bytecode, `symbol()`, and `decimals()`. The expected decimals are enforced; an optional `expected_symbol` is also enforced. These checks validate contract metadata, not economic identity. Human provenance approval remains mandatory. Unmapped or ambiguous assets remain unmatched.
+Before a mapping is used, RPC checks chain ID, token bytecode, `symbol()`, and `decimals()`. The expected decimals are enforced; an optional `expected_symbol` is also enforced. These checks validate contract metadata, not economic identity. Human provenance approval remains mandatory. The pipeline also downloads CoinGecko's full active coin list with platform addresses and writes `identity_candidates.csv`: symbol matches are explicitly marked `REVIEW_REQUIRED_SYMBOL_ONLY_CANDIDATE`, never auto-approved or used for intersections. Multiple same-symbol candidates remain separate. Configure optional `COINGECKO_DEMO_API_KEY` to authenticate the CoinGecko request. Unmapped or ambiguous assets remain unmatched.
 
 ## Independent pool reconciliation
 For every exact-address Aster intersection, the scanner:
@@ -43,6 +43,8 @@ The on-chain fee sums are in raw token units. They are **not USD realized fee AP
 - `output/multichain/pool_reconciliation.json`: direct RPC pool-state and Swap-event checks.
 - `output/multichain/deployment_coverage.json`: per-deployment scan range and subgraph status.
 - `output/multichain/identity_verification.json`: identity registry RPC checks.
+- `output/multichain/identity_candidates.csv`: CoinGecko address candidates requiring manual canonical-asset review.
+- `output/multichain/identity_candidate_source.json`: source status and candidate counts.
 - `output/multichain/pipeline_manifest.json`: counts, coverage and limitations.
 
 ## GitHub Actions secrets
