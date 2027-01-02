@@ -2,6 +2,7 @@
 """Read-only multi-chain v3 CLP factory discovery and RPC reconciliation."""
 from __future__ import annotations
 import argparse, csv, datetime as dt, json, os, re, sys, urllib.request
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -124,8 +125,9 @@ def subgraph_days(url,pool,days=90):
         avg=sum(tvls)/len(tvls) if tvls else 0
         out[f"subgraph_fee_usd_{n}d"]=fees
         out[f"subgraph_avg_tvl_usd_{n}d"]=avg
-        out[f"subgraph_fee_apr_pct_{n}d"]=fees/avg*365/n*100 if avg else ""
+        out[f"subgraph_fee_apr_pct_{n}d"]=fees/avg*365/n*100 if avg and len(chosen)>=max(1,int(n*0.9)) else ""
         out[f"subgraph_observed_days_{n}d"]=len(chosen)
+        out[f"subgraph_day_coverage_{n}d"]=len(chosen)/n
     return out
 
 def decode_created(log,d):
@@ -189,6 +191,9 @@ def reconcile(url,p,d,latest,sg,sgurl):
     if tick>=2**23: tick-=2**24
     fp=word(slot,5)&255
     fg0=word(rpc_call(url,a,"0xf3058399")); fg1=word(rpc_call(url,a,"0x46141319"))
+    dec0=word(rpc_call(url,t0,"0x313ce567")); dec1=word(rpc_call(url,t1,"0x313ce567"))
+    bal0=word(rpc_call(url,t0,"0x70a08231",a[2:].rjust(64,"0")))
+    bal1=word(rpc_call(url,t1,"0x70a08231",a[2:].rjust(64,"0")))
     if factory!=d["factory"]: raise ValueError("pool factory() mismatch")
     if (t0,t1)!=(p["token0"],p["token1"]): raise ValueError("pool token addresses mismatch")
     if fee!=int(p["fee_tier"]): raise ValueError("pool fee tier mismatch")
@@ -197,6 +202,10 @@ def reconcile(url,p,d,latest,sg,sgurl):
       "rpc_token0":t0,"rpc_token1":t1,"rpc_fee_tier":fee,"rpc_active_liquidity":str(liq),
       "rpc_sqrt_price_x96":str(sqrtp),"rpc_tick":tick,"rpc_fee_protocol_packed":fp,
       "rpc_fee_growth_global0_x128":str(fg0),"rpc_fee_growth_global1_x128":str(fg1),
+      "rpc_token0_decimals":dec0,"rpc_token1_decimals":dec1,
+      "rpc_token0_balance_raw":str(bal0),"rpc_token1_balance_raw":str(bal1),
+      "rpc_token0_balance_units":str(Decimal(bal0)/(Decimal(10)**dec0)),
+      "rpc_token1_balance_units":str(Decimal(bal1)/(Decimal(10)**dec1)),
       "onchain_swap_count":count,"onchain_lp_fee_token0_raw":str(f0),"onchain_lp_fee_token1_raw":str(f1),
       "swap_log_chunks":parts,"fee_usd":"","fee_apr_verified_pct":"",
       "fee_method":"Swap event input deltas × pool fee tier; protocol share estimated using latest slot0 feeProtocol",
