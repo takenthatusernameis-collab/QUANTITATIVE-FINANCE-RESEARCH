@@ -29,9 +29,9 @@ Before a mapping is used, RPC checks chain ID, token bytecode, `symbol()`, and `
 ## Independent pool reconciliation
 For every exact-address Aster intersection, the scanner:
 - verifies pool bytecode, `factory()`, `token0()`, `token1()`, and `fee()` against the factory event;
-- reads current active liquidity, sqrt price, tick, fee tier, packed protocol-fee setting, and fee-growth globals directly from the pool;
+- reads current active liquidity, sqrt price, tick, fee tier, packed protocol-fee setting, fee-growth globals, ERC-20 pool balances and token decimals directly from RPC;
 - scans pool Swap logs from creation through the sampled latest block;
-- calculates token-denominated LP-fee estimates from event input deltas and fee tier, subtracting the protocol share using the current `slot0.feeProtocol` divisor;
+- calculates token-denominated gross fees from Swap input deltas and fee tier; only the Uniswap v3 deployment is currently configured to estimate LP net fees using the latest `slot0.feeProtocol` divisor. PancakeSwap is conservatively gross-fee-only until its historical protocol split is validated;
 - compares subgraph token order, fee tier and active liquidity when an endpoint is configured;
 - calculates indexed daily fee APR over 1d/7d/30d/90d windows from subgraph `poolDayDatas`, with observed-day counts and average daily TVL.
 
