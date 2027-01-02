@@ -1,6 +1,10 @@
 name: Aster concentrated-liquidity candidate scan
 
 on:
+  pull_request:
+    paths:
+      - 'research/external/aster-revert-lp/**'
+      - '.github/workflows/aster-revert-pool-scan.yml'
   workflow_dispatch:
   schedule:
     - cron: '17 */6 * * *'
@@ -13,9 +17,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  scan:
+  test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: research/external/aster-revert-lp
@@ -28,6 +32,22 @@ jobs:
           python-version: '3.12'
       - name: Run deterministic tests
         run: python -m unittest -v test_aster_revert_scan.py
+
+  scan:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: research/external/aster-revert-lp
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Fetch catalogues and build candidate outputs
         env:
           DEFILLAMA_API_KEY: ${{ secrets.DEFILLAMA_API_KEY }}
