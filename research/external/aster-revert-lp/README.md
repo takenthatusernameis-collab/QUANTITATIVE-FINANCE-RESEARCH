@@ -55,7 +55,7 @@ Optional GraphQL endpoint secrets:
 - `GRAPH_UNISWAP_ETHEREUM_V3_URL`, `GRAPH_UNISWAP_ARBITRUM_V3_URL`, `GRAPH_UNISWAP_OPTIMISM_V3_URL`, `GRAPH_UNISWAP_POLYGON_V3_URL`, `GRAPH_UNISWAP_BASE_V3_URL`;
 - `GRAPH_PANCAKE_ETHEREUM_V3_URL`, `GRAPH_PANCAKE_BSC_V3_URL`, `GRAPH_PANCAKE_ARBITRUM_V3_URL`, `GRAPH_PANCAKE_LINEA_V3_URL`, `GRAPH_PANCAKE_BASE_V3_URL`, `GRAPH_PANCAKE_OPBNB_V3_URL`.
 
-Do not commit RPC credentials or Graph API keys. For exhaustive historical scans, providers must support broad `eth_getLogs` queries. Missing RPC endpoints are reported as unconfigured; strict CI mode fails instead of falsely claiming full coverage.
+Do not commit RPC credentials or Graph API keys. For exhaustive historical scans, providers must support broad `eth_getLogs` queries. Missing RPC secrets trigger a bounded 100,000-block recent-window scan against documented shared public RPC endpoints where available. Such scans are explicitly marked `RECENT_WINDOW_ONLY` and `PARTIAL_NOT_EXHAUSTIVE`; public endpoints are rate-limited and are not treated as archival providers. Configure archival-capable secrets for full-history factory discovery. Strict CI mode still requires complete configured-deployment coverage.
 
 ## Remaining protocol and research gates
 - Uniswap v4 uses a singleton PoolManager and bytes32 PoolIds, not per-pool v3 factories. It needs a separate PoolCreated/Swap/StateView adapter.
